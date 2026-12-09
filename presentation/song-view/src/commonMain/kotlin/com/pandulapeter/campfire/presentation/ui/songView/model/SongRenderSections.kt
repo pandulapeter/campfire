@@ -27,6 +27,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.UNNAMED_SECTION_HEAD
 import com.pandulapeter.campfire.presentation.ui.songLayout.areAll
 import com.pandulapeter.campfire.presentation.ui.songLayout.firstSection
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
+import com.pandulapeter.campfire.presentation.ui.songLayout.isHiddenGrid
+import com.pandulapeter.campfire.presentation.ui.songLayout.isOnlyHiddenGrids
 import com.pandulapeter.campfire.presentation.ui.songLayout.joinCutSections
 import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
 
@@ -51,6 +53,9 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
  * nothing else (tabs and grids say nothing without them, and a line that was only chords would leave a blank behind),
  * a section left with no line keeping its heading as the cue for the instrumental part it is. A comment written inside a tab or a grid goes with it, since it is a note about what is no longer there, and so does
  * the line of a key change, the key being the chords' own.
+ *
+ * A hidden grid is never drawn, and a section of nothing else goes whole, heading and all ([isOnlyHiddenGrids]): the
+ * backing still reads it from the song, never from these.
  *
  * A picture ([ChordProBlock.Image]) is a unit of its own where it stands, cutting the section it is written in (the
  * rest of it is headed by its fold toggle alone, as a recall's cut is), and is drawn at the size [imageSizes] read it as.
@@ -78,9 +83,14 @@ internal fun ChordProSong.toRenderSections(
      * Adds a section and what [joinCutSections] joined to it, or only the comments where lyrics-only mode leaves it
      * with nothing else to show; true when a section was added.
      */
-    fun addSection(pieces: List<ChordProBlock>, header: String?, foldKey: String, startOffset: Int): Boolean {
+    fun addSection(pieces: List<ChordProBlock>, header: String?, foldKey: String, startOffset: Int, sungLineCounts: MutableMap<Int, Int>): Boolean {
         val comments = pieces.filterIsInstance<ChordProBlock.Comment>().mapNotNull { it.toRenderSection(shouldShowChords) }
         val sectionPieces = pieces.filterIsInstance<ChordProBlock.Section>()
+        // A section of nothing but hidden grids goes whole, heading and the notes about the grid with it.
+        if (pieces.isOnlyHiddenGrids()) {
+            sections += pieces.filterIsInstance<ChordProBlock.Comment>().filterNot { it.isInTabOrGrid }.mapNotNull { it.toRenderSection(shouldShowChords) }
+            return false
+        }
         // A section that is nothing but notation (ABC, LilyPond, SVG) goes away entirely in lyrics-only mode, its
         // heading with it: it writes down a melody sung somewhere else, not a part of its own. A section of chords,
         // tablature, or a grid keeps its heading over nothing below, since a singer has to know where the instrumental
@@ -89,7 +99,7 @@ internal fun ChordProSong.toRenderSections(
             sections += comments
             return false
         }
-        val parts = sectionPartsOf(pieces, shouldShowChords, startOffset)
+        val parts = sectionPartsOf(pieces, shouldShowChords, startOffset, sungLineCounts)
         // A section that ended up with no line to show is dropped, unless its header still says something.
         if (parts.none { it is SectionPart.Lines } && header.isNullOrEmpty()) {
             sections += comments
@@ -100,6 +110,7 @@ internal fun ChordProSong.toRenderSections(
             foldKey = foldKey,
             parts = parts,
             isOnCard = sectionPieces.first().type == SectionType.Chorus,
+            sung = sectionPieces.first().takeUnless { it.isContinuation }?.sungOver?.ordinal,
         )
         return true
     }
@@ -110,6 +121,9 @@ internal fun ChordProSong.toRenderSections(
     )
     // The key change each group starts under, which moves the ABC tunes in it as it moves the chords.
     val startOffsets = groupStartOffsetsOf(groups)
+    // How many lines of each lyric section sung over a grid came before, by its directive's ordinal: a section cut into
+    // several pieces counts on through them, and a recalled chorus counts its copies afresh.
+    val sungLineCounts = mutableMapOf<Int, Int>()
     var groupStart = 0
     groups.forEachIndexed { groupIndex, pieces ->
         val sectionCount = sections.size
@@ -140,12 +154,13 @@ internal fun ChordProSong.toRenderSections(
                 // A recall is folded apart from the chorus it repeats, as the chorus it is, and whatever of it is
                 // shown after its first piece is named after that piece.
                 val recallFoldKey = foldKeys.next(label ?: SectionType.Chorus.foldName)
+                val recalledLineCounts = mutableMapOf<Int, Int>()
                 // It never repeats the diagrams of the chorus, so it is whole over every one of them.
                 block.blocks.joinCutSections(joinsDiagram = { true }).forEachIndexed { index, recalled ->
                     when (val first = recalled.firstSection()) {
                         is ChordProBlock.Section -> {
                             val foldKey = if (index == 0) recallFoldKey else "$recallFoldKey/$index"
-                            if (addSection(recalled, header, foldKey, startOffsets[groupIndex])) header = null
+                            if (addSection(recalled, header, foldKey, startOffsets[groupIndex], recalledLineCounts)) header = null
                         }
 
                         is ChordProBlock.Comment -> first.toRenderSection(shouldShowChords)?.let { sections += it }
@@ -163,6 +178,7 @@ internal fun ChordProSong.toRenderSections(
                 header = if (block.isContinuation) UNNAMED_SECTION_HEADER else block.header(defaultLabels),
                 foldKey = checkNotNull(sectionFoldKey),
                 startOffset = startOffsets[groupIndex],
+                sungLineCounts = sungLineCounts,
             )
         }
         sectionBlocks?.let { ranges -> repeat(sections.size - sectionCount) { ranges += groupStart until groupStart + pieces.size } }
@@ -218,15 +234,21 @@ private class SectionFoldKeys(private val countsJoinedParts: Boolean) {
 
 /**
  * The lines, comments, and key changes of a section's [pieces] (see [joinCutSections]), its lines standing after the
- * key change [startOffset] its group starts under until a `{transpose}` among the pieces moves it.
+ * key change [startOffset] its group starts under until a `{transpose}` among the pieces moves it. The lines of a section
+ * sung over a grid are named as its backing names them ([SungLine]), counted on from [sungLineCounts].
  */
-private fun sectionPartsOf(pieces: List<ChordProBlock>, shouldShowChords: Boolean, startOffset: Int): List<SectionPart> {
+private fun sectionPartsOf(pieces: List<ChordProBlock>, shouldShowChords: Boolean, startOffset: Int, sungLineCounts: MutableMap<Int, Int>): List<SectionPart> {
     val parts = mutableListOf<SectionPart>()
     var tuneOffset = startOffset
     pieces.forEach { piece ->
         when (piece) {
             is ChordProBlock.Section -> {
-                val lines = piece.lines.prepareForDisplay(shouldShowChords)
+                val shown = piece.lines.prepareForDisplay(shouldShowChords)
+                val ordinal = piece.sungOver?.ordinal
+                val firstLine = ordinal?.let { sungLineCounts[it] ?: 0 } ?: 0
+                ordinal?.let { sungLineCounts[it] = firstLine + piece.lines.size }
+                val lines = shown.map { it.value }
+                val sung = if (ordinal == null) emptyList() else shown.map { SungLine(ordinal, firstLine + it.index) }
                 if (lines.isEmpty()) return@forEach
                 // What cut the section there drew nothing (a break, a transposition of a song with no key to
                 // name), so the halves are one run of lines again, and a tab on either side of the cut is folded and
@@ -234,9 +256,9 @@ private fun sectionPartsOf(pieces: List<ChordProBlock>, shouldShowChords: Boolea
                 // the cut, since its environment is a section of its own, and a {transpose} inside it is its text.
                 val previous = parts.lastOrNull()
                 if (previous is SectionPart.Lines) {
-                    parts[parts.lastIndex] = SectionPart.Lines(previous.lines + lines, previous.tuneOffset)
+                    parts[parts.lastIndex] = SectionPart.Lines(previous.lines + lines, previous.tuneOffset, previous.sung + sung)
                 } else {
-                    parts += SectionPart.Lines(lines, tuneOffset)
+                    parts += SectionPart.Lines(lines, tuneOffset, sung)
                 }
             }
 
@@ -301,20 +323,22 @@ private val SectionType.foldName
 private const val CUT_CONTINUATION_SEPARATOR = "~"
 
 /**
- * Drops the chords when they are not wanted, along with the lines that were nothing but chords, and trims the blank
- * lines off the end so that a section does not carry empty space into the column layout.
+ * Drops the chords when they are not wanted, along with the lines that were nothing but chords, and the lines of a
+ * hidden grid always, and trims the blank lines off the end so that a section does not carry empty space into the column
+ * layout. Each line kept is handed with its index among these, which names it to a backing sung over a grid.
  *
  * Tablature and grids go with the chords: both say nothing at all without them, and now that they are runs inside a
  * section rather than sections of their own, the lines are what has to be dropped.
  */
-private fun List<ChordProLine>.prepareForDisplay(shouldShowChords: Boolean): List<ChordProLine> = let { lines ->
-    if (shouldShowChords) lines else lines.mapNotNull { line ->
-        when (line) {
-            is ChordProLine.Lyrics -> if (line.text.isBlank()) null else line.copy(chords = emptyList())
-            else -> if (line.needsChords()) null else line
-        }
+private fun List<ChordProLine>.prepareForDisplay(shouldShowChords: Boolean): List<IndexedValue<ChordProLine>> = withIndex().mapNotNull { (index, line) ->
+    when {
+        line.isHiddenGrid -> null
+        shouldShowChords -> IndexedValue(index, line)
+        line is ChordProLine.Lyrics -> if (line.text.isBlank()) null else IndexedValue(index, line.copy(chords = emptyList()))
+        line.needsChords() -> null
+        else -> IndexedValue(index, line)
     }
-}.dropLastWhile { it.isBlank() }
+}.dropLastWhile { it.value.isBlank() }
 
 /**
  * Whether a line says nothing at all once the chords are hidden: tablature and a grid are chords and little else, and

@@ -630,4 +630,30 @@ class RenderSectionsTest {
         assertEquals(1, groupsOf(MAX_CUT_SECTION_COUNT).size)
         assertTrue(groupsOf(MAX_CUT_SECTION_COUNT + 1).isEmpty())
     }
+
+    @Test
+    fun `a hidden grid is not drawn - and a section of nothing else goes with its heading`() {
+        val text = "{start_of_intro}\n{start_of_grid: x_campfire_hidden=\"true\"}\n| C | G |\n{end_of_grid}\n{end_of_intro}\n\n" +
+            "{start_of_verse}\n{x_campfire_bars: Intro}\n[C]One [G]two\n{end_of_verse}\n\n" +
+            "{start_of_bridge}\n[Am]Three\n{start_of_grid: x_campfire_hidden=\"true\"}\n| Am |\n{end_of_grid}\n{end_of_bridge}"
+        listOf(true, false).forEach { shouldShowChords ->
+            assertEquals(listOf("Versszak: lines", "Átkötés: lines"), shape(text, shouldShowChords = shouldShowChords))
+            assertTrue(linesOf(text, shouldShowChords).flatMap { it.lines }.none { it is ChordProLine.Grid })
+        }
+    }
+
+    @Test
+    fun `the lines of a section sung over a grid are named by their place in it - through its pieces and in a recall`() {
+        val text = "{tempo: 120}\n{start_of_grid: label=\"Intro\"}\n| C | G |\n{end_of_grid}\n\n" +
+            "{start_of_chorus}\n{x_campfire_bars: Intro}\n[C]One\n\n[G]Two\n{tempo: 90}\n[C]Three\n{end_of_chorus}\n\n{chorus}"
+        listOf(true, false).forEach { showsTiming ->
+            val sung = linesOf(text, showsTiming = showsTiming).map { section ->
+                section.sectionItems.mapNotNull { (it as? SectionItem.Line)?.sung?.line }
+            }
+            val expected = if (showsTiming) listOf(emptyList(), listOf(0, 1, 2), listOf(3), listOf(0, 1, 2, 3)) else listOf(emptyList(), listOf(0, 1, 2, 3), listOf(0, 1, 2, 3))
+            assertEquals(expected, sung)
+        }
+        val chorus = linesOf(text, showsTiming = true)
+        assertEquals(listOf(null, 0, null, 0), chorus.map { it.sung })
+    }
 }

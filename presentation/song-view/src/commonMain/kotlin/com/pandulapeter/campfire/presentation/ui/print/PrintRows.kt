@@ -30,6 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.firstSection
 import com.pandulapeter.campfire.presentation.ui.songLayout.foldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.groupIntoRuns
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
+import com.pandulapeter.campfire.presentation.ui.songLayout.isHiddenGrid
+import com.pandulapeter.campfire.presentation.ui.songLayout.isOnlyHiddenGrids
 import com.pandulapeter.campfire.presentation.ui.songLayout.joinCutSections
 import com.pandulapeter.campfire.presentation.ui.songView.model.isBlank
 import kotlin.math.roundToInt
@@ -140,6 +142,11 @@ internal class PrintRows(
         labelOverride: String?,
         startOffset: Int,
     ): SectionSegments {
+        // A section of nothing but hidden grids prints nothing of itself, as the screen draws nothing of it.
+        if (group.isOnlyHiddenGrids()) {
+            val comments = group.filterIsInstance<ChordProBlock.Comment>().filterNot { it.isInTabOrGrid }.map { commentRows(it, width) }.joinedWithGaps()
+            return SectionSegments(segments = listOf(comments) + List(group.count { it == ChordProBlock.Break }) { emptyList() }, isLabelled = false)
+        }
         val isChorus = first.type == SectionType.Chorus
         val lineWidth = if (isChorus) width - CHORUS_INDENT else width
         // A paragraph of lyrics is headed on screen by its fold toggle alone, an empty header, which a page has no use for.
@@ -149,12 +156,12 @@ internal class PrintRows(
         group.forEach { block ->
             val parts = segments.last()
             when (block) {
-                is ChordProBlock.Section -> if (block.lines.isNotEmpty()) {
+                is ChordProBlock.Section -> block.lines.filterNot { it.isHiddenGrid }.takeIf { it.isNotEmpty() }?.let { lines ->
                     val previous = parts.lastOrNull()
                     if (previous is SectionPart.Lines) {
-                        parts[parts.lastIndex] = SectionPart.Lines(previous.lines + block.lines, previous.tuneOffset)
+                        parts[parts.lastIndex] = SectionPart.Lines(previous.lines + lines, previous.tuneOffset)
                     } else {
-                        parts += SectionPart.Lines(block.lines, tuneOffset)
+                        parts += SectionPart.Lines(lines, tuneOffset)
                     }
                 }
                 is ChordProBlock.Comment -> if (commentRows(block, lineWidth).isNotEmpty()) parts += SectionPart.Comment(block)

@@ -150,6 +150,11 @@ sealed interface RenderSection {
         val parts: List<SectionPart>,
         /** Choruses (and their recalls) are drawn on a raised card so that they stand out. */
         val isOnCard: Boolean,
+        /**
+         * The ordinal of the `{x_campfire_bars}` of a lyric section sung over a grid (`SungOver.ordinal`), whose heading
+         * plays it; null for any other, and for the rest of a section something cut, which its first piece heads.
+         */
+        val sung: Int? = null,
     ) : RenderSection {
 
         /** Text-dependent values are built with the section, never again during zoom or theme recomposition. */
@@ -230,9 +235,12 @@ sealed interface RenderSection {
 @Immutable
 sealed interface SectionPart {
 
-    /** Lines standing after a key change of [tuneOffset] semitones, which moves an ABC tune among them (`abcTunesOf`). */
+    /**
+     * Lines standing after a key change of [tuneOffset] semitones, which moves an ABC tune among them (`abcTunesOf`), and
+     * where they are of a lyric section sung over a grid, each one's name in it ([sung], one per line), else none.
+     */
     @Immutable
-    data class Lines(val lines: List<ChordProLine>, val tuneOffset: Int = 0) : SectionPart {
+    data class Lines(val lines: List<ChordProLine>, val tuneOffset: Int = 0, val sung: List<SungLine> = emptyList()) : SectionPart {
         /** Run boundaries depend on the lines alone, including their environment labels. */
         val runs = lines.groupIntoRuns()
     }
@@ -250,9 +258,9 @@ sealed interface SectionItem {
     @Immutable
     data class Inline(val part: SectionPart) : SectionItem
 
-    /** A line that is not part of a run of tablature or a grid. */
+    /** A line that is not part of a run of tablature or a grid, named as its backing names it where it is sung over one. */
     @Immutable
-    data class Line(val line: ChordProLine) : SectionItem
+    data class Line(val line: ChordProLine, val sung: SungLine? = null) : SectionItem
 
     /**
      * The [slot]-th of the [slotCount] pieces of a run of tablature or grid lines, folded under [runFoldKey].
@@ -289,10 +297,10 @@ private fun buildSectionItems(parts: List<SectionPart>, sectionFold: String): Li
     return parts.flatMap { part ->
         when (part) {
             is RenderSection.Comment, is RenderSection.KeyChange -> listOf(SectionItem.Inline(part))
-            is SectionPart.Lines -> part.runs.flatMap { run ->
+            is SectionPart.Lines -> part.runs.runningFold(0) { start, run -> start + run.size }.zip(part.runs).flatMap { (start, run) ->
                 val kind = run.first().foldableKind()
                 if (kind == null) {
-                    run.map { SectionItem.Line(it) }
+                    run.mapIndexed { index, line -> SectionItem.Line(line, part.sung.getOrNull(start + index)) }
                 } else {
                     val runFoldKey = runNameCounts.nextRunFoldKey(sectionFold = sectionFold, label = run.first().environmentLabel, kind = kind)
                     val slotCount = run.runSlotCount(kind)
