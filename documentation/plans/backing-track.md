@@ -30,7 +30,8 @@ songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, a
 from chords: step 8 is done. Step 9 is built and measured (a groove per section, in the song's one meter and
 tempo; a song's grids played, lit, and regrooved on its screen). Step 9b is built: lyric sections sung over a grid,
 hidden grids, and Edit backing's chart of a song's parts. Next: the rest of the loose ends in a song (step 9c, the
-owner's asks after playing it among them; Edit backing joined with Edit song is built), and fills and feel (step 10). No release ships until the
+owner's asks after playing it among them; Edit backing joined with Edit song is built). Step 10 is built but the
+new drums' listening: fills, strum strokes on the step grid, and swing. No release ships until the
 feature is whole. Asked for in [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -1107,9 +1108,8 @@ When it is built, the roadmap's "interactive editor beside the text" entry is re
   their order have no use the arranger does not cover. Neither was ever read or written: no reader is removed, and a
   file holding them (several style lines of one name, a `part` or `chain` attribute) plays its first style line's
   tracks, the others kept, renamed, and removed with it, an attribute kept as written (`ChordProBackingStyleWritersTest`).
-- **Fills**: a one-bar fill per style, played in a section's last bar before another groove or section begins. The
-  format for the fill is decided in this step, its writers and readers tested as step 2's, within these rules (the
-  defaults taken in the 72nd review):
+- **Built: fills**: a one-bar fill per style, played in a section's last bar before another groove or section begins
+  (the defaults taken in the 72nd review, kept):
   - **Membership is closed**: a style is its style lines and track lines, nothing else. Swing is an attribute of the
     style line (`swing="0.6"`); a fill is a track header word (`kick fill:`, which a reader that does not know it takes
     for a muted track of an unknown instrument; no release ships before step 10, and 5.8.x ignores every `x_` directive).
@@ -1119,20 +1119,37 @@ When it is built, the roadmap's "interactive editor beside the text" entry is re
     takes a new directive name (`backing/CLAUDE.md`, "Later versions").
   - **The track sheet keeps its instrument row** for a track of an unknown instrument, so a typed `kik:` stays fixable;
     a fill's header (`kick fill:`) shows the name the user would be overwriting.
-- **Strum patterns on the step grid** (the owner's, 2026-12-08): a step track cannot say a stroke's direction, so
-  a guitar's D-DU-UDU is only downstrokes today, while a song's strum row (`|S`, a track on `strum`) plays its
-  upstrokes softer and its muted strokes as a chuck. Two step tokens join the format, an upstroke and a muted stroke
-  (stored values, picked in this step and tested as step 2's), struck as `strumSoundsOf` strikes the strum row's, and
-  offered in a strummed track's cell dropdown. An older reader takes them as steps it cannot read (rests, the track not
-  editable there): it plays less and loses nothing. Then whether the chord lane shows and edits a grid's strum row,
-  which would give a `strum` track a use on the groovebox (today the lane leaves the row out, so one plays plain
-  downstrokes, and the built-in Strum style is written in steps instead); Add track offers a `strum` track only if it does.
-- **Swing**: a style's `swing` (a share of the off-beat's delay, eighths or sixteenths, as the style's resolution
-  says), written in the file since it is the music's; the arranger moves the off-beat steps, humanizing still only
-  later. A control on the groovebox beside the time signature.
-- Strings in every language, breadcrumbs, and UI tests: the grids played in order light each grid's bars, a part
-  switched on the groovebox comes in on the next bar, a fill plays before a part changes, and swing moves only the
-  off-beats.
+
+  Built as `BackingTrack.isFill` / `fills` / `fillOf` over the reader's unchanged model (name `kick`, instrument
+  `fill`), so every writer handles a fill as the track line it is (`ChordProBackingFeelTest`). The arranger plays a
+  groove's fills, each its first bar, in the last bar of every play heard (before the next play or the loop's wrap; a
+  play of one bar plays none), in place of the track each fills, the other tracks playing on (`fillBarsOf`,
+  `isHeardIn`; a song played once ends on its fill). A fill of no track (`crash fill:`) plays alone there. The
+  groovebox (decided here, kept simple): a track's sheet has a "Fill in a section's last bar" switch, which writes the
+  track's first bar as its fill right after it (off takes it away); the fill is a row of one bar under the grid's first,
+  headed "Kick fill", its sheet with no instrument (its track's); removing or re-instrumenting a track takes its fill
+  along. A track of an unknown instrument is headed by its header as written. `ChordProProblems` marks a fill's
+  instrument where Campfire does not play it.
+- **Built: strum patterns on the step grid** (the owner's, 2026-12-08): a step track could not say a stroke's
+  direction, so a guitar's D-DU-UDU was only downstrokes, while a song's strum row (`|S`) plays its upstrokes softer
+  and its muted strokes as a chuck. The stored tokens are `u` (an upstroke, `BackingStep.Upstroke`) and `m` (a muted
+  stroke, `MutedStroke`), lowercase only so `U` and `M` stay a later version's; struck as `strumSoundsOf` strikes the
+  strum row's `u` and `x` (`UP` and `MUTED` emphasis: softer and from the top, a 40 ms chuck), offered after the whole
+  chord in a guitar's, ukulele's, mandolin's, and banjo's cell dropdown. An older reader keeps them as steps it cannot
+  read (`ChordProBackingFeelTest`). **Decided: the chord lane does not show or edit a grid's strum row, and Add track
+  offers no `strum` track**: a strum is written in steps now, so a `strum` track has no use on the groovebox; one
+  written by hand still plays the strum row and stays "not editable here".
+- **Built: swing**: `swing` on the style line, the off-beat's delay as a share of a triplet's (`swing="0.6"`, 0 to 1,
+  `BackingStyle.swing` in hundredths; written only where it swings, rewritten with the meter; an unreadable one is
+  straight), so 1 is the triplet's long-short. The arranger moves every off-beat step at the style's resolution (every
+  second step where a beat holds an even number of them: eighths or sixteenths; triplets and quarters stay straight)
+  later, a sound's start and end alike (`BackingSwing`, `canSwing`), humanizing after it. The groovebox's control is
+  the shared `Stepper` beside the time signature pill ("Swing 60%", a tenth a press, reset to straight, a run of
+  presses one undo step), folding away where the resolution cannot swing.
+- **Built:** strings in every language, breadcrumbs (`Backing track fill added` / `removed`, `Backing swing set: <n>`),
+  and UI tests (`BackingFeelTest`): a fill switched on plays in the last bar before each section changes, swing moves
+  only the off-beats, and a strum upstroke is picked from a cell's dropdown; the grids played in order lighting each
+  grid's bars is `BackingSectionTimingTest`'s. A part switched on the groovebox went with the parts.
 
 ## Estimate
 

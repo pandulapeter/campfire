@@ -1,0 +1,155 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_kick
+import com.pandulapeter.campfire.presentation.resources.backing_step_choice
+import com.pandulapeter.campfire.presentation.resources.backing_step_upstroke
+import com.pandulapeter.campfire.presentation.resources.backing_swing_more
+import com.pandulapeter.campfire.presentation.resources.backing_track_fill
+import com.pandulapeter.campfire.presentation.resources.backing_track_fill_switch
+import com.pandulapeter.campfire.presentation.resources.backing_track_settings
+import com.pandulapeter.campfire.presentation.resources.backing_track_step
+import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.openBacking
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.tapScrolledTo
+import org.koin.mp.KoinPlatform
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Step 10's feel on the Backing screen: a fill switched on in a track's sheet plays in each section's last bar, the swing
+ * stepper moves only the off-beats, and a strummed track's cell picks an upstroke from its dropdown.
+ */
+internal class BackingFeelTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+
+    @Test
+    fun `a fill switched on plays in the last bar before each section changes`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to DRAFT),
+    ) {
+        openBacking()
+        val kick = string(Res.string.backing_kick)
+        onNode(trackHead(kick)).performScrollTo()
+        tap(trackHead(kick))
+        // The switch is the sheet's last row, below a phone's window until the sheet scrolls to it.
+        tapScrolledTo(hasText(string(Res.string.backing_track_fill_switch)) and isToggleable() and inSheet)
+        waitForLibrary { storedStyle()?.tracks?.getOrNull(1)?.isFill == true }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(trackHead(text(Res.string.backing_track_fill, kick))).fetchSemanticsNodes().isNotEmpty() }
+
+        val (kickTrack, fillTrack) = playedAccompaniment().tracks
+        // Two sections of two bars: the kick's last bar of each is the fill's, which starts as a copy of the kick's bar.
+        assertEquals(listOf(0, 0, 2, 2), kickTrack.bars())
+        assertEquals(listOf(1, 1, 3, 3), fillTrack.bars())
+    }
+
+    @Test
+    fun `swing moves only the off-beats`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to DRAFT),
+    ) {
+        openBacking()
+        val more = hasContentDescription(string(Res.string.backing_swing_more)) and hasClickAction()
+        onNode(more).performScrollTo()
+        repeat(10) { tap(more) }
+        waitForLibrary { storedStyle()?.swing == 100 }
+        assertTrue(storedBackingDraft()!!.contains("swing=\"1\""), "The swing was not written as its share.")
+
+        val hat = playedAccompaniment().tracks[1]
+        val beat = Accompaniment.TICKS_PER_BEAT
+        hat.hits.forEachIndexed { index, hit ->
+            val eighth = index % 8
+            val straight = index / 8 * 4 * beat + eighth * beat / 2
+            val expected = if (eighth % 2 == 0) straight else straight + beat / 6
+            assertTrue(hit.tick - expected in 0..HUMANIZING_TICKS, "The hat's step ${index + 1} is at ${hit.tick}, not $expected.")
+        }
+    }
+
+    @Test
+    fun `a strummed track’s cell picks an upstroke from its dropdown`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to DRAFT),
+    ) {
+        openBacking()
+        val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_guitar), "2")) and hasClickAction()
+        onNode(step).performScrollTo()
+        onNode(step).performTouchInput { click() }
+        val upstroke = string(Res.string.backing_step_upstroke)
+        tapScrolledTo(hasText(string(Res.string.backing_step_choice, upstroke, "u")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == upstroke }
+        waitForLibrary { storedBackingDraft()?.contains("guitar: x u x . x . x .") == true }
+    }
+
+    private fun AppTestScope.storedStyle() = storedBackingDraft()?.let { ChordProBacking.styleIn(it, STYLE) }
+
+    /** Starts the draft and waits for the accompaniment the engine was handed. */
+    private fun AppTestScope.playedAccompaniment(): Accompaniment {
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        return (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!
+    }
+
+    /** The loop's bar of each of the track's hits, in 4/4. */
+    private fun AccompanimentTrack.bars() = hits.map { it.tick / (4 * Accompaniment.TICKS_PER_BEAT) }
+
+    private fun AppTestScope.trackHead(name: String): SemanticsMatcher {
+        val label = string(Res.string.backing_track_settings)
+        return hasText(name) and SemanticsMatcher("opens a track's sheet") { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label }
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val HUMANIZING_TICKS = 10
+        const val STYLE = "Feel"
+        val DRAFT = listOf(
+            "{key: G}",
+            "{tempo: 120}",
+            "{time: 4/4}",
+            "{x_campfire_backing: $STYLE}",
+            "{x_campfire_style: name=\"$STYLE\" time=\"4/4\"}",
+            "{x_campfire_track: kick:   x . . . x . . .}",
+            "{x_campfire_track: hat:    x x x x x x x x}",
+            "{x_campfire_track: guitar: x . x . x . x .}",
+            "{start_of_grid: Verse}",
+            "| G . . . | C . . . |",
+            "{end_of_grid}",
+            "{start_of_grid: Chorus}",
+            "| D . . . | G . . . |",
+            "{end_of_grid}",
+        ).joinToString("\n", postfix = "\n")
+    }
+}
