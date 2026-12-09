@@ -78,8 +78,9 @@ virtual time.
   a change from the next bar waits, which it waits with, as the clicks' switch does).
 - **The loop's place is latched in the sequencer** (a loop bar and the count-in bars left, moved on at each bar line),
   never derived from the bar count: an update from the next beat bringing a loop while one plays keeps it (wrapped into
-  the new `bars`) and ignores the new `countInBars`; only a start, a loop arriving where none played, and a change from
-  the next bar start at bar zero with the count-in.
+  the new `bars`) and ignores the new `countInBars` and `startBar`; only a start, a loop arriving where none played, and
+  a change from the next bar start it at its `startBar` (bar zero unless named) after the count-in: a song played from
+  a later section starts there, or jumps there at the next bar line.
 - **A short bar** (`Accompaniment.shortBars`, a chart's two-beat bar in 4/4) ends after its beats, and the click's bar
   line with it (beat one accented again), so clicks and loop never part; a count-in's bars are whole. Its hits are
   placed from its bar's start in the loop's whole-bar ticks; one past its beats is never heard.

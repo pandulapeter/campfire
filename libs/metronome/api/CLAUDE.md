@@ -24,8 +24,9 @@ no settings of its own.
   for clicks switched off (a count-in's beats sound, and are felt, even then).
 - **An accompaniment** is the pattern's, not a call of its own: `AccompanimentHit`s (an `InstrumentHit` at a tick,
   `Accompaniment.TICKS_PER_BEAT` a click, wrapped into the loop) in `AccompanimentTrack`s (a level each), looped over
-  `bars`, moved on at the click's bar lines, so it comes in with an update from the next bar and an update from the next
-  beat keeps its place (bar and count-in left, whatever the new `countInBars`). Its count-in (`countInBars`) is the
+  `bars`, moved on at the click's bar lines, so it comes in with an update from the next bar, at its `startBar` (bar
+  zero unless named, wrapping to bar zero after the last), and an update from the next beat keeps its place (bar and
+  count-in left, whatever the new `countInBars` and `startBar`). Its count-in (`countInBars`) is the
   engine's, since only the running clock can sound the clicks for exactly one bar (the signature's default accents, beats
   only, full volume where the click's is zero); the caller asks for one where nothing
   counted the player in. `beats` carry the loop's bar. No chord, grid, or style reaches it, and a hit's duration is in
