@@ -19,8 +19,11 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -138,6 +141,93 @@ class SyncHttpTransportTest {
         advanceUntilIdle()
         assertEquals(expected = 7, actual = sentAt.size)
         assertTrue(sentAt.drop(1).all { it >= 2_000L }, "Sent at $sentAt.")
+    }
+
+    /** Dropbox asks for a second at a time, so a count of waits would give up on a first upload within seconds. */
+    @Test
+    fun `a call rate limited a second at a time is waited out for minutes`() = runTest {
+        var requestCount = 0
+        val service = TestSyncService {
+            if (++requestCount <= 150) {
+                respond(content = "", status = HttpStatusCode.TooManyRequests, headers = headersOf(HttpHeaders.RetryAfter, "1"))
+            } else {
+                respondTokens("done")
+            }
+        }
+        assertEquals(expected = "done", actual = service.call())
+        assertTrue(currentTime >= 150_000L, "Waited $currentTime ms.")
+    }
+
+    @Test
+    fun `a call rate limited for longer than its patience is handed back`() = runTest {
+        val service = TestSyncService {
+            respond(content = "", status = HttpStatusCode.TooManyRequests, headers = headersOf(HttpHeaders.RetryAfter, "1"))
+        }
+        assertEquals(expected = HttpStatusCode.TooManyRequests, actual = service.request().status)
+        assertTrue(currentTime in 300_000L..<302_000L, "Gave up after $currentTime ms rather than about five minutes.")
+    }
+
+    /**
+     * A service taking four calls at once, sent twelve at a time as the engine sends its transfers: released together
+     * after every wait, the held calls would be limited again together and give up within a few rounds.
+     */
+    @Test
+    fun `the calls held back by a rate limit go out at the pace the service takes`() = runTest {
+        var inFlight = 0
+        var rateLimited = 0
+        val service = TestSyncService(engineDispatcher = StandardTestDispatcher(testScheduler)) {
+            try {
+                if (++inFlight > 4) {
+                    rateLimited++
+                    respond(content = "", status = HttpStatusCode.TooManyRequests, headers = headersOf(HttpHeaders.RetryAfter, "1"))
+                } else {
+                    delay(100)
+                    respondTokens("done")
+                }
+            } finally {
+                inFlight--
+            }
+        }
+        val answers = (1..12).map { async { List(10) { service.call() } } }.awaitAll().flatten()
+        assertEquals(expected = List(120) { "done" }, actual = answers)
+        assertTrue(rateLimited < 30, "Rate limited $rateLimited times in 120 calls.")
+    }
+
+    @Test
+    fun `nothing is held back before a rate limit`() = runTest {
+        var inFlight = 0
+        var mostInFlight = 0
+        val service = TestSyncService(engineDispatcher = StandardTestDispatcher(testScheduler)) {
+            mostInFlight = maxOf(mostInFlight, ++inFlight)
+            delay(100)
+            inFlight--
+            respondTokens("done")
+        }
+        (1..12).map { async { service.call() } }.awaitAll()
+        assertEquals(expected = 12, actual = mostInFlight)
+    }
+
+    @Test
+    fun `a call cancelled in flight gives its place back`() = runTest {
+        var requestCount = 0
+        val hasStarted = CompletableDeferred<Unit>()
+        val service = TestSyncService(engineDispatcher = StandardTestDispatcher(testScheduler)) {
+            when (++requestCount) {
+                // One call alone rate limited leaves room for one call at a time.
+                1 -> respond(content = "", status = HttpStatusCode.TooManyRequests, headers = headersOf(HttpHeaders.RetryAfter, "1"))
+                3 -> {
+                    hasStarted.complete(Unit)
+                    awaitCancellation()
+                }
+
+                else -> respondTokens("done")
+            }
+        }
+        service.call()
+        val stuck = launch { runCatching { service.request() } }
+        hasStarted.await()
+        stuck.cancelAndJoin()
+        assertEquals(expected = "done", actual = service.call())
     }
 
     @Test

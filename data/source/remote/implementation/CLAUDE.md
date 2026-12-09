@@ -95,10 +95,12 @@ Shared by every provider; service specifics come from its `SyncHttpErrorMapper`.
 - Inactivity is bounded, never the whole call (a listing page or a large file on 2G takes minutes while data arrives),
   except in the browser, whose `fetch` has no inactivity timeout (`HttpClientConfiguration`).
 - A first sync *will* be rate limited; it must not fail for it: 408, 429, 5xx, and what the mapper says asks to slow
-  down are waited out and retried, with the counts and waits in `SyncHttpTransport`; a requested wait over 120 s ends
-  the run as `SyncNetworkException`. A rate limit holds back every call of that provider's transport until its wait is
-  over (the other transfers would only keep it hit); a 5xx or a failure without an answer is waited alone, and the
-  Dropbox long poll, sent around the transport, is never held.
+  down are waited out and retried, with the counts and waits in `SyncHttpTransport`; a call rate limited for five
+  minutes of waits in all, or a requested wait over 120 s, ends the run as `SyncNetworkException`. A rate limit holds
+  back every call of that provider's transport until its wait is over (the other transfers would only keep it hit), and
+  `SyncCallAdmission` then lets fewer go at once: halved by a rate limit, raised by one after as many clean answers, so
+  a first upload settles at the service's pace; nothing is held before the first limit. A 5xx or a failure without an
+  answer is waited alone, and the Dropbox long poll, sent around the transport, is never held.
 - The browser reports a failed `fetch` as a `kotlin.Error`, so any non-cancellation `Throwable` is unreachable; so is an
   undecodable answer (`decodeSyncAnswer`).
 
