@@ -22,6 +22,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -37,6 +40,9 @@ internal class SyncHttpTransport(
     private val errors: SyncHttpErrorMapper,
 ) {
 
+    /** The rate limit waits under way, while any of which no call of this transport is sent, see [request]. */
+    private val rateLimitWaits = MutableStateFlow(0)
+
     /**
      * One call, retried while the service asks it to slow down.
      *
@@ -48,7 +54,10 @@ internal class SyncHttpTransport(
      * Where the service says nothing - typically its own trouble, a 5xx - the wait doubles from two seconds up to half a
      * minute, so that an outage of a minute or so is sat out rather than ending the run. The jitter is there because
      * several transfers are in flight at once and would otherwise all come back at the same moment and be limited again
-     * together.
+     * together. A rate limit (a 429, an answer the mapper says asks to slow down, or one naming a `Retry-After`) is the
+     * service's for the whole account, so while one call waits one out, no other call of this transport is sent: the
+     * other transfers of the run going on would only keep the limit hit (measured on Dropbox: 7 of 44 requests answered
+     * 429 in a first upload of 36 files). The service's own trouble and a failure without an answer are waited alone.
      *
      * A 401 is answered once with a refresh before it is believed. Whether the stored token is still good is worked
      * out from the device's clock, and a clock that was wrong when the token was issued keeps saying "fresh" long after
@@ -63,7 +72,8 @@ internal class SyncHttpTransport(
      * one of them ending the run would leave a large library on a poor connection never finishing a sync. They are counted
      * apart from the waits the service asks for, so a call rate limited a few times still gets every retry of a reset, and
      * the reverse; neither count is reset by progress, so the longest one call can take is the sum of both budgets - six
-     * requested waits of at most two minutes each, plus seven attempts bounded by the engine's timeouts. Only a call that
+     * requested waits of at most two minutes each, plus seven attempts bounded by the engine's timeouts, plus the rate
+     * limit waits of the other calls it is held back by. Only a call that
      * is safe to send again may come here.
      */
     suspend fun request(block: suspend (accessToken: String) -> HttpResponse): HttpResponse {
@@ -71,6 +81,7 @@ internal class SyncHttpTransport(
         var failures = 0
         var refusedToken: String? = null
         while (true) {
+            rateLimitWaits.first { it == 0 }
             var token = ""
             val response = syncTransport(errors.serviceName) {
                 try {
@@ -107,9 +118,22 @@ internal class SyncHttpTransport(
             val retryAfterMillis = response.retryAfterMillis(waits)
             if (retryAfterMillis == null || waits >= MAXIMUM_RETRIES) return response
             waits++
-            delay(retryAfterMillis + Random.nextLong(RETRY_JITTER_MILLIS))
+            val wait = retryAfterMillis + Random.nextLong(RETRY_JITTER_MILLIS)
+            if (response.isRateLimit()) {
+                rateLimitWaits.update { it + 1 }
+                try {
+                    delay(wait)
+                } finally {
+                    rateLimitWaits.update { it - 1 }
+                }
+            } else {
+                delay(wait)
+            }
         }
     }
+
+    private suspend fun HttpResponse.isRateLimit() =
+        status == HttpStatusCode.TooManyRequests || headers["Retry-After"] != null || errors.asksToSlowDown(this)
 
     private fun Throwable.isTimeout() = this is HttpRequestTimeoutException || this is ConnectTimeoutException || this is SocketTimeoutException
 

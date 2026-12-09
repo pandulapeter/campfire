@@ -15,12 +15,17 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteChanges
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
 import com.pandulapeter.campfire.data.source.remote.implementation.network.configureClient
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import io.ktor.http.content.TextContent
 import io.ktor.utils.io.ClosedReadChannelException
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -163,6 +168,24 @@ class DropboxChangeFeedTest {
         }
 
         assertTrue(provider.awaitChanges("cursor 1"))
+    }
+
+    @Test
+    fun `a long poll is sent while a rate limit holds back the other calls`() = runTest {
+        var polledAt: Long? = null
+        val provider = dropboxProvider(engineDispatcher = StandardTestDispatcher(testScheduler)) { request ->
+            if (request.url.toString() == DropboxChangeFeed.LONGPOLL_URL) {
+                polledAt = currentTime
+                respondJson("""{"changes":true}""")
+            } else {
+                respond(content = "", status = HttpStatusCode.TooManyRequests, headers = headersOf(HttpHeaders.RetryAfter, "30"))
+            }
+        }
+        val listing = launch { runCatching { provider.list() } }
+        runCurrent()
+        assertTrue(provider.awaitChanges("cursor 1"))
+        assertEquals(expected = 0L, actual = polledAt)
+        listing.cancel()
     }
 
     @Test

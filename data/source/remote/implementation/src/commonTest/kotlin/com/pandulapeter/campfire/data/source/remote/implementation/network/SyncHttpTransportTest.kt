@@ -22,7 +22,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -115,6 +119,40 @@ class SyncHttpTransportTest {
         assertEquals(expected = HttpStatusCode.Conflict, actual = service.request().status)
         assertEquals(expected = 1, actual = requestCount)
         assertEquals(expected = 0L, actual = currentTime)
+    }
+
+    /** The other transfers of a run going on sending while one waits would keep the service's limit hit. */
+    @Test
+    fun `a wait one call is asked for holds back every other call of the transport`() = runTest {
+        val sentAt = mutableListOf<Long>()
+        val service = TestSyncService(engineDispatcher = StandardTestDispatcher(testScheduler)) {
+            sentAt += currentTime
+            if (sentAt.size == 1) respond(content = "", status = HttpStatusCode.TooManyRequests, headers = headersOf(HttpHeaders.RetryAfter, "2")) else respondTokens("done")
+        }
+        launch { service.call() }
+        runCurrent()
+        assertEquals(expected = 1, actual = sentAt.size)
+        repeat(5) { launch { service.call() } }
+        advanceTimeBy(1_999)
+        assertEquals(expected = 1, actual = sentAt.size)
+        advanceUntilIdle()
+        assertEquals(expected = 7, actual = sentAt.size)
+        assertTrue(sentAt.drop(1).all { it >= 2_000L }, "Sent at $sentAt.")
+    }
+
+    @Test
+    fun `a wait for the service’s own trouble holds back no other call`() = runTest {
+        val sentAt = mutableListOf<Long>()
+        val service = TestSyncService(engineDispatcher = StandardTestDispatcher(testScheduler)) {
+            sentAt += currentTime
+            if (sentAt.size == 1) respond(content = "", status = HttpStatusCode.ServiceUnavailable) else respondTokens("done")
+        }
+        launch { service.call() }
+        runCurrent()
+        launch { service.call() }
+        runCurrent()
+        assertEquals(expected = listOf(0L, 0L), actual = sentAt)
+        advanceUntilIdle()
     }
 
     /** A service having trouble of its own says nothing about when it will be over, so the wait grows instead. */
