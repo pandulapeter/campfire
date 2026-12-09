@@ -410,7 +410,9 @@ internal class DropboxSyncProvider(
         }
         var response = requests.rpc(DELETE_BATCH_URL, body = body, deserializer = DropboxDeleteBatchResponse.serializer())
         val jobId = response.asyncJobId
+        var checks = 0
         while (response.tag == "async_job_id" || response.tag == "in_progress") {
+            if (checks++ >= DELETE_BATCH_MAXIMUM_CHECKS) throw SyncNetworkException("Dropbox's deletion job did not end.")
             delay(DELETE_BATCH_POLL_MILLIS)
             response = requests.rpc(
                 url = DELETE_BATCH_CHECK_URL,
@@ -449,5 +451,12 @@ internal class DropboxSyncProvider(
 
         /** How often a running `delete_batch` job is asked about. It removes about seven files a second. */
         const val DELETE_BATCH_POLL_MILLIS = 1_000L
+
+        /**
+         * How often a job is asked about before the run gives up on it, as the network failing: over eight minutes, twice
+         * what a job of [DELETE_BATCH_LIMIT] files takes at its slowest measured pace, so only a job that never ends is
+         * given up on, which would otherwise hold the run until the app is closed.
+         */
+        const val DELETE_BATCH_MAXIMUM_CHECKS = 500
     }
 }

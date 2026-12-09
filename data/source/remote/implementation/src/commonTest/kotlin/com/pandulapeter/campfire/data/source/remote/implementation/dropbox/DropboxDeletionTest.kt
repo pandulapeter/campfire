@@ -66,6 +66,19 @@ class DropboxDeletionTest {
         assertEquals(expected = mapOf(deletions[3] to "path_lookup/restricted_content"), actual = failures)
     }
 
+    /** A job that never ends would hold the run, and the lock every other run waits on, until the app is closed. */
+    @Test
+    fun `a job still running after several minutes is the network failing`() = runTest {
+        var checks = 0
+        val provider = dropboxProvider { request ->
+            if (request.url.encodedPath.endsWith("/check")) checks++
+            respondJson(if (checks == 0) """{".tag":"async_job_id","async_job_id":"job"}""" else """{".tag":"in_progress"}""")
+        }
+
+        assertFailsWith<SyncNetworkException> { provider.delete(songDeletions(1)) }
+        assertTrue(checks in 300..1_000, "Asked $checks times.")
+    }
+
     @Test
     fun `sends the files of a busy batch again`() = runTest {
         val sentPaths = mutableListOf<List<String>>()
