@@ -25,7 +25,7 @@ class SectionTimeSignatureOpeningTest {
     fun `a meter the section’s groove is not of picked and picked back keeps the groove and its style`() {
         var draft = text
         val merges = mutableListOf<Any?>()
-        val edits = LaneEdits(readingOf = ::BackingDraftReading, onDraftChanged = { merge, change -> merges += merge; draft = change(draft) }, isInert = { false })
+        val edits = LaneEdits(readingOf = ::BackingDraftReading, onDraftChanged = { merge, change -> merges += merge; draft = change(draft) }, isInert = { false }, written = WrittenText())
         val opening = SectionTimeSignatureOpening(draft)
         edits.changeMerged(opening) { opening.picked(1, TimeSignature(3, 4)) { null } }
         assertEquals(emptySet(), BackingDraftReading(draft).playedSectionGrooves)
