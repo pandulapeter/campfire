@@ -11,20 +11,19 @@
 # :presentation — ui/backing
 
 The backing track's arranger (`documentation/plans/backing-track.md`, "What plays"): a grid's heard bars played in a
-style, as the engine's `Accompaniment`, and the styles Campfire ships. The arranger is pure: the caller reads the
-grid, the style, and the shapes, and hands them in. `BackingPlayer` plays it as a layer of the click's engine (its
-rules are `ui/metronome/CLAUDE.md`'s).
+style, as the engine's `Accompaniment`, and the styles Campfire ships. The arranger is pure: the caller hands it all.
+`BackingPlayer` plays it as a layer of the click's engine (its rules are `ui/metronome/CLAUDE.md`'s).
 
 ## The source and the mix
 
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
   its `BackingPitch`), read by `backingLoopOf`: the text's plays (`ChordProPlays`: each shown grid, and each lyric
-  section sung over a grid that grid at its place) one after another (one where no chord sounds with the drums alone;
-  nothing where no chord sounds anywhere), then round, at the first play's `{tempo}` and `{time}` (120 and 4/4 where
-  none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; else the automatic one).
-  A sung play takes its directive's `backing`, else its grid's groove; a grid its start line's, else the song's, where
-  it fits (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks them for the
-  standard guitar.
+  section sung over a grid that grid at its place, `times` over) one after another (one where no chord sounds with the
+  drums alone; nothing where no chord sounds anywhere), then round, at the first play's `{tempo}` and `{time}` (120 and
+  4/4 where none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; else the
+  automatic one). A sung play takes its directive's `backing`, else its grid's groove; a grid its start line's, else the
+  song's, where it fits (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
+  them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing
   again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing
@@ -147,11 +146,11 @@ rules are `ui/metronome/CLAUDE.md`'s).
   most two bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's
   longest held sound (16 s), the next bar then striking it again. A guitar's, a bass's, the keys', or a mallet's `~` is
   struck every bar.
-- **The loop** is the chart's heard bars, every section's in order (its first 4,096 at most). A pattern restarts where
-  each section starts and runs on through its repeat passes; a section of fewer heard bars than the pattern plays its
-  first bars, the loop's wrap being a section's start like any other. So the loop's bar is the chart's, which an edit
-  from the next beat keeps (an edit before the bar heard moves it by as many bars). Each style track is one engine
-  track in its order; an unknown instrument is an empty one at level 0.
+- **The loop** is the chart's heard bars, every play's `SongPlay.bars` in order (its first 4,096 at most, as
+  `songGridBackingOf`'s `heard`). A pattern restarts where each play starts and runs on through its passes; a section of
+  fewer heard bars than the pattern plays its first bars, the loop's wrap being a section's start like any other. So the
+  loop's bar is the chart's, which an edit from the next beat keeps (an edit before the bar heard moves it by as many
+  bars). Each style track is one engine track in its order; an unknown instrument is an empty one at level 0.
 - **Humanizing** is seeded by track and tick, so the same input gives the same hits and an edit leaves the other hits
   as they were. A hit is only moved later (drums at most 4 ms, the rest 10 ms, never past a quarter of its length or
   the loop's end) and shortened by as much, so a held chord still ends on its change.

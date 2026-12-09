@@ -868,12 +868,13 @@ is not shown, for a song with no intro to name. Under way; each part is marked *
 
 - **A lyric section names the grid it is sung over**: `{x_campfire_bars: Intro}`, or with a groove of its own
   `{x_campfire_bars: name="Intro" backing="folk"}` (read as a style line's value is: all quoted attributes, else the
-  whole value is the name). A directive of its own, since an attribute on `{start_of_verse}` is drawn as the label by
+  whole value is the name), played several times in a row with `times` (`{x_campfire_bars: name="Intro" times="4"}`:
+  1 where absent, unreadable, or below 1, at most 16 as a grid's own count; written only past 1). A directive of its own, since an attribute on `{start_of_verse}` is drawn as the label by
   other programs and an unnamed paragraph has no start line. It belongs to the lyric section it stands in (an
   environment, or the paragraph it heads), cuts nothing, is no custom metadata, and is ignored in a section holding a
   grid of its own. The name is a grid's label, else the name of the section an unlabelled grid stands in
   (`{start_of_intro}`), the first match in the file, any case; a name matching nothing plays nothing. Stored values:
-  the directive name and `name`, `backing`.
+  the directive name and `name`, `backing`, `times`.
 - **Only a grid plays, still.** The section borrows the grid's heard bars (repeats expanded), so every duration is
   written, never guessed. The loop is the song's plays in its order (`:libs:chordpro`, the one heard order the loop, the
   song's screen, and the chord lane all read, replacing their three copies): each shown grid at its place, each sung
@@ -890,15 +891,22 @@ is not shown, for a song with no intro to name. Under way; each part is marked *
   `backing`, else its grid's, else the song's; picking one writes the attribute.
 - **The chord heard is lit over its syllable, and the page follows the lyric line**: the section's chords in order are
   matched to the grid's chord changes (neighbours of one name merged on both sides); where they match one to one, each
-  chord over the lyrics has its bars, lit as a grid's bar is and followed as a grid line is. Where they do not, the
-  section still plays and is followed as a whole, nothing lit. This reads the lyrics for display alone; what plays
+  chord over the lyrics has its bars, lit as a grid's bar is and followed as a grid line is. The matching reads every
+  pass of a play. A run of one chord the grid states more often than the lyrics write it (a verse line restarting on
+  `[D]` while the bars before it are still on D) is cut where a lyric line starts on it: that chord takes the statement
+  opening a pass or a grid row (the last such in the run leaving one for each chord after it), and the chord before
+  sounds up to there. Where they do not match, the section still plays and is followed as a whole, nothing lit. This reads the lyrics for display alone; what plays
   is the grid.
 - **Edit backing's chart is the song's parts in order**, each with what plays under it: a grid with its bars as today,
   a lyric section as one row ("Verse 1 · sung over Intro", or "no backing"), whose sheet picks the grid (None first,
-  the grids whose chords match the section's listed first) and the groove. A hidden grid is a section like any other
+  the grids whose chords match the section's listed first) and the groove, and has **Times** (as a grid section's
+  passes) and **Bars of its own**: a hidden grid named for the section, written directly before it, charted from its
+  chords as Chart from chords charts one section, and every section of the same chords sung over it (the way a hidden
+  grid is made without typing; built with the chart). A hidden grid is a section like any other
   with an eye-off mark and "Not shown in the song" on its head; its sheet has **Show in the song**, saying when off
   that it is neither drawn nor played by itself. Where lyric sections with no backing have the chords of a grid, the
-  chart offers them in one press ("7 parts have Intro's chords: sing them over it"). The Backing screen's own draft has
+  chart offers them in one press ("7 parts have Intro's chords: sing them over it"), writing the `times` the match
+  needs. The Backing screen's own draft has
   no lyrics and is unchanged.
 - **The writers keep the names true**: renaming a grid renames the directives naming it, removing one removes them,
   renaming or removing a groove reaches a directive's `backing`, and a groove only a directive plays counts as played.
@@ -934,6 +942,20 @@ mode and trimmed blanks move nothing (a line the page leaves out is followed by 
 is followed to its own place (`SongHeardBar.occurrence`) but lit in both, sharing the ordinal; the chips go on a
 section's first piece only; a comment inside a hidden grid goes with it, others of an emptied section stay. Tests:
 `SongSungLinesTest`, `SungLinePlacesTest`, `RenderSectionsTest`, `PrintLayoutTest`, and `SongSungOverGridTest` (UI).
+
+**Built (times and restated chords):** `SungOver.times` and `SongPlay.times`, `SongPlay.bars` (the grid's heard bars
+that many times, at most 4,096) read by the loop's spans, `songGridBackingOf`'s `heard` (cut at the loop's 4,096 bars;
+`SongHeardBar.index` runs across the passes), the chord lane, and `shortBarsOf`; `withSungOver` takes `times`,
+`withSungTimes` writes it alone by ordinal; `LyricSection.matchingGrids` is `MatchingGrid`s, each with the fewest times
+(1 to 8) its grid must play to match. Decided in building: a chord opens a lyric line when it is the first chord of
+its line, wherever it stands in the words; a statement opens a row when it starts a written row's first bar on its
+downbeat (a pass starts with one, so passes need no telling apart); a run the lyrics write more often than the grid is
+left as before. Tests on Bad Moon Rising (`BadMoonSong`): each verse line is one pass of the intro, the chorus's five
+chords over its hidden grid's eight bars.
+
+**Considered and left out:** naming a slice of a grid (bars 9 to 16 of the solo), which breaks when the grid is
+edited; several grids chained in one section, which a hidden grid of its own says; and a shown instrumental section
+composed of other grids, where other ChordPro programs would draw nothing: a part that is read stays written.
 
 **Reaches step 10:** a span is a play, so a sung section's tempo is the one in force at its own place and its meter its
 grid's; the directive stands inside its section, so the section edits that must learn to carry `{tempo}` and `{time}`

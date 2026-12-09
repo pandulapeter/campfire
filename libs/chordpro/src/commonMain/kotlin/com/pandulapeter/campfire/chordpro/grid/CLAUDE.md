@@ -10,17 +10,14 @@
 # grid
 
 A grid's bars, as written and as heard. **`ChordProGridBars` is the one reading of where a bar begins and ends**: the
-song view's `GridBars` (`:presentation:song-view`) draws from it and `ChordProGridPlayback` plays from it, so drawing and
-playing never disagree about a bar, its bar lines, its volta, or what a `%%` covers.
+song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, so drawing and playing never disagree.
 
 ## Playing order
-
-ChordPro says what the signs are, not how a chart is played; these are Campfire's answers:
 
 - **A played bar lasts one bar of the time signature, and its cells divide it evenly**: `| C G |` in 4/4 is two beats
   of each, `| C . . G |` three and one, two cells in 6/8 two dotted quarters. The module stays meter-free: a bar counts
   `cells`, a consumer scales by its bar length over them, or takes `chordSpans` and `strokeSpans` (fractions of the bar).
-  The backing alone shortens a bar of a chart counted a cell to the beat (`| G . |` in 4/4: `ui/backing`'s `shortBarsOf`).
+  The backing alone shortens a bar counted a cell to the beat (`| G . |` in 4/4: `ui/backing`'s `shortBarsOf`).
 - A chord starts on its cell; `.`, `/`, and a `%` among other cells lengthen the chord before (`/` re-strikes nothing:
   the style decides what is struck); cells before a bar's first chord, and an empty bar, hold the chord before. `C~G`
   splits its cell evenly. `N.C.` and anything before the first chord is silence; a grid where no chord sounds plays its
@@ -48,25 +45,28 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
   are gathered whatever blank lines, comments, breaks, `{transpose}`, `{tempo}`, or `{time}` stand among them, though
   the song view cuts it into runs there, so a repeat across any of them plays as one. Two environments are two grids,
   one with no bar (a strum row alone, an empty one) is not offered, and a recalled chorus adds none.
-- **One loop has one time signature and one tempo**: a grid plays at the `{tempo}` and `{time}` in force at its first
-  line; one written inside it changes nothing heard.
+- **One loop has one time signature and one tempo**: those in force at a grid's first line.
 - **A heard bar is matched to a drawn one** by `environment`, `line` (the parser's, over the environment, empty ones
   not counted), and `bar` (its index on the line); no cutting into runs changes them. A recalled chorus lights too.
-- **Chord names are the given song's**, never transposed here. The song view reads each run's bars by itself, so a
-  `%%` after a blank line, and an empty bar's width, are read per run there and per environment in playing.
+- **Chord names are the given song's**, never transposed here. The song view reads `%%` after a blank line, and an empty
+  bar's width, per run; playing reads them per environment.
 
 ## Sung over a grid, and hidden grids
 
 - **`ChordProPlays.playsOf` is the one heard order** (the loop, the song's screen, the chord lane): each grid not hidden
   at its first line, each section's `SungOver` grid again at the section's first piece, a recall of a sung chorus once
-  more. A play is named by its grid's `environment` and `sung` (the directive's ordinal, null at the grid's own place).
+  more. A play is named by its grid's `environment` and `sung` (the directive's ordinal, null at the grid's own place);
+  its `bars` (the grid's `times` times, at most 4,096) are what every consumer reads, never `grid.bars`.
 - **`{x_campfire_bars}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
   opened (`SectionGroup`); the first readable one counts; ignored (no `SungOver`, no ordinal) in a section holding a
-  grid line. Ordinals count the directives that took effect, in file order. A name is a grid's label, else for an
-  unlabelled one its section's label, else its kind (`intro`); first match, any case, trimmed; none plays nothing.
+  grid line. Ordinals count the directives that took effect, in file order. `times` is 1 to 16, 1 where unreadable. A
+  name is a grid's label, else for an unlabelled one its section's label, else its kind (`intro`); first match, any
+  case, trimmed; none plays nothing.
 - **`x_campfire_hidden="true"`** on a grid's start line (`GridSectionHiding`): any other value is shown.
-- `ChordProSungBars` matches a section's chords to its grid's changes (neighbours of one name merged on both sides;
-  silence inside the grid a change) for display alone.
+- `ChordProSungBars` matches a section's chords to a play's changes, every pass (neighbours of one name merged on both
+  sides; silence inside the grid a change), for display alone. A run the grid states more often than the lyrics is cut
+  where a lyric line's first chord restates it, at the last statement opening a written row (a pass opens one) that
+  leaves one for each chord after it.
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
   unnamed paragraph's first line. Relabelling a grid renames the directives that found it; removing it removes them; a
@@ -78,7 +78,7 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
 
 - **The lane is the written bars, never the heard ones**, named as `GridPlayedBar` names them, so the bar heard lights
   its lane bar. Repeats, voltas, counts, `%`, and `%%` stay as written, and an edit inside a repeat changes every pass.
-- **Every other line and character is kept**; writing what was read, or anything twice, changes nothing.
+- **Every other line and character is kept**; writing what was read changes nothing.
 - **A strum row (`|S`) keeps its strokes under their bars**: its bar goes and comes with the chord bar, and cells are
   spread over the strum bar's count where they divide it (`C G` over four strokes is `C . G .`). A `|s` row is left.
 - The grid's last bar is never removed: a grid with no line would renumber the ones after it.
@@ -99,9 +99,8 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
   repeat is a plain bar line once the repeat is taken off.
 - **A chart grows as a chart is written**: a bar appended ends the last row until it holds four bars (or the first
   row's number, where more), then starts a row inside the section's repeat.
-- A section is moved by swapping it with its neighbour, whatever stands between them (a song's lyrics) staying put, one
-  left open getting its `{end_of_grid}` so it takes no line in; a section removed takes one blank line with it; the
-  last section is never removed.
+- A section moves by swapping with its neighbour, what stands between them staying put, one left open getting its
+  `{end_of_grid}`; a section removed takes one blank line with it; the last one is never removed.
 - **A new section never lands inside a song's section** (`GridSectionPlaces`): one added after a grid inside a
   `{start_of_chorus}` goes after the chorus's end, and a chart inserted at a line (`withChartInserted`, above
   `chartLineOf`, a song's first section) goes before the start of the section or grid that line stands in.
