@@ -167,6 +167,25 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a library made while the old one is in the trash merges into it once restored and goes a day later`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "old.cho", "old".encodeToByteArray(), expectedRevision = null))
+        val restored = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(restored.id, trashed = true)
+        assertTrue(device.list().files.isEmpty())
+        assertEquals(expected = 12, actual = drive.allFiles().count { it.isFolder })
+        written(device.upload(SONGS, "gap.cho", "gap".encodeToByteArray(), expectedRevision = null))
+        drive.update(restored.id, trashed = false)
+        repeat(2) { assertEquals(expected = setOf("old.cho", "gap.cho"), actual = device.list().files.map { it.name }.toSet()) }
+        assertTrue(drive.allFiles().filter { !it.isFolder }.all { drive.file(it.parents.single())!!.parents == listOf(restored.id) })
+        drive.elapsed = 25.hours
+        written(device.upload(SONGS, "later.cho", "later".encodeToByteArray(), expectedRevision = null))
+        repeat(2) { device.list() }
+        assertEquals(expected = 6, actual = drive.allFiles().count { it.isFolder && !it.trashed })
+        assertEquals(expected = setOf("old.cho", "gap.cho", "later.cho"), actual = drive.provider().list().files.map { it.name }.toSet())
+    }
+
+    @Test
     fun `a library deleted for good while the device that made it is running is made again under a new id`() = runTest {
         val device = drive.provider().also { it.list() }
         written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
