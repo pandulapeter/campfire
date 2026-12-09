@@ -32,6 +32,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.pandulapeter.campfire.di.loadOfflineDefinitions
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
+import com.pandulapeter.campfire.domain.api.sync.SynchronizeOnReturnUseCase
 import com.pandulapeter.campfire.presentation.ui.CampfireDesktopApp
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.ScreenTour
@@ -55,6 +56,7 @@ import kotlin.system.exitProcess
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.mp.KoinPlatform
 
 /**
  * @param args Paths and `campfire://` links handed over by the operating system, which is how "open with", the
@@ -248,6 +250,11 @@ private fun WindowInputEffects(
         }
         window.addWindowFocusListener(focusListener)
         onDispose { window.removeWindowFocusListener(focusListener) }
+    }
+    DisposableEffect(window) {
+        val wakeReturn = WakeReturn(onReturned = { KoinPlatform.getKoin().get<SynchronizeOnReturnUseCase>().invoke() })
+        window.addWindowFocusListener(wakeReturn)
+        onDispose { window.removeWindowFocusListener(wakeReturn) }
     }
     // A pinch on a Mac's trackpad resizes the text of a song, or zooms the page of the PDF preview, the way
     // Ctrl / Cmd + scroll does, which is what Windows makes of a pinch on its touchpads and so needs nothing of

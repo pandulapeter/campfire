@@ -45,6 +45,9 @@ only.
   `init`: the JDK doesn't relayout a shown window. Window buttons follow the app's theme, or they are near invisible.
 - **The JetBrains Runtime is required** and must be installed locally (foojay has no JBR 21): without it a JDK 21
   builds with a warning, but every release task fails.
+- Compose maps only minimizing to the lifecycle (ON_STOP / ON_START), so a machine slept with the window open tells the
+  app nothing: `WakeReturn` asks for the return run (which restarts the dead change feed) when the window regains the
+  focus after a sleep (the wall clock ahead of the monotonic one) or after five minutes unfocused.
 - Area uncovered by a fast resize is painted with the theme background (`setUndrawnAreaColor`), on Windows on every
   component (Swing repaints with its panel gray otherwise).
 
