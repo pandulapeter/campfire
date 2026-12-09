@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.painterResource
  * as new… (Ctrl / Cmd + Shift + S), Save as
  * song…, New groove (a blank groove in place of the draft's, the rest of the draft kept, one undo step), Start over (the
  * whole starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu:
- * the pill has no room for more buttons. The editor's Backing pane has no Save, Save as song…, or Start over (each left
+ * the pill has no room for more buttons. The editor's Visual pane has no Save, Save as song…, or Start over (each left
  * null): its Save and its Revert are the editor's; its Save as new… keeps the song's style as a library groove.
  */
 @Composable

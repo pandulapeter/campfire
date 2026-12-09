@@ -38,7 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.workbench.rememberNewGroove
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The editor's Backing page: the Backing screen's Visual page (the groove, the tempo, and the chart, `ui/workbench`)
+ * The editor's Visual pane: the Backing screen's Visual page (the groove, the tempo, and the chart, `ui/workbench`)
  * on the field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Its menu
  * holds Save as new… (the groove edited kept as a library groove), New groove, and the Preferences; the song itself is
@@ -105,7 +105,7 @@ internal fun EditorBackingPage(
     )
 }
 
-/** Chart from chords over the Backing page of a song with chords but no grid, while it waits on an answer. */
+/** Chart from chords over the Visual pane of a song with chords but no grid, while it waits on an answer. */
 @Composable
 private fun ChartFromChordsHost(
     backing: EditorBacking,

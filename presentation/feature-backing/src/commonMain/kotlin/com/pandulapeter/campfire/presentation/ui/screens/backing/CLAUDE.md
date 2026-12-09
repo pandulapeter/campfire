@@ -88,6 +88,6 @@
 - **Undo and Redo** (the pill's buttons, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar, no confirmation.
-- **A song's backing** is edited on the song editor's Backing pane (`ui/screens/songEditor`), the same workbench
+- **A song's backing** is edited on the song editor's Visual pane (`ui/screens/songEditor`), the same workbench
   (`BackingWorkbench`) over the editor's text; the song menu's Edit backing opens it, and the retired Edit backing's
   route `song/…/backing` opens the editor there.

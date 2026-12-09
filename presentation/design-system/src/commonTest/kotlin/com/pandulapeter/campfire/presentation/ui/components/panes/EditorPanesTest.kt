@@ -29,8 +29,8 @@ class EditorPanesTest {
 
     @Test
     fun `the backing shows while it is offered and the text in its place once it is not`() {
-        assertEquals(EditorPanes.BACKING, shownPanes(selected = EditorPanes.BACKING, hasRoomForSplitPanes = false, isBackingOffered = true))
-        assertEquals(EditorPanes.EDIT, shownPanes(selected = EditorPanes.BACKING, hasRoomForSplitPanes = true, isBackingOffered = false))
+        assertEquals(EditorPanes.VISUAL, shownPanes(selected = EditorPanes.VISUAL, hasRoomForSplitPanes = false, isBackingOffered = true))
+        assertEquals(EditorPanes.EDIT, shownPanes(selected = EditorPanes.VISUAL, hasRoomForSplitPanes = true, isBackingOffered = false))
     }
 
     @Test
@@ -38,7 +38,7 @@ class EditorPanesTest {
         assertEquals(EditorPanes.EDIT, EditorPanes.Saver.restore("EDIT"))
         assertEquals(EditorPanes.PREVIEW, EditorPanes.Saver.restore("PREVIEW"))
         assertEquals(EditorPanes.SPLIT, EditorPanes.Saver.restore("SPLIT"))
-        assertEquals(EditorPanes.BACKING, EditorPanes.Saver.restore("BACKING"))
+        assertEquals(EditorPanes.VISUAL, EditorPanes.Saver.restore("VISUAL"))
     }
 
     @Test

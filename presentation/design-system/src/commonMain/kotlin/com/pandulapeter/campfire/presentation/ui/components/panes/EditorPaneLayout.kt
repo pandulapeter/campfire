@@ -21,8 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * The editor's [panes]: [editor] and [preview] side by side for Split, else the one shown ([backing] for the song's
- * backing), crossfading from one to another.
+ * The editor's [panes]: [editor] and [preview] side by side for Split, else the one shown ([visual] for the song edited as it
+ * is drawn), crossfading from one to another.
  */
 @Composable
 fun EditorPaneLayout(
@@ -30,7 +30,7 @@ fun EditorPaneLayout(
     panes: EditorPanes,
     editor: @Composable (Modifier) -> Unit,
     preview: @Composable (Modifier) -> Unit,
-    backing: @Composable (Modifier) -> Unit,
+    visual: @Composable (Modifier) -> Unit,
 ) = if (panes == EditorPanes.SPLIT) {
     Row(modifier = modifier) {
         editor(Modifier.weight(1f).fillMaxHeight())
@@ -45,7 +45,7 @@ fun EditorPaneLayout(
     ) { shown ->
         when (shown) {
             EditorPanes.PREVIEW -> preview(Modifier.fillMaxSize())
-            EditorPanes.BACKING -> backing(Modifier.fillMaxSize())
+            EditorPanes.VISUAL -> visual(Modifier.fillMaxSize())
             else -> editor(Modifier.fillMaxSize())
         }
     }

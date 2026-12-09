@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.replaceAll
 
 /**
- * The editor's field as the Backing page's draft sees it. The draft is the song's text in the standard notation, a
+ * The editor's field as the Visual pane's draft sees it. The draft is the song's text in the standard notation, a
  * built-in the song or a section names by its id alone opened as a copy the step grid edits ([draftTextOf],
  * `SongBackingText.openedTextOf`); the field is the reader's notation, a groove equal to a built-in named by its id again
  * ([fieldTextOf], `SongBackingText.savedTextOf`), as a song names one.
@@ -39,7 +39,7 @@ internal class EditorBackingField(
     private var lastMerge: Any? = null
     private var lastWritten: String? = null
 
-    /** The draft the Backing page edits of the field's [text]. */
+    /** The draft the Visual pane edits of the field's [text]. */
     fun draftTextOf(text: String) = SongBackingText.openedTextOf(songRenderer.fileTextOf(text, notation), builtIns, startingChart = emptyList())
 
     /** What the field holds of the draft's [text]. */

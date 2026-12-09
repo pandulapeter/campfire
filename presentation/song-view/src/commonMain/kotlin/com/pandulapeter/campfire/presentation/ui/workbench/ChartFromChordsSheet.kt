@@ -68,7 +68,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Chart from chords, what the editor's Backing pane offers once on a song with chords but no grid: Show the chart in the song (off by
+ * Chart from chords, what the editor's Visual pane offers once on a song with chords but no grid: Show the chart in the song (off by
  * default), then the song's [sections] in the order they are sung, each named as the song names it and with a switch to
  * leave it out, its lines' chords under it, each with a stepper of its bars, which start at the bars per chord picked for
  * the whole sheet (1, 2, or 4). Off, the sections of one chord sequence share one hidden grid, so a section repeating an

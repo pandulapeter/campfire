@@ -33,7 +33,7 @@ them to its draft and player); they live here so that an interactive editor of a
   the grooves offered; its Groove, a pill naming it or the song's, opening the caller's picker (the grooves of its
   meter); the times it plays, 1 to 4 (its own where more),
   written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
-  Remove while another section is left (no Move and no drag on the editor's Backing pane, whose song keeps its order). The sheet
+  Remove while another section is left (no Move and no drag on the editor's Visual pane, whose song keeps its order). The sheet
   follows a moved section. **A section is dragged** by the handle at
   its head's start or a long press on its name, while another is left, lifted as a setlist's row is but
   slower (its whole card changes tone, `DraggedSection`), felt as it lifts,
@@ -42,7 +42,7 @@ them to its draft and player); they live here so that an interactive editor of a
   the section staying under the finger.
   **Add section** (under the last) is a
   dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
-- **A song's chart is its parts in order** (`SongChartParts`, the editor's Backing pane only): each lyric section (`chartPartsOf`, by
+- **A song's chart is its parts in order** (`SongChartParts`, the editor's Visual pane only): each lyric section (`chartPartsOf`, by
   `gridsBefore`; a recall left out, as it plays and is edited as its chorus) is a row (`SungPartRow`) named as the song
   view names it, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first words),
   over "Sung over Intro" or "No backing" and its own groove, its times beside the name, lit with its pass while heard

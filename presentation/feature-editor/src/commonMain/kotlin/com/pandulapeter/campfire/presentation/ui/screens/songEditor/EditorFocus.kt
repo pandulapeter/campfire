@@ -69,7 +69,7 @@ internal fun rememberEditorFocus(panes: EditorPanes, textFieldState: TextFieldSt
         }
         hasOpened = true
     }
-    // A sheet or a menu over the Backing pane takes the focus as it opens and gives it to nothing as it closes, which
+    // A sheet or a menu over the Visual pane takes the focus as it opens and gives it to nothing as it closes, which
     // would leave the editor's keys (its undo above all) unheard until something in it is clicked.
     val isCovered = LocalOverlayState.current.isAnyMenuOpen
     LaunchedEffect(panes.isFieldShown, isCovered) {

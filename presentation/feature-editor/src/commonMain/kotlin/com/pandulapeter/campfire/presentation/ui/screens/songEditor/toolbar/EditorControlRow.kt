@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.song_editor_split
@@ -59,7 +59,7 @@ internal fun EditorControlRow(
         EditorPanes.EDIT to stringResource(Res.string.backing_view_text),
         EditorPanes.PREVIEW to stringResource(Res.string.song_editor_preview),
         if (hasRoomForSplitPanes) EditorPanes.SPLIT to stringResource(Res.string.song_editor_split) else null,
-        if (isBackingOffered) EditorPanes.BACKING to stringResource(Res.string.backing) else null,
+        if (isBackingOffered) EditorPanes.VISUAL to stringResource(Res.string.backing_view_visual) else null,
     )
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     ControlRowLayout(

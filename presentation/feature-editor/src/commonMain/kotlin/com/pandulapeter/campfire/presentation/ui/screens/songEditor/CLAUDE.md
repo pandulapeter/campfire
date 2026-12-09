@@ -17,9 +17,9 @@ and revert all edit the field (one undo step each).
 
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
-  Text / Preview / Split / Backing, the two controls that do not write at the caret, so they stay when the rest folds.
+  Text / Preview / Split / Visual, the two controls that do not write at the caret, so they stay when the rest folds.
 - Split (Text beside Preview) is offered only at `WindowSize.EXPANDED` but is the default; a window that narrows only
-  *shows* Text, so widening returns to both panes. Backing is offered while the Backing tracks are on (a switched-off
+  *shows* Text, so widening returns to both panes. Visual is offered while the Backing tracks are on (a switched-off
   feature only *shows* Text). The pane choice is drawn whenever the row is, so the stepper is never alone; where its
   labels would not fit whole beside the stepper (three segments at 360dp), it takes a line of its own under it.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
@@ -75,7 +75,7 @@ key leaves numbers nothing to count from.
   of scrolling.
 - Ctrl / Cmd + S is heard by the whole editor, which takes focus on open and whenever panes change, except that a field
   being typed in keeps focus across a change that still shows it (rotation, resize across Split).
-- Insertion rows leave whenever the field is not shown (Preview, Backing).
+- Insertion rows leave whenever the field is not shown (Preview, Visual).
 - An editor opened on a selection (a shared song's filled-in title) focuses the field, asks for the keyboard, and
   scrolls to the selection once the keyboard has settled, so the first key typed replaces it.
 - **Bold, Italic, and Underline toggle** (tested): tags around or at the ends of the selection that set the style in any
@@ -87,7 +87,7 @@ key leaves numbers nothing to count from.
   positions are the text's; marks follow later edits, those inside one dropped until the next check. The page is
   `AbcRenderer.TEXT_LINE_WIDTH` wide, so only the text breaks lines.
 
-## Backing (`backing/`)
+## Visual (`backing/`)
 
 - The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: Groove, Tempo,
   and Chart, no Text view and no undo of its own. Each edit is a whole-text rewrite of the field that keeps the caret
@@ -95,7 +95,7 @@ key leaves numbers nothing to count from.
   edits (the tempo's slider) is one undo step. A built-in groove is written by its name alone, never expanded into the song.
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
   next beat and stops when the page is left. Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a
-  groove, the song untouched), New groove, and Preferences; the key shown, the sections unmoved. Opened on Backing by the
+  groove, the song untouched), New groove, and Preferences; the key shown, the sections unmoved. Opened on Visual by the
   song menu's Edit backing (`SongEditor.startsOnBacking`; a draft reopened at a second start opens on Text).
 - A song with no grid shows only Add section. One with chords and no grid is offered **Chart from chords** once per
   editor (`ChartFromChordsSheet`): Show the chart in the song (off), its sung sections, recalls included, each a switch,

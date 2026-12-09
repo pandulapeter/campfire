@@ -181,7 +181,7 @@ internal fun LoadedSongEditor(
     // Split is only offered where two panes fit, but the choice survives a window that narrows and widens again
     // rather than being forgotten the moment it cannot be honored.
     val hasRoomForSplitPanes = windowSize == WindowSize.EXPANDED
-    var selectedPanes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking) EditorPanes.BACKING else EditorPanes.SPLIT) }
+    var selectedPanes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking) EditorPanes.VISUAL else EditorPanes.SPLIT) }
     val isBackingOffered = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
     val panes = shownPanes(selected = selectedPanes, hasRoomForSplitPanes = hasRoomForSplitPanes, isBackingOffered = isBackingOffered)
     val hasSideBySidePreview = panes == EditorPanes.SPLIT

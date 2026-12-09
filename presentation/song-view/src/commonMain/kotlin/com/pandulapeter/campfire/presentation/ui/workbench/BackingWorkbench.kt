@@ -53,7 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIcon
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the Backing screen and the song editor's Backing page share: the [session]'s text edited and played. Pinned at
+ * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. Pinned at
  * the top, the choice of Visual, one page of two parts, the groove (its step grid) over the chart (the tempo, the key,
  * and the sections), or Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the
  * click, and the [menu] on the search pill's spot, and play and stop (on the New button's spot, as the Metronome's). The
@@ -88,7 +88,7 @@ fun BackingWorkbench(
     val density = LocalDensity.current
     SideEffect { sectionDragScroll.bottomInset = with(density) { contentPadding.calculateBottomPadding().toPx() } }
     // The groovebox's draft is read with the preferences, which the launch screen waits for; a song's text is read as
-    // the editor's Backing pane opens, and the pane shows nothing for that moment.
+    // the editor's Visual pane opens, and the pane shows nothing for that moment.
     val draft = text ?: return
     val edits = remember(session) { BackingEdits(session) }
     val preferences by userPreferences.collectAsStateWithLifecycle()

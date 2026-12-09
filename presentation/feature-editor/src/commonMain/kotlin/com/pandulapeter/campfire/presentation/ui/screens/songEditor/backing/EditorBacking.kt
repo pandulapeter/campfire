@@ -38,7 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 
 /**
- * The editor's Backing page as the editor keeps it while its panes change places: the [session] editing and playing
+ * The editor's Visual pane as the editor keeps it while its panes change places: the [session] editing and playing
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
  * scrolled to, and whether Chart from chords has been offered yet.
  */
@@ -53,7 +53,7 @@ internal class EditorBacking(
     private var isChartFromChordsOffered = false
 
     /**
-     * The sections of a song with chords but no grid, which Chart from chords offers the first time the Backing page
+     * The sections of a song with chords but no grid, which Chart from chords offers the first time the Visual pane
      * opens on it ([offerChartFromChords]), null once answered and where it is not offered.
      */
     var chartFromChords by mutableStateOf<List<SungSection>?>(null)
@@ -103,7 +103,7 @@ internal class EditorBacking(
 }
 
 /**
- * The editor's Backing page over [textFieldState], whose [text] it follows, null until the built-in grooves have been
+ * The editor's Visual pane over [textFieldState], whose [text] it follows, null until the built-in grooves have been
  * read, which the draft opens a built-in named by its id alone as a copy of.
  */
 @Composable

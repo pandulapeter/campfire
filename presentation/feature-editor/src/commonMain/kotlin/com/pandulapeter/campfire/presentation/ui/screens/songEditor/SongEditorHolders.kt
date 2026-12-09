@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * What the song editor uses of the view model, which the shell hands it so that no file of the screen takes the view
- * model itself; its Backing page shares the grooves and the backing player ([metronomeController]) with the Backing
+ * model itself; its Visual pane shares the grooves and the backing player ([metronomeController]) with the Backing
  * screen.
  */
 @Immutable

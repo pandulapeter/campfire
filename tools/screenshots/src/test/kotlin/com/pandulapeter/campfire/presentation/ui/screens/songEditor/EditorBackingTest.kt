@@ -20,7 +20,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
@@ -41,7 +41,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The editor's Backing pane, opened by the song menu's Edit backing: an edit there is the editor's own, written by its
+ * The editor's Visual pane, opened by the song menu's Edit backing: an edit there is the editor's own, written by its
  * Save with every other line kept (a section added landing after the chorus whose grid is the song's last), taken back
  * by the bar's Undo, thrown away by the editor's Discard, and kept by its draft across a second start.
  */
@@ -68,10 +68,10 @@ internal class EditorBackingTest {
         waitForIdle()
 
         restart()
-        // The draft reopens the editor as any draft does, on its text, from which the Backing pane is one press away.
-        val backingPane = hasText(string(Res.string.backing)) and hasClickAction()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(backingPane).fetchSemanticsNodes().isNotEmpty() }
-        tap(backingPane)
+        // The draft reopens the editor as any draft does, on its text, from which the Visual pane is one press away.
+        val visualPane = hasText(string(Res.string.backing_view_visual)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(visualPane).fetchSemanticsNodes().isNotEmpty() }
+        tap(visualPane)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         onNode(sectionOf(bridge)).performScrollTo().assertExists("The section added is gone after a second start.")
@@ -79,7 +79,7 @@ internal class EditorBackingTest {
     }
 
     @Test
-    fun `Save writes a section added on the Backing page after the chorus holding the last grid and keeps every other line`() = runAppTest(
+    fun `Save writes a section added on the Visual pane after the chorus holding the last grid and keeps every other line`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openBacking()
@@ -96,7 +96,7 @@ internal class EditorBackingTest {
     }
 
     @Test
-    fun `the bar’s Undo takes back a section added on the Backing page`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
+    fun `the bar’s Undo takes back a section added on the Visual pane`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
         openBacking()
         addBridge()
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
@@ -120,7 +120,7 @@ internal class EditorBackingTest {
         tap(addSection)
         tap(hasText(bridge) and hasClickAction() and hasAnyAncestor(isPopup()))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(sectionOf(bridge)).performScrollTo().assertExists("The section added is not on the Backing page.")
+        onNode(sectionOf(bridge)).performScrollTo().assertExists("The section added is not on the Visual pane.")
     }
 
     private fun AppTestScope.sectionOf(label: String) = hasContentDescription(text(Res.string.backing_section_edit, label))

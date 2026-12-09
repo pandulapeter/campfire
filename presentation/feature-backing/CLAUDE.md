@@ -10,6 +10,6 @@
 # :presentation:feature-backing
 
 The Backing screen (`ui/screens/backing`): the groovebox, a backing track played over a chord grid while its style is
-edited as a step grid (the song editor's Backing pane shows the same workbench on a song's own file). The chord lane
+edited as a step grid (the song editor's Visual pane shows the same workbench on a song's own file). The chord lane
 and its sheets are `:presentation:song-view`'s `ui/chart`, and the workbench is its `ui/workbench`. The draft it edits, the arranger, and the player are `:presentation:music`'s
 `ui/backing`, whose `CLAUDE.md` holds their rules; the plan is `documentation/plans/backing-track.md` (steps 7 and 8).
