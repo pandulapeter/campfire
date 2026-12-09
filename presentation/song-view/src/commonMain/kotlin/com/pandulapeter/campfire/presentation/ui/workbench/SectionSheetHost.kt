@@ -46,6 +46,7 @@ internal fun SectionSheetHost(
 ) {
     var removed by remember { mutableStateOf<Pair<Int, GridSection>?>(null) }
     var isPickingGroove by remember { mutableStateOf(false) }
+    var timeOpening by remember { mutableStateOf<Pair<Any, SectionTimeSignatureOpening>?>(null) }
     val index = removed?.first ?: openedSection ?: return
     val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
     val isRemoved = removed != null
@@ -88,10 +89,11 @@ internal fun SectionSheetHost(
             // A run of steps, taps, and typed values on one section's stepper is one undo step, as the song's tempo is.
             editMerged(SectionTempoEdit(section.environment)) { current -> withTempo(current, index, bpm) }
         },
-        onTimeSignatureChanged = { timeSignature ->
+        onTimeSignatureChanged = { timeSignature, sheet ->
             println("Backing section time signature set: $timeSignature")
-            edit { current ->
-                withTimeSignature(current, index, timeSignature) { id -> grooves.builtIns.value?.firstOrNull { it.first == id }?.second }
+            val opening = timeOpening?.takeIf { it.first === sheet }?.second ?: SectionTimeSignatureOpening(reading.text).also { timeOpening = sheet to it }
+            editMerged(opening) { _ ->
+                opening.picked(index, timeSignature) { id -> grooves.builtIns.value?.firstOrNull { it.first == id }?.second }
             }
         },
         onDuplicate = {

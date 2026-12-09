@@ -81,7 +81,7 @@ fun BackingSectionSheet(
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
     onTempoChanged: (bpm: Int?) -> Unit,
-    onTimeSignatureChanged: (TimeSignature) -> Unit,
+    onTimeSignatureChanged: (picked: TimeSignature, sheet: Any) -> Unit,
     onDuplicate: () -> Unit,
     onMoved: ((offset: Int) -> Unit)?,
     onRemove: () -> Unit,

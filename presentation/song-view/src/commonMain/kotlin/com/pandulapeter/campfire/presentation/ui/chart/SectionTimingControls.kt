@@ -58,21 +58,22 @@ data class SectionTiming(
  * The section's tempo, on the stepper the song's tempo is set with, and its time signature, on a pill opening the shared
  * picker. A tempo of its own is drawn highlighted, its reset going back to the one in force before it; a time signature
  * picked as the one before it takes its own away by itself, so it needs no reset. The opening section's are the song's,
- * drawn plainly with no reset.
+ * drawn plainly with no reset. Every pick names the opening of the sheet it was made in (`sheet`, one object per opening),
+ * so that its picks can be one undo step, each worked out from the draft the sheet opened on.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SectionTimingControls(
     timing: SectionTiming,
     onTempoChanged: (bpm: Int?) -> Unit,
-    onTimeSignatureChanged: (TimeSignature) -> Unit,
+    onTimeSignatureChanged: (picked: TimeSignature, sheet: Any) -> Unit,
 ) {
-    var isPickingTime by remember { mutableStateOf(false) }
+    var timeSheet by remember { mutableStateOf<Any?>(null) }
     val timeTitle = stringResource(Res.string.metronome_time_signature)
-    if (isPickingTime) {
+    timeSheet?.let { sheet ->
         CampfireBottomSheet(
             title = timeTitle,
-            onDismiss = { isPickingTime = false },
+            onDismiss = { timeSheet = null },
         ) { contentPadding ->
             CountAsOverlay()
             val scrollState = rememberScrollState()
@@ -85,7 +86,7 @@ internal fun SectionTimingControls(
                     .padding(contentPadding)
                     .padding(top = 8.dp, bottom = 8.dp),
                 timeSignature = timing.timeSignature,
-                onChange = onTimeSignatureChanged,
+                onChange = { picked -> onTimeSignatureChanged(picked, sheet) },
             )
         }
     }
@@ -107,7 +108,7 @@ internal fun SectionTimingControls(
         PickerChip(
             text = timing.timeSignature.toString(),
             onClickLabel = timeTitle,
-            onClick = { isPickingTime = true },
+            onClick = { timeSheet = Any() },
         )
     }
 }
