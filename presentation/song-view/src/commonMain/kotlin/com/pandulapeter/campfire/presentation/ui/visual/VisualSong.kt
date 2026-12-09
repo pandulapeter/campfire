@@ -1,0 +1,116 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.language.textDirection
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.presentation.ui.chart.AddSectionButton
+import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.LaneSection
+import com.pandulapeter.campfire.presentation.ui.chart.LitPlace
+import com.pandulapeter.campfire.presentation.ui.chart.LitSung
+import com.pandulapeter.campfire.presentation.ui.chart.ReorderableSections
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
+import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
+import com.pandulapeter.campfire.presentation.ui.chart.SongPart
+import com.pandulapeter.campfire.presentation.ui.chart.SungSuggestionRow
+import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
+import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
+
+/**
+ * The song of the editor's Visual pane, drawn as it is sung and edited in place: under the suggestions to sing sections
+ * over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of grids as the
+ * chord lane's sections ([LaneSection]), any other its head and lines ([VisualLyricPart]), every part dragged by its
+ * head's handle or a long press on its name, then Add section. The bar heard and the lyric section sung over a grid
+ * are lit, read here ([readLitBar], [readLitPass], [readLitSung]) so that a beat recomposes this alone.
+ */
+@Composable
+fun VisualSong(
+    modifier: Modifier = Modifier,
+    song: ChordProSong,
+    parts: SongChartParts,
+    lane: ChordLane?,
+    songGroove: String?,
+    sectionDragScroll: SectionDragScroll,
+    readLitBar: () -> Int?,
+    readLitPass: () -> Int?,
+    readLitSung: () -> LitSung?,
+    notation: ChordNotation,
+    actions: VisualSongActions,
+) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
+    val styles = rememberVisualLineStyles(song.textDirection)
+    if (lane != null) {
+        parts.suggestions.forEach { suggestion ->
+            val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
+            SungSuggestionRow(
+                count = suggestion.sections.size,
+                gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index) } ?: suggestion.name,
+                onTake = { actions.onSuggestionTaken(suggestion.environment) },
+            )
+        }
+    }
+    val lit = lane?.let { LitPlace(lane = it, bar = readLitBar(), pass = readLitPass()) }
+    val litSung = readLitSung()
+    ReorderableSections(
+        items = parts.parts,
+        sectionDragScroll = sectionDragScroll,
+        onMoved = actions.onPartDragged,
+    ) { _, part, head, handle, isReorderable ->
+        when (part) {
+            is SongPart.Grids -> if (lane != null && lit != null) {
+                part.sections.forEachIndexed { place, section ->
+                    // The block moves whole, by the head of its first grid.
+                    val isFirst = place == 0
+                    LaneSection(
+                        lane = lane,
+                        index = section,
+                        songParts = parts,
+                        songGroove = songGroove,
+                        lit = lit,
+                        headModifier = if (isFirst) head else Modifier,
+                        handleModifier = if (isFirst) handle else Modifier,
+                        isReorderable = isReorderable && isFirst,
+                        notation = notation,
+                        onBarClicked = actions.onBarClicked,
+                        onBarAdded = actions.onBarAdded,
+                        onSectionClicked = actions.onSectionClicked,
+                    )
+                }
+            }
+            is SongPart.Lyrics -> {
+                val backing = lane?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
+                val isLit = litSung != null && litSung.ordinal == backing?.ordinal
+                VisualLyricPart(
+                    part = part,
+                    title = visualPartTitleOf(parts, part),
+                    backing = backing,
+                    gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid) } },
+                    sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
+                    litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
+                    isLit = isLit,
+                    head = head,
+                    handle = handle,
+                    isReorderable = isReorderable,
+                    notation = notation,
+                    styles = styles,
+                    actions = actions,
+                )
+            }
+        }
+    }
+    AddSectionButton(onSectionAdded = actions.onSectionAdded)
+}

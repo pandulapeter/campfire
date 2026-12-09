@@ -115,7 +115,7 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   between; on song details the header keeps that tap, so it never steps the song (everywhere else on the song does).
   Where there is no toggle (performance mode, read only mode) the header takes nothing and steps like the rest.
   Buttons inside the song (a missing picture's, the part picker, the cut-song notice) keep their taps; chord names in
-  the lyrics have no gesture. Breadcrumbs (kinds only): `Fold: …`, and `Picture: …`.
+  the lyrics have no gesture here (the editor's Visual pane reads where they were drawn, `LyricLinePlacement`). Breadcrumbs (kinds only): `Fold: …`, and `Picture: …`.
 - A fold re-measures only its section, and is staged (`FoldStage`): a fold fades its body out in place first and is
   saved only then (its chevron turns at once), so the page closes the gap with nothing fading; an unfold is saved at
   once and its body fades in once the page has mostly made room (`fadingIn`'s delay). Only opacity is animated: a

@@ -20,6 +20,9 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
@@ -34,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
+import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
 import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.save
@@ -50,7 +54,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The editor's Backing chart as a song's parts: the suggestion sings every verse matching the intro over it in one press; a
+ * The editor's Visual pane as a song's parts: the suggestion sings every verse matching the intro over it in one press; a
  * lyric section's Bars of its own writes a hidden grid, marked on the chart and not drawn on the song's screen, which
  * Show in the song brings back.
  */
@@ -82,9 +86,9 @@ internal class EditorBackingSungTest {
         openSong()
         assertEquals(1, labelCount(), "The chorus's name is not drawn once before the edit.")
         openEditBacking()
-        val chorusRow = hasText(CHORUS) and hasClickAction()
-        onNode(chorusRow).performScrollTo()
-        tap(chorusRow)
+        val chorusPencil = hasContentDescription(text(Res.string.backing_section_edit, CHORUS)) and hasClickAction()
+        onNode(chorusPencil).performScrollTo()
+        tap(chorusPencil)
         val ownBars = hasText(string(Res.string.backing_own_bars)) and hasClickAction() and inSheet
         onNode(ownBars).performScrollTo()
         tap(ownBars)
@@ -103,9 +107,10 @@ internal class EditorBackingSungTest {
         assertEquals(1, labelCount(), "The hidden grid is drawn on the song's screen.")
 
         openEditBacking()
+        // The hidden grid is named as its part, and drawn before it.
         val pencil = hasContentDescription(text(Res.string.backing_section_edit, CHORUS)) and hasClickAction()
-        onNode(pencil).performScrollTo()
-        tap(pencil)
+        onAllNodes(pencil)[0].performScrollTo()
+        onAllNodes(pencil)[0].performTouchInput { click() }
         tap(hasText(string(Res.string.backing_show_in_song)) and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         pressBack()
@@ -125,7 +130,8 @@ internal class EditorBackingSungTest {
         val ownBars = hasText(string(Res.string.backing_own_bars)) and hasClickAction() and inSheet
         onNode(ownBars).performScrollTo()
         tap(ownBars)
-        val sungOverOwnBars = hasText(CHORUS) and isSelected() and inSheet
+        // The section's own name is a selected chip of the sheet too, so the choice is the one its chords match.
+        val sungOverOwnBars = hasText(CHORUS) and hasText(string(Res.string.backing_sung_matching)) and isSelected() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sungOverOwnBars).fetchSemanticsNodes().isNotEmpty() }
 
         // The key reaches the sheet and the screen under it alike, as a keyboard's would whichever holds the focus.
@@ -143,14 +149,15 @@ internal class EditorBackingSungTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_hidden))).fetchSemanticsNodes().isEmpty() }
         openPart(CHORUS)
         onNode(hasText(string(Res.string.backing_no_backing)) and isSelected() and inSheet).assertExists("The part is still sung over the bars Undo took away.")
-        onNode(hasText(CHORUS) and isSelected() and inSheet).assertDoesNotExist()
+        onNode(hasText(CHORUS) and hasText(string(Res.string.backing_sung_matching)) and isSelected() and inSheet).assertDoesNotExist()
     }
 
-    /** Opens the sheet of the lyric part named [title] on the chart. */
+    /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */
     private fun AppTestScope.openPart(title: String) {
-        val row = hasText(title) and hasClickAction() and !inSheet
-        onNode(row).performScrollTo()
-        tap(row)
+        // A grid of the part's own bars is named as it is and drawn before it, so the part's is the last.
+        val pencil = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction() and !inSheet
+        onAllNodes(pencil).onLast().performScrollTo()
+        onAllNodes(pencil).onLast().performTouchInput { click() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_own_bars)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
     }
 

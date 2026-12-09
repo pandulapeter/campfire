@@ -901,6 +901,12 @@
     <string name="backing_hidden_unsung">Nic se na ni nezpívá</string>
     <string name="backing_show_in_song">Zobrazit v písni</string>
     <string name="backing_show_in_song_off">Sama se nekreslí ani nehraje: zní jen pod částmi, které se na ni zpívají.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">Opakovat</string>
+    <string name="visual_add_line">Přidat řádek</string>
+    <string name="visual_line_words">Text</string>
+    <string name="visual_add_chord">Přidat akord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d část má akordy mřížky %2$s</item>
         <item quantity="few">%1$d části mají akordy mřížky %2$s</item>

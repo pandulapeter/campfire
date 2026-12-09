@@ -74,7 +74,7 @@ internal class EditorBackingTest {
         tap(visualPane)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(sectionOf(bridge)).performScrollTo().assertExists("The section added is gone after a second start.")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 2 }
         assertEquals(SONG, songFile().readText())
     }
 
@@ -100,7 +100,7 @@ internal class EditorBackingTest {
         openBacking()
         addBridge()
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 1 }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isEmpty() }
         assertTrue(ChordProGridSections.sectionsOf(songFile().readText()).none { it.label == bridge })
     }
@@ -120,7 +120,8 @@ internal class EditorBackingTest {
         tap(addSection)
         tap(hasText(bridge) and hasClickAction() and hasAnyAncestor(isPopup()))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(sectionOf(bridge)).performScrollTo().assertExists("The section added is not on the Visual pane.")
+        // The song's own bridge has a head of that name too, so the section added is the second.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 2 }
     }
 
     private fun AppTestScope.sectionOf(label: String) = hasContentDescription(text(Res.string.backing_section_edit, label))

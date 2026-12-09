@@ -26,31 +26,29 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SungChoice
-import com.pandulapeter.campfire.presentation.ui.chart.SungSectionSheet
+import com.pandulapeter.campfire.presentation.ui.chart.SungSectionContent
 import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungChoicesOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
-import com.pandulapeter.campfire.presentation.ui.chart.sungPartTitleOf
 
 /**
- * The sheet of the lyric section [opened] ([LyricSection.section]) on the editor's Backing chart, and its groove picker
+ * What plays under the lyric section [lyric] on its Visual sheet ([SungSectionContent]), and its groove picker
  * ([SungGroovePicker]). Every pick is written into the draft's text as it is when the edit runs ([changeText]), the
- * section found again by its index there. Bars of its own writes a grid before the section, which then stands one place
- * further among the song's sections, so the sheet is moved along with it ([onOpened]); a dismissal is [onOpened] null.
+ * section found again by its index there. Bars of its own writes a grid before the section, which then stands one part
+ * further on, so the sheet is moved along with it ([onOwnBars]).
  */
 @Composable
-internal fun SungSectionSheetHost(
+internal fun SungSectionBacking(
     lane: ChordLane,
     reading: BackingDraftReading,
     songParts: SongChartParts,
-    opened: Int?,
+    lyric: LyricSection,
     grooves: BackingGrooves,
     session: BackingSession,
     changeText: (edit: (String) -> String) -> Unit,
-    onOpened: (Int?) -> Unit,
+    onOwnBars: () -> Unit,
 ) {
     var isPickingGroove by remember { mutableStateOf(false) }
-    val lyric = opened?.let { section -> reading.lyricSections.firstOrNull { it.section == section && !it.isRecall } } ?: return
     val backing = sungBackingOf(lyric, lane)
     val ordinal = backing.ordinal
     if (isPickingGroove && ordinal != null) {
@@ -65,8 +63,7 @@ internal fun SungSectionSheetHost(
         )
     }
     val label = sungPartLabelOf(songParts, lyric.section)
-    SungSectionSheet(
-        title = sungPartTitleOf(songParts, lyric.section),
+    SungSectionContent(
         choices = remember(lyric, lane, reading) { sungChoicesOf(lyric, lane, reading.gridNames) },
         grid = backing.grid?.let { lane.sections[it].environment },
         times = backing.times,
@@ -88,9 +85,8 @@ internal fun SungSectionSheetHost(
             println("Backing part given bars of its own: ${sections.size} parts sung over them")
             val grid = ChordProChartFromChords.sectionOf(label, lyric.lines.map { line -> line.map { ChartChord(name = it, bars = 1) } })
             changeText { current -> ChordProOwnGrids.withOwnGrids(current, listOf(OwnGrid(grid, sections))) }
-            onOpened(lyric.section + 1)
+            onOwnBars()
         },
-        onDismiss = { onOpened(null) },
     )
 }
 

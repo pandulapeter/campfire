@@ -84,9 +84,12 @@ editor's being the text's); the screens' own rules are in `ui/screens/backing/CL
 ## The chord lane
 
 - **The chart part** (`BackingChordLaneHost`) wires `ui/chart`'s controls (their rules there) to the draft and the
-  player: every edit is written into the draft's text, the bar lit is the beat's. On a song it adds the lyric sections'
-  rows and sheets (`SungSectionSheetHost`, `SungGroovePicker`, `BackingSession.pickForSung`) and Show in the song; Bars
-  of its own moves the open sheet one section on, past the grid it wrote.
+  player: every edit is written into the draft's text (`LaneEdits`), the bar lit is the beat's. A song is
+  `VisualSongHost` instead (`ui/visual`'s song and sheets: `VisualSectionSheetHost`, `LyricChordSheetHost`, Add line,
+  and the grids' sheets, a grid's Move moving the part holding it), its lyric sections' backing `SungSectionBacking`
+  (`SungGroovePicker`, `BackingSession.pickForSung`); Bars of its own moves the open sheet one part on, past the grid
+  it wrote. The chord heard over a sung syllable is lit through a `LocalGridBacking` that only lights
+  (`visualGridBackingOf`).
 - **A section's meter is its own** (`BackingDraftReading.timeSignatureOf`): its groove picker and a sung section's (its
   grid's meter) offer that meter's grooves; the style pill's picker and New groove take the edited groove's meter; the
   meter pill is the song's, refitting only the grooves of the song's meter. A section's new meter takes away a groove

@@ -97,7 +97,8 @@ key leaves numbers nothing to count from.
   next beat and stops when the page is left. Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a
   groove, the song untouched), New groove, and Preferences; the key shown, the sections unmoved. Opened on Visual by the
   song menu's Edit backing (`SongEditor.startsOnBacking`; a draft reopened at a second start opens on Text).
-- A song with no grid shows only Add section. One with chords and no grid is offered **Chart from chords** once per
+- The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
+  grids as the chord lane's. A song with chords and no grid is offered **Chart from chords** once per
   editor (`ChartFromChordsSheet`): Show the chart in the song (off), its sung sections, recalls included, each a switch,
   each line's chords with a bars stepper (1 to 8) from bars per chord (1, 2, or 4). Create writes a hidden grid per
   chord sequence before its first section, every section of it sung over it (`hiddenChartOf`,

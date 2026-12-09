@@ -864,6 +864,12 @@
     <string name="backing_hidden_unsung">Nothing is sung over it</string>
     <string name="backing_show_in_song">Show in the song</string>
     <string name="backing_show_in_song_off">Neither drawn nor played by itself: it plays only under the parts sung over it.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">Repeat</string>
+    <string name="visual_add_line">Add line</string>
+    <string name="visual_line_words">Words</string>
+    <string name="visual_add_chord">Add chord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d part has %2$s’s chords</item>
         <item quantity="other">%1$d parts have %2$s’s chords</item>

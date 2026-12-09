@@ -1,0 +1,72 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.text.TextLayoutResult
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+
+/**
+ * Where a drawn lyric line put its words and chords, for the gestures of the editor's Visual pane: filled in as the line
+ * is laid out and drawn, read only by a gesture, never in composition, so a line drawn again recomposes nothing.
+ *
+ * The words may be padded under a chord wider than they are ([SongLineWithChords]), so a place in the drawing is mapped
+ * back to the line's own text by its chords: each chord's place in the padded text against its place in the written one,
+ * the padding at a piece's end landing on the next chord's place ([writtenPositionOf]).
+ */
+internal class LyricLinePlacement {
+
+    private var layout: TextLayoutResult? = null
+    private var paddedPositions: List<Int> = emptyList()
+    private var positions: List<Int> = emptyList()
+    private var top = 0f
+    var chordBounds: List<Rect> = emptyList()
+
+    /** The index among the line's chords of the one drawn at [point], or null for none. */
+    fun chordAt(point: Offset, slop: Float): Int? = chordBounds.indexOfFirst { it.inflate(slop).contains(point) }.takeIf { it >= 0 }
+
+    /** Where the chord [chord] is drawn, or null before the line is. */
+    fun boundsOf(chord: Int): Rect? = chordBounds.getOrNull(chord)
+
+    /**
+     * The place in the line's own text nearest [point] (an offset into its words), where a chord set there would hang
+     * from, or null before the line is laid out. Every height of a row counts as its words', its chord row included.
+     */
+    fun positionAt(point: Offset): Int? {
+        val layout = layout ?: return null
+        val row = layout.getLineForVerticalPosition(point.y - top)
+        val padded = layout.getOffsetForPosition(Offset(point.x, layout.getLineBottom(row) - 1f))
+        return writtenPositionOf(padded, paddedPositions, positions)
+    }
+
+    /**
+     * Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it), [top] pixels under the
+     * place the gestures are read in (a line with no chord drawn under the room its first one will take).
+     */
+    fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics = line, top: Float = 0f) {
+        this.layout = layout
+        this.top = top
+        positions = line.chords.map { it.position }
+        paddedPositions = paddedLine.chords.map { it.position }
+    }
+}
+
+/**
+ * The place in a line's written text of [padded], a place in the text as drawn, whose chords stand at [paddedPositions]
+ * there and at [positions] in the written text: an offset inside a piece keeps its distance from the piece's chord, the
+ * padding closing the piece landing on the next chord's place.
+ */
+internal fun writtenPositionOf(padded: Int, paddedPositions: List<Int>, positions: List<Int>): Int {
+    val piece = paddedPositions.indexOfLast { it <= padded }
+    if (piece < 0) return positions.firstOrNull()?.let { padded.coerceAtMost(it) } ?: padded
+    val end = positions.getOrNull(piece + 1) ?: Int.MAX_VALUE
+    return (positions[piece] + padded - paddedPositions[piece]).coerceAtMost(end)
+}

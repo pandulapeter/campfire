@@ -904,6 +904,12 @@
     <string name="backing_hidden_unsung">שום דבר לא מושר עליו</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
     <string name="backing_show_in_song_off">לא מוצג ולא מתנגן בפני עצמו: מתנגן רק מתחת לחלקים המושרים עליו.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">חזרה</string>
+    <string name="visual_add_line">הוספת שורה</string>
+    <string name="visual_line_words">מילים</string>
+    <string name="visual_add_chord">הוספת אקורד</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">לחלק %1$d יש את האקורדים של %2$s</item>
         <item quantity="two">ל־%1$d חלקים יש את האקורדים של %2$s</item>

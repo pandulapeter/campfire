@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SungSuggestion
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -20,31 +21,32 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
 /**
- * The editor's Backing chart of a song: its [parts] in order ([chartPartsOf]), what names each lyric section's row ([titles], by
+ * The editor's Visual pane's song: its [parts] in order ([songPartsOf]), what names each lyric section ([titles], by
  * [LyricSection.section]), the grids some section is sung over ([sungGrids], by environment), which a hidden grid's head
  * reads, and the one-press [suggestions] above the parts.
  */
 @Immutable
 data class SongChartParts(
-    val parts: List<ChartPart>,
+    val parts: List<SongPart>,
     val titles: Map<Int, SungPartTitle>,
     val sungGrids: Set<Int>,
     val suggestions: List<SungSuggestion>,
 ) {
 
     /** The place of the lyric section [section] among [parts], counted from 1, which names one the song names nothing. */
-    fun numberOf(section: Int) = parts.indexOfFirst { it is ChartPart.Sung && it.lyric.section == section } + 1
+    fun numberOf(section: Int) = parts.indexOfFirst { it is SongPart.Lyrics && it.lyric?.section == section && !it.lyric.isRecall } + 1
 }
 
-/** The chart of a song of [lyrics] on [lane], its rows named as [song]'s sections are named with [labels]. */
+/** The parts of a song of [blocks] and [lyrics] on [lane], named as [song]'s sections are named with [labels]. */
 fun songChartPartsOf(
-    lane: ChordLane,
+    blocks: List<SongBlock>,
+    lane: ChordLane?,
     lyrics: List<LyricSection>,
     song: ChordProSong,
     labels: DefaultSectionLabels,
     suggestions: List<SungSuggestion>,
 ) = SongChartParts(
-    parts = chartPartsOf(lane, lyrics),
+    parts = songPartsOf(blocks, lane, lyrics),
     titles = sungPartTitlesOf(song, lyrics, labels),
     sungGrids = lyrics.mapNotNull { it.grid }.toSet(),
     suggestions = suggestions,

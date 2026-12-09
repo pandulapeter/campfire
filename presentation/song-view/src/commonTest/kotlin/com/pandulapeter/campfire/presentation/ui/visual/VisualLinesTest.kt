@@ -1,0 +1,84 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.presentation.ui.chart.SongPart
+import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
+import com.pandulapeter.campfire.presentation.ui.chart.songPartsOf
+import com.pandulapeter.campfire.presentation.ui.songView.writtenPositionOf
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class VisualLinesTest {
+
+    private val song = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n\nthree [*soft]four\n{end_of_verse}\n\n" +
+        "{start_of_grid: Solo}\n| D | E |\n{end_of_grid}\n\n{start_of_chorus}\n[Am]Five six\n{end_of_chorus}\n\n{start_of_grid: Outro}\n| F |\n{end_of_grid}"
+
+    private val blocks = ChordProSongBlocks.blocksOf(song)
+    private val parts = songPartsOf(blocks, chordLaneOf(song), ChordProSungSections.sectionsOf(song))
+
+    @Test
+    fun `previous chord is the last chord written before the place a chord before it on its own line included`() {
+        assertNull(chordBefore(parts, LyricChordPlace(line = 3, bracket = 0, position = 0, name = "G")))
+        assertEquals("G", chordBefore(parts, LyricChordPlace(line = 3, bracket = 1, position = 4, name = "C")))
+        assertEquals("C", chordBefore(parts, LyricChordPlace(line = 5, bracket = null, position = 0, name = null)))
+        assertEquals("C", chordBefore(parts, LyricChordPlace(line = 13, bracket = 0, position = 0, name = "Am")))
+    }
+
+    @Test
+    fun `an annotation is not edited as a chord`() {
+        assertFalse(isEditableChord(lyricsAt(parts, 5)!!, 0))
+        assertTrue(isEditableChord(lyricsAt(parts, 13)!!, 0))
+    }
+
+    @Test
+    fun `a chord added goes after every bracket standing at or before its place`() {
+        val line = lyricsAt(parts, 3)!!
+        assertEquals(1, bracketAddedAt(line, 0))
+        assertEquals(1, bracketAddedAt(line, 2))
+        assertEquals(2, bracketAddedAt(line, 4))
+    }
+
+    @Test
+    fun `a line is added after a section’s last lyric line`() {
+        assertEquals(5, lineAddedAfter((parts[0] as SongPart.Lyrics).songBlock))
+    }
+
+    @Test
+    fun `each line is named by its index among its section’s lines as read and a blank line by none`() {
+        val verse = parts[0].songBlock
+        assertEquals(listOf(0, null, 2), sungLineIndicesOf(verse, ChordProParser.parse(song)))
+    }
+
+    @Test
+    fun `a moved grid’s section is found where the parts it passed leave it`() {
+        assertEquals(listOf(1, 3), parts.filterIsInstance<SongPart.Grids>().map { it.block })
+        assertEquals(1, sectionAfterMove(parts, section = 0, offset = 2))
+        assertEquals(0, sectionAfterMove(parts, section = 0, offset = -1))
+        assertEquals(0, sectionAfterMove(parts, section = 1, offset = -2))
+    }
+
+    @Test
+    fun `a place in padded words is a place in the written ones and the padding closing a piece the next chord’s`() {
+        // Written "One two" with chords at 0 and 4, drawn padded "One   two" with them at 0 and 6.
+        val padded = listOf(0, 6)
+        val written = listOf(0, 4)
+        assertEquals(2, writtenPositionOf(2, padded, written))
+        assertEquals(4, writtenPositionOf(5, padded, written))
+        assertEquals(5, writtenPositionOf(7, padded, written))
+        assertEquals(3, writtenPositionOf(3, emptyList(), emptyList()))
+    }
+}

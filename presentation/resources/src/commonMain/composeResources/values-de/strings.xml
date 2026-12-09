@@ -860,6 +860,12 @@
     <string name="backing_hidden_unsung">Nichts wird darüber gesungen</string>
     <string name="backing_show_in_song">Im Lied anzeigen</string>
     <string name="backing_show_in_song_off">Weder angezeigt noch allein gespielt: Es klingt nur unter den Teilen, die darüber gesungen werden.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">Wiederholen</string>
+    <string name="visual_add_line">Zeile hinzufügen</string>
+    <string name="visual_line_words">Text</string>
+    <string name="visual_add_chord">Akkord hinzufügen</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>
         <item quantity="other">%1$d Teile haben die Akkorde von %2$s</item>

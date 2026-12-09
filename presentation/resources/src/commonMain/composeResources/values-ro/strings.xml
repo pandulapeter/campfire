@@ -905,6 +905,12 @@
     <string name="backing_hidden_unsung">Nu se cântă nimic peste ea</string>
     <string name="backing_show_in_song">Afișează în cântec</string>
     <string name="backing_show_in_song_off">Nici afișată, nici cântată singură: sună doar sub părțile cântate peste ea.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">Repetă</string>
+    <string name="visual_add_line">Adaugă un rând</string>
+    <string name="visual_line_words">Versuri</string>
+    <string name="visual_add_chord">Adaugă un acord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte are acordurile din %2$s</item>
         <item quantity="few">%1$d părți au acordurile din %2$s</item>

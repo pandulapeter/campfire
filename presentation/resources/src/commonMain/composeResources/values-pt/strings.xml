@@ -861,6 +861,12 @@
     <string name="backing_hidden_unsung">Nada é cantado sobre ela</string>
     <string name="backing_show_in_song">Mostrar na música</string>
     <string name="backing_show_in_song_off">Nem aparece nem toca sozinha: só toca sob as partes cantadas sobre ela.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">Repetir</string>
+    <string name="visual_add_line">Adicionar linha</string>
+    <string name="visual_line_words">Letra</string>
+    <string name="visual_add_chord">Adicionar acorde</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte tem os acordes de %2$s</item>
         <item quantity="other">%1$d partes têm os acordes de %2$s</item>

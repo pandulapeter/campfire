@@ -863,6 +863,12 @@
     <string name="backing_hidden_unsung">Rien n’est chanté dessus</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
     <string name="backing_show_in_song_off">Ni affichée ni jouée seule : elle ne joue que sous les parties chantées dessus.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">Répéter</string>
+    <string name="visual_add_line">Ajouter une ligne</string>
+    <string name="visual_line_words">Paroles</string>
+    <string name="visual_add_chord">Ajouter un accord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d partie a les accords de %2$s</item>
         <item quantity="other">%1$d parties ont les accords de %2$s</item>

@@ -860,6 +860,12 @@
     <string name="backing_hidden_unsung">Non vi si canta sopra nulla</string>
     <string name="backing_show_in_song">Mostra nella canzone</string>
     <string name="backing_show_in_song_off">Né mostrata né suonata da sola: suona solo sotto le parti cantate su di essa.</string>
+    <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
+         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+    <string name="visual_section_repeat">Ripeti</string>
+    <string name="visual_add_line">Aggiungi riga</string>
+    <string name="visual_line_words">Testo</string>
+    <string name="visual_add_chord">Aggiungi accordo</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte ha gli accordi di %2$s</item>
         <item quantity="other">%1$d parti hanno gli accordi di %2$s</item>

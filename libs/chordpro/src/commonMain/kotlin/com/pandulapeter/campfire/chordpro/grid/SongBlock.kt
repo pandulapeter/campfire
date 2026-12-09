@@ -18,6 +18,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  * draws and moves, copies, renames, and removes whole.
  *
  * @param section Which section of the file it is, counted from 0 as [LyricSection.section] counts them; null for a recall.
+ * @param pieces Where its pieces stand among the top-level blocks of the song `ChordProParser.parse` reads, in order: a
+ *   section's every piece, a recall itself.
  * @param recall Where a recall stands among the top-level blocks of the song `ChordProParser.parse` reads (as
  *   [LyricSection.block] names it); null for a section.
  * @param leadLine Its first written line, the `{tempo}` and `{time}` lines standing directly before it included.
@@ -31,6 +33,7 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 public data class SongBlock(
     val section: Int?,
     val recall: Int?,
+    val pieces: List<Int>,
     val leadLine: Int,
     val firstLine: Int,
     val lastLine: Int,

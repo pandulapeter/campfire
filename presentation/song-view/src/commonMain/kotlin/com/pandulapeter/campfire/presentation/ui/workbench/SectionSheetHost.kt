@@ -1,0 +1,130 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
+import com.pandulapeter.campfire.presentation.ui.chart.BackingSectionSheet
+import com.pandulapeter.campfire.presentation.ui.chart.SectionTiming
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.pandulapeter.campfire.chordpro.grid.GridSection
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+
+/**
+ * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
+ * sheet follow it) as far as [canMove] lets it, and its
+ * groove picker ([SectionGroovePicker]). Once Remove is pressed it shows the section as it was until it
+ * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none.
+ */
+@Composable
+internal fun SectionSheetHost(
+    lane: ChordLane,
+    reading: BackingDraftReading,
+    openedSection: Int?,
+    grooves: BackingGrooves,
+    session: BackingSession,
+    change: (merge: Any?, edit: ChordLane.(String) -> String) -> Unit,
+    isSong: Boolean,
+    onMoved: ((index: Int, offset: Int) -> Unit)?,
+    canMove: (index: Int, offset: Int) -> Boolean,
+    onDismiss: () -> Unit,
+) {
+    var removed by remember { mutableStateOf<Pair<Int, GridSection>?>(null) }
+    var isPickingGroove by remember { mutableStateOf(false) }
+    val index = removed?.first ?: openedSection ?: return
+    val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
+    val isRemoved = removed != null
+    if (isPickingGroove && !isRemoved) {
+        SectionGroovePicker(
+            section = section,
+            reading = reading,
+            grooves = grooves,
+            session = session,
+            onDismiss = { isPickingGroove = false },
+        )
+    }
+    val editMerged = { merge: Any?, action: ChordLane.(String) -> String -> if (!isRemoved) change(merge, action) }
+    val edit = { action: ChordLane.(String) -> String -> editMerged(null, action) }
+    BackingSectionSheet(
+        title = sectionTitleOf(section, index),
+        label = section.label,
+        groove = section.groove?.takeUnless { it == reading.style?.name },
+        passes = section.passes,
+        isShown = (!section.isHidden).takeIf { isSong },
+        timing = sectionTimingOf(reading, section.environment),
+        canMoveUp = canMove(index, -1),
+        canMoveDown = canMove(index, 1),
+        canRemove = isRemoved || lane.sections.size > 1,
+        onLabelChanged = { label ->
+            println("Backing section renamed")
+            edit { current -> withLabel(current, index, label) }
+        },
+        onGrooveClicked = { if (!isRemoved) isPickingGroove = true },
+        onPassesChanged = { passes ->
+            println("Backing section played $passes times")
+            edit { current -> withPasses(current, index, passes) }
+        },
+        onShownChanged = { isShown ->
+            println(if (isShown) "Backing section shown in the song" else "Backing section hidden from the song")
+            edit { current -> withShown(current, index, isShown) }
+        },
+        onTempoChanged = { bpm ->
+            println(if (bpm == null) "Backing section tempo reset" else "Backing section tempo set")
+            // A run of steps, taps, and typed values on one section's stepper is one undo step, as the song's tempo is.
+            editMerged(SectionTempoEdit(section.environment)) { current -> withTempo(current, index, bpm) }
+        },
+        onTimeSignatureChanged = { timeSignature ->
+            println("Backing section time signature set: $timeSignature")
+            edit { current ->
+                withTimeSignature(current, index, timeSignature) { id -> grooves.builtIns.value?.firstOrNull { it.first == id }?.second }
+            }
+        },
+        onDuplicate = {
+            println("Backing section duplicated")
+            edit { current -> withSectionDuplicated(current, index) }
+        },
+        onMoved = if (onMoved == null) null else { offset ->
+            println("Backing section moved")
+            if (!isRemoved) onMoved(index, offset)
+        },
+        onRemove = {
+            if (!isRemoved) {
+                println("Backing section removed")
+                edit { current -> withSectionRemoved(current, index) }
+                removed = index to section
+            }
+        },
+        onDismiss = {
+            removed = null
+            onDismiss()
+        },
+    )
+}
+
+/** What a section's tempo edits merge by: its grid, so a run of them on one section is undone as one. */
+private data class SectionTempoEdit(val environment: Int)
+
+/** The tempo and time signature of the grid [environment] as its sheet shows them. */
+private fun sectionTimingOf(reading: BackingDraftReading, environment: Int): SectionTiming {
+    val timing = reading.sectionTimings.getOrNull(environment)
+    return SectionTiming(
+        bpm = reading.tempoOf(environment),
+        timeSignature = reading.timeSignatureOf(environment),
+        isOwnTempo = timing?.hasOwnTempo == true,
+        isOwnTime = timing?.hasOwnTime == true,
+        isOpening = timing?.isOpening != false,
+    )
+}

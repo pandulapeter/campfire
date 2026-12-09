@@ -10,13 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.chart
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class ChartPartTest {
+class SongPartTest {
 
     private val song = "{start_of_grid: Intro}\n| G | C |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_bars: name=\"Intro\" times=\"2\" backing=\"folk\"}\n" +
         "[G]One [C]two\n{end_of_verse}\n\n{start_of_verse}\n[G]Three [C]four\n{end_of_verse}\n\n{start_of_grid: Solo}\n| D |\n{end_of_grid}\n\n" +
@@ -31,13 +32,24 @@ class ChartPartTest {
     )
 
     @Test
-    fun `the parts are the grids and the lyric sections in the order they are sung and recalls are left out`() {
-        val parts = chartPartsOf(lane, lyrics)
+    fun `the parts are the song’s blocks in the order they are written with a recall found by its block`() {
+        val parts = songPartsOf(ChordProSongBlocks.blocksOf(song), lane, lyrics)
         assertEquals(
-            listOf("grid 0", "sung 1", "sung 2", "grid 1", "sung 4", "sung 5"),
-            parts.map { part -> if (part is ChartPart.Grid) "grid ${part.section}" else "sung ${(part as ChartPart.Sung).lyric.section}" },
+            listOf("grid 0", "sung 1", "sung 2", "grid 1", "sung 4", "sung 5", "recall"),
+            parts.map { part ->
+                when (part) {
+                    is SongPart.Grids -> "grid ${part.sections.single()}"
+                    is SongPart.Lyrics -> if (part.lyric?.isRecall == true) "recall" else "sung ${part.lyric?.section}"
+                }
+            },
         )
-        assertEquals(listOf(ChartPart.Grid(0)), chartPartsOf(lane, emptyList()).take(1))
+        assertEquals(parts.indices.toList(), parts.map { it.block })
+    }
+
+    @Test
+    fun `a song with no grid is its lyric sections alone`() {
+        val parts = songPartsOf(ChordProSongBlocks.blocksOf(song), null, lyrics)
+        assertEquals(listOf(null, 1, 2, null, 4, 5, 5), parts.map { (it as SongPart.Lyrics).lyric?.section })
     }
 
     @Test

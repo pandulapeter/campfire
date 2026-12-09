@@ -33,7 +33,7 @@ them to its draft and player); they live here so that an interactive editor of a
   the grooves offered; its Groove, a pill naming it or the song's, opening the caller's picker (the grooves of its
   meter); the times it plays, 1 to 4 (its own where more),
   written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
-  Remove while another section is left (no Move and no drag on the editor's Visual pane, whose song keeps its order). The sheet
+  Remove while another section is left (on the Visual pane a grid moves with the part of the song holding it). The sheet
   follows a moved section. **A section is dragged** by the handle at
   its head's start or a long press on its name, while another is left, lifted as a setlist's row is but
   slower (its whole card changes tone, `DraggedSection`), felt as it lifts,
@@ -42,14 +42,13 @@ them to its draft and player); they live here so that an interactive editor of a
   the section staying under the finger.
   **Add section** (under the last) is a
   dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
-- **A song's chart is its parts in order** (`SongChartParts`, the editor's Visual pane only): each lyric section (`chartPartsOf`, by
-  `gridsBefore`; a recall left out, as it plays and is edited as its chorus) is a row (`SungPartRow`) named as the song
-  view names it, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first words),
-  over "Sung over Intro" or "No backing" and its own groove, its times beside the name, lit with its pass while heard
-  (`litSungOf`). The whole row opens its sheet (`SungSectionSheet`): Sung over (No backing, then the grids a name finds,
-  matching ones first and marked, `sungChoicesOf`), Times and Groove while sung over one, Bars of its own where it has
-  chords (a hidden grid named for it, a bar per chord, sung by it and every part of its chords with no backing). Above
-  the parts, a line per grid some parts with no backing match first, one press singing them over it.
+- **A song's sections** (the editor's Visual pane) are drawn and edited by `ui/visual`, which reuses the lane's section
+  for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):
+  Sung over (No backing, then the grids a name finds, matching ones first and marked, `sungChoicesOf`), Times and
+  Groove while sung over one, Bars of its own where it has chords (a hidden grid named for it, a bar per chord, sung by
+  it and every part of its chords with no backing). Its parts are `SongPart`s (`songPartsOf`), named as the song view
+  names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
+  words), lit with the pass heard (`litSungOf`).
 - **A hidden grid's head** has an eye crossed out, "Not shown in the song", and "Nothing is sung over it" where nothing
   is; its sheet's Show in the song (a song only, `isShown`) says when off that it plays only under the parts sung over it.
 - Removing a section's last bar removes the section (never the lane's last bar).

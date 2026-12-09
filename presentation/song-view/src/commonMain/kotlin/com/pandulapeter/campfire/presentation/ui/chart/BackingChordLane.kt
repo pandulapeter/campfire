@@ -12,14 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalHapticFeedback
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import sh.calvin.reorderable.ReorderableColumn
 
 /**
  * The chord lane under the step grid, a chart of the draft's sections: each its name (with the times it plays), its pencil
@@ -28,25 +22,20 @@ import sh.calvin.reorderable.ReorderableColumn
  * ([laneBarLayoutOf]), so a name a transposition lengthens widens its bar rather than being cut, and draws the repeat
  * signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
  * step grid's time does, the names, tooltips, and the title in the app's direction. Sections are dragged only where
- * [onSectionMoved] is given: a song's keep their order. On a song ([songParts]) the chart is the song's parts in order,
- * a lyric section a row of its own ([SungPartRow]), under the suggestions to sing sections over a grid they match.
+ * [onSectionMoved] is given. A song's chart is drawn with its words instead (`ui/visual`'s `VisualSong`).
  */
 @Composable
 fun BackingChordLane(
     modifier: Modifier = Modifier,
     lane: ChordLane,
-    songParts: SongChartParts?,
     songGroove: String?,
     sectionDragScroll: SectionDragScroll,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
-    readLitSung: () -> LitSung?,
     notation: ChordNotation,
     onBarClicked: (Int) -> Unit,
     onBarAdded: (section: Int) -> Unit,
     onSectionClicked: (Int) -> Unit,
-    onSungClicked: (section: Int) -> Unit,
-    onSuggestionTaken: (environment: Int) -> Unit,
     onSectionAdded: (label: String?) -> Unit,
     onSectionMoved: ((section: Int, offset: Int) -> Unit)?,
 ) = Column(modifier = modifier.fillMaxWidth()) {
@@ -55,7 +44,7 @@ fun BackingChordLane(
         LaneSection(
             lane = lane,
             index = index,
-            songParts = songParts,
+            songParts = null,
             songGroove = songGroove,
             lit = lit,
             headModifier = head,
@@ -67,101 +56,11 @@ fun BackingChordLane(
             onSectionClicked = onSectionClicked,
         )
     }
-    if (songParts == null) {
-        ReorderableSections(lane = lane, sectionDragScroll = sectionDragScroll, onSectionMoved = onSectionMoved, section = section)
-    } else {
-        SongParts(
-            lane = lane,
-            songParts = songParts,
-            litSung = readLitSung(),
-            onSungClicked = onSungClicked,
-            onSuggestionTaken = onSuggestionTaken,
-            section = { index -> section(index, Modifier, Modifier, false) },
-        )
-    }
+    ReorderableSections(
+        items = lane.sections,
+        sectionDragScroll = sectionDragScroll,
+        onMoved = onSectionMoved,
+        section = { index, _, head, handle, isReorderable -> section(index, head, handle, isReorderable) },
+    )
     AddSectionButton(onSectionAdded = onSectionAdded)
-}
-
-/**
- * The draft's sections, dragged by a handle or by a long press on a name; the move is written once it is dropped, so one
- * drag is one edit (and one step of Undo), the sections it passed each moving one place back.
- */
-@Composable
-private fun ReorderableSections(
-    lane: ChordLane,
-    sectionDragScroll: SectionDragScroll,
-    onSectionMoved: ((section: Int, offset: Int) -> Unit)?,
-    section: @Composable (index: Int, head: Modifier, handle: Modifier, isReorderable: Boolean) -> Unit,
-) {
-    val hapticFeedback = LocalHapticFeedback.current
-    val isReorderable = onSectionMoved != null && lane.sections.size > 1
-    ReorderableColumn(
-        list = lane.sections,
-        onSettle = { from, to -> if (from != to) onSectionMoved?.invoke(from, to - from) },
-        onMove = { hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) },
-    ) { index, _, isDragging ->
-        ReorderableItem {
-            DraggedSection(isDragging = isDragging) {
-                val onDragStarted: (Offset) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
-                val onDragStopped: (Float) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd) }
-                // Each handle's coordinates are its own node's, recorded just before its draggable in one chain, so that the
-                // detector finds the finger from the point the drag grabbed ([SectionDragScroll]).
-                val head = remember { HandleCoordinates() }
-                val handle = remember { HandleCoordinates() }
-                section(
-                    index,
-                    Modifier.onGloballyPositioned { head.coordinates = it }.draggableHandle(
-                        enabled = isReorderable,
-                        onDragStarted = onDragStarted,
-                        onDragStopped = onDragStopped,
-                        dragGestureDetector = remember(sectionDragScroll) { sectionDragScroll.detector(isLongPress = true) { head.coordinates } },
-                    ),
-                    Modifier.onGloballyPositioned { handle.coordinates = it }.draggableHandle(
-                        enabled = isReorderable,
-                        onDragStarted = onDragStarted,
-                        onDragStopped = onDragStopped,
-                        dragGestureDetector = remember(sectionDragScroll) { sectionDragScroll.detector(isLongPress = false) { handle.coordinates } },
-                    ),
-                    isReorderable,
-                )
-            }
-        }
-    }
-}
-
-/** A song's parts in order, under the suggestions: a grid's section with its bars, a lyric section as its row. */
-@Composable
-private fun SongParts(
-    lane: ChordLane,
-    songParts: SongChartParts,
-    litSung: LitSung?,
-    onSungClicked: (section: Int) -> Unit,
-    onSuggestionTaken: (environment: Int) -> Unit,
-    section: @Composable (index: Int) -> Unit,
-) {
-    songParts.suggestions.forEach { suggestion ->
-        val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
-        SungSuggestionRow(
-            count = suggestion.sections.size,
-            gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index) } ?: suggestion.name,
-            onTake = { onSuggestionTaken(suggestion.environment) },
-        )
-    }
-    songParts.parts.forEach { part ->
-        when (part) {
-            is ChartPart.Grid -> section(part.section)
-            is ChartPart.Sung -> {
-                val backing = sungBackingOf(part.lyric, lane)
-                val isLit = litSung != null && litSung.ordinal == backing.ordinal
-                SungPartRow(
-                    title = sungPartTitleOf(songParts, part.lyric.section),
-                    gridTitle = backing.grid?.let { sectionTitleOf(lane.sections[it], it) },
-                    backing = backing,
-                    litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
-                    isLit = isLit,
-                    onClick = { onSungClicked(part.lyric.section) },
-                )
-            }
-        }
-    }
 }

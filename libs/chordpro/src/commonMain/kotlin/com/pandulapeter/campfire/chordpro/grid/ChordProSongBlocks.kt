@@ -39,6 +39,7 @@ public object ChordProSongBlocks {
             SongBlock(
                 section = index,
                 recall = null,
+                pieces = group.blocks.toList(),
                 leadLine = leadLineOf(lines, group.firstLine),
                 firstLine = group.firstLine,
                 lastLine = maxOf(group.endLine, group.firstLine),
@@ -56,6 +57,7 @@ public object ChordProSongBlocks {
             SongBlock(
                 section = null,
                 recall = block,
+                pieces = listOf(block),
                 leadLine = leadLineOf(lines, line.index),
                 firstLine = line.index,
                 lastLine = line.index + line.writtenLines.size - 1,

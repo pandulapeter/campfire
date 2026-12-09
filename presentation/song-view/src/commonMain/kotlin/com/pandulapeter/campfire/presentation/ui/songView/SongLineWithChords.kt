@@ -24,10 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +60,8 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  *
  * In a section sung over a grid ([sung] names the line) the chord the backing plays is lit behind its name, as a grid's
  * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour ([rememberSungWordsLight]).
+ * Where the line is edited in place ([placement], the editor's Visual pane), where its words and chords landed is
+ * handed over as they are drawn.
  */
 @Composable
 internal fun SongLineWithChords(
@@ -64,6 +69,7 @@ internal fun SongLineWithChords(
     lyricsStyle: TextStyle,
     textMeasurements: SongTextMeasurements,
     sung: SungLine? = null,
+    placement: LyricLinePlacement? = null,
 ) {
     val density = LocalDensity.current
     val chordColor = LocalSecondAccentColor.current
@@ -90,20 +96,9 @@ internal fun SongLineWithChords(
     }
     val paddedText = rememberFormattedText(paddedLine)
     val chordLineHeight = chordLayouts.maxOf { it.size.height }
-    // Lines without any lyrics (e.g. an intro) only need to be as tall as the chords themselves. The height is in pixels
-    // and is handed over as a multiple of the font size rather than in sp: under Android's non-linear font scaling a
-    // line height in sp is scaled by the same factor as the font size rather than by its own, so a round trip from
-    // pixels through sp comes back taller, and the lyrics, which sit at the bottom of the line, drift away from their
-    // chords.
-    val lineHeight = with(density) {
-        (if (line.text.isBlank()) chordLineHeight else chordLineHeight + textMeasurements.lyricsLineHeight).toFloat() / lyricsStyle.fontSize.toPx()
-    }.em
-    // The chords are drawn with the leading of their style above and below them, and the lyrics start right under that,
-    // so their own leading goes below them instead: a chord then sits as close to the words it is played over as the
-    // leading of one line, and the next line's chords are three times that further down. Sat on the very bottom of the
-    // line, the lyrics would be exactly the other way around, closer to the chords of the next line than to their own.
-    val lyricsLeading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
-    val lyricsAlignment = LineHeightStyle.Alignment(topRatio = chordLineHeight.toFloat() / (chordLineHeight + lyricsLeading))
+    val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, density) {
+        chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, density)
+    }
     var lyricsLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // The chords are drawn rather than composed, so a screen reader would read the padded lyrics alone. It is given
     // the line the way ChordPro writes it instead, each chord in brackets where it falls.
@@ -122,6 +117,7 @@ internal fun SongLineWithChords(
                 // Each chord is drawn at its row's top, inside the line's height, so the clip only cuts what reaches past
                 // the end edge: a chord or an annotation wider than the line, which is clipped rather than wrapped, since a
                 // second line of it would land on the lyrics under it. The content description keeps its whole text.
+                val chordBounds = if (placement != null) ArrayList<Rect>(paddedLine.chords.size) else null
                 clipRect {
                     var previousLineIndex = -1
                     // The edge the next chord of this line must not cross: where it has to start on a line that runs to
@@ -161,21 +157,51 @@ internal fun SongLineWithChords(
                             alpha = chordAlpha,
                         )
                         previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
+                        chordBounds?.add(Rect(Offset(x, layout.getLineTop(lineIndex)), chordLayout.size.toSize()))
                     }
                 }
+                if (chordBounds != null) placement?.chordBounds = chordBounds
             }
             // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
             .sungWords(wordsLight, sung, layout = { lyricsLayout }, colorOf = { it.colorOn(background, chordColor) }) { paddedLine.chords.getOrNull(it.chord)?.position ?: it.position },
         text = paddedText,
-        style = lyricsStyle.copy(
-            lineHeight = lineHeight,
-            lineHeightStyle = LineHeightStyle(
-                alignment = lyricsAlignment,
-                trim = LineHeightStyle.Trim.None,
-            ),
-        ),
+        style = style,
         color = lyricsColor(line),
-        onTextLayout = { lyricsLayout = it },
+        onTextLayout = {
+            lyricsLayout = it
+            placement?.placed(it, line, paddedLine)
+        },
+    )
+}
+
+/** The lyrics' style on a line with chords: as tall as its chords and words, the words at its bottom. */
+private fun chordedLyricsStyleOf(
+    line: ChordProLine.Lyrics,
+    lyricsStyle: TextStyle,
+    textMeasurements: SongTextMeasurements,
+    chordLineHeight: Int,
+    density: Density,
+): TextStyle {
+    // Lines without any lyrics (e.g. an intro) only need to be as tall as the chords themselves. The height is in pixels
+    // and is handed over as a multiple of the font size rather than in sp: under Android's non-linear font scaling a
+    // line height in sp is scaled by the same factor as the font size rather than by its own, so a round trip from
+    // pixels through sp comes back taller, and the lyrics, which sit at the bottom of the line, drift away from their
+    // chords.
+    val lineHeight = with(density) {
+        (if (line.text.isBlank()) chordLineHeight else chordLineHeight + textMeasurements.lyricsLineHeight).toFloat() / lyricsStyle.fontSize.toPx()
+    }.em
+    // The chords are drawn with the leading of their style above and below them, and the lyrics start right under that,
+    // so their own leading goes below them instead: a chord then sits as close to the words it is played over as the
+    // leading of one line, and the next line's chords are three times that further down. Sat on the very bottom of the
+    // line, the lyrics would be exactly the other way around, closer to the chords of the next line than to their own.
+    val lyricsLeading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0)
+    val lyricsAlignment = LineHeightStyle.Alignment(topRatio = chordLineHeight.toFloat() / (chordLineHeight + lyricsLeading))
+    return lyricsStyle.copy(
+        lineHeight = lineHeight,
+        lineHeightStyle = LineHeightStyle(
+            alignment = lyricsAlignment,
+            trim = LineHeightStyle.Trim.None,
+        ),
     )
 }
 
