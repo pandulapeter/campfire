@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
@@ -56,6 +57,8 @@ import org.jetbrains.compose.resources.painterResource
  * next beat, so the close button only closes it.
  *
  * @param groove The name of the groove it plays, or null where it plays the song's.
+ * @param isSongGrooveHeard Whether the song's groove is what a section naming none plays: not where it is of another meter
+ *   than the section's, which then plays the automatic one, as the pill says.
  * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
  * @param isShown Whether the song draws and plays it by itself (not [com.pandulapeter.campfire.chordpro.grid.GridSection.isHidden]),
  *   or null where that is not offered: the Backing screen's own draft, which is no song.
@@ -70,6 +73,7 @@ fun BackingSectionSheet(
     title: String,
     label: String?,
     groove: String?,
+    isSongGrooveHeard: Boolean,
     passes: Int?,
     isShown: Boolean?,
     timing: SectionTiming?,
@@ -127,7 +131,7 @@ fun BackingSectionSheet(
             SettingsSectionTitle(text = grooveTitle)
             PickerChip(
                 modifier = Modifier.padding(horizontal = 16.dp),
-                text = groove ?: stringResource(Res.string.backing_songs_groove),
+                text = groove ?: stringResource(if (isSongGrooveHeard) Res.string.backing_songs_groove else Res.string.backing_groove_automatic),
                 onClickLabel = grooveTitle,
                 onClick = onGrooveClicked,
             )

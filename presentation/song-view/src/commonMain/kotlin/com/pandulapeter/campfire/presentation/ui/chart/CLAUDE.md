@@ -28,9 +28,10 @@ them to its draft and player); they live here so that an interactive editor of a
   English (`sectionKindOf`); Show in the song (a song only); its **Tempo and time signature** (`SectionTimingControls`:
   the song's `TempoStepper`, highlighted while the tempo is its own, its reset going back to the one in force before it,
   and a pill opening the shared `TimeSignaturePicker`, a pick of the one before it taking its own away; the opening
-  section's are the song's, plain, with no reset), written as the `{tempo}` and `{time}` lines before its grid
-  (`ChordProSectionTimings`, which keeps every other section in its own), before the Groove, since the meter decides
-  the grooves offered; its Groove, a pill naming it or the song's, opening the caller's picker (the grooves of its
+  section's are the song's, plain, with no reset, a meter picked there refitting grooves as the song's meter pill
+  does), written as the `{tempo}` and `{time}` lines before its grid (`ChordProSectionTimings`, which keeps every
+  other section in its own), before the Groove, since the meter decides the grooves offered; its Groove, a pill naming
+  it or the song's (Automatic where the song's is of another meter), opening the caller's picker (the grooves of its
   meter); the times it plays, 1 to 4 (its own where more),
   written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
   Remove while another section is left (on the Visual pane a grid moves with the part of the song holding it). The sheet

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,5 +33,12 @@ class SectionTimeSignatureOpeningTest {
         assertEquals(setOf("Rock"), BackingDraftReading(draft).playedSectionGrooves)
         assertEquals(listOf("Rock"), BackingDraftReading(draft).grooves.map { it.name })
         assertEquals(listOf<Any?>(opening, opening), merges)
+    }
+
+    @Test
+    fun `the opening section’s meter is the song’s with its grooves refitted as the song’s meter pill refits them`() {
+        val picked = SectionTimeSignatureOpening(text).picked(0, TimeSignature(3, 4)) { null }
+        assertEquals(picked, BackingDraftText.withTimeSignature(text, TimeSignature(3, 4)))
+        assertEquals(listOf(TimeSignature(3, 4)), BackingDraftReading(picked).grooves.map { TimeSignature(it.beats, it.unit) })
     }
 }

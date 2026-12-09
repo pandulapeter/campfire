@@ -11,6 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 
 /**
@@ -21,7 +24,18 @@ import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
  */
 internal class SectionTimeSignatureOpening(private val opened: String) {
 
-    /** The opened draft with the section at [section] in [timeSignature] (`ChordLane.withTimeSignature`, [builtInOf] reading a built-in's id). */
-    fun picked(section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?): String =
-        chordLaneOf(opened)?.withTimeSignature(opened, section, timeSignature, builtInOf) ?: opened
+    /**
+     * The opened draft with the section at [section] in [timeSignature] (`ChordLane.withTimeSignature`, [builtInOf] reading
+     * a built-in's id). The section opening the song plays in the song's meter, so its pick is the song's meter pill's,
+     * refitting the grooves of the song's meter as that one does ([BackingDraftText.withTimeSignature]).
+     */
+    fun picked(section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?): String {
+        val reading = BackingDraftReading(opened)
+        val lane = chordLaneOf(reading) ?: return opened
+        val environment = lane.sections.getOrNull(section)?.environment ?: return opened
+        if (reading.sectionTimings.getOrNull(environment)?.isOpening != false) {
+            return BackingDraftText.withTimeSignature(opened, timeSignature, reading.grooves.filter { it.fits(reading.timeSignature) })
+        }
+        return lane.withTimeSignature(opened, section, timeSignature, builtInOf)
+    }
 }

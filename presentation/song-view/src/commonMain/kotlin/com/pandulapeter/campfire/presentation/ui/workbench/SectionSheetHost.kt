@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.fits
 
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
@@ -65,6 +66,7 @@ internal fun SectionSheetHost(
         title = sectionTitleOf(section, index),
         label = section.label,
         groove = section.groove?.takeUnless { it == reading.style?.name },
+        isSongGrooveHeard = reading.style?.fits(reading.timeSignatureOf(section.environment)) != false,
         passes = section.passes,
         isShown = (!section.isHidden).takeIf { isSong && isBackingShown },
         timing = sectionTimingOf(reading, section.environment).takeIf { isBackingShown },
