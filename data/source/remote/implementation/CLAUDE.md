@@ -106,7 +106,8 @@ Shared by every provider; service specifics come from its `SyncHttpErrorMapper`.
 - A token reaches `SyncHttpTransport` through `AccessTokens`: `OAuthTokens` for a connection holding a refresh token,
   `PlatformTokens` for one the platform's own accounts hold (`PlatformAuthorization`: Identity Services on Android, none
   elsewhere), in memory only, renewed at 45 minutes or once after a 401 (`clearToken` first, never a revocation); a grant
-  gone is a refusal, Play services unable to answer the network.
+  gone is a refusal (an account removed from the device too, which Play services answer as `CANCELED`), Play services
+  otherwise unable to answer the network.
 - Every provider's rules, in `OAuthTokens` and, for the 401, `SyncHttpTransport`:
   - Tokens renew inside one `SyncCredentialsStore.update`, one refresh shared by concurrent requests (bounded at 30 s,
     retried like any call when unreachable). Keep a new refresh token the service hands out, or the connection ends

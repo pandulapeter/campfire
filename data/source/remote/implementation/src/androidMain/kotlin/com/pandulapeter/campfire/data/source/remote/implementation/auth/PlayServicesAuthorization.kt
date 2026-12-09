@@ -19,6 +19,8 @@ import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
@@ -45,9 +47,20 @@ internal class PlayServicesAuthorization(
     /** Without Play services (a device without Google's apps) there is no Google Drive at all; checked once. */
     override val isAvailable by lazy { GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS }
 
-    override suspend fun token(scopes: List<String>, account: String): String? = when (val answer = authorize(scopes, account)) {
-        is Answer.Granted -> answer.result.accessToken
-        is Answer.NeedsConsent -> null
+    /**
+     * Null where the grant is gone: the consent is asked for again, or the account is no longer on the device. Play
+     * services answer the latter with a failure of their own, `CANCELED` ("Cannot find a matching credential", measured
+     * on API 30), never a consent to ask for, and without this it would read as the network failing for good.
+     */
+    override suspend fun token(scopes: List<String>, account: String): String? = try {
+        when (val answer = authorize(scopes, account)) {
+            is Answer.Granted -> answer.result.accessToken
+            is Answer.NeedsConsent -> null
+        }
+    } catch (exception: SyncNetworkException) {
+        if ((exception.cause as? ApiException)?.statusCode != CommonStatusCodes.CANCELED) throw exception
+        logger.log("The Google account the connection names is no longer on this device.")
+        null
     }
 
     override suspend fun clearToken(token: String) {
