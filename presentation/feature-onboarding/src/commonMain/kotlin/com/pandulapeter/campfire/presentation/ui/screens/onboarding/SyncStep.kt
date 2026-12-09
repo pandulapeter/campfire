@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -107,7 +109,11 @@ internal fun SyncStep(
                     onConnect = { provider -> onConnect(provider, completionPage) },
                 )
 
-                is SyncState.Connecting -> ConnectingContent(onCancel = onCancel)
+                is SyncState.Connecting -> ConnectingContent(
+                    providers = syncProviders,
+                    connectingProvider = state.providerId,
+                    onCancel = onCancel,
+                )
                 is SyncState.Connected -> ConnectedContent(providerId = state.account.providerId, accountName = state.account.displayName)
             }
         }
@@ -138,18 +144,35 @@ private fun DisconnectedContent(
 
 /**
  * The wait for the consent page, which the app cannot see: every platform tries to notice a browser closed without an
- * answer, but this must never be a state that only a restart leaves, so Cancel is always there.
+ * answer, but this must never be a state that only a restart leaves, so Cancel is always there. Every service keeps a
+ * slot at least a button tall where its Connect was, the one being connected saying so and the others' Connect disabled,
+ * so that Cancel comes under all of them: the second click of a double click on any Connect lands on nothing that takes
+ * a click, never on the Cancel that would give the connection up as soon as it started.
  */
 @Composable
 private fun ConnectingContent(
+    providers: List<SyncProviderId>,
+    connectingProvider: SyncProviderId,
     onCancel: () -> Unit,
 ) {
-    Text(
-        text = stringResource(Res.string.settings_sync_connecting),
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center,
-    )
-    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(0.6f))
+    providers.forEach { provider ->
+        if (provider == connectingProvider) {
+            Column(
+                modifier = Modifier.heightIn(min = ButtonDefaults.MinHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            ) {
+                Text(
+                    text = stringResource(Res.string.settings_sync_connecting),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(0.6f))
+            }
+        } else {
+            ConnectSyncProviderButton(provider = provider, isEnabled = false, onClick = {})
+        }
+    }
     OutlinedButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
 }
 

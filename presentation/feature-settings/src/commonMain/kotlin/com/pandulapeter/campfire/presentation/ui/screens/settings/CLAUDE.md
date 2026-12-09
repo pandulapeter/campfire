@@ -74,7 +74,9 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 
 - **No action takes another's place as its state changes** (a double tap's second half would hit the opposite action):
   "Sync now" stays, disabled during a run, "Stop syncing" appears under it, a connection failure's reason sits under
-  Connect. A run's progress takes the status line under the account, not a row of its own.
+  Connect. A run's progress takes the status line under the account, not a row of its own. Connecting keeps a row per
+  service where its Connect was (the one connecting says so, the others' Connect disabled), Cancel under them all; the
+  onboarding's Sync page does the same.
 - **One Connect row per service the build offers** (Dropbox, then Google Drive), with no description (Drive's O2 caveat
   is the support page's), so a build with one looks as it always did. Connected, the row names the service with the
   account ("Connected to Dropbox as …"), in every build, as the Disconnect confirmation does. A failed connection is

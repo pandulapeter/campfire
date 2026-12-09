@@ -55,9 +55,9 @@ internal fun ColumnScope.DisconnectedSyncSettings(
             )
         }
     }
-    // Under the Connect row rather than above it, so that Connect is the first row of its stage with or without a
-    // reason: the first row of the connecting stage is text that takes no taps, where it would otherwise be the Cancel
-    // that the second click of a double click lands on.
+    // Under the Connect rows rather than above them, so that they are the first rows of their stage with or without a
+    // reason: the connecting stage's first rows take no clicks (ConnectingSyncSettings), where one would otherwise be the
+    // Cancel that the second click of a double click lands on.
     AnimatedSettingsRow(value = syncState as? SyncState.ConnectionFailed) { failed ->
         SettingsMessage(
             text = stringResource(failed.reason.connectionFailedMessage(failed.providerId)),

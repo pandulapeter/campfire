@@ -31,9 +31,11 @@ import org.jetbrains.compose.resources.painterResource
 fun ConnectSyncProviderButton(
     modifier: Modifier = Modifier,
     provider: SyncProviderId,
+    isEnabled: Boolean = true,
     onClick: () -> Unit,
 ) = Button(
     modifier = modifier,
+    enabled = isEnabled,
     onClick = onClick,
 ) {
     Icon(

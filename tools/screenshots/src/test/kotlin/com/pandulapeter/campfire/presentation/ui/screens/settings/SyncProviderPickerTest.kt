@@ -10,12 +10,15 @@
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
@@ -60,6 +63,25 @@ internal class SyncProviderPickerTest {
             tap(connect(Res.string.settings_sync_connect_google_drive))
 
             waitUntilShown(hasText(string(Res.string.settings_sync_connecting)))
+            assertEquals(listOf(SyncProviderId.GOOGLE_DRIVE), repository.connectedProviders)
+        }
+    }
+
+    @Test
+    fun `a double click on the second service's Connect lands on nothing that cancels the connection`() {
+        val repository = ConnectingSyncRepository(isConnected = false, availableProviders = bothSyncProviders)
+        runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
+            openSettingsTab(string(Res.string.settings_library))
+            onNode(connect(Res.string.settings_sync_connect_google_drive)).performScrollTo()
+            val position = onNode(connect(Res.string.settings_sync_connect_google_drive)).fetchSemanticsNode().boundsInRoot.center
+
+            repeat(2) {
+                onRoot().performTouchInput { click(position) }
+                waitForIdle()
+            }
+
+            waitUntilShown(hasText(string(Res.string.settings_sync_connecting)))
+            assertEquals(0, repository.cancelCount)
             assertEquals(listOf(SyncProviderId.GOOGLE_DRIVE), repository.connectedProviders)
         }
     }
