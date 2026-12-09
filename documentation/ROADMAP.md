@@ -30,6 +30,12 @@ What's planned for Campfire, grouped by area.
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
   plays. Plan: [backing-track.md](plans/backing-track.md)
+- **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
+  band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
+  section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)
+- **Tabs played**: a tab heard on its own instrument where its bars are written evenly enough to read their rhythm (a
+  bar that is not stays silent), at its place in the song when its file asks, or looped by itself to practice a
+  picking pattern; the note heard lit. Plan: [tab-playback.md](plans/tab-playback.md)
 - **A lead-in before auto scroll**: a song started from its top holds still while the lines above the reading line
   are played at its pace, so nothing moves before it is read and a written intro is waited out; the countdown includes
   the hold and the button shows playing throughout, so it never looks stuck. It works from the song's pace and needs no
@@ -47,12 +53,6 @@ What's planned for Campfire, grouped by area.
   moves them there.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
-- **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
-  band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
-  section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)
-- **Tabs played**: a tab heard on its own instrument where its bars are written evenly enough to read their rhythm (a
-  bar that is not stays silent), at its place in the song when its file asks, or looped by itself to practice a
-  picking pattern; the note heard lit. Plan: [tab-playback.md](plans/tab-playback.md)
 
 ## Long-term
 

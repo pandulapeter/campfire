@@ -126,21 +126,16 @@ backing, as a grid does: the band on its chord symbols, and its notes on a melod
   naming a slice of a tune; looping one tune while practicing it (step 10's section loop covers it); MIDI or SoundFont
   output; percussion voices; lyrics lit syllable by syllable in the staff (the note is lit, and its syllable is under it).
 
-## Open questions for the owner
+## Ruled by the owner (2026-12-09)
 
-1. **Sung over a tune in v1?** Recommended: **yes, as the last step**, since it costs little once a tune is a play (the
-   directive's name lookup gains tunes, the chord matching reads `SongPlay.bars` unchanged) and it is what makes a
-   verse play with its guide melody. The question is musical: with a tune sung over, a verse's lit chord and line are
-   matched as today, while its notes are lit only in the tune drawn above.
-2. **The melody voice**: a new `LEAD` (recommended) or an existing voice (the electric piano, cheapest, but it clashes
-   with the keys of Soul, Keys ballad, and Bossa nova)? And may a tune's `%%MIDI program` pick among the voices?
-   Recommended: no, not in v1; a device-wide choice of the melody's voice at most, later.
-3. **Melody on by default?** Recommended: on, at a level under the band's (0.7), its row shown always while Backing
-   tracks is on.
-4. **A tune of another meter than the song's** (a 6/8 jig in a 4/4 song): silent until step 10's meter map
-   (recommended), or the whole song played in the tune's meter where it comes first?
-5. **The pickup's count-in** (the pickup on the count's last beat, an engine change): recommended; the alternative, a
-   full count-in bar and the pickup accented as a bar of its own, sounds wrong at every start.
+Each as recommended:
+
+1. **Sung over a tune is in the first version**, as the last step: a verse's lit chord and line are matched as today,
+   while its notes are lit only in the tune drawn above.
+2. **The melody voice is a new `LEAD`**; a tune's `%%MIDI program` picks nothing in the first version.
+3. **The melody is on by default**, at a level under the band's (0.7), its row shown always while Backing tracks is on.
+4. **A tune of another meter than the song's is silent** until step 10's meter map.
+5. **The pickup falls on the count-in's last beats** (the engine change of step 2).
 
 ## Where it hooks in today
 
@@ -239,7 +234,7 @@ backing, as a grid does: the band on its chord symbols, and its notes on a melod
 - Tests: the boxes of Amazing Grace land on its noteheads (a drawing test); the part cut maps offsets back;
   `backingFollowTargetOf` with a tune; the UI test lights a note and follows the system.
 
-### 7. Sung over a tune (if the owner rules it in)
+### 7. Sung over a tune
 
 - The directive's name lookup gains tunes after grids; the sung section plays the tune's bars and melody `times` times;
   Edit backing's lyric row offers tunes among the grids to sing over. Tests: a verse sung over Amazing Grace's tune

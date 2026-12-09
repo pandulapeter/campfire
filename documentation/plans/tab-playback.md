@@ -228,22 +228,19 @@ Builds on the backing (`backing-track.md`), whose steps 9 and 9b it extends; `ui
   ever played.
 - Fills: a section's last bar before a tab may fill as before any other span; nothing more.
 
-## Open questions (the owner's)
+## Ruled by the owner (2026-12-09)
 
-1. **Default**: a tab plays at its place only when its file says `play="true"`, or always unless told not to?
-   Recommended: only when asked (two of three real tabs are demonstrations, and no song changes until its file does).
-2. **Names**: `{x_campfire_tab}` with `play` and `backing` (stored values, never renamed)? Recommended as written.
-3. **The band under a tab**: none until a groove is picked for the tab, or the song's groove? Recommended: none.
-4. **Which of several instrument versions plays**: the one shown, or always the guitar's (the backing's rule that the
-   player's instrument changes nothing)? Recommended: the one shown.
-5. **An unreadable bar**: silent alone (the rest of the tab plays), or the whole tab silent? Recommended: the bar
-   alone, marked in the editor.
-6. **The light**: the moment heard in v1, or the bar only? Recommended: the moment (the columns allow it; it is what
-   makes a riff learnable).
-7. **A tab's chip off the song's order** looping the tab alone: in v1? Recommended: yes, it is the use a picking
-   pattern has.
-8. **Sung over a tab** (step 6's second half) in v1? Recommended: yes, it is small once tabs are plays (riff songs sing
-   over the riff).
+Each as recommended:
+
+1. **A tab plays at its place only when its file says `play="true"`**: two of three real tabs are demonstrations, and
+   no song changes until its file does.
+2. **The stored names** are `{x_campfire_tab}` with `play` and `backing`, never renamed.
+3. **No band under a tab** until a groove is picked for it.
+4. **Of several instrument versions, the one shown plays.**
+5. **An unreadable bar is silent alone**, marked in the editor; the rest of the tab plays.
+6. **The moment heard is lit**, not the bar only.
+7. **A tab's chip off the song's order loops the tab alone.**
+8. **Sung over a tab is in the first version** (step 6's second half).
 
 ## Estimate
 
