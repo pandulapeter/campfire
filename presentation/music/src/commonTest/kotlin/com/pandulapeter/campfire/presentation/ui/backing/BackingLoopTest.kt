@@ -75,6 +75,14 @@ class BackingLoopTest {
     }
 
     @Test
+    fun `a cut time written as its sign plays in 2 over 2`() = runTest {
+        for (sign in listOf("C|", "¢")) {
+            val loop = loopOf("{time: $sign}", "{start_of_grid}", "| C . | G . |", "{end_of_grid}")!!
+            assertEquals(TimeSignature(2, 2), loop.accompaniment.spans.single().timeSignature)
+        }
+    }
+
+    @Test
     fun `every grid plays one after another each at its own tempo from its first bar`() = runTest {
         val loop = loopOf(
             "{tempo: 96}",

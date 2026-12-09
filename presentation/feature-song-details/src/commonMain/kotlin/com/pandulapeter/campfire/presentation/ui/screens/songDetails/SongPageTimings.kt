@@ -21,6 +21,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScroller
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
@@ -63,7 +64,7 @@ internal fun rememberSongPageTimings(
         autoScroller.pace = SongAutoScroller.OwnPace(
             duration = song.duration,
             bpm = bpm,
-            beatsPerBar = (song.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME).beats,
+            beatsPerBar = (timeSignatureOf(song.time) ?: TimeSignature.COMMON_TIME).beats,
         )
     }
     return remember(song.fileName, songTimings, stepper, autoScroller) {
@@ -119,5 +120,5 @@ internal fun SongTimingEffect(
 private fun RenderSection.Timing.toSongTiming(index: Int) = SongTiming(
     index = index,
     bpm = tempo?.toIntOrNull(),
-    timeSignature = TimeSignature.parse(time) ?: TimeSignature.COMMON_TIME,
+    timeSignature = timeSignatureOf(time) ?: TimeSignature.COMMON_TIME,
 )

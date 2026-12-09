@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 import com.pandulapeter.campfire.presentation.resources.Res
 import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -84,7 +85,7 @@ object BuiltInBackingStyles {
      * editor's Backing style, a style to start a song's own from.
      */
     suspend fun firstForSong(text: String): BackingStyle? =
-        firstOf(ChordProParser.parseMetadata(text).time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME, ::read)?.second
+        firstOf(timeSignatureOf(ChordProParser.parseMetadata(text).time) ?: TimeSignature.COMMON_TIME, ::read)?.second
 
     private const val DIRECTORY = "files/backing"
     private const val EXTENSION = ".cho"

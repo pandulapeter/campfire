@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
 import com.pandulapeter.campfire.presentation.ui.chords.selectShape
 import com.pandulapeter.campfire.presentation.ui.playing.withTempo
@@ -122,7 +123,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
     val timings = plays.map { play ->
         BackingSectionTiming(
-            timeSignature = play.grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME,
+            timeSignature = timeSignatureOf(play.grid.time) ?: TimeSignature.COMMON_TIME,
             bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(play.tempo) ?: MetronomePattern.DEFAULT_BPM),
         )
     }

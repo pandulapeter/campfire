@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 
 /**
  * What a song's backing is on song details: the groove each of its grids plays ([grooves], by the grid's environment) and
@@ -93,7 +94,7 @@ fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<Stri
     val plays = ChordProPlays.playsOf(song)
     if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
     val grids = ChordProGrids.gridsOf(song)
-    val timeSignatures = grids.associate { grid -> grid.environment to (grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME) }
+    val timeSignatures = grids.associate { grid -> grid.environment to (timeSignatureOf(grid.time) ?: TimeSignature.COMMON_TIME) }
     fun resolved(name: String?, timeSignature: TimeSignature): SongGridGroove? {
         val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         ChordProBacking.styleIn(text, trimmed)?.takeIf { it.fits(timeSignature) }?.let { own ->

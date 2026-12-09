@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.chordpro.grid.SungSuggestion
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOf
 
 /**
@@ -75,7 +76,7 @@ class BackingDraftReading(val text: String) {
     val tempo: Int by lazy { MetronomePattern.coerceBpm(firstGrid?.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM) }
 
     /** The time signature the grid plays in, as `backingLoopOf` reads it: 4/4 where it names none. */
-    val timeSignature: TimeSignature by lazy { firstGrid?.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME }
+    val timeSignature: TimeSignature by lazy { timeSignatureOf(firstGrid?.time) ?: TimeSignature.COMMON_TIME }
 
     /** The tempo and time signature each grid plays in, by its environment ([ChordProSectionTimings.timingsOf]). */
     val sectionTimings: List<GridSectionTiming> by lazy { ChordProSectionTimings.timingsOf(text) }
@@ -86,7 +87,7 @@ class BackingDraftReading(val text: String) {
 
     /** The time signature the grid [environment] plays in, as `backingLoopOf` reads it: [timeSignature] where it names none. */
     fun timeSignatureOf(environment: Int?): TimeSignature =
-        environment?.let(sectionTimings::getOrNull)?.time?.let(TimeSignature::parse) ?: timeSignature
+        timeSignatureOf(environment?.let(sectionTimings::getOrNull)?.time) ?: timeSignature
 
     /** The `{key}` [text] names, or null where it names none. */
     val namedKey: String? by lazy { song.metadata.key?.trim()?.takeIf { it.isNotEmpty() } }
