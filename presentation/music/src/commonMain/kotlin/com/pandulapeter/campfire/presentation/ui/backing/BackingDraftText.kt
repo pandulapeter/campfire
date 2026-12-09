@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
@@ -65,6 +66,21 @@ object BackingDraftText {
         } else {
             val normalized = style.normalized()
             ChordProGridSections.withGroove(ChordProBacking.withStyle(text, normalized), environment, normalized.name)
+        }
+        return withoutUnusedGroove(written, before)
+    }
+
+    /**
+     * [text] with the lyric section whose `{x_campfire_bars}` is [ordinal] playing a copy of [style] (its directive's
+     * `backing`), or its grid's groove where that is null, as [withSectionGroove] gives a grid's section one.
+     */
+    fun withSungSectionGroove(text: String, ordinal: Int, style: BackingStyle?): String {
+        val before = BackingDraftReading(text).lyricSections.firstOrNull { it.sungOver?.ordinal == ordinal }?.sungOver?.groove
+        val written = if (style == null) {
+            ChordProSungSections.withSungGroove(text, ordinal, null)
+        } else {
+            val normalized = style.normalized()
+            ChordProSungSections.withSungGroove(ChordProBacking.withStyle(text, normalized), ordinal, normalized.name)
         }
         return withoutUnusedGroove(written, before)
     }

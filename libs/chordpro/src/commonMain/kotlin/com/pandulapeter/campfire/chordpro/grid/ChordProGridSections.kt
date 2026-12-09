@@ -162,8 +162,14 @@ public object ChordProGridSections {
         return ChordProLines.joinLines(lines, text)
     }
 
-    private fun blockOf(section: NewGridSection) = listOf(GridSectionLabels.directiveOf(START_OF_GRID, null, section.label)) +
-        rowsOf(section).map(::rowOf) + END_OF_GRID
+    private fun blockOf(section: NewGridSection) = listOf(startLineOf(section)) + rowsOf(section).map(::rowOf) + END_OF_GRID
+
+    private fun startLineOf(section: NewGridSection): String {
+        val labelled = GridSectionLabels.directiveOf(START_OF_GRID, null, section.label)
+        if (!section.isHidden) return labelled
+        val value = labelled.removePrefix("{$START_OF_GRID").removeSuffix("}").removePrefix(":").trim()
+        return GridSectionHiding.directiveOf(START_OF_GRID, value, isHidden = true)
+    }
 
     private fun rowsOf(section: NewGridSection): List<List<List<List<String>>>> {
         val bars = section.bars.ifEmpty { listOf(emptyList()) }

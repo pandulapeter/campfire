@@ -16,6 +16,9 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
+import com.pandulapeter.campfire.chordpro.grid.LyricSection
+import com.pandulapeter.campfire.chordpro.grid.SungSuggestion
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -40,6 +43,15 @@ class BackingDraftReading(val text: String) {
 
     /** The groove each lyric section sung over a grid names in its `{x_campfire_bars}`, each once. */
     val sungGrooves: List<String> by lazy { ChordProSungSections.groovesOf(text) }
+
+    /** The lyric sections of [text] in the order they are sung, each with the grid it is sung over ([ChordProSungSections.sectionsOf]). */
+    val lyricSections: List<LyricSection> by lazy { ChordProSungSections.sectionsOf(text) }
+
+    /** The name each grid is found by, by its environment ([ChordProSungSections.gridNamesOf]). */
+    val gridNames: Map<Int, String> by lazy { ChordProSungSections.gridNamesOf(text) }
+
+    /** The grids some lyric sections with no backing match first ([ChordProSungSuggestions.suggestionsOf]). */
+    val sungSuggestions: List<SungSuggestion> by lazy { ChordProSungSuggestions.suggestionsOf(text) }
 
     /** Every groove a section names, a grid's or a sung one's: the grooves the sections play besides the song's. */
     val playedSectionGrooves: Set<String> by lazy { sectionGrooves.filterNotNull().toSet() + sungGrooves }

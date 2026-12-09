@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_pass
 import com.pandulapeter.campfire.presentation.resources.backing_section_passes
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.ic_edit
+import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.DragHandle
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
@@ -86,7 +88,8 @@ internal fun DraggedSection(
 
 /**
  * A section's name over its bars: the times it plays beside it where it plays more than once (the pass heard, while it
- * plays), under it the [groove] it plays where that is not the song's, the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
+ * plays), an eye crossed out before it where it is hidden ([isHidden]), under it its [notes] and the [groove] it plays
+ * where that is not the song's, the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
  * that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars. Lit while
  * one of its bars is heard.
  */
@@ -100,6 +103,8 @@ internal fun SectionHead(
     litPass: Int?,
     isLit: Boolean,
     isReorderable: Boolean,
+    isHidden: Boolean,
+    notes: List<String>,
     onEdit: () -> Unit,
 ) = Row(
     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -124,6 +129,8 @@ internal fun SectionHead(
         groove = groove,
         litPass = litPass,
         isLit = isLit,
+        isHidden = isHidden,
+        notes = notes,
     )
     CampfireIconButton(
         icon = painterResource(Res.drawable.ic_edit),
@@ -135,20 +142,24 @@ internal fun SectionHead(
 }
 
 /**
- * The name and the times it plays, then the groove under them, read as one heading. It is no button: its long press
- * lifts the section (the caller's [modifier]), and the pencil after it opens the sheet.
+ * The name and the times it plays, then the [notes] and the groove under them, read as one heading. It is no button: in a
+ * section's head its long press lifts the section (the caller's [modifier]), and the pencil after it opens the sheet. A
+ * row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
 @Composable
-private fun SectionName(
+internal fun SectionName(
     modifier: Modifier,
     title: String,
     passes: Int?,
     groove: String?,
     litPass: Int?,
     isLit: Boolean,
+    isHidden: Boolean = false,
+    notes: List<String> = emptyList(),
+    isMerged: Boolean = true,
 ) = Column(
     modifier = modifier
-        .semantics(mergeDescendants = true) {}
+        .then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier)
         .heightIn(min = SECTION_HEAD_HEIGHT)
         .padding(horizontal = 8.dp),
     verticalArrangement = Arrangement.Center,
@@ -160,6 +171,14 @@ private fun SectionName(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (isHidden) {
+            Icon(
+                modifier = Modifier.size(18.dp),
+                painter = painterResource(Res.drawable.ic_visibility_off),
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+            )
+        }
         Text(
             modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             text = title,
@@ -181,6 +200,9 @@ private fun SectionName(
                 color = color,
             )
         }
+    }
+    notes.forEach { note ->
+        Text(text = note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
     // The last groove named is kept while its line folds away, so that it leaves with its name.
     val shownGroove = remember { ShownGroove() }

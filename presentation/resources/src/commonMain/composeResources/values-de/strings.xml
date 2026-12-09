@@ -839,6 +839,28 @@
     <string name="backing_bar_parts">Taktteile</string>
     <string name="backing_bar_halves">Zwei Akkorde in diesem Teil</string>
     <string name="backing_bar_hold">Vorheriger Akkord</string>
+    <!-- Edit backing's chart of a song: a lyric section's row says what plays under it ("Sung over Intro", the name a
+         grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
+         switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
+    <string name="backing_sung_over">Gesungen über %1$s</string>
+    <string name="backing_no_backing">Keine Begleitung</string>
+    <string name="backing_sung_over_title">Gesungen über</string>
+    <string name="backing_sung_matching">Hat die Akkorde dieses Teils</string>
+    <string name="backing_grids_groove">Rhythmus des Rasters</string>
+    <string name="backing_own_bars">Eigene Takte</string>
+    <string name="backing_own_bars_description">Ein Raster aus den Akkorden dieses Teils, im Lied nicht angezeigt, über das dieser Teil und jeder andere Teil mit denselben Akkorden und ohne Begleitung gesungen wird.</string>
+    <string name="backing_hidden">Im Lied nicht angezeigt</string>
+    <string name="backing_hidden_unsung">Nichts wird darüber gesungen</string>
+    <string name="backing_show_in_song">Im Lied anzeigen</string>
+    <string name="backing_show_in_song_off">Weder angezeigt noch allein gespielt: Es klingt nur unter den Teilen, die darüber gesungen werden.</string>
+    <plurals name="backing_sung_suggestion">
+        <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>
+        <item quantity="other">%1$d Teile haben die Akkorde von %2$s</item>
+    </plurals>
+    <plurals name="backing_sung_suggestion_action">
+        <item quantity="one">Darüber singen</item>
+        <item quantity="other">Alle darüber singen</item>
+    </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. -->
     <string name="chart_from_chords">Akkorde aus dem Lied</string>

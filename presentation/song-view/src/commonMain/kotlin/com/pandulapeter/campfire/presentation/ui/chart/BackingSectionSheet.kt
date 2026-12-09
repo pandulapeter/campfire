@@ -39,6 +39,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_name_tit
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
+import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
+import com.pandulapeter.campfire.presentation.resources.backing_show_in_song_off
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.duplicate
 import com.pandulapeter.campfire.presentation.resources.ic_duplicate
@@ -46,6 +48,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_move_down
 import com.pandulapeter.campfire.presentation.resources.ic_move_up
 import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
@@ -68,12 +71,15 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What a section's head opens: its name (a kind, or Other, its own), the groove it plays (a pill naming its [groove], or
  * the song's, that opens the caller's groove picker), how many times it plays (where its repeats are not written in its
- * bars, which it then says), Duplicate, Move up and Move down where the section can move, with
+ * bars, which it then says), whether the song shows it where that can be chosen, Duplicate, Move up and Move down where
+ * the section can move, with
  * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
  * next beat, so the close button only closes it.
  *
  * @param groove The name of the groove it plays, or null where it plays the song's.
  * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
+ * @param isShown Whether the song draws and plays it by itself (not [com.pandulapeter.campfire.chordpro.grid.GridSection.isHidden]),
+ *   or null where that is not offered: the Backing screen's own draft, which is no song.
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
 @Composable
@@ -82,12 +88,14 @@ fun BackingSectionSheet(
     label: String?,
     groove: String?,
     passes: Int?,
+    isShown: Boolean?,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     canRemove: Boolean,
     onLabelChanged: (String?) -> Unit,
     onGrooveClicked: () -> Unit,
     onPassesChanged: (Int) -> Unit,
+    onShownChanged: (Boolean) -> Unit,
     onDuplicate: () -> Unit,
     onMoved: ((offset: Int) -> Unit)?,
     onRemove: () -> Unit,
@@ -116,6 +124,15 @@ fun BackingSectionSheet(
     ) {
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_name))
         SectionNames(label = label, onLabelChanged = onLabelChanged)
+        if (isShown != null) {
+            SwitchListItem(
+                modifier = Modifier.padding(top = 8.dp),
+                title = stringResource(Res.string.backing_show_in_song),
+                description = stringResource(Res.string.backing_show_in_song_off).takeUnless { isShown },
+                isChecked = isShown,
+                onCheckedChange = onShownChanged,
+            )
+        }
         val grooveTitle = stringResource(Res.string.backing_groove)
         SettingsSectionTitle(text = grooveTitle)
         PickerChip(
@@ -204,18 +221,19 @@ private fun SectionActions(
 }
 
 @Composable
-private fun SectionAction(
+internal fun SectionAction(
+    modifier: Modifier = Modifier,
     icon: DrawableResource,
     label: StringResource,
     isEnabled: Boolean = true,
     onClick: () -> Unit,
-) = FilledTonalButton(enabled = isEnabled, onClick = onClick) {
+) = FilledTonalButton(modifier = modifier, enabled = isEnabled, onClick = onClick) {
     Icon(modifier = Modifier.size(18.dp), painter = painterResource(icon), contentDescription = null)
     Spacer(modifier = Modifier.width(8.dp))
     Text(stringResource(label))
 }
 
 /** The times offered: one to four, and the section's own where it plays more. */
-private fun passChoicesOf(passes: Int) = (PASS_CHOICES + passes).distinct().sorted()
+internal fun passChoicesOf(passes: Int) = (PASS_CHOICES + passes).distinct().sorted()
 
 private val PASS_CHOICES = listOf(1, 2, 3, 4)

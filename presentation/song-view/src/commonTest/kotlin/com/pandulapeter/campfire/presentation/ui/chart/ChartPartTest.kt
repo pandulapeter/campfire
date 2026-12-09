@@ -1,0 +1,73 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.chart
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ChartPartTest {
+
+    private val song = "{start_of_grid: Intro}\n| G | C |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_bars: name=\"Intro\" times=\"2\" backing=\"folk\"}\n" +
+        "[G]One [C]two\n{end_of_verse}\n\n{start_of_verse}\n[G]Three [C]four\n{end_of_verse}\n\n{start_of_grid: Solo}\n| D |\n{end_of_grid}\n\n" +
+        "[D]Five words of a paragraph\n\n{start_of_chorus}\n[D]Six\n{end_of_chorus}\n\n{chorus}"
+
+    private val lane = chordLaneOf(song)!!
+    private val lyrics = ChordProSungSections.sectionsOf(song)
+
+    private val labels = DefaultSectionLabels(
+        verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", abc = "ABC", lilyPond = "LilyPond", svg = "SVG",
+        intro = "Intro", preChorus = "Pre-chorus", solo = "Solo", outro = "Outro",
+    )
+
+    @Test
+    fun `the parts are the grids and the lyric sections in the order they are sung and recalls are left out`() {
+        val parts = chartPartsOf(lane, lyrics)
+        assertEquals(
+            listOf("grid 0", "sung 1", "sung 2", "grid 1", "sung 4", "sung 5"),
+            parts.map { part -> if (part is ChartPart.Grid) "grid ${part.section}" else "sung ${(part as ChartPart.Sung).lyric.section}" },
+        )
+        assertEquals(listOf(ChartPart.Grid(0)), chartPartsOf(lane, emptyList()).take(1))
+    }
+
+    @Test
+    fun `a row says the grid it is sung over with its times and its groove or no backing`() {
+        assertEquals(SungBacking(grid = 0, times = 2, groove = "folk", ordinal = 0), sungBackingOf(lyrics[0], lane))
+        assertEquals(SungBacking(grid = null, times = 1, groove = null, ordinal = null), sungBackingOf(lyrics[1], lane))
+        val dangling = ChordProSungSections.sectionsOf("{x_campfire_bars: Nothing}\n[C]One").single()
+        assertNull(sungBackingOf(dangling, lane).grid)
+    }
+
+    @Test
+    fun `rows are named as the song view numbers its sections and a paragraph by its first words`() {
+        val titles = sungPartTitlesOf(ChordProParser.parse(song), lyrics, labels)
+        assertEquals(listOf("Verse 1", "Verse 2", null, "Chorus"), listOf(1, 2, 4, 5).map { titles[it]?.name })
+        assertEquals("Five words of a paragraph", titles[4]?.firstLyric)
+    }
+
+    @Test
+    fun `the grids a row offers are the matching ones first and each by the name a directive finds it by`() {
+        val choices = sungChoicesOf(lyrics[1], lane, ChordProSungSections.gridNamesOf(song))
+        assertEquals(listOf("Intro", "Solo"), choices.map { it.name })
+        assertEquals(listOf(1, null), choices.map { it.matchingTimes })
+        val paragraph = sungChoicesOf(lyrics[2], lane, ChordProSungSections.gridNamesOf(song))
+        assertEquals(listOf("Solo", "Intro"), paragraph.map { it.name })
+        assertEquals(listOf(1, 0), paragraph.map { it.section })
+    }
+
+    @Test
+    fun `a lyric section heard over its grid is lit with the pass heard`() {
+        val heard = (0..5).map { lane.litSungOf(it) }
+        assertEquals(listOf(null, null, LitSung(0, 1), LitSung(0, 1), LitSung(0, 2), LitSung(0, 2)), heard)
+    }
+}

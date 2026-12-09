@@ -151,7 +151,7 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         hasEmittedLines = isContinuation
         if (!isContinuation) {
             val isParagraph = type == SectionType.Paragraph && !isExplicit && headingText == null
-            group = SectionGroup(insertAt = if (isParagraph) line else lineEnd, isParagraph = isParagraph).apply { headedBy(heading) }
+            group = SectionGroup(insertAt = if (isParagraph) line else lineEnd, isParagraph = isParagraph, startLine = line).apply { headedBy(heading) }
             heading = SectionGroup(insertAt = 0, isParagraph = false)
         }
         hasTabLine = false

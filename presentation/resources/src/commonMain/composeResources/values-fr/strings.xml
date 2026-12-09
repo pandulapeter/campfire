@@ -842,6 +842,28 @@
     <string name="backing_bar_parts">Parties de la mesure</string>
     <string name="backing_bar_halves">Deux accords dans cette partie</string>
     <string name="backing_bar_hold">Accord précédent</string>
+    <!-- Edit backing's chart of a song: a lyric section's row says what plays under it ("Sung over Intro", the name a
+         grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
+         switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
+    <string name="backing_sung_over">Chantée sur %1$s</string>
+    <string name="backing_no_backing">Sans accompagnement</string>
+    <string name="backing_sung_over_title">Chantée sur</string>
+    <string name="backing_sung_matching">A les accords de cette partie</string>
+    <string name="backing_grids_groove">Rythme de la grille</string>
+    <string name="backing_own_bars">Mesures à elle</string>
+    <string name="backing_own_bars_description">Une grille des accords de cette partie, non affichée dans la chanson, sur laquelle sont chantées cette partie et toute autre partie aux mêmes accords sans accompagnement.</string>
+    <string name="backing_hidden">Non affichée dans la chanson</string>
+    <string name="backing_hidden_unsung">Rien n’est chanté dessus</string>
+    <string name="backing_show_in_song">Afficher dans la chanson</string>
+    <string name="backing_show_in_song_off">Ni affichée ni jouée seule : elle ne joue que sous les parties chantées dessus.</string>
+    <plurals name="backing_sung_suggestion">
+        <item quantity="one">%1$d partie a les accords de %2$s</item>
+        <item quantity="other">%1$d parties ont les accords de %2$s</item>
+    </plurals>
+    <plurals name="backing_sung_suggestion_action">
+        <item quantity="one">La chanter dessus</item>
+        <item quantity="other">Les chanter dessus</item>
+    </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. -->
     <string name="chart_from_chords">Grille à partir des accords</string>

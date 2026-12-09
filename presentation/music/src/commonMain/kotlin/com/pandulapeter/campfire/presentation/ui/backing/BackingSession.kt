@@ -76,7 +76,19 @@ class BackingSession(
      */
     fun pickForSection(environment: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
         println(if (choice == null) "Backing section's groove cleared" else "Backing section's groove picked: ${tab?.name?.lowercase()}")
-        val change = { text: String -> BackingDraftText.withSectionGroove(text, environment, choice?.style) }
+        pickFor(choice) { text -> BackingDraftText.withSectionGroove(text, environment, choice?.style) }
+    }
+
+    /**
+     * Gives the lyric section whose `{x_campfire_bars}` is [ordinal] a copy of [choice]'s groove, or its grid's where that
+     * is null, as [pickForSection] gives a grid's section one. Breadcrumb: the [tab], or that its groove was cleared.
+     */
+    fun pickForSung(ordinal: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
+        println(if (choice == null) "Backing part's groove cleared" else "Backing part's groove picked: ${tab?.name?.lowercase()}")
+        pickFor(choice) { text -> BackingDraftText.withSungSectionGroove(text, ordinal, choice?.style) }
+    }
+
+    private fun pickFor(choice: GrooveChoice?, change: (String) -> String) {
         val written = if (choice == null) draft.update(change = change) else draft.pick(choice.origin, groove = choice.style.normalized().name, change = change)
         written?.let(::heard)
         _editedGroove.value = choice?.style?.normalized()?.name

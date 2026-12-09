@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove_save_over
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.edit_backing_changed_title
 import com.pandulapeter.campfire.presentation.resources.edit_backing_unsaved_changes_confirmation
@@ -103,7 +104,7 @@ internal class EditBackingTest {
         restart()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.edit_backing))).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasText(bridge)).performScrollTo().assertExists("The section added is gone after a second start.")
+        onNode(hasContentDescription(text(Res.string.backing_section_edit, bridge))).performScrollTo().assertExists("The section added is gone after a second start.")
         assertEquals(SONG, songFile().readText())
     }
 

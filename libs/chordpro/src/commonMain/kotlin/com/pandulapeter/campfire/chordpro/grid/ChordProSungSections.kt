@@ -41,7 +41,7 @@ public object ChordProSungSections {
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
         val seenGrids = mutableSetOf<Int>()
         val sections = mutableListOf<LyricSection>()
-        fun add(index: Int, pieces: List<ChordProBlock.Section>, label: String?, isRecall: Boolean) {
+        fun add(index: Int, block: Int, pieces: List<ChordProBlock.Section>, label: String?, isRecall: Boolean) {
             val lines = pieces.flatMap { it.lines }
             if (lines.none { it is ChordProLine.Lyrics } || lines.any { it is ChordProLine.Grid }) return
             val sungOver = pieces.first().sungOver
@@ -57,13 +57,14 @@ public object ChordProSungSections {
                     (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.barsPlayed(it)) }?.let { MatchingGrid(grid.environment, it) }
                 },
                 gridsBefore = seenGrids.size,
+                block = block,
             )
         }
         song.blocks.forEachIndexed { blockIndex, block ->
             when (block) {
                 is ChordProBlock.Section -> {
                     groupAt[blockIndex]?.let { index ->
-                        add(index, reading.groups[index].blocks.map { song.blocks[it] as ChordProBlock.Section }, block.label, isRecall = false)
+                        add(index, blockIndex, reading.groups[index].blocks.map { song.blocks[it] as ChordProBlock.Section }, block.label, isRecall = false)
                     }
                     block.lines.forEach { if (it is ChordProLine.Grid) seenGrids += it.environment }
                 }
@@ -71,7 +72,7 @@ public object ChordProSungSections {
                     val pieces = block.blocks.filterIsInstance<ChordProBlock.Section>()
                     val chorus = pieces.firstOrNull() ?: return@forEachIndexed
                     val index = reading.groups.indexOfLast { it.blocks.first() < blockIndex && song.blocks[it.blocks.first()] == chorus }
-                    if (index >= 0) add(index, pieces, block.label ?: chorus.label, isRecall = true)
+                    if (index >= 0) add(index, blockIndex, pieces, block.label ?: chorus.label, isRecall = true)
                 }
                 else -> Unit
             }
@@ -128,6 +129,17 @@ public object ChordProSungSections {
         val sungOver = reading.groups[index].sungOver ?: return text
         if (sungOver.times == SungOverDirectives.timesOf(times)) return text
         return withSungOver(text, index, sungOver.name, sungOver.groove, times)
+    }
+
+    /**
+     * The name each grid of [text] is found by ([ChordProPlays.gridNamesOf]), by its environment: only a grid that name
+     * finds, so that a directive naming it plays it; an unnamed grid, and one a grid before it shares a name with, have none.
+     */
+    public fun gridNamesOf(text: String): Map<Int, String> {
+        val song = Reading(text).song
+        return ChordProPlays.gridNamesOf(song).mapNotNull { (environment, name) ->
+            name?.takeIf { ChordProPlays.environmentNamed(song, it) == environment }?.let { environment to it }
+        }.toMap()
     }
 
     /**

@@ -9,12 +9,15 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.model.SungOver
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ChordProSungSectionsTest {
 
@@ -34,6 +37,9 @@ class ChordProSungSectionsTest {
         assertEquals(listOf(null, 0, 0), sections.map { it.grid })
         assertEquals(listOf(listOf(MatchingGrid(0, 1)), emptyList(), emptyList()), sections.map { it.matchingGrids })
         assertEquals(listOf(1, 1, 2), sections.map { it.gridsBefore })
+        val blocks = ChordProParser.parse(text).blocks
+        assertEquals(listOf(null, "Refrain"), sections.take(2).map { (blocks[it.block] as ChordProBlock.Section).label })
+        assertTrue(blocks[sections[2].block] is ChordProBlock.ChorusRecall)
     }
 
     @Test

@@ -65,7 +65,8 @@ import org.jetbrains.compose.resources.painterResource
  * A groove picked is a copy loaded onto the draft, and closes the sheet. The sheet opens on the tab of the groove the
  * draft came from; a groove is marked only while the draft plays it as picked from there, unchanged
  * ([GrooveChoice.isPlayed]). New groove, in the header across from the close button, is there whichever tab is open.
- * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]). Opened on a
+ * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]; a lyric
+ * section's, with its grid's, named by [defaultGrooveTitle]). Opened on a
  * song's screen, the header offers Edit backing there ([onEditBacking]): the whole groove editor, which the song's
  * screen does not hold.
  *
@@ -81,6 +82,7 @@ fun GroovePickerSheet(
     onNewGroove: (() -> Unit)?,
     isSongsGroovePicked: Boolean = false,
     onSongsGroovePicked: (() -> Unit)? = null,
+    defaultGrooveTitle: String? = null,
     onEditBacking: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
@@ -142,7 +144,7 @@ fun GroovePickerSheet(
         ) {
             if (onSongsGroovePicked != null) {
                 RadioListItem(
-                    title = stringResource(Res.string.backing_songs_groove),
+                    title = defaultGrooveTitle ?: stringResource(Res.string.backing_songs_groove),
                     isSelected = isSongsGroovePicked,
                     onSelected = {
                         onSongsGroovePicked()

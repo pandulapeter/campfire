@@ -26,6 +26,8 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, in the order the
  *   file writes them, each with the fewest times it must play.
  * @param gridsBefore How many of the song's grids are written before it, which places it among them in the song's order.
+ * @param block Where it stands among the top-level blocks of the song `ChordProParser.parse` reads of the text: its first
+ *   piece, or the recall: what a viewer names it by as it names the song's sections.
  */
 public data class LyricSection(
     val section: Int,
@@ -37,6 +39,7 @@ public data class LyricSection(
     val grid: Int?,
     val matchingGrids: List<MatchingGrid>,
     val gridsBefore: Int,
+    val block: Int,
 )
 
 /**

@@ -69,6 +69,16 @@ data class ChordLane(
         return (at - start) / section.bars.size.coerceAtLeast(1) + 1
     }
 
+    /**
+     * The lyric section sung over a grid heard at the loop's bar [loopBar], by its directive's ordinal, and the pass of
+     * its grid heard (1 for the first); null where a grid is heard at its own place, or nothing.
+     */
+    fun litSungOf(loopBar: Int): LitSung? {
+        if (heard.isEmpty()) return null
+        val played = heard[loopBar.mod(heard.size)]
+        return played.sung?.let { LitSung(ordinal = it, pass = played.pass + 1) }
+    }
+
     /** The text with the bar at [index] holding [cells], an edit of the bar's own. */
     fun withBar(text: String, index: Int, cells: List<List<String>>) =
         edit(index, text) { environment, bar -> ChordProGridWriter.withBar(text, environment, bar.line, bar.bar, cells) }
@@ -115,6 +125,13 @@ data class ChordLane(
         return ChordProGridSections.withSectionAdded(text, after = null, label = label, bars = List(NEW_SECTION_BARS) { listOf(listOfNotNull(chord)) })
     }
 
+    /**
+     * The text with the section at [section] drawn and played at its own place in the song where [isShown], else hidden
+     * ([GridSection.isHidden]): lent only to the lyric sections sung over it.
+     */
+    fun withShown(text: String, section: Int, isShown: Boolean) =
+        sections.getOrNull(section)?.let { ChordProGridSections.withHidden(text, it.environment, isHidden = !isShown) } ?: text
+
     /** The text with a copy of the section at [section] right after it. */
     fun withSectionDuplicated(text: String, section: Int) =
         sections.getOrNull(section)?.let { ChordProGridSections.withSectionDuplicated(text, it.environment) } ?: text
@@ -142,14 +159,20 @@ data class ChordLane(
 
 /**
  * A bar as it is heard, named by its grid, its line, and its index there, as the written bars name theirs, and the
- * ordinal of the lyric section's directive where it is heard sung over the grid (`SongPlay.sung`), else null.
+ * ordinal of the lyric section's directive where it is heard sung over the grid (`SongPlay.sung`), else null, with the
+ * pass of the grid it is heard in there (0 for the first, of the directive's `times`).
  */
 @Immutable
-data class HeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null)
+data class HeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val pass: Int = 0)
+
+/** A lyric section heard sung over a grid ([ChordLane.litSungOf]): its directive's [ordinal], and the [pass] heard. */
+@Immutable
+data class LitSung(val ordinal: Int, val pass: Int)
 
 /** The bars of [song] in the order the loop plays them: every play's, as `backingLoopOf` reads them. */
 fun heardBarsOf(song: ChordProSong): List<HeardBar> = ChordProPlays.playsOf(song).flatMap { play ->
-    play.bars.map { HeardBar(play.grid.environment, it.line, it.bar, play.sung) }
+    val perPass = (play.bars.size / play.times.coerceAtLeast(1)).coerceAtLeast(1)
+    play.bars.mapIndexed { index, bar -> HeardBar(play.grid.environment, bar.line, bar.bar, play.sung, pass = index / perPass) }
 }
 
 /** How many bars a section added on the lane starts with: a row of a chart. */

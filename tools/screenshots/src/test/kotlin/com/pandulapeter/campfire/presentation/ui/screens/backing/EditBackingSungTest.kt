@@ -1,0 +1,150 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performScrollTo
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_hidden
+import com.pandulapeter.campfire.presentation.resources.backing_own_bars
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
+import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
+import com.pandulapeter.campfire.presentation.resources.edit_backing
+import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * Edit backing's chart as a song's parts: the suggestion sings every verse matching the intro over it in one press; a
+ * lyric section's Bars of its own writes a hidden grid, marked on the chart and not drawn on the song's screen, which
+ * Show in the song brings back.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditBackingSungTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+
+    @Test
+    fun `one press sings every verse with the intro’s chords over it`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        openEditBacking()
+        val action = hasText(pluralString(Res.plurals.backing_sung_suggestion_action, VERSES)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(action).fetchSemanticsNodes().isNotEmpty() }
+        tap(action)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(action).fetchSemanticsNodes().isEmpty() }
+        save()
+        val saved = songFile().readText()
+        val sections = ChordProSungSections.sectionsOf(saved)
+        assertEquals(List(VERSES) { 0 } + null, sections.map { it.grid }, saved)
+    }
+
+    @Test
+    fun `bars of its own make a hidden grid the song does not draw until it is shown in the song`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        assertEquals(1, labelCount(), "The chorus's name is not drawn once before the edit.")
+        openEditBacking()
+        val chorusRow = hasText(CHORUS) and hasClickAction()
+        onNode(chorusRow).performScrollTo()
+        tap(chorusRow)
+        val ownBars = hasText(string(Res.string.backing_own_bars)) and hasClickAction() and inSheet
+        onNode(ownBars).performScrollTo()
+        tap(ownBars)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden))).fetchSemanticsNodes().isNotEmpty(), "The hidden grid is not marked on the chart.")
+        save()
+        val saved = songFile().readText()
+        val grid = ChordProGridSections.sectionsOf(saved).single { it.label == CHORUS }
+        assertTrue(grid.isHidden, saved)
+        assertEquals(grid.environment, ChordProSungSections.sectionsOf(saved).single { it.label == CHORUS }.grid, saved)
+
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isEmpty() }
+        assertEquals(1, labelCount(), "The hidden grid is drawn on the song's screen.")
+
+        openEditBacking()
+        val pencil = hasContentDescription(text(Res.string.backing_section_edit, CHORUS)) and hasClickAction()
+        onNode(pencil).performScrollTo()
+        tap(pencil)
+        tap(hasText(string(Res.string.backing_show_in_song)) and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        save()
+        assertFalse(ChordProGridSections.sectionsOf(songFile().readText()).single { it.label == CHORUS }.isHidden, songFile().readText())
+    }
+
+    private fun AppTestScope.openSong() {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+    }
+
+    private fun AppTestScope.openEditBacking() {
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.edit_backing)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Saves the working text and waits for the song's file to hold it. */
+    private fun AppTestScope.save() {
+        val before = songFile().readText()
+        tap(saveButton())
+        waitForLibrary { songFile().readText() != before }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** How many times the chorus's name is drawn: its heading, and a grid of that name the song shows. */
+    private fun AppTestScope.labelCount() = onAllNodes(hasText(CHORUS)).fetchSemanticsNodes().size
+
+    private fun AppTestScope.saveButton() = hasContentDescription(string(Res.string.save)) and hasClickAction() and !inSheet
+
+    private fun AppTestScope.songFile() = File(library, SONG_PATH)
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val TITLE = "Campfire sung parts test"
+        const val SONG_PATH = "songs/campfire_tests-edit_backing_sung.cho"
+        const val CHORUS = "Ember chorus"
+        const val VERSES = 3
+        val SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_grid: label="Intro"}
+            | G . . . | C . . . |
+            {end_of_grid}
+
+        """.trimIndent() + "\n" + (1..VERSES).joinToString("") { verse ->
+            "{start_of_verse}\n[G]Paper boat $verse on the [C]river\n{end_of_verse}\n\n"
+        } + "{start_of_chorus: $CHORUS}\n[Am]Hold on to the [F]ember\n{end_of_chorus}\n"
+    }
+}

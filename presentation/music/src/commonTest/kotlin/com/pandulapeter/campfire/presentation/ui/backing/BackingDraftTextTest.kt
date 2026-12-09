@@ -242,4 +242,15 @@ class BackingDraftTextTest {
         assertEquals("folk", ChordProBacking.styleNameOf(ChordProParser.parse(song).metadata))
         assertTrue(ChordProBacking.stylesIn(song).isEmpty())
     }
+
+    @Test
+    fun `a lyric section’s groove is a copy written for it alone and taken away with it`() {
+        val text = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n\n{x_campfire_bars: Intro}\n[G]One"
+        val picked = BackingDraftText.withSungSectionGroove(text, ordinal = 0, style = pad)
+        assertEquals("Pad", BackingDraftReading(picked).lyricSections.single().sungOver?.groove)
+        assertTrue(ChordProBacking.styleIn(picked, "Pad") != null)
+        val cleared = BackingDraftText.withSungSectionGroove(picked, ordinal = 0, style = null)
+        assertNull(BackingDraftReading(cleared).lyricSections.single().sungOver?.groove)
+        assertNull(ChordProBacking.styleIn(cleared, "Pad"))
+    }
 }

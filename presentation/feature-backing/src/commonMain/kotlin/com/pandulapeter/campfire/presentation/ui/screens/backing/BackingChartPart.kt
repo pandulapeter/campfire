@@ -83,7 +83,7 @@ internal fun BackingChartPart(
             grooves = grooves,
             session = session,
             onDraftChanged = { change -> edits.change(change = change) },
-            canReorder = !isSong,
+            isSong = isSong,
         )
     }
 }

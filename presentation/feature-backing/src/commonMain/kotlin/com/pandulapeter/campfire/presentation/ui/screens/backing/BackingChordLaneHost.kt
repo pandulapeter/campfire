@@ -18,6 +18,10 @@ import com.pandulapeter.campfire.presentation.ui.chart.BackingBarSheet
 import com.pandulapeter.campfire.presentation.ui.chart.BackingChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.editableCellsOf
 import com.pandulapeter.campfire.presentation.ui.chart.chordBefore
+import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
+import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
+import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -29,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
@@ -43,8 +48,9 @@ import kotlinx.coroutines.flow.StateFlow
  * goes through `ChordProGridWriter` or `ChordProGridSections` into the
  * draft's text as it is when the edit runs ([onDraftChanged]), its lane read again from it, which the player takes from the next beat, the loop keeping its place. The bar lit
  * is the one the last beat heard was in, so it moves a beat at a time, never per frame. Chords are drawn in the reader's
- * notation and picked among the keys spelled as they asked, as the Chords tab lists them. Sections move only where
- * [canReorder]: a song's keep their order.
+ * notation and picked among the keys spelled as they asked, as the Chords tab lists them. On a song ([isSong]) the
+ * sections keep their order and the chart is the song's parts, its lyric sections each a row opening its own sheet
+ * ([SungSectionSheetHost]), under the suggestions to sing sections over a grid they match.
  */
 @Composable
 internal fun BackingChordLaneHost(
@@ -58,7 +64,7 @@ internal fun BackingChordLaneHost(
     grooves: BackingGrooves,
     session: BackingSession,
     onDraftChanged: (change: (String) -> String) -> Unit,
-    canReorder: Boolean,
+    isSong: Boolean,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
@@ -71,8 +77,11 @@ internal fun BackingChordLaneHost(
     // worked out from the new lane in the same frame.
     val litBar = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let(lane::litBarOf) } }
     val litPass = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let(lane::litPassOf) } }
+    val litSung = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let(lane::litSungOf) } }
+    val songParts = if (isSong) rememberSongChartParts(reading, lane) else null
     var openedBar by remember { mutableStateOf<Int?>(null) }
     var openedSection by remember { mutableStateOf<Int?>(null) }
+    var openedSung by remember { mutableStateOf<Int?>(null) }
     // The lane as it was when Remove was pressed, drawn until the sheet has slid out: the bar's index then names the
     // next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
@@ -84,35 +93,22 @@ internal fun BackingChordLaneHost(
             }
         }
     }
-    val opened = openedBar
-    val shown = removedFrom ?: lane
-    val bar = opened?.let(shown.bars::getOrNull)
-    if (opened != null && bar != null) {
-        BackingBarSheet(
-            number = opened + 1,
-            cells = editableCellsOf(bar),
-            chordBefore = { cell -> chordBefore(shown.bars, opened, cell) },
-            keys = keys,
-            notation = notation,
-            canRemove = shown.bars.size > 1,
-            onCellsChanged = { cells -> change { current -> withBar(current, opened, cells) } },
-            onRepeat = {
-                println("Backing bar repeated")
-                change { current -> withBarRepeated(current, opened) }
-            },
-            onRemove = {
-                if (removedFrom == null) {
-                    println("Backing bar removed")
-                    change { current -> withBarRemoved(current, opened) }
-                    removedFrom = lane
-                }
-            },
-            onDismiss = {
-                openedBar = null
-                removedFrom = null
-            },
-        )
+    val changeText = { edit: (String) -> String ->
+        onDraftChanged { current -> edit(current).let { if (it == current) current else BackingDraftText.withoutGroovesLeft(current, it) } }
     }
+    BarSheetHost(
+        lane = lane,
+        opened = openedBar,
+        removedFrom = removedFrom,
+        keys = keys,
+        notation = notation,
+        change = change,
+        onRemoved = { removedFrom = lane },
+        onDismiss = {
+            openedBar = null
+            removedFrom = null
+        },
+    )
     SectionSheetHost(
         lane = lane,
         reading = reading,
@@ -120,16 +116,31 @@ internal fun BackingChordLaneHost(
         grooves = grooves,
         session = session,
         change = change,
-        onMoved = if (canReorder) { to: Int -> openedSection = to } else null,
+        isSong = isSong,
+        onMoved = if (isSong) null else { to: Int -> openedSection = to },
         onDismiss = { openedSection = null },
     )
+    if (songParts != null) {
+        SungSectionSheetHost(
+            lane = lane,
+            reading = reading,
+            songParts = songParts,
+            opened = openedSung,
+            grooves = grooves,
+            session = session,
+            changeText = changeText,
+            onOpened = { openedSung = it },
+        )
+    }
     BackingChordLane(
         modifier = modifier,
         lane = lane,
+        songParts = songParts,
         songGroove = reading.style?.name,
         sectionDragScroll = sectionDragScroll,
         readLitBar = { litBar.value },
         readLitPass = { litPass.value },
+        readLitSung = { litSung.value },
         notation = notation,
         onBarClicked = { openedBar = it },
         onBarAdded = { section ->
@@ -141,14 +152,67 @@ internal fun BackingChordLaneHost(
             // The groove part edits the groove of the section last opened.
             session.edit(lane.sections.getOrNull(index)?.groove?.takeUnless { it == reading.style?.name })
         },
+        onSungClicked = { section ->
+            openedSung = section
+            session.edit(reading.lyricSections.firstOrNull { it.section == section }?.sungOver?.groove?.takeUnless { it == reading.style?.name })
+        },
+        onSuggestionTaken = { environment ->
+            println("Backing suggestion taken: ${songParts?.suggestions?.firstOrNull { it.environment == environment }?.sections?.size} parts")
+            changeText { current -> ChordProSungSuggestions.withSuggestionTaken(current, environment) }
+        },
         onSectionAdded = { label ->
             println("Backing section added")
             change { current -> withSectionAdded(current, label) }
         },
-        onSectionMoved = if (!canReorder) null else { section, offset ->
+        onSectionMoved = if (isSong) null else { section, offset ->
             println("Backing section dragged")
             change { current -> withSectionMoved(current, section, offset) }
         },
+    )
+}
+
+/** The chart of the song [reading] holds on [lane], its rows named as the song view names its sections. */
+@Composable
+private fun rememberSongChartParts(reading: BackingDraftReading, lane: ChordLane): SongChartParts {
+    val labels = rememberDefaultSectionLabels()
+    return remember(reading, lane, labels) { songChartPartsOf(lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions) }
+}
+
+/** The sheet of the bar at [opened], drawn from [removedFrom] (the lane before Remove) until it has slid out. */
+@Composable
+private fun BarSheetHost(
+    lane: ChordLane,
+    opened: Int?,
+    removedFrom: ChordLane?,
+    keys: List<String>,
+    notation: ChordNotation,
+    change: (edit: ChordLane.(String) -> String) -> Unit,
+    onRemoved: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val shown = removedFrom ?: lane
+    val bar = opened?.let(shown.bars::getOrNull)
+    if (opened == null || bar == null) return
+    BackingBarSheet(
+        number = opened + 1,
+        cells = editableCellsOf(bar),
+        chordBefore = { cell -> chordBefore(shown.bars, opened, cell) },
+        keys = keys,
+        notation = notation,
+        canRemove = shown.bars.size > 1,
+        onCellsChanged = { cells -> change { current -> withBar(current, opened, cells) } },
+        onRepeat = {
+            println("Backing bar repeated")
+            change { current -> withBarRepeated(current, opened) }
+        },
+        onRemove = {
+            if (removedFrom == null) {
+                println("Backing bar removed")
+                change { current -> withBarRemoved(current, opened) }
+                onRemoved()
+            }
+        },
+        onDismiss = onDismiss,
     )
 }
 
@@ -165,6 +229,7 @@ private fun SectionSheetHost(
     grooves: BackingGrooves,
     session: BackingSession,
     change: (edit: ChordLane.(String) -> String) -> Unit,
+    isSong: Boolean,
     onMoved: ((to: Int) -> Unit)?,
     onDismiss: () -> Unit,
 ) {
@@ -188,6 +253,7 @@ private fun SectionSheetHost(
         label = section.label,
         groove = section.groove?.takeUnless { it == reading.style?.name },
         passes = section.passes,
+        isShown = (!section.isHidden).takeIf { isSong },
         canMoveUp = index > 0,
         canMoveDown = index < lane.sections.lastIndex,
         canRemove = isRemoved || lane.sections.size > 1,
@@ -199,6 +265,10 @@ private fun SectionSheetHost(
         onPassesChanged = { passes ->
             println("Backing section played $passes times")
             edit { current -> withPasses(current, index, passes) }
+        },
+        onShownChanged = { isShown ->
+            println(if (isShown) "Backing section shown in the song" else "Backing section hidden from the song")
+            edit { current -> withShown(current, index, isShown) }
         },
         onDuplicate = {
             println("Backing section duplicated")
