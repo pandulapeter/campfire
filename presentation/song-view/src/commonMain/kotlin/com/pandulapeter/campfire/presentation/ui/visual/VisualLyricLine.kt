@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
  * A lyric line of the Visual pane, drawn as the song view draws it (`SongLineWithChords`, the chord heard lit where it is
  * sung over a grid), its chords in the reader's notation, and edited in place: selecting a chord opens it
  * ([onChordClicked] with its bracket), selecting anywhere else a place to add one there (its bracket null), and a chord
- * dragged sideways ([lyricLineGestures]) is dropped where its first character then stands ([onChordMoved]), so it keeps
+ * dragged sideways ([lyricLineGestures]) leaves its place, following the finger, and is dropped where its first character then stands ([onChordMoved]), so it keeps
  * its column over the syllable it lands on. A line the text continues over several ([SongBlockLine.isContinued]) is drawn alone.
  */
 @Composable
@@ -116,7 +116,7 @@ internal fun VisualLyricLine(
         if (lyrics.chords.isEmpty()) {
             ChordlessLine(lyrics = lyrics, styles = styles, placement = placement)
         } else {
-            SongLineWithChords(line = shown, lyricsStyle = styles.lyrics, textMeasurements = styles.measurements, sung = sung, placement = placement)
+            SongLineWithChords(line = shown, lyricsStyle = styles.lyrics, textMeasurements = styles.measurements, sung = sung, placement = placement, liftedChord = dragged?.index)
         }
         dragged?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
     }

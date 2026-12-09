@@ -35,9 +35,9 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
     chord written before it, and Remove). A pick is written at once.
   - **A place between letters selected** opens Add chord there; the first pick writes the chord, the sheet then picking
     for it. A chord is set before the character there, after any chord already standing at it (`ChordProLyricChords`).
-  - **A chord dragged sideways** follows the finger on a chip and is dropped where its first character then stands, so
-    it keeps its column over the syllable it lands on (the chords-keep-their-columns rule). An annotation or a chord
-    row's mark is neither picked nor dragged.
+  - **A chord dragged sideways** leaves its place (`liftedChord`, its room kept) and follows the finger on a chip,
+    dropped where its first character then stands, so it keeps its column over the syllable it lands on (the
+    chords-keep-their-columns rule). An annotation or a chord row's mark is neither picked nor dragged.
 - **Add line** under a section (never a recall) asks for the line's words (`AddLineSheet`) and writes them after its
   last lyric line.
 - **Every edit is one undo step of the editor's field** keeping the caret, written into the draft's text as it is when

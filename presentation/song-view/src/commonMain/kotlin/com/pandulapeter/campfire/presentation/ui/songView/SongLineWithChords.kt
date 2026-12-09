@@ -61,7 +61,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * In a section sung over a grid ([sung] names the line) the chord the backing plays is lit behind its name, as a grid's
  * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour ([rememberSungWordsLight]).
  * Where the line is edited in place ([placement], the editor's Visual pane), where its words and chords landed is
- * handed over as they are drawn.
+ * handed over as they are drawn, and a chord being dragged ([liftedChord]) is left out of the drawing.
  */
 @Composable
 internal fun SongLineWithChords(
@@ -70,6 +70,7 @@ internal fun SongLineWithChords(
     textMeasurements: SongTextMeasurements,
     sung: SungLine? = null,
     placement: LyricLinePlacement? = null,
+    liftedChord: Int? = null,
 ) {
     val density = LocalDensity.current
     val chordColor = LocalSecondAccentColor.current
@@ -149,13 +150,17 @@ internal fun SongLineWithChords(
                             isRunRightToLeft = isRunRightToLeft,
                             isLineRightToLeft = isRightToLeft,
                         )
-                        drawChordLight(litColor, Offset(x, layout.getLineTop(lineIndex)), chordLayout.size, (light?.alphaOf(index) ?: 0f) * chordAlpha)
-                        drawText(
-                            textLayoutResult = chordLayout,
-                            color = if (chord.isAnnotation) annotationColor else chord.color?.let(writtenChordColors::get) ?: chordColor,
-                            topLeft = Offset(x, layout.getLineTop(lineIndex)),
-                            alpha = chordAlpha,
-                        )
+                        // A lifted chord keeps its room and its bounds, so nothing moves under the finger and the drop is read
+                        // against the line as it stood; only its drawing is left out, the dragged copy standing for it.
+                        if (index != liftedChord) {
+                            drawChordLight(litColor, Offset(x, layout.getLineTop(lineIndex)), chordLayout.size, (light?.alphaOf(index) ?: 0f) * chordAlpha)
+                            drawText(
+                                textLayoutResult = chordLayout,
+                                color = if (chord.isAnnotation) annotationColor else chord.color?.let(writtenChordColors::get) ?: chordColor,
+                                topLeft = Offset(x, layout.getLineTop(lineIndex)),
+                                alpha = chordAlpha,
+                            )
+                        }
                         previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
                         chordBounds?.add(Rect(Offset(x, layout.getLineTop(lineIndex)), chordLayout.size.toSize()))
                     }
