@@ -27,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.isAwaitingSyncRedirect
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.onSyncConsentResult
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.onSyncRedirectReceived
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.syncConsentRequests
@@ -168,15 +169,18 @@ class CampfireMainActivity : ComponentActivity() {
     /**
      * Where the first switch of the launcher icon is made (see [AppIconSwitcher]), the one that closes the task: as the
      * user leaves. A stop that only recreates the activity is not leaving, and neither is one caused by another app's
-     * screen coming up inside this task - the document picker, the share sheet, the consent page of sync - which the
+     * screen coming up inside this task - the document picker, the share sheet, Google Drive's consent - which the
      * switch would close along with it, nor is a stop with a click playing, which is the screen being locked over a song
-     * on a music stand: closing the task would silence it. Every later switch is made as the color is picked. Whether to
-     * switch is decided here; the package manager's work runs on the switcher's own thread a moment after this returns.
+     * on a music stand: closing the task would silence it. Dropbox's consent page opens in the browser's own task, so
+     * nothing covers this one, but the user is still coming back to it: closing it there would bring the redirect to a
+     * new task, on the start screen (a first run's onboarding on its first page), with the authorization given up.
+     * Every later switch is made as the color is picked. Whether to switch is decided here; the package manager's work
+     * runs on the switcher's own thread a moment after this returns.
      */
     override fun onStop() {
         super.onStop()
         val appIconColor = appIconColor
-        if (appIconColor != null && !isChangingConfigurations && !isCoveredWithinTask() && !CampfireMetronomeService.isRunning) {
+        if (appIconColor != null && !isChangingConfigurations && !isCoveredWithinTask() && !isAwaitingSyncRedirect && !CampfireMetronomeService.isRunning) {
             AppIconSwitcher.apply(context = this, themeColor = appIconColor, isLeaving = true)
         }
     }

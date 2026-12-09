@@ -74,6 +74,8 @@ internal class AndroidSyncAuthenticator(
         val hasReturned = CompletableDeferred<Unit>()
         // Registered before the browser is launched, or the app could be backgrounded before anything is watching.
         val callbacks = application?.watchForReturnToForeground(hasReturned)
+        // Set before the browser is launched, which stops the activity: that stop must already know it is no way out.
+        isAwaitingRedirect = true
         try {
             context.startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(authorizationUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -98,6 +100,7 @@ internal class AndroidSyncAuthenticator(
         } catch (exception: Exception) {
             SyncAuthenticator.AuthorizationOutcome.Cancelled(exception.toString())
         } finally {
+            isAwaitingRedirect = false
             callbacks?.let { application.unregisterActivityLifecycleCallbacks(it) }
         }
     }
@@ -206,6 +209,15 @@ internal class AndroidSyncAuthenticator(
         private val consentResults = Channel<Pair<Int, Intent?>>(Channel.CONFLATED)
 
         val pendingConsents = consentRequests.receiveAsFlow()
+
+        /**
+         * Whether [authorize] has sent the user to the consent page and is waiting for its redirect. The browser opens
+         * in a task of its own, so the activity is stopped as if the user had left the app; read on the main thread by
+         * the activity's stop, written by [authorize] on whichever thread it runs on.
+         */
+        @Volatile
+        var isAwaitingRedirect = false
+            private set
 
         /** Called by the activity with the result of a consent screen it launched from [pendingConsents]. */
         fun onConsentResult(resultCode: Int, data: Intent?) {

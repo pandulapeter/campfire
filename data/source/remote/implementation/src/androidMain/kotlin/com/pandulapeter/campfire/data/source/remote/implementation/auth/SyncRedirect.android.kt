@@ -22,6 +22,13 @@ import kotlinx.coroutines.flow.Flow
 fun onSyncRedirectReceived(uri: String) = AndroidSyncAuthenticator.onRedirectReceived(uri)
 
 /**
+ * Whether the app is waiting for the redirect of a consent page it opened in the browser, which leaves the app only for
+ * the user to come back to it: the activity's stop then is not the user leaving. Public for the same reason as
+ * [onSyncRedirectReceived].
+ */
+val isAwaitingSyncRedirect: Boolean get() = AndroidSyncAuthenticator.isAwaitingRedirect
+
+/**
  * The consent screens Google Drive's sign-in asks to show, which the activity launches for a result
  * (`StartIntentSenderForResult`) while it exists, handing each result to [onSyncConsentResult]. Public for the same
  * reason as [onSyncRedirectReceived]: only the shell has an activity.

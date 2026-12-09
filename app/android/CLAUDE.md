@@ -179,7 +179,8 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 
 - The activity isn't a launcher entry; `activity-alias`es are, one per theme color, plus System (`values-v31`). Exactly
   one is enabled.
-- **The first switch waits for `onStop`** (not for a screen locked over a playing click).
+- **The first switch waits for `onStop`** (not for a screen locked over a playing click, nor for Dropbox's consent page,
+  which opens in the browser's own task: closing the task then sends the redirect to a fresh start on its first screen).
 - `.CampfireActivity` keeps the activity's former name (home screens and restored layouts point at it by name). It is
   the only alias enabled in the manifest, disabled explicitly at the first switch, never re-enabled; every other alias
   only moves between enabled and its manifest default of disabled. **Load bearing**: Android closes tasks of a
