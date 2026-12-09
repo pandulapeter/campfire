@@ -154,7 +154,7 @@ private fun BarParts(
     ) {
         cells.forEachIndexed { cell, parts ->
             parts.ifEmpty { listOf(null) }.forEachIndexed { part, chord ->
-                val name = chord?.let { laneChordNameOf(it, notation) } ?: HOLD_MARK
+                val name = chord?.let { chordLabelOf(it, notation) } ?: HOLD_MARK
                 SelectableChip(
                     modifier = if (chord == null) Modifier.semantics { contentDescription = held } else Modifier,
                     isSelected = selected == BarPart(cell, part),

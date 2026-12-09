@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.ui.chart.BarChordPicker
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
-import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
+import com.pandulapeter.campfire.presentation.ui.chart.chordLabelOf
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
@@ -47,7 +47,7 @@ internal fun LyricChordSheet(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
-    title = chord?.let { laneChordNameOf(it, notation) } ?: stringResource(Res.string.visual_add_chord),
+    title = chord?.let { chordLabelOf(it, notation) } ?: stringResource(Res.string.visual_add_chord),
     actions = if (chord != null) {
         { close ->
             SheetRemoveButton(onRemove = onRemove, close = close)

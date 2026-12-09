@@ -54,7 +54,7 @@ internal fun BarChordPicker(
             PickerChoice(text = stringResource(Res.string.backing_bar_hold), isSelected = chord == null) { onPicked(null) }
         }
         keys.forEachIndexed { index, key ->
-            PickerChoice(text = laneChordNameOf(key, notation), isSelected = index == rootIndex) {
+            PickerChoice(text = chordLabelOf(key, notation), isSelected = index == rootIndex) {
                 if (index != rootIndex) onPicked(withRoot(chord, key))
             }
         }
@@ -65,7 +65,7 @@ internal fun BarChordPicker(
         val quality = qualityOf(shown)
         ChipRow {
             CHORD_LIBRARY_QUALITIES.forEach { choice ->
-                PickerChoice(text = laneChordNameOf(withQuality(shown, choice), notation), isSelected = choice == quality) {
+                PickerChoice(text = chordLabelOf(withQuality(shown, choice), notation), isSelected = choice == quality) {
                     if (choice != quality) onPicked(withQuality(shown, choice))
                 }
             }

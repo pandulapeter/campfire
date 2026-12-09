@@ -151,6 +151,11 @@ class ChordLaneTest {
     }
 
     @Test
+    fun `a chord’s label by itself reads left to right in any interface`() {
+        assertEquals("\u2066E♭m7\u2069", chordLabelOf("Ebm7", ChordNotation.STANDARD))
+    }
+
+    @Test
     fun `a key moved keeps every cell and half and hold and sign of the lane`() {
         val text = "{key: C}\n" + gridOf("|: C~G . Am7 Fsus4 | Bbmaj7 . . Ebm~Abm :| % | C#dim7~F#m7b5 . |")
         val shapeOf = { moved: String -> chordLaneOf(moved)!!.bars.map { bar -> bar.cells.map { it.size } to bar.written.repeatedBars } }
