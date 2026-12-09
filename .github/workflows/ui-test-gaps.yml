@@ -24,7 +24,7 @@ on:
     inputs:
       budget:
         description: 'The most the run may spend on the Anthropic API, in US dollars'
-        default: '5'
+        default: '10'
 
 permissions:
   contents: write
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      BUDGET: ${{ inputs.budget || '5' }}
+      BUDGET: ${{ inputs.budget || '10' }}
       MARK: ui-tests-covered
     steps:
       - name: Check out repository
