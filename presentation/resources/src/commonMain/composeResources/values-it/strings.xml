@@ -1227,6 +1227,7 @@
     <string name="song_details_scroll_up">Scorri su</string>
     <string name="song_details_scroll_down">Scorri giù</string>
     <string name="song_details_auto_scroll_play">Avvia lo scorrimento</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Niente scorrimento mentre suona un accompagnamento: la canzone lo segue</string>
     <string name="song_details_auto_scroll_pause">Ferma lo scorrimento</string>
     <string name="song_details_auto_scroll_speed">Velocità di scorrimento</string>
     <string name="song_layout_title">Come vuoi vedere le canzoni?</string>

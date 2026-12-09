@@ -1273,6 +1273,7 @@
     <string name="song_details_scroll_up">גלילה למעלה</string>
     <string name="song_details_scroll_down">גלילה למטה</string>
     <string name="song_details_auto_scroll_play">התחלת גלילה</string>
+    <string name="song_details_auto_scroll_taken_by_backing">אין גלילה בזמן שליווי מתנגן: השיר עוקב אחריו</string>
     <string name="song_details_auto_scroll_pause">עצירת גלילה</string>
     <string name="song_details_auto_scroll_speed">מהירות גלילה</string>
     <string name="song_layout_title">איך להציג את השירים?</string>

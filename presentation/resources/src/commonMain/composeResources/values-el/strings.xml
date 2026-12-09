@@ -1227,6 +1227,7 @@
     <string name="song_details_scroll_up">Κύλιση προς τα πάνω</string>
     <string name="song_details_scroll_down">Κύλιση προς τα κάτω</string>
     <string name="song_details_auto_scroll_play">Έναρξη κύλισης</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Χωρίς κύλιση όσο παίζει συνοδεία: το τραγούδι την ακολουθεί</string>
     <string name="song_details_auto_scroll_pause">Διακοπή κύλισης</string>
     <string name="song_details_auto_scroll_speed">Ταχύτητα κύλισης</string>
     <string name="song_layout_title">Ποια διάταξη θέλεις για τα τραγούδια;</string>

@@ -77,7 +77,8 @@ internal class CurrentSongPage {
  * The [SongDetailsSteps] of a pager ([pagerState]) through [songs], the one on screen being [currentSong]; [cover] is
  * what covers the screen, which a song scrolling by itself stops or pauses under, and [isSetlist] whether the songs are
  * a setlist's (outside an import preview), where, as the Preferences say, a step past a song's end waits for a second
- * press and a song scrolling by itself plays on into the next one.
+ * press and a song scrolling by itself plays on into the next one; [isBackingPlaying] whether a song's backing plays on
+ * the screen, which takes the scrolling by itself away while it does.
  */
 @Composable
 internal fun rememberSongDetailsSteps(
@@ -89,6 +90,7 @@ internal fun rememberSongDetailsSteps(
     playback: AutoScrollPlayback,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
     isSetlist: Boolean,
+    isBackingPlaying: Boolean,
 ): SongDetailsSteps {
     val canPage = songs.size > 1
     val coroutineScope = rememberCoroutineScope()
@@ -113,6 +115,7 @@ internal fun rememberSongDetailsSteps(
         lastPage = songs.lastIndex,
         isPlayedThroughSetlist = isSetlist && userPreferences?.shouldAutoScrollThroughSetlist != false,
         songFileName = currentSong?.fileName,
+        isBackingPlaying = isBackingPlaying,
         writeSpeed = writeSpeed,
     )
     // Whether the song needs its step and play buttons at all: one that fits the screen goes without them, while one that

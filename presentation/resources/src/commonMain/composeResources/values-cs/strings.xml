@@ -1271,6 +1271,7 @@
     <string name="song_details_scroll_up">Posunout nahoru</string>
     <string name="song_details_scroll_down">Posunout dolů</string>
     <string name="song_details_auto_scroll_play">Spustit posouvání</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Bez posouvání, dokud hraje doprovod: píseň ho sleduje</string>
     <string name="song_details_auto_scroll_pause">Zastavit posouvání</string>
     <string name="song_details_auto_scroll_speed">Rychlost posouvání</string>
     <string name="song_layout_title">Jak mají být písně rozvržené?</string>

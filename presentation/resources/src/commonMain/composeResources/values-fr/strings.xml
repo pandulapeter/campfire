@@ -1231,6 +1231,7 @@
     <string name="song_details_scroll_up">Défiler vers le haut</string>
     <string name="song_details_scroll_down">Défiler vers le bas</string>
     <string name="song_details_auto_scroll_play">Lancer le défilement</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Pas de défilement pendant un accompagnement : le morceau le suit</string>
     <string name="song_details_auto_scroll_pause">Arrêter le défilement</string>
     <string name="song_details_auto_scroll_speed">Vitesse de défilement</string>
     <string name="song_layout_title">Comment afficher les chansons ?</string>

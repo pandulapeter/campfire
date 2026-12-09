@@ -1232,6 +1232,7 @@
     <string name="song_details_scroll_up">Scroll up</string>
     <string name="song_details_scroll_down">Scroll down</string>
     <string name="song_details_auto_scroll_play">Start scrolling</string>
+    <string name="song_details_auto_scroll_taken_by_backing">No scrolling while a backing plays: the song follows it</string>
     <string name="song_details_auto_scroll_pause">Stop scrolling</string>
     <string name="song_details_auto_scroll_speed">Scroll speed</string>
     <string name="song_layout_title">How should songs be laid out?</string>

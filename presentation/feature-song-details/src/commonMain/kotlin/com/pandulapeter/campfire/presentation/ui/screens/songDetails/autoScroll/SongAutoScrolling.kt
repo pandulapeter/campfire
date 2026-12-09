@@ -77,12 +77,29 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
     /** Whether reaching the song's end leaves it playing, waiting there for the setlist to move on. */
     internal val holdsAtEnd get() = isPlayedThroughSetlist && hasNextSong
 
+    /**
+     * Whether a song's backing plays on the screen, which then follows the line it plays itself (`BackingFollowEffect`):
+     * playing is stopped as it starts and offered again only once it stops, never started by itself, and the song's speed
+     * is left as it is. Written by [rememberSongAutoScrolling].
+     */
+    var isTakenByBacking by mutableStateOf(false)
+        private set
+
     /** Whether playing was paused under a dock's sheet ([pauseUnderSheet]), to go on once it is put away; any other stop forgets it. */
     private var isPausedUnderSheet = false
 
     /** Starts playing where the song is, where there is anything left to play, and stops it if it is playing. */
     fun togglePlaying() {
-        isPlaying = !isPlaying && scroller?.canPlay == true
+        isPlaying = !isPlaying && !isTakenByBacking && scroller?.canPlay == true
+    }
+
+    /** Follows a song's backing starting ([isPlaying]) or stopping on the screen, see [isTakenByBacking]. */
+    internal fun followBacking(isPlaying: Boolean) {
+        isTakenByBacking = isPlaying
+        if (isPlaying && this.isPlaying) {
+            println("Auto scroll: stopped by a backing")
+            pause()
+        }
     }
 
     /**
@@ -107,7 +124,7 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
     fun resumeAfterSheet() {
         if (!isPausedUnderSheet) return
         isPausedUnderSheet = false
-        isPlaying = scroller?.canPlay == true
+        isPlaying = !isTakenByBacking && scroller?.canPlay == true
         println("Auto scroll: played on after a sheet")
     }
 
@@ -181,7 +198,8 @@ internal fun playsOnTo(page: Int, settledPage: Int, isPlayedThroughSetlist: Bool
  * also is) stop it, as the song being laid out in pages again does: nobody reads a song moving under something else.
  * So does the first step back while it plays, before a second one leaves the screen: the back gesture, which it answers
  * itself, and the ways back [playback] hands it (the desktop's Escape, the app bar's arrow, the browser's Back).
- * [writeSpeed] stores a song's speed once a drag of the slider ends.
+ * [writeSpeed] stores a song's speed once a drag of the slider ends. While a song's backing plays ([isBackingPlaying]) it
+ * does not play at all ([SongAutoScrolling.isTakenByBacking]).
  */
 @Composable
 internal fun rememberSongAutoScrolling(
@@ -193,6 +211,7 @@ internal fun rememberSongAutoScrolling(
     lastPage: Int,
     isPlayedThroughSetlist: Boolean,
     songFileName: String?,
+    isBackingPlaying: Boolean,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
 ): SongAutoScrolling {
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
@@ -208,6 +227,7 @@ internal fun rememberSongAutoScrolling(
     // Only a speed handed over from a preview is still unwritten as another song comes on screen.
     LaunchedEffect(songFileName) { autoScrolling.writeDraggedSpeed() }
     LaunchedEffect(isContinuous) { autoScrolling.pause() }
+    LaunchedEffect(isBackingPlaying) { autoScrolling.followBacking(isBackingPlaying) }
     LaunchedEffect(currentPage) { autoScrolling.followPage(page = currentPage, settledPage = settledPage()) }
     LaunchedEffect(cover) {
         when (cover) {

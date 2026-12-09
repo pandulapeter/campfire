@@ -1275,6 +1275,7 @@
     <string name="song_details_scroll_up">Прокрутити вгору</string>
     <string name="song_details_scroll_down">Прокрутити вниз</string>
     <string name="song_details_auto_scroll_play">Почати прокрутку</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Без прокрутки, поки грає акомпанемент: пісня стежить за ним</string>
     <string name="song_details_auto_scroll_pause">Зупинити прокрутку</string>
     <string name="song_details_auto_scroll_speed">Швидкість прокрутки</string>
     <string name="song_layout_title">Як розміщувати пісні?</string>

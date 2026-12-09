@@ -1226,6 +1226,7 @@
     <string name="song_details_scroll_up">Görgetés felfelé</string>
     <string name="song_details_scroll_down">Görgetés lefelé</string>
     <string name="song_details_auto_scroll_play">Görgetés indítása</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Nincs görgetés, amíg kíséret szól: a dal követi</string>
     <string name="song_details_auto_scroll_pause">Görgetés leállítása</string>
     <string name="song_details_auto_scroll_speed">Görgetési sebesség</string>
     <string name="song_layout_title">Hogyan jelenjenek meg a dalok?</string>

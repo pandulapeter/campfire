@@ -141,7 +141,6 @@ fun SongDetailsScreen(
     val backingControls = rememberSongBackingControls(holders, isEnabled = tools.isBackingEnabled, isReadOnly = isReadOnly)
     SongGroovePickerHost(backingControls, holders.backingGrooves, holders.songSectionGrooves, holders.editBacking)
     val chordDiagrams = rememberChordDiagrams(userPreferences = userPreferences, isTunerInCard = tools.isTunerInCard)
-    val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true
     val openCurrentSongInfo = rememberOpenSongInfo(
         holders = holders,
@@ -165,6 +164,7 @@ fun SongDetailsScreen(
         playback = holders.navigator.autoScrollPlayback,
         writeSpeed = holders.preferencesController::setAutoScrollSpeed,
         isSetlist = destination.setlistFileName != null && !isImportPreview,
+        isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
     )
     // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so the pages decide
     // their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
@@ -211,7 +211,7 @@ fun SongDetailsScreen(
             isTunerInMenu = tools.isTunerInMenu(hasInstrumentCard = dock.rows.hasInstrumentCard),
             dockContents = dock.contents,
             targetPage = { pagerState.targetPage },
-            areSetlistsEnabled = areSetlistsEnabled,
+            areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false,
             // Nothing is fetched for a song that is not in the library.
             isCoverArtEnabled = isCoverArtEnabled && !isImportPreview,
             chordSpelling = chordSpelling,

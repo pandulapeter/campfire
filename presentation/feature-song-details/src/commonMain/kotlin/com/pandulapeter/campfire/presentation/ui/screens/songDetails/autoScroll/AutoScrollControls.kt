@@ -58,6 +58,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_speed
+import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_taken_by_backing
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
 import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
 import kotlin.math.ceil
@@ -125,7 +126,8 @@ internal fun BoxScope.AutoScrollControls(
         }
         PlayButton(
             isVisible = isVisible,
-            isEnabled = isPlaying || scroller?.canPlay == true,
+            isEnabled = !autoScrolling.isTakenByBacking && (isPlaying || scroller?.canPlay == true),
+            isTakenByBacking = autoScrolling.isTakenByBacking,
             isPlaying = isPlaying && !autoScrolling.isStopPreviewed(),
             onClick = autoScrolling::togglePlaying,
         )
@@ -141,25 +143,34 @@ private fun PlayButton(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
     isEnabled: Boolean,
+    isTakenByBacking: Boolean,
     isPlaying: Boolean,
     onClick: () -> Unit,
 ) = Box(
     modifier = modifier.size(STEP_BUTTON_SIZE),
 ) {
-    PlayButtonContent(isVisible = isVisible, isEnabled = isEnabled, isPlaying = isPlaying, onClick = onClick)
+    PlayButtonContent(isVisible = isVisible, isEnabled = isEnabled, isTakenByBacking = isTakenByBacking, isPlaying = isPlaying, onClick = onClick)
 }
 
+/** The button of [PlayButton], disabled and saying why while a song's backing plays and follows the line itself ([isTakenByBacking]). */
 @Composable
 private fun PlayButtonContent(
     isVisible: Boolean,
     isEnabled: Boolean,
+    isTakenByBacking: Boolean,
     isPlaying: Boolean,
     onClick: () -> Unit,
 ) = FloatingControlVisibility(
     isVisible = isVisible,
     shape = FloatingActionButtonDefaults.smallShape,
 ) {
-    val description = stringResource(if (isPlaying) Res.string.song_details_auto_scroll_pause else Res.string.song_details_auto_scroll_play)
+    val description = stringResource(
+        when {
+            isTakenByBacking -> Res.string.song_details_auto_scroll_taken_by_backing
+            isPlaying -> Res.string.song_details_auto_scroll_pause
+            else -> Res.string.song_details_auto_scroll_play
+        },
+    )
     // Filled as the metronome's play button is, so that it reads as something that plays rather than as one more step.
     val colors = IconButtonDefaults.filledIconButtonColors()
     CampfireTooltip(label = description, shortcut = KeyShortcut.PLAY) {

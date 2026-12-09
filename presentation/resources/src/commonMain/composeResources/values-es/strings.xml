@@ -1227,6 +1227,7 @@
     <string name="song_details_scroll_up">Desplazar hacia arriba</string>
     <string name="song_details_scroll_down">Desplazar hacia abajo</string>
     <string name="song_details_auto_scroll_play">Iniciar desplazamiento</string>
+    <string name="song_details_auto_scroll_taken_by_backing">Sin desplazamiento mientras suena un acompañamiento: la canción lo sigue</string>
     <string name="song_details_auto_scroll_pause">Detener desplazamiento</string>
     <string name="song_details_auto_scroll_speed">Velocidad de desplazamiento</string>
     <string name="song_layout_title">¿Cómo quieres ver las canciones?</string>
