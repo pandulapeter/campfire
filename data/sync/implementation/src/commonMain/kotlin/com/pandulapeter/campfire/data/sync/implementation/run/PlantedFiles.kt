@@ -18,9 +18,10 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
  * This plan with the upload of every document the app planted and nobody has touched since, which the index ([knownKeys])
  * has never seen, turned into its deletion here, where the folder already holds a document: a library in use has its own
  * say about the demo (its owner may have deleted it long ago), and uploading it would undo that on every device. Into an
- * empty folder it goes up like any other file, and one edited here is the user's and goes up anywhere. The deletion is
- * decided again under the lock against the planted bytes ([SyncOperation.DeleteLocal.plantedHash]), so an edit made
- * meanwhile goes up instead, and the deletion guard does not count it, since nothing anybody wrote goes with it.
+ * empty folder it goes up like any other file, and one edited here is the user's and goes up anywhere, taking the untouched
+ * ones with it. The deletion is decided again under the lock against the planted bytes
+ * ([SyncOperation.DeleteLocal.plantedHash]), so an edit made meanwhile goes up instead, and the deletion guard does not
+ * count it, since nothing anybody wrote goes with it.
  */
 internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
     local: List<LocalFileState>,
@@ -30,13 +31,11 @@ internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
 ): List<SyncOperation> {
     if (remote.none { it.key.kind.isDocument }) return this
     val localHashes = local.associate { it.key to it.hash }
-    return map { operation ->
-        val key = operation.key
-        if (operation !is SyncOperation.Upload || operation.expectedRevision != null || !key.kind.isDocument || key in knownKeys) {
-            operation
-        } else {
-            val planted = plantedContentHash(key)
-            if (planted != null && planted == localHashes[key]) SyncOperation.DeleteLocal(key, plantedHash = planted) else operation
-        }
-    }
+    val planted = filter { operation ->
+        operation is SyncOperation.Upload && operation.expectedRevision == null && operation.key.kind.isDocument && operation.key !in knownKeys
+    }.mapNotNull { operation -> plantedContentHash(operation.key)?.let { operation.key to it } }.toMap()
+    // The planted documents name each other (Campfire's demo setlist its songs): one edited here goes up, so they all do,
+    // or it would name documents that exist nowhere.
+    if (planted.any { (key, hash) -> hash != localHashes[key] }) return this
+    return map { operation -> planted[operation.key]?.let { SyncOperation.DeleteLocal(operation.key, plantedHash = it) } ?: operation }
 }

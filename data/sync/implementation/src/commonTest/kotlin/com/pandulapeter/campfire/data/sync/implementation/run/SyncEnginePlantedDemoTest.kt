@@ -159,6 +159,25 @@ class SyncEnginePlantedDemoTest {
     }
 
     @Test
+    fun `a demo setlist edited here goes up with the untouched demo songs it names into a folder that holds documents`() = runTest {
+        val plantedSongs = mapOf(song(1) to "Demo song, as planted".encodeToByteArray(), song(2) to "Another demo song".encodeToByteArray())
+        val plantedSetlist = "Gig;date:2026-10-07;songs:song_1,song_2".encodeToByteArray()
+        val editedSetlist = "Gig;date:2026-10-07;songs:song_1,song_2,song_3".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource(files = plantedSongs + (GIG to editedSetlist))
+        val provider = FakeSyncProvider(files = mapOf(song(3) to "A song of the folder's".encodeToByteArray()))
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = SyncIndexDocument(),
+            plantedContentHash = { key -> (plantedSongs + (GIG to plantedSetlist))[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(setOf(song(1), song(2), song(3), GIG), provider.files.keys)
+        assertEquals(setOf(song(1), song(2), song(3), GIG), local.files.keys)
+    }
+
+    @Test
     fun `an untouched demo library joining an empty folder is uploaded`() = runTest {
         val plantedSong = "Demo song, as planted".encodeToByteArray()
         val plantedSetlist = "Gig;date:2026-10-07;songs:song_1".encodeToByteArray()
