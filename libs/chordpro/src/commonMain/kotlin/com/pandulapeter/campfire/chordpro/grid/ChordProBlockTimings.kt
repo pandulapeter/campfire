@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.Field
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.InForce
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
@@ -60,7 +62,7 @@ internal object ChordProBlockTimings {
         return ChordProLines.joinLines(lines, text)
     }
 
-    /** The tempo and time signature in force where each block of [text] starts, by its index, its own lines included. */
+    /** The tempo and time signature in force where each block of [text] starts, by its index, its own lines included, as the parser reads them. */
     private fun inForceOf(text: String, blocks: List<SongBlock> = ChordProSongBlocks.blocksOf(text)): List<InForce> {
         val metadata = ChordProParser.parse(text).metadata
         val lines = ChordProLines.splitLines(text)
@@ -71,8 +73,9 @@ internal object ChordProBlockTimings {
         return blocks.map { block ->
             while (read < block.firstLine && read < lines.size) {
                 when (ChordProSectionTimings.kindOf(lines[read])) {
-                    Field.TEMPO -> ChordProSectionTimings.valueOf(lines[read])?.let { tempo = it }
-                    Field.TIME -> ChordProSectionTimings.valueOf(lines[read])?.let { time = it }
+                    // A value the parser cannot read changes nothing, so it is never carried before a moved block.
+                    Field.TEMPO -> ChordProSectionTimings.valueOf(lines[read])?.takeIf { ChordProTempo.parse(it) != null }?.let { tempo = it }
+                    Field.TIME -> ChordProSectionTimings.valueOf(lines[read])?.takeIf { ChordProTime.parse(it) != null }?.let { time = it }
                     null -> Unit
                 }
                 read++

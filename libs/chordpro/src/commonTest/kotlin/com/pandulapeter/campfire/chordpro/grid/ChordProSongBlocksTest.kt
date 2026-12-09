@@ -184,4 +184,17 @@ class ChordProSongBlocksTest {
         // Each block's timing read from the song parsed again takes time growing with the square of the blocks.
         assertTakesTimeInProportion(wholeSize = 1_024, inputOf = ::songOf) { ChordProSongBlocks.withBlockMoved(it, block = 0, offset = 1) }
     }
+
+    @Test
+    fun `a tempo line the parser cannot read is not copied before a moved block`() {
+        val text = text(
+            "{title: Song}", "{tempo: 100}", "",
+            "{start_of_verse: A}", "Words", "{end_of_verse}", "",
+            "{tempo: fast}", "{start_of_verse: B}", "Words", "{end_of_verse}", "",
+            "{start_of_verse: C}", "Words", "{end_of_verse}",
+        )
+        val moved = ChordProSongBlocks.withBlockMoved(text, block = 2, offset = -1)
+        assertEquals(listOf("A", "C", "B"), names(moved))
+        assertEquals(1, moved.lines().count { it == "{tempo: fast}" })
+    }
 }
