@@ -55,17 +55,19 @@ internal class DriveUploads(
         if (replaced == null && holdsLive(role, name, library)) return null
         // The version replaced keeps its spelling, as SyncFolder asks: the engine may address it by a local name
         // differing only by case or Unicode form.
-        val created = requests.createFile(
-            id = ids.next(),
-            name = replaced?.name ?: name,
-            parentId = library.target(role).id,
-            bytes = bytes,
-            // A merged document's mark goes on with its edits, which hold what it held: until the versions it names are
-            // trashed, the listing keeps ordering them after it.
-            appProperties = replaced?.let { old ->
-                mapOf(DriveRequests.REPLACES to old.id) + old.appProperties[DriveRequests.MERGED]?.let { mapOf(DriveRequests.MERGED to it) }.orEmpty()
-            }.orEmpty(),
-        ).toDriveFile() ?: throw SyncNetworkException("Google Drive's answer to an upload named no revision.")
+        val created = ids.creating { id ->
+            requests.createFile(
+                id = id,
+                name = replaced?.name ?: name,
+                parentId = library.target(role).id,
+                bytes = bytes,
+                // A merged document's mark goes on with its edits, which hold what it held: until the versions it names are
+                // trashed, the listing keeps ordering them after it.
+                appProperties = replaced?.let { old ->
+                    mapOf(DriveRequests.REPLACES to old.id) + old.appProperties[DriveRequests.MERGED]?.let { mapOf(DriveRequests.MERGED to it) }.orEmpty()
+                }.orEmpty(),
+            )
+        }.toDriveFile() ?: throw SyncNetworkException("Google Drive's answer to an upload named no revision.")
         view.written(role, created)
         if (replaced != null) supersede(role, replaced, created)
         return created

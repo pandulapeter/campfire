@@ -52,6 +52,14 @@ class GoogleDriveFilesTest {
     }
 
     @Test
+    fun `an upload whose generated id Drive refuses as spent is made under a fresh one`() = runTest {
+        val device = drive.provider().also { it.list() }
+        drive.spendGeneratedIds()
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = listOf("song.cho"), actual = drive.provider().list().files.map { it.name })
+    }
+
+    @Test
     fun `an edit makes a new file and trashes the old one marked as replaced by it`() = runTest {
         val device = drive.provider()
         device.list()

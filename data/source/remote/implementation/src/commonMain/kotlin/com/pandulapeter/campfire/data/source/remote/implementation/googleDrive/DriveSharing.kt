@@ -34,7 +34,7 @@ internal class DriveSharing(
         val library = view.library()
         val updated = if (expectedRevision == null) {
             if (liveCopies(shareId).isNotEmpty()) return RemoteWriteResult.Conflict
-            requests.createFile(id = ids.next(), name = name, parentId = library.target(DriveRole.Shared).id, bytes = bytes)
+            ids.creating { id -> requests.createFile(id = id, name = name, parentId = library.target(DriveRole.Shared).id, bytes = bytes) }
         } else {
             val id = DriveRevision.idOf(expectedRevision)
             val current = requests.get(id)

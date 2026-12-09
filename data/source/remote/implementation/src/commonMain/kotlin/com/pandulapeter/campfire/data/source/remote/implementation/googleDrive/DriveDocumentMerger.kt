@@ -70,13 +70,15 @@ internal class DriveDocumentMerger(
         }
         val bytes = merged?.takeIf { it.size <= maxDocumentSize } ?: return Merged(written = null, trashed = trashed)
         if (live(kept.id)?.headRevisionId != kept.headRevisionId) return Merged(written = null, trashed = trashed)
-        val created = requests.createFile(
-            id = ids.next(),
-            name = kept.name,
-            parentId = parentId,
-            bytes = bytes,
-            appProperties = mapOf(DriveRequests.REPLACES to kept.id, DriveRequests.MERGED to markOf(held - heldAlready.toSet())),
-        ).toDriveFile() ?: return Merged(written = null, trashed = trashed)
+        val created = ids.creating { id ->
+            requests.createFile(
+                id = id,
+                name = kept.name,
+                parentId = parentId,
+                bytes = bytes,
+                appProperties = mapOf(DriveRequests.REPLACES to kept.id, DriveRequests.MERGED to markOf(held - heldAlready.toSet())),
+            )
+        }.toDriveFile() ?: return Merged(written = null, trashed = trashed)
         val superseded = requests.update(id = kept.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to created.id))
         // A head that moved in between is a writer outside Campfire: both versions stand, as an edit leaves them, marked so.
         val isSuperseded = superseded != null && superseded.headRevisionId == kept.headRevisionId

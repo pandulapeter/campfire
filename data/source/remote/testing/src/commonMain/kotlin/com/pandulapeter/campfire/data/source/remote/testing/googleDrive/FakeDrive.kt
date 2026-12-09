@@ -226,6 +226,11 @@ class FakeDrive {
 
     internal fun isSpent(id: String) = id in spentIds
 
+    /** Spends every id generated and not used yet, which Drive refuses with a 400 from then on, as it does a deleted file's. */
+    fun spendGeneratedIds() {
+        spentIds += generatedIds - files.keys
+    }
+
     /** Deletes every trashed file for good, as Drive does with what has been in the trash for 30 days. */
     fun emptyTrash() = files.values.filter { it.trashed }.forEach { delete(it.id) }
 

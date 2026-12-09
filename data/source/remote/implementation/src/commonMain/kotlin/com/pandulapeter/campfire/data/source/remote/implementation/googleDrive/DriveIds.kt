@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -25,6 +26,19 @@ internal class DriveIds(private val requests: DriveRequests) {
     suspend fun next(): String = mutex.withLock {
         if (available.isEmpty()) available += requests.generateIds(BATCH_SIZE)
         available.removeFirst()
+    }
+
+    /**
+     * [create] under a new id, and once more under a fresh one where Drive refuses the id as spent with a 400 `invalid`
+     * (the answer to a deleted file's id, measured): the ids kept are dropped first, since a pool kept for the life of
+     * the process may be spent whole.
+     */
+    suspend fun <T> creating(create: suspend (id: String) -> T): T = try {
+        create(next())
+    } catch (exception: DriveApiException) {
+        if (exception.statusCode != HttpStatusCode.BadRequest.value || exception.reason != DriveFolders.INVALID_VALUE) throw exception
+        forget()
+        create(next())
     }
 
     /** Drops the ids kept: Drive generates them for one account, and they are never sent for another. */
