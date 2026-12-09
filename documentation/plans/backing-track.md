@@ -987,9 +987,11 @@ changes the stored format; each is a change of its own, in any order, before the
 - **Edit backing and Edit song become one editor.** Two screens edit one file today, and each has to explain what the
   other is for (this replaces the earlier note that Edit backing should hold only the groove and leave the tempo out:
   in one editor the tempo has one place). It is the same move as the roadmap's interactive editor beside the text, whose
-  controls are the chart's; how the editor's tabs then read (Text, Preview, and the chart with its groove) is decided
-  with the owner before anything is moved. The text field is in `:presentation:song-view` already (`ui/chordProField`);
-  the chart's controls are still in `:presentation:feature-backing` and move there first, verbatim.
+  controls are the chart's. The editor's switch reads **Text, Preview, Backing** (the owner's, 2026-12-09): Backing is
+  today's Visual page (Groove, Tempo, and Chart), Edit backing's own Text view goes (the editor's text is it), Split
+  stays Text beside Preview, and the song menu's Edit backing opens the editor on Backing. The text field is in
+  `:presentation:song-view` already (`ui/chordProField`); the chart's controls are still in
+  `:presentation:feature-backing` and move there first, verbatim.
 - **The Play chip beside a section heading is spaced unevenly**: the gap between the heading, the Play chip, and the
   groove chip, checked on a plain section and on a chorus card, in both directions of writing.
 
