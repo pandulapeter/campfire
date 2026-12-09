@@ -14,11 +14,11 @@ package com.pandulapeter.campfire.metronome.api.model
  * notion of a chord, a grid, or a style. Whoever builds it decides every note; the engine only repeats [bars] bars of
  * [tracks] for as long as the pattern carrying it plays.
  *
- * The loop starts at its bar zero with a start or an update from the next bar, so an accompaniment added to a playing
+ * The loop starts at [startBar] (its bar zero unless it names another) with a start or an update from the next bar, so an accompaniment added to a playing
  * click comes in with `Metronome.update(pattern, fromNextBar = true)`, on beat one of the next bar, and moves on a bar at
  * every bar line of the click's. An update from the next beat that brings a loop while one plays keeps the loop's place
  * (its bar, wrapped into the new [bars], and any count-in left), which is how a changed mix, tempo, or step carries on
- * where it was; one bringing a loop where none played starts it at its bar zero from the next beat.
+ * where it was; one bringing a loop where none played starts it at [startBar] from the next beat.
  *
  * @param tracks The parts, each one instrument's hits; they all loop together.
  * @param bars How many bars the loop is long, at least one, in the time signature of the pattern carrying it.
@@ -39,6 +39,7 @@ public data class Accompaniment(
     val referencePitch: Int = 440,
     val countInBars: Int = 0,
     val shortBars: Map<Int, Int> = emptyMap(),
+    val startBar: Int = 0,
 ) {
 
     /**

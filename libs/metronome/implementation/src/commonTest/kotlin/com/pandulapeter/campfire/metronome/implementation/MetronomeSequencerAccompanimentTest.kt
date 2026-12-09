@@ -186,6 +186,40 @@ class MetronomeSequencerAccompanimentTest {
     }
 
     @Test
+    fun `a loop starts at its start bar after its count-in and wraps to bar zero`() {
+        val accompaniment = hiHats(0, bars = 3, countInBars = 1).copy(startBar = 2)
+        val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = accompaniment)).ticksUntil(SAMPLE_RATE * 8L)
+        assertEquals(listOf(null, 2, 0, 1), ticks.filter { it.beatIndex == 0 }.map { it.accompanimentBar })
+    }
+
+    @Test
+    fun `a change from the next bar moves a playing loop to its start bar at the bar line`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 6))
+        val sequencer = sequencer(pattern)
+        sequencer.ticksUntil(SAMPLE_RATE * 5L / 2)
+        sequencer.change(pattern.copy(accompaniment = pattern.accompaniment!!.copy(startBar = 4)), barChangeId = 1)
+        val ticks = sequencer.ticksUntil(SAMPLE_RATE * 9L)
+        assertEquals(listOf(4, 5, 0), ticks.filter { it.beatIndex == 0 }.map { it.accompanimentBar })
+        assertEquals(listOf(1, 1, 1), ticks.take(3).map { it.accompanimentBar })
+    }
+
+    @Test
+    fun `a change from the next beat leaves a playing loop’s place whatever start bar it names`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 6))
+        val sequencer = sequencer(pattern)
+        sequencer.ticksUntil(SAMPLE_RATE * 5L / 2)
+        sequencer.change(pattern.copy(accompaniment = pattern.accompaniment!!.copy(startBar = 4)), barChangeId = null)
+        assertEquals(listOf(2, 3), sequencer.ticksUntil(SAMPLE_RATE * 7L).filter { it.beatIndex == 0 }.map { it.accompanimentBar })
+    }
+
+    @Test
+    fun `a start bar past the loop’s end is taken round it`() {
+        val accompaniment = hiHats(0, bars = 3).copy(startBar = 7)
+        val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = accompaniment)).ticksUntil(SAMPLE_RATE * 4L)
+        assertEquals(listOf(1, 2), ticks.filter { it.beatIndex == 0 }.map { it.accompanimentBar })
+    }
+
+    @Test
     fun `a short bar of the loop ends after its beats and the click’s bar line comes with it`() {
         val accompaniment = hiHats(0, 4 * 480, bars = 2).copy(shortBars = mapOf(0 to 2))
         val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = accompaniment)).ticksUntil(SAMPLE_RATE * 4L)

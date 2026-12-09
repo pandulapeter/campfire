@@ -40,7 +40,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
  * never worked out from the bar count and whichever loop is current: a stream of changes from the next beat (a mixer, a
  * tempo held down, a groovebox's steps) each bringing a loop of their own then carries on where the loop was, wrapped
  * into a loop that got shorter, and keeps the count-in it was in. Only a start, a loop coming in where none played, and
- * a change from the next bar read the count-in and start the loop at its bar zero.
+ * a change from the next bar read the count-in and start the loop at its start bar (`Accompaniment.startBar`), which is
+ * how a song's backing played from a later section starts there, or jumps there at the next bar line.
  */
 internal class MetronomeSequencer(
     private val sampleRate: Int,
@@ -53,7 +54,7 @@ internal class MetronomeSequencer(
     private var pendingTiming: MetronomePattern? = null
     private var pendingLoop: AccompanimentLoop? = null
     private var hasLoopEnded = false
-    private var loopBar = 0
+    private var loopBar = loop?.startBar ?: 0
     private var countInBarsLeft = loop?.countInBars ?: 0
     private var isClickSounding = pattern.isClickSounding
     private var pendingBarChangeId: Int? = null
@@ -182,7 +183,7 @@ internal class MetronomeSequencer(
         loop = nextLoop
         pendingLoop = null
         if (nextLoop != null && (barChangeId != null || previousLoop == null)) {
-            loopBar = 0
+            loopBar = nextLoop.startBar
             countInBarsLeft = nextLoop.countInBars
         } else if (nextLoop != null) {
             loopBar %= nextLoop.bars

@@ -16,6 +16,7 @@ package com.pandulapeter.campfire.metronome.implementation
  * @param beats The hits of every beat of the loop, in order, each list sorted by its offset into the beat.
  * @param sounds Every sound the loop plays, once each, and those of its muted hits already rendered, which it keeps.
  * @param shortBars The bars lasting fewer than [beatsPerBar] beats, with their beats (`Accompaniment.shortBars`).
+ * @param startBar The bar the loop starts at wherever it starts, within [bars] (`Accompaniment.startBar`).
  */
 internal class AccompanimentLoop(
     val bars: Int,
@@ -24,6 +25,7 @@ internal class AccompanimentLoop(
     private val beats: List<List<Hit>>,
     val sounds: Collection<RenderedSound>,
     private val shortBars: Map<Int, Int> = emptyMap(),
+    val startBar: Int = 0,
 ) {
     /** How many beats the loop's [bar] lasts. */
     fun beatsOfBar(bar: Int) = shortBars[bar]?.takeIf { it in 1 until beatsPerBar } ?: beatsPerBar
