@@ -44,4 +44,11 @@ internal class SyncPass(
     val largeFiles: Set<SyncKey>,
     val imageReferences: Map<SyncKey, Set<String>>?,
     val missingFolders: Set<SyncCollection>,
-)
+) {
+
+    /**
+     * Every file the folder listed or the index knows, [folded]: the names a conflict copy may not take, and those that
+     * make a numbered file more than a copy left here, worked out once for the pass rather than once per conflict.
+     */
+    val foldedKnownKeys: Set<SyncKey> by lazy { (remoteFiles.keys + index.keys).mapTo(hashSetOf()) { it.folded() } }
+}
