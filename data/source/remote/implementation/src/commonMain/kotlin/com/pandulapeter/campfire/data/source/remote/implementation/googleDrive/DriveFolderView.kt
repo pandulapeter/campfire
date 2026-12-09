@@ -181,22 +181,36 @@ internal class DriveFolderView(
 
     private suspend fun resolve(found: DriveLibrary, children: Map<DriveRole, List<DriveFileResource>>, isMerging: Boolean): Resolved {
         val files = children.mapValues { (_, resources) -> resources.mapNotNull { it.toDriveFile() }.associateByTo(LinkedHashMap()) { it.id } }
-        overlay.recent().filter { it.role in files }.forEach { entry ->
-            val roleFiles = files.getValue(entry.role)
-            val listed = roleFiles[entry.id]
-            when {
-                entry.written == null -> roleFiles.remove(entry.id)
-                listed == null || listed.headRevisionId != entry.written.headRevisionId || listed.name != entry.written.name -> {
-                    val current = requests.get(entry.id)?.takeIf { !it.trashed && it.parents.any { parent -> parent in found.folderIds(entry.role) } }
-                    val file = current?.toDriveFile()
-                    if (file == null) roleFiles.remove(entry.id) else roleFiles[entry.id] = file
+        // A few at once, here and for the repeated names below: a run's writes of the last ten minutes may be hundreds.
+        val permits = Semaphore(DriveFolders.PARALLEL_CHANGES)
+        val recent = overlay.recent().filter { it.role in files }
+        val overlaid = coroutineScope {
+            recent.map { entry ->
+                async {
+                    val listed = files.getValue(entry.role)[entry.id]
+                    when {
+                        entry.written == null -> Overlaid(file = null)
+                        listed == null || listed.headRevisionId != entry.written.headRevisionId || listed.name != entry.written.name -> {
+                            val current = permits.withPermit { requests.get(entry.id) }
+                            Overlaid(current?.takeIf { !it.trashed && it.parents.any { parent -> parent in found.folderIds(entry.role) } }?.toDriveFile())
+                        }
+                        else -> null
+                    }
                 }
+            }.awaitAll()
+        }
+        recent.zip(overlaid).forEach { (entry, outcome) ->
+            val roleFiles = files.getValue(entry.role)
+            val file = outcome?.file
+            when {
+                outcome == null -> Unit
+                file == null -> roleFiles.remove(entry.id)
+                else -> roleFiles[entry.id] = file
             }
         }
         // A name listed more than once may be a file trashed seconds ago that the listing still shows as it was (S6),
         // which would keep the name from the version that stands, or number that one aside for good: each is asked by id.
-        // A few at once: two devices that connected with one library list every name twice.
-        val permits = Semaphore(DriveFolders.PARALLEL_CHANGES)
+        // Two devices that connected with one library list every name twice.
         files.forEach { (role, roleFiles) ->
             val repeated = roleFiles.values.groupBy { LibraryFiles.identityKey(it.name) }.values.filter { it.size > 1 }.flatten()
             val confirmed = coroutineScope {
@@ -225,6 +239,9 @@ internal class DriveFolderView(
             apart = resolution.repairs.filterIsInstance<DriveRepair.Merge>().mapNotNull { merge -> documentKeys[merge.id]?.let { it to merge.others } }.toMap(),
         )
     }
+
+    /** What a write of this process's makes of the listing: the file as it is now, or null where it is no longer there. */
+    private class Overlaid(val file: DriveFile?)
 
     private class Resolved(
         val files: Map<DriveRole, List<DriveFile>>,
