@@ -22,7 +22,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   section's every piece, a recall itself.
  * @param recall Where a recall stands among the top-level blocks of the song `ChordProParser.parse` reads (as
  *   [LyricSection.block] names it); null for a section.
- * @param leadLine Its first written line, the `{tempo}` and `{time}` lines standing directly before it included.
+ * @param leadLine Its first written line, the `{tempo}` and `{time}` lines standing directly before it included, never the
+ *   header's (the song's own).
  * @param firstLine Its own first written line: its start line, a directive heading it, or a paragraph's first line.
  * @param lastLine Its last written line: its `{end_of_…}`, else the last line of it that is neither blank nor a `{tempo}`
  *   or `{time}` line (one of those is the next block's).

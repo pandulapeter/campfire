@@ -48,4 +48,34 @@ class ChordProSongBlockTimingsTest {
         val expected = "{title: Song}\r\n{tempo: 120}\r\n\r\n{start_of_chorus}\r\nChorus\r\n{end_of_chorus}\r\n{tempo: 90}\r\nLine one"
         assertEquals(expected, ChordProSongBlocks.withBlockMoved(crlf, block = 1, offset = -1))
     }
+
+    private val headerTempoBeforeFirst = "{title: Song}\n{tempo: 90}\n{start_of_verse}\nVerse\n{end_of_verse}\n\n{start_of_chorus}\nChorus\n{end_of_chorus}\n"
+
+    @Test
+    fun `the first block’s lead line is its own first line and never the header’s tempo`() {
+        assertEquals(2, ChordProSongBlocks.blocksOf(headerTempoBeforeFirst)[0].leadLine)
+    }
+
+    @Test
+    fun `the first block removed leaves the header’s tempo`() {
+        assertEquals(
+            "{title: Song}\n{tempo: 90}\n{start_of_chorus}\nChorus\n{end_of_chorus}\n",
+            ChordProSongBlocks.withBlockRemoved(headerTempoBeforeFirst, block = 0),
+        )
+    }
+
+    @Test
+    fun `the first block moved down leaves the header’s tempo in the header`() {
+        assertEquals(
+            "{title: Song}\n{tempo: 90}\n{start_of_chorus}\nChorus\n{end_of_chorus}\n\n{start_of_verse}\nVerse\n{end_of_verse}\n",
+            ChordProSongBlocks.withBlockMoved(headerTempoBeforeFirst, block = 0, offset = 1),
+        )
+    }
+
+    @Test
+    fun `the first block duplicated copies no header line`() {
+        val copied = ChordProSongBlocks.withBlockDuplicated(headerTempoBeforeFirst, block = 0)
+        assertEquals(1, copied.lines().count { it == "{tempo: 90}" })
+        assertEquals(1, copied.lines().count { it == "{title: Song}" })
+    }
 }

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import kotlin.math.abs
@@ -34,13 +35,14 @@ public object ChordProSongBlocks {
         val scanned = ChordProLineScanner.read(text).toList()
         val spans = GridEnvironmentSpan.spansOf(text)
         val lines = ChordProLines.splitLines(text)
+        val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
         val sections = groups.mapIndexed { index, group ->
             val first = song.blocks[group.blocks.first()] as ChordProBlock.Section
             SongBlock(
                 section = index,
                 recall = null,
                 pieces = group.blocks.toList(),
-                leadLine = leadLineOf(lines, group.firstLine),
+                leadLine = leadLineOf(lines, group.firstLine, bodyStart),
                 firstLine = group.firstLine,
                 lastLine = lastLineOf(lines, group.firstLine, group.endLine),
                 type = first.type,
@@ -58,7 +60,7 @@ public object ChordProSongBlocks {
                 section = null,
                 recall = block,
                 pieces = listOf(block),
-                leadLine = leadLineOf(lines, line.index),
+                leadLine = leadLineOf(lines, line.index, bodyStart),
                 firstLine = line.index,
                 lastLine = line.index + line.writtenLines.size - 1,
                 type = SectionType.Chorus,
@@ -190,9 +192,10 @@ public object ChordProSongBlocks {
         return last
     }
 
-    private fun leadLineOf(lines: List<String>, firstLine: Int): Int {
+    /** The first of the `{tempo}` and `{time}` lines standing directly before [firstLine], never one of the header's. */
+    private fun leadLineOf(lines: List<String>, firstLine: Int, bodyStart: Int): Int {
         var lead = firstLine
-        while (lead > 0 && ChordProSectionTimings.kindOf(lines[lead - 1]) != null) lead--
+        while (lead > bodyStart && ChordProSectionTimings.kindOf(lines[lead - 1]) != null) lead--
         return lead
     }
 
