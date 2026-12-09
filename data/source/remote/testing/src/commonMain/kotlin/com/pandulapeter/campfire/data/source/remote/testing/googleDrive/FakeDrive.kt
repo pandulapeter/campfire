@@ -42,6 +42,7 @@ class FakeDrive {
     private var clock = 0L
     private var nextId = 0
     private val generatedIds = mutableSetOf<String>()
+    private val spentIds = mutableSetOf<String>()
 
     /**
      * Per file trashed within the last [MAXIMUM_LAG] writes and not taken back out, oldest first: how many writes there
@@ -206,14 +207,23 @@ class FakeDrive {
         return updated
     }
 
-    /** Deletes for good: false where there was no such file. */
+    /**
+     * Deletes for good, a folder with everything it holds, as Drive does (measured 2026-12-09): false where there was no
+     * such file. Its id is spent: a create naming it is refused with a 400, never a 409 (measured too).
+     */
     fun delete(id: String): Boolean {
-        val before = files.remove(id) ?: return false
-        trashes.remove(id)
-        changes += id
-        remember(id, before)
+        if (id !in files) return false
+        (descendantsOf(id).map { it.id } + id).forEach { gone ->
+            val before = files.remove(gone) ?: return@forEach
+            trashes.remove(gone)
+            spentIds += gone
+            changes += gone
+            remember(gone, before)
+        }
         return true
     }
+
+    internal fun isSpent(id: String) = id in spentIds
 
     /** Deletes every trashed file for good, as Drive does with what has been in the trash for 30 days. */
     fun emptyTrash() = files.values.filter { it.trashed }.forEach { delete(it.id) }

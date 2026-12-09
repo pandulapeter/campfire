@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -139,9 +140,17 @@ internal class DriveFolders(
 
     private suspend fun createFolder(role: DriveRole, name: String, parentId: String?): DriveFileResource {
         val id = reservedId(role)
-        val made = requests.createFolder(id = id, name = name, parentId = parentId, mark = markOf(role))
-        if (made.isLiveFolder) return made
-        // The id names a folder made before and trashed since, read back by the 409: the new one takes a new id.
+        val made = try {
+            requests.createFolder(id = id, name = name, parentId = parentId, mark = markOf(role))
+        } catch (exception: DriveApiException) {
+            // The id names a folder made before and deleted for good since (the user emptying Drive's trash): Drive
+            // refuses a spent id with a 400 rather than the 409 (measured), and would refuse it on every later look.
+            if (exception.statusCode != HttpStatusCode.BadRequest.value || exception.reason != INVALID_VALUE) throw exception
+            null
+        }
+        if (made?.isLiveFolder == true) return made
+        // Either way, or the id naming a folder made before and trashed since, read back by the 409, the new one takes
+        // a new id.
         reservedMutex.withLock { if (reserved[role] == id) reserved.remove(role) }
         return requests.createFolder(id = reservedId(role), name = name, parentId = parentId, mark = markOf(role))
     }
@@ -187,6 +196,9 @@ internal class DriveFolders(
         const val LIBRARY_MARK = "library"
         const val SHARED_MARK = "shared"
         const val EXTRAS_PREFIX = "googleDrive.folder."
+
+        /** The `reason` of Drive's 400 for a parameter it refuses, a spent id among them. */
+        const val INVALID_VALUE = "invalid"
         val DUPLICATE_GRACE = 1.days
 
         /** Changes sent at once, as `DriveDeletions` sends its trashes. */

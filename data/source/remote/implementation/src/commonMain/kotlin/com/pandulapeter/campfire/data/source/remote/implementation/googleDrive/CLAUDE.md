@@ -62,6 +62,8 @@ platform's keys are complete
   device's index, which would never download it again.
 - **No name is ever put in a query** (`q`): folders are asked by mark or parent, and files are found in listings.
 - **Creates use generated ids** (`DriveIds`), so a create resent after a lost answer is a 409, read as created.
+  An id of a file deleted for good is spent, refused with a 400 `invalid` (measured): a folder the user deleted for good
+  is made again under a new id (`DriveFolders`), never the one this process reserved for it.
 - **Shared copies are updated in place**, the one exception to versions being files: the link is the file's id. A copy
   gone answers a conflict, never a new file.
 - **The change feed polls** (`DriveChangeFeed`, every 30 s for four minutes): Drive has no long poll. A superseded

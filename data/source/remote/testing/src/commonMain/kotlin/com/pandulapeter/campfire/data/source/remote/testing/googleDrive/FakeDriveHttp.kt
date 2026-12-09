@@ -171,8 +171,10 @@ private fun FakeDrive.media(id: String, anonymous: Boolean): Answer {
 }
 
 private fun FakeDrive.createFrom(metadata: JsonObject, bytes: ByteArray?, fields: String?): Answer {
+    val id = metadata["id"]?.jsonPrimitive?.contentOrNull
+    if (id != null && isSpent(id)) return error(400, "invalid")
     val created = create(
-        id = metadata["id"]?.jsonPrimitive?.contentOrNull,
+        id = id,
         name = metadata.getValue("name").jsonPrimitive.content,
         parentId = metadata["parents"]?.jsonArray?.firstOrNull()?.jsonPrimitive?.content,
         bytes = bytes,

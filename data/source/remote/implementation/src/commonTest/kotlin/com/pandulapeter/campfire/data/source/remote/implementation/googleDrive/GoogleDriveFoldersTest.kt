@@ -144,6 +144,19 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a library deleted for good while the device that made it is running is made again under a new id`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val library = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(library.id, trashed = true)
+        drive.delete(library.id)
+        assertTrue(device.list().files.isEmpty())
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = listOf("song.cho"), actual = drive.provider().list().files.map { it.name })
+        assertEquals(expected = 1, actual = drive.allFiles().count { it.appProperties["campfire"] == "library" })
+    }
+
+    @Test
     fun `a library trashed and restored lists the current versions under their names and trashes the versions they replaced again`() = runTest {
         val device = drive.provider().also { it.list() }
         val first = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
