@@ -46,7 +46,6 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
@@ -141,7 +140,6 @@ internal fun SongPages(
         PageRegistrationEffect(page = page, scrollState = scrollState, stepper = stepper, pageScrollStates = pageScrollStates, dock = dock)
         val autoScroller = remember(scrollState, flingBehavior) { SongAutoScroller(scrollState, flingBehavior) }
         SideEffect { flingBehavior.isCapped = !isContinuous }
-        DisposableEffect(song.fileName) { onDispose { songTimings.remove(song.fileName) } }
         if (page == pagerState.currentPage) SideEffect { onCurrentPage(scrollState, stepper, autoScroller) }
         // Only the song being read follows a pinch, and the viewport's height, frame by frame; the pages beside it are
         // composed and laid out too, and take the scale once it has settled, or as soon as the pager starts moving, and
@@ -171,7 +169,7 @@ internal fun SongPages(
         val playback = songPlaybackOf(song = song, setlistFileName = destination.setlistFileName, overrides = playingOverrides)
         val shapeCapo = playback.shapeCapoFor(userPreferences)
         val tempo = playback.tempo
-        SideEffect { autoScroller.pace = ownPaceOf(song, tempo.bpm) }
+        val timings = rememberSongPageTimings(song, tempo.bpm, songTimings, stepper, autoScroller)
         SongDetailsPage(
             // Chords and annotations are drawn rather than measured, so this is what keeps anything a line
             // draws past its end off the page of the next song. The page's own padding holds the cards'
@@ -247,8 +245,7 @@ internal fun SongPages(
             contentPadding = pageContentPadding,
             songRenderer = songRenderer,
             onRetry = { songTextStore.loadSongContent(song.fileName) },
-            headedOffset = { stepper.headedOffset },
-            onTimingChanged = { timing -> if (timing == null) songTimings.remove(song.fileName) else songTimings[song.fileName] = timing },
+            timings = timings,
             chordDiagrams = rememberPageChordDiagrams(
                 chordDiagrams = chordDiagrams,
                 song = song,
@@ -466,13 +463,6 @@ private fun foldToggleOf(
         preferencesController.toggleSectionFold(songFileName = songFileName, key = key)
     }
 }
-
-/** [song]'s own pace at [bpm], which a song scrolling by itself keeps to until its reader sets one. */
-private fun ownPaceOf(song: Song, bpm: Int) = SongAutoScroller.OwnPace(
-    duration = song.duration,
-    bpm = bpm,
-    beatsPerBar = (song.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME).beats,
-)
 
 /** The pager's state learns of a longer list before the pages are composed with it, and asks for the keys in between. */
 private fun List<Song>.pageKeyAt(page: Int, pageKey: (Song) -> Any): Any = getOrNull(page)?.let(pageKey) ?: page

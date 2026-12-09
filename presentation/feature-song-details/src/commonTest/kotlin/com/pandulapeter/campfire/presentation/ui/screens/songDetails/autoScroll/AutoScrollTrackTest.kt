@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll
 
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,7 +25,7 @@ internal class AutoScrollTrackTest {
         val track = trackOf(tops = listOf(0, 100, 300), bottoms = listOf(100, 300, 400), playedLines = listOf(1, 1, 1))!!
         assertEquals(25f, track.speedAt(position = 50f, secondsPerLine = 4.0))
         assertEquals(50f, track.speedAt(position = 150f, secondsPerLine = 4.0))
-        assertEquals(3, track.lineCount)
+        assertEquals(3.0, track.lineCount)
     }
 
     @Test
@@ -31,7 +33,7 @@ internal class AutoScrollTrackTest {
         val track = trackOf(tops = listOf(0, 200, 300), bottoms = listOf(200, 300, 500), playedLines = listOf(0, 1, 1))!!
         // The lines span 100 and 200 pixels: 150 a line, over 3 seconds.
         assertEquals(50f, track.speedAt(position = 10f, secondsPerLine = 3.0))
-        assertEquals(2, track.lineCount)
+        assertEquals(2.0, track.lineCount)
     }
 
     @Test
@@ -43,7 +45,7 @@ internal class AutoScrollTrackTest {
     @Test
     fun `a chunk of no height plays none of its lines`() {
         val track = trackOf(tops = listOf(0, 100, 100), bottoms = listOf(100, 100, 200), playedLines = listOf(1, 3, 1))!!
-        assertEquals(2, track.lineCount)
+        assertEquals(2.0, track.lineCount)
         assertEquals(25f, track.speedAt(position = 150f, secondsPerLine = 4.0))
     }
 
@@ -66,9 +68,39 @@ internal class AutoScrollTrackTest {
 
     @Test
     fun `a song’s own duration is shared out over its lines and without one two bars a line are played at its tempo`() {
-        assertEquals(5.0, ownSecondsPerLine(duration = 3.minutes, lineCount = 36, bpm = 120, beatsPerBar = 4))
-        assertEquals(4.0, ownSecondsPerLine(duration = null, lineCount = 36, bpm = 120, beatsPerBar = 4))
-        assertEquals(6.0, ownSecondsPerLine(duration = null, lineCount = 36, bpm = 60, beatsPerBar = 3))
+        assertEquals(5.0, ownSecondsPerLine(duration = 3.minutes, lineCount = 36.0, bpm = 120, beatsPerBar = 4))
+        assertEquals(4.0, ownSecondsPerLine(duration = null, lineCount = 36.0, bpm = 120, beatsPerBar = 4))
+        assertEquals(6.0, ownSecondsPerLine(duration = null, lineCount = 36.0, bpm = 60, beatsPerBar = 3))
+    }
+
+    @Test
+    fun `a line after a change of tempo or time takes two of its own bars`() {
+        // Four lines of 100 pixels, the last two after a change to half the tempo.
+        val rows = SongRows(
+            lineTops = listOf(0, 100, 200, 300),
+            lineBottoms = listOf(100, 200, 300, 400),
+            lineSections = listOf(0, 1, 3, 4),
+            playedLines = listOf(1, 1, 1, 1),
+            timingSections = listOf(2),
+        )
+        val pace = SongAutoScroller.OwnPace(bpm = 120, beatsPerBar = 4)
+        val slower = SongTiming(index = 0, bpm = 60, timeSignature = TimeSignature.COMMON_TIME)
+        val track = AutoScrollTrack.of(rows, stretchWeights = listOf(pace.weightOf(slower)))!!
+        assertEquals(25f, track.speedAt(position = 150f, secondsPerLine = 4.0))
+        assertEquals(12.5f, track.speedAt(position = 250f, secondsPerLine = 4.0))
+        assertEquals(4.0 + 4.0 + 8.0 + 8.0, track.secondsBetween(from = 0f, to = 400f, secondsPerLine = 4.0))
+        // A duration of the whole song is shared out by how long each line plays: the slow lines take twice the fast ones'.
+        assertEquals(6.0, track.lineCount)
+        assertEquals(10.0, pace.copy(duration = 1.minutes).secondsPerLine(track.lineCount))
+    }
+
+    @Test
+    fun `a stretch is weighed by its bar against the opening’s`() {
+        val pace = SongAutoScroller.OwnPace(bpm = 120, beatsPerBar = 4)
+        assertEquals(1.5, pace.weightOf(SongTiming(index = 0, bpm = 120, timeSignature = TimeSignature(beats = 6, unit = 8))))
+        assertEquals(0.5, pace.weightOf(SongTiming(index = 0, bpm = 240, timeSignature = TimeSignature.COMMON_TIME)))
+        // A song that names no tempo keeps its pace through a change of time.
+        assertEquals(0.75, pace.weightOf(SongTiming(index = 0, bpm = null, timeSignature = TimeSignature(beats = 3, unit = 4))))
     }
 
     @Test

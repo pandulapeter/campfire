@@ -63,6 +63,43 @@ class RowSnappingTest {
     }
 
     @Test
+    fun `a song in one column follows the change at the line being played`() {
+        // Five lines of 200 pixels, the change's own line the third, read through 600 pixels: the reading line is 200 down.
+        val rows = SongRows(
+            lineTops = listOf(0, 200, 400, 600, 800),
+            lineBottoms = listOf(200, 400, 600, 800, 1000),
+            lineSections = listOf(0, 1, 2, 3, 4),
+            playedLines = listOf(1, 1, 0, 1, 1),
+            timingSections = listOf(2),
+        )
+        val window = ReadingWindow()
+        assertEquals(-1, timingIndexAtReadingLine(0, rows, window, viewportHeight = 600, maxValue = 400))
+        assertEquals(-1, timingIndexAtReadingLine(199, rows, window, viewportHeight = 600, maxValue = 400))
+        assertEquals(0, timingIndexAtReadingLine(200, rows, window, viewportHeight = 600, maxValue = 400))
+        // What the top edge fades is not read through, so the reading line stands lower.
+        assertEquals(0, timingIndexAtReadingLine(160, rows, ReadingWindow(top = 60), viewportHeight = 600, maxValue = 400))
+        assertEquals(-1, timingIndexAtReadingLine(200, rows.copy(timingSections = emptyList()), window, viewportHeight = 600, maxValue = 400))
+    }
+
+    @Test
+    fun `a song in one column ends under its last change and one that fits the screen stays in its opening`() {
+        val rows = SongRows(
+            lineTops = listOf(0, 200, 400, 600, 800),
+            lineBottoms = listOf(200, 400, 600, 800, 1000),
+            lineSections = listOf(0, 1, 2, 3, 4),
+            playedLines = listOf(1, 0, 1, 0, 1),
+            timingSections = listOf(1, 3),
+        )
+        val window = ReadingWindow()
+        // The reading line never comes to the last change, 600 down a song that scrolls 100.
+        assertEquals(0, timingIndexAtReadingLine(50, rows, window, viewportHeight = 900, maxValue = 100))
+        assertEquals(1, timingIndexAtReadingLine(100, rows, window, viewportHeight = 900, maxValue = 100))
+        assertEquals(-1, timingIndexAtReadingLine(0, rows, window, viewportHeight = 1200, maxValue = 0))
+        // A change written before the first line is in force from the top.
+        assertEquals(0, timingIndexAtReadingLine(0, rows.copy(timingSections = listOf(0, 3)), window, viewportHeight = 1200, maxValue = 0))
+    }
+
+    @Test
     fun `the top fade only fades what is scrolled past the top of the row`() {
         val rows = SongRows(restingOffsets = listOf(0, 600, 1200))
         assertEquals(0, rows.scrolledIntoRow(600))

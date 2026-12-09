@@ -105,6 +105,11 @@ clock with the metronome" rules:
 - **A later `{tempo}` or `{time}` is a change from where it stands**, and the page says where the band is: each change
   starts a page under a read-only line, and a playing click follows the page being read from beat one of the next bar
   (layout: `songView/model/CLAUDE.md`).
+- **In one column there is no page to say it**, so the click follows the line being played, a third down what can be
+  read (`timingIndexAtReadingLine`, tested): it changes as the change's line comes to it, by hand or scrolling by
+  itself, never only once that line leaves the top. The song's end is under its last change, which the reading line
+  never reaches; a song that fits the screen stays in its opening. Auto scroll paces each stretch by its own bars
+  (`autoScroll/CLAUDE.md`).
 - **Until that bar ends the screen shows what is heard**: the beat row draws the playing bar, with its own accents where
   its signature differs, and ignores taps, since the accents would be written for the wrong song.
 - Stepper, setlist entry, and library override still hold one number, the opening tempo; a later tempo keeps its ratio

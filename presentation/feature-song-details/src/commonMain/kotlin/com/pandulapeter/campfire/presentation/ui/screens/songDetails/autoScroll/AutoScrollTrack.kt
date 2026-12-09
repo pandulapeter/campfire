@@ -29,18 +29,22 @@ internal class AutoScrollTrack private constructor(
     private val tops: List<Int>,
     private val spans: IntArray,
     private val playedLines: IntArray,
-    /** How many lines of the song take a moment to play. */
-    val lineCount: Int,
+    private val weights: DoubleArray,
+    /**
+     * How many lines of the song take a moment to play, each counted as long as its stretch plays it against a line of
+     * the song's opening: what a duration of the whole song is shared out over.
+     */
+    val lineCount: Double,
     private val averageLineSpan: Double,
 ) {
 
     /**
      * How fast the song moves on screen, in pixels a second, where [position] (in the scroll's coordinates) is the line
-     * being played, each line taking [secondsPerLine].
+     * being played, each line of the song's opening taking [secondsPerLine].
      */
     fun speedAt(position: Float, secondsPerLine: Double) = speedOf(tops.indexOfLast { it <= position }.coerceAtLeast(0), secondsPerLine).toFloat()
 
-    /** How long playing takes the line being played from [from] to [to], each line taking [secondsPerLine]. */
+    /** How long playing takes the line being played from [from] to [to], each line of the song's opening taking [secondsPerLine]. */
     fun secondsBetween(from: Float, to: Float, secondsPerLine: Double): Double {
         if (to <= from) return 0.0
         var seconds = 0.0
@@ -56,26 +60,34 @@ internal class AutoScrollTrack private constructor(
     private fun speedOf(index: Int, secondsPerLine: Double): Double {
         val lines = playedLines[index]
         val lineSpan = if (lines > 0) spans[index].toDouble() / lines else averageLineSpan
-        return lineSpan / secondsPerLine
+        return lineSpan / (secondsPerLine * weights[index])
     }
 
     companion object {
 
-        /** The track of [rows], null where they describe no line of a single column that takes a moment to play. */
-        fun of(rows: SongRows): AutoScrollTrack? {
+        /**
+         * The track of [rows], null where they describe no line of a single column that takes a moment to play.
+         * [stretchWeights] are how much longer than the opening's a line takes after each of the song's changes of tempo
+         * or time signature ([SongRows.timingSections], one each), none where the song is played at one pace throughout.
+         */
+        fun of(rows: SongRows, stretchWeights: List<Double> = emptyList()): AutoScrollTrack? {
             if (!rows.hasLines || rows.playedLines.size != rows.lineTops.size) return null
             val tops = rows.lineTops
             val spans = IntArray(tops.size) { index -> ((tops.getOrNull(index + 1) ?: rows.lineBottoms[index]) - tops[index]).coerceAtLeast(0) }
             val playedLines = IntArray(tops.size) { index -> if (spans[index] > 0) rows.playedLines[index] else 0 }
-            val lineCount = playedLines.sum()
-            if (lineCount == 0) return null
+            val playedLineCount = playedLines.sum()
+            if (playedLineCount == 0) return null
+            val weights = DoubleArray(tops.size) { index ->
+                stretchWeights.getOrNull(rows.timingSections.indexOfLast { it <= rows.lineSections[index] })?.takeIf { it > 0.0 } ?: 1.0
+            }
             val playedSpan = tops.indices.filter { playedLines[it] > 0 }.sumOf { spans[it].toLong() }
             return AutoScrollTrack(
                 tops = tops,
                 spans = spans,
                 playedLines = playedLines,
-                lineCount = lineCount,
-                averageLineSpan = playedSpan.toDouble() / lineCount,
+                weights = weights,
+                lineCount = tops.indices.sumOf { playedLines[it] * weights[it] },
+                averageLineSpan = playedSpan.toDouble() / playedLineCount,
             )
         }
     }
@@ -86,7 +98,7 @@ internal class AutoScrollTrack private constructor(
  * gives one, and otherwise [BARS_PER_LINE] bars of [beatsPerBar] beats at [bpm], the tempo counting the bar's beats as the
  * click does. Two bars of 4/4 at 120 is four seconds, which is also about what a line of a song with no tempo takes.
  */
-internal fun ownSecondsPerLine(duration: Duration?, lineCount: Int, bpm: Int, beatsPerBar: Int): Double =
+internal fun ownSecondsPerLine(duration: Duration?, lineCount: Double, bpm: Int, beatsPerBar: Int): Double =
     if (duration != null && duration.isPositive() && lineCount > 0) {
         duration.inWholeMilliseconds / MILLIS_PER_SECOND / lineCount
     } else {

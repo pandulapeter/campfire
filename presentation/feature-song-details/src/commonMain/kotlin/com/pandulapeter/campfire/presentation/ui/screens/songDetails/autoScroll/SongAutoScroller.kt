@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import kotlin.time.Duration
 
 /**
@@ -30,10 +31,16 @@ internal class SongAutoScroller(
     private val scrollState: ScrollState,
     private val flingBehavior: RowSnapFlingBehavior,
 ) {
-    private val track by derivedStateOf { AutoScrollTrack.of(flingBehavior.rows) }
+    private val track by derivedStateOf { AutoScrollTrack.of(flingBehavior.rows, stretchWeights = timings.map(pace::weightOf)) }
 
     /** What the song's own pace is worked out from, which its page writes whenever any of it changes. */
     var pace by mutableStateOf(OwnPace())
+
+    /**
+     * The stretches the song's changes of tempo and time signature start, in order, which its page writes once it is
+     * laid out: a line under one takes two of its bars rather than two of the opening's.
+     */
+    var timings by mutableStateOf(emptyList<SongTiming>())
 
     /**
      * How long playing at [speedPercent] of the song's own pace takes from where the song is to where it can scroll no
@@ -114,10 +121,7 @@ internal class SongAutoScroller(
     }
 
     /** Where the line being played is with the song scrolled to [scroll]. */
-    private fun readingLineAt(scroll: Int): Int {
-        val window = flingBehavior.readingWindow
-        return scroll + window.top + window.visibleHeight(scrollState.viewportSize) / READING_LINE_FRACTION
-    }
+    private fun readingLineAt(scroll: Int) = flingBehavior.readingWindow.readingLine(scroll, scrollState.viewportSize)
 
     /** The song's own pace, see [ownSecondsPerLine]. */
     data class OwnPace(
@@ -125,12 +129,18 @@ internal class SongAutoScroller(
         val bpm: Int = DEFAULT_BPM,
         val beatsPerBar: Int = DEFAULT_BEATS_PER_BAR,
     ) {
-        fun secondsPerLine(lineCount: Int) = ownSecondsPerLine(duration = duration, lineCount = lineCount, bpm = bpm, beatsPerBar = beatsPerBar)
+        fun secondsPerLine(lineCount: Double) = ownSecondsPerLine(duration = duration, lineCount = lineCount, bpm = bpm, beatsPerBar = beatsPerBar)
+
+        /**
+         * How long a bar of [timing] is against one of the song's opening, which is how much longer a line under it
+         * takes: a stretch at half the tempo, or of twice the beats, plays its lines twice as long. A stretch of a song
+         * that names no tempo keeps this one's.
+         */
+        fun weightOf(timing: SongTiming) =
+            (timing.timeSignature.beats.coerceAtLeast(1).toDouble() / (timing.bpm ?: bpm).coerceAtLeast(1)) / (beatsPerBar.coerceAtLeast(1).toDouble() / bpm.coerceAtLeast(1))
     }
 }
 
-/** The reading line is this fraction of what can be read at once down from its top: the line being played, with what comes next under it. */
-private const val READING_LINE_FRACTION = 3
 private const val NUDGE_LINES = 4
 private const val MIN_NUDGE_PX = 32
 private const val NUDGE_DURATION = 250

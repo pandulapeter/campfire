@@ -36,6 +36,10 @@ the next share a height, so any motion takes away what is still to be read.
   A pinch, a resize, or a wrapped line changes the speed on screen, never the pace through the song.
 - **A line's time**: the file's `{duration}` shared over its lines, else two bars at the playing tempo (overrides
   included) and the file's time signature, four seconds with neither.
+- **A later `{tempo}` or `{time}` changes the pace from its line on** (the Metronome feature on, which is what lays the
+  changes out): a line under it takes two of its own bars, so a stretch at half the tempo scrolls half as fast, and a
+  `{duration}` is shared out by those weights rather than evenly (`OwnPace.weightOf`, `AutoScrollTrack`, tested). The
+  click changes at the same line (`ui/metronome/CLAUDE.md`).
 - **The speed is a share of that pace**, per song (percent, 25–400, synced, none stored at 100), on a logarithmic slider
   faster downwards, its middle the song's own pace. Written once a drag ends; the dragged value plays meanwhile and
   holds until the store says the same. Read only mode writes it too (a device preference); an import preview never

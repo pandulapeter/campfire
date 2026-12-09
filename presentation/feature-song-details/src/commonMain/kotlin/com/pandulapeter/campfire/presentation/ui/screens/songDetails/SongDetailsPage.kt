@@ -15,8 +15,6 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockCo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTempo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexAt
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTapsStepSong
@@ -29,7 +27,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayi
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongMetronomeTool
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
-import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.buildsModelInPlace
@@ -55,7 +52,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -63,10 +59,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_error
@@ -80,7 +74,6 @@ import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndica
 import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
 import com.pandulapeter.campfire.presentation.ui.components.EmptyStateAction
-import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalMissingImageActions
 import com.pandulapeter.campfire.presentation.ui.pictures.MissingImageActions
 import com.pandulapeter.campfire.presentation.ui.pictures.rememberSongImageSizes
@@ -91,8 +84,6 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -133,9 +124,7 @@ import org.jetbrains.compose.resources.painterResource
  *   the changes of them further down included.
  * @param fontScale Read where the lyrics are built rather than passed as a value: a pinch changes it on every frame,
  *   and read here it invalidates only this page's content rather than the screen and the pager around it.
- * @param headedOffset Where the reader is headed in the song, see [SongStepper.headedOffset].
- * @param onTimingChanged Told the stretch of the song [headedOffset] is in whenever it changes, null for its opening:
- *   the page being headed for, rather than the one a finger is still dragging past, is what the click follows.
+ * @param timings Where the reader is headed in the song, and who is told of the stretch of it that is in, see [SongPageTimings].
  * @param chordDiagrams What the song's diagrams in the dock are drawn with, null where it has none.
  * @param tabs Who the song's tabs are chosen for and moved to, null until the preferences are read.
  * @param showsDegrees Whether the model names each chord's step of the key it stands on.
@@ -184,8 +173,7 @@ internal fun SongDetailsPage(
     contentPadding: PaddingValues,
     songRenderer: SongRenderer,
     onRetry: () -> Unit,
-    headedOffset: () -> Int?,
-    onTimingChanged: (SongTiming?) -> Unit,
+    timings: SongPageTimings,
     chordDiagrams: ChordDiagrams?,
     scaleSuggestions: ScaleSuggestions?,
     tabs: TabReading?,
@@ -283,7 +271,7 @@ internal fun SongDetailsPage(
         val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
-        TimingEffect(model, flingBehavior, scrollState, headedOffset, onTimingChanged)
+        SongTimingEffect(model, flingBehavior, scrollState, isContinuous, timings)
         val gridBacking = rememberGridBacking(backing, model.song).also { BackingFollowEffect(it, scrollState, flingBehavior, isContinuous) }
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
@@ -467,31 +455,4 @@ private fun notationChordsOf(inputs: SongLyricsInputs, transpose: Int, nameCapo:
     notation = inputs.spelling.notation.toChordNotation(),
     nameCapo = nameCapo,
     tablature = inputs.tabs?.abcTablature(capo = inputs.tabCapo),
-)
-
-/** The stretch after the [index]-th change of a song, as its line on the page reads it and as the click plays it. */
-/** Hands [onTimingChanged] the stretch of [model] the page is headed for ([headedOffset]) each time it is another one. */
-@Composable
-private fun TimingEffect(
-    model: SongLyricsModel,
-    flingBehavior: RowSnapFlingBehavior,
-    scrollState: ScrollState,
-    headedOffset: () -> Int?,
-    onTimingChanged: (SongTiming?) -> Unit,
-) {
-    val timings = remember(model.sections) { model.sections.filterIsInstance<RenderSection.Timing>() }
-    val latestHeadedOffset by rememberUpdatedState(headedOffset)
-    val latestOnTimingChanged by rememberUpdatedState(onTimingChanged)
-    LaunchedEffect(timings, flingBehavior, scrollState) {
-        snapshotFlow { latestHeadedOffset()?.let { offset -> timingIndexAt(offset, flingBehavior.rows, scrollState.maxValue) } }
-            .filterNotNull()
-            .distinctUntilChanged()
-            .collect { index -> latestOnTimingChanged(timings.getOrNull(index)?.toSongTiming(index)) }
-    }
-}
-
-private fun RenderSection.Timing.toSongTiming(index: Int) = SongTiming(
-    index = index,
-    bpm = tempo?.toIntOrNull(),
-    timeSignature = TimeSignature.parse(time) ?: TimeSignature.COMMON_TIME,
 )

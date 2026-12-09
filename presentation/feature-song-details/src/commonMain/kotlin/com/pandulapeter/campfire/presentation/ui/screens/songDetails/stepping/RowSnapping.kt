@@ -29,6 +29,21 @@ internal fun timingIndexAt(offset: Int, rows: SongRows, maxValue: Int = Int.MAX_
 }
 
 /**
+ * [timingIndexAt] for a song in one column, which has no pages to say where the band is: the change in force at the line
+ * being played ([ReadingWindow.readingLine]) with the song scrolled to [offset], so the click changes as the change's
+ * line is played rather than once it leaves the top of the screen. A scroll at the end of the song, [maxValue], is under
+ * its last change, since the reading line never comes to the last screen's lower lines; a song that fits the screen
+ * scrolls nowhere and is read from its top, so it stays in its opening.
+ */
+internal fun timingIndexAtReadingLine(offset: Int, rows: SongRows, window: ReadingWindow, viewportHeight: Int, maxValue: Int): Int {
+    if (rows.timingSections.isEmpty() || !rows.hasLines) return -1
+    if (maxValue > 0 && offset >= maxValue - POSITION_TOLERANCE) return rows.timingSections.lastIndex
+    val line = if (maxValue > 0) window.readingLine(offset, viewportHeight) else 0
+    val chunk = rows.lineTops.indexOfLast { it <= line }.coerceAtLeast(0)
+    return rows.timingSections.indexOfLast { it <= rows.lineSections[chunk] }
+}
+
+/**
  * Where a fling of the song that set off from [start] and would come to rest at [target] stops instead, when the song
  * is read across the columns: at a scroll position that puts one of the [rows] right under the top of the viewport,
  * or at either end of the song.
@@ -114,6 +129,13 @@ internal data class ReadingWindow(val top: Int = 0, val bottom: Int = 0, val end
         val visibleHeight = visibleHeight(viewportHeight)
         return (visibleHeight - overlap.coerceAtMost(visibleHeight / 2)).coerceAtLeast(visibleHeight / 2).coerceAtLeast(MIN_PAGE_HEIGHT)
     }
+
+    /**
+     * Where the line being played is with a song in one column scrolled to [scroll]: a third of the way down what can be
+     * read at once, with what comes next under it. It is what a song scrolling by itself moves on, and what its click
+     * follows.
+     */
+    fun readingLine(scroll: Int, viewportHeight: Int) = scroll + top + visibleHeight(viewportHeight) / READING_LINE_FRACTION
 
     /** The height of a line of lyrics, which [overlap] is two of: the least a press should move the song by. */
     val lineHeight get() = overlap / 2
@@ -310,6 +332,7 @@ internal fun stopProgress(scroll: Int, stops: List<Int>): Float {
 
 /** How far apart two scroll positions may be and still count as one, since an animated scroll ends on a rounded pixel. */
 internal const val POSITION_TOLERANCE = 1f
+private const val READING_LINE_FRACTION = 3
 
 /** The least a page step moves the song by, so that a viewport with no room left to read in still gets somewhere. */
 private const val MIN_PAGE_HEIGHT = 8
