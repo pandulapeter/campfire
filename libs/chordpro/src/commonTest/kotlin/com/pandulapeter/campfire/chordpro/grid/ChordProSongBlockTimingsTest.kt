@@ -1,0 +1,51 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ChordProSongBlockTimingsTest {
+
+    private val paragraphBeforeTempo = "{title: Song}\n{tempo: 90}\n\nLine one\n{tempo: 120}\n{start_of_chorus}\nChorus\n{end_of_chorus}\n"
+
+    @Test
+    fun `a paragraph ends before the tempo line of the block after it`() {
+        val blocks = ChordProSongBlocks.blocksOf(paragraphBeforeTempo)
+        assertEquals(3, blocks[0].lastLine)
+        assertEquals(4, blocks[1].leadLine)
+    }
+
+    @Test
+    fun `a block moved above a paragraph takes its own tempo and leaves the paragraph’s`() {
+        val expected = "{title: Song}\n{tempo: 120}\n\n{start_of_chorus}\nChorus\n{end_of_chorus}\n{tempo: 90}\nLine one\n"
+        assertEquals(expected, ChordProSongBlocks.withBlockMoved(paragraphBeforeTempo, block = 1, offset = -1))
+        assertEquals(expected, ChordProSongBlocks.withBlockMoved(paragraphBeforeTempo, block = 0, offset = 1))
+    }
+
+    @Test
+    fun `a paragraph duplicated leaves the tempo of the block after it alone`() {
+        val copied = ChordProSongBlocks.withBlockDuplicated(paragraphBeforeTempo, block = 0)
+        assertEquals("{title: Song}\n{tempo: 90}\n\nLine one\n\nLine one\n\n{tempo: 120}\n{start_of_chorus}\nChorus\n{end_of_chorus}\n", copied)
+    }
+
+    @Test
+    fun `a paragraph renamed is closed before the tempo of the block after it`() {
+        val renamed = ChordProSongBlocks.withBlockRenamed(paragraphBeforeTempo, block = 0, environment = "verse", label = null)
+        assertEquals("{title: Song}\n{tempo: 90}\n\n{start_of_verse}\nLine one\n{end_of_verse}\n{tempo: 120}\n{start_of_chorus}\nChorus\n{end_of_chorus}\n", renamed)
+    }
+
+    @Test
+    fun `the same edits keep a file written with CRLF and no final line break`() {
+        val crlf = paragraphBeforeTempo.trimEnd('\n').replace("\n", "\r\n")
+        val expected = "{title: Song}\r\n{tempo: 120}\r\n\r\n{start_of_chorus}\r\nChorus\r\n{end_of_chorus}\r\n{tempo: 90}\r\nLine one"
+        assertEquals(expected, ChordProSongBlocks.withBlockMoved(crlf, block = 1, offset = -1))
+    }
+}

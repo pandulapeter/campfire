@@ -42,7 +42,7 @@ public object ChordProSongBlocks {
                 pieces = group.blocks.toList(),
                 leadLine = leadLineOf(lines, group.firstLine),
                 firstLine = group.firstLine,
-                lastLine = maxOf(group.endLine, group.firstLine),
+                lastLine = lastLineOf(lines, group.firstLine, group.endLine),
                 type = first.type,
                 label = first.label,
                 environment = if (group.isExplicit) scanned.firstOrNull { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null,
@@ -178,6 +178,16 @@ public object ChordProSongBlocks {
         val next = lines.getOrNull(after + 1)
         val trailing = if (next != null && next.isNotBlank()) listOf("") else emptyList()
         return lines.subList(0, after + 1) + listOf("") + added + trailing + lines.subList(after + 1, lines.size)
+    }
+
+    /**
+     * The last line of a section reading from [firstLine] to [endLine]: a `{tempo}` or `{time}` line ending a section left
+     * with no end line stands directly before the next one, so it is that one's ([SongBlock.leadLine]), never this one's.
+     */
+    private fun lastLineOf(lines: List<String>, firstLine: Int, endLine: Int): Int {
+        var last = maxOf(endLine, firstLine)
+        while (last > firstLine && (ChordProSectionTimings.kindOf(lines[last]) != null || lines[last].isBlank())) last--
+        return last
     }
 
     private fun leadLineOf(lines: List<String>, firstLine: Int): Int {
