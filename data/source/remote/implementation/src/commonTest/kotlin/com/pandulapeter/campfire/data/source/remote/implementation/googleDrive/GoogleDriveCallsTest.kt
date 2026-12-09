@@ -34,15 +34,47 @@ class GoogleDriveCallsTest {
     private val drive = FakeDrive()
 
     @Test
-    fun `a download of a version replaced since the listing fetches the replacement and its revision`() = runTest {
+    fun `a download of a listed file is one request`() = runTest {
+        val writer = drive.provider().also { it.list() }
+        written(writer.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val reader = drive.provider().also { it.list() }
+        val before = drive.requests.size
+        assertEquals(expected = "v1", actual = reader.download(SONGS, "song.cho", maxSize = 100).bytes.decodeToString())
+        assertEquals(expected = 1, actual = drive.requests.size - before)
+    }
+
+    @Test
+    fun `a download of a version replaced since the listing answers the version listed with its revision`() = runTest {
+        val reader = drive.provider().also { it.list() }
+        val writer = drive.provider().also { it.list() }
+        val base = written(writer.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        reader.list()
+        written(writer.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        val downloaded = reader.download(SONGS, "song.cho", maxSize = 100)
+        assertEquals(expected = "v1" to base, actual = downloaded.bytes.decodeToString() to downloaded.revision)
+    }
+
+    @Test
+    fun `a download of a version replaced since the listing whose content is not found fetches the replacement and its revision`() = runTest {
         val reader = drive.provider().also { it.list() }
         val writer = drive.provider().also { it.list() }
         val base = written(writer.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
         reader.list()
         val edited = written(writer.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        drive.answerInstead = { request -> FakeDriveError(404, "notFound").takeIf { request.parameters["alt"] == "media" && request.fileId == DriveRevision.idOf(base) } }
         val downloaded = reader.download(SONGS, "song.cho", maxSize = 100)
         assertEquals(expected = "v2", actual = downloaded.bytes.decodeToString())
         assertEquals(expected = edited, actual = downloaded.revision)
+    }
+
+    @Test
+    fun `a download of a listed file without a checksum is checked against the file read by id`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val id = DriveRevision.idOf(written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null)))
+        drive.withoutChecksum += id
+        val reader = drive.provider().also { it.list() }
+        drive.update(id, bytes = "v2".encodeToByteArray())
+        assertEquals(expected = "v2", actual = reader.download(SONGS, "song.cho", maxSize = 100).bytes.decodeToString())
     }
 
     @Test

@@ -19,7 +19,8 @@ import io.ktor.http.HttpStatusCode
  * Downloads by id: the file's size, head, and checksum first, then its content, read no further than the size it
  * declared and checked against the checksum. A version found trashed and superseded is followed to the version that
  * replaced it, since another device's edit makes a new file under the same name; the revision answered is the one
- * fetched.
+ * fetched. A library file listed with its checksum skips the first request: its content alone is fetched and checked
+ * against what the listing said, a first download of a whole library being one request a file rather than two.
  */
 internal class DriveDownloads(
     private val requests: DriveRequests,
@@ -31,7 +32,26 @@ internal class DriveDownloads(
     /** A file over [maxSize], or one that is not whole, fails as that one file. */
     suspend fun download(role: DriveRole, name: String, maxSize: Long): RemoteDocument {
         val listed = view.fileNamed(role, name) ?: throw DriveApiException(HttpStatusCode.NotFound.value, "notListed")
+        listedDownload(listed, maxSize)?.let { return it }
         return downloadById(role, listed.id, maxSize) { throw DriveApiException(HttpStatusCode.OK.value, "the file is larger than $maxSize bytes") }
+    }
+
+    /**
+     * The listed version's content, where it is still what the listing said it was (its size and checksum), answered
+     * under the listed revision: a version replaced since is still the content of that revision, which the next listing
+     * shows the device was behind. Null where that cannot be shown, for the request by id to decide: no checksum listed,
+     * a size over [maxSize] listed or arriving, the content gone, or content changed in place by a writer outside
+     * Campfire.
+     */
+    private suspend fun listedDownload(listed: DriveFile, maxSize: Long): RemoteDocument? {
+        val checksum = listed.sha256Checksum ?: return null
+        if (listed.size > maxSize) return null
+        val bytes = when (val media = requests.media(listed.id, declaredSize = listed.size, maxSize = maxSize)) {
+            DriveRequests.Media.Gone, DriveRequests.Media.TooLarge -> return null
+            is DriveRequests.Media.Read -> media.bytes
+        }
+        val isListed = bytes.size.toLong() == listed.size && Sha256.hashToHexYielding(bytes) == checksum
+        return if (isListed) RemoteDocument(bytes = bytes, revision = listed.revision) else null
     }
 
     /**
