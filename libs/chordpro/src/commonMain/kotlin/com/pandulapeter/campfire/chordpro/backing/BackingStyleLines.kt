@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYL
 /**
  * The `{x_campfire_style: name="…" time="3/4"}` line opening a backing style, read and written. Its value is attributes,
  * their values quoted or bare as ChordPro writes them, or a name written as no attributes (`{x_campfire_style: Driving
- * rock}`); an attribute but `name` and `time` (a later `part="chorus"`), and a bare word among them, is kept as written
+ * rock}`); an attribute but `name` and `time` (a later version's), and a bare word among them, is kept as written
  * when the line is rewritten. Only reading takes bare values: every value written is quoted.
  */
 internal object BackingStyleLines {

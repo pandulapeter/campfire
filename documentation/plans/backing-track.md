@@ -147,8 +147,8 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   it stands; the writer keeps the block together, after the `{x_campfire_backing}` line. One track a line: its name
   (the instrument, or `name instrument` where two tracks share one), then the steps of a bar, `|` between the bars of a
   longer pattern. The tokens (`.` rest, `x` / `X` hit / accent, `R 3 5 7 8` chord roles, `-` hold, `~` the chord held
-  for the bar, `strum` to follow the grid's own `|S` row) are in `backing/CLAUDE.md` with their tests. Room is left for
-  a part (`part="chorus"`, an attribute the writer keeps) and a fill, which are not v1.
+  for the bar, `strum` to follow the grid's own `|S` row) are in `backing/CLAUDE.md` with their tests. A fill is a
+  track header word (`kick fill:`) and swing an attribute of the style line (step 10); parts were dropped there.
 - Campfire draws none of the three directives in the song view or the PDF (they are the player's data, like
   `{define}`'s numbers), never transposes or converts their values, and keeps the style's lines out of the song
   summaries; the editor shows them as the directives they are.
@@ -240,8 +240,8 @@ whatever they like.
   edits stay.
 - **The backing's lifecycle is the click's** (`ui/metronome`): it never outlives the screen it was started on; the
   Backing screen is a third screen allowed to play.
-- **Last (step 10), after the backing in a song:** more drum sounds, parts and
-  fills by section (the groovebox's pattern slots and chaining, which the format's `part` leaves room for), and swing.
+- **Last (step 10), after the backing in a song:** more drum sounds, a tempo and meter per section, a fill per style,
+  strum strokes on the step grid, and swing; a style's parts and their chain were dropped, a section picking its groove.
   Not planned: a tempo ramp for practice. The keys (the FM electric piano, the keyboard's voice in the sheets since step
   1), a drawbar organ, a vibraphone, and a marimba are playable in a groove; what synthesis does badly is never offered.
 
@@ -381,7 +381,7 @@ rulings, trailing `x3` counts among them, are in `grid/CLAUDE.md`), and `ChordPr
 foundations review a bar counts cells, not beats; a `shape`'s margin cells are a label, never a bar; a strum bar longer
 than the bar above runs on into the next bars, no stroke past its bar; and a `%%` ending a line covers the next line's
 empty first bar. Deferred: the style names in the song summary, with
-the picker (step 8); `part` and fills keep the room the format leaves them.
+the picker (step 8); fills kept the room the format left them (step 10).
 
 - The style model and its reader: the style and track directives, the tokens, two-bar patterns; total, as the parser is
   (an unreadable step is a rest, an unknown instrument a muted track). And its writer, for the Backing screen's Save,
@@ -1102,22 +1102,19 @@ When it is built, the roadmap's "interactive editor beside the text" entry is re
   Groove, in the scrolling column, so the pinned height stays the header's), its head names them, its groove picker
   offers its meter's grooves, and the lit step counts the beat's meter. A song's per-device tempo scales every later
   tempo by its ratio, as the click does.
-- **Parts and fills**: with grooves per section, a style's parts are no longer how a chorus grooves apart (a section
-  picks another groove); what stays is a one-bar fill per style, played in a section's last bar before another groove or
-  section begins. The format for the fill is decided in this step, its writers and readers tested as step 2's, within
-  these rules (the defaults taken in the 72nd review, the owner's to overturn here; `part` and `chain` dropped unless
-  the step finds a use the arranger does not cover):
-  - **Membership is closed**: a style is its style lines and track lines, nothing else. Parts are style lines of one
-    name with a `part` attribute; swing and the chain are attributes of the first part's line (`swing="0.6"`,
-    `chain="verse verse chorus"`); a fill is a track header word (`kick fill:`, which a reader that does not know it takes
+- **Parts and the chain: dropped** (decided in step 10, the default of the 72nd review standing): a section picks its
+  own groove (step 9) and a song's sections are played in their order (9b), so a style's parts and the chain naming
+  their order have no use the arranger does not cover. Neither was ever read or written: no reader is removed, and a
+  file holding them (several style lines of one name, a `part` or `chain` attribute) plays its first style line's
+  tracks, the others kept, renamed, and removed with it, an attribute kept as written (`ChordProBackingStyleWritersTest`).
+- **Fills**: a one-bar fill per style, played in a section's last bar before another groove or section begins. The
+  format for the fill is decided in this step, its writers and readers tested as step 2's, within these rules (the
+  defaults taken in the 72nd review):
+  - **Membership is closed**: a style is its style lines and track lines, nothing else. Swing is an attribute of the
+    style line (`swing="0.6"`); a fill is a track header word (`kick fill:`, which a reader that does not know it takes
     for a muted track of an unknown instrument; no release ships before step 10, and 5.8.x ignores every `x_` directive).
-    No new `x_campfire_*` directive joins a style, so nothing joins
-    `ChordProMetadata.custom` and no writer can orphan a line.
-  - **A part's meter is the first part's**, written on the first line alone (`time` on a later part's line ignored),
-    so `BackingDraftText.withTimeSignature` refits every part together.
-  - **Every writer handles every part**: `withStyle` writes a part over its own line (matched by `part`), `refitted`
-    refits each, `stylesIn` and the picker list a style once, `withoutStyle` and `withStyleRenamed` already take every
-    line of the name.
+    No new `x_campfire_*` directive joins a style, so nothing joins `ChordProMetadata.custom` and no writer can orphan a
+    line.
   - **No version marker**: what a later version adds degrades to "plays less, loses nothing" for an older reader, or
     takes a new directive name (`backing/CLAUDE.md`, "Later versions").
   - **The track sheet keeps its instrument row** for a track of an unknown instrument, so a typed `kik:` stays fixable;

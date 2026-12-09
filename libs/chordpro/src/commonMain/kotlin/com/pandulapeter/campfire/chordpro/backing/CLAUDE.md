@@ -44,7 +44,7 @@ body's start, and it splits no section wherever it stands.
   none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
   value that is not all quoted attributes and has no `name` is the name, so `6=8 feel` and `Rock = Pop` stay names.
   `time` is the meter the pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or
-  unreadable. Any other attribute (a later `part="chorus"`), and a bare word among them, is kept as written when the
+  unreadable. Any other attribute (a later version's), and a bare word among them, is kept as written when the
   line is rewritten, which happens only for a changed meter or a rename; every value the writer writes is quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track.
@@ -104,5 +104,6 @@ The first release reads every file a version after it writes, so **an app never 
 an unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
 `kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
 track's. A change that a reader of the first release could not degrade to "plays less, loses nothing" takes a new
-directive name, which that reader ignores; there is no version marker. Parts, fills, the chain, and swing are step 10's
-(`documentation/plans/backing-track.md`), all inside a style's own style and track lines.
+directive name, which that reader ignores; there is no version marker. A style's parts and their chain were dropped (a
+section picks its groove): a file holding several style lines of one name plays the first, the rest kept, renamed, and
+removed with it.
