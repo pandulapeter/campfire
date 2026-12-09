@@ -173,4 +173,12 @@ interface SyncRepository {
 
     /** Stops a run where it is. What has already moved stays moved, and the next run picks up from there. */
     fun cancelSynchronization()
+
+    /**
+     * Stops a run like [cancelSynchronization], for the platform ending the time it gave the app in the background (iOS's
+     * background task expiring, Android's foreground service timeout), which the user did not ask for: the run ends with
+     * no outcome rather than [com.pandulapeter.campfire.data.model.sync.SyncOutcome.Interrupted], and [synchronizeOnReturn]
+     * takes it up again.
+     */
+    fun cancelSynchronizationBySystem()
 }

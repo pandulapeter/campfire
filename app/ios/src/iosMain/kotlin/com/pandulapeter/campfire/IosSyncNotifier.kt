@@ -39,9 +39,9 @@ import kotlin.time.Duration.Companion.seconds
  *
  * iOS is stricter than Android here, and honestly so: a background task buys a few tens of seconds, not minutes.
  * A library that cannot be finished in that time is stopped when iOS says the time is up, the way Android's
- * `onTimeout` stops it, so it writes its index and reports itself as interrupted; a process killed before that is
- * still found by the index's "a run was going" marker at the next start. Either way the next Sync now carries on from
- * where it stopped rather than from the beginning.
+ * `onTimeout` stops it, so it writes its index and is taken up again once the app is back in front, the user never
+ * having stopped it; a process killed before that is still found by the index's "a run was going" marker at the next
+ * start. Either way the next run carries on from where it stopped rather than from the beginning.
  *
  * It follows the run itself rather than the composition. Compose stops collecting and stops drawing the moment the
  * scene leaves the foreground, so a notifier driven by the UI hears nothing more once the app is out of sight - which
@@ -157,7 +157,7 @@ class IosSyncNotifier(
         if (backgroundTask != UIBackgroundTaskInvalid) return
         backgroundTask = UIApplication.sharedApplication.beginBackgroundTaskWithName("sync") {
             // Stopped rather than left to be frozen mid request: frozen, it resumes into requests that have timed out and
-            // reports a network failure; stopped, it writes its index and says it was interrupted, which is what it was.
+            // reports a network failure; stopped, it writes its index, and the return to the front takes it up again.
             onBackgroundTimeExpired()
             endBackgroundTask()
         }

@@ -287,6 +287,23 @@ class SyncRunSchedulerTest {
     }
 
     @Test
+    fun `returning to the app after a run the system stopped takes it up again`() = runTest {
+        val world = world()
+        world.provider.onList = { world.scheduler.cancelBySystem() }
+        world.scheduler.schedule(reason = SyncRunScheduler.RunReason.LIBRARY_CHANGE)
+        advanceTimeBy(AUTOMATIC_RUN_DELAY + MARGIN)
+        world.provider.onList = {}
+        assertEquals(1, world.runs.count)
+        assertNull(world.lastOutcome)
+
+        world.scheduler.synchronizeOnReturn()
+        runCurrent()
+
+        assertEquals(2, world.runs.count)
+        assertIs<SyncOutcome.Success>(world.lastOutcome)
+    }
+
+    @Test
     fun `returning to the app leaves an open deletion question alone`() = runTest {
         val library = (1..10).associate { song(it) to "Song $it".encodeToByteArray() }
         val world = world(

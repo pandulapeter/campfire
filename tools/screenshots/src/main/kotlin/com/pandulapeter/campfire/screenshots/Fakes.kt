@@ -113,6 +113,8 @@ private class ConnectedSyncRepository(
     override fun startScheduledSynchronization(): SyncProgress? = null
 
     override fun cancelSynchronization() = Unit
+
+    override fun cancelSynchronizationBySystem() = Unit
 }
 
 /**

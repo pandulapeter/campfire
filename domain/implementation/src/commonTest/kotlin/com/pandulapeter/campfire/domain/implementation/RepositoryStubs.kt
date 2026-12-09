@@ -169,6 +169,7 @@ internal open class SyncRepositoryStub : SyncRepository {
     override suspend fun watchRemoteChanges(): Unit = unexpected()
     override fun startScheduledSynchronization(): SyncProgress? = unexpected()
     override fun cancelSynchronization(): Unit = unexpected()
+    override fun cancelSynchronizationBySystem(): Unit = unexpected()
 }
 
 /** A [SharedLinksRepository] whose every member fails the same way, see [SongRepositoryStub]. */

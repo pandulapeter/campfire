@@ -222,9 +222,11 @@ internal class SyncRunner(
                     }
                 }
             } catch (exception: CancellationException) {
-                // Stopped rather than broken: nothing is wrong and nothing needs fixing, so this is its own outcome.
+                // Stopped rather than broken: nothing is wrong and nothing needs fixing, so this is its own outcome -
+                // unless the system stopped it, which leaves the run to be taken up again on the app's return.
                 withContext(NonCancellable) { finishRunCutShort(latestIndex) }
-                stateHolder.updateConnected { it.copy(progress = null, lastOutcome = SyncOutcome.Interrupted) }
+                val outcome = SyncOutcome.Interrupted.takeUnless { exception is StoppedBySystemException }
+                stateHolder.updateConnected { it.copy(progress = null, lastOutcome = outcome) }
                 throw exception
             } catch (exception: Exception) {
                 environment.logger.log("The sync run failed: ${exception.message}")

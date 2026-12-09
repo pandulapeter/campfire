@@ -177,12 +177,22 @@ internal class SyncRunScheduler(
     }
 
     /** Stops a run where it is. What has already moved stays moved, and the next run picks up from there. */
-    fun cancel() {
-        environment.logger.log("Sync: stopped")
+    fun cancel() = stop(cause = null)
+
+    /**
+     * Stops a run the way [cancel] does, for the platform taking back the time it gave the app in the background (iOS's
+     * background task expiring, Android's foreground service timeout): the run ends with no outcome rather than
+     * [SyncOutcome.Interrupted], so [synchronizeOnReturn] takes it up again. Nothing starts before then: the waiting run
+     * is dropped as by [cancel], since the app is no longer allowed to work.
+     */
+    fun cancelBySystem() = stop(cause = StoppedBySystemException())
+
+    private fun stop(cause: StoppedBySystemException?) {
+        environment.logger.log(if (cause == null) "Sync: stopped" else "Sync: stopped by the system")
         // Cleared first, so that the debounce cannot start a run between the stop and the clear.
         scheduledRun.value = null
         networkFailureCount.store(0)
-        syncJob.exchange(null)?.cancel()
+        syncJob.exchange(null)?.cancel(cause)
     }
 
     /**

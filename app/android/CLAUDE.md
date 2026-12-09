@@ -147,7 +147,8 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 - It watches `GetSyncStateUseCase` itself and stops when no run is going (the activity may be gone), after a 2 s grace
   so a chained run, typically started in the background where the service couldn't be restarted, keeps it.
 - **Only ever stops itself after `startForeground`**, or the system treats the missing foreground call as a crash.
-  `onTimeout` (Android 15's six-hour data sync budget) stops the run and the service.
+  `onTimeout` (Android 15's six-hour data sync budget) stops the run (the system's stop, which the return to the front
+  takes up again) and the service.
 
 ## `importing/CampfireImportService`
 

@@ -90,4 +90,6 @@ internal class ConnectingSyncRepository(
     override fun startScheduledSynchronization(): SyncProgress? = null
 
     override fun cancelSynchronization() = Unit
+
+    override fun cancelSynchronizationBySystem() = Unit
 }

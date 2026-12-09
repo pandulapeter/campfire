@@ -159,6 +159,8 @@ internal class LibraryMovedTest {
         override fun startScheduledSynchronization(): SyncProgress? = null
 
         override fun cancelSynchronization() = Unit
+
+        override fun cancelSynchronizationBySystem() = Unit
     }
 
     private companion object {

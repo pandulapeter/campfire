@@ -207,8 +207,9 @@ and the Kotlin runtime's calls are the app's to declare. After updating any of t
 
 - `IosSyncNotifier.kt`, one per process, follows `GetSyncStateUseCase` itself (Compose stops collecting once the scene
   leaves the foreground): it holds a `beginBackgroundTask` for the run, ended 2 s after it, kept by a chained run. A
-  background task buys tens of seconds: on expiry the run is stopped and reports itself interrupted; a killed process
-  is found by the index's "a run was going" marker.
+  background task buys tens of seconds: on expiry the run is stopped by the system's stop
+  (`CancelSynchronizationBySystemUseCase`), which the return to the front takes up again; a killed process is found by
+  the index's "a run was going" marker.
 - A local notification is posted only while in the background (iOS silences foreground ones), at most once a second,
   taken down on return. Permission is asked when a run starts, in front.
 - `IosImportKeeper.kt` follows `ImportWork` likewise. iOS 26+: a continued processing task (`ContinuedImportTasks.swift`,

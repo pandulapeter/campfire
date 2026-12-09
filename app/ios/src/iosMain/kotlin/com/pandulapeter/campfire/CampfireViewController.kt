@@ -12,7 +12,7 @@ package com.pandulapeter.campfire
 import androidx.compose.ui.window.ComposeUIViewController
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
-import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationUseCase
+import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationBySystemUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncStateUseCase
 import com.pandulapeter.campfire.presentation.ui.CampfireIosApp
 import com.pandulapeter.campfire.presentation.ui.platform.installProcessLog
@@ -57,7 +57,7 @@ internal fun startProcess() {
 private val syncNotifier by lazy {
     IosSyncNotifier(
         syncState = KoinPlatform.getKoin().get<GetSyncStateUseCase>().invoke(),
-        onBackgroundTimeExpired = { KoinPlatform.getKoin().get<CancelSynchronizationUseCase>().invoke() },
+        onBackgroundTimeExpired = { KoinPlatform.getKoin().get<CancelSynchronizationBySystemUseCase>().invoke() },
     )
 }
 

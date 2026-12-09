@@ -23,7 +23,8 @@
   the state before returning, so the shell can hand it to the platform keep-alive in the same callback.
 - Returning to the front starts an automatic run (`synchronizeOnReturn`), except after `Interrupted`, which is reported
   rather than repeated, as at a launch, and while a deletion question is open (Sync now and a library change still ask
-  again).
+  again). Only the user's Stop is `Interrupted`: the platform ending the background time (`cancelBySystem`, iOS's task
+  expiring, Android's `onTimeout`) cancels with `StoppedBySystemException`, which leaves no outcome, so the return runs.
 - `SyncRunner` settles the folder document (`merge/`) after the files, then each `SyncRunStep` in order, all before the
   index is saved; a failure there is its `id` in `SyncSummary.failedSteps`, never an unfinished library.
 - `SyncRemoteWatcher` watches the change feed while in front, from `SyncRunner.watchPoint`: the cursor of a completed

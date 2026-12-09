@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.CampfireMainActivity
 import com.pandulapeter.campfire.R
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationBySystemUseCase
 import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncStateUseCase
 import com.pandulapeter.campfire.presentation.ui.platform.BackgroundNotificationScheduler
@@ -163,12 +164,12 @@ class CampfireSyncService : Service() {
     /**
      * Android allows a data sync service six hours of background time in a day, and takes the app down with a service
      * that is still in the foreground a few seconds after being told they are up. The run is stopped rather than left
-     * to carry on without the service: stopped, it writes its index and says it was interrupted, while left alone it
-     * ends whenever the system freezes a process it no longer has a reason to keep.
+     * to carry on without the service: stopped, it writes its index and is taken up again once the app is back in front,
+     * while left alone it ends whenever the system freezes a process it no longer has a reason to keep.
      */
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     override fun onTimeout(startId: Int, fgsType: Int) {
-        KoinPlatform.getKoin().get<CancelSynchronizationUseCase>().invoke()
+        KoinPlatform.getKoin().get<CancelSynchronizationBySystemUseCase>().invoke()
         stop()
     }
 

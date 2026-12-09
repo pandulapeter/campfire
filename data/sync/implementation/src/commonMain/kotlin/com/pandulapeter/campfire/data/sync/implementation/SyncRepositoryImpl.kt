@@ -68,4 +68,6 @@ internal class SyncRepositoryImpl(
     override fun startScheduledSynchronization() = scheduler.startScheduled()
 
     override fun cancelSynchronization() = scheduler.cancel()
+
+    override fun cancelSynchronizationBySystem() = scheduler.cancelBySystem()
 }
