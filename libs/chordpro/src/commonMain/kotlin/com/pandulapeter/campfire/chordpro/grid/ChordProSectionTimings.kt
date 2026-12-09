@@ -80,7 +80,7 @@ public object ChordProSectionTimings {
      * [after], a section edit of [before], with every section of it that [origins] names (by its environment in [before],
      * null for none to keep) in the tempo and time signature it played in there: a line of its own written before each
      * that would play otherwise, in order, since a line changes the sections after it too. A section that comes to open
-     * the song brings its own lines into the header as the song's.
+     * the song brings its own lines into the header as the song's, and sets the header's where it played in another.
      */
     internal fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
         val wanted = inForceOf(before)
@@ -94,8 +94,8 @@ public object ChordProSectionTimings {
             Field.entries.forEach { field ->
                 val value = want.of(field) ?: return@forEach
                 val span = spans[environment]
-                if (isOpening(lines, span) || field.isSame(inForce[environment]?.of(field), value)) return@forEach
-                text = withOwnLine(text, environment, field, value)
+                if (field.isSame(inForce[environment]?.of(field), value)) return@forEach
+                text = if (isOpening(lines, span)) withHeaderValue(text, field, value) else withOwnLine(text, environment, field, value)
                 spans = GridEnvironmentSpan.spansOf(text)
                 lines = ChordProLines.splitLines(text)
                 inForce = inForceOf(text)
@@ -141,7 +141,7 @@ public object ChordProSectionTimings {
     }
 
     /** [text] with its header's [field] reading [value], a line added there where the header has none. */
-    private fun withHeaderValue(text: String, field: Field, value: String): String {
+    internal fun withHeaderValue(text: String, field: Field, value: String): String {
         val lines = ChordProLines.splitLines(text)
         val header = lines.subList(0, ChordProHeaderLayout.bodyStartIndex(lines))
         if (header.any { kindOf(it) == field }) return ChordProMetadataFields.set(text, mapOf(field.metadataField to value))

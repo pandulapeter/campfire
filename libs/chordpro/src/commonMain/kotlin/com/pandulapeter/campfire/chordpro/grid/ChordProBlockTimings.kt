@@ -29,7 +29,7 @@ internal object ChordProBlockTimings {
     /**
      * [after], a block edit of [before], with every block of it that [origins] names (by its index in [before]'s blocks,
      * null for none to keep) in the tempo and time signature it played in there. A block that comes to open the song
-     * brings its own lines into the header as the song's.
+     * brings its own lines into the header as the song's, and sets the header's where it played in another.
      */
     fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
         val wanted = inForceOf(before)
@@ -43,8 +43,9 @@ internal object ChordProBlockTimings {
             Field.entries.forEach { field ->
                 val value = want.of(field) ?: return@forEach
                 val block = blocks[index]
-                if (bodyStart >= block.firstLine || field.isSame(inForce.getOrNull(index)?.of(field), value)) return@forEach
-                text = withOwnLine(text, block, field, value)
+                if (field.isSame(inForce.getOrNull(index)?.of(field), value)) return@forEach
+                // The block opening the body has no line of its own: a line before it is the header's, so the song's value is set.
+                text = if (bodyStart >= block.firstLine) ChordProSectionTimings.withHeaderValue(text, field, value) else withOwnLine(text, block, field, value)
                 blocks = ChordProSongBlocks.blocksOf(text)
                 bodyStart = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text))
                 inForce = inForceOf(text, blocks)

@@ -78,4 +78,33 @@ class ChordProSongBlockTimingsTest {
         assertEquals(1, copied.lines().count { it == "{tempo: 90}" })
         assertEquals(1, copied.lines().count { it == "{title: Song}" })
     }
+
+    private val tempoChangedInFirst = "{title: Song}\n{tempo: 90}\n\n{start_of_verse}\nVerse\n{tempo: 120}\nMore verse\n{end_of_verse}\n\n" +
+        "{start_of_chorus}\nChorus\n{end_of_chorus}\n"
+
+    @Test
+    fun `a block that comes to open the song takes the tempo it played at into the header`() {
+        assertEquals(
+            "{title: Song}\n{tempo: 120}\n\n{start_of_chorus}\nChorus\n{end_of_chorus}\n",
+            ChordProSongBlocks.withBlockRemoved(tempoChangedInFirst, block = 0),
+        )
+    }
+
+    @Test
+    fun `a block moved to open the song plays at its own tempo and the one it passed at its own`() {
+        assertEquals(
+            "{title: Song}\n{tempo: 120}\n\n{start_of_chorus}\nChorus\n{end_of_chorus}\n\n" +
+                "{tempo: 90}\n{start_of_verse}\nVerse\n{tempo: 120}\nMore verse\n{end_of_verse}\n",
+            ChordProSongBlocks.withBlockMoved(tempoChangedInFirst, block = 1, offset = -1),
+        )
+    }
+
+    @Test
+    fun `a grid that comes to open the chart takes the tempo it played at into the header`() {
+        val chart = "{title: Song}\n{tempo: 120}\n\n{start_of_grid: A}\n| G |\n{tempo: 90}\n| C |\n{end_of_grid}\n\n{start_of_grid: B}\n| D |\n{end_of_grid}\n"
+        assertEquals(
+            "{title: Song}\n{tempo: 90}\n\n{start_of_grid: B}\n| D |\n{end_of_grid}\n",
+            ChordProGridSections.withSectionRemoved(chart, environment = 0),
+        )
+    }
 }

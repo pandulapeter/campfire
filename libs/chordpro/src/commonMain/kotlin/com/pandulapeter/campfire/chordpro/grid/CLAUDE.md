@@ -108,7 +108,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   (`ChordProSectionTimings`), which Move, Duplicate, and Remove carry with it. A body line holds until the next, so every
   edit there and `withTempo` / `withTime` keep each other section in the tempo and meter it played in, writing a line
   before one that would change (`withTimingsKept`). The section opening the body has none of its own (a line there is
-  the header's): its tempo and meter are the song's, and a section moved there brings its lines into the header. A value
+  the header's): its tempo and meter are the song's, and a section moved there brings its lines into the header, or sets
+  the header's to what it played in (a change inside the section before it). A value
   the section would play anyway takes its line away; a song naming none gets the caller's default in its header first.
 - **A new section never lands inside a song's section** (`GridSectionPlaces`): one added after a grid inside a
   `{start_of_chorus}` goes after the chorus's end, and a chart inserted at a line (`withChartInserted`, above
