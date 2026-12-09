@@ -20,11 +20,13 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
+import com.pandulapeter.campfire.presentation.resources.chart_from_chords_show
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.save
@@ -41,7 +43,8 @@ import kotlin.test.assertTrue
 
 /**
  * Edit backing's two ways of saving beyond Save over the song: a song with chords but no grid starts from Chart from
- * chords, one section per sung section, which only Save writes into the file; and Save as new keeps a groove of it.
+ * chords, one section per sung section shown in the song, or one hidden grid per chord sequence, which only Save writes
+ * into the file; and Save as new keeps a groove of it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditBackingSavingTest {
@@ -54,6 +57,7 @@ internal class EditBackingSavingTest {
     ) {
         openEditBacking()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.chart_from_chords)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.chart_from_chords_show)) and inSheet)
         tap(hasText(string(Res.string.create)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -65,6 +69,23 @@ internal class EditBackingSavingTest {
         val saved = songFile().readText()
         assertEquals(listOf(verse, chorus, chorus), ChordProGridSections.sectionsOf(saved).map { it.label }, saved)
         assertTrue(saved.indexOf("{start_of_grid") < saved.indexOf("{start_of_verse}"), "The chart is not above the song:\n$saved")
+    }
+
+    @Test
+    fun `Chart from chords with the chart not shown writes one hidden grid for the sections of one chord sequence`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to REPEATED_VERSES.encodeToByteArray()),
+    ) {
+        openEditBacking()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.chart_from_chords)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.create)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        tap(saveButton())
+        waitForLibrary { songFile().readText() != REPEATED_VERSES }
+        val saved = songFile().readText()
+        val grids = ChordProGridSections.sectionsOf(saved)
+        assertEquals(listOf(true, true), grids.map { it.isHidden }, saved)
+        assertEquals(listOf(0, 0, 1), ChordProSungSections.sectionsOf(saved).map { it.grid }, saved)
     }
 
     @Test
@@ -114,6 +135,22 @@ internal class EditBackingSavingTest {
             {end_of_chorus}
 
             {chorus}
+        """.trimIndent() + "\n"
+        val REPEATED_VERSES = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_verse}
+            [G]Down by the [C]water
+            {end_of_verse}
+
+            {start_of_verse}
+            [G]Up on the [C]hill
+            {end_of_verse}
+
+            {start_of_chorus}
+            [D]Sing it [G]loud
+            {end_of_chorus}
         """.trimIndent() + "\n"
         val WITH_GRID = """
             {title: $TITLE}

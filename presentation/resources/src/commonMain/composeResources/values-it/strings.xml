@@ -862,11 +862,15 @@
         <item quantity="other">Cantale su di essa</item>
     </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. -->
+         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
+         grids the parts are sung over. -->
     <string name="chart_from_chords">Accordi dalla canzone</string>
     <string name="chart_from_chords_bars_per_chord">Battute per accordo</string>
     <string name="chart_from_chords_fewer_bars">Meno battute di %1$s</string>
     <string name="chart_from_chords_more_bars">Più battute di %1$s</string>
+    <string name="chart_from_chords_show">Mostra la griglia nella canzone</string>
+    <string name="chart_from_chords_hidden">Se disattivato, le parti con gli stessi accordi condividono una griglia di battute, non mostrata nella canzone, su cui vengono cantate.</string>
+    <string name="chart_from_chords_shared">Cantata sulle battute di %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pausa</string>
     <string name="backing_step_hit">Colpo</string>

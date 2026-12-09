@@ -905,11 +905,15 @@
         <item quantity="other">Zpívat je na ni</item>
     </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. -->
+         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
+         grids the parts are sung over. -->
     <string name="chart_from_chords">Akordy z písně</string>
     <string name="chart_from_chords_bars_per_chord">Taktů na akord</string>
     <string name="chart_from_chords_fewer_bars">Méně taktů pro %1$s</string>
     <string name="chart_from_chords_more_bars">Více taktů pro %1$s</string>
+    <string name="chart_from_chords_show">Zobrazit mřížku v písni</string>
+    <string name="chart_from_chords_hidden">Když je vypnuto, části se stejnými akordy sdílejí jednu mřížku taktů, v písni nezobrazenou, na kterou se zpívají.</string>
+    <string name="chart_from_chords_shared">Zpívá se na takty části %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pauza</string>
     <string name="backing_step_hit">Úder</string>

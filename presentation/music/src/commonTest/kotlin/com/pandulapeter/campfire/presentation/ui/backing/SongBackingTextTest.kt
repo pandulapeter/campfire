@@ -13,8 +13,10 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.grid.NewGridSection
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -149,5 +151,16 @@ class SongBackingTextTest {
         val cleared = SongBackingText.withSectionGroove(both, environment = 0, choice = null)
         assertEquals(folk.normalized(), BackingDraftReading(cleared).grooveNamed("Folk"))
         assertEquals(cleared, BackingDraftText.withoutUnusedGroove(cleared, "Folk"))
+    }
+
+    @Test
+    fun `a hidden chart is written as grids before the first section of each and sung over by its sections`() {
+        val song = text("{title: Song}", "", "{start_of_verse}", "[G]One [C]two", "{end_of_verse}", "", "{start_of_chorus}", "[D]Three", "{end_of_chorus}", "", "[G]Four [C]five")
+        val sung = ChordProChartFromChords.sungSectionsOf(BackingDraftReading(song).song)
+        val grid = { label: String, chord: String -> NewGridSection(label = label, bars = listOf(listOf(listOf(chord)))) }
+        val written = SongBackingText.openedTextWithHiddenChart(song, builtIns, sung, listOf(grid("Verse", "G"), grid("Chorus", "D")), listOf(listOf(0, 2), listOf(1)))!!
+        assertEquals(listOf(true, true), ChordProGridSections.sectionsOf(written).map { it.isHidden })
+        assertEquals(listOf(0, 1, 0), ChordProSungSections.sectionsOf(written).map { it.grid })
+        assertTrue(written.indexOf("{start_of_grid") < written.indexOf("{start_of_verse}"), written)
     }
 }

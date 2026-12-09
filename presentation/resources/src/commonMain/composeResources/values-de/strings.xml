@@ -862,11 +862,15 @@
         <item quantity="other">Alle darüber singen</item>
     </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. -->
+         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
+         grids the parts are sung over. -->
     <string name="chart_from_chords">Akkorde aus dem Lied</string>
     <string name="chart_from_chords_bars_per_chord">Takte pro Akkord</string>
     <string name="chart_from_chords_fewer_bars">Weniger Takte für %1$s</string>
     <string name="chart_from_chords_more_bars">Mehr Takte für %1$s</string>
+    <string name="chart_from_chords_show">Raster im Lied anzeigen</string>
+    <string name="chart_from_chords_hidden">Aus: Teile mit denselben Akkorden teilen sich ein Raster aus Takten, das im Lied nicht angezeigt wird und über das sie gesungen werden.</string>
+    <string name="chart_from_chords_shared">Gesungen über die Takte von %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pause</string>
     <string name="backing_step_hit">Schlag</string>

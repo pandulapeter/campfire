@@ -900,11 +900,15 @@
         <item quantity="other">Śpiewaj je na niej</item>
     </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. -->
+         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
+         grids the parts are sung over. -->
     <string name="chart_from_chords">Akordy z piosenki</string>
     <string name="chart_from_chords_bars_per_chord">Taktów na akord</string>
     <string name="chart_from_chords_fewer_bars">Mniej taktów dla %1$s</string>
     <string name="chart_from_chords_more_bars">Więcej taktów dla %1$s</string>
+    <string name="chart_from_chords_show">Pokaż siatkę w piosence</string>
+    <string name="chart_from_chords_hidden">Gdy wyłączone, części o tych samych akordach dzielą jedną siatkę taktów, niewidoczną w piosence, na której są śpiewane.</string>
+    <string name="chart_from_chords_shared">Śpiewana na taktach części %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pauza</string>
     <string name="backing_step_hit">Uderzenie</string>

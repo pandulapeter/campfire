@@ -909,11 +909,15 @@
         <item quantity="other">Cântă-le peste ea</item>
     </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. -->
+         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
+         grids the parts are sung over. -->
     <string name="chart_from_chords">Acorduri din cântec</string>
     <string name="chart_from_chords_bars_per_chord">Măsuri pe acord</string>
     <string name="chart_from_chords_fewer_bars">Mai puține măsuri pentru %1$s</string>
     <string name="chart_from_chords_more_bars">Mai multe măsuri pentru %1$s</string>
+    <string name="chart_from_chords_show">Afișează grila în cântec</string>
+    <string name="chart_from_chords_hidden">Când e dezactivat, părțile cu aceleași acorduri împart o grilă de măsuri, neafișată în cântec, peste care sunt cântate.</string>
+    <string name="chart_from_chords_shared">Cântată peste măsurile din %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pauză</string>
     <string name="backing_step_hit">Lovitură</string>

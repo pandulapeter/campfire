@@ -166,16 +166,26 @@ class SongBacking(
 
     /**
      * Chart from chords' Create: [chart] above the song's first section in place of the empty Verse Edit backing opened
-     * with, the song's style as it opened ([SongBackingText.openedTextOf]); one undo step, written into the file only by
-     * Save. [barsPerChord] only names the sheet's choice in the breadcrumb.
+     * with, the song's style as it opened ([SongBackingText.openedTextOf]); or, where [sungBy] names the sections (by their
+     * index among the sheet's) each grid is sung over, the grids hidden, each before the first of its sections
+     * ([SongBackingText.openedTextWithHiddenChart]). One undo step, written into the file only by Save. [barsPerChord]
+     * only names the sheet's choice in the breadcrumb.
      */
-    fun createChart(chart: List<NewGridSection>, barsPerChord: Int) {
+    fun createChart(chart: List<NewGridSection>, sungBy: List<List<Int>>?, barsPerChord: Int) {
         val edited = _edited.value ?: return
         if (_chartFromChords.value == null || chart.isEmpty()) return
+        val sections = _chartFromChords.value.orEmpty()
         _chartFromChords.value = null
-        println("Chart from chords created: ${chart.size} sections, $barsPerChord bars per chord")
+        println(
+            if (sungBy == null) {
+                "Chart from chords created shown: ${chart.size} sections, $barsPerChord bars per chord"
+            } else {
+                "Chart from chords created hidden: ${chart.size} grids, ${sungBy.sumOf { it.size }} sections, $barsPerChord bars per chord"
+            },
+        )
         scope.launch {
-            val text = SongBackingText.openedTextOf(edited.fileText, builtIns(), chart)
+            val text = sungBy?.let { SongBackingText.openedTextWithHiddenChart(edited.fileText, builtIns(), sections, chart, it) }
+                ?: SongBackingText.openedTextOf(edited.fileText, builtIns(), chart)
             if (_edited.value?.session == edited.session) edited.session.draft.update { text }?.let(edited.session::heard)
         }
     }

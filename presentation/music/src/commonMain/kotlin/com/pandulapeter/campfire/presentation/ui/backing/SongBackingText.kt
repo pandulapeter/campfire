@@ -12,8 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProOwnGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.NewGridSection
+import com.pandulapeter.campfire.chordpro.grid.OwnGrid
+import com.pandulapeter.campfire.chordpro.grid.SungSection
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 
 /**
@@ -46,6 +49,26 @@ object SongBackingText {
         } else {
             ChordProGridSections.withChartInserted(styled, ChordProGridSections.chartLineOf(styled), startingChart)
         }
+    }
+
+    /**
+     * What Edit backing opens on for a song holding [text] ([openedTextOf], its style), with [chart] written as hidden grids,
+     * each sung over by the sections of [sung] (Chart from chords' sections, as `ChordProChartFromChords.sungSectionsOf`
+     * reads them) [sungBy] names by their index there, and written before the first of them ([ChordProOwnGrids]). Null
+     * where the song's lyric sections cannot be told apart as the sheet listed them, for its caller to write the chart
+     * above the song instead.
+     */
+    fun openedTextWithHiddenChart(
+        text: String,
+        builtIns: List<Pair<String, BackingStyle>>,
+        sung: List<SungSection>,
+        chart: List<NewGridSection>,
+        sungBy: List<List<Int>>,
+    ): String? {
+        val styled = openedTextOf(text, builtIns, startingChart = emptyList())
+        val lyrics = ChordProSungSections.sectionsOf(styled).filter { it.lines.isNotEmpty() }
+        if (lyrics.size != sung.size || lyrics.zip(sung).any { (lyric, section) -> lyric.lines != section.lines }) return null
+        return ChordProOwnGrids.withOwnGrids(styled, chart.zip(sungBy) { grid, indices -> OwnGrid(grid, indices.map { lyrics[it].section }) })
     }
 
     /**

@@ -863,11 +863,15 @@
         <item quantity="other">Cantá-las sobre ela</item>
     </plurals>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. -->
+         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
+         grids the parts are sung over. -->
     <string name="chart_from_chords">Acordes da música</string>
     <string name="chart_from_chords_bars_per_chord">Compassos por acorde</string>
     <string name="chart_from_chords_fewer_bars">Menos compassos de %1$s</string>
     <string name="chart_from_chords_more_bars">Mais compassos de %1$s</string>
+    <string name="chart_from_chords_show">Mostrar a grade na música</string>
+    <string name="chart_from_chords_hidden">Desativado, as partes com os mesmos acordes compartilham uma grade de compassos, que não aparece na música, sobre a qual são cantadas.</string>
+    <string name="chart_from_chords_shared">Cantada sobre os compassos de %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pausa</string>
     <string name="backing_step_hit">Batida</string>

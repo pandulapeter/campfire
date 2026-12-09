@@ -48,4 +48,16 @@ class ChartFromChordsChoiceTest {
         assertEquals(ChartFromChordsChoice.BAR_RANGE.last, stepped.withBars(ChordPlace(0, 0, 0), 99).barsOf(ChordPlace(0, 0, 0)))
         assertEquals(2, stepped.withSection(1, isIncluded = true).chartOf(sections) { null }.size)
     }
+
+    @Test
+    fun `a hidden chart is a grid per chord sequence charted from its first section and sung over by each of them`() {
+        val repeated = sections + SungSection(SectionType.Verse, null, isRecall = false, lines = listOf(listOf("G"), listOf("C", "C")))
+        val choice = ChartFromChordsChoice().withBarsPerChord(1)
+        assertEquals(listOf(listOf(0, 2), listOf(1)), choice.sequencesOf(repeated))
+        assertEquals(mapOf(2 to 0), choice.sharedWithOf(repeated))
+        val chart = choice.hiddenChartOf(repeated) { listOf("Verse", "Chorus", "Verse 2")[it] }
+        assertEquals(listOf("Verse", "Chorus"), chart.map { it.first.label })
+        assertEquals(listOf(listOf(0, 2), listOf(1)), chart.map { it.second })
+        assertEquals(listOf(listOf(1), listOf(2)), choice.withSection(0, isIncluded = false).sequencesOf(repeated))
+    }
 }
