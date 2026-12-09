@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -17,12 +18,19 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_hidden
+import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
@@ -30,7 +38,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_
 import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
@@ -101,6 +111,47 @@ internal class EditBackingSungTest {
         pressBack()
         save()
         assertFalse(ChordProGridSections.sectionsOf(songFile().readText()).single { it.label == CHORUS }.isHidden, songFile().readText())
+    }
+
+    @Test
+    fun `Undo waits for the open part’s sheet to close so the sheet never shows bars the draft no longer holds`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openSong()
+        openEditBacking()
+        openPart(CHORUS)
+        val ownBars = hasText(string(Res.string.backing_own_bars)) and hasClickAction() and inSheet
+        onNode(ownBars).performScrollTo()
+        tap(ownBars)
+        val sungOverOwnBars = hasText(CHORUS) and isSelected() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sungOverOwnBars).fetchSemanticsNodes().isNotEmpty() }
+
+        // The key reaches the sheet and the screen under it alike, as a keyboard's would whichever holds the focus.
+        onAllNodes(isRoot()).fetchSemanticsNodes().indices.forEach { root ->
+            onAllNodes(isRoot())[root].performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        }
+        waitForIdle()
+        onNode(sungOverOwnBars).assertExists("Undo under the sheet left it showing bars the draft may not hold.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden))).fetchSemanticsNodes().isNotEmpty(), "The bars of its own are not on the chart.")
+
+        // With the sheet closed, Undo takes the bars away, and the part's sheet opened again says so.
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_hidden))).fetchSemanticsNodes().isEmpty() }
+        openPart(CHORUS)
+        onNode(hasText(string(Res.string.backing_no_backing)) and isSelected() and inSheet).assertExists("The part is still sung over the bars Undo took away.")
+        onNode(hasText(CHORUS) and isSelected() and inSheet).assertDoesNotExist()
+    }
+
+    /** Opens the sheet of the lyric part named [title] on the chart. */
+    private fun AppTestScope.openPart(title: String) {
+        val row = hasText(title) and hasClickAction() and !inSheet
+        onNode(row).performScrollTo()
+        tap(row)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_own_bars)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.openSong() {

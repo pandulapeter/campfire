@@ -1024,7 +1024,10 @@ changes the stored format; each is a change of its own, in any order, before the
   the screen's id), and the sheet and the system lists name Space by the song on top (`ShortcutFeatures.hasSongBacking`),
   by the Backing tracks switch alone where no song is on top.
 - **Undo after Bars of its own, with the section's sheet still open**, may leave the sheet showing the grid that Undo
-  removed; not reproduced. A UI test of that order settles it either way.
+  removed; not reproduced. A UI test of that order settles it either way. Built (`EditBackingSungTest`): it passes, as
+  the order cannot happen: a sheet counts as an overlay, so Ctrl / Cmd + Z is not heard under it (`undoBackingByKey`)
+  and the pill's Undo is under its scrim; the bars stay until the sheet is closed, and Undo then takes them away and the
+  part's sheet opened again shows no backing.
 - **The chips' backdrop on a chorus card** is the card's, so the chips match the other sections' in shape and size but
   not in the color behind them; evened out only if it reads as a difference.
 
