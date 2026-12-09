@@ -36,9 +36,11 @@ import kotlinx.serialization.json.JsonObject
  *
  * It comes after the library files, so that the documents its entries are keyed by are the ones the run left on both
  * sides, and it is where the entries of a document deleted on either side are let go of: whatever the folder document
- * holds for a document no longer in the library is dropped on this device and in the folder alike - a file the run
- * could not move excepted, since it is still in the library somewhere, and so is an entry the folder's document has
- * gained since the last synced one, since its document may have reached the folder after the run listed it.
+ * holds for a document this device held and no longer does is dropped on this device and in the folder alike - a file
+ * the run could not move excepted, since it is still in the library somewhere, and so is an entry the folder's document
+ * has gained since the last synced one, since its document may have reached the folder after the run listed it. An
+ * entry of the folder's for a document this device never held is kept whatever the run listed: a listing that lags
+ * (Google Drive's) can hide a new document for several runs, and the device that deletes it prunes its entry.
  *
  * The device's values are changed, and known to be stored, before the document is uploaded. The other way round, an
  * upload followed by a write that failed would leave this device's old values looking like changes made here since, and
@@ -128,6 +130,8 @@ internal class MergedFolderDocument<T>(
      *   used in place of the first download; a retry after a conflict always downloads.
      * @param keptFileNames The files this run could not move, whose entries are kept although they are not in the
      *   library on this device.
+     * @param heldFiles The files the index this run started from knew: an entry the folder's document holds is dropped
+     *   only for one of the keyed collection's, since only a document this device held can have left it.
      * @param onLocalSettled Told the base a run that gets no further has to remember, once the device has stored what the
      *   folder's document says: that document, not the merged one, since a value only this device changed is not in
      *   the folder until the upload lands, and against a merged base the next run would read the folder's older value as
@@ -138,6 +142,7 @@ internal class MergedFolderDocument<T>(
         base: JsonObject?,
         unchanged: RemoteDocument?,
         keptFileNames: Collection<String>,
+        heldFiles: Collection<SyncKey>,
         onLocalSettled: (JsonObject?) -> Unit,
     ): SettledFolderDocument? {
         if (!codec.load()) return null
@@ -156,6 +161,7 @@ internal class MergedFolderDocument<T>(
         // prunes it. The base rather than previous, which a conflict moves onto the remote document, so that the retry
         // does not prune the very entry the first attempt kept.
         val baseNames = codec.keysOf(base).mapTo(hashSetOf()) { it.folded() }
+        val heldNames = heldFiles.filter { it.kind == codec.keyedBy }.mapTo(hashSetOf()) { it.name.folded() }
         var previous = base
         repeat(MAXIMUM_ATTEMPTS) { attempt ->
             val remote = unchanged.takeIf { attempt == 0 } ?: provider.downloadFolderDocument(codec.fileName)
@@ -172,9 +178,10 @@ internal class MergedFolderDocument<T>(
             // A document that is missing, or is not one this version can read, is taken as unchanged since the last run
             // rather than as one that removed everything: this device's values stay, and are uploaded in its place.
             val effectiveRemote = remoteDocument?.takeIf(codec::isReadable) ?: previous
-            val arrivingNames = codec.keysOf(effectiveRemote)
-                .map { it.folded() }
-                .filterTo(hashSetOf()) { it !in baseNames }
+            val remoteNames = codec.keysOf(effectiveRemote).mapTo(hashSetOf()) { it.folded() }
+            val arrivingNames = remoteNames.filterTo(hashSetOf()) { it !in baseNames }
+            // An entry only this device's values hold was set here, for a document this device held, so it goes with it.
+            val isUnheldInFolder = { folded: String -> folded in remoteNames && folded !in heldNames }
             val snapshot = codec.values.first() ?: return null
             // Each device keeps its own spelling of a file that differs only by case or Unicode form, so all three sides
             // are put on one spelling per document before they are merged, or the merge would read one entry as two. The
@@ -197,7 +204,7 @@ internal class MergedFolderDocument<T>(
                     ),
                     remote = effectiveRemote?.let { codec.withKeysSpelled(it, spelling) },
                 ),
-                isKept = { it.folded().let { folded -> folded in localNames || folded in arrivingNames } },
+                isKept = { it.folded().let { folded -> folded in localNames || folded in arrivingNames || isUnheldInFolder(folded) } },
             )
             // Applied over the snapshot as it was read, so that a value under any other spelling of a document is
             // removed here: compared with a respelled one, such a leftover would look like the merged value and stay.

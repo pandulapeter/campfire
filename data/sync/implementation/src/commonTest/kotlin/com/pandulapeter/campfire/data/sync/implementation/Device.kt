@@ -219,6 +219,7 @@ internal class Device(
      */
     private suspend fun settle(cloud: TestCloud, completed: SyncEngine.Result.Completed) {
         val unchanged = preferencesSync?.unchangedIn(index, accountIdOf(cloud), completed.documentRevisions)
+        val heldFiles = index.takeIf { it.accountId == accountIdOf(cloud) }?.toIndex(LibraryCollections.all).orEmpty().keys
         index = completed.index
         val settled = afterRun {
             preferencesSync?.synchronize(
@@ -226,6 +227,7 @@ internal class Device(
                 base = completed.index.syncedPreferences,
                 unchanged = unchanged,
                 keptFileNames = completed.summary.failed,
+                heldFiles = heldFiles,
                 onLocalSettled = {},
             )
         }

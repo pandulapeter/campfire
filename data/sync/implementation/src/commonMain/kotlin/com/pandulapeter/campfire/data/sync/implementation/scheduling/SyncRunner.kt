@@ -13,6 +13,7 @@ package com.pandulapeter.campfire.data.sync.implementation.scheduling
 
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.sync.implementation.SyncEnvironment
+import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexStore
 import com.pandulapeter.campfire.data.sync.implementation.SyncStateHolder
@@ -182,7 +183,12 @@ internal class SyncRunner(
                         val unchanged = folderDocument.unchangedIn(document, connected.account.indexKey(), result.documentRevisions)
                         // Kept for a document that could not be settled after all: the values stored here hold it already.
                         var storedBase = result.index.syncedPreferences
-                        val settled = synchronizeFolderDocument(provider, result, unchanged) { base ->
+                        // The engine's own reading of the index it started from: one of another account's knows no file.
+                        val heldFiles = document.takeIf { it.accountId == connected.account.indexKey() }
+                            ?.toIndex(engine.collections)
+                            .orEmpty()
+                            .keys
+                        val settled = synchronizeFolderDocument(provider, result, unchanged, heldFiles) { base ->
                             storedBase = base
                             latestIndex = { engineIndex.copy(syncedPreferences = base) }
                         }
@@ -268,8 +274,8 @@ internal class SyncRunner(
 
     /**
      * Settles the app's folder document once the library files have been, and answers the document to remember with the folder's
-     * revision of it, or null where it could not be settled; [unchanged] stands in for the first download, see
-     * [MergedFolderDocument.synchronize]. A failure that ends a run (refused, the network, a full folder) ends this one with its
+     * revision of it, or null where it could not be settled; [unchanged] stands in for the first download and [heldFiles] are the
+     * files this device held, see [MergedFolderDocument.synchronize]. A failure that ends a run (refused, the network, a full folder) ends this one with its
      * reason: anything else is the one document's problem, reported in [com.pandulapeter.campfire.data.model.sync.SyncSummary.failedSteps], and the
      * next run tries again.
      */
@@ -277,6 +283,7 @@ internal class SyncRunner(
         provider: SyncProvider,
         result: SyncEngine.Result.Completed,
         unchanged: RemoteDocument?,
+        heldFiles: Collection<SyncKey>,
         onLocalSettled: (JsonObject?) -> Unit,
     ) = try {
         folderDocument.synchronize(
@@ -284,6 +291,7 @@ internal class SyncRunner(
             base = result.index.syncedPreferences,
             unchanged = unchanged,
             keptFileNames = result.summary.failed,
+            heldFiles = heldFiles,
             onLocalSettled = onLocalSettled,
         )
     } catch (exception: CancellationException) {

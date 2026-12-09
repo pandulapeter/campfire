@@ -22,8 +22,10 @@ holds is the app's `MergedFolderDocumentCodec`; this package knows its entries o
 - A folder document that is missing or unreadable (past 64 levels or the token budget, checked before parsing; too large
   to download, then written over with this device's values) is merged as the base, never as a removal of everything; one
   with a newer format is neither applied nor overwritten.
-- An entry whose document is no longer in the library is dropped, except a file the run failed on or one the folder
-  gained since the last sync. Entries match documents ignoring case and Unicode form.
+- An entry whose document this device held (the index the run started from knew it) and no longer does is dropped,
+  except a file the run failed on or one the folder gained since the last sync; one the folder holds for a document
+  this device never held is kept, since a lagging listing (Google Drive's) can hide it for several runs, and the device
+  that deletes it prunes it. Entries match documents ignoring case and Unicode form.
 - A value changed here during the merge is kept. A `SyncRunEndingException` ends the run with its reason, keeping the
   folder's document as the base once it was applied and stored here; any other failure puts the codec's `id` in
   `SyncSummary.failedSteps` and keeps the base the same way.

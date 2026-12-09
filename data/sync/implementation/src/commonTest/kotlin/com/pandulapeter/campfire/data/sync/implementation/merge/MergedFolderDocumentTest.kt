@@ -180,10 +180,24 @@ class MergedFolderDocumentTest {
         provider.documents[NotesSettingsCodec.FILE_NAME] = FolderDocumentJson.encode(base) to "r1"
         codec.state.value = NotesSettings(pinned = setOf("a.note", "b.note", "c.note"))
 
-        document("a").synchronize(base = base, keptFileNames = listOf("c.note"))
+        document("a").synchronize(base = base, keptFileNames = listOf("c.note"), heldNotes = listOf("a", "b", "c"))
 
         assertEquals(setOf("a.note", "c.note"), codec.state.value?.pinned)
         assertEquals(setOf("a.note", "c.note"), codec.keysOf(folderDocument()))
+    }
+
+    @Test
+    fun `an entry of a note this device never held stays while the folder’s listing still hides the note`() = runTest {
+        // Another device added s.note with a value; this device's runs listed the folder without it twice, so the
+        // second one finds it in the base, not arriving, and not on disk.
+        val base = json("""{"version":1,"notes":{"a.note":{"pinned":true},"s.note":{"pinned":true}}}""")
+        provider.documents[NotesSettingsCodec.FILE_NAME] = FolderDocumentJson.encode(base) to "r1"
+        codec.state.value = NotesSettings(pinned = setOf("a.note", "s.note"))
+
+        document("a").synchronize(base = base, heldNotes = listOf("a"))
+
+        assertEquals(setOf("a.note", "s.note"), codec.state.value?.pinned)
+        assertEquals(setOf("a.note", "s.note"), codec.keysOf(folderDocument()))
     }
 
     @Test
@@ -244,12 +258,14 @@ class MergedFolderDocumentTest {
     private suspend fun MergedFolderDocument<*>.synchronize(
         base: JsonObject?,
         keptFileNames: List<String> = emptyList(),
+        heldNotes: List<String> = emptyList(),
         onLocalSettled: (JsonObject?) -> Unit = {},
     ) = synchronize(
         provider = provider,
         base = base,
         unchanged = null,
         keptFileNames = keptFileNames,
+        heldFiles = heldNotes.map(::note),
         onLocalSettled = onLocalSettled,
     )
 
