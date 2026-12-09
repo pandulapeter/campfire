@@ -10,7 +10,7 @@
 # :presentation — ui/visual
 
 The song of the song editor's Visual pane, drawn as it is sung and edited in place (`VisualSong`); the workbench's
-`VisualSongHost` wires it to the draft. Preview stays read only; words are typed on Text.
+`VisualSongHost` wires it to the draft. Words are typed in place, as on Text; Preview stays read only.
 
 - **The parts are the song's blocks in the order the text writes them** (`:libs:chordpro`'s `ChordProSongBlocks`,
   `ui/chart`'s `SongPart`): a block of grids is drawn as the chord lane's sections (bars, sheets, lights, as `ui/chart`
@@ -26,14 +26,23 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   is left. A part removed is drawn as it was until the sheet has slid out, its controls inert.
 - **Lines are drawn as the song view draws them** (`SongLineWithChords`, padding and all, in the song's direction), the
   chords in the reader's notation, the chord heard over a sung syllable lit. A line with no chord keeps a chord row's
-  room over its words. A line the text continues over several is drawn alone.
+  room over each row of its words. A line the text continues over several is drawn alone, and a chord row's marks are
+  typed on Text.
+- **A line's words selected are typed into in place** (`VisualLineEditing`, one line at a time): the line becomes
+  `SongLineWithChords`' field, laid out as drawn (the padding an output transformation), the caret at the character
+  selected. Each chord stays over its letters (`ChordProLyricWords`); brackets typed are left out. Enter splits the
+  line, the caret going to the new one; Backspace at the start (heard through a zero width space before the words,
+  `VisualLineFieldState`) joins it to the lyric line right above in its part (`joinedLineOf`). Typing ends at a press
+  outside the line, Escape, or the touch keyboard put away. The field draws the line as typed until the draft catches
+  up, so nothing typed is put back; a change from elsewhere (an undo) is followed.
 - **A line's gestures are one detector** (`lyricLineGestures`), so a tap and a drag never both take a press, and a
-  press moved more up or down than sideways is the page's scroll. Where they landed is read from the drawing
-  (`songView`'s `LyricLinePlacement`, never in composition), a place in the padded words mapped back to the written
-  ones by the chords' places (`writtenPositionOf`).
+  press moved more up or down than sideways is the page's scroll. It hears a press before a field does, so a typed
+  line's chord row stays its own, its words the field's. Where they landed is read from the drawing (`songView`'s
+  `LyricLinePlacement`, never in composition), a place in the padded words mapped back to the written ones by the
+  chords' places (`writtenPositionOf`).
   - **A chord selected** opens its sheet (`LyricChordSheet`: `ui/chart`'s `BarChordPicker` with Previous chord, the last
     chord written before it, and Remove). A pick is written at once.
-  - **A place between letters selected** opens Add chord there; the first pick writes the chord, the sheet then picking
+  - **A place on the chord row selected** opens Add chord over the character under it; the first pick writes the chord, the sheet then picking
     for it. A chord is set before the character there, after any chord already standing at it (`ChordProLyricChords`).
   - **A chord dragged sideways** leaves its place (`liftedChord`, its room kept) and follows the finger on a chip,
     dropped where its first character then stands, so it keeps its column over the syllable it lands on (the
@@ -41,7 +50,8 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
 - **Add line** under a section (never a recall) asks for the line's words (`AddLineSheet`) and writes them after its
   last lyric line.
 - **Every edit is one undo step of the editor's field** keeping the caret, written into the draft's text as it is when
-  it runs; a part is named by its place among the blocks, a chord by its line and bracket.
+  it runs; a part is named by its place among the blocks, a chord by its line and bracket. A keystroke is written at
+  once, a run of typing one step (`TypingRun`, grouped as the Text field groups its own).
 - **With the Backing tracks off** (`isBackingShown`, the editor's) the song's own editing stays: a part renamed,
   duplicated, repeated, moved, dragged, and removed; chords picked, added, dragged, and removed; Add line; a grid's
   name, Times (its repeat signs, drawn in the song), bars, and chords. Gone: the suggestions, Add section (a new section
@@ -51,4 +61,5 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   (`shownSectionsOf`, `shownBlocksOf`): a part dragged or moved over one passes it, its place counted by block
   (`blockOffsetOf`), so the text keeps the order the pane shows.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
-  `removed`, `Visual chord picked` (`: previous`) / `added` / `moved` / `removed`, `Visual line added`.
+  `removed`, `Visual chord picked` (`: previous`) / `added` / `moved` / `removed`, `Visual line added`, `Visual line
+  edited` (once per line typed into) / `split`, `Visual lines joined`.

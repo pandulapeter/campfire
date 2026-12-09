@@ -1,0 +1,141 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+
+/**
+ * The words of a line of the Visual pane typed into in place: the line as typed ([lyrics], its chords moved with its
+ * letters by `ChordProLyricWords`) and the field's [text], which holds [WORDS_START] before the words.
+ *
+ * That character is how Backspace at the line's start is heard: a field has nothing to take there, and a touch keyboard
+ * sends no key for a Backspace that takes nothing, but one that takes the character is a change like any other. It is
+ * never drawn (`LyricLineFieldWords`), and put back before the words whatever took or moved it.
+ *
+ * The line as typed is what is drawn, not the draft's, which comes back a frame or more later: a text written by typing
+ * and still on its way ([unread]) is not taken for a change from elsewhere ([follow]), which would put back what was
+ * typed since.
+ */
+@Stable
+internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
+
+    var lyrics by mutableStateOf(written)
+        private set
+
+    val text = TextFieldState(WORDS_START + written.text, fieldSelectionOf(TextRange(caret), written.text.length))
+
+    /** Whether the field has had the focus, so that the first report of none, as it is placed, ends nothing. */
+    var hasBeenFocused = false
+
+    private val unread = mutableListOf<String>()
+    private var run: TypingRun? = null
+    private var isEdited = false
+
+    /** Follows the draft's line ([written]): the line as typed where its words are those typed, else as written there. */
+    fun follow(written: ChordProLine.Lyrics) {
+        when {
+            written.text == lyrics.text -> {
+                lyrics = written
+                unread.clear()
+            }
+            written.text in unread -> Unit
+            else -> {
+                // Another edit (an undo, a chord moved) wrote the line; the next letter typed starts a step of its own.
+                lyrics = written
+                text.edit {
+                    val selection = TextRange(selection.start - WORDS_START.length, selection.end - WORDS_START.length)
+                    replace(0, length, WORDS_START + written.text)
+                    this.selection = fieldSelectionOf(selection, written.text.length)
+                }
+                unread.clear()
+                run = null
+            }
+        }
+    }
+
+    /**
+     * Takes a change typed into the field ([buffer]): the words typed written ([onEdited], a run of typing merging into one
+     * undo step), a line break typed splitting the line ([onSplit], how many lines on the caret lands and where in that
+     * one), and Backspace at the start joining the line to the one above ([onJoined], null where it cannot). Brackets
+     * typed are left out, since they would write a chord.
+     */
+    fun change(
+        buffer: TextFieldBuffer,
+        onEdited: (start: Int, end: Int, words: String, merge: Any?) -> Unit,
+        onSplit: (lines: Int, caret: Int) -> Unit,
+        onJoined: (() -> Unit)?,
+    ) {
+        val content = buffer.asCharSequence().toString()
+        val start = content.indexOf(WORDS_START)
+        val words = if (start < 0) content else content.removeRange(start, start + WORDS_START.length)
+        val old = lyrics.text
+        if (start < 0 && words == old) {
+            buffer.revertAllChanges()
+            onJoined?.invoke()
+            return
+        }
+        val wordsOffsetOf = { offset: Int -> if (start in 0 until offset) offset - WORDS_START.length else offset }
+        val selection = TextRange(wordsOffsetOf(buffer.selection.start), wordsOffsetOf(buffer.selection.end))
+        if (words == old) {
+            if (start != 0) buffer.setWords(words, selection)
+            return
+        }
+        val edit = typedEditOf(old, words, selection.end.coerceIn(0, words.length))
+        val typed = edit.words.replace("\r\n", "\n").replace('\r', '\n').filter { it != '[' && it != ']' }
+        if (typed.isEmpty() && edit.start == edit.end) {
+            buffer.revertAllChanges()
+            return
+        }
+        if ('\n' in typed) {
+            buffer.revertAllChanges()
+            onEdited(edit.start, edit.end, typed, null)
+            onSplit(typed.count { it == '\n' }, typed.substringAfterLast('\n').length)
+            return
+        }
+        if (!isEdited) {
+            isEdited = true
+            println("Visual line edited")
+        }
+        val merge = TypingRun.of(run, TypedEdit(edit.start, edit.end, typed)).also { run = it }
+        lyrics = ChordProLyricWords.lyricsEdited(lyrics, edit.start, edit.end, typed)
+        unread += lyrics.text
+        if (typed != edit.words) {
+            buffer.setWords(lyrics.text, TextRange(edit.start + typed.length))
+        } else if (start != 0) {
+            buffer.setWords(lyrics.text, selection)
+        }
+        onEdited(edit.start, edit.end, typed, merge)
+    }
+
+    private fun TextFieldBuffer.setWords(words: String, selection: TextRange) {
+        replace(0, length, WORDS_START + words)
+        this.selection = fieldSelectionOf(selection, words.length)
+    }
+
+    companion object {
+
+        /** What stands before the words in the field: a zero width space, which takes no room in any script. */
+        const val WORDS_START = "​"
+
+        /** The field's selection of [selection] in words [length] long, never before [WORDS_START]. */
+        private fun fieldSelectionOf(selection: TextRange, length: Int) = TextRange(
+            selection.start.coerceIn(0, length) + WORDS_START.length,
+            selection.end.coerceIn(0, length) + WORDS_START.length,
+        )
+    }
+}

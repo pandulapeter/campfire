@@ -1,0 +1,110 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
+
+/**
+ * The field a line of the Visual pane is typed into while [editing] names it ([state], the draft's line [written]
+ * followed): focused with the keyboard up as it opens, the caret where the line was selected. Typing ends as the field
+ * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
+ * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
+ * to type with would keep its caret.
+ */
+@Composable
+internal fun rememberLyricLineField(
+    state: VisualLineFieldState,
+    written: ChordProLine.Lyrics,
+    editing: VisualLineEditing,
+    onEdited: (start: Int, end: Int, words: String, merge: Any?) -> Unit,
+    onSplit: (lines: Int, caret: Int) -> Unit,
+    onJoined: (() -> Unit)?,
+): LyricLineField {
+    val session = remember(state) { editing.session }
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val overlayState = LocalOverlayState.current
+    var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    LaunchedEffect(state, written) { state.follow(written) }
+    LaunchedEffect(state) {
+        focusRequester.requestFocus()
+        keyboard?.show()
+    }
+    DisposableEffect(overlayState, state) {
+        overlayState.onValueTypingStarted(
+            bounds = { coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero },
+            onEnd = { focusManager.clearFocus() },
+        )
+        onDispose { overlayState.onValueTypingEnded() }
+    }
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val isImeVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    var hasImeBeenVisible by remember(state) { mutableStateOf(false) }
+    LaunchedEffect(isImeVisible) {
+        if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) focusManager.clearFocus()
+    }
+    val currentOnEdited by rememberUpdatedState(onEdited)
+    val currentOnSplit by rememberUpdatedState(onSplit)
+    val currentOnJoined by rememberUpdatedState(onJoined)
+    val modifier = remember(state) {
+        Modifier
+            .onGloballyPositioned { coordinates = it }
+            .focusRequester(focusRequester)
+            .onFocusChanged {
+                if (it.isFocused) state.hasBeenFocused = true else if (state.hasBeenFocused) editing.end(session)
+            }
+            .onPreviewKeyEvent { keyEvent ->
+                // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
+                // which would leave the editor rather than the line.
+                if (keyEvent.key != Key.Escape) return@onPreviewKeyEvent false
+                if (keyEvent.type == KeyEventType.KeyUp) focusManager.clearFocus()
+                true
+            }
+    }
+    return remember(state) {
+        LyricLineField(
+            state = state.text,
+            wordsStart = VisualLineFieldState.WORDS_START.length,
+            inputTransformation = { state.change(this, currentOnEdited, currentOnSplit, currentOnJoined) },
+            modifier = modifier,
+        )
+    }
+}

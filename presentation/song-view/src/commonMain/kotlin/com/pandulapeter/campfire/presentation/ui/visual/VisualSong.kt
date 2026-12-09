@@ -58,6 +58,7 @@ fun VisualSong(
     actions: VisualSongActions,
 ) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
     val styles = rememberVisualLineStyles(song.textDirection)
+    val editing = remember { VisualLineEditing() }
     if (lane != null && isBackingShown) {
         parts.suggestions.forEach { suggestion ->
             val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
@@ -117,6 +118,7 @@ fun VisualSong(
                     isReorderable = isReorderable,
                     notation = notation,
                     styles = styles,
+                    editing = editing,
                     actions = actions,
                 )
             }

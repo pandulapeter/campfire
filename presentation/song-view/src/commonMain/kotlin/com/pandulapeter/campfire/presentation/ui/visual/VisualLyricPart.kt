@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -61,6 +62,7 @@ internal fun VisualLyricPart(
     isReorderable: Boolean,
     notation: ChordNotation,
     styles: VisualLineStyles,
+    editing: VisualLineEditing,
     actions: VisualSongActions,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
     val isSungOver = backing != null && gridTitle != null
@@ -84,7 +86,8 @@ internal fun VisualLyricPart(
     )
     val ordinal = backing?.ordinal
     part.songBlock.lines.forEachIndexed { index, line ->
-        val lyrics = line.lyrics
+        // A line typed into keeps its field while its words are all taken, which leaves a blank line in the text.
+        val lyrics = line.lyrics ?: EMPTY_LINE.takeIf { editing.line == line.line }
         if (lyrics == null) {
             Spacer(modifier = Modifier.height(with(LocalDensity.current) { styles.measurements.lyricsLineHeight.toDp() }))
         } else {
@@ -94,8 +97,12 @@ internal fun VisualLyricPart(
                 sung = ordinal?.let { sung -> sungLines.getOrNull(index)?.let { SungLine(sung, it) } },
                 notation = notation,
                 styles = styles,
+                editing = editing,
+                joinedTo = joinedLineOf(part.songBlock.lines, index),
                 onChordClicked = actions.onChordClicked,
                 onChordMoved = { bracket, position -> actions.onChordMoved(line.line, bracket, position) },
+                onWordsEdited = { start, end, words, merge -> actions.onWordsEdited(line.line, start, end, words, merge) },
+                onLineJoined = { actions.onLineJoined(line.line) },
             )
         }
     }
@@ -107,3 +114,6 @@ internal fun VisualLyricPart(
         }
     }
 }
+
+/** The words of a line typed into while all of them are taken. */
+private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())

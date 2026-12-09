@@ -14,8 +14,10 @@ import androidx.compose.runtime.Stable
 /**
  * What the Visual pane's song asks of its host ([VisualSong]): a part's sheet opened ([onPartClicked], by its block) or
  * the part dragged ([onPartDragged]); a lyric line's chord opened, or a place to add one ([onChordClicked]); a chord
- * dragged along its line ([onChordMoved]); Add line under a part ([onLineAdded]); and the grids' own, as the chord lane
- * asks them.
+ * dragged along its line ([onChordMoved]); a line's words typed into ([onWordsEdited], the words from `start` until `end`
+ * replaced, a line break splitting it, one undo step with the edit before it where both name `merge`) or the line joined
+ * to the one above it ([onLineJoined]); Add line under a part ([onLineAdded]); and the grids' own, as the chord lane asks
+ * them.
  */
 @Stable
 class VisualSongActions(
@@ -23,6 +25,8 @@ class VisualSongActions(
     val onPartDragged: (block: Int, offset: Int) -> Unit,
     val onChordClicked: (LyricChordPlace) -> Unit,
     val onChordMoved: (line: Int, bracket: Int, position: Int) -> Unit,
+    val onWordsEdited: (line: Int, start: Int, end: Int, words: String, merge: Any?) -> Unit,
+    val onLineJoined: (line: Int) -> Unit,
     val onLineAdded: (block: Int) -> Unit,
     val onBarClicked: (Int) -> Unit,
     val onBarAdded: (section: Int) -> Unit,

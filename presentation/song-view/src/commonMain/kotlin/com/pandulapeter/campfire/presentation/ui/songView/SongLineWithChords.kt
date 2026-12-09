@@ -61,7 +61,9 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * In a section sung over a grid ([sung] names the line) the chord the backing plays is lit behind its name, as a grid's
  * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour ([rememberSungWordsLight]).
  * Where the line is edited in place ([placement], the editor's Visual pane), where its words and chords landed is
- * handed over as they are drawn, and a chord being dragged ([liftedChord]) is left out of the drawing.
+ * handed over as they are drawn, and a chord being dragged ([liftedChord]) is left out of the drawing. A line with no
+ * chord keeps a chord row of [emptyChordRowHeight] over each row of its words there, and a line whose words are typed
+ * into ([field]) is that field, drawn as the line is, its chords over it.
  */
 @Composable
 internal fun SongLineWithChords(
@@ -71,6 +73,8 @@ internal fun SongLineWithChords(
     sung: SungLine? = null,
     placement: LyricLinePlacement? = null,
     liftedChord: Int? = null,
+    emptyChordRowHeight: Int = 0,
+    field: LyricLineField? = null,
 ) {
     val density = LocalDensity.current
     val chordColor = LocalSecondAccentColor.current
@@ -87,96 +91,125 @@ internal fun SongLineWithChords(
     val chordLayouts = remember(line, textMeasurements) { line.chords.map(textMeasurements::chordLayout) }
     val paragraphDirection = if (lyricsStyle.textDirection == TextDirection.Rtl) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
     val paddedLine = remember(line, textMeasurements, density, paragraphDirection) {
-        line.padLyricsToFitChords(
-            chordWidths = chordLayouts.map { it.size.width.toFloat() },
-            gap = with(density) { CHORD_GAP.toPx() },
-            paddingWidth = textMeasurements.paddingWidth,
-            measureWidth = textMeasurements::fragmentWidth,
-            paragraphDirection = paragraphDirection,
-        )
+        if (line.chords.isEmpty()) {
+            line
+        } else {
+            line.padLyricsToFitChords(
+                chordWidths = chordLayouts.map { it.size.width.toFloat() },
+                gap = with(density) { CHORD_GAP.toPx() },
+                paddingWidth = textMeasurements.paddingWidth,
+                measureWidth = textMeasurements::fragmentWidth,
+                paragraphDirection = paragraphDirection,
+            )
+        }
     }
     val paddedText = rememberFormattedText(paddedLine)
-    val chordLineHeight = chordLayouts.maxOf { it.size.height }
-    val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, density) {
-        chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, density)
+    val chordLineHeight = chordLayouts.maxOfOrNull { it.size.height } ?: emptyChordRowHeight
+    // A line being typed into keeps the room of its words even once they are all taken, so the caret has a row to stand in.
+    val keepsWords = field != null || line.chords.isEmpty()
+    val style = remember(line, lyricsStyle, textMeasurements, chordLineHeight, density, keepsWords) {
+        chordedLyricsStyleOf(line, lyricsStyle, textMeasurements, chordLineHeight, density, keepsWords)
     }
     var lyricsLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // The chords are drawn rather than composed, so a screen reader would read the padded lyrics alone. It is given
     // the line the way ChordPro writes it instead, each chord in brackets where it falls.
     val description = remember(line) { line.withChordsInline() }
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = description }
-            .drawBehind {
-                val layout = lyricsLayout ?: return@drawBehind
-                val textLength = layout.layoutInput.text.length
-                val gap = CHORD_GAP.toPx()
-                // Read here rather than in composition, so that the chords fading with a change draw this line again
-                // rather than compose it.
-                val chordAlpha = change.chordAlpha()
-                // Each chord is drawn at its row's top, inside the line's height, so the clip only cuts what reaches past
-                // the end edge: a chord or an annotation wider than the line, which is clipped rather than wrapped, since a
-                // second line of it would land on the lyrics under it. The content description keeps its whole text.
-                val chordBounds = if (placement != null) ArrayList<Rect>(paddedLine.chords.size) else null
-                clipRect {
-                    var previousLineIndex = -1
-                    // The edge the next chord of this line must not cross: where it has to start on a line that runs to
-                    // the right, where it has to end on one that runs to the left. One variable rather than two, since
-                    // there is one rule - a chord never sits on the chord before it.
-                    var previousChordEdge = 0f
-                    paddedLine.chords.forEachIndexed { index, chord ->
-                        val chordLayout = chordLayouts[index]
-                        val offset = chord.position.coerceIn(0, textLength)
-                        val lineIndex = layout.getLineForOffset(offset)
-                        // A right to left paragraph is laid out from the right edge leftwards, so x falls as the offset
-                        // grows and the chords have to be kept apart the other way.
-                        val isRightToLeft = layout.getParagraphDirection(offset) == ResolvedTextDirection.Rtl
-                        if (lineIndex != previousLineIndex) {
-                            previousLineIndex = lineIndex
-                            previousChordEdge = if (isRightToLeft) size.width else 0f
-                        }
-                        val chordWidth = chordLayout.size.width
-                        val isRunRightToLeft = if (offset < textLength) {
-                            layout.getBidiRunDirection(offset) == ResolvedTextDirection.Rtl
-                        } else {
-                            isRightToLeft
-                        }
-                        val x = chordLeft(
-                            anchor = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft),
-                            chordWidth = chordWidth.toFloat(),
-                            rowWidth = size.width,
-                            previousChordEdge = previousChordEdge,
-                            isRunRightToLeft = isRunRightToLeft,
-                            isLineRightToLeft = isRightToLeft,
-                        )
-                        // A lifted chord keeps its room and its bounds, so nothing moves under the finger and the drop is read
-                        // against the line as it stood; only its drawing is left out, the dragged copy standing for it.
-                        if (index != liftedChord) {
-                            drawChordLight(litColor, Offset(x, layout.getLineTop(lineIndex)), chordLayout.size, (light?.alphaOf(index) ?: 0f) * chordAlpha)
-                            drawText(
-                                textLayoutResult = chordLayout,
-                                color = if (chord.isAnnotation) annotationColor else chord.color?.let(writtenChordColors::get) ?: chordColor,
-                                topLeft = Offset(x, layout.getLineTop(lineIndex)),
-                                alpha = chordAlpha,
-                            )
-                        }
-                        previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
-                        chordBounds?.add(Rect(Offset(x, layout.getLineTop(lineIndex)), chordLayout.size.toSize()))
-                    }
-                }
-                if (chordBounds != null) placement?.chordBounds = chordBounds
+    val modifier = Modifier
+        .fillMaxWidth()
+        .semantics { contentDescription = description }
+        .drawBehind {
+            val layout = lyricsLayout ?: return@drawBehind
+            // Read here rather than in composition, so that the chords fading with a change draw this line again
+            // rather than compose it.
+            val chordAlpha = change.chordAlpha()
+            val chordBounds = drawChords(
+                layout = layout,
+                paddedLine = paddedLine,
+                chordLayouts = chordLayouts,
+                liftedChord = liftedChord,
+                colorOf = { chord -> if (chord.isAnnotation) annotationColor else chord.color?.let(writtenChordColors::get) ?: chordColor },
+                lightOf = { index, topLeft, size -> drawChordLight(litColor, topLeft, size, (light?.alphaOf(index) ?: 0f) * chordAlpha) },
+                alpha = chordAlpha,
+            )
+            if (placement != null) placement.chordBounds = chordBounds
+        }
+        // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
+        .sungWords(wordsLight, sung, layout = { lyricsLayout }, colorOf = { it.colorOn(background, chordColor) }) { paddedLine.chords.getOrNull(it.chord)?.position ?: it.position }
+    val onTextLayout: (TextLayoutResult) -> Unit = { layout ->
+        lyricsLayout = layout
+        placement?.placed(layout, line, paddedLine, chordLineHeight.toFloat())
+    }
+    if (field == null) {
+        Text(modifier = modifier, text = paddedText, style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
+    } else {
+        LyricLineFieldWords(
+            modifier = modifier,
+            field = field,
+            line = line,
+            paddedText = paddedText,
+            style = style.copy(color = lyricsColor(line)),
+            cursorColor = chordColor,
+            onTextLayout = onTextLayout,
+        )
+    }
+}
+
+/**
+ * Draws the chords of [paddedLine] over [layout], each at its row's top, inside the line's height, and gives back where
+ * each landed. The clip only cuts what reaches past the end edge: a chord or an annotation wider than the line, which is
+ * clipped rather than wrapped, since a second line of it would land on the lyrics under it. A lifted chord keeps its room
+ * and its bounds, so nothing moves under the finger and the drop is read against the line as it stood; only its drawing
+ * is left out, the dragged copy standing for it.
+ */
+private fun DrawScope.drawChords(
+    layout: TextLayoutResult,
+    paddedLine: ChordProLine.Lyrics,
+    chordLayouts: List<TextLayoutResult>,
+    liftedChord: Int?,
+    colorOf: (ChordProLine.Lyrics.Chord) -> Color,
+    lightOf: DrawScope.(index: Int, topLeft: Offset, size: IntSize) -> Unit,
+    alpha: Float,
+): List<Rect> {
+    val textLength = layout.layoutInput.text.length
+    val gap = CHORD_GAP.toPx()
+    val chordBounds = ArrayList<Rect>(paddedLine.chords.size)
+    clipRect {
+        var previousLineIndex = -1
+        // The edge the next chord of this line must not cross: where it has to start on a line that runs to the right,
+        // where it has to end on one that runs to the left. One variable rather than two, since there is one rule - a
+        // chord never sits on the chord before it.
+        var previousChordEdge = 0f
+        paddedLine.chords.forEachIndexed { index, chord ->
+            val chordLayout = chordLayouts[index]
+            val offset = chord.position.coerceIn(0, textLength)
+            val lineIndex = layout.getLineForOffset(offset)
+            // A right to left paragraph is laid out from the right edge leftwards, so x falls as the offset grows and the
+            // chords have to be kept apart the other way.
+            val isRightToLeft = layout.getParagraphDirection(offset) == ResolvedTextDirection.Rtl
+            if (lineIndex != previousLineIndex) {
+                previousLineIndex = lineIndex
+                previousChordEdge = if (isRightToLeft) size.width else 0f
             }
-            // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
-            .sungWords(wordsLight, sung, layout = { lyricsLayout }, colorOf = { it.colorOn(background, chordColor) }) { paddedLine.chords.getOrNull(it.chord)?.position ?: it.position },
-        text = paddedText,
-        style = style,
-        color = lyricsColor(line),
-        onTextLayout = {
-            lyricsLayout = it
-            placement?.placed(it, line, paddedLine)
-        },
-    )
+            val chordWidth = chordLayout.size.width
+            val isRunRightToLeft = if (offset < textLength) layout.getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isRightToLeft
+            val x = chordLeft(
+                anchor = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft),
+                chordWidth = chordWidth.toFloat(),
+                rowWidth = size.width,
+                previousChordEdge = previousChordEdge,
+                isRunRightToLeft = isRunRightToLeft,
+                isLineRightToLeft = isRightToLeft,
+            )
+            val topLeft = Offset(x, layout.getLineTop(lineIndex))
+            if (index != liftedChord) {
+                lightOf(index, topLeft, chordLayout.size)
+                drawText(textLayoutResult = chordLayout, color = colorOf(chord), topLeft = topLeft, alpha = alpha)
+            }
+            previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
+            chordBounds.add(Rect(topLeft, chordLayout.size.toSize()))
+        }
+    }
+    return chordBounds
 }
 
 /** The lyrics' style on a line with chords: as tall as its chords and words, the words at its bottom. */
@@ -186,6 +219,7 @@ private fun chordedLyricsStyleOf(
     textMeasurements: SongTextMeasurements,
     chordLineHeight: Int,
     density: Density,
+    keepsWords: Boolean,
 ): TextStyle {
     // Lines without any lyrics (e.g. an intro) only need to be as tall as the chords themselves. The height is in pixels
     // and is handed over as a multiple of the font size rather than in sp: under Android's non-linear font scaling a
@@ -193,7 +227,7 @@ private fun chordedLyricsStyleOf(
     // pixels through sp comes back taller, and the lyrics, which sit at the bottom of the line, drift away from their
     // chords.
     val lineHeight = with(density) {
-        (if (line.text.isBlank()) chordLineHeight else chordLineHeight + textMeasurements.lyricsLineHeight).toFloat() / lyricsStyle.fontSize.toPx()
+        (if (line.text.isBlank() && !keepsWords) chordLineHeight else chordLineHeight + textMeasurements.lyricsLineHeight).toFloat() / lyricsStyle.fontSize.toPx()
     }.em
     // The chords are drawn with the leading of their style above and below them, and the lyrics start right under that,
     // so their own leading goes below them instead: a chord then sits as close to the words it is played over as the

@@ -13,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,10 +41,13 @@ import kotlin.math.roundToInt
 
 /**
  * A lyric line of the Visual pane, drawn as the song view draws it (`SongLineWithChords`, the chord heard lit where it is
- * sung over a grid), its chords in the reader's notation, and edited in place: selecting a chord opens it
- * ([onChordClicked] with its bracket), selecting anywhere else a place to add one there (its bracket null), and a chord
- * dragged sideways ([lyricLineGestures]) leaves its place, following the finger, and is dropped where its first character then stands ([onChordMoved]), so it keeps
- * its column over the syllable it lands on. A line the text continues over several ([SongBlockLine.isContinued]) is drawn alone.
+ * sung over a grid), its chords in the reader's notation, and edited in place: selecting its words types into them
+ * ([editing], the caret at the character selected, [onWordsEdited]; Backspace at the start joins it to [joinedTo],
+ * [onLineJoined]), selecting a chord opens it ([onChordClicked] with its bracket), selecting the chord row anywhere else a
+ * place to add one there (its bracket null), and a chord dragged sideways ([lyricLineGestures]) leaves its place,
+ * following the finger, and is dropped where its first character then stands ([onChordMoved]), so it keeps its column
+ * over the syllable it lands on. A line the text continues over several ([SongBlockLine.isContinued]) is drawn alone, and
+ * a chord row's marks are typed on Text.
  */
 @Composable
 internal fun VisualLyricLine(
@@ -54,22 +56,47 @@ internal fun VisualLyricLine(
     sung: SungLine?,
     notation: ChordNotation,
     styles: VisualLineStyles,
+    editing: VisualLineEditing,
+    joinedTo: SongBlockLine?,
     onChordClicked: (LyricChordPlace) -> Unit,
     onChordMoved: (bracket: Int, position: Int) -> Unit,
+    onWordsEdited: (start: Int, end: Int, words: String, merge: Any?) -> Unit,
+    onLineJoined: () -> Unit,
 ) {
-    val shown = remember(lyrics, notation) {
-        lyrics.copy(chords = lyrics.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })
+    val isEditable = !line.isContinued
+    val areWordsEditable = isEditable && lyrics.chords.none { it.isMark }
+    val fieldState = if (areWordsEditable && editing.line == line.line) remember(line.line, editing.session) { VisualLineFieldState(lyrics, editing.caret) } else null
+    val field = fieldState?.let { state ->
+        rememberLyricLineField(
+            state = state,
+            written = lyrics,
+            editing = editing,
+            onEdited = onWordsEdited,
+            onSplit = { lines, caret -> editing.start(line.line + lines, caret) },
+            onJoined = joinedTo?.let { above ->
+                {
+                    onLineJoined()
+                    editing.start(above.line, above.lyrics?.text?.length ?: 0)
+                }
+            },
+        )
+    }
+    val drawn = fieldState?.lyrics ?: lyrics
+    val shown = remember(drawn, notation) {
+        drawn.copy(chords = drawn.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })
     }
     val placement = remember { LyricLinePlacement() }
     val hapticFeedback = LocalHapticFeedback.current
     val slop = with(LocalDensity.current) { CHORD_SLOP.toPx() }
     var dragged by remember { mutableStateOf<DraggedChord?>(null) }
-    val currentLyrics by rememberUpdatedState(lyrics)
+    val currentLyrics by rememberUpdatedState(drawn)
     val currentLine by rememberUpdatedState(line.line)
+    val currentAreWordsEditable by rememberUpdatedState(areWordsEditable)
+    val isTypedInto by rememberUpdatedState(field != null)
     val currentOnChordClicked by rememberUpdatedState(onChordClicked)
     val currentOnChordMoved by rememberUpdatedState(onChordMoved)
-    val isEditable = !line.isContinued
     val chordAt = { point: Offset -> placement.chordAt(point, slop)?.takeIf { isEditableChord(currentLyrics, it) } }
+    val isOverWords = { point: Offset -> placement.isOverWords(point) == true }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -78,15 +105,17 @@ internal fun VisualLyricLine(
                     Modifier.lyricLineGestures(
                         placement = placement,
                         chordAt = chordAt,
+                        isLeftToField = { point -> isTypedInto && isOverWords(point) },
                         onTap = { point ->
                             val chord = chordAt(point)
-                            val place = if (chord != null) {
+                            if (currentAreWordsEditable && isOverWords(point)) {
+                                placement.positionAt(point)?.let { editing.start(currentLine, it) }
+                            } else if (chord != null) {
                                 val written = currentLyrics.chords[chord]
-                                LyricChordPlace(currentLine, ChordProLyricChords.bracketOf(currentLyrics, chord), written.position, written.name)
+                                currentOnChordClicked(LyricChordPlace(currentLine, ChordProLyricChords.bracketOf(currentLyrics, chord), written.position, written.name))
                             } else {
-                                placement.positionAt(point)?.let { LyricChordPlace(currentLine, null, it, null) }
+                                placement.positionAt(point)?.let { currentOnChordClicked(LyricChordPlace(currentLine, null, it, null)) }
                             }
-                            place?.let(currentOnChordClicked)
                         },
                         onDragStarted = { chord ->
                             dragged = placement.boundsOf(chord)?.let { DraggedChord(chord, it.topLeft, 0f) }
@@ -98,13 +127,7 @@ internal fun VisualLyricLine(
                             dragged = null
                             if (chord != null && distance != null) {
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                // The chord's first character stands at its left edge, so that is the column it is set at.
-                                val target = placement.boundsOf(chord.index)?.let { Offset(it.left + distance + 1f, it.bottom + 1f) }
-                                val bracket = ChordProLyricChords.bracketOf(currentLyrics, chord.index)
-                                val position = target?.let(placement::positionAt)
-                                if (bracket != null && position != null && position != currentLyrics.chords[chord.index].position) {
-                                    currentOnChordMoved(bracket, position)
-                                }
+                                droppedChordOf(placement, currentLyrics, chord, distance)?.let { (bracket, position) -> currentOnChordMoved(bracket, position) }
                             }
                         },
                     )
@@ -113,26 +136,29 @@ internal fun VisualLyricLine(
                 },
             ),
     ) {
-        if (lyrics.chords.isEmpty()) {
-            ChordlessLine(lyrics = lyrics, styles = styles, placement = placement)
-        } else {
-            SongLineWithChords(line = shown, lyricsStyle = styles.lyrics, textMeasurements = styles.measurements, sung = sung, placement = placement, liftedChord = dragged?.index)
-        }
+        SongLineWithChords(
+            line = shown,
+            lyricsStyle = styles.lyrics,
+            textMeasurements = styles.measurements,
+            sung = sung,
+            placement = placement,
+            liftedChord = dragged?.index,
+            emptyChordRowHeight = styles.chordRowHeight,
+            field = field,
+        )
         dragged?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
     }
 }
 
-/** A line with no chord: its words under the room a chord row takes, so a chord can be added over them. */
-@Composable
-private fun ChordlessLine(lyrics: ChordProLine.Lyrics, styles: VisualLineStyles, placement: LyricLinePlacement) {
-    val top = styles.chordRowHeight
-    val padding = with(LocalDensity.current) { top.toDp() }
-    Text(
-        modifier = Modifier.fillMaxWidth().padding(top = padding),
-        text = lyrics.text,
-        style = styles.lyrics,
-        onTextLayout = { placement.placed(layout = it, line = lyrics, top = top.toFloat()) },
-    )
+/**
+ * The bracket and the new place of [chord] of [lyrics] dropped [distance] along its row, or null where it lands where it
+ * stood: the chord's first character stands at its left edge, so that is the column it is set at.
+ */
+private fun droppedChordOf(placement: LyricLinePlacement, lyrics: ChordProLine.Lyrics, chord: DraggedChord, distance: Float): Pair<Int, Int>? {
+    val target = placement.boundsOf(chord.index)?.let { Offset(it.left + distance + 1f, it.bottom + 1f) } ?: return null
+    val bracket = ChordProLyricChords.bracketOf(lyrics, chord.index) ?: return null
+    val position = placement.positionAt(target) ?: return null
+    return (bracket to position).takeIf { position != lyrics.chords[chord.index].position }
 }
 
 /** The name of a chord being dragged, following the finger along its row, on a background so it reads over the words. */

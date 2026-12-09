@@ -28,7 +28,11 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -77,8 +81,8 @@ internal class EditorVisualTest {
         undo()
         assertDrawn(verseLine)
 
-        // A chord is added between letters, over the words' last part.
-        onNode(verseLine).performTouchInput { click(Offset(width * 0.8f, height - CHORD_INSET)) }
+        // A chord is added on the chord row, over the words' last part.
+        onNode(verseLine).performTouchInput { click(Offset(width * 0.8f, CHORD_INSET)) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_chord)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText("C") and hasClickAction() and inSheet)
         closeSheet()
@@ -103,6 +107,39 @@ internal class EditorVisualTest {
         assertDrawn(hasText(VERSE_WORDS))
         undo()
         assertDrawn(verseLine)
+    }
+
+    @Test
+    fun `words are typed into a line in place and Enter splits it and Backspace joins it and each is undone`() = runVisualTest {
+        // Words typed before the chord's syllable leave the chord over it, and a run of typing is one undo step.
+        onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        typedLine().performTextInput("Bi")
+        typedLine().performTextInput("g ")
+        assertDrawn(hasContentDescription("Big $VERSE_LINE"))
+        undo()
+        assertDrawn(hasContentDescription(VERSE_LINE))
+
+        // Enter splits the line at the caret, the chord staying with its letters.
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Paper ".length))
+        typedLine().performKeyInput { pressKey(Key.Enter) }
+        assertDrawn(hasContentDescription("[G]Paper "))
+        assertDrawn(hasContentDescription("boat on the river"))
+
+        // Backspace at the start of the new line joins it back.
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START))
+        typedLine().performKeyInput { pressKey(Key.Backspace) }
+        assertDrawn(hasContentDescription(VERSE_LINE))
+        undo()
+        assertDrawn(hasContentDescription("boat on the river"))
+        undo()
+        assertDrawn(hasContentDescription(VERSE_LINE))
+    }
+
+    /** The line being typed into. */
+    private fun AppTestScope.typedLine(): SemanticsNodeInteraction {
+        val field = hasSetTextAction() and isFocused() and !inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+        return onNode(field)
     }
 
     @Test
@@ -233,6 +270,9 @@ internal class EditorVisualTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
+
+        /** The character the field of a line typed into holds before its words, which hears Backspace at their start. */
+        const val FIELD_WORDS_START = 1
 
         /** Over the verse's second word, well inside its words at any font. */
         const val DROP_X = 60f

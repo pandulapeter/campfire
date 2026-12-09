@@ -38,7 +38,10 @@ internal class LaneEdits(
     fun change(edit: ChordLane.(String) -> String) = changeMerged(null, edit)
 
     /** The draft with [edit] of its text, one undo step. */
-    fun changeText(edit: (String) -> String) = onDraftChanged(null) { current ->
+    fun changeText(edit: (String) -> String) = changeTextMerged(null, edit)
+
+    /** The draft with [edit] of its text, merged into one undo step with the edit before it naming the same [merge]. */
+    fun changeTextMerged(merge: Any?, edit: (String) -> String) = onDraftChanged(merge) { current ->
         edit(current).let { if (it == current) current else BackingDraftText.withoutGroovesLeft(current, it) }
     }
 }

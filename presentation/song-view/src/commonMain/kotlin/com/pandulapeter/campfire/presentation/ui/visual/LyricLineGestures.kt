@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
 import kotlin.math.abs
@@ -22,21 +23,26 @@ import kotlin.math.abs
  * released where it went down is [onTap] at that point; one on a chord ([chordAt]) moved sideways past the touch slop
  * drags it, [onDrag] following it by the distance from where it went down and [onDrop] at its release (null where the
  * drag was cancelled). A press moved up or down more than sideways is the page's scroll, left to it.
+ *
+ * Heard before what the line holds, so that on a line typed into a tap or a drag on its chord row is this detector's
+ * alone, taken from the field under it; a press the field answers itself ([isLeftToField], its words) is left to it.
  */
 internal fun Modifier.lyricLineGestures(
     placement: LyricLinePlacement,
     chordAt: (Offset) -> Int?,
+    isLeftToField: (Offset) -> Boolean,
     onTap: (Offset) -> Unit,
     onDragStarted: (chord: Int) -> Unit,
     onDrag: (distance: Float) -> Unit,
     onDrop: (distance: Float?) -> Unit,
 ) = pointerInput(placement) {
     awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (isLeftToField(down.position)) return@awaitEachGesture
         val chord = chordAt(down.position)
         var distance: Float? = null
         while (true) {
-            val pointer = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+            val pointer = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
             val moved = pointer.position - down.position
             if (!pointer.pressed) {
                 if (distance != null) {

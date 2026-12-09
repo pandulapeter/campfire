@@ -17,7 +17,8 @@ What's planned for Campfire, grouped by area.
   every language hold up and the Indian pages crop well.
   Plan: [page-model-indian-retrain.md](plans/page-model-indian-retrain.md)
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
-  words typed in place among them (today words are typed on Text only); a chord dragged leaves its place as it moves.
+  reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
+  and lyrics, directives, comments, tabs, and pictures).
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
   section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)

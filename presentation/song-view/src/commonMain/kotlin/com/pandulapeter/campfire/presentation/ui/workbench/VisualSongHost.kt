@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
@@ -151,6 +152,8 @@ internal fun VisualSongHost(
                 onPartDragged = edits::partDragged,
                 onChordClicked = { openedChord = it },
                 onChordMoved = edits::chordMoved,
+                onWordsEdited = edits::wordsEdited,
+                onLineJoined = edits::lineJoined,
                 onLineAdded = { addingLineTo = it },
                 onBarClicked = { openedBar = it },
                 onBarAdded = edits::barAdded,
@@ -245,6 +248,16 @@ private fun LaneEdits.partDragged(block: Int, offset: Int) {
 private fun LaneEdits.chordMoved(line: Int, bracket: Int, position: Int) {
     println("Visual chord moved")
     changeText { current -> ChordProLyricChords.withChordMoved(current, line, bracket, position) }
+}
+
+private fun LaneEdits.wordsEdited(line: Int, start: Int, end: Int, words: String, merge: Any?) {
+    if ('\n' in words) println("Visual line split")
+    changeTextMerged(merge) { current -> ChordProLyricWords.withWordsEdited(current, line, start, end, words) }
+}
+
+private fun LaneEdits.lineJoined(line: Int) {
+    println("Visual lines joined")
+    changeText { current -> ChordProLyricWords.withLineJoined(current, line) }
 }
 
 private fun LaneEdits.sectionAdded(label: String?, hasGrid: Boolean) {

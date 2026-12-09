@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
+import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -64,6 +65,16 @@ internal fun sungLineIndicesOf(block: SongBlock, song: ChordProSong): List<Int?>
         .withIndex().filter { it.value is ChordProLine.Lyrics }.map { it.index }
     var next = 0
     return block.lines.map { line -> if (line.lyrics == null) null else read.getOrNull(next++) }
+}
+
+/**
+ * The line Backspace at the start of the line at [index] of [lines] joins it to: the one right above it in the text,
+ * where that is a lyric line of the same part typed into in place, else null.
+ */
+internal fun joinedLineOf(lines: List<SongBlockLine>, index: Int): SongBlockLine? {
+    val above = lines.getOrNull(index - 1) ?: return null
+    val lyrics = above.lyrics ?: return null
+    return above.takeIf { it.line == lines[index].line - 1 && !it.isContinued && lyrics.chords.none { chord -> chord.isMark } }
 }
 
 /** The line a line added under [block] goes after: its last lyric line, else its own first line. */

@@ -27,7 +27,7 @@ internal class LyricLinePlacement {
     private var layout: TextLayoutResult? = null
     private var paddedPositions: List<Int> = emptyList()
     private var positions: List<Int> = emptyList()
-    private var top = 0f
+    private var chordRowHeight = 0f
     var chordBounds: List<Rect> = emptyList()
 
     /** The index among the line's chords of the one drawn at [point], or null for none. */
@@ -42,18 +42,21 @@ internal class LyricLinePlacement {
      */
     fun positionAt(point: Offset): Int? {
         val layout = layout ?: return null
-        val row = layout.getLineForVerticalPosition(point.y - top)
+        val row = layout.getLineForVerticalPosition(point.y)
         val padded = layout.getOffsetForPosition(Offset(point.x, layout.getLineBottom(row) - 1f))
         return writtenPositionOf(padded, paddedPositions, positions)
     }
 
-    /**
-     * Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it), [top] pixels under the
-     * place the gestures are read in (a line with no chord drawn under the room its first one will take).
-     */
-    fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics = line, top: Float = 0f) {
+    /** Whether [point] is over the line's words rather than the chord row over them, or null before it is laid out. */
+    fun isOverWords(point: Offset): Boolean? {
+        val layout = layout ?: return null
+        return point.y >= layout.getLineTop(layout.getLineForVerticalPosition(point.y)) + chordRowHeight
+    }
+
+    /** Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it) under chord rows [chordRowHeight] tall. */
+    fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics, chordRowHeight: Float) {
         this.layout = layout
-        this.top = top
+        this.chordRowHeight = chordRowHeight
         positions = line.chords.map { it.position }
         paddedPositions = paddedLine.chords.map { it.position }
     }
