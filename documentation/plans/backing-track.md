@@ -29,7 +29,8 @@ with its problems drawn, steps per beat on the step grid, and saving grooves: th
 songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
 from chords: step 8 is done. Step 9 is built and measured (a groove per section, in the song's one meter and
 tempo; a song's grids played, lit, and regrooved on its screen). Step 9b is built: lyric sections sung over a grid,
-hidden grids, and Edit backing's chart of a song's parts. Next: fills and feel (step 10). No release ships until the
+hidden grids, and Edit backing's chart of a song's parts. Next: the loose ends in a song (step 9c, the owner's asks
+after playing it among them), and fills and feel (step 10). No release ships until the
 feature is whole. Asked for in [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -967,6 +968,50 @@ grid's; the directive stands inside its section, so the section edits that must 
 lines have nothing to carry for it. A song's `chain` has no use left (the lyric sections are the chain), which settles
 its drop.
 
+### 9c. Loose ends in a song
+
+What steps 9 and 9b left, and what the owner asked for after playing them (the roadmap's notes of 2026-12-09). None
+changes the stored format; each is a change of its own, in any order, before the release.
+
+**Asked for by the owner**
+
+- **The words heard are lit, not only the chord.** A sung section lights the chord being heard (`SungChordLight`); the
+  words under it stay plain. The grid gives no timing finer than a chord's statement, so what can be lit truthfully is
+  the stretch of words from the chord heard to the next chord (a line's words before its first chord going with the
+  statement before), in the lit chord's color, from the same `SungBars` match. A section whose chords do not match its
+  grid keeps what it has today: its heading lit, no words. Lyrics-only display gains the most, having no chord to light.
+- **A section's pill shows how far its bars have played**, so a folded section can be followed: a progress drawn on
+  the pill from the bars heard of the section's play over its bars (`SongHeardBar` and `SongPlay.bars`, a sung section
+  included), empty while another section plays. It moves bar by bar as the lit bar does, with no animation between
+  bars that a tempo change would falsify.
+- **Edit backing and Edit song become one editor.** Two screens edit one file today, and each has to explain what the
+  other is for (this replaces the earlier note that Edit backing should hold only the groove and leave the tempo out:
+  in one editor the tempo has one place). It is the same move as the roadmap's interactive editor beside the text, whose
+  controls are the chart's; how the editor's tabs then read (Text, Preview, and the chart with its groove) is decided
+  with the owner before anything is moved.
+- **The Play chip beside a section heading is spaced unevenly**: the gap between the heading, the Play chip, and the
+  groove chip, checked on a plain section and on a chorus card, in both directions of writing.
+
+**Left by the build**
+
+- **The suggestion row's button reads badly** ("Sing it over it", "Sing them over it"). Proposed: "Use its bars", in
+  every language.
+- **A hidden grid's chords are still counted among the song's chords** (the dock's and the chords sheet's list), though
+  a sung section's own chords name them already; a hidden grid adds none of its own unless it names a chord its
+  sections do not.
+- **A song's ending is a Stop's**: the last chord rings for about 100 ms and fades over 20 ms. A longer ring-out at a
+  song's own end, if the owner finds it abrupt by ear.
+- **A chip pressed within about 100 ms before the song's end loses to the end**, and the backing stops; the press
+  should win and play its section.
+- **A song edited while it plays so that it becomes shorter than the bar heard wraps once** before it ends; it should
+  end there.
+- **The keyboard shortcuts sheet names Space by the reading setting, not by the song**: a song with no grid still
+  reads "play the backing".
+- **Undo after Bars of its own, with the section's sheet still open**, may leave the sheet showing the grid that Undo
+  removed; not reproduced. A UI test of that order settles it either way.
+- **The chips' backdrop on a chorus card** is the card's, so the chips match the other sections' in shape and size but
+  not in the color behind them; evened out only if it reads as a difference.
+
 ### 10. Fills and feel
 
 - **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and
@@ -1047,6 +1092,8 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   section built).
 - **Sung over a grid, and hidden grids** (step 9b): built (estimated 2.5 to 4 hours: the format and the plays, the
   song's screen, then Edit backing's chart).
+- **Loose ends in a song** (step 9c): 3 to 5 hours more without the one editor (the words lit and the pill's progress
+  1 to 1.5 each, the rest small); Edit backing joined with Edit song is estimated once its shape is decided.
 - **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
   it, then fills; the new drums need the owner's listening on top.
   - The engine's tempo and meter map (the loop, the sequencer, the beats, the playhead, the click, and the count-in over
