@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.dropbox
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncScopeMissingException
 import com.pandulapeter.campfire.data.source.remote.implementation.network.toAsciiJsonString
 
@@ -19,8 +20,8 @@ import com.pandulapeter.campfire.data.source.remote.implementation.network.toAsc
  * newest revision. Restoring the top revision of a deleted file can be answered `invalid_revision` while the one below
  * it works, so up to [MAXIMUM_TRIES] revisions are tried, newest first.
  *
- * Whatever Dropbox refuses answers false: a path with no history, revisions it will not restore, a token without the
- * scope, which is logged once rather than for every file, since only connecting again changes it.
+ * Whatever Dropbox refuses answers false: a path with no history, revisions it will not restore, a full account, a token
+ * without the scope, which is logged once rather than for every file, since only connecting again changes it.
  */
 internal class DropboxDeletedFiles(
     private val requests: DropboxTransport,
@@ -39,6 +40,9 @@ internal class DropboxDeletedFiles(
         if (revisions.isDeleted) restoreAny(path, revisions.entries.take(MAXIMUM_TRIES).map { it.rev }) else revisions.entries.isNotEmpty()
     } catch (exception: DropboxApiException) {
         logger.log("Dropbox restored nothing for \"$path\": ${exception.errorSummary}")
+        false
+    } catch (exception: SyncRemoteStorageFullException) {
+        logger.log("Dropbox restored nothing: the account is full")
         false
     } catch (exception: SyncScopeMissingException) {
         if (!isMissingScopeLogged) logger.log("Dropbox restores no deleted file: ${exception.message}")

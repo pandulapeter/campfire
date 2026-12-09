@@ -68,7 +68,7 @@ Its own `CLAUDE.md`.
   as one entry; Dropbox holds a longpoll ~104 s past the asked time (measured).
 - `ConnectivityMonitor` (`network/`): offline-to-online changes only, never the starting state, no permission prompt;
   the desktop has none, the JVM having no such callback.
-- Restoring (`DropboxDeletedFiles`): any refusal, a missing scope too (logged once), is "not restored".
+- Restoring (`DropboxDeletedFiles`): any refusal, a full account and a missing scope too (logged once), is "not restored".
 - A run's deletions go as `files/delete_batch` jobs: single deletions in parallel hit the folder write lock and crawl at
   ~1/s. A job runs at ~4–7 files/s and is not atomic: a listing meanwhile is a consistent snapshot of any fraction of it
   (measured on 300 files). A listing right after another client's upload, rename, or deletion has always shown it.

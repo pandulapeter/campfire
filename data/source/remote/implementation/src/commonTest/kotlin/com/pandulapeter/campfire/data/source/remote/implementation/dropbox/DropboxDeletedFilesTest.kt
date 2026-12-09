@@ -84,6 +84,18 @@ class DropboxDeletedFilesTest {
     }
 
     @Test
+    fun `a restore refused for a full account restores nothing and fails nothing`() = runTest {
+        val provider = dropboxProvider { request ->
+            when (request.url.toString()) {
+                LIST_REVISIONS_URL -> respondJson(revisions(isDeleted = true, "rev2"))
+                else -> respondJson("""{"error_summary":"insufficient_space/..","error":{}}""", HttpStatusCode.Conflict)
+            }
+        }
+
+        assertFalse(provider.restoreDeleted(LibraryCollections.FILES, NAME))
+    }
+
+    @Test
     fun `a name the folder holds again needs no restore`() = runTest {
         val provider = dropboxProvider { request ->
             check(request.url.toString() == LIST_REVISIONS_URL) { "Only the history is read." }
