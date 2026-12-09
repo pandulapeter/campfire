@@ -12,7 +12,6 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- Chords bottom sheet - FAB side padding should be improved
 - Drive sync test: Remove the Google account from an Android device while connected; it may retry as "network" forever instead of
   showing a failed connection.
 - Check debug build Dropbox redirect on Android from the Onboarding screen (with process death too)

@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.instrument
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +40,9 @@ internal fun ChordPlayButton(
     val isPlaying by phrasePlayer.isChordPlaying.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { phrasePlayer.stop() }
     PhrasePlayButton(
+        // The header leaves an action as little room at the end as an icon button's glyph needs inside its own; a filled
+        // circle is drawn to its bounds, so it keeps the rest itself, ending as far from the edge as the close glyph starts.
+        modifier = Modifier.padding(end = 12.dp),
         isPlaying = isPlaying,
         label = stringResource(Res.string.song_details_chord_play),
         onTogglePlaying = { phrasePlayer.toggleChord(shape, tuning, capo) },
