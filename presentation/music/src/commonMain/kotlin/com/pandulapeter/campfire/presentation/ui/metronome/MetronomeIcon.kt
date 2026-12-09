@@ -59,7 +59,9 @@ import kotlin.math.roundToInt
  * growing and taking the primary color on every beat as the pulse fades. The body and the pendulum are two drawables,
  * laid over each other, so that only the pendulum turns, about the pivot the body's crossbar hides.
  *
- * @param tint The mark's color between beats, which the pulse leans towards the primary color.
+ * @param tint The mark's color between beats, which the pulse leans towards [pulseColor].
+ * @param pulseColor The color a beat's pulse lends the mark: the primary color, but the [tint] itself on a primary fill,
+ * where the pulse would make the mark vanish into it.
  */
 @Composable
 fun MetronomeIcon(
@@ -67,10 +69,10 @@ fun MetronomeIcon(
     beat: MetronomeIconBeat,
     contentDescription: String?,
     tint: Color = LocalContentColor.current,
+    pulseColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val body = painterResource(Res.drawable.ic_metronome_body)
     val pendulum = painterResource(Res.drawable.ic_metronome_pendulum)
-    val pulseColor = MaterialTheme.colorScheme.primary
     // Read while drawing rather than while composing, so that a pulse repaints the mark instead of recomposing it on
     // every frame. The two layers stand in for Material's Icon, which takes the tint as a composition parameter. The
     // filters are kept per step of the pulse, so that a playing click allocates none once a pulse's steps have been

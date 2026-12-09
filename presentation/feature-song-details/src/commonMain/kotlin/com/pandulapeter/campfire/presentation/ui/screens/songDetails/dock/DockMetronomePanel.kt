@@ -40,9 +40,9 @@ import com.pandulapeter.campfire.presentation.ui.metronome.tempoStepperWidth
  * The dock where the metronome is all it holds (neither diagrams nor scale suggestions): the metronome panel itself,
  * [height] tall, since there is room for it, padded in from the screen's edges by [horizontalPadding]: the tempo stepper
  * with Tap (read only mode's number alone, which sets nothing), the bar as a row of beats as wide as the rest leaves,
- * whose accents are tapped in place (not in read only mode, where they would be written), and play and stop at the end;
- * after [start] where it is given (the one-line instrument card, only where the panel's least width fits beside it,
- * `metronomePanelFitsBesideCard`).
+ * whose accents are tapped in place (not in read only mode, where they would be written), and play and stop at the end
+ * ([DockMetronomeButton]); after [start] where it is given (the one-line instrument card, only where the panel's least
+ * width fits beside it, `metronomePanelFitsBesideCard`).
  */
 @Composable
 internal fun DockMetronomePanel(
@@ -105,11 +105,10 @@ internal fun DockMetronomePanel(
         blockGap = BEAT_GAP,
         onBeatLevelsChanged = metronome.onBeatLevelsChanged.takeIf { tempo.control != null },
     )
-    DockPlayStop(
+    DockMetronomeButton(
         // No pill around it here to round its hover and press, as the tempo chip's does.
         modifier = Modifier.clip(CircleShape),
-        isPlaying = panel.isClickSounding,
-        onClick = metronome.onPlayStop,
+        metronome = metronome,
     )
 }
 

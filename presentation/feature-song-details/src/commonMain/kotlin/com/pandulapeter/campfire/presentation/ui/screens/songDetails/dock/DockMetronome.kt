@@ -26,9 +26,9 @@ import kotlinx.coroutines.flow.Flow
 /**
  * The click as the dock draws it, the screen's rather than a page's: there is one click, and it plays for the page the
  * pager is on or heading for ([MetronomePanelState]: the bar it counts, its accents, and whether it plays, the bar being
- * heard while a page turn waits for its end). [beats] light the beat rows, [iconBeat] swings the tempo chip's metronome
- * mark as the navigation's does (where the visual beat is on), [onPlayStop] starts and stops it, and
- * [onBeatLevelsChanged] writes the accents tapped on a full beat row (the metronome-only dock's).
+ * heard while a page turn waits for its end). [beats] light the beat rows, [iconBeat] swings the metronome mark of its
+ * play and stop ([DockMetronomeButton]) as the navigation's does (where the visual beat is on), [onPlayStop] starts and
+ * stops it, and [onBeatLevelsChanged] writes the accents tapped on a full beat row (the metronome-only dock's).
  */
 @Immutable
 internal class DockMetronome(

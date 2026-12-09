@@ -33,8 +33,7 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   (`PageCountTest`, 640 × 360: 13 pages under the row, 17 beside a panel). **In one column scrolling by itself**, any
   window holding the narrowest column (`MIN_COLUMN_WIDTH`) and the step buttons beside the panel, its side insets left
   out: that song is read by its height and never wider than a column, so the rows would cost every screen lines for
-  nothing. **As wide as the tall tempo chip** (`dockTallTempoChipWidth`, measured at the interface's text size, about
-  132 dp) or two full-size guitar diagrams with 8 dp to spare, whichever is wider, within 8 dp each side
+  nothing. **As wide as the tall tempo chip** (`dockTallTempoChipWidth`, measured at the interface's text size) or two full-size guitar diagrams with 8 dp to spare, whichever is wider, within 8 dp each side
   (`dockPanelWidthOf`); past 176 dp a 1024 × 720 window's songs take a page more (`PageCountTest`).
   The switch travels: the panel slides in as the rows under the song are staged into the scale row alone (below), whose
   scale chips keep their scroll, the end inset passing between them (`PaddingBesidePanel`) so the song's start never
@@ -136,8 +135,8 @@ with the tuner, and the click. The first section's key and capo are the app bar'
 - **It holds the tuner**, built as the tempo chip is (its `control`), so the row reads tune, the diagrams, play: in a row
   the tuner starts the card, at the row's edge, mirroring play and stop at the tempo chip's (`isTunerAtStart`); in the
   side panel's column it ends the card, as play and stop end the chip under it. A round button (`DockTunerButton` over
-  `DockRoundButton`, the play / stop's too) beside the stacked names, the tuner's mark parted by a divider on one line
-  (`DockEndButton`, the chip-high play / stop's too). Only with the Dock's Tuner switch
+  `DockRoundButton`, the click's too) beside the stacked names, the tuner's mark parted by a divider on one line
+  (`DockEndButton`, the chip-high click's too). Only with the Dock's Tuner switch
   on (`SongDetailsTools.isTunerInCard`, the Tuner feature on, never an import preview); it fades and grows in and out
   with the switch. The song's menu holds the tuner wherever the card does not (`isTunerInMenu`). `Dock: tuner`.
 - **On a narrow window** (under 600 dp, `DockLayout.areControlsCompact`) the tall instrument card and tempo chip are
@@ -146,14 +145,18 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   (`dockTallCardMaxWidth`), so a long tuning shrinks and is cut short rather than taking the diagrams' room. The side
   panel keeps the full size.
 - **The tempo chip** (`DockTempoChip`, every part of it opening its sheet but play and stop; never in an import preview,
-  which has no metronome): the metronome mark swinging with the click (where the visual beat is on), then the tempo of
-  the page's stretch (`SongTiming.bpm`), as wide as the widest tempo so play / stop (M) never moves, and a beat row lit
-  while the click plays. Beside diagrams (their row, the side panel's foot) it is tall, one size in both, as tall as a
-  row of the smaller diagrams (`DockLayout.tallTempoChipHeight`, centred in a row of full-size ones), the number over
-  the beats and a round play / stop (`DockRoundPlayStop`), smaller on a narrow window; elsewhere chip-high, play / stop
-  after a divider (`DockPlayStop`). The click is the screen's (`DockMetronome`), not a page's. It opens the Tempo sheet
-  (`DialogType.Tempo`): stepper with Tap, and the song's accents with a round play / stop; not the time signature, which
-  is the file's (Song defaults). Read only mode's opens nothing; the click still plays.
+  which has no metronome): the tempo of the page's stretch (`SongTiming.bpm`), as wide as the widest tempo so play /
+  stop (M) never moves, and a beat row lit while the click plays. Beside diagrams (their row, the side panel's foot) it is
+  tall, one size in both, as tall as a row of the smaller diagrams (`DockLayout.tallTempoChipHeight`, centred in a row of
+  full-size ones), the tempo with its unit ("120 BPM") over the beats and a round play / stop
+  (`DockRoundMetronomeButton`), smaller and the number alone on a narrow window; elsewhere chip-high, the number alone, play / stop after a
+  divider (`DockMetronomeButton`). **Play / stop is the metronome mark**, never a play mark, which a section's backing
+  and auto scroll already draw on the screen (the owner's): it swings with the click where the visual beat is on, and
+  says it sounds without it too, the chip-high one turning primary as the Backing screen's click does, the round one's
+  fill tonal while silent and primary while sounding; the metronome panel's is the chip-high one. The mark is drawn
+  only there, never again before the number. The click is the screen's (`DockMetronome`), not a page's. It opens the
+  Tempo sheet (`DialogType.Tempo`): stepper with Tap, and the song's accents with a round play / stop; not the time
+  signature, which is the file's (Song defaults). Read only mode's opens nothing; the click still plays.
 - **The scale chips** are the Scales section's groups, the home one untitled, the rest under their titles ("Over E7").
   A song with none (a songbook, a song over `MAX_PLAYED_CHORDS` included) has no scale row. A group none of whose
   sections (`SongScaleGroup.sections`) has a line on the screen is faded back as the diagrams are, title and chips, still opening

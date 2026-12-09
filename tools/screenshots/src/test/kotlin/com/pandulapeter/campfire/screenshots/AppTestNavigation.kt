@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.screenshots
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -93,8 +94,14 @@ internal fun AppTestScope.opensPlayingSheet() = SemanticsMatcher("opens the Play
     it.config.getOrNull(SemanticsActions.OnClick)?.label == string(Res.string.song_details_dock_open_playing)
 }
 
-/** Opens the Tempo sheet of the song on screen from its tempo chip in the dock, which is pressed to open it. */
-internal fun AppTestScope.openTempoSheet() = tap(opensTempoSheet())
+/**
+ * Opens the Tempo sheet of the song on screen from its tempo chip in the dock, pressed on its number and beats, a quarter
+ * of the way in: its centre may be play and stop's, which a narrow window's tall chip gives half of it.
+ */
+internal fun AppTestScope.openTempoSheet() {
+    onNode(opensTempoSheet()).performTouchInput { click(Offset(width / 4f, centerY)) }
+    waitForIdle()
+}
 
 /** The dock's tempo chip's number, the one control whose press is said as opening the Tempo sheet. */
 internal fun AppTestScope.opensTempoSheet() = SemanticsMatcher("opens the Tempo sheet") {

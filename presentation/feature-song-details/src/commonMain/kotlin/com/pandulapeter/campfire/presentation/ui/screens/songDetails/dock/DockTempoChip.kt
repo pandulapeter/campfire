@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,23 +47,22 @@ import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_t
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.ui.components.controls.StepperDivider
 import com.pandulapeter.campfire.presentation.ui.metronome.BeatRow
-import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 
 /**
  * The tempo chip in the dock's bottom end corner, ending its row of diagrams (or its one row, or the side panel's foot):
- * the page's tempo ([DockTempo.bpm]) and the bar
- * the click counts as a row of beats lit while it plays (as many as the bar has, a playing stretch's own accents until
- * its bar ends, see [DockMetronome]), on one [DockControlPill] whose every part but play and stop opens the Tempo sheet
- * ([DockTempo.onClick]: the stepper, Tap, and the song's accents, too small to tap here). Read only mode's opens
- * nothing, the click still playing. The number holds the widest tempo's room, so that play and stop never move. The
- * metronome mark stands before it, swinging with the click as the navigation's does ([DockMetronome.iconBeat]): the
- * number alone does not say whose it is.
+ * the page's tempo ([DockTempo.bpm]) and the bar the click counts as a row of beats lit while it plays (as many as the bar
+ * has, a playing stretch's own accents until its bar ends, see [DockMetronome]), on one [DockControlPill] whose every
+ * part but play and stop opens the Tempo sheet ([DockTempo.onClick]: the stepper, Tap, and the song's accents, too small
+ * to tap here). Read only mode's opens nothing, the click still playing. The number holds the widest tempo's room, so
+ * that play and stop never move. Play and stop is the metronome mark, swinging with the click ([DockMetronomeButton]),
+ * which also says whose number it is.
  *
- * [isTall] beside diagrams (the diagram row's, and the side panel's): as tall as a row of them, the number over the beats
- * and play and stop a round button beside them ([DockRoundPlayStop]), one size in both (`DockLayout.tallTempoChipHeight`),
- * its text a size smaller and its button and padding smaller in a narrow window ([isCompact]), as the instrument card is.
- * Otherwise it is as tall as a chip, the beats after the number and play and stop after a divider at its end ([DockPlayStop]). A new
- * number crossfades.
+ * [isTall] beside diagrams (the diagram row's, and the side panel's): as tall as a row of them, the tempo with its unit
+ * ("120 BPM", which there is room for) over the beats and play and stop a round button beside them
+ * ([DockRoundMetronomeButton]), one size in both (`DockLayout.tallTempoChipHeight`), its text a size smaller, without
+ * the unit, and its button and padding smaller in a narrow window ([isCompact]), as the instrument card is: a phone's
+ * diagrams keep the room the unit would take. Otherwise it is as tall as a
+ * chip, the number alone, the beats after it, and play and stop after a divider at its end. A new number crossfades.
  */
 @Composable
 internal fun DockTempoChip(
@@ -105,95 +104,95 @@ internal fun DockTempoChip(
                 verticalArrangement = Arrangement.spacedBy(TALL_GAP, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(lerp(ICON_GAP, COMPACT_ICON_GAP, compactness)), verticalAlignment = Alignment.CenterVertically) {
-                    TempoMark(metronome = metronome, size = lerp(ICON_SIZE, COMPACT_ICON_SIZE, compactness))
-                    val typography = MaterialTheme.typography
-                    TempoNumber(bpm = tempo.bpm, style = dockTallTextStyle(typography.titleMedium, typography.titleSmall, compactness))
-                }
+                val typography = MaterialTheme.typography
+                TempoNumber(bpm = tempo.bpm, style = dockTallTextStyle(typography.titleMedium, typography.titleSmall, compactness), hasUnit = !isCompact)
                 beats(lerp(TALL_BEATS_WIDTH, BEATS_WIDTH, compactness), TALL_BEAT_HEIGHT)
             }
-            DockRoundPlayStop(isPlaying = panel.isClickSounding, size = dockRoundButtonSize(compactness), onClick = metronome.onPlayStop)
+            DockRoundMetronomeButton(metronome = metronome, size = dockRoundButtonSize(compactness))
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TempoMark(modifier = Modifier.padding(start = DOCK_CHIP_PADDING, end = ICON_GAP), metronome = metronome, size = ICON_SIZE)
             TempoNumber(
-                modifier = Modifier.padding(end = BEAT_ROW_GAP),
+                modifier = Modifier.padding(start = DOCK_CHIP_PADDING, end = BEAT_ROW_GAP),
                 bpm = tempo.bpm,
                 style = MaterialTheme.typography.labelLarge,
             )
             beats(BEATS_WIDTH, BEAT_HEIGHT)
             Box(modifier = Modifier.padding(start = BEAT_ROW_GAP)) { StepperDivider() }
-            DockPlayStop(isPlaying = panel.isClickSounding, onClick = metronome.onPlayStop)
+            DockMetronomeButton(metronome = metronome)
         }
     }
 }
 
 /**
- * How wide the tall [DockTempoChip] is, whatever the tempo: the metronome mark and the widest tempo at the interface's
- * text size, which a large system text size widens, over the beats, and the round play and stop beside them. The side
- * panel is at least as wide as this (`dockPanelWidthOf`), the chip standing at its foot.
+ * How wide the tall [DockTempoChip] is, whatever the tempo: the widest tempo with its unit at the interface's text size,
+ * which a large system text size widens, over the beats, and the round play and stop beside them. The side panel is at
+ * least as wide as this (`dockPanelWidthOf`), the chip standing at its foot.
  */
 @Composable
-internal fun dockTallTempoChipWidth(): Dp = DOCK_CHIP_PADDING + maxOf(ICON_SIZE + ICON_GAP + widestTempoWidth(MaterialTheme.typography.titleMedium), TALL_BEATS_WIDTH) + DOCK_CHIP_PADDING + dockRoundButtonSize(compactness = 0f) +
-        dockTallButtonPadding(compactness = 0f)
+internal fun dockTallTempoChipWidth(): Dp = DOCK_CHIP_PADDING + maxOf(widestTempoWidth(MaterialTheme.typography.titleMedium, hasUnit = true), TALL_BEATS_WIDTH) + DOCK_CHIP_PADDING +
+        dockRoundButtonSize(compactness = 0f) + dockTallButtonPadding(compactness = 0f)
 
 /**
- * How wide the chip-high [DockTempoChip] is, whatever the tempo: the metronome mark, the widest tempo at the interface's
- * text size, the beats, and play and stop after a divider. The dock weighs it against the room its row leaves
- * (`dockLayoutOf`'s `scalesFitBesideControls` and `controlsFitPagerBar`).
+ * How wide the chip-high [DockTempoChip] is, whatever the tempo: the widest tempo at the interface's text size, the
+ * beats, and play and stop after a divider. The dock weighs it against the room its row leaves (`dockLayoutOf`'s
+ * `scalesFitBesideControls` and `controlsFitPagerBar`).
  */
 @Composable
-internal fun dockTempoChipWidth(): Dp = DOCK_CHIP_PADDING + ICON_SIZE + ICON_GAP + widestTempoWidth(MaterialTheme.typography.labelLarge) + BEAT_ROW_GAP + BEATS_WIDTH + BEAT_ROW_GAP + DividerDefaults.Thickness + DOCK_END_BUTTON_WIDTH
+internal fun dockTempoChipWidth(): Dp = DOCK_CHIP_PADDING + widestTempoWidth(MaterialTheme.typography.labelLarge, hasUnit = false) + BEAT_ROW_GAP + BEATS_WIDTH + BEAT_ROW_GAP + DividerDefaults.Thickness + DOCK_END_BUTTON_WIDTH
 
-/** How wide the widest tempo is set in [style], the room [TempoNumber] holds whatever the tempo. */
+/**
+ * How wide the widest tempo is set in [style], with its unit where [hasUnit]: the room [TempoNumber] holds whatever the
+ * tempo.
+ */
 @Composable
-private fun widestTempoWidth(style: TextStyle): Dp {
+private fun widestTempoWidth(style: TextStyle, hasUnit: Boolean): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    return remember(measurer, style, density) {
-        with(density) { measurer.measure(text = MetronomePattern.BPM_RANGE.last.toString(), style = style, maxLines = 1).size.width.toDp() }
+    val text = tempoText(MetronomePattern.BPM_RANGE.last, hasUnit)
+    return remember(measurer, style, density, text) {
+        with(density) { measurer.measure(text = text, style = style, maxLines = 1).size.width.toDp() }
     }
 }
 
-/** The metronome mark before the tempo, swinging with the click. */
+/** The tempo as the chip shows it: [bpm] alone, or with its unit where [hasUnit] ("120 BPM"). */
 @Composable
-private fun TempoMark(
-    modifier: Modifier = Modifier,
-    metronome: DockMetronome,
-    size: Dp,
-) = MetronomeIcon(
-    modifier = modifier.size(size),
-    beat = metronome.iconBeat,
-    contentDescription = null,
-    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-)
+private fun tempoText(bpm: Int, hasUnit: Boolean): String =
+    if (hasUnit) stringResource(Res.string.song_details_tempo, bpm.toString()) else bpm.toString()
 
-/** The page's tempo in [style], as wide as the widest tempo, so that what comes after it never moves. */
+/**
+ * The page's tempo in [style], with its unit where [hasUnit], as wide as the widest tempo, so that what comes after it
+ * never moves.
+ */
 @Composable
 private fun TempoNumber(
     modifier: Modifier = Modifier,
     bpm: Int,
     style: TextStyle,
+    hasUnit: Boolean = false,
 ) {
     val description = stringResource(Res.string.song_details_tempo, bpm.toString())
     Box(
-        modifier = modifier.semantics { contentDescription = description },
+        // The unit comes and goes as a resized window crosses the compact width, which glides rather than jumps.
+        modifier = modifier
+            .animateContentSize()
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Text(
             modifier = Modifier.alpha(0f).clearAndSetSemantics {},
-            text = MetronomePattern.BPM_RANGE.last.toString(),
+            text = tempoText(MetronomePattern.BPM_RANGE.last, hasUnit),
             style = style,
+            maxLines = 1,
         )
         AnimatedContent(
-            targetState = bpm,
+            targetState = bpm to hasUnit,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             contentAlignment = Alignment.Center,
-        ) { shownBpm ->
+        ) { (shownBpm, isUnitShown) ->
             Text(
                 modifier = Modifier.clearAndSetSemantics {},
-                text = shownBpm.toString(),
+                text = tempoText(shownBpm, isUnitShown),
                 style = style,
                 maxLines = 1,
             )
@@ -202,10 +201,6 @@ private fun TempoNumber(
 }
 
 private val BEAT_ROW_GAP = 8.dp
-private val ICON_SIZE = 18.dp
-private val ICON_GAP = 6.dp
-private val COMPACT_ICON_SIZE = 16.dp
-private val COMPACT_ICON_GAP = 4.dp
 
 /** As wide as four beats read clearly at, a longer bar's narrowing to fit: the chip is as wide whatever the bar. */
 private val BEATS_WIDTH = 40.dp
