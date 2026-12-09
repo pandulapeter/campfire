@@ -28,7 +28,8 @@ the library's data layer (storage, sync, export, import, backup, and Delete libr
 with its problems drawn, steps per beat on the step grid, and saving grooves: the picker's Built-in, Yours, and From
 songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
 from chords: step 8 is done. Step 9 is built and measured (a groove per section, in the song's one meter and
-tempo; a song's grids played, lit, and regrooved on its screen). Next: fills and feel (step 10). No release ships until the feature is whole. Asked for in
+tempo; a song's grids played, lit, and regrooved on its screen). Under way: lyric sections sung over a grid, and
+hidden grids (step 9b). Next: fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -859,6 +860,60 @@ section while practicing it.
   reached: a scroll made in one frame with no animation (none of the app's gestures is one) is not noticed as the
   reader's.
 
+### 9b. Sung over a grid, and hidden grids
+
+The owner's (2026-12-09, on 100 Folk Celsius' Ohio, whose every verse and chorus repeats the intro's sixteen bars):
+play the whole song without a grid row over every sung line, the chords staying over their syllables; and a grid that
+is not shown, for a song with no intro to name. Under way; each part below is marked **Built** as it lands.
+
+- **A lyric section names the grid it is sung over**: `{x_campfire_bars: Intro}`, or with a groove of its own
+  `{x_campfire_bars: name="Intro" backing="folk"}` (read as a style line's value is: all quoted attributes, else the
+  whole value is the name). A directive of its own, since an attribute on `{start_of_verse}` is drawn as the label by
+  other programs and an unnamed paragraph has no start line. It belongs to the lyric section it stands in (an
+  environment, or the paragraph it heads), cuts nothing, is no custom metadata, and is ignored in a section holding a
+  grid of its own. The name is a grid's label, else the name of the section an unlabelled grid stands in
+  (`{start_of_intro}`), the first match in the file, any case; a name matching nothing plays nothing. Stored values:
+  the directive name and `name`, `backing`.
+- **Only a grid plays, still.** The section borrows the grid's heard bars (repeats expanded), so every duration is
+  written, never guessed. The loop is the song's plays in its order (`:libs:chordpro`, the one heard order the loop, the
+  song's screen, and the chord lane all read, replacing their three copies): each shown grid at its place, each sung
+  section's grid again at the section's place, a recalled chorus sung over a grid playing it again. A play is named by
+  its grid's environment and, sung, by the ordinal of its directive in the file, so a grid played twice lights only
+  where it is heard.
+- **A hidden grid is a progression, not a part of the song**: `x_campfire_hidden="true"` on its start line (a stored
+  value; kept by every writer as any attribute, absent when shown). It is not drawn (song details, the editor's
+  preview, the PDF; a section left empty by it goes with its heading) and not played at its own place: it only lends
+  its bars. So nothing ever plays that the reader cannot see. An older reader, and another program, draws the grid and
+  plays it once: more shown, nothing lost.
+- **On the song's screen** a sung section has the play chip and the groove chip on its heading, as a section of lone
+  rows has (its pill, an unnamed paragraph's chevron-only one, or its card's title). Its groove is the directive's
+  `backing`, else its grid's, else the song's; picking one writes the attribute.
+- **The chord heard is lit over its syllable, and the page follows the lyric line**: the section's chords in order are
+  matched to the grid's chord changes (neighbours of one name merged on both sides); where they match one to one, each
+  chord over the lyrics has its bars, lit as a grid's bar is and followed as a grid line is. Where they do not, the
+  section still plays and is followed as a whole, nothing lit. This reads the lyrics for display alone; what plays
+  is the grid.
+- **Edit backing's chart is the song's parts in order**, each with what plays under it: a grid with its bars as today,
+  a lyric section as one row ("Verse 1 · sung over Intro", or "no backing"), whose sheet picks the grid (None first,
+  the grids whose chords match the section's listed first) and the groove. A hidden grid is a section like any other
+  with an eye-off mark and "Not shown in the song" on its head; its sheet has **Show in the song**, saying when off
+  that it is neither drawn nor played by itself. Where lyric sections with no backing have the chords of a grid, the
+  chart offers them in one press ("7 parts have Intro's chords: sing them over it"). The Backing screen's own draft has
+  no lyrics and is unchanged.
+- **The writers keep the names true**: renaming a grid renames the directives naming it, removing one removes them,
+  renaming or removing a groove reaches a directive's `backing`, and a groove only a directive plays counts as played.
+- **Chart from chords** gains **Show the chart in the song**, off by default: the sections of one chord sequence share
+  one hidden grid, named for the first of them, and every such section is sung over it, so a song of seven identical
+  parts gets sixteen bars to correct, once. On, it writes the chart above the song as before.
+- Strings in every language, breadcrumbs (kinds and counts), unit tests for the reader, the writers, the plays, and the
+  matching, and a UI test: a verse sung over the intro plays from its chip, its chord lit and its line followed, and a
+  hidden grid is not drawn.
+
+**Reaches step 10:** a span is a play, so a sung section's tempo is the one in force at its own place and its meter its
+grid's; the directive stands inside its section, so the section edits that must learn to carry `{tempo}` and `{time}`
+lines have nothing to carry for it. A song's `chain` has no use left (the lyric sections are the chain), which settles
+its drop.
+
 ### 10. Fills and feel
 
 - **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and
@@ -937,6 +992,8 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   - The Visual / Text toggle: the shared field moved, the problem reader, and the typing history: 2 to 3 hours more.
 - **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it (the groove per
   section built).
+- **Sung over a grid, and hidden grids** (step 9b): 2.5 to 4 hours more, the format and the plays, the song's screen,
+  then Edit backing's chart.
 - **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
   it, then fills; the new drums need the owner's listening on top.
   - The engine's tempo and meter map (the loop, the sequencer, the beats, the playhead, the click, and the count-in over
