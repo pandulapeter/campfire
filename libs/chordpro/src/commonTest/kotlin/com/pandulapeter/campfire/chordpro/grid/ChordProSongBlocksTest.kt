@@ -197,4 +197,14 @@ class ChordProSongBlocksTest {
         assertEquals(listOf("A", "C", "B"), names(moved))
         assertEquals(1, moved.lines().count { it == "{tempo: fast}" })
     }
+
+    @Test
+    fun `a long song’s blocks are read in time growing with its length`() {
+        fun songOf(blocks: Int) = "{title: Song}\n" + (0 until blocks).joinToString("\n") {
+            "\n{start_of_verse: V$it}\n[G]Words [C]here\n\nMore words\n{end_of_verse}\n\n{start_of_grid}\n| G |\n{end_of_grid}\n\n{chorus}"
+        }
+        // Each section's lines, grids, or recalls looked for over the whole song takes time growing with the square of its blocks.
+        assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::songOf) { ChordProSongBlocks.blocksOf(it) }
+        assertEquals(3 * 64, ChordProSongBlocks.blocksOf(songOf(64)).size)
+    }
 }

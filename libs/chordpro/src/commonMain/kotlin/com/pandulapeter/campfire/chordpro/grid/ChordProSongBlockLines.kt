@@ -19,15 +19,18 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
  */
 internal object ChordProSongBlockLines {
 
-    fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, firstLine: Int, lastLine: Int): List<SongBlockLine> {
+    /** The lines of a block among [scanned] (in order of their lines) from the one at [from] until the written line [lastLine]. */
+    fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int): List<SongBlockLine> {
         val lines = mutableListOf<SongBlockLine>()
         var blank: Int? = null
-        scanned.forEach { line ->
-            if (line.index !in firstLine..lastLine || line.isSourceComment || line.directive != null) return@forEach
-            if (line.isDelegated || isLineMode(line.environment)) return@forEach
+        for (at in from until scanned.size) {
+            val line = scanned[at]
+            if (line.index > lastLine) break
+            if (line.isSourceComment || line.directive != null) continue
+            if (line.isDelegated || isLineMode(line.environment)) continue
             if (line.trimmed.isEmpty()) {
                 if (blank == null && lines.isNotEmpty()) blank = line.index
-                return@forEach
+                continue
             }
             blank?.let { lines += SongBlockLine(line = it, lyrics = null) }
             blank = null

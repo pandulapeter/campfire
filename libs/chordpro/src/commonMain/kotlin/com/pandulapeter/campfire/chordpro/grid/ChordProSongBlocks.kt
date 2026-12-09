@@ -47,15 +47,16 @@ public object ChordProSongBlocks {
                 lastLine = lastLineOf(lines, group.firstLine, group.endLine),
                 type = first.type,
                 label = first.label,
-                environment = if (group.isExplicit) scanned.firstOrNull { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null,
-                grids = spans.filter { it.start in group.firstLine..group.endLine }.map { it.environment },
-                lines = ChordProSongBlockLines.linesOf(scanned, group.firstLine, group.endLine),
+                environment = if (group.isExplicit) scanned.getOrNull(scannedAt(scanned, group.startLine))?.takeIf { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null,
+                grids = gridsOf(spans, group.firstLine, group.endLine),
+                lines = ChordProSongBlockLines.linesOf(scanned, scannedAt(scanned, group.firstLine), group.endLine),
             )
         }
         val recallBlocks = song.blocks.indices.filter { song.blocks[it] is ChordProBlock.ChorusRecall }
         val recallLines = scanned.filter { !it.isSourceComment && !it.isDelegated && it.directive?.name == "chorus" }
         val recalls = recallLines.zip(recallBlocks).mapNotNull { (line, block) ->
-            if (sections.any { line.index in it.firstLine..it.lastLine }) return@mapNotNull null
+            val before = sections.binarySearchBy(line.index) { it.firstLine }.let { if (it >= 0) it else -it - 2 }
+            if (sections.getOrNull(before)?.let { line.index <= it.lastLine } == true) return@mapNotNull null
             SongBlock(
                 section = null,
                 recall = block,
@@ -180,6 +181,15 @@ public object ChordProSongBlocks {
         val next = lines.getOrNull(after + 1)
         val trailing = if (next != null && next.isNotBlank()) listOf("") else emptyList()
         return lines.subList(0, after + 1) + listOf("") + added + trailing + lines.subList(after + 1, lines.size)
+    }
+
+    /** Where the first of [scanned] (in order of their lines) at or after the written line [line] stands among them. */
+    private fun scannedAt(scanned: List<ChordProLineScanner.ScannedLine>, line: Int) = scanned.binarySearchBy(line) { it.index }.let { if (it >= 0) it else -it - 1 }
+
+    /** The environment of every grid of [spans] (in order of their lines) starting from [firstLine] to [lastLine]. */
+    private fun gridsOf(spans: List<GridEnvironmentSpan>, firstLine: Int, lastLine: Int): List<Int> {
+        val from = spans.binarySearchBy(firstLine) { it.start }.let { if (it >= 0) it else -it - 1 }
+        return (from until spans.size).asSequence().map(spans::get).takeWhile { it.start <= lastLine }.map { it.environment }.toList()
     }
 
     /**
