@@ -17,7 +17,7 @@ and revert all edit the field (one undo step each).
 
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
-  Text / Preview / Visual, the two controls that do not write at the caret, so they stay when the rest folds.
+  Text / Visual / Preview, the two controls that do not write at the caret, so they stay when the rest folds.
 - **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The editor
   opens on Text or Visual, whichever was last picked (`UserPreferences.isEditorVisualShown`, the device's; Preview is
   never remembered), so the song menu has one Edit song file. Visual is offered whatever the Backing tracks switch says

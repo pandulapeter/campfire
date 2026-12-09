@@ -30,7 +30,6 @@ internal fun EditorToolbarToggle(
     modifier: Modifier = Modifier,
     isExpanded: Boolean,
     isLabeled: Boolean,
-    isEnabled: Boolean,
     onToggled: () -> Unit,
 ) {
     val label = stringResource(if (isExpanded) Res.string.song_editor_hide_shortcuts else Res.string.song_editor_show_shortcuts)
@@ -45,7 +44,6 @@ internal fun EditorToolbarToggle(
         // "Show" becoming a "Hide" would move the segments next to it on every tap.
         TextButton(
             modifier = modifier,
-            enabled = isEnabled,
             onClick = onToggled,
             colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
         ) {
@@ -57,7 +55,6 @@ internal fun EditorToolbarToggle(
         CampfireIconButton(
             modifier = modifier,
             label = label,
-            enabled = isEnabled,
             onClick = onToggled,
             content = icon,
         )

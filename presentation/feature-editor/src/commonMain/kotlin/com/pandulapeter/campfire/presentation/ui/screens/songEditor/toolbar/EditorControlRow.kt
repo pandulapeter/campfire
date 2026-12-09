@@ -10,7 +10,13 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
 
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -34,7 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 
 /**
- * The editor's control row: transposing, switching pane (Text, Preview, and Visual) and
+ * The editor's control row: transposing, switching pane (Text, Visual, and Preview) and
  * folding the insertions away, the things here that do not write at the caret, and so the ones that stay when the
  * insertions leave.
  */
@@ -54,8 +60,8 @@ internal fun EditorControlRow(
     val layoutDirection = LocalLayoutDirection.current
     val options = listOf(
         EditorPanes.EDIT to stringResource(Res.string.backing_view_text),
-        EditorPanes.PREVIEW to stringResource(Res.string.song_editor_preview),
         EditorPanes.VISUAL to stringResource(Res.string.backing_view_visual),
+        EditorPanes.PREVIEW to stringResource(Res.string.song_editor_preview),
     )
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     ControlRowLayout(
@@ -82,20 +88,25 @@ internal fun EditorControlRow(
             shouldApplyPadding = false,
             onSelected = onPanesSelected,
         )
-        // Disabled rather than hidden over a preview or the backing, so that the segments next to it do not change
-        // width under the finger that has just picked one of them.
-        EditorToolbarToggle(
-            modifier = placement,
-            isExpanded = isToolbarExpanded,
-            isLabeled = isToolbarToggleLabeled,
-            isEnabled = panes.isFieldShown,
-            onToggled = onToolbarToggled,
-        )
+        // Only the text has Shortcuts to fold. The slot stays, empty, so the layout always has its three children.
+        Box(modifier = placement) {
+            AnimatedVisibility(
+                visible = panes.isFieldShown,
+                enter = fadeIn() + expandHorizontally(),
+                exit = fadeOut() + shrinkHorizontally(),
+            ) {
+                EditorToolbarToggle(
+                    isExpanded = isToolbarExpanded,
+                    isLabeled = isToolbarToggleLabeled,
+                    onToggled = onToolbarToggled,
+                )
+            }
+        }
     }
 }
 
 /**
- * The stepper, the pane choice, and the toggle, in one line where the choice keeps every label whole
+ * The stepper, the pane choice, and the toggle (gone but for Text), in one line where the choice keeps every label whole
  * ([choiceMinWidth]) beside the other two, as in a tablet's or a desktop's window. Where it would not (a phone, a long
  * translation), the choice takes a line of its own under them, the toggle staying at the end of the
  * first: a label cut short would leave a pane nobody can tell what it is. Either way the choice is not the whole of a
@@ -113,7 +124,9 @@ private fun ControlRowLayout(
     val stepper = stepperMeasurable.measure(loose)
     val toggle = toggleMeasurable.measure(loose)
     val spacing = CONTROL_SPACING.roundToPx()
-    val roomBeside = constraints.maxWidth - stepper.width - toggle.width - 2 * spacing
+    // The gap before the toggle closes with it as it leaves (only the text has one), so the choice widens smoothly.
+    val toggleSpacing = minOf(spacing, toggle.width)
+    val roomBeside = constraints.maxWidth - stepper.width - toggle.width - spacing - toggleSpacing
     val isOnItsOwnLine = roomBeside < choiceMinWidth.roundToPx()
     // The row's end padding is the toggle's alone, whose touch target reaches past its chevron: a line of segments
     // ends as far from the edge as the stepper starts from the other.
@@ -128,7 +141,7 @@ private fun ControlRowLayout(
             choice.placeRelative(0, firstLineHeight + spacing)
         } else {
             choice.placeRelative(stepper.width + spacing, (firstLineHeight - choice.height) / 2)
-            toggle.placeRelative(stepper.width + spacing + choice.width + spacing, (firstLineHeight - toggle.height) / 2)
+            toggle.placeRelative(stepper.width + spacing + choice.width + toggleSpacing, (firstLineHeight - toggle.height) / 2)
         }
     }
 }

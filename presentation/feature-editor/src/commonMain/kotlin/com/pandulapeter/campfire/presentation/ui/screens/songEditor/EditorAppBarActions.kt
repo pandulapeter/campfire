@@ -68,7 +68,6 @@ internal fun RowScope.EditorAppBarActions(
         EditorToolbarToggle(
             isExpanded = isToolbarExpanded,
             isLabeled = false,
-            isEnabled = true,
             onToggled = onToolbarToggled,
         )
     }

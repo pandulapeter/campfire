@@ -73,5 +73,5 @@ The editor's Shortcuts rows and its control row.
 - Windows whose shorter side is under 600dp open with the Shortcuts folded (shorter side, not width class: a phone on
   its side is "wide" but has the least height). On small screens and short windows they fold once when the keyboard
   appears; closing it does not restore them. The chevron stays reachable while typing.
-- Over a preview the chevron is disabled, not hidden, so the segments keep their width. Above compact width it is
-  labelled "Shortcuts" (a noun, so its width doesn't change as it turns).
+- The chevron is there on Text alone, leaving (and coming back) animated, its gap closing with it. Above compact width
+  it is labelled "Shortcuts" (a noun, so its width doesn't change as it turns).
