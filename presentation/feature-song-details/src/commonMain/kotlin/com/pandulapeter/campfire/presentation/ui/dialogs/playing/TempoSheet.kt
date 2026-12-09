@@ -149,7 +149,7 @@ fun TempoSheet(
                     },
                 )
                 TempoPlayStopButton(
-                    isPlaying = panel.isPlaying,
+                    isPlaying = panel.isClickSounding,
                     onClick = {
                         println("Tempo sheet: click toggled")
                         metronomeController.toggleMetronome()

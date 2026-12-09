@@ -24,6 +24,8 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
@@ -39,9 +41,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * A song's backing on its screen: a grid's play button starts the engine on the song's bars and lights the bar heard; the
- * Backing tracks switch takes it away; a section's groove picked from its chip is written into the file at once; and
- * read only mode keeps the play button but not the picking.
+ * A song's backing on its screen: a grid's play button starts the engine on the song's bars and lights the bar heard;
+ * the dock's click offers play under it, its clicks being silent; the Backing tracks switch takes it away; a section's
+ * groove picked from its chip is written into the file at once; and read only mode keeps the play button but not the
+ * picking.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingTest {
@@ -54,6 +57,8 @@ internal class SongBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.bars, "The engine was not handed the grid’s bars.")
         onNode(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()).assertExists("Playing did not turn the button to Stop.")
+        onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The dock’s click offered Stop under a backing played without clicks.")
+        onNode(hasContentDescription(string(Res.string.metronome_stop)) and hasClickAction()).assertDoesNotExist()
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitForIdle()
         val firstBarLit = screen()

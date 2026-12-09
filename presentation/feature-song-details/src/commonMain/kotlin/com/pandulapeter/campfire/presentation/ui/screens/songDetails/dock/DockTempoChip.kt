@@ -112,7 +112,7 @@ internal fun DockTempoChip(
                 }
                 beats(lerp(TALL_BEATS_WIDTH, BEATS_WIDTH, compactness), TALL_BEAT_HEIGHT)
             }
-            DockRoundPlayStop(isPlaying = panel.isPlaying, size = dockRoundButtonSize(compactness), onClick = metronome.onPlayStop)
+            DockRoundPlayStop(isPlaying = panel.isClickSounding, size = dockRoundButtonSize(compactness), onClick = metronome.onPlayStop)
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,7 +124,7 @@ internal fun DockTempoChip(
             )
             beats(BEATS_WIDTH, BEAT_HEIGHT)
             Box(modifier = Modifier.padding(start = BEAT_ROW_GAP)) { StepperDivider() }
-            DockPlayStop(isPlaying = panel.isPlaying, onClick = metronome.onPlayStop)
+            DockPlayStop(isPlaying = panel.isClickSounding, onClick = metronome.onPlayStop)
         }
     }
 }

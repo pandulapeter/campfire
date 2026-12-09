@@ -108,7 +108,7 @@ internal fun DockMetronomePanel(
     DockPlayStop(
         // No pill around it here to round its hover and press, as the tempo chip's does.
         modifier = Modifier.clip(CircleShape),
-        isPlaying = panel.isPlaying,
+        isPlaying = panel.isClickSounding,
         onClick = metronome.onPlayStop,
     )
 }

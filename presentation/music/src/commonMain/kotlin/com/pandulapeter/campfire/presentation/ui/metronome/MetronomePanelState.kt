@@ -24,12 +24,16 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
  *
  * @param timeSignature The bar the click counts, which the accents tapped on the panel are stored under: the song's own on
  *   a song, the signature's on the Metronome tab.
+ * @param isPlaying Whether the engine counts, which the beats light with: a backing played without its clicks counts too.
+ * @param isClickSounding Whether clicks are heard, which a play button shows as its stop: under a backing played without
+ *   them, pressing it brings the clicks in ([MetronomeController.toggleMetronome]), so it offers play.
  */
 @Immutable
 data class MetronomePanelState(
     val timeSignature: TimeSignature,
     val beatLevels: List<BeatLevel>,
     val isPlaying: Boolean,
+    val isClickSounding: Boolean,
     val isFlashEnabled: Boolean,
 )
 
@@ -60,6 +64,7 @@ fun rememberMetronomePanelState(
         beatLevels = barBeingLeft?.let { pattern -> List(pattern.timeSignature.beats) { index -> pattern.beatLevel(index) } }
             ?: settings.beatLevelsOf(timeSignature, songBeatLevels = (context as? MetronomeContext.Song)?.let { songBeatLevels[it.songFileName] }),
         isPlaying = playback is MetronomePlayback.Playing,
+        isClickSounding = (playback as? MetronomePlayback.Playing)?.pattern?.isClickSounding == true,
         isFlashEnabled = settings.isVisualBeatEnabled,
     )
 }
