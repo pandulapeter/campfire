@@ -148,6 +148,22 @@ With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each 
 and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. The groove
 picker (`SongGroovePickerHost`) offers Edit backing; read only mode only plays.
 
+- **A section's play chip plays the song from there** (`SongBackingSection`, its first bar `SongGridBacking.firstBarOf`):
+  the count-in, then that section, the whole song still the loop, round to its start after its last bar. Pressed while
+  the song plays, another section's chip moves it there at the next bar line, with no count-in (the player is in time);
+  only the chip of the section heard shows stop, the one pressed the wait until its first bar is heard
+  (`songSectionPlayStateOf`, tested).
+- **The page follows the line heard** (`BackingFollowEffect`; the line found by `SongRows.pieceOfGridLine`): only once
+  it is out of view, as `backingFollowTargetOf` decides (tested): in pages the page turns to the stop holding it (or, in
+  a stop taller than the screen, to the line under the top fade), in one column the line is kept between the top fade and
+  three quarters down, brought a third of the way down when it leaves; each move animated as a pedal's step is.
+- **The reader always wins** (`BackingFollow`, tested): a drag, a fling, a wheel, a pedal or a key's step while a section
+  is heard suspends following, so the next section can be read ahead or a fold opened, until the backing is heard in
+  another section, which it goes back to. Scroll events are only observed (`isScrollInProgress`), never taken; the
+  following's own move and a new layout being followed do not count, nor a move before any bar is heard (the count-in).
+  Breadcrumbs: `Backing follow: suspended by the reader`, `… resumed in another section`.
+- **No scrolling by itself while a backing plays** (`autoScroll/`): following is the backing's.
+
 ## Keeping the display on
 
 `Modifier.keepScreenOn()` on the root: a song is read with both hands on the instrument. On the web a Screen Wake Lock

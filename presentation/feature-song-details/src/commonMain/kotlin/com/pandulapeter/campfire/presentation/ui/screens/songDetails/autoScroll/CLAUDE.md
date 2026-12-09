@@ -60,6 +60,10 @@ the next share a height, so any motion takes away what is still to be read.
   what covered it has gone. **A chord's or a scale's sheet only pauses it** (`AutoScrollCover`, tested: over song
   details they open only from the dock, and one opened from another is still one): it plays on once the sheet is put
   away, unless anything else stopped it meanwhile (another cover, the page, `ON_STOP`). Breadcrumbs: `Auto scroll: …`.
+- **A song's backing playing takes it away** (`SongAutoScrolling.isTakenByBacking`, `followBacking`): a playing column
+  stops as the backing starts (`Auto scroll: stopped by a backing`), and the button is disabled, saying why, until the
+  backing stops; it never starts again by itself, and the speed is not touched. The page follows the backing's line
+  instead (`../CLAUDE.md`, "A song's backing").
 - **The first step back while it plays stops it**; only the next leaves the screen. The back gesture is the screen's own
   `NavigationBackHandler`, so a predictive one turns the button to play while dragged (and back if cancelled); Escape
   reaches it through `Navigator.navigateBack` (`AutoScrollPlayback`), the web's Back through a history entry of its own

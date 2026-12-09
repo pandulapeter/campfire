@@ -817,7 +817,7 @@ section while practicing it.
     with a style is walked again, the one cost left to it.
 - **Built: the backing on a song's screen** (the owner's ruling of 2026-12-08: keep it simple, no groove editor
   there). Every grid heading that plays a chord (a header pill, a lone grid's name, a grid run's fold row) has two chips
-  after it, as tall as the heading so no page is added: **play / stop** (the whole song's grids, one song at a time,
+  after it, as tall as the heading so no page is added: **play / stop** (the whole song's grids from that section on, one song at a time,
   `SongBackingPlayback`) and **the groove** that grid plays (its own filled, the song's outlined, else "Automatic"),
   which opens the groove picker ("Song's groove" first; Edit backing in its header) and writes the pick into the file
   at once (`withSectionGroove` through `SongTextStore.editSongText`, no undo: song writes have none). The play mark is a
@@ -825,7 +825,7 @@ section while practicing it.
   then Stop; the Backing screen's Play has the same marks (`BackingPlayMark`). The bar heard is lit in the song view,
   crossfading bar to bar, read only by the line's drawing. The song's transposition, capo (`backingPitchOf`), and
   per-device tempo apply, heard from the next beat as they or the text change. A song paged away from stops; Edit
-  backing and other screens stop it (`SoundLifetime`); pedal stepping and auto scroll are untouched.
+  backing and other screens stop it (`SoundLifetime`); pedal stepping is untouched (auto scroll and following: below).
 - **Settled**: the dock got no play button (its chip widths are measured into the page budget); the grid's head is
   where it is read. Read only mode keeps play and hides the groove chips (a lone unlabelled grid is named, chevron-less,
   to hold its play chip); the Backing page (count-in and mix) is on song details' Preferences in every mode while
@@ -845,6 +845,19 @@ section while practicing it.
   engine's bar line and the click's accent coming with it (`Accompaniment.shortBars`, the smallest part of step 10's
   meter map); `| C G |` stays a whole bar. Not reached: the importer writes a named part (`Instrumental`) as a comment
   over an unlabelled grid, and drops the source's tempo, key, and meter line.
+- **Built: play from a section, and follow the line played** (the owner's, 2026-12-09). Each play chip plays the song
+  from its section's first bar after the count-in, the whole song still the loop (the engine's `Accompaniment.startBar`,
+  read only where a loop starts); another section's chip pressed while it plays moves it there at the next bar line, an
+  update from the next bar with no count-in (a press during the count-in ends it at that bar line). Only the section
+  heard shows stop; the one pressed shows the wait until its first bar is heard. While it plays, song details keeps the
+  grid line heard in view: the page turned to it as it leaves the page, in one column a calm move bringing it a third of
+  the way down once it leaves the band from the top fade to three quarters down; the column's scrolling by itself is
+  taken away (disabled, saying why) until it stops, nothing written. The reader moving the song (a drag, a fling, a
+  wheel, a pedal or a key) suspends following until the backing enters another section, then it goes back to the line:
+  looking ahead is never fought, and scroll events are only observed. The decisions are pure and tested
+  (`songSectionPlayStateOf`, `BackingFollow`, `backingFollowTargetOf`), with a UI test (`SongBackingFollowTest`). Not
+  reached: a scroll made in one frame with no animation (none of the app's gestures is one) is not noticed as the
+  reader's.
 
 ### 10. Fills and feel
 

@@ -42,8 +42,11 @@ rules are `ui/metronome/CLAUDE.md`'s).
 
 - **A song's backing on its screen** (`SongBackingPlayback`, the controller's): one song at a time by file name, its
   text at the song's pitch and per-device tempo (`sourceOf`), updated from the next beat, let go of however the player
-  stops. `songGridBackingOf` names each grid's groove and finds the loop's bar among the drawn ones; a section's groove
-  picked there is written at once (`SongSectionGrooves`, `SongBackingText.withSectionGroove`). The play mark
+  stops. A section plays it from its first bar (`BackingPlayer.start`'s `startBar`, the engine's `Accompaniment.startBar`),
+  or moves a playing one there at the next bar line (`moveTo`, an update from the next bar with no count-in); the player
+  keeps that bar on every pattern it hands the engine, since an update from the next beat made while a move waits for
+  its bar line replaces it. The section pressed is `pending` until its first bar is heard. `songGridBackingOf` names
+  each grid's groove and finds the loop's bar among the drawn ones; a section's groove picked there is written at once (`SongSectionGrooves`, `SongBackingText.withSectionGroove`). The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 
 ## The draft
