@@ -13,35 +13,28 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_section_expand
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
-import kotlin.test.assertTrue
 
 /**
- * A song's fold headers on song details, where a tap is the song's to step: a header folds and unfolds only on a long
- * press, never on a tap. The header of the song's first section, on its first page, stands in for them all.
+ * A song's fold headers on song details, where a tap anywhere else steps the song: a tap on a header folds and unfolds it
+ * at once, and turns no page. The header of the song's first section, on its first page, stands in for them all.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SectionFoldTest {
 
     @Test
-    fun `a tap leaves a header as it is, folded or not, and its long press folds and unfolds it`() = runAppTest(songs = listOf(LONG_SONG_FILE)) {
+    fun `a tap on a header folds it and a second one unfolds it`() = runAppTest(songs = listOf(LONG_SONG_FILE)) {
         openSong(LONG_SONG_TITLE)
         val header = hasText(INTRO) and hasClickAction()
         tap(header)
-        assertTrue(!isIntroFolded(), "A tap on an unfolded header folded it.")
-        onNode(header).performTouchInput { longClick() }
         waitForIdle()
         waitUntil { isIntroFolded() }
         tap(header)
-        assertTrue(isIntroFolded(), "A tap on a folded header unfolded it.")
-        onNode(header).performTouchInput { longClick() }
         waitForIdle()
         waitUntil { !isIntroFolded() }
     }

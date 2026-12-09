@@ -111,9 +111,9 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 - A plain paragraph, and the rest of a section a chorus recall cut, get a chevron-only pill, named for screen readers by
   its first lyric. The preview folds nothing but draws that pill, so it lays out like details. A chorus has no pill and
   folds from its whole title row.
-- **On song details a tap is the song's** (`FoldGestures`): a header takes none, folded or not, so it steps; a long
-  press, a right click, or a mouse's click on its chevron folds or unfolds it at once, with no menu between. Screen
-  readers keep the toggle as its action.
+- **A tap or click on a header folds or unfolds it at once** (`FoldGestures`), and so does a right click, with no menu
+  between; on song details the header keeps that tap, so it never steps the song (everywhere else on the song does).
+  Where there is no toggle (performance mode, read only mode) the header takes nothing and steps like the rest.
   Buttons inside the song (a missing picture's, the part picker, the cut-song notice) keep their taps; chord names in
   the lyrics have no gesture. Breadcrumbs (kinds only): `Fold: …`, and `Picture: …`.
 - A fold re-measures only its section, and is staged (`FoldStage`): a fold fades its body out in place first and is

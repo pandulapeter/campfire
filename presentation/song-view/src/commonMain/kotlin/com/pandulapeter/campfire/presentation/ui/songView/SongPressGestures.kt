@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 
 /**
@@ -47,22 +46,6 @@ internal fun Modifier.onLongPress(onLongPress: () -> Unit): Modifier {
             // Only the release is taken, which tells the song's tap that the press was answered here: a slide taken as
             // well would read to it as a drag the system cancelled.
             waitForUpOrCancellation()?.consume()
-        }
-    }
-}
-
-/** Calls [onClick] for a click of a mouse, taking the press so that nothing under it answers it; a touch is left alone. */
-@Composable
-internal fun Modifier.onMouseClick(onClick: () -> Unit): Modifier {
-    val currentOnClick by rememberUpdatedState(onClick)
-    return pointerInput(Unit) {
-        awaitEachGesture {
-            val down = awaitFirstDown()
-            if (down.type != PointerType.Mouse) return@awaitEachGesture
-            down.consume()
-            val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-            up.consume()
-            currentOnClick()
         }
     }
 }

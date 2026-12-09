@@ -66,8 +66,8 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERT
  * **Every section with a header folds from it** ([foldedRuns]), so that a song can be read as the handful of parts that
  * are still to be learned: the pill is the toggle, its chevron after the name, and on a card the whole title row is,
  * its chevron at the far end the way an expandable card carries it — so that a folded chorus is a slim card of its
- * own that still stands out, and pressing anywhere along its top answers, as [FoldGestures] has it (on song details
- * only to a long press or a mouse on its chevron, folded or not, a tap stepping the song). A section with no header
+ * own that still stands out, and pressing anywhere along its top answers, as [FoldGestures] has it (a tap on it never
+ * stepping the song on song details). A section with no header
  * has nothing to fold it from, except one that is nothing but tablature or a grid, which gets a toggle named after that.
  *
  * Inside a section every run of tablature and every run of a chord grid folds on its own as well, since a solo written
@@ -430,7 +430,7 @@ private fun CardTitleRow(
     style: TextStyle,
     chevronSize: Dp,
     backingPlace: BackingPlace?,
-) = FoldGestures(toggle = toggle) { gestures, chevronGestures ->
+) = FoldGestures(toggle = toggle) { gestures ->
     SectionTitle(
         modifier = Modifier
             .fillMaxWidth()
@@ -442,7 +442,6 @@ private fun CardTitleRow(
         style = style,
         chevronSize = chevronSize,
         isChevronAtEnd = true,
-        chevronModifier = chevronGestures,
         afterHeader = { GridBackingControls(place = backingPlace, style = style) },
     )
 }

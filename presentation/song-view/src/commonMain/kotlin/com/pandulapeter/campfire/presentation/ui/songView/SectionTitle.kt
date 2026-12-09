@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.UNNAMED_SECTION_HEAD
 /**
  * A section's name, followed by the chevron that folds it where it can be folded; only the chevron for a section with
  * no name ([UNNAMED_SECTION_HEADER]), or the room for it where it cannot. [chevronDescription] names the chevron instead
- * of the default "Hide the section", and [chevronModifier] is what it is pressed by ([FoldGestures]). [afterHeader] stands
+ * of the default "Hide the section"; the row it stands in is what is pressed ([FoldGestures]). [afterHeader] stands
  * right after the name (a grid's backing controls), the chevron still at the far end where it is there.
  */
 @Composable
@@ -42,7 +42,6 @@ internal fun SectionTitle(
     chevronSize: Dp,
     isChevronAtEnd: Boolean = false,
     chevronDescription: String? = null,
-    chevronModifier: Modifier = Modifier,
     afterHeader: @Composable () -> Unit = {},
 ) = Row(
     modifier = modifier,
@@ -72,8 +71,7 @@ internal fun SectionTitle(
                 .padding(start = if (header == UNNAMED_SECTION_HEADER) 0.dp else FOLD_CHEVRON_GAP)
                 .size(chevronSize)
                 // Read only mode takes the chevrons away and brings them back as a staged change of the song (SongChange).
-                .graphicsLayer { alpha = foldChevronAlpha(change) }
-                .then(chevronModifier),
+                .graphicsLayer { alpha = foldChevronAlpha(change) },
             kind = null,
             isExpanded = it.isExpanded,
             tint = MaterialTheme.colorScheme.primary,

@@ -12,7 +12,6 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- Section expand / collapse: bring back single-click folding. Folding should be disabled in Performance mode
 - Chords bottom sheet - FAB side padding should be improved
 - Drive sync test: Remove the Google account from an Android device while connected; it may retry as "network" forever instead of
   showing a failed connection.

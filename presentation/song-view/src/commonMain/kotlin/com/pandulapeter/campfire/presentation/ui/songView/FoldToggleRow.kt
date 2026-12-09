@@ -42,7 +42,7 @@ internal fun FoldToggleRow(
     toggle: FoldToggle?,
     style: TextStyle,
     chevronSize: Dp,
-) = FoldGestures(toggle = toggle) { gestures, chevronGestures ->
+) = FoldGestures(toggle = toggle) { gestures ->
     Row(
         modifier = modifier
             .offset(x = -FOLD_TOGGLE_HORIZONTAL_PADDING)
@@ -58,7 +58,7 @@ internal fun FoldToggleRow(
         )
         if (toggle != null) {
             FoldChevron(
-                modifier = Modifier.padding(start = FOLD_CHEVRON_GAP).size(chevronSize).then(chevronGestures),
+                modifier = Modifier.padding(start = FOLD_CHEVRON_GAP).size(chevronSize),
                 kind = kind,
                 isExpanded = toggle.isExpanded,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

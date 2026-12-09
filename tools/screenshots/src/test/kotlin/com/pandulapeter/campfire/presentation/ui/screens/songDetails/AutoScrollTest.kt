@@ -226,7 +226,7 @@ internal class AutoScrollTest {
 
     /**
      * Folds a section whose heading is on screen below the reading line, which is a third of the way down the song, with a
-     * mouse's click on its chevron: a tap on an unfolded header steps the song instead.
+     * mouse's click on its chevron, which is the header's as much as its name is.
      */
     private fun AppTestScope.foldSectionBelowReadingLine() {
         val chevron = checkNotNull(chevronBelowReadingLine()) { "No section's header came into sight below the reading line." }

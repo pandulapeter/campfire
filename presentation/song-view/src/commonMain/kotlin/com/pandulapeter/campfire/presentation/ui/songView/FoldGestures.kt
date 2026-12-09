@@ -9,54 +9,35 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldToggle
 
 /**
- * What a fold's header ([content]) is pressed by. The song is read by tapping it to step, and a header is most of a line
- * wide, so **a header takes no tap**, folded or not: the tap steps the song, as anywhere else on it. A long press or a
- * right click folds or unfolds it at once (nobody presses a header that long for anything else), and so does a mouse's
- * click on the chevron, a pointer being exact where a finger lands wherever the song was tapped last. Screen readers
- * keep the toggle as the header's action.
+ * What a fold's header ([content]) is pressed by: a click or a tap folds or unfolds it at once, and so does a right
+ * click. On song details the header takes the tap for itself, so a tap on it never steps the song (the rest of the song
+ * still does); where there is no [toggle] (performance mode, read only mode, the preview) the header takes nothing and a
+ * tap on it steps the song as anywhere else.
  *
- * [content] is handed what to put on the header and on its chevron: the gestures above, or nothing where there is no
- * [toggle].
+ * [content] is handed what to put on the header: the gestures above, or nothing where there is no [toggle].
  */
 @Composable
 internal fun FoldGestures(
     toggle: FoldToggle?,
-    content: @Composable (header: Modifier, chevron: Modifier) -> Unit,
-) {
-    if (toggle == null) return content(Modifier, Modifier)
-    content(headerGestures(toggle), Modifier.onMouseClick(toggle::onMouseToggle))
-}
+    content: @Composable (header: Modifier) -> Unit,
+) = content(if (toggle == null) Modifier else headerGestures(toggle))
 
-/** A header's long press, right click, and screen reader action. */
+/** A header's click, right click, and screen reader action. */
 @Composable
 private fun headerGestures(toggle: FoldToggle) = Modifier
     .onContextClick {
         println("Fold: toggled by a right click")
         toggle.onToggled()
     }
-    .onLongPress {
-        println("Fold: toggled by a long press")
+    .clickable(role = Role.Button) {
+        println("Fold: toggled by a click")
         toggle.onToggled()
     }
-    .semantics(mergeDescendants = true) {
-        role = Role.Button
-        onClick {
-            toggle.onToggled()
-            true
-        }
-    }
-
-private fun FoldToggle.onMouseToggle() {
-    println("Fold: the chevron clicked")
-    onToggled()
-}
