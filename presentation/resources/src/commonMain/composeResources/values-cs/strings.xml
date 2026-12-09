@@ -1196,7 +1196,6 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_preview">Náhled</string>
-    <string name="song_editor_split">Rozdělení</string>
     <string name="song_editor_undo">Vrátit zpět</string>
     <string name="song_editor_redo">Opakovat</string>
     <string name="song_editor_shortcuts">Zkratky</string>

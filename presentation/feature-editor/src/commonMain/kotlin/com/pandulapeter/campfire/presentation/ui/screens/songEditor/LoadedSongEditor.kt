@@ -72,7 +72,6 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPaneLayout
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
-import com.pandulapeter.campfire.presentation.ui.components.panes.shownPanes
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -105,6 +104,7 @@ internal fun LoadedSongEditor(
     imagePick: EditorImagePick?,
     backingGrooves: BackingGrooves,
     metronomeController: MetronomeController,
+    onEditorPicked: (isVisual: Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     // Keyed on the file name so that opening another song starts a new field with its own undo history, and saved
@@ -136,8 +136,8 @@ internal fun LoadedSongEditor(
     }
     val textFieldState = editorField.textFieldState
     // Owned here rather than by the panes, because a pane is composed again from scratch whenever the layout changes -
-    // Edit and Preview are one AnimatedContent, Split is a Row - and a scroll position kept inside it would go back to
-    // the first line on every switch, rotation and resize across the split width.
+    // the panes are one AnimatedContent - and a scroll position kept inside it would go back to the first line on every
+    // switch.
     val fieldScrollState = rememberScrollState()
     val fieldHorizontalScrollState = rememberScrollState()
     val previewScrollState = rememberScrollState()
@@ -178,16 +178,13 @@ internal fun LoadedSongEditor(
         if (hasUnsavedChanges) editorSession.saveSongContent(destination.fileName, textFieldState.text.toString())
         Unit
     }
-    // Split is only offered where two panes fit, but the choice survives a window that narrows and widens again
-    // rather than being forgotten the moment it cannot be honored.
-    val hasRoomForSplitPanes = windowSize == WindowSize.EXPANDED
-    var selectedPanes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking) EditorPanes.VISUAL else EditorPanes.SPLIT) }
+    // The editor opens on whichever of Text and Visual was last picked, or on Visual where the groove picker's Edit
+    // backing asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
+    var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
     val isBackingShown = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
-    val panes = shownPanes(selected = selectedPanes, hasRoomForSplitPanes = hasRoomForSplitPanes)
-    val hasSideBySidePreview = panes == EditorPanes.SPLIT
     // The matches are found in the field and shown there, so a search started over the preview brings the field back.
     val onOpenSearch = { mode: EditorSearchMode ->
-        if (!panes.isFieldShown) selectedPanes = EditorPanes.EDIT
+        if (!panes.isFieldShown) panes = EditorPanes.EDIT
         search.open(mode)
     }
     val fontScale = userPreferences?.fontScale ?: UserPreferences.DEFAULT_FONT_SCALE
@@ -287,8 +284,11 @@ internal fun LoadedSongEditor(
                             summary.metadata.key?.let(ChordProTransposer::isMovableKey) == true,
                         onTransposed = onTransposed,
                         panes = panes,
-                        hasRoomForSplitPanes = hasRoomForSplitPanes,
-                        onPanesSelected = { picked -> selectedPanes = picked.also { println("Editor pane picked: ${it.name.lowercase()}") } },
+                        onPanesSelected = { picked ->
+                            println("Editor pane picked: ${picked.name.lowercase()}")
+                            panes = picked
+                            if (picked != EditorPanes.PREVIEW) onEditorPicked(picked == EditorPanes.VISUAL)
+                        },
                         isToolbarExpanded = isToolbarExpanded,
                         isToolbarToggleLabeled = windowSize != WindowSize.COMPACT,
                         onToolbarToggled = { isToolbarExpanded = !isToolbarExpanded },
@@ -321,8 +321,7 @@ internal fun LoadedSongEditor(
                 isCompactTyping = isTypingInShortWindow,
                 scrollState = fieldScrollState,
                 horizontalScrollState = fieldHorizontalScrollState,
-                // Next to the preview the divider is the end of this pane, not the window.
-                contentPadding = contentPadding.only(start = true, end = !hasSideBySidePreview, bottom = true),
+                contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 searchHighlights = remember(search) { { search.highlights } },
                 problems = problems,
                 searchSheetTop = remember(search) { { search.sheetTop } },
@@ -339,8 +338,7 @@ internal fun LoadedSongEditor(
                 scrollState = previewScrollState,
                 fontScale = fontScale,
                 chordSpelling = chordSpelling,
-                contentPadding = contentPadding.only(start = !hasSideBySidePreview, end = true, bottom = true),
-                isSingleColumn = hasSideBySidePreview,
+                contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 songInfoEditing = songInfoEditing,
             )
         }

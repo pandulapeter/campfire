@@ -65,7 +65,6 @@ internal fun SongDetailsAppBar(
     libraryState: LibraryState,
     fontScaleController: FontScaleController,
     onTunerClicked: () -> Unit,
-    onEditBacking: (() -> Unit)?,
     destination: CampfireDestination.SongDetails,
     currentSong: Song?,
     isReadOnly: Boolean,
@@ -154,7 +153,6 @@ internal fun SongDetailsAppBar(
                 showsSetlistAssignmentsInBar = showsSetlistAssignmentsInBar,
                 aboutSongAction = openCurrentSongInfo?.let { aboutSongAction(onClick = it.open) },
                 tunerAction = tunerAction,
-                editBackingAction = onEditBacking?.let { editBackingAction(onClick = it) },
                 preferencesAction = preferencesAction(onClick = { openPreferences(PreferencesPage.SONG) }),
                 onReadOnlyMarkClicked = { openPreferences(PreferencesPage.GENERAL) },
             )

@@ -1155,7 +1155,6 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_preview">Aperçu</string>
-    <string name="song_editor_split">Côte à côte</string>
     <string name="song_editor_undo">Annuler</string>
     <string name="song_editor_redo">Rétablir</string>
     <string name="song_editor_shortcuts">Raccourcis</string>

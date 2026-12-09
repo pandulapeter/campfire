@@ -45,8 +45,7 @@ internal class EditorFocus(
  * again. So the editor takes the focus itself as it opens and whenever the [panes] change, and the save shortcut sits in
  * its preview pass, where it hears the key wherever inside the editor the focus has gone since: the field once it is
  * clicked, the preview, a button of the bar. A field that was being typed in when the panes changed without the user
- * asking - a rotation or a resize across the width Split needs - gets the focus back instead, so the caret stays where
- * it was and the keyboard stays up. Whether it had it is read in the composition that changes the panes, before the old
+ * asking - a rotation - gets the focus back instead, so the caret stays where it was and the keyboard stays up. Whether it had it is read in the composition that changes the panes, before the old
  * field is disposed and reports losing it.
  *
  * An editor opened on a selection (the title a shared song was given, selected to be typed over) is opened to type into

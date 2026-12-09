@@ -1151,7 +1151,6 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_preview">Anteprima</string>
-    <string name="song_editor_split">Affiancati</string>
     <string name="song_editor_undo">Annulla</string>
     <string name="song_editor_redo">Ripeti</string>
     <string name="song_editor_shortcuts">Scorciatoie</string>

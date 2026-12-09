@@ -1156,7 +1156,6 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_preview">Preview</string>
-    <string name="song_editor_split">Split</string>
     <string name="song_editor_undo">Undo</string>
     <string name="song_editor_redo">Redo</string>
     <string name="song_editor_shortcuts">Shortcuts</string>

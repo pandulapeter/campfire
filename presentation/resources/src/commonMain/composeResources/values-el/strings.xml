@@ -1151,7 +1151,6 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_preview">Προβολή</string>
-    <string name="song_editor_split">Διπλή προβολή</string>
     <string name="song_editor_undo">Αναίρεση</string>
     <string name="song_editor_redo">Επανάληψη</string>
     <string name="song_editor_shortcuts">Συντομεύσεις</string>

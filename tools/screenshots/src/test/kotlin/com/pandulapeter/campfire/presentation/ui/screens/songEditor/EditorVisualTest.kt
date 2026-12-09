@@ -23,7 +23,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
-import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performKeyInput
@@ -39,14 +38,15 @@ import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.duplicate
-import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
 import com.pandulapeter.campfire.presentation.resources.visual_section_repeat
@@ -218,7 +218,8 @@ internal class EditorVisualTest {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.edit_backing)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
         // A song with chords and no grid is offered Chart from chords first.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty() }

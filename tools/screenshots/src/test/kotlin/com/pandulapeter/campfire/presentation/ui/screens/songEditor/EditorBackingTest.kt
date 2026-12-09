@@ -24,13 +24,13 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes_confirmation
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -41,7 +41,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The editor's Visual pane, opened by the song menu's Edit backing: an edit there is the editor's own, written by its
+ * The editor's Visual pane, picked over the song's text: an edit there is the editor's own, written by its
  * Save with every other line kept (a section added landing after the chorus whose grid is the song's last), taken back
  * by the bar's Undo, thrown away by the editor's Discard, and kept by its draft across a second start.
  */
@@ -60,7 +60,7 @@ internal class EditorBackingTest {
     }
 
     @Test
-    fun `an edit survives a second start as the editor’s draft and the song’s file is left as it was`() = runAppTest(
+    fun `an edit survives a second start as the editor’s draft on the Visual pane last picked and the song’s file is left as it was`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openBacking()
@@ -68,10 +68,8 @@ internal class EditorBackingTest {
         waitForIdle()
 
         restart()
-        // The draft reopens the editor as any draft does, on its text, from which the Visual pane is one press away.
-        val visualPane = hasText(string(Res.string.backing_view_visual)) and hasClickAction()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(visualPane).fetchSemanticsNodes().isNotEmpty() }
-        tap(visualPane)
+        // The draft reopens the editor as any draft does, on Visual, the editor last picked.
+        assertEquals("true", storedPreferences()["isEditorVisualShown"]?.toString())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 2 }
@@ -109,7 +107,8 @@ internal class EditorBackingTest {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.edit_backing)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
     }
 

@@ -1151,7 +1151,6 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_preview">Vorschau</string>
-    <string name="song_editor_split">Geteilt</string>
     <string name="song_editor_undo">Rückgängig</string>
     <string name="song_editor_redo">Wiederholen</string>
     <string name="song_editor_shortcuts">Tastenkürzel</string>

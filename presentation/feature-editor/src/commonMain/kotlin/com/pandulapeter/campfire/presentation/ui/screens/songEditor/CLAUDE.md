@@ -17,12 +17,13 @@ and revert all edit the field (one undo step each).
 
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
-  Text / Preview / Split / Visual, the two controls that do not write at the caret, so they stay when the rest folds.
-- Split (Text beside Preview) is offered only at `WindowSize.EXPANDED` but is the default; a window that narrows only
-  *shows* Text, so widening returns to both panes. Visual is offered whatever the Backing tracks switch says (the
-  owner's), the backing hidden from it while the switch is off. The pane choice is drawn whenever the row is, so the
-  stepper is never alone; where its labels would not fit whole beside the stepper (three segments at 360dp), it takes a
-  line of its own under it.
+  Text / Preview / Visual, the two controls that do not write at the caret, so they stay when the rest folds.
+- **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The editor
+  opens on Text or Visual, whichever was last picked (`UserPreferences.isEditorVisualShown`, the device's; Preview is
+  never remembered), so the song menu has one Edit song file. Visual is offered whatever the Backing tracks switch says
+  (the owner's), the backing hidden from it while the switch is off. The pane choice is drawn whenever the row is, so the
+  stepper is never alone; where its labels would not fit whole beside the stepper (360dp), it takes a line of its own
+  under it.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
   row; only visibility follows the keyboard, so the user's pane and fold come back.
 - Keyboard up in a short window: 48dp title row, lines 18sp apart at unchanged letter size, and on Android the status
@@ -75,7 +76,7 @@ key leaves numbers nothing to count from.
   change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead
   of scrolling.
 - Ctrl / Cmd + S is heard by the whole editor, which takes focus on open and whenever panes change, except that a field
-  being typed in keeps focus across a change that still shows it (rotation, resize across Split).
+  being typed in keeps focus across a change that still shows it (rotation).
 - Insertion rows leave whenever the field is not shown (Preview, Visual).
 - An editor opened on a selection (a shared song's filled-in title) focuses the field, asks for the keyboard, and
   scrolls to the selection once the keyboard has settled, so the first key typed replaces it.
@@ -97,15 +98,16 @@ key leaves numbers nothing to count from.
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
   next beat and stops when the page is left. Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a
   groove, the song untouched), New groove, and Preferences; the key shown, the sections unmoved. Opened on Visual by the
-  song menu's Edit backing (`SongEditor.startsOnBacking`; a draft reopened at a second start opens on Text).
+  groove picker's Edit backing (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last
+  picked.
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
   grids as the chord lane's. A song with chords and no grid is offered **Chart from chords** once per
   editor (`ChartFromChordsSheet`): Show the chart in the song (off), its sung sections, recalls included, each a switch,
   each line's chords with a bars stepper (1 to 8) from bars per chord (1, 2, or 4). Create writes a hidden grid per
   chord sequence before its first section, every section of it sung over it (`hiddenChartOf`,
   `openedTextWithHiddenChart`; a later one says whose bars it shares), or the shown chart above the first section;
-  dismissing writes nothing. Breadcrumbs: the pane picked, Edit backing opened, the sheet offered, created (shown or
-  hidden, with counts) or skipped.
+  dismissing writes nothing. Breadcrumbs: the pane picked, Edit backing opened from the groove picker, the sheet
+  offered, created (shown or hidden, with counts) or skipped.
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no transport,
   menu, groove, or tempo, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),
   and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same whichever way the switch
@@ -116,7 +118,6 @@ key leaves numbers nothing to count from.
 - **Shows the text as written**: none of the reader's transposition (the file's own `{transpose}` applies), and it
   ignores the Chords and Metronome switches. The text size preference reaches the preview but not the field (source;
   scaling would break tab columns).
-- Split stacks the song in one column, since columns reshuffling on every keystroke hide the line being typed.
 - Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
 
 ## Unsaved text and the draft

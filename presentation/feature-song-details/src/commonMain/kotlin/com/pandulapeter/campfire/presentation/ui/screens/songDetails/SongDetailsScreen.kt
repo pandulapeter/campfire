@@ -203,7 +203,6 @@ fun SongDetailsScreen(
             libraryState = holders.libraryState,
             fontScaleController = holders.fontScaleController,
             onTunerClicked = holders.openTunerSheet,
-            onEditBacking = currentSong?.takeIf { tools.isBackingEnabled }?.let { song -> { holders.editBacking(song.fileName) } },
             destination = destination,
             currentSong = currentSong,
             isReadOnly = isReadOnly,

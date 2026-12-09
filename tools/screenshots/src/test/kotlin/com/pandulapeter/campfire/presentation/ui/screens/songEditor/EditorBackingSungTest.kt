@@ -17,7 +17,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
-import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.click
@@ -39,9 +38,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
-import com.pandulapeter.campfire.presentation.resources.edit_backing
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -168,7 +168,8 @@ internal class EditorBackingSungTest {
 
     private fun AppTestScope.openEditBacking() {
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.edit_backing)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
     }
 

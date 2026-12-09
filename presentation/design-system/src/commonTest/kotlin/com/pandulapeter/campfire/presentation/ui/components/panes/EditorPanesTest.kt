@@ -16,29 +16,12 @@ import kotlin.test.assertNull
 class EditorPanesTest {
 
     @Test
-    fun `split shows as edit where two panes do not fit`() =
-        assertEquals(EditorPanes.EDIT, shownPanes(selected = EditorPanes.SPLIT, hasRoomForSplitPanes = false))
-
-    @Test
-    fun `split comes back where they fit again`() =
-        assertEquals(EditorPanes.SPLIT, shownPanes(selected = EditorPanes.SPLIT, hasRoomForSplitPanes = true))
-
-    @Test
-    fun `a single pane is shown whatever the room`() =
-        assertEquals(EditorPanes.PREVIEW, shownPanes(selected = EditorPanes.PREVIEW, hasRoomForSplitPanes = false))
-
-    @Test
-    fun `the visual pane shows whatever the room`() =
-        assertEquals(EditorPanes.VISUAL, shownPanes(selected = EditorPanes.VISUAL, hasRoomForSplitPanes = false))
-
-    @Test
     fun `saved panes restore without enum reflection`() {
         assertEquals(EditorPanes.EDIT, EditorPanes.Saver.restore("EDIT"))
         assertEquals(EditorPanes.PREVIEW, EditorPanes.Saver.restore("PREVIEW"))
-        assertEquals(EditorPanes.SPLIT, EditorPanes.Saver.restore("SPLIT"))
         assertEquals(EditorPanes.VISUAL, EditorPanes.Saver.restore("VISUAL"))
     }
 
     @Test
-    fun `an obsolete saved pane starts fresh`() = assertNull(EditorPanes.Saver.restore("THREE_PANES"))
+    fun `an obsolete saved pane starts fresh`() = assertNull(EditorPanes.Saver.restore("SPLIT"))
 }

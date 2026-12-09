@@ -123,8 +123,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 - Both menus (read only mode's too) hold About the song (never in a preview), and Preferences (the sheet with every page,
   opening on Song, the read only mark's on General; written at once, so the song changes behind it), never let out as
   buttons. Their head is in one order (`songMenuItems`): Choose setlists where the bar has no room for its star, then
-  Preferences, the tuner where the menu has it, and About the song, then Edit backing (the editor on its Backing pane;
-  the song's menu alone, with Backing tracks on).
+  Preferences, the tuner where the menu has it, and About the song. Edit song file is the one way into the editor from
+  it, opening on Text or Visual, whichever was last picked (`ui/screens/songEditor`); no entry of its own for the backing.
 
 ## The questions asked once over a song
 
@@ -146,7 +146,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 
 With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each page's grids, and its lyric sections
 sung over one, play the song's backing and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. The groove
-picker (`SongGroovePickerHost`) offers Edit backing; read only mode only plays.
+picker (`SongGroovePickerHost`) offers Edit backing, the editor opened on Visual; read only mode only plays.
 
 - **A section's play chip plays the song from there** (`SongBackingSection`, its first bar `firstBarOf`/`firstBarOfSung`):
   the count-in, then that section and the rest of the song, played once: after its last bar the backing stops by itself,

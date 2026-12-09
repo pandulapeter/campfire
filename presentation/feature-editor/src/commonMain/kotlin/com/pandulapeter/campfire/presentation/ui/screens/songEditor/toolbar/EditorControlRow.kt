@@ -27,7 +27,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.song_editor_preview
-import com.pandulapeter.campfire.presentation.resources.song_editor_split
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import com.pandulapeter.campfire.presentation.ui.components.controls.inlineSegmentedChoiceMinWidth
@@ -35,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 
 /**
- * The editor's control row: transposing, switching pane (Text, Preview, Split where two panes fit, and Visual) and
+ * The editor's control row: transposing, switching pane (Text, Preview, and Visual) and
  * folding the insertions away, the things here that do not write at the caret, and so the ones that stay when the
  * insertions leave.
  */
@@ -47,17 +46,15 @@ internal fun EditorControlRow(
     isTranspositionEnabled: Boolean,
     onTransposed: (Int) -> Unit,
     panes: EditorPanes,
-    hasRoomForSplitPanes: Boolean,
     onPanesSelected: (EditorPanes) -> Unit,
     isToolbarExpanded: Boolean,
     isToolbarToggleLabeled: Boolean,
     onToolbarToggled: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    val options = listOfNotNull(
+    val options = listOf(
         EditorPanes.EDIT to stringResource(Res.string.backing_view_text),
         EditorPanes.PREVIEW to stringResource(Res.string.song_editor_preview),
-        if (hasRoomForSplitPanes) EditorPanes.SPLIT to stringResource(Res.string.song_editor_split) else null,
         EditorPanes.VISUAL to stringResource(Res.string.backing_view_visual),
     )
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
@@ -99,8 +96,8 @@ internal fun EditorControlRow(
 
 /**
  * The stepper, the pane choice, and the toggle, in one line where the choice keeps every label whole
- * ([choiceMinWidth]) beside the other two, as on a phone with two panes to choose from. Where it would not (a third
- * segment, a long translation), the choice takes a line of its own under them, the toggle staying at the end of the
+ * ([choiceMinWidth]) beside the other two, as in a tablet's or a desktop's window. Where it would not (a phone, a long
+ * translation), the choice takes a line of its own under them, the toggle staying at the end of the
  * first: a label cut short would leave a pane nobody can tell what it is. Either way the choice is not the whole of a
  * desktop window's width: the row is a few controls rather than a tab bar, and the stepper would be lost at the end of a
  * metre of segments.

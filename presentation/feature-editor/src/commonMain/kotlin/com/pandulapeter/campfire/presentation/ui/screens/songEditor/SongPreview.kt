@@ -73,8 +73,6 @@ import kotlinx.coroutines.withContext
  * from the main thread.
  *
  * @param scrollState Where the preview is scrolled to, hoisted so that it survives the pane being composed again.
- * @param isSingleColumn Whether the song is stacked in one column (see [SongLyrics]): next to the field, where the
- * preview follows the text being typed. On its own it lays the song out the way the song details screen does.
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @Composable
@@ -88,7 +86,6 @@ internal fun SongPreview(
     fontScale: Float,
     chordSpelling: UserPreferences.ChordSpelling,
     contentPadding: PaddingValues,
-    isSingleColumn: Boolean,
     songInfoEditing: SongInfoEditing,
 ) {
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
@@ -174,7 +171,6 @@ internal fun SongPreview(
             availableHeight = maxHeight - topPadding - restingBottomPadding,
             fontScale = fontScale,
             sectionMotion = SectionMotion.NONE,
-            isSingleColumn = isSingleColumn,
             songInfoEditing = songInfoEditing,
             // Whatever the two switches and the instrument in Settings say: what is being written is what is shown.
             chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },

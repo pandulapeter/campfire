@@ -420,6 +420,13 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `the song editor starts on Text and its Visual survives saving and reloading`() {
+        assertEquals(false, UserPreferencesDocumentFormat.decode("{}").document.toModel().isEditorVisualShown)
+        val preferences = UserPreferencesDocument().toModel().copy(isEditorVisualShown = true)
+        assertEquals(true, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel().isEditorVisualShown)
+    }
+
+    @Test
     fun `tuner settings survive saving and reloading and a reference pitch out of range is held within it`() {
         val settings = TunerSettings(mode = TunerSettings.Mode.CHROMATIC, referencePitch = 432, hasTurnedOnMicrophone = true)
         val preferences = UserPreferencesDocument().toModel().copy(isTunerEnabled = false, tunerSettings = settings)

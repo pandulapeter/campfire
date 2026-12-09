@@ -158,6 +158,9 @@ fun SongEditorScreen(
                 imagePick = imagePick,
                 backingGrooves = holders.backingGrooves,
                 metronomeController = holders.metronomeController,
+                onEditorPicked = { isVisual ->
+                    holders.preferencesController.changeUserPreferences { if (isEditorVisualShown == isVisual) this else copy(isEditorVisualShown = isVisual) }
+                },
                 onBack = onBack,
             )
         }

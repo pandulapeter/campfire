@@ -1150,7 +1150,6 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_preview">Előnézet</string>
-    <string name="song_editor_split">Osztott</string>
     <string name="song_editor_undo">Visszavonás</string>
     <string name="song_editor_redo">Újra</string>
     <string name="song_editor_shortcuts">Gyorsgombok</string>

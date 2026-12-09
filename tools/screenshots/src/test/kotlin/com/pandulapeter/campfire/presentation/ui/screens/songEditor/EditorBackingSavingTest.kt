@@ -25,14 +25,15 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_show
 import com.pandulapeter.campfire.presentation.resources.create
-import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -42,9 +43,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The editor's Backing pane, opened by the song menu's Edit backing, beyond a plain Save: a song with chords but no grid
- * is offered Chart from chords, one section per sung section shown in the song, or one hidden grid per chord sequence,
- * which only Save writes into the file; and Save as new keeps a groove of it.
+ * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Chart from chords, one
+ * section per sung section shown in the song, or one hidden grid per chord sequence, which only Save writes into the
+ * file; and Save as new keeps a groove of it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorBackingSavingTest {
@@ -107,7 +108,8 @@ internal class EditorBackingSavingTest {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.edit_backing)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
     }
 

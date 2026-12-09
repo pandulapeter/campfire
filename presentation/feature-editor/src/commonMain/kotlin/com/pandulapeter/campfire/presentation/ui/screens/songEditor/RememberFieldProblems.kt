@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.collectLatest
  * Each tune is engraved for its messages alone, apart from the preview, whose tunes are the reader's (a song title left
  * out, one part of a score): the positions reported have to be of the text as typed. The messages of the last tunes are
  * kept by their text, so an edit outside a tune engraves nothing again. It is remembered where the editor is, not in a
- * pane, which is composed afresh whenever Edit, Preview, and Split change places.
+ * pane, which is composed afresh whenever Text, Preview, and Visual change places.
  */
 @Composable
 internal fun rememberFieldProblems(text: State<String>): () -> FieldProblems? {
