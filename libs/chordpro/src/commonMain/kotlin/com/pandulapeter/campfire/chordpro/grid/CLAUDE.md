@@ -20,6 +20,7 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
 - **A played bar lasts one bar of the time signature, and its cells divide it evenly**: `| C G |` in 4/4 is two beats
   of each, `| C . . G |` three and one, two cells in 6/8 two dotted quarters. The module stays meter-free: a bar counts
   `cells`, a consumer scales by its bar length over them, or takes `chordSpans` and `strokeSpans` (fractions of the bar).
+  The backing alone shortens a bar of a chart counted a cell to the beat (`| G . |` in 4/4: `ui/backing`'s `shortBarsOf`).
 - A chord starts on its cell; `.`, `/`, and a `%` among other cells lengthen the chord before (`/` re-strikes nothing:
   the style decides what is struck); cells before a bar's first chord, and an empty bar, hold the chord before. `C~G`
   splits its cell evenly. `N.C.` and anything before the first chord is silence; a grid where no chord sounds plays its

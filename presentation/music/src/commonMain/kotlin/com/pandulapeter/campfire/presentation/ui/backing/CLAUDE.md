@@ -126,6 +126,10 @@ rules are `ui/metronome/CLAUDE.md`'s).
   otherwise, and `playedStyleOf` gives the automatic one: a waltz in 3/4 and 6/8, else a guitar on `strum`, which is
   the grid's strum row and a plain strum (down on every beat) in a bar without one. The automatic style is built in
   code, not read from the built-in files, so the fallback needs no resource read and never fails.
+- **A short bar** (`shortBarsOf`): where most of a song's bars hold as many cells as the meter has beats (a chart
+  counted a cell to the beat), a bar of fewer cells holding a beat on (`| G . |` in 4/4) lasts that many beats, the
+  pattern laid over a whole bar and cut at its end, and the engine's bar line comes with it (`Accompaniment.shortBars`);
+  `| C G |` and `| G |` stay whole bars. A meter of its own per section is step 10's.
 - **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`)
   and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
   the change. A bass's first note on or after a chord change, inside a bar or at its bar line (the bar opening on
