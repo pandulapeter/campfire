@@ -93,8 +93,13 @@ internal class DriveChangeFeed(
                 return@forEach
             }
             if (file.isFolder) {
-                // A folder of the library trashed whole (by the user, in Drive) may come as that one change.
-                if (file.trashed && library.folders.values.flatten().any { it.id == file.id }) documents += file.name
+                // A folder of the library trashed whole (by the user, in Drive) may come as that one change, and one of
+                // Campfire's taken back out of the trash after a listing made another in its place as that change and a
+                // few of its files' (measured: 13 of about 50), files of a folder no listing has found. A live folder
+                // this process listed is not reported: it made it itself, or moved it, in a listing just past.
+                val isListed = library.folders.values.flatten().any { it.id == file.id }
+                val isUnlisted = !isListed && !file.trashed && file.appProperties[DriveRequests.CAMPFIRE_MARK] != null
+                if ((file.trashed && isListed) || isUnlisted) documents += file.name
                 return@forEach
             }
             val role = library.roleOf(file) ?: return@forEach

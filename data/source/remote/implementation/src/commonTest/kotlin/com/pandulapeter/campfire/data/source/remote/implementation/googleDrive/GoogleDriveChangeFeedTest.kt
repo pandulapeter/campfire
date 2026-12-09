@@ -131,6 +131,18 @@ class GoogleDriveChangeFeedTest {
     }
 
     @Test
+    fun `a library folder taken back out of the trash after a listing made a new one is reported`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val library = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(library.id, trashed = true)
+        val cursor = device.list().cursor!!
+        drive.update(library.id, trashed = false)
+        assertTrue(device.awaitChanges(cursor))
+        assertTrue(device.changesSince(cursor).documents.isNotEmpty())
+    }
+
+    @Test
     fun `waiting for a change gives up after four quiet minutes`() = runTest {
         val device = drive.provider()
         val cursor = device.list().cursor!!
