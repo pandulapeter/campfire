@@ -124,13 +124,21 @@ class BackingSession(
     fun redo() = move(move = draft::redo, breadcrumb = "Backing edit redone")
 
     /**
+     * Makes the draft [text], a text its field came to hold otherwise (the song editor's undo or redo, or typing on its Text
+     * pane), kept in step as [undo] keeps it; nothing where it holds that already.
+     */
+    fun follow(text: String) {
+        move(move = { draft.follow(text) }, breadcrumb = null)
+    }
+
+    /**
      * Moves the draft through its history, keeping the session's mix in step with the tracks it then has
      * ([BackingTrackMixes.alignedTo]), and hands it to the player.
      */
-    private fun move(move: () -> String?, breadcrumb: String): Boolean {
+    private fun move(move: () -> String?, breadcrumb: String?): Boolean {
         val before = draft.current
         val after = move() ?: return false
-        println(breadcrumb)
+        breadcrumb?.let(::println)
         player.updateTrackMix { alignedTo(before = before, after = after) }
         heard(after)
         return true

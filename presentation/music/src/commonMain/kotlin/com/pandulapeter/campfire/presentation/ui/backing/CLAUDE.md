@@ -42,7 +42,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic
   style; a song on its screen is heard without it (`BackingPlayer.start`'s `isTrackMixed`), whatever the screen muted.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMixes.alignedTo`, through
-  `MetronomeController.undoBacking`): another style clears it, a track put back or taken out moves the places after it.
+  `MetronomeController.undoBacking`, or the song editor's field followed, `BackingSession.follow`): another style clears it, a track put back or taken out moves the places after it.
 
 - **A song's backing on its screen** (`SongBackingPlayback`, the controller's): one song at a time by file name, its
   text at the song's pitch and per-device tempo (`sourceOf`, `BackingSource.tempo`: every later tempo scaled by the

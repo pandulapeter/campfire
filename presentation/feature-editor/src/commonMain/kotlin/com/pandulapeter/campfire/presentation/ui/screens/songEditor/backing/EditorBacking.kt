@@ -59,8 +59,8 @@ internal class EditorBacking(
     var chartFromChords by mutableStateOf<List<SungSection>?>(null)
         private set
 
-    /** Makes the draft what the field holds now, heard from the next beat where it changed. */
-    fun follow(text: String) = session.draft.follow(field.draftTextOf(text))?.let(session::heard)
+    /** Makes the draft what the field holds now, heard from the next beat where it changed, the session's mix kept in step. */
+    fun follow(text: String) = session.follow(field.draftTextOf(text))
 
     /** Offers Chart from chords, once per editor, where the song has chords but no grid. */
     fun offerChartFromChords() {
