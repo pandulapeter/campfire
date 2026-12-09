@@ -1056,7 +1056,9 @@ changes the stored format; each is a change of its own, in any order, before the
   meter. To settle first: `{tempo}` and `{time}` are standard directives and cannot move into the start line, so a
   section's tempo and meter are lines before its grid, which Move, Duplicate, and Remove leave behind; either the
   section edits learn to carry the directives standing directly before a start line, or the tempo and meter take
-  attributes too. Decided with the owner.
+  attributes too. Decided (the owner's, 2026-12-09): the section edits carry them, the standard `{tempo}` and `{time}`
+  lines standing directly before a start line moving, duplicating, and going with their section, so other ChordPro
+  programs still read them.
 - **Parts and fills**: with grooves per section, a style's parts are no longer how a chorus grooves apart (a section
   picks another groove); what stays is a one-bar fill per style, played in a section's last bar before another groove or
   section begins. The format for the fill is decided in this step, its writers and readers tested as step 2's, within
