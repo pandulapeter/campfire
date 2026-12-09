@@ -1549,6 +1549,8 @@
     <string name="settings_sync_disconnect">Odpojiť</string>
     <string name="settings_sync_disconnect_confirmation">Odpojiť účet Dropbox %1$s? Campfire zabudne účet a prestane synchronizovať. Z knižnice ani z priečinka v cloude sa nič neodstráni.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">Odpojiť účet Disku Google %1$s? Campfire zabudne účet a prestane synchronizovať. Z knižnice ani z priečinka v cloude sa nič neodstráni.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Odpojiť účet Dropbox? Campfire zabudne účet a prestane synchronizovať. Z knižnice ani z priečinka v cloude sa nič neodstráni.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Odpojiť účet Disku Google? Campfire zabudne účet a prestane synchronizovať. Z knižnice ani z priečinka v cloude sa nič neodstráni.</string>
     <string name="settings_sync_now">Synchronizovať teraz</string>
     <string name="settings_sync_never">Zatiaľ nesynchronizované</string>
     <string name="settings_sync_last_synced_moments_ago">Naposledy úspešne synchronizované pred chvíľou</string>

@@ -80,9 +80,10 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
   account ("Connected to Dropbox as …"), in every build, as the Disconnect confirmation does. A failed connection is
   drawn as the invitation with the reason. While its credentials are stored (`ConnectionFailed.isStored`) it offers
   only the failed service (`providersToConnect`, `ui/sync`) and, with two services, Disconnect, which forgets them and
-  brings the other row back: switching is Disconnect, then Connect. A first connection that failed stored nothing, so
-  every service is offered and there is no Disconnect. Connecting is left through
-  Cancel whether or not the attempt still runs (on the web it never does).
+  brings the other row back: switching is Disconnect, then Connect. It asks the connected Disconnect's confirmation,
+  naming only the service and offering no stop of the shares it cannot reach. A first connection that failed stored
+  nothing, so every service is offered and there is no Disconnect. Connecting is left through Cancel whether or not the
+  attempt still runs (on the web it never does).
 - A build with no key says so instead of offering a button that can't work.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
 - Another device's move shows under the account with its day and "Keep syncing here" (`LibraryMovedSettings`). The

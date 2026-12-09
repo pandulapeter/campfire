@@ -1505,6 +1505,8 @@
     <string name="settings_sync_disconnect">Disconnect</string>
     <string name="settings_sync_disconnect_confirmation">Disconnect the Dropbox account %1$s? Campfire forgets the account and stops syncing. Nothing is removed from the library or from the cloud folder.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">Disconnect the Google Drive account %1$s? Campfire forgets the account and stops syncing. Nothing is removed from the library or from the cloud folder.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Disconnect the Dropbox account? Campfire forgets the account and stops syncing. Nothing is removed from the library or from the cloud folder.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Disconnect the Google Drive account? Campfire forgets the account and stops syncing. Nothing is removed from the library or from the cloud folder.</string>
     <string name="settings_sync_now">Sync now</string>
     <string name="settings_sync_never">Not synced yet</string>
     <string name="settings_sync_last_synced_moments_ago">Last synced successfully moments ago</string>

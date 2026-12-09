@@ -1549,6 +1549,8 @@
     <string name="settings_sync_disconnect">ניתוק</string>
     <string name="settings_sync_disconnect_confirmation">לנתק את חשבון ה־Dropbox %1$s? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">לנתק את חשבון ה־Google Drive %1$s? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">לנתק את חשבון ה־Dropbox? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">לנתק את חשבון ה־Google Drive? Campfire ישכח את החשבון ויפסיק לסנכרן. שום דבר לא יוסר מהספרייה או מתיקיית הענן.</string>
     <string name="settings_sync_now">סנכרון עכשיו</string>
     <string name="settings_sync_never">עדיין לא סונכרן</string>
     <string name="settings_sync_last_synced_moments_ago">הסנכרון האחרון הצליח לפני רגע</string>

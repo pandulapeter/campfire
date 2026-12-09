@@ -1500,6 +1500,8 @@
     <string name="settings_sync_disconnect">Αποσύνδεση</string>
     <string name="settings_sync_disconnect_confirmation">Αποσύνδεση του λογαριασμού Dropbox «%1$s»; Το Campfire ξεχνά τον λογαριασμό και σταματά τον συγχρονισμό. Τίποτα δεν αφαιρείται από τη βιβλιοθήκη ή από τον φάκελο στο cloud.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">Αποσύνδεση του λογαριασμού Google Drive «%1$s»; Το Campfire ξεχνά τον λογαριασμό και σταματά τον συγχρονισμό. Τίποτα δεν αφαιρείται από τη βιβλιοθήκη ή από τον φάκελο στο cloud.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Αποσύνδεση του λογαριασμού Dropbox; Το Campfire ξεχνά τον λογαριασμό και σταματά τον συγχρονισμό. Τίποτα δεν αφαιρείται από τη βιβλιοθήκη ή από τον φάκελο στο cloud.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Αποσύνδεση του λογαριασμού Google Drive; Το Campfire ξεχνά τον λογαριασμό και σταματά τον συγχρονισμό. Τίποτα δεν αφαιρείται από τη βιβλιοθήκη ή από τον φάκελο στο cloud.</string>
     <string name="settings_sync_now">Συγχρονισμός τώρα</string>
     <string name="settings_sync_never">Δεν έχει γίνει ακόμη συγχρονισμός</string>
     <string name="settings_sync_last_synced_moments_ago">Τελευταίος επιτυχής συγχρονισμός: μόλις τώρα</string>

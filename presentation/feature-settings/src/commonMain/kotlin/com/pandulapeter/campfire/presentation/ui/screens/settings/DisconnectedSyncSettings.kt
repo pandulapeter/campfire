@@ -32,15 +32,16 @@ import org.jetbrains.compose.resources.painterResource
  * The invitation to connect, one row per service the build offers (Dropbox first), with the reason the last attempt
  * failed under it, in the Sync section. A failed connection whose credentials are still stored offers only its own
  * service, since another's would replace them, and, where the build has a second service to switch to
- * ([isSwitchOffered]), Disconnect, which forgets them. The other service's row comes back once they are forgotten. A
- * first connection that failed stored nothing, so it offers every service and nothing to disconnect.
+ * ([isSwitchOffered]), Disconnect, which forgets them once the Disconnect confirmation is answered. The other service's
+ * row comes back once they are forgotten. A first connection that failed stored nothing, so it offers every service and
+ * nothing to disconnect.
  */
 @Composable
 internal fun ColumnScope.DisconnectedSyncSettings(
     syncProviders: List<SyncProviderId>,
     isSwitchOffered: Boolean,
     onConnectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
-    onDisconnect: () -> Unit,
+    onDisconnect: (SyncProviderId) -> Unit,
     syncState: SyncState,
 ) {
     val completionPage = rememberAuthorizationCompletionPage()
@@ -63,12 +64,12 @@ internal fun ColumnScope.DisconnectedSyncSettings(
             isAnnounced = true,
         )
     }
-    AnimatedSettingsRow(isVisible = isSwitchOffered && (syncState as? SyncState.ConnectionFailed)?.isStored == true) {
+    AnimatedSettingsRow(value = (syncState as? SyncState.ConnectionFailed)?.takeIf { isSwitchOffered && it.isStored }) { failed ->
         ActionListItem(
             title = stringResource(Res.string.settings_sync_disconnect),
             icon = painterResource(Res.drawable.ic_cloud_off),
             isEmphasized = false,
-            onClick = onDisconnect,
+            onClick = { onDisconnect(failed.providerId) },
         )
     }
 }

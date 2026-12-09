@@ -1500,6 +1500,8 @@
     <string name="settings_sync_disconnect">Trennen</string>
     <string name="settings_sync_disconnect_confirmation">Dropbox-Konto %1$s trennen? Campfire vergisst das Konto und synchronisiert nicht mehr. Aus der Bibliothek und dem Cloud-Ordner wird nichts entfernt.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">Google-Drive-Konto %1$s trennen? Campfire vergisst das Konto und synchronisiert nicht mehr. Aus der Bibliothek und dem Cloud-Ordner wird nichts entfernt.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Dropbox-Konto trennen? Campfire vergisst das Konto und synchronisiert nicht mehr. Aus der Bibliothek und dem Cloud-Ordner wird nichts entfernt.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Google-Drive-Konto trennen? Campfire vergisst das Konto und synchronisiert nicht mehr. Aus der Bibliothek und dem Cloud-Ordner wird nichts entfernt.</string>
     <string name="settings_sync_now">Jetzt synchronisieren</string>
     <string name="settings_sync_never">Noch nicht synchronisiert</string>
     <string name="settings_sync_last_synced_moments_ago">Zuletzt gerade eben erfolgreich synchronisiert</string>

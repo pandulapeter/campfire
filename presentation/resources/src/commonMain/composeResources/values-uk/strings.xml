@@ -1552,6 +1552,8 @@
     <string name="settings_sync_disconnect">Відключити</string>
     <string name="settings_sync_disconnect_confirmation">Відключити обліковий запис Dropbox %1$s? Campfire забуде обліковий запис і припинить синхронізацію. Нічого не буде видалено ні з бібліотеки, ні з хмарної папки.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">Відключити обліковий запис Google Диска %1$s? Campfire забуде обліковий запис і припинить синхронізацію. Нічого не буде видалено ні з бібліотеки, ні з хмарної папки.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Відключити обліковий запис Dropbox? Campfire забуде обліковий запис і припинить синхронізацію. Нічого не буде видалено ні з бібліотеки, ні з хмарної папки.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Відключити обліковий запис Google Диска? Campfire забуде обліковий запис і припинить синхронізацію. Нічого не буде видалено ні з бібліотеки, ні з хмарної папки.</string>
     <string name="settings_sync_now">Синхронізувати</string>
     <string name="settings_sync_never">Ще не синхронізовано</string>
     <string name="settings_sync_last_synced_moments_ago">Останню синхронізацію виконано щойно</string>

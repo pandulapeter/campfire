@@ -11,8 +11,10 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
@@ -27,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_authorization_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_failed_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_google_drive
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
@@ -41,7 +44,7 @@ import kotlin.test.assertEquals
 
 /**
  * Settings' Connect in a build offering one service and in one offering both: a row each, a failed connection offering
- * only its own service and Disconnect, which brings both back, and the connected account named with its service.
+ * only its own service and Disconnect, which asks first and then brings both back, and the connected account named with its service.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SyncProviderPickerTest {
@@ -73,7 +76,7 @@ internal class SyncProviderPickerTest {
     }
 
     @Test
-    fun `a failed connection with stored credentials offers only its own service and Disconnect, which brings both back`() {
+    fun `a failed connection with stored credentials offers only its own service and Disconnect, which asks first and then brings both back`() {
         val repository = ConnectingSyncRepository(
             isConnected = false,
             availableProviders = bothSyncProviders,
@@ -88,6 +91,12 @@ internal class SyncProviderPickerTest {
             val disconnect = hasText(string(Res.string.settings_sync_disconnect)) and hasClickAction()
             onNode(disconnect).performScrollTo()
             tap(disconnect)
+
+            // Asked first, as the connected Disconnect is: forgetting the credentials also forgets the shares' mirror.
+            waitUntilShown(hasText(string(Res.string.settings_sync_disconnect_confirmation_failed_google_drive), substring = true))
+            assertEquals(null, repository.disconnectedAsMove)
+            onNode(hasText(string(Res.string.settings_sync_connect_dropbox))).assertDoesNotExist()
+            tap(disconnect and hasAnyAncestor(isDialog()))
 
             waitUntilShown(connect(Res.string.settings_sync_connect_dropbox))
             onNode(connect(Res.string.settings_sync_connect_google_drive)).assertExists()

@@ -17,6 +17,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_go
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_failed
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_failed_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_google_drive
 import org.jetbrains.compose.resources.StringResource
 
@@ -52,6 +54,14 @@ val SyncProviderId.connectedAsLabel
 /** The Disconnect confirmation's text, naming the account's service as the connected row does. */
 val SyncProviderId.disconnectConfirmation
     get() = providerString(this, Res.string.settings_sync_disconnect_confirmation, Res.string.settings_sync_disconnect_confirmation_google_drive)
+
+/** The Disconnect confirmation's text for a failed connection, which knows its service but not the account's name. */
+val SyncProviderId.failedDisconnectConfirmation
+    get() = providerString(
+        this,
+        Res.string.settings_sync_disconnect_confirmation_failed,
+        Res.string.settings_sync_disconnect_confirmation_failed_google_drive,
+    )
 
 /**
  * The services a Connect button is offered for in this state, in the build's order (Dropbox, then Google Drive): every

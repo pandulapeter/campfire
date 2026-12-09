@@ -118,7 +118,7 @@ internal fun ColumnScope.SyncSettings(
                     syncProviders = syncController.syncProviders,
                     isSwitchOffered = syncController.isMoveOffered,
                     onConnectSyncProvider = onConnectSyncProvider,
-                    onDisconnect = { syncController.disconnectSyncProvider() },
+                    onDisconnect = { providerId -> showDialog(DialogType.DisconnectSync(accountName = null, providerId = providerId)) },
                     syncState = state,
                 )
                 is SyncState.Connecting -> ConnectingSyncSettings(onCancel = syncController::cancelSyncConnection)

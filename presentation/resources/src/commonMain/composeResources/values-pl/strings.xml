@@ -1543,6 +1543,8 @@
     <string name="settings_sync_disconnect">Rozłącz</string>
     <string name="settings_sync_disconnect_confirmation">Rozłączyć konto Dropbox %1$s? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">Rozłączyć konto Dysku Google %1$s? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Rozłączyć konto Dropbox? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Rozłączyć konto Dysku Google? Campfire zapomni konto i przestanie synchronizować. Nic nie zostanie usunięte z biblioteki ani z folderu w chmurze.</string>
     <string name="settings_sync_now">Synchronizuj teraz</string>
     <string name="settings_sync_never">Jeszcze nie zsynchronizowano</string>
     <string name="settings_sync_last_synced_moments_ago">Ostatnia udana synchronizacja: przed chwilą</string>

@@ -262,9 +262,11 @@ sealed interface DialogType {
     }
     /**
      * Asked before the connected account is forgotten. Nothing is deleted either way, but reconnecting means
-     * going through the consent page again, which is not something to end up in by mistapping a list row.
+     * going through the consent page again, which is not something to end up in by mistapping a list row. Asked of a failed
+     * connection whose credentials are stored too, since its disconnect forgets the shared links' mirror and the stops
+     * not yet told to the account as well; its [accountName] is null, a failed connection having never read it.
      */
-    data class DisconnectSync(val accountName: String, val providerId: SyncProviderId) : DialogType
+    data class DisconnectSync(val accountName: String?, val providerId: SyncProviderId) : DialogType
     /** Asked before the copies of the covers are deleted, which costs a download of each one shown again. */
     data object ClearCoverArtCache : DialogType
     /**

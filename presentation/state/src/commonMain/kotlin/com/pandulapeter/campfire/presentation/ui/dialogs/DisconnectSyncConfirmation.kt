@@ -32,13 +32,16 @@ import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxLi
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import com.pandulapeter.campfire.presentation.ui.sync.disconnectConfirmation
+import com.pandulapeter.campfire.presentation.ui.sync.failedDisconnectConfirmation
 
 /**
  * Disconnecting the account sync runs against, which says what becomes of the links shared from it. Where the build
  * offers another service ([SyncController.isMoveOffered]) it also offers to disconnect to move the library there, telling
  * the devices still syncing with this one; elsewhere it is the dialog it always was. While anything is shared it offers to
  * stop sharing everything first, since the account's links otherwise work on, frozen, until it is connected again: the
- * disconnect then waits for every share to stop, and does not happen where one could not be (the snackbar says why).
+ * disconnect then waits for every share to stop, and does not happen where one could not be (the snackbar says why). A
+ * failed connection ([DialogType.DisconnectSync.accountName] null) cannot reach its shares to stop them, so it says what
+ * becomes of them without that offer.
  */
 @Composable
 fun DisconnectSyncConfirmation(
@@ -48,9 +51,10 @@ fun DisconnectSyncConfirmation(
     dialog: DialogType.DisconnectSync,
 ) {
     val hasShares = shareLinkController.shares.collectAsStateWithLifecycle().value.isNotEmpty()
+    val isStopSharingOffered = hasShares && dialog.accountName != null
     var isStopSharingChosen by rememberSaveable { mutableStateOf(false) }
     val disconnect = { isMoving: Boolean ->
-        if (hasShares && isStopSharingChosen) {
+        if (isStopSharingOffered && isStopSharingChosen) {
             println("Sync: disconnect once every share is stopped")
             shareLinkController.stopEverything(onStopped = { syncController.disconnectSyncProvider(isMoving) })
         } else {
@@ -61,7 +65,10 @@ fun DisconnectSyncConfirmation(
     ConfirmationDialog(
         title = stringResource(Res.string.settings_sync_disconnect),
         // The shares stay in the cloud folder and keep serving their last copies, which nothing updates any more.
-        text = textResource(dialog.providerId.disconnectConfirmation, dialog.accountName) +
+        text = (
+            dialog.accountName?.let { textResource(dialog.providerId.disconnectConfirmation, it) }
+                ?: stringResource(dialog.providerId.failedDisconnectConfirmation)
+            ) +
             (if (hasShares) " " + stringResource(Res.string.settings_sync_disconnect_shared_links) else "") +
             // Deletions not yet told to the account's list are forgotten with it, leaving any of their links working.
             if (shareLinkController.hasPendingStops.collectAsStateWithLifecycle().value) {
@@ -84,7 +91,7 @@ fun DisconnectSyncConfirmation(
         } else {
             null
         },
-        extraContent = if (hasShares) {
+        extraContent = if (isStopSharingOffered) {
             {
                 CheckboxListItem(
                     title = stringResource(Res.string.settings_sync_disconnect_stop_sharing),

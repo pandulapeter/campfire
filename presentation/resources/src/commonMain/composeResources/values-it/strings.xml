@@ -1500,6 +1500,8 @@
     <string name="settings_sync_disconnect">Disconnetti</string>
     <string name="settings_sync_disconnect_confirmation">Disconnettere l\'account Dropbox %1$s? Campfire dimentica l\'account e smette di sincronizzare. Non viene rimosso nulla né dalla libreria né dalla cartella cloud.</string>
     <string name="settings_sync_disconnect_confirmation_google_drive">Disconnettere l\'account Google Drive %1$s? Campfire dimentica l\'account e smette di sincronizzare. Non viene rimosso nulla né dalla libreria né dalla cartella cloud.</string>
+    <string name="settings_sync_disconnect_confirmation_failed">Disconnettere l\'account Dropbox? Campfire dimentica l\'account e smette di sincronizzare. Non viene rimosso nulla né dalla libreria né dalla cartella cloud.</string>
+    <string name="settings_sync_disconnect_confirmation_failed_google_drive">Disconnettere l\'account Google Drive? Campfire dimentica l\'account e smette di sincronizzare. Non viene rimosso nulla né dalla libreria né dalla cartella cloud.</string>
     <string name="settings_sync_now">Sincronizza ora</string>
     <string name="settings_sync_never">Nessuna sincronizzazione finora</string>
     <string name="settings_sync_last_synced_moments_ago">Ultima sincronizzazione riuscita pochi istanti fa</string>
