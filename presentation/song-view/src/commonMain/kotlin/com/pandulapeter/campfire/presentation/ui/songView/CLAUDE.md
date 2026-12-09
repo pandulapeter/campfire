@@ -73,7 +73,10 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   followed; empty while another plays, it jumps bar by bar with the lit bar, never animated: a tempo change would make
   a glide between bars false.
 - **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
-  `GridBarLight`; `GridBacking.heardSung`), none where the section's chords do not match its grid's. A line is named
+  `GridBarLight`; `GridBacking.heardSung`), and the words sung to it are drawn in its colour (`SungWordsLight`, from it
+  to the next chord heard, a line's words before its first chord the chord's before; in lyrics-only display too, where
+  they are all that is lit), crossfading with the chord; none where the section's chords do not match its grid's. A
+  line is named
   as the backing names it (`model.SungLine`). The rows say where each grid line (`SongRows.gridLines`, a recalled
   chorus's first place) and each sung line is drawn (`sungLines`, every play's place), so the page follows the line
   heard (`BackingHeardLine`, `SongRows.pieceOf`).

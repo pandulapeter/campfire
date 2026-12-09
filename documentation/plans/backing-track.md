@@ -975,11 +975,15 @@ changes the stored format; each is a change of its own, in any order, before the
 
 **Asked for by the owner**
 
-- **The words heard are lit, not only the chord.** A sung section lights the chord being heard (`SungChordLight`); the
-  words under it stay plain. The grid gives no timing finer than a chord's statement, so what can be lit truthfully is
+- **Built: the words heard are lit, not only the chord.** A sung section lights the chord being heard
+  (`SungChordLight`); the words under it stay plain. The grid gives no timing finer than a chord's statement, so what can be lit truthfully is
   the stretch of words from the chord heard to the next chord (a line's words before its first chord going with the
   statement before), in the lit chord's color, from the same `SungBars` match. A section whose chords do not match its
   grid keeps what it has today: its heading lit, no words. Lyrics-only display gains the most, having no chord to light.
+  Built as `SungWords` (each matched chord's stretch, `SungHeard.words`; a chord the grid sounds over the same stretch as
+  the one before is never heard, so the words run on past it), drawn by `SungWordsLight` over the line's own text in the
+  chord's colour (its `{chordcolour}` where it has one), crossfading with the chord's light, in `SongLineWithChords` and
+  `SongLineWithoutChords` (lyrics-only, and a sung line with no chord). Tests: `SungWordsTest`.
 - **Built: a section's pill shows how far its bars have played**, so a folded section can be followed: a progress drawn on
   the pill from the bars heard of the section's play over its bars (`SongHeardBar` and `SongPlay.bars`, a sung section
   included), empty while another section plays. It moves bar by bar as the lit bar does, with no animation between

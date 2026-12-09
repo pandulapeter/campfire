@@ -56,7 +56,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * a right-to-left line a chord hangs to the left of a Hebrew letter and to the right of a Latin one.
  *
  * In a section sung over a grid ([sung] names the line) the chord the backing plays is lit behind its name, as a grid's
- * bar is ([rememberSungChordLight]).
+ * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour ([rememberSungWordsLight]).
  */
 @Composable
 internal fun SongLineWithChords(
@@ -71,6 +71,7 @@ internal fun SongLineWithChords(
     val background = MaterialTheme.colorScheme.surface
     val litColor = MaterialTheme.colorScheme.secondaryContainer
     val light = rememberSungChordLight(sung)
+    val wordsLight = rememberSungWordsLight(sung, line)
     // A song's own `{chordcolour}` stands in for the accent, as far from the theme's background as it takes to read on it.
     val writtenChordColors = remember(line.chords, background) {
         line.chords.mapNotNull { it.color }.distinct().associateWith { writtenColorOn(background, it) }
@@ -162,7 +163,9 @@ internal fun SongLineWithChords(
                         previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
                     }
                 }
-            },
+            }
+            // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
+            .sungWords(wordsLight, sung, layout = { lyricsLayout }, colorOf = { it.colorOn(background, chordColor) }) { paddedLine.chords.getOrNull(it.chord)?.position ?: it.position },
         text = paddedText,
         style = lyricsStyle.copy(
             lineHeight = lineHeight,

@@ -21,10 +21,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
  * standing for the bar's. Null where the line is sung over nothing, or nothing plays this song's grids.
  */
 @Composable
-internal fun rememberSungChordLight(sung: SungLine?): GridBarLight? {
+internal fun rememberSungChordLight(sung: SungLine?): GridBarLight<Int>? {
     val backing = LocalGridBacking.current
     if (backing == null || sung == null) return null
-    val light = remember(backing, sung) { GridBarLight() }
+    val light = remember(backing, sung) { GridBarLight<Int>() }
     LaunchedEffect(light) {
         snapshotFlow { backing.heardSung()?.takeIf { it.sung == sung.ordinal && it.line == sung.line }?.chord }
             .collect { light.moveTo(it) }

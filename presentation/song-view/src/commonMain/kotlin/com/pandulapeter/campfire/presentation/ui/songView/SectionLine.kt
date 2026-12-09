@@ -9,10 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
@@ -25,11 +23,10 @@ internal fun SectionLine(
     textMeasurements: SongTextMeasurements,
 ) = when (val line = item.line) {
     is ChordProLine.Lyrics -> if (line.chords.isEmpty()) {
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = rememberFormattedText(line),
-            style = lyricsStyle,
-            color = lyricsColor(line),
+        SongLineWithoutChords(
+            line = line,
+            lyricsStyle = lyricsStyle,
+            sung = item.sung,
         )
     } else {
         SongLineWithChords(
