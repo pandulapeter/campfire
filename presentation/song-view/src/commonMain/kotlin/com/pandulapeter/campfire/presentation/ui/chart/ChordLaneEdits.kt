@@ -77,8 +77,11 @@ fun chordBefore(bars: List<GridLaneBar>, bar: Int, cell: Int): String? {
 /** The root a chord name starts with in the standard notation (`F#` of `F#m7`), or null where it starts with none. */
 internal fun rootOf(name: String) = ROOT.find(name)?.value
 
-/** What [name] names after its root (`m7` of `F#m7`, `/B` of `G/B`), empty for a major. */
-internal fun qualityOf(name: String) = rootOf(name)?.let { name.removePrefix(it) } ?: ""
+/** What [name] names after its root and before a slash chord's bass (`m7` of `F#m7`, `7` of `G7/B`), empty for a major. */
+internal fun qualityOf(name: String) = rootOf(name)?.let { name.removePrefix(it).substringBefore('/') } ?: ""
+
+/** The bass a slash chord names after its slash (`B` of `G/B`), or null where [name] names none. */
+internal fun bassOf(name: String) = name.substringAfter('/', "").takeIf { it.isNotEmpty() }
 
 /** The index among [keys] (`libraryKeys`) of the key sounding as [name]'s root, whichever way either spells it. */
 internal fun rootIndexIn(keys: List<String>, name: String?): Int? {
@@ -86,10 +89,19 @@ internal fun rootIndexIn(keys: List<String>, name: String?): Int? {
     return keys.indexOfFirst { ChordProChords.parse(it)?.root == root }.takeIf { it >= 0 }
 }
 
-/** [name] on [root], its quality kept: a major on [root] where there is no chord yet. */
+/** The index among [keys] of the key sounding as [name]'s bass, null where it names none. */
+internal fun bassIndexIn(keys: List<String>, name: String?): Int? = rootIndexIn(keys, name?.let(::bassOf))
+
+/**
+ * [name] on [root], its quality kept: a major on [root] where there is no chord yet. A slash chord's bass is dropped,
+ * since a bass mostly names the chord's own inversion, which a new root makes another chord's.
+ */
 internal fun withRoot(name: String?, root: String) = root + (name?.let(::qualityOf) ?: "")
 
-/** [name] as [quality] on its root; unchanged where it has no root to keep. */
-internal fun withQuality(name: String, quality: String) = rootOf(name)?.let { it + quality } ?: name
+/** [name] as [quality] on its root, a slash chord keeping its bass; unchanged where it has no root to keep. */
+internal fun withQuality(name: String, quality: String) = rootOf(name)?.let { it + quality + (bassOf(name)?.let { bass -> "/$bass" } ?: "") } ?: name
+
+/** [name] over the bass [bass] (`G/B`), or with no bass where [bass] is null; unchanged where it has no root. */
+internal fun withBass(name: String, bass: String?) = rootOf(name)?.let { it + qualityOf(name) + (bass?.let { "/$it" } ?: "") } ?: name
 
 private val ROOT = Regex("^[A-G][#b]?")

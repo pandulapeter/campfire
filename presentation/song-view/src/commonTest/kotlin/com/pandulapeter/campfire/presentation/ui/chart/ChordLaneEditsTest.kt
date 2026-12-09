@@ -72,6 +72,15 @@ class ChordLaneEditsTest {
     }
 
     @Test
+    fun `a quality picked on a slash chord keeps its bass and a root picked drops it`() {
+        assertEquals("Gmaj7/B", withQuality("G/B", "maj7"))
+        assertEquals("m7", qualityOf("Am7/G"))
+        assertEquals("C", withRoot("G/B", "C"))
+        assertEquals("G/B", withBass("G", "B"))
+        assertEquals("Gm7", withBass("Gm7/F", null))
+    }
+
+    @Test
     fun `a root is found among the keys whichever way either spells it`() {
         val keys = listOf("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
         assertEquals(1, rootIndexIn(keys, "Dbm"))
