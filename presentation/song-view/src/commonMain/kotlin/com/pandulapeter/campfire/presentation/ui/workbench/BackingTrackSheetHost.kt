@@ -25,11 +25,12 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
  * are written into the draft's style. A track removed takes its place in the mix with it, so the tracks after it keep
  * their own. Once Remove is pressed the sheet shows the track and its level as they were until it has slid out, every
  * control inert: [index] then names the next track, whose title and mix the sheet would show, or none, which would take
- * the sheet away at once.
+ * the sheet away at once. A track's fill ([withFill]) is a track of its own in the mix: the places after it move with it.
  */
 @Composable
 internal fun BackingTrackSheetHost(
     index: Int,
+    style: BackingStyle,
     grid: StepGrid,
     canRemove: Boolean,
     groove: String,
@@ -46,6 +47,8 @@ internal fun BackingTrackSheetHost(
         title = trackNameOf(track),
         level = level,
         instrument = track.instrument,
+        isFill = track.isFill,
+        isFillOn = if (track.isFill || track.bars == null) null else style.fillsOf(track.index).isNotEmpty(),
         canRemove = isRemoved || canRemove,
         onLevelChanged = onLevelChanged@{ changed ->
             if (isRemoved) return@onLevelChanged
@@ -60,11 +63,21 @@ internal fun BackingTrackSheetHost(
             println("Backing track instrument changed: ${instrument.id}")
             onStyleChanged { current, _ -> current.withTrackInstrument(track.index, instrument) }
         },
+        onFillChanged = onFillChanged@{ isOn ->
+            if (isRemoved) return@onFillChanged
+            println(if (isOn) "Backing track fill added" else "Backing track fill removed")
+            val fills = style.fillsOf(track.index)
+            player.updateTrackMix {
+                with(groove) { if (isOn) withTrackInserted(track.index + 1) else fills.asReversed().fold(this) { mix, fill -> mix.withoutTrack(fill) } }
+            }
+            onStyleChanged { current, currentGrid -> current.withFill(currentGrid, track.index, isOn) }
+        },
         onRemove = onRemove@{
             if (isRemoved) return@onRemove
             removed = track to level
             println("Backing track removed")
-            player.updateTrackMix { with(groove) { withoutTrack(track.index) } }
+            val gone = (style.fillsOf(track.index) + track.index).sortedDescending()
+            player.updateTrackMix { with(groove) { gone.fold(this) { mix, removedTrack -> mix.withoutTrack(removedTrack) } } }
             onStyleChanged { current, _ -> current.withTrackRemoved(track.index) }
         },
         onDismiss = onDismiss,

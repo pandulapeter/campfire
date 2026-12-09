@@ -933,6 +933,16 @@
     <string name="backing_step_chord">Повний акорд</string>
     <string name="backing_step_held_chord">Утриманий акорд</string>
     <string name="backing_step_hold">Утримати</string>
+    <string name="backing_step_upstroke">Удар угору</string>
+    <string name="backing_step_muted_stroke">Приглушений удар</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Збивка: %1$s</string>
+    <string name="backing_track_fill_switch">Збивка в останньому такті частини</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Свінг %1$s</string>
+    <string name="backing_swing_less">Менше свінгу</string>
+    <string name="backing_swing_more">Більше свінгу</string>
+    <string name="backing_swing_straight">Рівно</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Тюнер</string>

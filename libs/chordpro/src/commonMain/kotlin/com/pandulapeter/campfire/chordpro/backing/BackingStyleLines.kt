@@ -11,33 +11,39 @@ package com.pandulapeter.campfire.chordpro.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYLE
+import kotlin.math.roundToInt
 
 /**
  * The `{x_campfire_style: name="…" time="3/4"}` line opening a backing style, read and written. Its value is attributes,
  * their values quoted or bare as ChordPro writes them, or a name written as no attributes (`{x_campfire_style: Driving
- * rock}`); an attribute but `name` and `time` (a later version's), and a bare word among them, is kept as written
- * when the line is rewritten. Only reading takes bare values: every value written is quoted.
+ * rock}`); an attribute but `name`, `time`, and `swing` (a later version's), and a bare word among them, is kept as
+ * written when the line is rewritten. Only reading takes bare values: every value written is quoted. `swing` is the
+ * share of a triplet's delay the off-beat is moved by, a decimal from 0 to 1 ([BackingStyle.swing] in hundredths),
+ * written only where the style swings; one that is no such number reads as straight.
  */
 internal object BackingStyleLines {
 
     private const val NAME = "name"
     private const val TIME = "time"
+    private const val SWING = "swing"
 
     /** What a style line says: its name, its meter, and every other attribute as written, in order. */
-    class Header(val name: String, val beats: Int, val unit: Int, val otherAttributes: List<String>)
+    class Header(val name: String, val beats: Int, val unit: Int, val swing: Int, val otherAttributes: List<String>)
 
     /** An item of a style line's value: an attribute, or a bare word among them, whose [name] is null. */
     class Attribute(val name: String?, val value: String, val written: String, val start: Int)
 
     fun read(value: String?): Header {
         val trimmed = value?.trim().orEmpty()
-        val attributes = attributesOf(trimmed) ?: return Header(trimmed, BackingStyle.DEFAULT_BEATS, BackingStyle.DEFAULT_UNIT, emptyList())
+        val attributes = attributesOf(trimmed)
+            ?: return Header(trimmed, BackingStyle.DEFAULT_BEATS, BackingStyle.DEFAULT_UNIT, BackingStyle.STRAIGHT, emptyList())
         val time = ChordProTime.parse(attributes.firstOrNull { it.name == TIME }?.value)
         return Header(
             name = attributes.firstOrNull { it.name == NAME }?.value?.trim().orEmpty(),
             beats = time?.first ?: BackingStyle.DEFAULT_BEATS,
             unit = time?.second ?: BackingStyle.DEFAULT_UNIT,
-            otherAttributes = attributes.filter { it.name != NAME && it.name != TIME }.map { it.written },
+            swing = swingOf(attributes.firstOrNull { it.name == SWING }?.value),
+            otherAttributes = attributes.filter { it.name != NAME && it.name != TIME && it.name != SWING }.map { it.written },
         )
     }
 
@@ -52,8 +58,25 @@ internal object BackingStyleLines {
     }
 
     /** The line opening [style], already normalized, in place of the one [written] was read from, if any. */
-    fun write(style: BackingStyle, written: Header?): String =
-        line(listOf(nameAttribute(style.name), "$TIME=\"${style.beats}/${style.unit}\"") + written?.otherAttributes.orEmpty())
+    fun write(style: BackingStyle, written: Header?): String = line(
+        listOfNotNull(
+            nameAttribute(style.name),
+            "$TIME=\"${style.beats}/${style.unit}\"",
+            style.swing.takeIf { it != BackingStyle.STRAIGHT }?.let { "$SWING=\"${swingText(it)}\"" },
+        ) + written?.otherAttributes.orEmpty(),
+    )
+
+    /** The hundredths a `swing` [value] names (a decimal from 0 to 1, rounded), or straight where it names none. */
+    private fun swingOf(value: String?): Int {
+        val share = value?.trim()?.takeIf { text -> text.isNotEmpty() && text.all { it.isDigit() || it == '.' } }?.toDoubleOrNull()
+        return share?.takeIf { it <= 1.0 }?.let { (it * BackingStyle.MAX_SWING).roundToInt() } ?: BackingStyle.STRAIGHT
+    }
+
+    /** [swing] hundredths as the decimal the attribute holds (`0.6`, `0.35`, `1`), written the same on every platform. */
+    private fun swingText(swing: Int) = when {
+        swing >= BackingStyle.MAX_SWING -> "1"
+        else -> "0." + swing.toString().padStart(2, '0').trimEnd('0')
+    }
 
     /**
      * The style line [value] was read from, named [name], already normalized: its `name` attribute rewritten where it

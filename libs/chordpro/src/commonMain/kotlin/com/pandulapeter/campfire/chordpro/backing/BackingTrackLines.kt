@@ -36,6 +36,8 @@ internal object BackingTrackLines {
         "8" to BackingStep.Note(BackingRole.OCTAVE),
         "-" to BackingStep.Hold,
         "~" to BackingStep.Sustain,
+        "u" to BackingStep.Upstroke,
+        "m" to BackingStep.MutedStroke,
     )
     private val tokensOfSteps = stepTokens.entries.associate { (token, step) -> step to token }
 

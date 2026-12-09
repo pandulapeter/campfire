@@ -36,7 +36,8 @@ fun arrangeBacking(
  * sounding only in the bars of the sections playing it, a track on an instrument Campfire does not know muted (no hits,
  * at level 0), so a mixer's rows can follow the styles'. A pattern restarts where each section starts
  * ([barsIntoSectionOf]). A bar of a chart counted a cell to the beat that holds fewer beats than the meter's is that
- * short ([shortBarsOf]). Each section plays in its own meter and tempo ([BackingSetting.sectionTimings]), which reach the
+ * short ([shortBarsOf]). A section's last bar plays its groove's fills in place of the tracks they fill ([fillBarsOf]),
+ * and a swung groove's off-beats are moved later ([BackingSwing]). Each section plays in its own meter and tempo ([BackingSetting.sectionTimings]), which reach the
  * engine at its first bar where they change (`Accompaniment.spans`). The rules are `ui/backing/CLAUDE.md`'s.
  *
  * Only the first [MAX_LOOP_BARS] bars are heard. Null where a style is written for another meter than a section playing
@@ -68,19 +69,23 @@ fun arrangeBacking(
     val beatsOfBar = timingOfBar.map { it.timeSignature.beats }
     val shortBars = shortBarsOf(heard, beatsOfBar)
     val timing = BackingTiming(timingOfBar)
+    val fillBars = fillBarsOf(sectionOfBar)
+    val swings = styles.map(::BackingSwing)
     val chords = mutableMapOf<String, SoundingChord?>()
     val chordOf = { name: String -> chords.getOrPut(name) { soundingChordOf(name, setting.capo, guitarVoicingOf) } }
     val tracks = styles.flatMapIndexed { groove, style -> style.tracks.map { groove to it } }.mapIndexed { index, (groove, track) ->
         val instrument = track.kind ?: return@mapIndexed AccompanimentTrack(hits = emptyList(), level = 0f)
         val notes = BackingInstrumentNotes(instrument, chordOf)
         val written = (0 until loopBars).map { loopBar ->
-            if (grooveOfBar[loopBar] != groove) return@map emptyList()
+            if (grooveOfBar[loopBar] != groove || !isHeardIn(track, styles[groove].tracks, fillBars[loopBar])) return@map emptyList()
             val previousChord = if (instrument == BackingInstrument.BASS) chordBefore(heard, loopBar) else null
             // A short bar is the first beats of a whole one: the pattern laid over it as over any bar, cut at its end.
             val beats = beatsOfBar[loopBar]
             val barBeats = shortBars[loopBar] ?: beats
             val bar = wholeBarOf(heard[loopBar], barBeats, beats)
-            soundsOf(track.pattern, bar, barsIntoSection[loopBar], beats, instrument == BackingInstrument.BASS, previousChord)
+            // A fill is one bar, its first, whatever bar of the pattern the section is in.
+            val patternBar = if (track.isFill) 0 else barsIntoSection[loopBar]
+            swings[groove].swung(soundsOf(track.pattern, bar, patternBar, beats, instrument == BackingInstrument.BASS, previousChord))
                 .cutTo(barBeats.toDouble() / beats)
         }
         val sounds = if (notes.voice.isHeld) heldOverBarLines(written, timingOfBar, timing::barMillisOf) else written

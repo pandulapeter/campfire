@@ -887,6 +887,16 @@
     <string name="backing_step_chord">Teljes akkord</string>
     <string name="backing_step_held_chord">Kitartott akkord</string>
     <string name="backing_step_hold">Kitartás</string>
+    <string name="backing_step_upstroke">Felfelé pengetés</string>
+    <string name="backing_step_muted_stroke">Tompított pengetés</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Átvezetés: %1$s</string>
+    <string name="backing_track_fill_switch">Átvezetés egy szakasz utolsó ütemében</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Kevesebb swing</string>
+    <string name="backing_swing_more">Több swing</string>
+    <string name="backing_swing_straight">Egyenes</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Hangoló</string>

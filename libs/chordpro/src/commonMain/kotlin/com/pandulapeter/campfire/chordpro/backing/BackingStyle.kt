@@ -13,12 +13,18 @@ package com.pandulapeter.campfire.chordpro.backing
  * A backing style: the [tracks] that play along with a grid, as one `{x_campfire_style}` line and the
  * `{x_campfire_track}` lines after it write them, named by its `name` attribute and written for a bar of [beats] beats
  * of a [unit] note (its `time` attribute, as `{time}` writes one; 4/4 where it has none). See [ChordProBacking].
+ *
+ * @param swing How far the off-beat steps are moved later, in hundredths of the way to where a triplet would put them
+ *   (its `swing` attribute, written as that share: `swing="0.6"`): 0 is straight, 100 the triplet's long-short. The
+ *   off-beat is every second step of the style's [resolution] where a beat holds an even number of them (eighths or
+ *   sixteenths); a resolution of none (quarters, triplets) plays straight whatever it says.
  */
 public data class BackingStyle(
     val name: String,
     val tracks: List<BackingTrack>,
     val beats: Int = DEFAULT_BEATS,
     val unit: Int = DEFAULT_UNIT,
+    val swing: Int = STRAIGHT,
 ) {
 
     /**
@@ -70,6 +76,12 @@ public data class BackingStyle(
          */
         public fun resolutionsOf(beats: Int, unit: Int): List<Int> = BackingResolution.resolutionsOf(beats, unit)
 
+        /** A style with no `swing` attribute, or one that cannot be read, plays straight. */
+        public const val STRAIGHT: Int = 0
+
+        /** The most a style swings: the off-beat where a triplet would put it. */
+        public const val MAX_SWING: Int = 100
+
         /** The meter a style with no `time` attribute is written for: 4/4. */
         public const val DEFAULT_BEATS: Int = 4
         public const val DEFAULT_UNIT: Int = 4
@@ -82,8 +94,33 @@ public data class BackingStyle(
  */
 public data class BackingTrack(val name: String?, val instrument: String, val pattern: BackingPattern) {
 
+    /**
+     * Whether the line is a fill (`kick fill:`, `rhythm guitar fill:`): a header whose last word is `fill`, the words
+     * before it the header of the track it fills in for ([fills]), the last of them the instrument it plays. A fill is one
+     * bar, played in a section's last bar before another section begins, in place of that track's bar; a reader that
+     * does not know it takes `fill` for an instrument it does not play, so it plays nothing there and keeps the line.
+     */
+    val isFill: Boolean get() = name != null && instrument.equals(FILL, ignoreCase = true)
+
+    /** The instrument the track is played on as written: a fill's is the last word of its [name], else [instrument]. */
+    val playedInstrument: String get() = if (isFill) name.orEmpty().substringAfterLast(' ') else instrument
+
     /** The instrument Campfire plays the track on, or null for one it does not know, whose track is muted. */
-    val kind: BackingInstrument? get() = BackingInstrument.of(instrument)
+    val kind: BackingInstrument? get() = BackingInstrument.of(playedInstrument)
+
+    /** Whether this is a fill ([isFill]) of [track]: its header's words before `fill` are [track]'s whole header. */
+    public fun fills(track: BackingTrack): Boolean =
+        isFill && !track.isFill && name.equals(listOfNotNull(track.name, track.instrument).joinToString(" "), ignoreCase = true)
+
+    public companion object {
+
+        /** The last word of a fill's header ([isFill]): a stored value, which no instrument id may ever be. */
+        public const val FILL: String = "fill"
+
+        /** A fill ([isFill]) of [track], playing [pattern]. */
+        public fun fillOf(track: BackingTrack, pattern: BackingPattern): BackingTrack =
+            BackingTrack(name = listOfNotNull(track.name, track.instrument).joinToString(" "), instrument = FILL, pattern = pattern)
+    }
 }
 
 /** What a [BackingTrack] plays, bar after bar, looped over the grid. */

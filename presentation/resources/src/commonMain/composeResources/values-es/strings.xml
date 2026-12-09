@@ -887,6 +887,16 @@
     <string name="backing_step_chord">Acorde completo</string>
     <string name="backing_step_held_chord">Acorde sostenido</string>
     <string name="backing_step_hold">Sostener</string>
+    <string name="backing_step_upstroke">Rasgueo hacia arriba</string>
+    <string name="backing_step_muted_stroke">Rasgueo apagado</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Fill: %1$s</string>
+    <string name="backing_track_fill_switch">Fill en el último compás de una sección</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Menos swing</string>
+    <string name="backing_swing_more">Más swing</string>
+    <string name="backing_swing_straight">Recto</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>

@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -87,7 +88,7 @@ internal fun StepTrackCells(
     }
     val isDrum = track.instrument?.isDrum == true
     val trackName = trackNameOf(track)
-    val drumChoices = rememberDrumChoices(isDrum)
+    val drumChoices = rememberDrumChoices(if (isDrum) stepChoicesOf(track.instrument) else emptyList())
     Row(modifier = modifier) {
         bars.forEachIndexed { bar, cells ->
             if (bar > 0) BarLine()
@@ -101,6 +102,7 @@ internal fun StepTrackCells(
                         isBeatStart = index % stepsPerBeat == 0,
                         isLit = { litStep.value.let { it != null && it.bar == bar && it.step == index } },
                         isDrum = isDrum,
+                        instrument = track.instrument,
                         drumChoices = drumChoices,
                         onChanged = { change -> onCellChanged(bar, index, change) },
                     )
@@ -116,8 +118,7 @@ internal fun StepTrackCells(
  * once per row and remembered on the words, so that the cells keep skipping.
  */
 @Composable
-private fun rememberDrumChoices(isDrum: Boolean): List<Pair<BackingStep, String>> {
-    val choices = if (isDrum) stepChoicesOf(isDrum = true) else emptyList()
+private fun rememberDrumChoices(choices: List<BackingStep>): List<Pair<BackingStep, String>> {
     val words = choices.map { stepDescriptionOf(it, isDrum = true) }
     return remember(words) { choices.zip(words) }
 }
@@ -138,6 +139,7 @@ private fun StepCell(
     isBeatStart: Boolean,
     isLit: () -> Boolean,
     isDrum: Boolean,
+    instrument: BackingInstrument?,
     drumChoices: List<Pair<BackingStep, String>>,
     onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
 ) = OverflowMenu(
@@ -174,8 +176,8 @@ private fun StepCell(
         )
     },
 ) { select ->
-    val current = stepChoiceOf(step, isDrum)
-    stepChoicesOf(isDrum).forEach { choice ->
+    val current = stepChoiceOf(step, instrument)
+    stepChoicesOf(instrument).forEach { choice ->
         RadioListItem(
             modifier = Modifier.width(STEP_MENU_WIDTH),
             title = stepChoiceNameOf(choice, isDrum),

@@ -27,6 +27,7 @@ internal object BackingNormalization {
             tracks = style.tracks.mapNotNull(::track),
             beats = if (isReadableTime) style.beats else BackingStyle.DEFAULT_BEATS,
             unit = if (isReadableTime) style.unit else BackingStyle.DEFAULT_UNIT,
+            swing = style.swing.coerceIn(BackingStyle.STRAIGHT, BackingStyle.MAX_SWING),
         )
     }
 

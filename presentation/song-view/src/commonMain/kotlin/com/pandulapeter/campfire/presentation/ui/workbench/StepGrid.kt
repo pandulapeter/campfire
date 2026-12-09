@@ -41,7 +41,9 @@ internal data class StepGrid(
  * @param bars Each bar of the track's own pattern spread over the grid's resolution, or null for a track the grid cannot
  *   edit: one following the strum row, one of an instrument Campfire does not play, one whose steps do not divide
  *   into the grid's resolution, or one holding a step this version cannot read ([BackingStep.Unknown]). It is played as
- *   written all the same.
+ *   written all the same. A fill's is its one bar.
+ * @param isFill Whether the track is a fill ([BackingTrack.isFill]): [instrument] and [written] are then the instrument it
+ *   plays, and [name] the name of the track it fills in for, which its head names.
  */
 internal data class StepGridTrack(
     val index: Int,
@@ -50,12 +52,16 @@ internal data class StepGridTrack(
     val name: String?,
     val sameInstrumentBefore: Int,
     val bars: List<List<BackingStep>>?,
+    val isFill: Boolean = false,
 ) {
     /** The cells of the grid's bar [bar], the track's own pattern coming round as often as it fits. */
     fun cellsOf(bar: Int) = bars?.let { it[bar % it.size] }
 
-    /** The cells of each of the grid's [gridBars] bars, the row the track is drawn as, or null where it is not editable. */
-    fun rowOf(gridBars: Int) = bars?.let { own -> List(gridBars) { bar -> own[bar % own.size] } }
+    /**
+     * The cells of each of the grid's [gridBars] bars, the row the track is drawn as, or null where it is not editable; a
+     * fill's one bar alone, under the grid's first.
+     */
+    fun rowOf(gridBars: Int) = bars?.let { own -> List(if (isFill) 1 else gridBars) { bar -> own[bar % own.size] } }
 }
 
 /** [style] as the step grid draws it, see [StepGrid]. */
@@ -67,14 +73,15 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
         StepGridTrack(
             index = index,
             instrument = instrument,
-            written = track.instrument,
-            name = track.name?.takeIf { it.isNotBlank() },
-            sameInstrumentBefore = sameInstrumentIndexOf(style.tracks, index),
+            written = track.playedInstrument,
+            name = if (track.isFill) track.name?.substringBeforeLast(' ', "")?.takeIf { it.isNotBlank() } else track.name?.takeIf { it.isNotBlank() },
+            sameInstrumentBefore = if (track.isFill) 0 else sameInstrumentIndexOf(style.tracks, index),
             bars = if (instrument == null || pattern == null || pattern.bars.any { bar -> bar.any { it is BackingStep.Unknown } }) {
                 null
             } else {
-                spreadBars(pattern.bars, steps, instrument.isDrum)
+                spreadBars(if (track.isFill) pattern.bars.take(1) else pattern.bars, steps, instrument.isDrum)
             },
+            isFill = track.isFill,
         )
     }
     return StepGrid(
@@ -111,18 +118,24 @@ internal fun spreadBars(bars: List<List<BackingStep>>, steps: Int, isDrum: Boole
 }
 
 /**
- * What a cell's dropdown offers: on a drum a rest, a hit, and an accent; on another instrument a rest, the chord's roles
- * from the root to the octave, the whole chord struck, the chord held, and the sound before held on.
+ * What a cell's dropdown offers on [instrument]: on a drum a rest, a hit, and an accent; on another instrument a rest, the
+ * chord's roles from the root to the octave, the whole chord struck, the chord held, and the sound before held on, a
+ * strummed one ([STRUMMED]) with an upstroke and a muted stroke after the chord struck, so that a strum's direction is
+ * written in steps (D-DU-UDU).
  */
-internal fun stepChoicesOf(isDrum: Boolean) = if (isDrum) DRUM_CHOICES else MELODIC_CHOICES
+internal fun stepChoicesOf(instrument: BackingInstrument?) = when {
+    instrument?.isDrum == true -> DRUM_CHOICES
+    instrument in STRUMMED -> STRUMMED_CHOICES
+    else -> MELODIC_CHOICES
+}
 
 /**
  * Which of [stepChoicesOf] [step] is, marked in its dropdown: an accent on a melodic track is the whole chord, which a
  * melodic step cannot accent; null for a step none of them is (a hold on a drum).
  */
-internal fun stepChoiceOf(step: BackingStep, isDrum: Boolean): BackingStep? {
-    val choice = if (!isDrum && step is BackingStep.Hit) BackingStep.Hit(isAccent = false) else step
-    return choice.takeIf { it in stepChoicesOf(isDrum) }
+internal fun stepChoiceOf(step: BackingStep, instrument: BackingInstrument?): BackingStep? {
+    val choice = if (instrument?.isDrum != true && step is BackingStep.Hit) BackingStep.Hit(isAccent = false) else step
+    return choice.takeIf { it in stepChoicesOf(instrument) }
 }
 
 /** What a tap makes of a drum's [step]: a rest where it strikes, else a hit, the common edit in one tap. */
@@ -132,6 +145,13 @@ private val DRUM_CHOICES = listOf(BackingStep.Rest, BackingStep.Hit(isAccent = f
 
 private val MELODIC_CHOICES = listOf(BackingStep.Rest) + BackingRole.entries.map { BackingStep.Note(it) } +
     listOf(BackingStep.Hit(isAccent = false), BackingStep.Sustain, BackingStep.Hold)
+
+private val STRUMMED_CHOICES = MELODIC_CHOICES.flatMap { choice ->
+    if (choice is BackingStep.Hit) listOf(choice, BackingStep.Upstroke, BackingStep.MutedStroke) else listOf(choice)
+}
+
+/** The instruments a player strums, whose cells offer an upstroke and a muted stroke. */
+private val STRUMMED = setOf(BackingInstrument.GUITAR, BackingInstrument.UKULELE, BackingInstrument.MANDOLIN, BackingInstrument.BANJO)
 
 /**
  * [style] with the cell [step] of the grid's bar [bar] of track [track] made what [change] makes of the step it holds

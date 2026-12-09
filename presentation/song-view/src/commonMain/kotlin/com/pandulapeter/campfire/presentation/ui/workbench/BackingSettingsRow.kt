@@ -9,7 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -30,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
+import com.pandulapeter.campfire.presentation.ui.backing.canSwing
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 
@@ -39,7 +46,8 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
  * the songs' own styles of the meter of the groove edited, [grooveTimeSignature]; a style picked is a copy loaded onto the
  * draft, never a link); the song's time signature, on a pill opening the shared picker in a sheet, every pick of one
  * opening passed with it
- * ([TimeSignatureSheetOpening]). The style pill gives up its width first. The tempo and the key are the song's
+ * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
+ * ([canSwing]), folding away where it cannot. The style pill gives up its width first. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
@@ -54,6 +62,7 @@ internal fun BackingSettingsRow(
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onNewGroove: () -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
+    onSwingChanged: (Int) -> Unit,
 ) {
     var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
     var isPickerOpen by remember { mutableStateOf(false) }
@@ -92,5 +101,16 @@ internal fun BackingSettingsRow(
             onClickLabel = stringResource(Res.string.metronome_time_signature),
             onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
         )
+        AnimatedVisibility(
+            visible = style != null && canSwing(style),
+            enter = fadeIn() + expandHorizontally(),
+            exit = fadeOut() + shrinkHorizontally(),
+        ) {
+            SwingStepper(
+                modifier = Modifier.padding(start = 8.dp),
+                swing = style?.swing ?: BackingStyle.STRAIGHT,
+                onSwingChanged = onSwingChanged,
+            )
+        }
     }
 }

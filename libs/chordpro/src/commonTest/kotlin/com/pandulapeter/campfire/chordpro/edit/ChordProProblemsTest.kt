@@ -41,6 +41,12 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `a fill of an instrument Campfire plays is no problem and one of another marks that instrument`() {
+        assertEquals(emptyList(), problems(style(null, "kick: x . x .", "kick fill: x x x x", "rhythm guitar fill: x u x m")))
+        assertEquals(listOf(Kind.UNKNOWN_INSTRUMENT to "theremin"), problems(style(null, "theremin fill: x . x .")))
+    }
+
+    @Test
     fun `a bar that does not divide into the style’s resolution is marked with its steps`() {
         assertEquals(
             listOf(Kind.BAR_OFF_RESOLUTION to "x . x . x"),

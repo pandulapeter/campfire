@@ -152,7 +152,13 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
   the change. A bass's first note on or after a chord change, inside a bar or at its bar line (the bar opening on
   another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a soft 40 ms chuck,
-  an upstroke softer than a downstroke.
+  an upstroke softer than a downstroke, whether the strum row's or a step's (`u`, `m`).
+- **Fills** (`fillBarsOf`, `isHeardIn`): the last bar of each play heard (before another section or groove, or the
+  loop's wrap) plays its groove's fills, each its first bar, in place of the track it fills; the other tracks play on.
+  A play of one bar plays none. A song played once ends on its last play's fill, as a drummer's ending.
+- **Swing** (`BackingSwing`, `canSwing`): where a beat of the style's resolution holds an even number of steps, every
+  position on an odd step (a sound's start and its end) is moved later by the swing's share of a third of a step, the
+  triplet's; nothing else moves. Humanizing is applied after it.
 - **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad, an organ), a `~` reaching its bar's
   end goes on through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at
   most two bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's

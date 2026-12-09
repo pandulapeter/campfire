@@ -887,6 +887,16 @@
     <string name="backing_step_chord">Ολόκληρη συγχορδία</string>
     <string name="backing_step_held_chord">Κρατημένη συγχορδία</string>
     <string name="backing_step_hold">Κράτημα</string>
+    <string name="backing_step_upstroke">Πενιά προς τα πάνω</string>
+    <string name="backing_step_muted_stroke">Πνιχτή πενιά</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Γέμισμα: %1$s</string>
+    <string name="backing_track_fill_switch">Γέμισμα στο τελευταίο μέτρο ενός τμήματος</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Λιγότερο swing</string>
+    <string name="backing_swing_more">Περισσότερο swing</string>
+    <string name="backing_swing_straight">Ίσια</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Κουρδιστήρι</string>

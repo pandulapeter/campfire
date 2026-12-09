@@ -932,6 +932,16 @@
     <string name="backing_step_chord">אקורד שלם</string>
     <string name="backing_step_held_chord">אקורד מוחזק</string>
     <string name="backing_step_hold">החזקה</string>
+    <string name="backing_step_upstroke">פריטה כלפי מעלה</string>
+    <string name="backing_step_muted_stroke">פריטה מושתקת</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">מילוי: %1$s</string>
+    <string name="backing_track_fill_switch">מילוי בתיבה האחרונה של קטע</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">סווינג %1$s</string>
+    <string name="backing_swing_less">פחות סווינג</string>
+    <string name="backing_swing_more">יותר סווינג</string>
+    <string name="backing_swing_straight">ישר</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">טיונר</string>

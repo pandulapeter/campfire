@@ -106,11 +106,12 @@ fun BackingWorkbench(
     if (style != null && grid != null && opened != null) {
         BackingTrackSheetHost(
             index = opened,
+            style = style,
             grid = grid,
             canRemove = style.tracks.size > 1,
             groove = style.name,
             player = player,
-            onStyleChanged = edits::changeStyle,
+            onStyleChanged = { edit -> edits.changeStyle(edit = edit) },
             onDismiss = { openedTrack = null },
         )
     }
@@ -279,6 +280,11 @@ private fun StyleControls(
             println("Backing time signature changed: $picked")
             edits.change(merge = opening) { current -> BackingDraftText.withTimeSignature(current, picked, opening.styles) }
         }
+    },
+    onSwingChanged = { swing ->
+        println("Backing swing set: $swing")
+        // A run of steps is one undo step, as the tempo's is.
+        edits.changeStyle(merge = SwingSteps) { current, _ -> current.copy(swing = swing) }
     },
 )
 

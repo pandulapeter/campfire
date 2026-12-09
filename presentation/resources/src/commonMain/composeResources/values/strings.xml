@@ -892,6 +892,16 @@
     <string name="backing_step_chord">Whole chord</string>
     <string name="backing_step_held_chord">Held chord</string>
     <string name="backing_step_hold">Hold</string>
+    <string name="backing_step_upstroke">Upstroke</string>
+    <string name="backing_step_muted_stroke">Muted stroke</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">%1$s fill</string>
+    <string name="backing_track_fill_switch">Fill in a section’s last bar</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Less swing</string>
+    <string name="backing_swing_more">More swing</string>
+    <string name="backing_swing_straight">Straight</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

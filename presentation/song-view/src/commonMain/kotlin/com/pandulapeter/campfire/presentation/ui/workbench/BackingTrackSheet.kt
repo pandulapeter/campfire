@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_track_fill_switch
 import com.pandulapeter.campfire.presentation.resources.backing_track_level
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_solo
@@ -46,21 +47,26 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 
 /**
  * What a track's head opens: its Volume section, mute, solo, and the level (the session's, heard from the next beat and
- * never written), then the instrument it plays on (written into the draft's style), with Remove in the header where the
- * style keeps another track. Nothing to save: every change is made as it is picked, so the close button only closes it.
+ * never written), then the instrument it plays on (written into the draft's style) and its fill's switch, with Remove in
+ * the header where the style keeps another track. Nothing to save: every change is made as it is picked, so the close
+ * button only closes it.
  *
  * @param instrument The instrument the track plays on, or null for one Campfire does not play, which none of the
- *   choices is until one is picked.
+ *   choices is until one is picked. Its choices are kept for that one, so that a mistyped header stays fixable.
+ * @param isFillOn Whether the track has a fill ([withFill]), or null where it can have none: a fill, which plays its
+ *   track's instrument and so offers no instrument either, and a track the grid cannot edit.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun BackingTrackSheet(
     title: String,
     level: BackingTrackLevel,
     instrument: BackingInstrument?,
+    isFill: Boolean,
+    isFillOn: Boolean?,
     canRemove: Boolean,
     onLevelChanged: (BackingTrackLevel) -> Unit,
     onInstrumentPicked: (BackingInstrument) -> Unit,
+    onFillChanged: (Boolean) -> Unit,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
@@ -104,24 +110,40 @@ internal fun BackingTrackSheet(
                 label = levelLabel,
             )
         }
-        SettingsSectionTitle(text = stringResource(Res.string.settings_instrument))
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            BackingInstrument.entries.forEach { choice ->
-                SelectableChip(
-                    isSelected = choice == instrument,
-                    role = Role.RadioButton,
-                    onClick = { if (choice != instrument) onInstrumentPicked(choice) },
-                ) { contentColor ->
-                    Text(
-                        text = instrumentNameOf(choice),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = contentColor,
-                    )
-                }
+        if (!isFill) {
+            InstrumentChoices(instrument = instrument, onInstrumentPicked = onInstrumentPicked)
+        }
+        if (isFillOn != null) {
+            SwitchListItem(
+                modifier = Modifier.padding(top = 8.dp),
+                title = stringResource(Res.string.backing_track_fill_switch),
+                isChecked = isFillOn,
+                onCheckedChange = onFillChanged,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InstrumentChoices(instrument: BackingInstrument?, onInstrumentPicked: (BackingInstrument) -> Unit) {
+    SettingsSectionTitle(text = stringResource(Res.string.settings_instrument))
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        BackingInstrument.entries.forEach { choice ->
+            SelectableChip(
+                isSelected = choice == instrument,
+                role = Role.RadioButton,
+                onClick = { if (choice != instrument) onInstrumentPicked(choice) },
+            ) { contentColor ->
+                Text(
+                    text = instrumentNameOf(choice),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = contentColor,
+                )
             }
         }
     }

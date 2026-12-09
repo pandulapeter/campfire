@@ -929,6 +929,16 @@
     <string name="backing_step_chord">Celý akord</string>
     <string name="backing_step_held_chord">Držený akord</string>
     <string name="backing_step_hold">Držet</string>
+    <string name="backing_step_upstroke">Úder nahoru</string>
+    <string name="backing_step_muted_stroke">Tlumený úder</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Přechod: %1$s</string>
+    <string name="backing_track_fill_switch">Přechod v posledním taktu oddílu</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Méně swingu</string>
+    <string name="backing_swing_more">Více swingu</string>
+    <string name="backing_swing_straight">Rovně</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Ladička</string>

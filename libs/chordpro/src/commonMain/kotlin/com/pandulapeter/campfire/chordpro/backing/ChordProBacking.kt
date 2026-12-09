@@ -74,7 +74,7 @@ public object ChordProBacking {
         val block = blocks.firstOrNull { it.name == normalized.name } ?: return withNewStyle(text, normalized, blocks)
         if (block.style == normalized) return text
         val edit = BackingEdit()
-        if (block.header.beats != normalized.beats || block.header.unit != normalized.unit) {
+        if (block.header.beats != normalized.beats || block.header.unit != normalized.unit || block.header.swing != normalized.swing) {
             edit.replace(block.styleLine, BackingStyleLines.write(normalized, block.header))
         }
         val written = block.trackLines.mapNotNull { line -> BackingTrackLines.read(line.directive?.value)?.let { line to it } }
@@ -278,6 +278,7 @@ public object ChordProBacking {
             tracks = trackLines.mapNotNull { BackingTrackLines.read(it.directive?.value) },
             beats = header.beats,
             unit = header.unit,
+            swing = header.swing,
         )
     }
 

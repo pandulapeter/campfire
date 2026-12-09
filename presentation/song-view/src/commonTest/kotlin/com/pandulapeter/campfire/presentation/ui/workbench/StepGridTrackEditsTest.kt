@@ -135,4 +135,47 @@ class StepGridTrackEditsTest {
         assertEquals(9, stepGridOf(read).tracks.size)
         assertFalse(canAddTrack(stepGridOf(read)))
     }
+
+    @Test
+    fun `a fill switched on is the track’s first bar right after it and switched off is gone`() {
+        val grid = stepGridOf(style)
+        val filled = style.withFill(grid, 0, isOn = true)
+        val read = BackingDraftText.styleOf(draftWith(filled))!!
+        assertEquals(filled, read)
+        assertTrue(read.tracks[1].fills(read.tracks[0]))
+        assertEquals(BackingPattern.Steps(listOf(grid.tracks[0].bars!!.first())), read.tracks[1].pattern)
+        assertEquals(listOf(1), read.fillsOf(0))
+        assertEquals(read, read.withFill(stepGridOf(read), 0, isOn = true))
+        assertEquals(style, read.withFill(stepGridOf(read), 0, isOn = false))
+        assertEquals(style, style.withFill(grid, 2, isOn = true))
+    }
+
+    @Test
+    fun `a track removed or moved to another instrument takes its fill with it`() {
+        val filled = style.withFill(stepGridOf(style), 1, isOn = true)
+        assertEquals(style.tracks.filterIndexed { index, _ -> index != 1 }, filled.withTrackRemoved(1).tracks)
+        val keys = filled.withTrackInstrument(1, BackingInstrument.KEYS)
+        assertTrue(keys.tracks[2].fills(keys.tracks[1]))
+        assertEquals(BackingInstrument.KEYS, keys.tracks[2].kind)
+        assertEquals(filled, filled.withTrackInstrument(2, BackingInstrument.KEYS))
+    }
+
+    @Test
+    fun `a fill keeps its one bar when the pattern length is picked`() {
+        val filled = style.withFill(stepGridOf(style), 0, isOn = true)
+        val twoBars = filled.withPatternBars(stepGridOf(filled), 2)
+        assertEquals(filled.tracks[1], twoBars.tracks[1])
+        assertEquals(1, stepGridOf(twoBars).tracks[1].rowOf(2)!!.size)
+    }
+
+    @Test
+    fun `the swing stepper moves to the next tenth and stays between straight and a triplet’s`() {
+        assertEquals(10, swingStepped(0, isMore = true))
+        assertEquals(70, swingStepped(67, isMore = true))
+        assertEquals(60, swingStepped(67, isMore = false))
+        assertEquals(50, swingStepped(60, isMore = false))
+        assertEquals(100, swingStepped(100, isMore = true))
+        assertEquals(0, swingStepped(5, isMore = false))
+        assertEquals(0, swingStepped(0, isMore = false))
+    }
 }

@@ -65,7 +65,8 @@ walk, linear in the text (a time-proportion test pins it). The readers stay tota
 their own functions (`BackingTrackLayout`, `BackingStyleLines`, `BackingStyle.resolution`, `parseGridTokens`,
 `ChordProGridBars.kindOf`, the playback's count and no-chord rules). A volta and an inner repeat are no problem; a `:|`
 with none open is none inside a volta's endings (`:|3`). A meter none of a style's tracks divides into is marked once,
-at its `time`, instead of every bar. Lines are read as written, so a line continued over several is not checked.
+at its `time`, instead of every bar; a fill of an instrument Campfire does not play is marked at that instrument's word.
+Lines are read as written, so a line continued over several is not checked.
 
 `ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
 playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's

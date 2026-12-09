@@ -44,8 +44,8 @@ internal data class BackingSound(
  * them: a struck step takes the chord sounding at its start; a step held on (`-`), and a held chord (`~`), which lasts
  * over rests to the next step that sounds, end at every chord change they reach and strike the new chord on the change
  * itself, so nothing held ever sounds the old chord over the new one. A step struck alone is not cut: it rings its step,
- * and the change is heard from the next struck step, as a player's strum or a drum hit would. A step this version cannot
- * read is a rest.
+ * and the change is heard from the next struck step, as a player's strum or a drum hit would. An upstroke and a muted
+ * stroke strike the whole chord as a strum row's `u` and `x` do. A step this version cannot read is a rest.
  *
  * Where [isRootOnChange] (a bass), the first sound starting on or after a chord change plays the new chord's root, whatever
  * role its step names, as a bass player moving to a chord does; a fifth is the alternation within a held chord. A change
@@ -70,7 +70,7 @@ internal fun stepSoundsOf(steps: List<BackingStep>, bar: GridPlayedBar, isRootOn
         val start = index.toDouble() / count
         val stop = end.toDouble() / count
         val isHeld = step is BackingStep.Sustain || end > index + 1
-        val emphasis = if ((step as? BackingStep.Hit)?.isAccent == true) BackingSound.Emphasis.ACCENT else BackingSound.Emphasis.NORMAL
+        val emphasis = emphasisOf(step)
         val cuts = if (isHeld) changes.filter { it > start + EPSILON && it < stop - EPSILON } else emptyList()
         val bounds = listOf(start) + cuts + stop
         bounds.zipWithNext().forEach { (from, to) ->
@@ -114,9 +114,17 @@ internal fun strumSoundsOf(bar: GridPlayedBar, beats: Int): List<BackingSound> {
 }
 
 private fun strikeOf(step: BackingStep) = when (step) {
-    is BackingStep.Hit, BackingStep.Sustain -> BackingSound.Strike.Chord
+    is BackingStep.Hit, BackingStep.Sustain, BackingStep.Upstroke, BackingStep.MutedStroke -> BackingSound.Strike.Chord
     is BackingStep.Note -> BackingSound.Strike.Role(step.role)
     BackingStep.Rest, BackingStep.Hold, is BackingStep.Unknown -> null
+}
+
+/** How a struck [step] is played: an upstroke and a muted stroke as a strum row's `u` and `x` are ([strumSoundsOf]). */
+private fun emphasisOf(step: BackingStep) = when {
+    step is BackingStep.Hit && step.isAccent -> BackingSound.Emphasis.ACCENT
+    step is BackingStep.Upstroke -> BackingSound.Emphasis.UP
+    step is BackingStep.MutedStroke -> BackingSound.Emphasis.MUTED
+    else -> BackingSound.Emphasis.NORMAL
 }
 
 /** Whether a step is heard as a rest: a step this version cannot read is one, so a held chord lasts over it too. */

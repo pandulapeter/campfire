@@ -31,6 +31,15 @@ public sealed interface BackingStep {
     public data object Sustain : BackingStep
 
     /**
+     * The whole chord struck upward (`u`), lighter than a downstroke and from the highest string, as a strum row's `u`
+     * is: with [MutedStroke], how a step track says a strum's direction (D-DU-UDU).
+     */
+    public data object Upstroke : BackingStep
+
+    /** The strings struck under a damping hand (`m`), a short, soft chuck, as a strum row's `x` is. */
+    public data object MutedStroke : BackingStep
+
+    /**
      * A [token] this version cannot read, which a later one may have written: heard as a rest, written back as it was,
      * so that no edit of this version destroys it.
      */

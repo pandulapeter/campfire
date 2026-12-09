@@ -83,19 +83,44 @@ class StepGridTest {
         assertEquals(rest, drumStepTapped(hit))
         assertEquals(rest, drumStepTapped(BackingStep.Hit(isAccent = true)))
         assertEquals(hit, drumStepTapped(hold))
-        assertEquals(listOf(rest, hit, BackingStep.Hit(isAccent = true)), stepChoicesOf(isDrum = true))
-        assertEquals(BackingStep.Hit(isAccent = true), stepChoiceOf(BackingStep.Hit(isAccent = true), isDrum = true))
-        assertNull(stepChoiceOf(hold, isDrum = true))
+        assertEquals(listOf(rest, hit, BackingStep.Hit(isAccent = true)), stepChoicesOf(BackingInstrument.KICK))
+        assertEquals(BackingStep.Hit(isAccent = true), stepChoiceOf(BackingStep.Hit(isAccent = true), BackingInstrument.SNARE))
+        assertNull(stepChoiceOf(hold, BackingInstrument.SNARE))
     }
 
     @Test
     fun `a melodic dropdown offers the roles the whole chord the held chord and a hold after a rest`() {
         assertEquals(
             listOf(rest) + BackingRole.entries.map { BackingStep.Note(it) } + listOf(hit, BackingStep.Sustain, hold),
-            stepChoicesOf(isDrum = false),
+            stepChoicesOf(BackingInstrument.BASS),
         )
-        assertEquals(hit, stepChoiceOf(BackingStep.Hit(isAccent = true), isDrum = false))
-        assertEquals(root, stepChoiceOf(root, isDrum = false))
+        assertEquals(hit, stepChoiceOf(BackingStep.Hit(isAccent = true), BackingInstrument.PAD))
+        assertEquals(root, stepChoiceOf(root, BackingInstrument.PAD))
+    }
+
+    @Test
+    fun `a strummed track’s dropdown adds an upstroke and a muted stroke after the whole chord`() {
+        val strummed = listOf(rest) + BackingRole.entries.map { BackingStep.Note(it) } +
+            listOf(hit, BackingStep.Upstroke, BackingStep.MutedStroke, BackingStep.Sustain, hold)
+        listOf(BackingInstrument.GUITAR, BackingInstrument.UKULELE, BackingInstrument.MANDOLIN, BackingInstrument.BANJO).forEach {
+            assertEquals(strummed, stepChoicesOf(it))
+        }
+        assertEquals(BackingStep.Upstroke, stepChoiceOf(BackingStep.Upstroke, BackingInstrument.GUITAR))
+        assertNull(stepChoiceOf(BackingStep.Upstroke, BackingInstrument.KEYS))
+    }
+
+    @Test
+    fun `a fill is one bar under the grid’s first named for the track it fills`() {
+        val grid = stepGridOf(style("rhythm guitar: x . u . | x . x .", "rhythm guitar fill: u u m m", "kick fill: x x x x"))
+        val (guitar, guitarFill, kickFill) = grid.tracks
+        assertEquals(2, grid.bars)
+        assertEquals(2, guitar.rowOf(grid.bars)!!.size)
+        assertEquals(listOf(listOf(BackingStep.Upstroke, BackingStep.Upstroke, BackingStep.MutedStroke, BackingStep.MutedStroke)), guitarFill.rowOf(grid.bars))
+        assertEquals(true, guitarFill.isFill)
+        assertEquals(BackingInstrument.GUITAR, guitarFill.instrument)
+        assertEquals("rhythm", guitarFill.name)
+        assertEquals(BackingInstrument.KICK, kickFill.instrument)
+        assertNull(kickFill.name)
     }
 
     @Test

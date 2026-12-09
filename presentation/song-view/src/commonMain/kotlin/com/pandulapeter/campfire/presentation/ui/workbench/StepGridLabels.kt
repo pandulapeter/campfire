@@ -38,12 +38,15 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
 import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
 import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_hold
+import com.pandulapeter.campfire.presentation.resources.backing_step_muted_stroke
 import com.pandulapeter.campfire.presentation.resources.backing_step_octave
 import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_root
 import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
+import com.pandulapeter.campfire.presentation.resources.backing_step_upstroke
 import com.pandulapeter.campfire.presentation.resources.backing_tambourine
+import com.pandulapeter.campfire.presentation.resources.backing_track_fill
 import com.pandulapeter.campfire.presentation.resources.backing_track_named
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
 import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
@@ -72,6 +75,8 @@ internal fun stepMarkOf(step: BackingStep): String = when (step) {
     }
     BackingStep.Hold -> "-"
     BackingStep.Sustain -> "~"
+    BackingStep.Upstroke -> "u"
+    BackingStep.MutedStroke -> "m"
     is BackingStep.Unknown -> step.token
 }
 
@@ -107,22 +112,27 @@ internal fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = wh
     }
     BackingStep.Sustain -> Res.string.backing_step_held_chord
     BackingStep.Hold -> Res.string.backing_step_hold
+    BackingStep.Upstroke -> Res.string.backing_step_upstroke
+    BackingStep.MutedStroke -> Res.string.backing_step_muted_stroke
     is BackingStep.Unknown -> Res.string.backing_step_rest
 }
 
 /**
- * The head of a track and its sheet's title: its instrument's name (or the instrument as written where Campfire does not
- * play it), then the track's own name where the file gives one ("Guitar · rhythm"), else its number among the tracks of
- * its instrument from the second on ("Guitar 2"), so that two tracks of one instrument read apart.
+ * The head of a track and its sheet's title: its instrument's name, then the track's own name where the file gives one
+ * ("Guitar · rhythm"), else its number among the tracks of its instrument from the second on ("Guitar 2"), so that two
+ * tracks of one instrument read apart; a fill names the track it fills in for ("Kick fill"). A track of an instrument
+ * Campfire does not play is named by its header as written (a later version's `kick fill`), the name its instrument
+ * picked would be writing over.
  */
 @Composable
 internal fun trackNameOf(track: StepGridTrack): String {
-    val instrument = track.instrument?.let { instrumentNameOf(it) } ?: track.written
-    return when {
+    val instrument = track.instrument?.let { instrumentNameOf(it) } ?: return listOfNotNull(track.name, track.written).joinToString(" ")
+    val name = when {
         track.name != null -> textResource(Res.string.backing_track_named, instrument, track.name)
         track.sameInstrumentBefore > 0 -> stringResource(Res.string.backing_track_numbered, instrument, track.sameInstrumentBefore + 1)
         else -> instrument
     }
+    return if (track.isFill) textResource(Res.string.backing_track_fill, name) else name
 }
 
 /** An instrument's name, as a track's head and the instrument choices show it. */

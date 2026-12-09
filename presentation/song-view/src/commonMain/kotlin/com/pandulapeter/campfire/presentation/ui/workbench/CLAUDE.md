@@ -37,7 +37,8 @@ editor's being the text's); the screens' own rules are in `ui/screens/backing/CL
   instrument Campfire does not play, one whose steps do not divide into the resolution, or one holding a step this
   version cannot read. Pattern bars leaves such a track as written.
 - **A cell opens a dropdown** (`stepChoicesOf`, an `OverflowMenu`, the current choice marked): a rest, `R 3 5 7 8`, the
-  whole chord, the held chord, and a hold, each a word and its token. A drum's tap toggles a hit and a rest instead, its
+  whole chord, the held chord, and a hold, each a word and its token; a strummed track's (guitar, ukulele, mandolin,
+  banjo) an upstroke and a muted stroke after the whole chord, so a strum's direction is written in steps. A drum's tap toggles a hit and a rest instead, its
   long press, right click, or Shift + F10 opening the dropdown (a rest, a hit, an accent), which a screen reader also
   offers as actions.
 - **The playhead** is worked out from the last beat heard and the tempo (`rememberHeardStep`), woken a step at a time
@@ -61,12 +62,24 @@ editor's being the text's); the screens' own rules are in `ui/screens/backing/CL
   is a silent row at the grid's resolution, disabled at eight tracks (`canAddTrack`; the screen's limit, not the
   format's: a style with more plays as written); a melodic track moved onto a drum strikes where it struck and rests where
   it held, a drum moved onto a melodic instrument keeps its hits as chords struck.
+- **A fill** (`kick fill:`) is a row of one bar right after its track, under the grid's first bar, headed "Kick fill"
+  (`trackNameOf`). A track's sheet switches it on (a copy of its first bar to start from, `withFill`) and off; a fill's
+  sheet has no instrument (its track's) and its Remove. Removing a track or moving it to another instrument takes its
+  fills along; the pattern's length leaves a fill one bar. A track of an instrument Campfire does not play is headed by
+  its header as written (a later version's `kick fill`), and its sheet keeps the instrument choices, so it stays
+  fixable. Its mix place is a track's: the places after it move with it.
+- **Swing** (`SwingStepper`, the shared `Stepper`, beside the time signature pill): "Swing 60%", a tenth a press
+  (`swingStepped`), reset to straight, written into the groove edited (`BackingStyle.swing`); a run of presses one undo
+  step (`SwingSteps`). Shown only where the grid's resolution can swing (`canSwing`), folding away otherwise.
+- **No strum track is offered**: the chord lane does not show or edit a grid's strum row (step 10 left it so), and a
+  strum is written in steps with `u` and `m`, so Add track offers no `strum` track; one written by hand plays the strum
+  row and is "not editable here".
 - **A pattern is 1, 2, 4, or 8 bars** (a pill beside Add track, under the rows, its dropdown offering those; the pill
   names any length a style holds): a longer pattern plays the bars it has again until the new ones are edited, a shorter
   one keeps its first bars.
 - Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, a key move, a track added (its
-  instrument), removed, re-instrumented, muted, or soloed, the steps per beat, and the pattern's length, never what a
-  cell holds; no volume.
+  instrument), removed, re-instrumented, muted, or soloed, a fill added or removed, the swing set (its value), the steps
+  per beat, and the pattern's length, never what a cell holds; no volume.
 
 ## The chord lane
 

@@ -9,11 +9,12 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
-import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingResolution
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.backing.BackingTrackLines
 import com.pandulapeter.campfire.chordpro.backing.BackingTrackLayout
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
 
@@ -64,7 +65,10 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
             }
             return
         }
-        if (BackingInstrument.of(value.substring(layout.instrument)) == null) problems += problemAt(Kind.UNKNOWN_INSTRUMENT, layout.instrument, valueStart)
+        // A fill (`kick fill:`) is played on the word before `fill`, which is the one marked where Campfire does not play it.
+        if (BackingTrackLines.read(value)?.kind == null) {
+            problems += problemAt(Kind.UNKNOWN_INSTRUMENT, layout.name.lastOrNull()?.takeIf { isFill(value, layout) } ?: layout.instrument, valueStart)
+        }
         layout.bars.forEach { bar -> bar.forEach { if (it.step is BackingStep.Unknown) problems += problemAt(Kind.UNREADABLE_STEP, it.range, valueStart) } }
         tracks += WrittenTrack(layout, valueStart)
     }
@@ -91,6 +95,8 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
         }
         tracks.clear()
     }
+
+    private fun isFill(value: String, layout: BackingTrackLayout) = value.substring(layout.instrument).equals(BackingTrack.FILL, ignoreCase = true)
 
     private fun problemAt(kind: Kind, range: IntRange, offset: Int) = ChordProProblem(kind, offset + range.first..offset + range.last)
 

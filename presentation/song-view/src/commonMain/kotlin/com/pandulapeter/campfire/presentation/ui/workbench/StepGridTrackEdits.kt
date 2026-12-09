@@ -36,45 +36,76 @@ internal fun BackingStyle.withTrackAdded(grid: StepGrid, instrument: BackingInst
     ),
 )
 
-/** [style] without the track at [index]; unchanged where there is none. */
-internal fun BackingStyle.withTrackRemoved(index: Int) = copy(tracks = tracks.filterIndexed { trackIndex, _ -> trackIndex != index })
+/** [style] without the track at [index] and its fills ([fillsOf]); unchanged where there is none. */
+internal fun BackingStyle.withTrackRemoved(index: Int): BackingStyle {
+    val removed = fillsOf(index) + index
+    return copy(tracks = tracks.filterIndexed { trackIndex, _ -> trackIndex !in removed })
+}
+
+/** The indices of the fills of the track at [index] ([BackingTrack.fills]), in order. */
+internal fun BackingStyle.fillsOf(index: Int): List<Int> {
+    val track = tracks.getOrNull(index) ?: return emptyList()
+    return tracks.indices.filter { tracks[it].fills(track) }
+}
+
+/**
+ * [style] with a fill of the track at [index] (its switch on the track's sheet), right after it: the track's first bar
+ * of [grid] to start from, as the fill plays it in place of the track's bar, so that an edit is heard as a change from
+ * the groove. Off takes every fill of the track away. Unchanged for a fill, and for a track the grid cannot edit.
+ */
+internal fun BackingStyle.withFill(grid: StepGrid, index: Int, isOn: Boolean): BackingStyle {
+    val track = tracks.getOrNull(index)?.takeUnless { it.isFill } ?: return this
+    val fills = fillsOf(index)
+    if (!isOn) return copy(tracks = tracks.filterIndexed { trackIndex, _ -> trackIndex !in fills })
+    if (fills.isNotEmpty()) return this
+    val bar = grid.tracks.getOrNull(index)?.bars?.firstOrNull() ?: return this
+    val fill = BackingTrack.fillOf(track, BackingPattern.Steps(listOf(bar)))
+    return copy(tracks = tracks.take(index + 1) + fill + tracks.drop(index + 1))
+}
 
 /**
  * [style] with the track at [index] played on [instrument], its name and steps kept where the new instrument reads
  * them the same: a drum taking a melodic track's steps strikes where a note, a chord, or a held chord was struck and
  * rests where one was held on, since a drum has no note to play and nothing to hold; a melodic track takes a drum's hits
- * as the whole chord struck, as it reads them anyway.
+ * as the whole chord struck, as it reads them anyway. Its fills move with it; a fill itself plays its track's instrument,
+ * so it is left as it is.
  */
-internal fun BackingStyle.withTrackInstrument(index: Int, instrument: BackingInstrument) = copy(
-    tracks = tracks.mapIndexed { trackIndex, track ->
-        if (trackIndex != index) return@mapIndexed track
+internal fun BackingStyle.withTrackInstrument(index: Int, instrument: BackingInstrument): BackingStyle {
+    val played = tracks.getOrNull(index)?.takeUnless { it.isFill } ?: return this
+    return copy(tracks = tracks.mapIndexed { trackIndex, track ->
+        if (trackIndex != index && !track.fills(played)) return@mapIndexed track
         val pattern = track.pattern
         val steps = if (instrument.isDrum && pattern is BackingPattern.Steps) {
             BackingPattern.Steps(pattern.bars.map { bar -> bar.map { step -> step.onDrum() } })
         } else {
             pattern
         }
-        track.copy(instrument = instrument.id, pattern = steps)
-    },
-)
+        // A fill goes with its track, its header naming the track's new instrument.
+        if (track.isFill) {
+            track.copy(name = listOfNotNull(played.name, instrument.id).joinToString(" "), pattern = steps)
+        } else {
+            track.copy(instrument = instrument.id, pattern = steps)
+        }
+    })
+}
 
 private fun BackingStep.onDrum() = when (this) {
     BackingStep.Rest, BackingStep.Hold -> BackingStep.Rest
     is BackingStep.Hit -> this
-    is BackingStep.Note, BackingStep.Sustain -> BackingStep.Hit(isAccent = false)
+    is BackingStep.Note, BackingStep.Sustain, BackingStep.Upstroke, BackingStep.MutedStroke -> BackingStep.Hit(isAccent = false)
     is BackingStep.Unknown -> this
 }
 
 /**
  * [style] with every pattern of steps [bars] bars long: a longer one cut after its first [bars], a shorter one coming
  * round again to fill them, so a pattern made two bars long plays as it did until its second bar is edited. A track
- * [grid] cannot edit (the strum row's, an unknown instrument's, or one holding a step this version cannot read) and one
- * of no bar are kept as they are, so a locked track is written back as it was, and so is a pattern already that long,
- * so its line stays as written.
+ * [grid] cannot edit (the strum row's, an unknown instrument's, or one holding a step this version cannot read), a fill,
+ * which is one bar, and one of no bar are kept as they are, so a locked track is written back as it was, and so is a
+ * pattern already that long, so its line stays as written.
  */
 internal fun BackingStyle.withPatternBars(grid: StepGrid, bars: Int) = copy(
     tracks = tracks.mapIndexed { index, track ->
-        if (grid.tracks.getOrNull(index)?.bars == null) return@mapIndexed track
+        if (grid.tracks.getOrNull(index)?.bars == null || track.isFill) return@mapIndexed track
         val pattern = track.pattern as? BackingPattern.Steps ?: return@mapIndexed track
         if (pattern.bars.isEmpty() || pattern.bars.size == bars) return@mapIndexed track
         track.copy(pattern = BackingPattern.Steps(List(bars) { bar -> pattern.bars[bar % pattern.bars.size] }))

@@ -887,6 +887,16 @@
     <string name="backing_step_chord">Ganzer Akkord</string>
     <string name="backing_step_held_chord">Gehaltener Akkord</string>
     <string name="backing_step_hold">Halten</string>
+    <string name="backing_step_upstroke">Aufschlag</string>
+    <string name="backing_step_muted_stroke">Gedämpfter Schlag</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Fill: %1$s</string>
+    <string name="backing_track_fill_switch">Fill im letzten Takt eines Abschnitts</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Weniger Swing</string>
+    <string name="backing_swing_more">Mehr Swing</string>
+    <string name="backing_swing_straight">Gerade</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Stimmgerät</string>

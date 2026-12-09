@@ -44,15 +44,23 @@ body's start, and it splits no section wherever it stands.
   none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
   value that is not all quoted attributes and has no `name` is the name, so `6=8 feel` and `Rock = Pop` stay names.
   `time` is the meter the pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or
-  unreadable. Any other attribute (a later version's), and a bare word among them, is kept as written when the
-  line is rewritten, which happens only for a changed meter or a rename; every value the writer writes is quoted.
+  unreadable. `swing` is how far the off-beat steps are moved later, as a share of a triplet's delay (`swing="0.6"`, a
+  decimal from 0 to 1, `BackingStyle.swing` in hundredths), written after `time` only where the style swings; one that
+  is no such number is straight. Any other attribute (a later version's), and a bare word among them, is kept as written when the
+  line is rewritten, which happens only for a changed meter or swing or a rename; every value the writer writes is
+  quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track.
 - Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap`, `lowtom`, `midtom`,
   `hightom`, `crash`, `ride`, `shaker`, `tambourine`, `cowbell` (drums), `bass`, `guitar`, `ukulele`, `mandolin`,
   `banjo`, `pad`, `keys` (an electric piano), `organ`, `vibraphone`, `marimba`. Any other is kept as written and muted,
   as a version before the toms reads them. An id is one lowercase word, as `openhat`: a header's last word is its
-  instrument.
+  instrument, and `fill` is never one.
+- **A fill** is a track whose header ends in `fill` (`kick fill:`, `rhythm guitar fill:`, `BackingTrack.isFill`): the
+  words before it are the header of the track it fills in for (`fills`), the last of them the instrument it plays. Its
+  first bar plays in a section's last bar in place of that track's (the arranger's rules, `ui/backing`). The model is
+  the reader's as before fills: name `kick`, instrument `fill`, so a reader that does not know fills plays the line as
+  a muted track of an unknown instrument and writes it back as it was.
 
 | Token | Step |
 |---|---|
@@ -61,9 +69,13 @@ body's start, and it splits no section wherever it stands.
 | `R` (`r`) `3` `5` `7` `8` | the chord's root, third, fifth, seventh, or the root an octave up |
 | `-` | the sound before lasts through this step too (after a rest, a rest) |
 | `~` | the whole chord, held until the next step that sounds or the bar's end |
+| `u` | an upstroke: the whole chord struck upward, softer, as a strum row's `u` |
+| `m` | a muted stroke: a short, soft chuck, as a strum row's `x` |
 | `\|` | between the bars of a longer pattern, with or without spaces |
 | `strum` | the whole pattern: the grid's own strum row (`\|S`) |
 
+- `u` and `m` are lowercase only: `U` and `M` stay unknown, room for a later version. A reader before them kept them as
+  steps it cannot read, which is how a later token reaches this one.
 - Reading is total: any other token is kept (`BackingStep.Unknown`): heard as a rest, written back as it was; the
   groovebox locks its track. A bar of no steps is none. A bar's step count is its subdivision (eight steps in 4/4 are
   eighths), each bar and each track its own. `BackingStyle.resolution` is the one step count a style's bars are checked
@@ -104,6 +116,7 @@ The first release reads every file a version after it writes, so **an app never 
 an unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
 `kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
 track's. A change that a reader of the first release could not degrade to "plays less, loses nothing" takes a new
-directive name, which that reader ignores; there is no version marker. A style's parts and their chain were dropped (a
+directive name, which that reader ignores; there is no version marker. Fills, the strum strokes, and swing were added
+so (`ChordProBackingFeelTest`). A style's parts and their chain were dropped (a
 section picks its groove): a file holding several style lines of one name plays the first, the rest kept, renamed, and
 removed with it.

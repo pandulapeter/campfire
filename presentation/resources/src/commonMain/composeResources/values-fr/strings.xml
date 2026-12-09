@@ -890,6 +890,16 @@
     <string name="backing_step_chord">Accord entier</string>
     <string name="backing_step_held_chord">Accord tenu</string>
     <string name="backing_step_hold">Tenir</string>
+    <string name="backing_step_upstroke">Coup vers le haut</string>
+    <string name="backing_step_muted_stroke">Coup étouffé</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Fill : %1$s</string>
+    <string name="backing_track_fill_switch">Fill dans la dernière mesure d’une section</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Moins de swing</string>
+    <string name="backing_swing_more">Plus de swing</string>
+    <string name="backing_swing_straight">Droit</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordeur</string>

@@ -887,6 +887,16 @@
     <string name="backing_step_chord">Heel akkoord</string>
     <string name="backing_step_held_chord">Aangehouden akkoord</string>
     <string name="backing_step_hold">Aanhouden</string>
+    <string name="backing_step_upstroke">Opwaartse slag</string>
+    <string name="backing_step_muted_stroke">Gedempte slag</string>
+    <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
+    <string name="backing_track_fill">Fill: %1$s</string>
+    <string name="backing_track_fill_switch">Fill in de laatste maat van een sectie</string>
+    <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
+    <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_less">Minder swing</string>
+    <string name="backing_swing_more">Meer swing</string>
+    <string name="backing_swing_straight">Recht</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>
