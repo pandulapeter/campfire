@@ -1176,7 +1176,6 @@
     <string name="scale_aliases_diminished">Octatonic</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_edit">Editare</string>
     <string name="song_editor_preview">Previzualizare</string>
     <string name="song_editor_split">Împărțit</string>
     <string name="song_editor_undo">Anulează</string>

@@ -20,13 +20,17 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-/** The editor's [panes]: [editor] and [preview] side by side for Split, else the one shown, crossfading between the two. */
+/**
+ * The editor's [panes]: [editor] and [preview] side by side for Split, else the one shown ([backing] for the song's
+ * backing), crossfading from one to another.
+ */
 @Composable
 fun EditorPaneLayout(
     modifier: Modifier = Modifier,
     panes: EditorPanes,
     editor: @Composable (Modifier) -> Unit,
     preview: @Composable (Modifier) -> Unit,
+    backing: @Composable (Modifier) -> Unit,
 ) = if (panes == EditorPanes.SPLIT) {
     Row(modifier = modifier) {
         editor(Modifier.weight(1f).fillMaxHeight())
@@ -36,9 +40,13 @@ fun EditorPaneLayout(
 } else {
     AnimatedContent(
         modifier = modifier,
-        targetState = panes == EditorPanes.PREVIEW,
+        targetState = panes,
         transitionSpec = { fadeIn() togetherWith fadeOut() },
-    ) { showPreview ->
-        if (showPreview) preview(Modifier.fillMaxSize()) else editor(Modifier.fillMaxSize())
+    ) { shown ->
+        when (shown) {
+            EditorPanes.PREVIEW -> preview(Modifier.fillMaxSize())
+            EditorPanes.BACKING -> backing(Modifier.fillMaxSize())
+            else -> editor(Modifier.fillMaxSize())
+        }
     }
 }

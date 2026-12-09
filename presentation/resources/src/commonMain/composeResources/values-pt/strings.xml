@@ -1128,7 +1128,6 @@
     <string name="scale_aliases_diminished">Octatônica</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_edit">Editar</string>
     <string name="song_editor_preview">Prévia</string>
     <string name="song_editor_split">Dividido</string>
     <string name="song_editor_undo">Desfazer</string>

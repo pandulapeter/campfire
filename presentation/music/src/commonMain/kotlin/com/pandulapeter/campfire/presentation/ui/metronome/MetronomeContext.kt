@@ -81,18 +81,18 @@ internal fun isMetronomeTabClickOf(playback: MetronomePlayback, context: Metrono
 internal fun isMetronomeScreenLeft(previousTop: CampfireDestination?, top: CampfireDestination?) =
     !top.playsMetronome || top?.contentKey != previousTop?.contentKey
 
-/** The screens a click may play on: a song, the Metronome tab, the Backing screen, and Edit backing. */
+/** The screens a click may play on: a song, the Metronome tab, the Backing screen, and the song editor's Backing page. */
 private val CampfireDestination?.playsMetronome
     get() = this is CampfireDestination.SongDetails || this == CampfireDestination.Metronome || this == CampfireDestination.Backing ||
-        this is CampfireDestination.EditBacking
+        this is CampfireDestination.SongEditor
 
 /**
  * Whether a screen that can start a click is on top - the Metronome tab, or a song whose toolbar keeps its metronome,
- * with the feature on, or the Backing screen with its own - which is where the web's audio output listens for the presses that allow a page's audio to start
+ * with the feature on, or the Backing screen or the song editor (its Backing page) with its own - which is where the web's audio output listens for the presses that allow a page's audio to start
  * (`Metronome.setStartable`). Preferences not yet read count as the defaults, every switch on.
  */
 internal fun isMetronomeStartable(top: CampfireDestination?, preferences: UserPreferences?) =
-    ((top == CampfireDestination.Backing || top is CampfireDestination.EditBacking) && preferences?.areBackingTracksEnabled != false) ||
+    ((top == CampfireDestination.Backing || top is CampfireDestination.SongEditor) && preferences?.areBackingTracksEnabled != false) ||
         preferences?.isMetronomeEnabled != false && (
             top == CampfireDestination.Metronome ||
                 (top is CampfireDestination.SongDetails && preferences?.isDockMetronomeEnabled != false)

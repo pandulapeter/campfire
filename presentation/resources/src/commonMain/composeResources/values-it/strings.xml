@@ -1127,7 +1127,6 @@
     <string name="scale_aliases_diminished">Ottatonica</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_edit">Modifica</string>
     <string name="song_editor_preview">Anteprima</string>
     <string name="song_editor_split">Affiancati</string>
     <string name="song_editor_undo">Annulla</string>

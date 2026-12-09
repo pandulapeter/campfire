@@ -52,16 +52,17 @@ import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIcon
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the Backing screen and Edit backing share: the [session]'s text edited and played. Pinned at the top, the choice
- * of Visual, one page of two parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), or
- * Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the click, and the [menu] on
- * the search pill's spot, and play and stop (on the New button's spot, as the Metronome's). The style and the time
- * signature head the groove ([BackingGroovePart]), scrolling with the page; Text has no need of them, being the whole
- * text, `{time}` and the style included. Every edit is written into the session's ChordPro text (`BackingDraftText`)
- * and, while it plays, reaches the engine from the next beat, the loop keeping its place.
+ * What the Backing screen and the song editor's Backing page share: the [session]'s text edited and played. Pinned at
+ * the top, the choice of Visual, one page of two parts, the groove (its step grid) over the chart (the tempo, the key,
+ * and the sections), or Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the
+ * click, and the [menu] on the search pill's spot, and play and stop (on the New button's spot, as the Metronome's). The
+ * style and the time signature head the groove ([BackingGroovePart]), scrolling with the page; Text has no need of them,
+ * being the whole text, `{time}` and the style included. Every edit is written into the session's ChordPro text
+ * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
  *
- * The tempo is the [tempoPart]'s, given the reading of the text: the groovebox's is written into its draft, a song's is
- * this device's override of it. On a song ([isSong]) the key is shown, not moved, and the sections keep their order.
+ * The tempo is the [tempoPart]'s, given the reading of the text. On a song ([isSong]) the page is Visual alone and its
+ * pill has no Undo or Redo, the editor's text and history being the song editor's own; the key is shown, not moved, and
+ * the sections keep their order.
  */
 @Composable
 fun BackingWorkbench(
@@ -91,7 +92,7 @@ fun BackingWorkbench(
     val edits = remember(session) { BackingEdits(session) }
     val preferences by userPreferences.collectAsStateWithLifecycle()
     // Held here as well as written, so that a pick shows at once rather than once the preferences come back.
-    var isTextShown by remember { mutableStateOf(preferences?.isBackingTextShown == true) }
+    var isTextShown by remember { mutableStateOf(!isSong && preferences?.isBackingTextShown == true) }
     // What typing has not settled yet is neither read nor played; the Text side alone shows it.
     val settled = settledText ?: draft
     // After any edit the draft already holds this text's reading, so drawing it parses nothing.
@@ -122,9 +123,10 @@ fun BackingWorkbench(
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
             contentPadding = contentPadding.only(start = true, end = true),
+            isHistoryShown = !isSong,
             menu = menu,
         ) {
-            BackingViewToggle(
+            if (!isSong) BackingViewToggle(
                 isTextShown = isTextShown,
                 onTextShownChanged = { isShown ->
                     isTextShown = isShown
@@ -292,7 +294,8 @@ private fun rememberClickBeat(controller: MetronomeController, isClickSounding: 
 }
 
 /**
- * The pinned transport: the [viewToggle], then the pill of Undo, Redo, the click, and the [menu], and play and stop.
+ * The pinned transport: the [viewToggle], then the pill of Undo and Redo (where [isHistoryShown]), the click, and the
+ * [menu], and play and stop.
  */
 @Composable
 private fun BackingTopControls(
@@ -301,6 +304,7 @@ private fun BackingTopControls(
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
     contentPadding: PaddingValues,
+    isHistoryShown: Boolean,
     menu: @Composable () -> Unit,
     viewToggle: @Composable () -> Unit,
 ) {
@@ -316,7 +320,7 @@ private fun BackingTopControls(
         clickBeat = clickBeat,
         canUndo = canUndo,
         canRedo = canRedo,
-        onUndo = { session.undo() },
+        onUndo = if (isHistoryShown) ({ session.undo() }) else null,
         onRedo = { session.redo() },
         onClickToggled = session.player::toggleClick,
         onPlayStop = session::toggle,

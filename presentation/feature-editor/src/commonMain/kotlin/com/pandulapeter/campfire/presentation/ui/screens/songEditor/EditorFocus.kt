@@ -1,0 +1,72 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
+import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
+
+/**
+ * Where the editor's focus goes: the whole [editor], or its [field], and the [typingRequest] that brings the keyboard
+ * up over the field.
+ */
+internal class EditorFocus(
+    val editor: FocusRequester,
+    val field: FocusRequester,
+    val typingRequest: TypingRequest,
+) {
+
+    /**
+     * Whether the field holds the focus, kept outside the snapshot system: it is only read at the moment the panes
+     * change, and state read there would compose the whole screen again on every focus change of the field.
+     */
+    var hasFieldFocus = false
+}
+
+/**
+ * Key events only travel along the focus path, and nothing in the editor is focused until the text is clicked, nor at
+ * all while the preview or the backing is the only pane - or after the panes change places, which composes the field
+ * again. So the editor takes the focus itself as it opens and whenever the [panes] change, and the save shortcut sits in
+ * its preview pass, where it hears the key wherever inside the editor the focus has gone since: the field once it is
+ * clicked, the preview, a button of the bar. A field that was being typed in when the panes changed without the user
+ * asking - a rotation or a resize across the width Split needs - gets the focus back instead, so the caret stays where
+ * it was and the keyboard stays up. Whether it had it is read in the composition that changes the panes, before the old
+ * field is disposed and reports losing it.
+ *
+ * An editor opened on a selection (the title a shared song was given, selected to be typed over) is opened to type into
+ * it, so it starts with the caret in the field of [textFieldState] and the keyboard up instead. That is saved with the
+ * field's own selection, so an editor recreated over a word the user selected later does not take the focus back.
+ */
+@Composable
+internal fun rememberEditorFocus(panes: EditorPanes, textFieldState: TextFieldState): EditorFocus {
+    val fieldFocusRequester = remember { FocusRequester() }
+    val typingRequest = rememberTypingRequest(fieldFocusRequester)
+    val focus = remember(typingRequest) { EditorFocus(editor = FocusRequester(), field = fieldFocusRequester, typingRequest = typingRequest) }
+    val wasFieldFocused = remember(panes) { focus.hasFieldFocus }
+    var hasOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(panes) {
+        when {
+            !panes.isFieldShown -> focus.editor.requestFocus()
+            !hasOpened && !textFieldState.selection.collapsed -> typingRequest.request()
+            wasFieldFocused -> fieldFocusRequester.requestFocus()
+            else -> focus.editor.requestFocus()
+        }
+        hasOpened = true
+    }
+    return focus
+}

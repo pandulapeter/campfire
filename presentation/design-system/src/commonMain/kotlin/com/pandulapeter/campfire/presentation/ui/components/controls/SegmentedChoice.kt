@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -139,6 +141,24 @@ private fun <T> SegmentedRow(
                 )
             },
         )
+    }
+}
+
+/**
+ * The narrowest an inline [SegmentedChoice] of [labels] can be with every label whole, shrunk as far as it may be: the
+ * segments share the row's width equally, so it is the widest label's segment times their count. A row that would
+ * leave the choice less than this gives it a line of its own instead.
+ */
+@Composable
+fun inlineSegmentedChoiceMinWidth(labels: List<String>): Dp {
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.labelLarge.let { it.copy(fontSize = it.fontSize * MIN_LABEL_SCALE) }
+    val textMeasurer = rememberTextMeasurer()
+    return remember(labels, style, density) {
+        val widest = labels.maxOfOrNull { textMeasurer.measure(text = it, style = style, maxLines = 1).size.width } ?: 0
+        val padding = INLINE_CONTENT_PADDING.calculateLeftPadding(LayoutDirection.Ltr) + INLINE_CONTENT_PADDING.calculateRightPadding(LayoutDirection.Ltr)
+        // Each segment's 1dp border is taken off the width its label shares.
+        with(density) { (widest.toDp() + padding + 1.dp) * labels.size }
     }
 }
 

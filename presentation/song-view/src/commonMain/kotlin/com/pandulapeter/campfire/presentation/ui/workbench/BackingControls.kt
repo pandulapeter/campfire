@@ -89,7 +89,7 @@ internal fun BackingControls(
     clickBeat: MetronomeIconBeat,
     canUndo: Boolean,
     canRedo: Boolean,
-    onUndo: () -> Unit,
+    onUndo: (() -> Unit)?,
     onRedo: () -> Unit,
     onClickToggled: () -> Unit,
     onPlayStop: () -> Unit,
@@ -133,13 +133,14 @@ internal fun BackingControls(
 /**
  * Undo, Redo, the click, and the [menu] on one [FloatingPill], standing where the list screens' search pill does, so
  * that a tab swap morphs one into the other (and into the Tuner's reference pitch), see `SharedTabChrome`. Undo and Redo
- * are the editor's, each disabled while it has nothing to do.
+ * are the draft's, each disabled while it has nothing to do, and none where [onUndo] is null: the song editor's bar has
+ * its own.
  */
 @Composable
 private fun BackingPill(
     canUndo: Boolean,
     canRedo: Boolean,
-    onUndo: () -> Unit,
+    onUndo: (() -> Unit)?,
     onRedo: () -> Unit,
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
@@ -153,8 +154,10 @@ private fun BackingPill(
     ),
     sharedTabChromeZIndex = SEARCH_PILL_Z_INDEX,
 ) {
-    HistoryButton(label = stringResource(Res.string.song_editor_undo), icon = Res.drawable.ic_undo, shortcut = KeyShortcut.UNDO, isEnabled = canUndo, onClick = onUndo)
-    HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
+    if (onUndo != null) {
+        HistoryButton(label = stringResource(Res.string.song_editor_undo), icon = Res.drawable.ic_undo, shortcut = KeyShortcut.UNDO, isEnabled = canUndo, onClick = onUndo)
+        HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
+    }
     ClickToggle(
         isSounding = isClickSounding,
         beat = clickBeat,

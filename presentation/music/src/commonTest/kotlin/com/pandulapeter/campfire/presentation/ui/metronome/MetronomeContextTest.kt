@@ -142,7 +142,6 @@ class MetronomeContextTest {
             CampfireDestination.Songs,
             CampfireDestination.Setlists,
             CampfireDestination.Settings,
-            CampfireDestination.SongEditor(fileName = "a.cho"),
             CampfireDestination.ImportReport,
         )
         startable.forEach { assertTrue(isMetronomeStartable(it, testPreferences()), it.toString()) }
@@ -152,10 +151,12 @@ class MetronomeContextTest {
     }
 
     @Test
-    fun `the backing screen starts a click with the backing tracks on whatever the metronome switch says`() {
-        assertTrue(isMetronomeStartable(CampfireDestination.Backing, testPreferences().copy(isMetronomeEnabled = false)))
-        assertTrue(isMetronomeStartable(CampfireDestination.Backing, preferences = null))
-        assertFalse(isMetronomeStartable(CampfireDestination.Backing, testPreferences().copy(areBackingTracksEnabled = false)))
+    fun `the backing screen and the song editor start a click with the backing tracks on whatever the metronome switch says`() {
+        listOf(CampfireDestination.Backing, CampfireDestination.SongEditor(fileName = "a.cho")).forEach { top ->
+            assertTrue(isMetronomeStartable(top, testPreferences().copy(isMetronomeEnabled = false)), top.toString())
+            assertTrue(isMetronomeStartable(top, preferences = null), top.toString())
+            assertFalse(isMetronomeStartable(top, testPreferences().copy(areBackingTracksEnabled = false)), top.toString())
+        }
     }
 
     @Test

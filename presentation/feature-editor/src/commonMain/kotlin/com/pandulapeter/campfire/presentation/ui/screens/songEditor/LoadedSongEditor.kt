@@ -44,7 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -81,6 +80,12 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.rememberSongInfoEditin
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
+import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBackingPage
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -98,6 +103,8 @@ internal fun LoadedSongEditor(
     contentPadding: PaddingValues,
     urlOpener: (String) -> Unit,
     imagePick: EditorImagePick?,
+    backingGrooves: BackingGrooves,
+    metronomeController: MetronomeController,
     onBack: () -> Unit,
 ) {
     // Keyed on the file name so that opening another song starts a new field with its own undo history, and saved
@@ -175,11 +182,12 @@ internal fun LoadedSongEditor(
     // rather than being forgotten the moment it cannot be honored.
     val hasRoomForSplitPanes = windowSize == WindowSize.EXPANDED
     var selectedPanes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(EditorPanes.SPLIT) }
-    val panes = shownPanes(selected = selectedPanes, hasRoomForSplitPanes = hasRoomForSplitPanes)
+    val isBackingOffered = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
+    val panes = shownPanes(selected = selectedPanes, hasRoomForSplitPanes = hasRoomForSplitPanes, isBackingOffered = isBackingOffered)
     val hasSideBySidePreview = panes == EditorPanes.SPLIT
     // The matches are found in the field and shown there, so a search started over the preview brings the field back.
     val onOpenSearch = { mode: EditorSearchMode ->
-        if (panes == EditorPanes.PREVIEW) selectedPanes = EditorPanes.EDIT
+        if (!panes.isFieldShown) selectedPanes = EditorPanes.EDIT
         search.open(mode)
     }
     val fontScale = userPreferences?.fontScale ?: UserPreferences.DEFAULT_FONT_SCALE
@@ -195,7 +203,7 @@ internal fun LoadedSongEditor(
     CompactKeyboardEffect(isEnabled = isTypingInShortWindow && LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT)
     var isToolbarExpanded by rememberSaveable { mutableStateOf(!isSmallScreen) }
     // Nothing below can act on a preview, so the insertions leave with the field they write into.
-    val isToolbarShown = isToolbarExpanded && panes != EditorPanes.PREVIEW
+    val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     // Collapse once when the keyboard appears. The user can reopen the shortcuts while typing, and closing
     // the keyboard leaves their current choice intact.
     LaunchedEffect(isKeyboardVisible) {
@@ -205,42 +213,17 @@ internal fun LoadedSongEditor(
         if (!isSmallScreen) snapshotFlow { keyboard.isTypingInShortWindowState.value }.first { it }
         isToolbarExpanded = false
     }
-    // Key events only travel along the focus path, and nothing in the editor is focused until the text is clicked,
-    // nor at all while the preview is the only pane - or after the panes change places, which composes the field
-    // again. So the editor takes the focus itself as it opens and whenever the panes change, and the save shortcut
-    // sits in its preview pass, where it hears the key wherever inside the editor the focus has gone since: the field
-    // once it is clicked, the preview, a button of the bar. A field that was being typed in when the panes changed
-    // without the user asking - a rotation or a resize across the width Split needs - gets the focus back instead,
-    // so the caret stays where it was and the keyboard stays up. Whether it had it is read in the composition that
-    // changes the panes, before the old field is disposed and reports losing it.
-    val focusRequester = remember { FocusRequester() }
-    val fieldFocusRequester = remember { FocusRequester() }
-    val fieldFocus = remember { FieldFocus() }
-    val wasFieldFocused = remember(panes) { fieldFocus.hasFocus }
-    val typingRequest = rememberTypingRequest(fieldFocusRequester)
-    // An editor opened on a selection (the title a shared song was given, selected to be typed over) is opened to type
-    // into it, so it starts with the caret in the field and the keyboard up instead. That is saved with the field's own
-    // selection, so an editor recreated over a word the user selected later does not take the focus back.
-    var hasOpened by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(panes) {
-        when {
-            panes == EditorPanes.PREVIEW -> focusRequester.requestFocus()
-            !hasOpened && !textFieldState.selection.collapsed -> typingRequest.request()
-            wasFieldFocused -> fieldFocusRequester.requestFocus()
-            else -> focusRequester.requestFocus()
-        }
-        hasOpened = true
-    }
+    val focus = rememberEditorFocus(panes, textFieldState)
 
     val layoutDirection = LocalLayoutDirection.current
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .focusRequester(focusRequester)
+            .focusRequester(focus.editor)
             .skippedByBackKey().focusable()
             .editorShortcuts(
                 textFieldState = textFieldState,
-                isFieldShown = panes != EditorPanes.PREVIEW,
+                isFieldShown = panes.isFieldShown,
                 onSave = onSaveRequested,
                 onOpenSearch = onOpenSearch,
                 onPickImage = imagePick?.let { pick -> { pick.onShortcut(revealButton = { isToolbarExpanded = true }) } },
@@ -265,7 +248,7 @@ internal fun LoadedSongEditor(
             actions = {
                 EditorAppBarActions(
                     textFieldState = textFieldState,
-                    isToolbarToggleShown = isControlRowHidden && panes != EditorPanes.PREVIEW,
+                    isToolbarToggleShown = isControlRowHidden && panes.isFieldShown,
                     isToolbarExpanded = isToolbarExpanded,
                     onToolbarToggled = { isToolbarExpanded = !isToolbarExpanded },
                     canSave = hasUnsavedChanges && !isSaving,
@@ -273,7 +256,7 @@ internal fun LoadedSongEditor(
                     menuMaxWidth = editorMenuMaxWidth(
                         appBarWidth = with(density) { windowContainerSize.width.toDp() } -
                             contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection),
-                        isToolbarToggleShown = isControlRowHidden && panes != EditorPanes.PREVIEW,
+                        isToolbarToggleShown = isControlRowHidden && panes.isFieldShown,
                         hasCover = userPreferences?.isCoverArtEnabled == true,
                     ),
                     onFind = { onOpenSearch(EditorSearchMode.FIND) },
@@ -305,7 +288,8 @@ internal fun LoadedSongEditor(
                         onTransposed = onTransposed,
                         panes = panes,
                         hasRoomForSplitPanes = hasRoomForSplitPanes,
-                        onPanesSelected = { selectedPanes = it },
+                        isBackingOffered = isBackingOffered,
+                        onPanesSelected = { picked -> selectedPanes = picked.also { println("Editor pane picked: ${it.name.lowercase()}") } },
                         isToolbarExpanded = isToolbarExpanded,
                         isToolbarToggleLabeled = windowSize != WindowSize.COMPACT,
                         onToolbarToggled = { isToolbarExpanded = !isToolbarExpanded },
@@ -319,7 +303,7 @@ internal fun LoadedSongEditor(
                         notation = notation,
                         sheetMusicHeader = rememberSheetMusicHeader(summary.metadata.key, summary.metadata.time),
                         imagePick = imagePick,
-                        typingRequest = typingRequest,
+                        typingRequest = focus.typingRequest,
                     )
                 }
             },
@@ -330,8 +314,8 @@ internal fun LoadedSongEditor(
             ChordProTextField(
                 modifier = paneModifier,
                 fieldModifier = Modifier
-                    .focusRequester(fieldFocusRequester)
-                    .onFocusChanged { fieldFocus.hasFocus = it.hasFocus },
+                    .focusRequester(focus.field)
+                    .onFocusChanged { focus.hasFieldFocus = it.hasFocus },
                 textFieldState = textFieldState,
                 text = text,
                 textDirection = textDirection,
@@ -343,7 +327,7 @@ internal fun LoadedSongEditor(
                 searchHighlights = remember(search) { { search.highlights } },
                 problems = problems,
                 searchSheetTop = remember(search) { { search.sheetTop } },
-                selectionReveals = typingRequest.reveals,
+                selectionReveals = focus.typingRequest.reveals,
             )
         }
         val preview: @Composable (Modifier) -> Unit = { paneModifier ->
@@ -364,7 +348,21 @@ internal fun LoadedSongEditor(
         // The panes take what the app bar and the toggle above them leave, rather than the whole window: a Column
         // measures a child that does not weigh anything against an unbounded height, and a song longer than the
         // screen then lays the field out past the bottom edge of it instead of scrolling inside it.
-        EditorPaneLayout(modifier = Modifier.weight(1f).fillMaxWidth(), panes = panes, editor = editor, preview = preview)
+        val backing = rememberEditorBacking(textFieldState, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController)
+        EditorPaneLayout(modifier = Modifier.weight(1f).fillMaxWidth(), panes = panes, editor = editor, preview = preview) { paneModifier ->
+            if (backing != null) {
+                EditorBackingPage(
+                    modifier = paneModifier,
+                    backing = backing,
+                    text = text,
+                    grooves = backingGrooves,
+                    controller = metronomeController,
+                    userPreferences = userPreferencesFlow,
+                    dialogHost = dialogHost,
+                    contentPadding = contentPadding,
+                )
+            }
+        }
     }
     if (search.mode != null) {
         EditorSearchSheet(
@@ -373,18 +371,10 @@ internal fun LoadedSongEditor(
             // was looked for is what is typed over next.
             onDismiss = {
                 search.close()
-                fieldFocusRequester.requestFocus()
+                focus.field.requestFocus()
             },
         )
     }
-}
-
-/**
- * Whether the editor's field holds the focus, kept outside the snapshot system: it is only read at the moment the
- * panes change, and state read there would compose the whole screen again on every focus change of the field.
- */
-private class FieldFocus {
-    var hasFocus = false
 }
 
 private const val CHORDPRO_REFERENCE_URL = "https://www.chordpro.org/chordpro/chordpro-directives/"

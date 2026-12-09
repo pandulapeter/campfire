@@ -1172,7 +1172,6 @@
     <string name="scale_aliases_diminished">Oktatonická</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_edit">Úpravy</string>
     <string name="song_editor_preview">Náhled</string>
     <string name="song_editor_split">Rozdělení</string>
     <string name="song_editor_undo">Vrátit zpět</string>

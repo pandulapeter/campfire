@@ -1174,7 +1174,6 @@
     <string name="scale_aliases_diminished">אוקטטוני</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_edit">עריכה</string>
     <string name="song_editor_preview">תצוגה מקדימה</string>
     <string name="song_editor_split">מפוצל</string>
     <string name="song_editor_undo">ביטול פעולה</string>

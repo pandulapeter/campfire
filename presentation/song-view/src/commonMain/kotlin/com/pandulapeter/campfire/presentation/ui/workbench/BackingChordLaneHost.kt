@@ -42,6 +42,9 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.chords.libraryKeys
 import kotlinx.coroutines.flow.StateFlow
+import com.pandulapeter.campfire.presentation.ui.chart.AddSectionButton
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 
 /**
  * The chord lane of the draft [reading] has read, a chart of its sections, and the sheet of the bar or the section opened in it. Every edit
@@ -70,7 +73,7 @@ internal fun BackingChordLaneHost(
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
-    val lane = remember(reading) { chordLaneOf(reading) } ?: return
+    val lane = remember(reading) { chordLaneOf(reading) } ?: return FirstSectionButton(isSong = isSong, onDraftChanged = onDraftChanged)
     val beat = heardBeat.collectAsStateWithLifecycle()
     // Derived, and read only by the lane, so a beat recomposes nothing here (nor an open sheet) and the lane only when the
     // lit bar or pass changes. The lane and the loop are keys rather than updated states, so a new draft's lit bar is
@@ -167,6 +170,24 @@ internal fun BackingChordLaneHost(
         onSectionMoved = if (isSong) null else { section, offset ->
             println("Backing section dragged")
             change { current -> withSectionMoved(current, section, offset) }
+        },
+    )
+}
+
+/**
+ * What the chart of a draft with no grid shows: on a song, Add section alone, its first section written above the song's
+ * own first one, where Chart from chords writes a chart ([SongBackingText.startingChartOf]); nothing on the groovebox,
+ * whose draft always has one.
+ */
+@Composable
+private fun FirstSectionButton(isSong: Boolean, onDraftChanged: (change: (String) -> String) -> Unit) {
+    if (!isSong) return
+    AddSectionButton(
+        onSectionAdded = { label ->
+            println("Backing section added")
+            onDraftChanged { current ->
+                ChordProGridSections.withChartInserted(current, ChordProGridSections.chartLineOf(current), SongBackingText.startingChartOf(label))
+            }
         },
     )
 }

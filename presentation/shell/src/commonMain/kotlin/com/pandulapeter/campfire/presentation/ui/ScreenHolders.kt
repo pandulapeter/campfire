@@ -145,8 +145,10 @@ internal fun CampfireViewModel.settingsHolders() = SettingsHolders(
 
 /** The holders the song editor takes. */
 internal fun CampfireViewModel.songEditorHolders() = SongEditorHolders(
+    backingGrooves = backingGrooves,
     dialogHost = dialogHost,
     editorSession = editorSession,
+    metronomeController = metronomeController,
     preferencesController = preferencesController,
     songMetadataEditing = songMetadataEditing,
     songRenderer = songRenderer,

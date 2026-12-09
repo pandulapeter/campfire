@@ -152,7 +152,6 @@ class SongBacking(
                 )
                 val session = BackingSession(draft = draft, player = metronomeController.backingPlayer, played = ::played)
                 _edited.value = EditedSongBacking(fileName = fileName, fileText = start.fileText, openedText = start.openedText, session = session)
-                metronomeController.songBackingSession = session
                 _chartFromChords.value = sung?.takeIf { it.isNotEmpty() }?.also { println("Chart from chords offered") }
             } finally {
                 if (opening == fileName) opening = null
@@ -298,7 +297,6 @@ class SongBacking(
     private fun letGo() {
         _edited.value = null
         _chartFromChords.value = null
-        metronomeController.songBackingSession = null
     }
 
     /** Follows the song's file renamed from [from] to [to] (`SongFilesController`), keeping Edit backing open on it. */

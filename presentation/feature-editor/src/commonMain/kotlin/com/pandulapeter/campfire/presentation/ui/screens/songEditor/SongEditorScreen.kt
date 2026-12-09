@@ -156,6 +156,8 @@ fun SongEditorScreen(
                 contentPadding = contentPadding,
                 urlOpener = urlOpener,
                 imagePick = imagePick,
+                backingGrooves = holders.backingGrooves,
+                metronomeController = holders.metronomeController,
                 onBack = onBack,
             )
         }

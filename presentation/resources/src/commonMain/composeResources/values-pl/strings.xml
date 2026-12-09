@@ -1167,7 +1167,6 @@
     <string name="scale_aliases_diminished">Oktatoniczna</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_edit">Edycja</string>
     <string name="song_editor_preview">Podgląd</string>
     <string name="song_editor_split">Podział</string>
     <string name="song_editor_undo">Cofnij</string>

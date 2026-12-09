@@ -151,8 +151,11 @@ class MetronomeController(
     /** Whether the song read has a backing, which the shortcuts lists name Space by. */
     val songSpaceBackings = SongSpaceBackings(backStack)
 
-    /** Edit backing's session while one is open (`SongBacking`), which its keys reach as the Backing screen's reach [backingSession]. */
-    var songBackingSession: BackingSession? = null
+    /**
+     * The song editor's Backing page's session while the page is shown, which M plays and stops as it does the Backing
+     * screen's [backingSession]; its undo is the editor's own, heard by the editor.
+     */
+    var editorBackingSession: BackingSession? = null
 
     /**
      * The song each song details screen's pager is heading for, by [CampfireDestination.SongDetails.id]: its target page
@@ -232,7 +235,7 @@ class MetronomeController(
 
     /**
      * The keyboard's way to [toggleMetronome], asked from the desktop window and the web page: M on the Metronome tab and on
-     * the song details screen, and on the Backing screen and Edit backing the backing's play and stop instead, as M is the play button's
+     * the song details screen, and on the Backing screen and the editor's Backing page the backing's play and stop instead, as M is the play button's
      * key wherever it is; while nothing is drawn over any of them and no tempo is being typed. Pedals send only arrows,
      * so this is for keyboards. Answers whether it did, so that anywhere else the key is left alone.
      */
@@ -246,27 +249,24 @@ class MetronomeController(
                 if (top.importPreview != null || userPreferences.value?.let { it.isMetronomeEnabled && it.isDockMetronomeEnabled } == false) return false
                 toggleMetronome()
             }
-            CampfireDestination.Backing, is CampfireDestination.EditBacking -> {
+            CampfireDestination.Backing, is CampfireDestination.SongEditor -> {
                 if (!FeatureSwitches.of(userPreferences.value).areBackingTracksEnabled) return false
+                val session = (if (top is CampfireDestination.SongEditor) editorBackingSession else backingSession) ?: return false
                 println("Keyboard: backing")
-                backingSessionOnTop()?.toggle() ?: return false
+                session.toggle()
             }
             else -> return false
         }
         return true
     }
 
-    /** Undoes the last edit of the Backing screen or Edit backing on top, from its keys; answers whether there was one. */
+    /** Undoes the last edit of the Backing screen on top, from its keys; answers whether there was one. */
     fun undoBacking() = backingSessionOnTop()?.undo() == true
 
-    /** Makes the last undone edit of the Backing screen or Edit backing on top again, from its keys; answers whether there was one. */
+    /** Makes the last undone edit of the Backing screen on top again, from its keys; answers whether there was one. */
     fun redoBacking() = backingSessionOnTop()?.redo() == true
 
-    private fun backingSessionOnTop() = when (backStack.lastOrNull()) {
-        CampfireDestination.Backing -> backingSession
-        is CampfireDestination.EditBacking -> songBackingSession
-        else -> null
-    }
+    private fun backingSessionOnTop() = backingSession.takeIf { backStack.lastOrNull() == CampfireDestination.Backing }
 
     /**
      * The keyboard's way to the Metronome tab's Tap segment, T, under the same rules as [toggleMetronomeByKey]. Song details

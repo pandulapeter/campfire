@@ -16,6 +16,8 @@ kotlin {
         commonMain.dependencies {
             // The preview engraves ABC tunes as song details does.
             implementation(project(":libs:abc:api"))
+            // The Backing page's tempo is held to the engine's range.
+            implementation(project(":libs:metronome:api"))
         }
     }
 }

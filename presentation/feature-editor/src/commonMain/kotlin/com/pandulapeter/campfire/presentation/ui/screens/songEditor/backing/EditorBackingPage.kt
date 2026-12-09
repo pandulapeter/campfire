@@ -1,0 +1,124 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.presentation.mapper.toChordNotation
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
+import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingEdits
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingTempoPart
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
+import com.pandulapeter.campfire.presentation.ui.workbench.ChartFromChordsSheet
+import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
+import com.pandulapeter.campfire.presentation.ui.workbench.rememberNewGroove
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * The editor's Backing page: the Backing screen's Visual page (the groove, the tempo, and the chart, `ui/workbench`)
+ * on the field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
+ * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Its menu
+ * holds Save as new… (the groove edited kept as a library groove), New groove, and the Preferences; the song itself is
+ * saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it through the controller while it is shown,
+ * and the backing stops as it is left.
+ */
+@Composable
+internal fun EditorBackingPage(
+    modifier: Modifier = Modifier,
+    backing: EditorBacking,
+    text: State<String>,
+    grooves: BackingGrooves,
+    controller: MetronomeController,
+    userPreferences: StateFlow<UserPreferences?>,
+    dialogHost: DialogHost,
+    contentPadding: PaddingValues,
+) {
+    val session = backing.session
+    // Followed while composing, not after, so that the page's first frame draws what was typed on the Text page.
+    remember(backing) { backing.follow(text.value) }
+    LaunchedEffect(backing) {
+        snapshotFlow { text.value }.collect(backing::follow)
+    }
+    LaunchedEffect(backing) { backing.offerChartFromChords() }
+    DisposableEffect(session) {
+        controller.editorBackingSession = session
+        onDispose {
+            if (controller.editorBackingSession == session) controller.editorBackingSession = null
+            if (session.player.isPlaying.value) session.player.stop()
+        }
+    }
+    GrooveSavingHost(grooves = grooves)
+    ChartFromChordsHost(backing = backing, userPreferences = userPreferences)
+    val edits = remember(session) { BackingEdits(session) }
+    BackingWorkbench(
+        modifier = modifier,
+        session = session,
+        grooves = grooves,
+        controller = controller,
+        userPreferences = userPreferences,
+        scrollState = backing.scrollState,
+        isSong = true,
+        tempoPart = { reading, padding ->
+            BackingTempoPart(
+                bpm = reading.tempo,
+                isDefault = true,
+                onBpmChanged = { bpm -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) } },
+                onReset = null,
+                contentPadding = padding,
+            )
+        },
+        menu = {
+            BackingMenu(
+                onSave = null,
+                isSaveEnabled = false,
+                onSaveAsNew = { grooves.saveAsNew(from = session) },
+                onSaveAsSong = null,
+                onNewGroove = rememberNewGroove(session),
+                onStartOver = null,
+                onPreferencesClicked = { dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
+            )
+        },
+        contentPadding = contentPadding,
+    )
+}
+
+/** Chart from chords over the Backing page of a song with chords but no grid, while it waits on an answer. */
+@Composable
+private fun ChartFromChordsHost(
+    backing: EditorBacking,
+    userPreferences: StateFlow<UserPreferences?>,
+) {
+    val preferences = userPreferences.collectAsStateWithLifecycle().value
+    ChartFromChordsSheet(
+        sections = backing.chartFromChords ?: return,
+        notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
+        onCreate = backing::createChart,
+        onDismiss = backing::skipChart,
+    )
+}
+
+/** What the tempo's steps, taps, drags, and typed values merge by, so that a run of them is undone as one. */
+private const val TEMPO_EDIT = "tempo"

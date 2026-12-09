@@ -1127,7 +1127,6 @@
     <string name="scale_aliases_diminished">Octatonisch</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_edit">Bewerken</string>
     <string name="song_editor_preview">Voorbeeld</string>
     <string name="song_editor_split">Gesplitst</string>
     <string name="song_editor_undo">Ongedaan maken</string>

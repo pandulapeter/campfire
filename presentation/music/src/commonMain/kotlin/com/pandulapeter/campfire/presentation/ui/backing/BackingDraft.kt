@@ -39,6 +39,8 @@ import kotlinx.coroutines.launch
  * @param namesKey Whether an edit names the key its chords tell where the text names none ([update]): the groovebox's
  *   draft does; Edit backing's working text, a song's own file, does not, since the groovebox writes nothing but its
  *   grids, its style, and `{time}` into a song.
+ * @param field Where the song editor's Backing page writes every edit, the field's own history being the text's one
+ *   ([BackingDraftField]); none for the groovebox, whose history is the draft's own.
  */
 class BackingDraft(
     private val scope: CoroutineScope,
@@ -46,6 +48,7 @@ class BackingDraft(
     private val storedWrite: (StoredBackingDraft) -> Unit,
     private val readBuiltInStyle: suspend (String) -> BackingStyle?,
     private val namesKey: Boolean = true,
+    private val field: BackingDraftField? = null,
 ) {
     private val _text = MutableStateFlow<String?>(null)
 
@@ -135,6 +138,10 @@ class BackingDraft(
         val current = current ?: return null
         val changed = change(current).let { if (namesKey) BackingDraftText.withKeyNamed(readingOf(it)) else it }
         if (changed == current) return null
+        if (field != null) {
+            field.write(changed, merge)
+            return write(changed, origins(changed))
+        }
         if (merge == null || merge != lastMerge) undoTexts.push(Entry(current, this.origins))
         lastMerge = merge
         redoTexts.clear()
@@ -210,6 +217,12 @@ class BackingDraft(
         }
     }
 
+    /**
+     * Makes [text], what the [field] holds after a change the draft did not make there (typing, an undo, a transposition),
+     * the draft at once and settled, taking no step of a history of its own; null where it is the draft already.
+     */
+    fun follow(text: String): String? = if (text == current) null else write(text, origins)
+
     /** What a run of typing merges by. */
     private data object Typing
 
@@ -269,6 +282,8 @@ class BackingDraft(
     init {
         scope.launch {
             val start = loadStored() ?: starting()
+            // A field the draft follows may have been followed before the stored text was read, which it is newer than.
+            if (_text.value != null) return@launch
             // The origin first, so that the text's first reader already knows where its groove came from.
             _origin.value = start.origin
             _grooveOrigins.value = start.grooveOrigins

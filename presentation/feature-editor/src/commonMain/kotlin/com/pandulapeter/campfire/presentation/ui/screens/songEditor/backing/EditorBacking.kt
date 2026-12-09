@@ -1,0 +1,137 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.NewGridSection
+import com.pandulapeter.campfire.chordpro.grid.SungSection
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
+import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
+
+/**
+ * The editor's Backing page as the editor keeps it while its panes change places: the [session] editing and playing
+ * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
+ * scrolled to, and whether Chart from chords has been offered yet.
+ */
+@Stable
+internal class EditorBacking(
+    val field: EditorBackingField,
+    val session: BackingSession,
+    private val builtIns: List<Pair<String, BackingStyle>>,
+) {
+    val scrollState = ScrollState(0)
+
+    private var isChartFromChordsOffered = false
+
+    /**
+     * The sections of a song with chords but no grid, which Chart from chords offers the first time the Backing page
+     * opens on it ([offerChartFromChords]), null once answered and where it is not offered.
+     */
+    var chartFromChords by mutableStateOf<List<SungSection>?>(null)
+        private set
+
+    /** Makes the draft what the field holds now, heard from the next beat where it changed. */
+    fun follow(text: String) = session.draft.follow(field.draftTextOf(text))?.let(session::heard)
+
+    /** Offers Chart from chords, once per editor, where the song has chords but no grid. */
+    fun offerChartFromChords() {
+        if (isChartFromChordsOffered) return
+        isChartFromChordsOffered = true
+        val text = session.draft.current ?: return
+        if (ChordProGridSections.sectionsOf(text).isNotEmpty()) return
+        chartFromChords = ChordProChartFromChords.sungSectionsOf(BackingDraftReading(text).song).takeIf { it.isNotEmpty() }
+            ?.also { println("Chart from chords offered") }
+    }
+
+    /**
+     * Chart from chords' Create: [chart] above the song's first section, or, where [sungBy] names the sections (by their
+     * index among the sheet's) each grid is sung over, the grids hidden, each before the first of its sections. One undo
+     * step of the field. [barsPerChord] only names the sheet's choice in the breadcrumb.
+     */
+    fun createChart(chart: List<NewGridSection>, sungBy: List<List<Int>>?, barsPerChord: Int) {
+        val sections = chartFromChords ?: return
+        chartFromChords = null
+        if (chart.isEmpty()) return
+        println(
+            if (sungBy == null) {
+                "Chart from chords created shown: ${chart.size} sections, $barsPerChord bars per chord"
+            } else {
+                "Chart from chords created hidden: ${chart.size} grids, ${sungBy.sumOf { it.size }} sections, $barsPerChord bars per chord"
+            },
+        )
+        session.draft.update { text ->
+            sungBy?.let { SongBackingText.openedTextWithHiddenChart(text, builtIns, sections, chart, it) }
+                ?: SongBackingText.openedTextOf(text, builtIns, chart)
+        }?.let(session::heard)
+    }
+
+    /** Chart from chords put away without Create: the song keeps no grid, its chart starting from Add section. */
+    fun skipChart() {
+        if (chartFromChords == null) return
+        println("Chart from chords skipped")
+        chartFromChords = null
+    }
+}
+
+/**
+ * The editor's Backing page over [textFieldState], whose [text] it follows, null until the built-in grooves have been
+ * read, which the draft opens a built-in named by its id alone as a copy of.
+ */
+@Composable
+internal fun rememberEditorBacking(
+    textFieldState: TextFieldState,
+    text: State<String>,
+    summaryCache: ChordProSummaryCache,
+    songRenderer: SongRenderer,
+    notation: UserPreferences.Notation,
+    grooves: BackingGrooves,
+    controller: MetronomeController,
+): EditorBacking? {
+    val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val read = builtIns ?: return null
+    return remember(textFieldState, read, notation) {
+        val field = EditorBackingField(textFieldState, summaryCache, songRenderer, notation, read)
+        val opened = field.draftTextOf(text.value)
+        val draft = BackingDraft(
+            scope = scope,
+            loadStored = { StoredBackingDraft(text = opened, origin = null) },
+            // The field is what is kept: the editor's draft, written as the editor writes it.
+            storedWrite = {},
+            readBuiltInStyle = BuiltInBackingStyles::read,
+            namesKey = false,
+            field = field,
+        )
+        // The draft is the song's whole text at its own tempo, as Save will write it.
+        EditorBacking(field = field, session = BackingSession(draft = draft, player = controller.backingPlayer, played = { it }), builtIns = read)
+    }
+}

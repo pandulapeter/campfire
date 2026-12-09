@@ -17,10 +17,11 @@ and revert all edit the field (one undo step each).
 
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
-  Edit / Preview / Split, the two controls that do not write at the caret, so they stay when the rest folds.
-- Split is offered only at `WindowSize.EXPANDED` but is the default; a window that narrows only *shows* Edit, so
-  widening returns to both panes. The pane choice is drawn whenever the row is, so the stepper is never alone; its
-  segments have no side padding, keeping "Preview" whole at 360dp.
+  Text / Preview / Split / Backing, the two controls that do not write at the caret, so they stay when the rest folds.
+- Split (Text beside Preview) is offered only at `WindowSize.EXPANDED` but is the default; a window that narrows only
+  *shows* Text, so widening returns to both panes. Backing is offered while the Backing tracks are on (a switched-off
+  feature only *shows* Text). The pane choice is drawn whenever the row is, so the stepper is never alone; where its
+  labels would not fit whole beside the stepper (three segments at 360dp), it takes a line of its own under it.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
   row; only visibility follows the keyboard, so the user's pane and fold come back.
 - Keyboard up in a short window: 48dp title row, lines 18sp apart at unchanged letter size, and on Android the status
@@ -69,12 +70,12 @@ key leaves numbers nothing to count from.
 - Both panes run under the navigation bar and fade out over it (`fadingOverNavigationBar`).
 - The preview lays out against a height ignoring the keyboard, so sliding it moves neither pane's composition nor the
   columns.
-- Scroll states live next to the `TextFieldState`, not in the panes, which are recomposed from scratch when Edit,
-  Preview, and Split change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead
+- Scroll states live next to the `TextFieldState`, not in the panes, which are recomposed from scratch when the panes
+  change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead
   of scrolling.
 - Ctrl / Cmd + S is heard by the whole editor, which takes focus on open and whenever panes change, except that a field
   being typed in keeps focus across a change that still shows it (rotation, resize across Split).
-- Insertion rows leave whenever only the preview shows.
+- Insertion rows leave whenever the field is not shown (Preview, Backing).
 - An editor opened on a selection (a shared song's filled-in title) focuses the field, asks for the keyboard, and
   scrolls to the selection once the keyboard has settled, so the first key typed replaces it.
 - **Bold, Italic, and Underline toggle** (tested): tags around or at the ends of the selection that set the style in any
@@ -85,6 +86,16 @@ key leaves numbers nothing to count from.
   second after typing stops: each tune engraved for its messages apart from the preview (whose tune is the reader's), so
   positions are the text's; marks follow later edits, those inside one dropped until the next check. The page is
   `AbcRenderer.TEXT_LINE_WIDTH` wide, so only the text breaks lines.
+
+## Backing (`backing/`)
+
+- The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: Groove, Tempo,
+  and Chart, no Text view and no undo of its own. Each edit is a whole-text rewrite of the field that keeps the caret
+  (`EditorBackingField`), so the bar's Undo, Save, and the unsaved question are the editor's; a run of one control's
+  edits (the tempo's slider) is one undo step. A built-in groove is written by its name alone, never expanded into the song.
+- The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
+  next beat and stops when the page is left. A song with no grid shows only Add section; Chart from chords is offered
+  once per editor, dismissing it writes nothing.
 
 ## Preview
 
