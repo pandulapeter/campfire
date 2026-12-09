@@ -21,7 +21,10 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  * Accumulates the lines of the section that is currently open. Sections are appended to [blocks] when they close,
  * so that a comment or a break appearing inside one can be emitted in the right order.
  */
-internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
+internal class SectionBuilder(
+    private val blocks: MutableList<ChordProBlock>,
+    private val recordsGroups: Boolean,
+) {
 
     private var type: SectionType? = null
     private var label: String? = null
@@ -149,7 +152,7 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         this.headingText = headingText
         this.isContinuation = isContinuation
         hasEmittedLines = isContinuation
-        if (!isContinuation) {
+        if (!isContinuation && recordsGroups) {
             val isParagraph = type == SectionType.Paragraph && !isExplicit && headingText == null
             group = SectionGroup(insertAt = if (isParagraph) line else lineEnd, isParagraph = isParagraph, startLine = line).apply { headedBy(heading) }
             heading = SectionGroup(insertAt = 0, isParagraph = false)

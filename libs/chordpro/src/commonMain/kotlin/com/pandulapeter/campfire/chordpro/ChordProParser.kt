@@ -78,16 +78,19 @@ public object ChordProParser {
     public fun parse(text: String, notation: ChordNotation = ChordNotation.STANDARD): ChordProSong = ChordProNotation.normalized(parseAsWritten(text), notation)
 
     /** The song with every chord spelled the way its file spells it. */
-    internal fun parseAsWritten(text: String): ChordProSong = readAsWritten(text).first
+    internal fun parseAsWritten(text: String): ChordProSong = readAsWritten(text, recordsGroups = text.contains(BARS, ignoreCase = true)).first
 
     /**
      * [parseAsWritten]'s song and its sections as the file writes each once ([SectionGroup]), the pieces of one being its
      * blocks in the song's top-level [ChordProSong.blocks]: what a text edit of a section's `{x_campfire_bars}` finds it by.
+     * Without [recordsGroups] the list is empty and no section is sung over: a group a section holds until the parse
+     * ends, and a song of hundreds of thousands of them runs Android's heap out where only its blocks fit, so only a text
+     * that names the directive pays for them.
      */
-    internal fun readAsWritten(text: String): Pair<ChordProSong, List<SectionGroup>> {
+    internal fun readAsWritten(text: String, recordsGroups: Boolean = true): Pair<ChordProSong, List<SectionGroup>> {
         val metadata = MetadataBuilder()
         val blocks = mutableListOf<ChordProBlock>()
-        val section = SectionBuilder(blocks)
+        val section = SectionBuilder(blocks, recordsGroups = recordsGroups)
         val transposition = Transposition()
         val timing = TimingChanges()
         val images = ImageBlocks()
