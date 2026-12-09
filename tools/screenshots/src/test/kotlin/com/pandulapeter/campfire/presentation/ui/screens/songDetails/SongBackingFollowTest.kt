@@ -1,0 +1,155 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
+import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_taken_by_backing
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import org.jetbrains.compose.resources.StringResource
+import org.koin.mp.KoinPlatform
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * A song's backing played from a later section, and the page following it: the section's play chip starts the engine at
+ * that section's first bar, the page goes to the grid line heard when it is out of view (the pages turned, the column
+ * scrolled), and the column's scrolling by itself is taken away while the backing plays and given back once it stops.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class SongBackingFollowTest {
+
+    @Test
+    fun `a later section’s play chip starts there and the pages follow the line heard`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        val metronome = playOutro()
+        metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
+        waitForIdle()
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) && !isShown(OUTRO) }
+        metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(OUTRO) && !isShown(INTRO) }
+    }
+
+    @Test
+    fun `in one column the line heard is scrolled to and scrolling by itself waits for the backing to stop`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        songLayout = SongLayout.CONTINUOUS,
+    ) {
+        openSong()
+        onNode(autoScrollButton(Res.string.song_details_auto_scroll_play)).assertExists("The column offered no scrolling by itself.")
+        val metronome = playOutro()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(autoScrollButton(Res.string.song_details_auto_scroll_taken_by_backing) and isDisabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) && !isShown(OUTRO) }
+        metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(OUTRO) && !isShown(INTRO) }
+        // Round to the song's start, so that the column has something left to scroll once the backing stops.
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) && !isShown(OUTRO) }
+        tap(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(autoScrollButton(Res.string.song_details_auto_scroll_play) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun AppTestScope.openSong() {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size >= 2 }
+    }
+
+    /** Scrolls to the outro's play chip, far below the intro's, and presses it, answering the engine once it plays. */
+    private fun AppTestScope.playOutro(): SilentMetronome {
+        val outro = onAllNodes(playButton())[1]
+        outro.performScrollTo()
+        waitForIdle()
+        outro.performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        val accompaniment = (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!
+        assertEquals(OUTRO_FIRST_BAR, accompaniment.startBar, "The outro's play chip did not start the backing at the outro.")
+        assertEquals(OUTRO_FIRST_BAR + 2, accompaniment.bars, "The whole song was not the loop.")
+        return metronome
+    }
+
+    /** Whether the heading [label] is within the window, where the reader sees it. */
+    private fun AppTestScope.isShown(label: String): Boolean {
+        val window = onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
+        val bounds = onAllNodes(hasText(label)).fetchSemanticsNodes().firstOrNull()?.boundsInRoot ?: return false
+        // A node scrolled out of the window is clipped to nothing.
+        return !bounds.isEmpty && bounds.top >= window.top && bounds.bottom <= window.bottom
+    }
+
+    private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
+
+    private fun AppTestScope.autoScrollButton(description: StringResource) =
+        hasContentDescription(string(description)) and hasClickAction()
+
+    private fun isEnabled() = SemanticsMatcher("is enabled") { SemanticsProperties.Disabled !in it.config }
+
+    private fun isDisabled() = SemanticsMatcher("is disabled") { SemanticsProperties.Disabled in it.config }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val TITLE = "Campfire song backing follow test"
+        const val SONG_PATH = "songs/campfire_tests-song_backing_follow.cho"
+        const val INTRO = "Lantern intro"
+        const val OUTRO = "Lantern outro"
+        const val OUTRO_FIRST_BAR = 2
+
+        private val VERSES = (1..12).joinToString("\n\n") { verse ->
+            """
+            {start_of_verse}
+            [G]Paper boats on the [C]river number $verse
+            [D]drifting past the [G]old mill wheel
+            [Em]Every lantern [C]keeps a little ember
+            [D]glowing where the [G]shadows kneel
+            {end_of_verse}
+            """.trimIndent()
+        }
+        val SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {key: G}
+
+            {start_of_grid: label="$INTRO"}
+            | G . . . | C . . . |
+            {end_of_grid}
+
+        """.trimIndent() + "\n" + VERSES + "\n\n" + """
+            {start_of_grid: label="$OUTRO"}
+            | D . . . | G . . . |
+            {end_of_grid}
+        """.trimIndent() + "\n"
+    }
+}
