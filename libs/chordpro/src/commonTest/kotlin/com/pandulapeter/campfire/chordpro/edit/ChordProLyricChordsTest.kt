@@ -1,0 +1,90 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ChordProLyricChordsTest {
+
+    private val song = "{title: Song}\r\n[G]Paper boat on the [C]river\r\nNo chords here\r\n"
+
+    private fun lineOf(text: String, index: Int) = text.split("\r\n")[index]
+
+    @Test
+    fun `a chord renamed keeps its place and every other character`() {
+        val renamed = ChordProLyricChords.withChordNamed(song, line = 1, bracket = 1, name = "Am7")
+        assertEquals("{title: Song}\r\n[G]Paper boat on the [Am7]river\r\nNo chords here\r\n", renamed)
+    }
+
+    @Test
+    fun `a chord removed leaves its words`() {
+        assertEquals("Paper boat on the [C]river", lineOf(ChordProLyricChords.withChordRemoved(song, line = 1, bracket = 0), 1))
+    }
+
+    @Test
+    fun `a chord moved stands before the character it lands on`() {
+        assertEquals("[G]Paper [C]boat on the river", lineOf(ChordProLyricChords.withChordMoved(song, line = 1, bracket = 1, position = 6), 1))
+        assertEquals("Paper [G]boat on the [C]river", lineOf(ChordProLyricChords.withChordMoved(song, line = 1, bracket = 0, position = 6), 1))
+    }
+
+    @Test
+    fun `a chord moved past the line’s end stands at its end`() {
+        assertEquals("[G]Paper boat on the river[C]", lineOf(ChordProLyricChords.withChordMoved(song, line = 1, bracket = 1, position = 99), 1))
+    }
+
+    @Test
+    fun `a chord added stands before the character at its place`() {
+        assertEquals("No [D]chords here", lineOf(ChordProLyricChords.withChordAdded(song, line = 2, position = 3, name = "D"), 2))
+    }
+
+    @Test
+    fun `a chord added where another stands follows it`() {
+        assertEquals("[G][D]Paper boat on the [C]river", lineOf(ChordProLyricChords.withChordAdded(song, line = 1, position = 0, name = "D"), 1))
+    }
+
+    @Test
+    fun `a chord is set outside the markup that opens a word and never inside a tag`() {
+        val marked = "<b>Bold</b> words\n"
+        assertEquals("[E]<b>Bold</b> words", ChordProLyricChords.withChordAdded(marked, line = 0, position = 0, name = "E").lines()[0])
+        assertEquals("<b>Bold</b> [E]words", ChordProLyricChords.withChordAdded(marked, line = 0, position = 5, name = "E").lines()[0])
+    }
+
+    @Test
+    fun `a place read from the parsed line lands where the parser puts the chord`() {
+        val marked = "<i>Soft</i> [Am]rain falls\n"
+        val added = ChordProLyricChords.withChordAdded(marked, line = 0, position = 10, name = "F")
+        val parsed = ChordProParser.parseLyrics(added.lines()[0])
+        assertEquals(listOf(5 to "Am", 10 to "F"), parsed.chords.map { it.position to it.name })
+    }
+
+    @Test
+    fun `a chord row’s marks are not chords to edit`() {
+        val row = ChordProParser.parseLyrics("[G] [C] x4")
+        assertEquals(1, ChordProLyricChords.bracketOf(row, 1))
+        assertNull(ChordProLyricChords.bracketOf(row, row.chords.indexOfFirst { it.isMark }))
+    }
+
+    @Test
+    fun `an edit naming no line or chord gives the text back`() {
+        assertEquals(song, ChordProLyricChords.withChordRemoved(song, line = 9, bracket = 0))
+        assertEquals(song, ChordProLyricChords.withChordNamed(song, line = 2, bracket = 0, name = "G"))
+        assertEquals(song, ChordProLyricChords.withChordAdded(song, line = 2, position = 0, name = " ] "))
+    }
+
+    @Test
+    fun `a line added goes under the line named as one line whatever was typed`() {
+        val added = ChordProLyricChords.withLineAdded(song, after = 1, words = "Down the\nstream")
+        assertEquals("{title: Song}\r\n[G]Paper boat on the [C]river\r\nDown the stream\r\nNo chords here\r\n", added)
+        assertEquals(song, ChordProLyricChords.withLineAdded(song, after = 1, words = "  "))
+    }
+}

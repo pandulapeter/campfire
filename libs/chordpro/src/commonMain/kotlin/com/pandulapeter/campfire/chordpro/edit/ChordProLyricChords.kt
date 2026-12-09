@@ -1,0 +1,106 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
+
+/**
+ * The chords of a lyric line edited where the line is written, as the editor's Visual pane edits them: a chord renamed,
+ * removed, moved over another character, or added, and a line added under another. A line is named by its index among the
+ * text's written lines ([com.pandulapeter.campfire.chordpro.grid.SongBlockLine.line]); a chord by its place among the
+ * line's chords as [ChordProLine.Lyrics.chords] lists them, a chord row's marks left out ([bracketOf]); a place in the
+ * line by its offset into [ChordProLine.Lyrics.text], markup taken out. A chord is set before the character at that
+ * place, outside the markup tags that open it, never inside a tag, a character reference, or a cluster. Every other
+ * character of the text is kept; an edit naming no such line or chord gives the text back.
+ */
+public object ChordProLyricChords {
+
+    /** The place among the brackets of its line of the chord [chord] of [lyrics], or null for a mark or none at all. */
+    public fun bracketOf(lyrics: ChordProLine.Lyrics, chord: Int): Int? {
+        val named = lyrics.chords.getOrNull(chord)?.takeUnless { it.isMark } ?: return null
+        return lyrics.chords.subList(0, chord).count { !it.isMark }.takeIf { named.name.isNotEmpty() }
+    }
+
+    /** [text] with the chord [bracket] of the line [line] named [name] (written as `[name]`). */
+    public fun withChordNamed(text: String, line: Int, bracket: Int, name: String): String = withLine(text, line) { raw ->
+        val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
+        val written = nameOf(name) ?: return@withLine raw
+        raw.substring(0, found.range.first) + "[$written]" + raw.substring(found.range.last + 1)
+    }
+
+    /** [text] without the chord [bracket] of the line [line]. */
+    public fun withChordRemoved(text: String, line: Int, bracket: Int): String = withLine(text, line) { raw ->
+        val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
+        raw.removeRange(found.range)
+    }
+
+    /** [text] with the chord [bracket] of the line [line] moved before the character at [position] of the line's lyrics. */
+    public fun withChordMoved(text: String, line: Int, bracket: Int, position: Int): String = withLine(text, line) { raw ->
+        val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
+        val without = raw.removeRange(found.range)
+        insertedAt(without, position, raw.substring(found.range))
+    }
+
+    /** [text] with the chord [name] set before the character at [position] of the line [line]'s lyrics. */
+    public fun withChordAdded(text: String, line: Int, position: Int, name: String): String = withLine(text, line) { raw ->
+        val written = nameOf(name) ?: return@withLine raw
+        insertedAt(raw, position, "[$written]")
+    }
+
+    /** [text] with a line of [words] (one line, its breaks made spaces) right under the written line [after]. */
+    public fun withLineAdded(text: String, after: Int, words: String): String {
+        val lines = ChordProLines.splitLines(text)
+        if (after !in lines.indices) return text
+        val line = words.map { if (it == '\n' || it == '\r') ' ' else it }.joinToString("").trimEnd()
+        if (line.isBlank()) return text
+        return ChordProLines.joinLines(lines.subList(0, after + 1) + line + lines.subList(after + 1, lines.size), text)
+    }
+
+    private fun withLine(text: String, line: Int, edit: (String) -> String): String {
+        val lines = ChordProLines.splitLines(text)
+        val raw = lines.getOrNull(line) ?: return text
+        val edited = edit(raw)
+        if (edited == raw) return text
+        return ChordProLines.joinLines(lines.toMutableList().apply { set(line, edited) }, text)
+    }
+
+    /** The brackets of [raw] the parser reads as a chord or an annotation: every one but those holding nothing. */
+    private fun chordBracketsOf(raw: String) = ChordProDirectives.brackets(raw).filter { ChordProMarkup.bracketText(it.content).isNotEmpty() }
+
+    /** A chord's name as a bracket holds it, or null where nothing is left of it. */
+    private fun nameOf(name: String) = name.filter { it != '[' && it != ']' && it != '\n' && it != '\r' }.trim().takeIf { it.isNotEmpty() }
+
+    /**
+     * [raw] with [bracket] before the character at [position] of its lyrics (its brackets and markup taken out), after the
+     * brackets already standing there, and at the line's end past its last character.
+     */
+    private fun insertedAt(raw: String, position: Int, bracket: String): String {
+        val lyric = StringBuilder()
+        // Where each character of the lyric stands in the raw line: before it, past every bracket standing at its place.
+        val rawOf = mutableListOf<Int>()
+        var consumed = 0
+        (ChordProDirectives.brackets(raw).map { it.range } + listOf(raw.length..raw.length)).forEach { range ->
+            while (consumed < minOf(range.first, raw.length)) {
+                rawOf += consumed
+                lyric.append(raw[consumed++])
+            }
+            consumed = range.last + 1
+        }
+        val written = lyric.toString()
+        val stripped = ChordProMarkup.strip(written)
+        val target = position.coerceIn(0, stripped.text.length)
+        val at = ChordProLyricColumns.atoms(written).map { it.start }.firstOrNull { stripped.offsetOf(it) >= target } ?: written.length
+        val rawOffset = rawOf.getOrNull(at) ?: raw.length
+        return raw.substring(0, rawOffset) + bracket + raw.substring(rawOffset)
+    }
+}

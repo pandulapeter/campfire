@@ -105,6 +105,7 @@ public object ChordProParser {
             } else {
                 handleDirective(directive, metadata, blocks, section, transposition, timing, images)
             }
+            if (line.trimmed.isNotEmpty()) section.noteLine()
         }
         section.close()
         transposition.finish()
@@ -297,7 +298,13 @@ public object ChordProParser {
             return
         }
         ChordProEnvironments.endOfEnvironment(name)?.let { environment ->
-            if (lineMode(environment) == null && !section.endsDelegatedRun(environment.lowercase())) section.close() else section.closeLineMode()
+            if (lineMode(environment) == null && !section.endsDelegatedRun(environment.lowercase())) {
+                // The end line is the section's own, though once it is read no section runs to take it.
+                section.noteLine()
+                section.close()
+            } else {
+                section.closeLineMode()
+            }
             return
         }
         when (name) {

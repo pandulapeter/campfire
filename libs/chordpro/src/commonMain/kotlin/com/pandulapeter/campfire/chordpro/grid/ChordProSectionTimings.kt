@@ -84,7 +84,7 @@ public object ChordProSectionTimings {
      */
     internal fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
         val wanted = inForceOf(before)
-        var text = withOpeningLinesInHeader(after)
+        var text = withOpeningLinesInHeader(after) { GridEnvironmentSpan.spansOf(it).firstOrNull()?.start }
         var inForce = inForceOf(text)
         GridEnvironmentSpan.spansOf(text).indices.forEach { environment ->
             val want = origins.getOrNull(environment)?.let(wanted::get) ?: return@forEach
@@ -146,16 +146,17 @@ public object ChordProSectionTimings {
 
     /**
      * [text] with the lines a section moved to the song's opening brought with it (a header's second line of a field,
-     * standing directly before that section, which the parser would pass over) made the header's own value.
+     * standing directly before that section, which the parser would pass over) made the header's own value. The section
+     * is the one starting at the line [firstStartOf] finds in a text, where one is there.
      */
-    private fun withOpeningLinesInHeader(text: String): String {
+    internal fun withOpeningLinesInHeader(text: String, firstStartOf: (String) -> Int?): String {
         var result = text
         Field.entries.forEach { field ->
             val lines = ChordProLines.splitLines(result)
-            val span = GridEnvironmentSpan.spansOf(result).firstOrNull()?.takeIf { isOpening(lines, it) } ?: return result
-            var first = span.start
+            val start = firstStartOf(result)?.takeIf { ChordProHeaderLayout.bodyStartIndex(lines) >= it } ?: return result
+            var first = start
             while (first > 0 && kindOf(lines[first - 1]) != null) first--
-            val header = (0 until span.start).filter { kindOf(lines[it]) == field }
+            val header = (0 until start).filter { kindOf(lines[it]) == field }
             val brought = header.lastOrNull()?.takeIf { header.size > 1 && it >= first } ?: return@forEach
             val value = valueOf(lines[brought]) ?: return@forEach
             val without = ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != brought }, result)
@@ -168,11 +169,11 @@ public object ChordProSectionTimings {
     private fun inForceOf(text: String): Map<Int, InForce> =
         ChordProGrids.gridsOf(ChordProParser.parse(text)).associate { it.environment to InForce(it.tempo, it.time) }
 
-    private class InForce(val tempo: String?, val time: String?) {
+    internal class InForce(val tempo: String?, val time: String?) {
         fun of(field: Field) = if (field == Field.TEMPO) tempo else time
     }
 
-    private fun kindOf(line: String): Field? {
+    internal fun kindOf(line: String): Field? {
         val directive = ChordProDirectives.matchDirective(line.trim()) ?: return null
         return when (ChordProHeaderLayout.metadataKind(directive)) {
             ChordProVocabulary.TEMPO -> Field.TEMPO
@@ -181,10 +182,10 @@ public object ChordProSectionTimings {
         }
     }
 
-    private fun valueOf(line: String) = ChordProDirectives.matchDirective(line.trim())
+    internal fun valueOf(line: String) = ChordProDirectives.matchDirective(line.trim())
         ?.let { ChordProMetaItems.standardMeta(it) ?: it }?.value?.trim()?.takeIf { it.isNotEmpty() }
 
-    private enum class Field(val directiveName: String, val metadataField: ChordProMetadataFields.Field) {
+    internal enum class Field(val directiveName: String, val metadataField: ChordProMetadataFields.Field) {
         TEMPO(ChordProVocabulary.TEMPO, ChordProMetadataFields.Field.TEMPO),
         TIME(ChordProVocabulary.TIME, ChordProMetadataFields.Field.TIME),
         ;

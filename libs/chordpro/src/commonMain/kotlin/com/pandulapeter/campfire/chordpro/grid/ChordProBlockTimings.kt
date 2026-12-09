@@ -1,0 +1,80 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.Field
+import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.InForce
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+
+/**
+ * The tempo and the time signature of a song's blocks ([SongBlock]: its sections and recalls, lyric or not) kept through
+ * an edit moving, copying, or removing whole blocks, as [ChordProSectionTimings] keeps a chart's grids: a block's own are
+ * the `{tempo}` and `{time}` lines standing directly before it, which go with it, and every other block plays on in the
+ * tempo and time signature it played in, a line of its own written before one that would otherwise change. A line holds
+ * from where it stands, so what is in force at a block is the last one written before it, else the song's.
+ */
+internal object ChordProBlockTimings {
+
+    /**
+     * [after], a block edit of [before], with every block of it that [origins] names (by its index in [before]'s blocks,
+     * null for none to keep) in the tempo and time signature it played in there. A block that comes to open the song
+     * brings its own lines into the header as the song's.
+     */
+    fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
+        val wanted = inForceOf(before)
+        var text = ChordProSectionTimings.withOpeningLinesInHeader(after) { ChordProSongBlocks.blocksOf(it).firstOrNull()?.firstLine }
+        var inForce = inForceOf(text)
+        ChordProSongBlocks.blocksOf(text).indices.forEach { index ->
+            val want = origins.getOrNull(index)?.let(wanted::getOrNull) ?: return@forEach
+            Field.entries.forEach { field ->
+                val value = want.of(field) ?: return@forEach
+                val block = ChordProSongBlocks.blocksOf(text)[index]
+                if (isOpening(text, block) || field.isSame(inForce.getOrNull(index)?.of(field), value)) return@forEach
+                text = withOwnLine(text, block, field, value)
+                inForce = inForceOf(text)
+            }
+        }
+        return text
+    }
+
+    private fun isOpening(text: String, block: SongBlock) = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text)) >= block.firstLine
+
+    /** [text] with a `{tempo}` or `{time}` line of [value] directly before [block], replacing its own one. */
+    private fun withOwnLine(text: String, block: SongBlock, field: Field, value: String): String {
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        val line = "{${field.directiveName}: $value}"
+        val existing = (block.leadLine until block.firstLine).firstOrNull { ChordProSectionTimings.kindOf(lines[it]) == field }
+        if (existing == null) lines.add(block.firstLine, line) else lines[existing] = line
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    /** The tempo and time signature in force where each block of [text] starts, by its index, its own lines included. */
+    private fun inForceOf(text: String): List<InForce> {
+        val metadata = ChordProParser.parse(text).metadata
+        val lines = ChordProLines.splitLines(text)
+        val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
+        var tempo = metadata.tempo
+        var time = metadata.time
+        var read = bodyStart
+        return ChordProSongBlocks.blocksOf(text).map { block ->
+            while (read < block.firstLine && read < lines.size) {
+                when (ChordProSectionTimings.kindOf(lines[read])) {
+                    Field.TEMPO -> ChordProSectionTimings.valueOf(lines[read])?.let { tempo = it }
+                    Field.TIME -> ChordProSectionTimings.valueOf(lines[read])?.let { time = it }
+                    null -> Unit
+                }
+                read++
+            }
+            InForce(tempo, time)
+        }
+    }
+}

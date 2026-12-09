@@ -1,0 +1,178 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.SectionType
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ChordProSongBlocksTest {
+
+    private fun text(vararg lines: String) = lines.joinToString("\n", postfix = "\n")
+
+    private val song = text(
+        "{title: Song}",
+        "{tempo: 100}",
+        "",
+        "{start_of_grid: Intro}",
+        "| G | C |",
+        "{end_of_grid}",
+        "",
+        "{start_of_verse}",
+        "[G]Paper boat on the [C]river",
+        "",
+        "Second stanza",
+        "{end_of_verse}",
+        "",
+        "{tempo: 80}",
+        "{start_of_chorus: Ember}",
+        "[Am]Hold on",
+        "{end_of_chorus}",
+        "",
+        "{chorus}",
+        "",
+        "A plain paragraph",
+        "with two lines",
+    )
+
+    /** What each block of [text] is: its section's label or kind, or "recall", in order. */
+    private fun names(text: String) = ChordProSongBlocks.blocksOf(text).map { block ->
+        when {
+            block.section == null -> "recall"
+            block.label != null -> block.label
+            else -> block.type.toString()
+        }
+    }
+
+    @Test
+    fun `a song’s blocks are its sections and recalls in order with the lines each spans`() {
+        val blocks = ChordProSongBlocks.blocksOf(song)
+        assertEquals(listOf("Intro", "Verse", "Ember", "recall", "Paragraph"), names(song))
+        assertEquals(listOf(0), blocks[0].grids)
+        assertEquals(7 to 11, blocks[1].firstLine to blocks[1].lastLine)
+        assertEquals("verse", blocks[1].environment)
+        assertEquals(13, blocks[2].leadLine)
+        assertEquals(14, blocks[2].firstLine)
+        assertEquals(18, blocks[3].firstLine)
+        assertEquals(20 to 21, blocks[4].firstLine to blocks[4].lastLine)
+        assertNull(blocks[4].environment)
+    }
+
+    @Test
+    fun `a block’s lines are its lyrics with the blank lines between them`() {
+        val lines = ChordProSongBlocks.blocksOf(song)[1].lines
+        assertEquals(listOf(8, 9, 10), lines.map { it.line })
+        assertEquals(listOf("Paper boat on the river", null, "Second stanza"), lines.map { it.lyrics?.text })
+        assertEquals(listOf("G", "C"), lines[0].lyrics?.chords?.map { it.name })
+        assertEquals(emptyList(), ChordProSongBlocks.blocksOf(song)[0].lines)
+    }
+
+    @Test
+    fun `a recall is named by the song’s block it is`() {
+        val recall = ChordProSongBlocks.blocksOf(song)[3]
+        assertTrue(ChordProParser.readAsWritten(song).first.blocks[recall.recall!!] is ChordProBlock.ChorusRecall)
+    }
+
+    @Test
+    fun `a section moved swaps with its neighbour and takes its tempo with it while the one passed keeps its own`() {
+        val moved = ChordProSongBlocks.withBlockMoved(song, block = 2, offset = -1)
+        assertEquals(listOf("Intro", "Ember", "Verse", "recall", "Paragraph"), names(moved))
+        val lines = moved.lines()
+        assertEquals("{tempo: 80}", lines[lines.indexOf("{start_of_chorus: Ember}") - 1])
+        assertEquals("{tempo: 100}", lines[lines.indexOf("{start_of_verse}") - 1], moved)
+    }
+
+    @Test
+    fun `a section moved down past two blocks lands after them`() {
+        val moved = ChordProSongBlocks.withBlockMoved(song, block = 1, offset = 2)
+        assertEquals(listOf("Intro", "Ember", "recall", "Verse", "Paragraph"), names(moved))
+    }
+
+    @Test
+    fun `a move past either end changes nothing`() {
+        assertEquals(song, ChordProSongBlocks.withBlockMoved(song, block = 0, offset = -1))
+        assertEquals(song, ChordProSongBlocks.withBlockMoved(song, block = 4, offset = 1))
+    }
+
+    @Test
+    fun `a section duplicated follows itself with its tempo and the one after keeps its own`() {
+        val copied = ChordProSongBlocks.withBlockDuplicated(song, block = 2)
+        assertEquals(listOf("Intro", "Verse", "Ember", "Ember", "recall", "Paragraph"), names(copied))
+        assertEquals(2, copied.lines().count { it == "{tempo: 80}" })
+    }
+
+    @Test
+    fun `a recall written after a chorus follows it with a blank line between`() {
+        val recalled = ChordProSongBlocks.withChorusRecalled(song, block = 2)
+        assertEquals(listOf("Intro", "Verse", "Ember", "recall", "recall", "Paragraph"), names(recalled))
+        val lines = recalled.lines()
+        assertEquals(listOf("{end_of_chorus}", "", "{chorus}", ""), lines.subList(16, 20))
+    }
+
+    @Test
+    fun `a section removed takes one blank line with it and its tempo while the rest keep theirs`() {
+        val removed = ChordProSongBlocks.withBlockRemoved(song, block = 2)
+        assertEquals(listOf("Intro", "Verse", "recall", "Paragraph"), names(removed))
+        // The recall after it played at the chorus's tempo, and goes on doing so by a line of its own.
+        val lines = removed.lines()
+        assertEquals("{tempo: 80}", lines[lines.indexOf("{chorus}") - 1])
+        assertEquals(1, lines.count { it == "{tempo: 80}" })
+        assertEquals(false, removed.contains("\n\n\n"))
+    }
+
+    @Test
+    fun `a section removed before a section of another tempo keeps the next one in its own`() {
+        val removed = ChordProSongBlocks.withBlockRemoved(song, block = 0)
+        assertEquals(listOf("Verse", "Ember", "recall", "Paragraph"), names(removed))
+        assertEquals(1, removed.lines().count { it == "{tempo: 80}" })
+    }
+
+    @Test
+    fun `an environment renamed rewrites its start and end lines`() {
+        val renamed = ChordProSongBlocks.withBlockRenamed(song, block = 1, environment = "bridge", label = null)
+        val lines = renamed.lines()
+        assertEquals("{start_of_bridge}", lines[7])
+        assertEquals("{end_of_bridge}", lines[11])
+        assertEquals(SectionType.Bridge, ChordProSongBlocks.blocksOf(renamed)[1].type)
+    }
+
+    @Test
+    fun `a label is written on the start line and a quote is kept from breaking it`() {
+        assertEquals("{start_of_chorus: Last one}", ChordProSongBlocks.withBlockRenamed(song, block = 2, environment = "chorus", label = "Last one").lines()[14])
+        val quoted = ChordProSongBlocks.withBlockRenamed(song, block = 2, environment = "chorus", label = "Say \"hi\"")
+        assertEquals("Say 'hi'", ChordProSongBlocks.blocksOf(quoted)[2].label)
+    }
+
+    @Test
+    fun `a paragraph renamed is put in an environment of its own`() {
+        val renamed = ChordProSongBlocks.withBlockRenamed(song, block = 4, environment = "outro", label = null)
+        assertEquals(listOf("{start_of_outro}", "A plain paragraph", "with two lines", "{end_of_outro}"), renamed.lines().subList(20, 24))
+        assertEquals("outro", ChordProSongBlocks.blocksOf(renamed)[4].environment)
+    }
+
+    @Test
+    fun `a recall renamed keeps its recall and gains a label`() {
+        val renamed = ChordProSongBlocks.withBlockRenamed(song, block = 3, environment = "chorus", label = "Again")
+        assertEquals("{chorus: Again}", renamed.lines()[18])
+    }
+
+    @Test
+    fun `an environment left open is closed when it moves before another`() {
+        val open = text("{start_of_verse}", "One", "", "{start_of_chorus}", "Two", "{end_of_chorus}")
+        // The verse is closed by the chorus's start, so moved after it, it is closed by an end line of its own.
+        val moved = ChordProSongBlocks.withBlockMoved(open, block = 0, offset = 1)
+        assertEquals(listOf("Chorus", "Verse"), names(moved))
+        assertEquals("{end_of_verse}", moved.lines().last { it.isNotEmpty() })
+    }
+}

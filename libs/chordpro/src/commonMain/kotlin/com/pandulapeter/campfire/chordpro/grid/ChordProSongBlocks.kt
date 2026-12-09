@@ -1,0 +1,205 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import kotlin.math.abs
+
+/**
+ * A song's parts as its text writes them ([SongBlock]), read and edited whole: moved past their neighbours, copied,
+ * recalled, renamed, and removed. A section is found by the parser's own `SectionGroup`s, never by a second reading of
+ * where sections begin and end. Every edit keeps every line it does not touch; one naming no block gives the text back.
+ * A block's `{tempo}` and `{time}` lines go with it, every other block playing on in the tempo and time signature it
+ * played in ([ChordProBlockTimings]).
+ */
+public object ChordProSongBlocks {
+
+    private const val CHORUS = "{chorus}"
+
+    /** Every section of [text] the file writes once and every `{chorus}` recall standing between sections, in order. */
+    public fun blocksOf(text: String): List<SongBlock> {
+        val (song, groups) = ChordProParser.readAsWritten(text)
+        val scanned = ChordProLineScanner.read(text).toList()
+        val spans = GridEnvironmentSpan.spansOf(text)
+        val lines = ChordProLines.splitLines(text)
+        val sections = groups.mapIndexed { index, group ->
+            val first = song.blocks[group.blocks.first()] as ChordProBlock.Section
+            SongBlock(
+                section = index,
+                recall = null,
+                leadLine = leadLineOf(lines, group.firstLine),
+                firstLine = group.firstLine,
+                lastLine = maxOf(group.endLine, group.firstLine),
+                type = first.type,
+                label = first.label,
+                environment = if (group.isExplicit) scanned.firstOrNull { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null,
+                grids = spans.filter { it.start in group.firstLine..group.endLine }.map { it.environment },
+                lines = ChordProSongBlockLines.linesOf(scanned, group.firstLine, group.endLine),
+            )
+        }
+        val recallBlocks = song.blocks.indices.filter { song.blocks[it] is ChordProBlock.ChorusRecall }
+        val recallLines = scanned.filter { !it.isSourceComment && !it.isDelegated && it.directive?.name == "chorus" }
+        val recalls = recallLines.zip(recallBlocks).mapNotNull { (line, block) ->
+            if (sections.any { line.index in it.firstLine..it.lastLine }) return@mapNotNull null
+            SongBlock(
+                section = null,
+                recall = block,
+                leadLine = leadLineOf(lines, line.index),
+                firstLine = line.index,
+                lastLine = line.index + line.writtenLines.size - 1,
+                type = SectionType.Chorus,
+                label = (song.blocks[block] as ChordProBlock.ChorusRecall).label,
+                environment = null,
+                grids = emptyList(),
+                lines = emptyList(),
+            )
+        }
+        return (sections + recalls).sortedBy { it.firstLine }
+    }
+
+    /** [text] with the block [block] moved [offset] places (-1 before the one before it, 2 after the two after it). */
+    public fun withBlockMoved(text: String, block: Int, offset: Int): String {
+        val count = blocksOf(text).size
+        if (offset == 0 || block !in 0 until count || block + offset !in 0 until count) return text
+        val step = if (offset > 0) 1 else -1
+        var moved = text
+        var at = block
+        repeat(abs(offset)) {
+            moved = withNeighbourSwapped(moved, at, step)
+            at += step
+        }
+        val origins = (0 until count).toMutableList().apply { add(block + offset, removeAt(block)) }
+        return ChordProBlockTimings.withTimingsKept(text, moved, origins)
+    }
+
+    /** [text] with a copy of the block [block] right after it, a blank line between them. */
+    public fun withBlockDuplicated(text: String, block: Int): String {
+        val blocks = blocksOf(text)
+        val copied = blocks.getOrNull(block) ?: return text
+        val lines = ChordProLines.splitLines(text)
+        val inserted = withLinesAfter(lines, copied.lastLine, linesOf(lines, copied, copied.leadLine))
+        val origins = blocks.indices.flatMap { if (it == block) listOf(it, it) else listOf(it) }
+        return ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(inserted, text), origins)
+    }
+
+    /** [text] with a `{chorus}` recall right after the block [block], a blank line between them. */
+    public fun withChorusRecalled(text: String, block: Int): String {
+        val after = blocksOf(text).getOrNull(block) ?: return text
+        val lines = ChordProLines.splitLines(text)
+        return ChordProLines.joinLines(withLinesAfter(lines, after.lastLine, listOf(CHORUS)), text)
+    }
+
+    /**
+     * [text] without the block [block] and one blank line beside it (the one before, else the one after), so that no two
+     * blank lines are left nor one where it stood; never the song's last block.
+     */
+    public fun withBlockRemoved(text: String, block: Int): String {
+        val blocks = blocksOf(text)
+        if (blocks.size <= 1) return text
+        val removed = blocks.getOrNull(block) ?: return text
+        val lines = ChordProLines.splitLines(text)
+        val blankBefore = removed.leadLine > 0 && lines[removed.leadLine - 1].isBlank()
+        val blankAfter = !blankBefore && lines.getOrNull(removed.lastLine + 1)?.isBlank() == true
+        val from = if (blankBefore) removed.leadLine - 1 else removed.leadLine
+        val to = if (blankAfter) removed.lastLine + 1 else removed.lastLine
+        val after = ChordProLines.joinLines(lines.subList(0, from) + lines.subList(to + 1, lines.size), text)
+        return ChordProBlockTimings.withTimingsKept(text, after, blocks.indices.filter { it != block })
+    }
+
+    /**
+     * [text] with the section [block] written as the environment [environment] (`verse`, `pre-chorus`) labelled [label]
+     * (none where null or blank): its start and end lines written again where it has them, else the section put in an
+     * environment of its own, a Campfire 3 heading replaced by its start line. A recall is labelled alone.
+     */
+    public fun withBlockRenamed(text: String, block: Int, environment: String, label: String?): String {
+        val renamed = blocksOf(text).getOrNull(block) ?: return text
+        val name = environment.trim().lowercase().filter { !it.isWhitespace() && it != '{' && it != '}' && it != ':' }.ifEmpty { return text }
+        val value = label?.let(::labelValueOf)
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        if (renamed.section == null) {
+            lines[renamed.firstLine] = if (value == null) CHORUS else "{chorus: $value}"
+            return ChordProLines.joinLines(lines, text)
+        }
+        val start = if (value == null) "{start_of_$name}" else "{start_of_$name: $value}"
+        val end = "{end_of_$name}"
+        val startLine = startLineOf(text, renamed)
+        when {
+            renamed.environment != null -> {
+                lines[startLine] = start
+                if (isEndLine(lines[renamed.lastLine])) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
+            }
+            isHeading(text, renamed) -> {
+                lines[startLine] = start
+                lines.add(renamed.lastLine + 1, end)
+            }
+            else -> {
+                lines.add(renamed.lastLine + 1, end)
+                lines.add(renamed.firstLine, start)
+            }
+        }
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    private fun withNeighbourSwapped(text: String, block: Int, step: Int): String {
+        val blocks = blocksOf(text)
+        val (first, second) = listOf(blocks[block], blocks[block + step]).sortedBy { it.firstLine }
+        val lines = ChordProLines.splitLines(text)
+        val swapped = lines.subList(0, first.leadLine) + linesOf(lines, second, second.leadLine) +
+            lines.subList(first.lastLine + 1, second.leadLine) + linesOf(lines, first, first.leadLine) + lines.subList(second.lastLine + 1, lines.size)
+        return ChordProLines.joinLines(swapped, text)
+    }
+
+    /**
+     * The lines of [block] from [start], closed by its `{end_of_…}` where it was left open: placed before other lines, an
+     * open environment would take them in as its own.
+     */
+    private fun linesOf(lines: List<String>, block: SongBlock, start: Int): List<String> {
+        val own = lines.subList(start, block.lastLine + 1)
+        val environment = block.environment ?: return own
+        return if (isEndLine(lines[block.lastLine])) own else own + "{end_of_$environment}"
+    }
+
+    /** [lines] with [added] after the line [after], a blank line between, and one after them where a line follows. */
+    private fun withLinesAfter(lines: List<String>, after: Int, added: List<String>): List<String> {
+        val next = lines.getOrNull(after + 1)
+        val trailing = if (next != null && next.isNotBlank()) listOf("") else emptyList()
+        return lines.subList(0, after + 1) + listOf("") + added + trailing + lines.subList(after + 1, lines.size)
+    }
+
+    private fun leadLineOf(lines: List<String>, firstLine: Int): Int {
+        var lead = firstLine
+        while (lead > 0 && ChordProSectionTimings.kindOf(lines[lead - 1]) != null) lead--
+        return lead
+    }
+
+    /** The line that opened the section [block]: its start line or heading, after any directive heading it. */
+    private fun startLineOf(text: String, block: SongBlock): Int {
+        val groups = ChordProParser.readAsWritten(text).second
+        return block.section?.let(groups::getOrNull)?.startLine ?: block.firstLine
+    }
+
+    private fun isHeading(text: String, block: SongBlock): Boolean {
+        val group = block.section?.let(ChordProParser.readAsWritten(text).second::getOrNull) ?: return false
+        return !group.isParagraph && !group.isExplicit
+    }
+
+    private fun isEndLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment) != null
+
+    /** A label as a section's start line writes it: bare where ChordPro reads it back whole, else quoted. */
+    private fun labelValueOf(label: String): String? {
+        val clean = label.filter { it != '{' && it != '}' && it != '\n' && it != '\r' }.trim().takeIf { it.isNotEmpty() } ?: return null
+        return if (clean.any { it == '"' || it == '=' || it == '\'' }) "label=\"${clean.replace('"', '\'')}\"" else clean
+    }
+}

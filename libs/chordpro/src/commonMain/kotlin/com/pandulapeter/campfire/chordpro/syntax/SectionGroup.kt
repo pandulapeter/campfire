@@ -23,8 +23,15 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   a Campfire 3 heading), or a paragraph's first line, which a directive heads.
  * @param isParagraph Whether nothing but its lines opened it: an unnamed paragraph, which a directive heads.
  * @param startLine The written line that opened it: its start line, its heading, or a paragraph's first line.
+ * @param isExplicit Whether a `{start_of_…}` opened it, rather than a paragraph's lines or a Campfire 3 heading.
  */
-internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val startLine: Int = insertAt) {
+internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val startLine: Int = insertAt, val isExplicit: Boolean = false) {
+
+    /**
+     * Its last written line: its `{end_of_…}`, else the last line read in it that is not blank. What a text edit moving,
+     * copying, or removing the section takes up to.
+     */
+    var endLine: Int = startLine
 
     /** Its first written line, a directive heading it included: where something written directly before it goes. */
     val firstLine get() = (directiveLines + startLine).min()

@@ -154,7 +154,12 @@ internal class SectionBuilder(
         hasEmittedLines = isContinuation
         if (!isContinuation && recordsGroups) {
             val isParagraph = type == SectionType.Paragraph && !isExplicit && headingText == null
-            group = SectionGroup(insertAt = if (isParagraph) line else lineEnd, isParagraph = isParagraph, startLine = line).apply { headedBy(heading) }
+            group = SectionGroup(
+                insertAt = if (isParagraph) line else lineEnd,
+                isParagraph = isParagraph,
+                startLine = line,
+                isExplicit = isExplicit,
+            ).apply { headedBy(heading) }
             heading = SectionGroup(insertAt = 0, isParagraph = false)
         }
         hasTabLine = false
@@ -233,6 +238,11 @@ internal class SectionBuilder(
      */
     fun readSungOver(value: SungOverDirectives.Value?) {
         (group?.takeIf { type != null } ?: heading).read(value, line)
+    }
+
+    /** The line just read, not blank, is the running section's last so far ([SectionGroup.endLine]). */
+    fun noteLine() {
+        if (type != null) group?.endLine = lineEnd - 1
     }
 
     fun close() {

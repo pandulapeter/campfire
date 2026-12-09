@@ -1,0 +1,44 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+
+/**
+ * The lyric lines of a [SongBlock], each where the text writes it: a line that is no directive, `#` line, or line of a
+ * tab, a grid, or an environment handed to another program, read as the parser reads lyrics. A blank line between two of
+ * them is kept, so a section drawn of them keeps its stanzas apart; one before the first or after the last is not.
+ */
+internal object ChordProSongBlockLines {
+
+    fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, firstLine: Int, lastLine: Int): List<SongBlockLine> {
+        val lines = mutableListOf<SongBlockLine>()
+        var blank: Int? = null
+        scanned.forEach { line ->
+            if (line.index !in firstLine..lastLine || line.isSourceComment || line.directive != null) return@forEach
+            if (line.isDelegated || isLineMode(line.environment)) return@forEach
+            if (line.trimmed.isEmpty()) {
+                if (blank == null && lines.isNotEmpty()) blank = line.index
+                return@forEach
+            }
+            blank?.let { lines += SongBlockLine(line = it, lyrics = null) }
+            blank = null
+            lines += SongBlockLine(line = line.index, lyrics = ChordProParser.parseLyrics(line.raw), isContinued = line.writtenLines.size > 1)
+        }
+        return lines
+    }
+
+    /** Whether lines in [environment] are a tab's or a grid's, a selector after the name (`tab-guitar`) included. */
+    private fun isLineMode(environment: String?) = environment != null && environment.substringBefore('-').let { it == TAB || it == GRID }
+
+    private const val TAB = "tab"
+    private const val GRID = "grid"
+}

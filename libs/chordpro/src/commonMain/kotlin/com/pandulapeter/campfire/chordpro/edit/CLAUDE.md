@@ -33,6 +33,9 @@
   field's: a tab is one, a cluster its letters' (`Graphemes`: a mark none, a wide character or an emoji two). A chord is
   never inserted inside a markup tag, a character reference, or a cluster (`ChordProLyricColumns`); one before a word
   goes before the tags that open it.
+- `ChordProLyricChords` edits a lyric line's chords where the line is written (the Visual pane): a chord is the line's
+  n-th bracket holding something (a chord row's marks are none), a place an offset into the parsed text; a chord is set
+  before the cluster there, outside the tags opening it, after any bracket already standing there.
 - Markup is read line by line in one walk, by the parser's rule (`ChordProMarkupLines`), which the editor's line
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.
