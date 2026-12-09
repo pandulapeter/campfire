@@ -72,8 +72,8 @@ object SongBackingText {
     }
 
     /**
-     * The chart a song with no grid opens on: one section labelled [label] of [STARTING_BARS] empty bars, which Chart
-     * from chords' Create replaces with the song's own progression where the song has chords (`SongBacking.createChart`).
+     * The first section of a song with no grid, as the editor's Backing pane's Add section writes it: one section
+     * labelled [label] of [STARTING_BARS] empty bars.
      */
     fun startingChartOf(label: String?) = listOf(NewGridSection(label = label, bars = List(STARTING_BARS) { emptyList() }))
 
