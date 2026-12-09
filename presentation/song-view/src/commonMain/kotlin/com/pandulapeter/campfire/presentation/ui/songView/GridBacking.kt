@@ -28,13 +28,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * the bar heard is lit, and in a section sung over a grid the chord heard over its syllable. Song details provides one
  * ([LocalGridBacking]) for a song with a grid that has a chord; the editor's preview and the PDF have none.
  *
- * [playStateOf], [litBar], and [heardSung] read state, and are read only where they are drawn (the play mark, a line's
+ * [playStateOf], [isPressedBySpace], [litBar], and [heardSung] read state, and are read only where they are drawn (the play mark, a line's
  * drawing), so a beat or a bar heard recomposes nothing else.
  *
  * @param playStateOf What the play chip of a heading standing for the place it is handed shows (`songSectionPlayStateOf`).
  * @param litBar The bar heard where its grid is written, null while none is (a section sung over the grid included).
  * @param heardSung The line and the chord heard in a lyric section sung over a grid, null while none is.
  * @param grooveOf The groove a place plays (a grid's, the first of several), or null for one that plays nothing.
+ * @param isPressedBySpace Whether Space presses the play chip of a place (`KeyShortcut.PLAY`), which its tooltip then names.
  * @param onPlayStop Plays the song from the first bar of the place it is handed, or stops it where its chip shows stop.
  * @param onGrooveSelected Opens the groove picker of the place a heading stands for, the pick written to each of its grids
  *   or into its directive; null where the file is not to be written (read only mode), which takes the groove chips away.
@@ -45,6 +46,7 @@ class GridBacking(
     val litBar: () -> SongHeardBar?,
     val heardSung: () -> SungHeard?,
     val grooveOf: (place: BackingPlace) -> SongGridGroove?,
+    val isPressedBySpace: (place: BackingPlace) -> Boolean,
     val onPlayStop: (place: BackingPlace) -> Unit,
     val onGrooveSelected: ((place: BackingPlace) -> Unit)?,
 )

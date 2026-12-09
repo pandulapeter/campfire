@@ -1770,6 +1770,7 @@
     <string name="shortcut_zoom_reset">Texte à sa taille habituelle</string>
     <string name="shortcut_transpose">Transposer d\'un demi-ton vers le haut ou le bas</string>
     <string name="shortcut_play">Lancer ou arrêter le défilement automatique de la chanson</string>
+    <string name="shortcut_play_or_backing">Lancer ou arrêter le défilement automatique de la chanson ou son accompagnement</string>
     <string name="shortcut_song_step_page">Page précédente ou suivante</string>
     <string name="shortcut_song_step_column">Colonne précédente ou suivante</string>
     <string name="shortcut_song_step_nudge">Défiler un peu vers le haut ou vers le bas</string>

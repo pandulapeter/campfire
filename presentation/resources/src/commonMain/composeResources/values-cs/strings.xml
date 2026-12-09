@@ -1820,6 +1820,7 @@
     <string name="shortcut_zoom_reset">Text v obvyklé velikosti</string>
     <string name="shortcut_transpose">Transponovat o půltón nahoru nebo dolů</string>
     <string name="shortcut_play">Spustit nebo zastavit automatické posouvání písně</string>
+    <string name="shortcut_play_or_backing">Spustit nebo zastavit automatické posouvání písně nebo její doprovod</string>
     <string name="shortcut_song_step_page">Předchozí nebo další stránka</string>
     <string name="shortcut_song_step_column">Předchozí nebo další sloupec</string>
     <string name="shortcut_song_step_nudge">Posunout kousek nahoru nebo dolů</string>

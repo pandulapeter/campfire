@@ -1764,6 +1764,7 @@
     <string name="shortcut_zoom_reset">Text in normaler Größe</string>
     <string name="shortcut_transpose">Um einen Halbton nach oben oder unten transponieren</string>
     <string name="shortcut_play">Automatisches Scrollen des Songs starten oder stoppen</string>
+    <string name="shortcut_play_or_backing">Automatisches Scrollen des Songs oder seine Begleitung starten oder stoppen</string>
     <string name="shortcut_song_step_page">Vorherige oder nächste Seite</string>
     <string name="shortcut_song_step_column">Vorherige oder nächste Spalte</string>
     <string name="shortcut_song_step_nudge">Ein Stück nach oben oder unten scrollen</string>

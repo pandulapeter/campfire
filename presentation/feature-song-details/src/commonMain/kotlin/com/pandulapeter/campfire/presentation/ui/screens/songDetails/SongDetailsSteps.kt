@@ -54,6 +54,9 @@ internal data class SongDetailsSteps(
     val stepBack: (from: Int?) -> Unit,
     val stepForward: (from: Int?) -> Unit,
 ) {
+    /** Whether the song scrolls by itself or could be started doing so, which Space then plays and stops ([spaceActionOf]). */
+    val isAutoScrollTaking get() = isContinuous && (autoScrolling.isPlaying || autoScrolling.scroller?.canPlay == true)
+
     /** Takes the scroll, the stepper, and the self-scrolling of the page that has become the current one. */
     fun onCurrentPage(scrollState: ScrollState, stepper: SongStepper, autoScroller: SongAutoScroller) {
         current.scrollState = scrollState

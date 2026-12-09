@@ -184,7 +184,7 @@ fun SongDetailsScreen(
                 hasNextSong = canPage && pagerState.targetPage < songs.lastIndex,
                 isUncovered = isUncovered,
                 stepActions = steps.stepActions,
-                onToggleAutoScroll = steps.autoScrolling::togglePlaying.takeIf { steps.isContinuous },
+                space = SongSpaceKey(steps = steps, backingControls = backingControls, currentSongFileName = currentSong?.fileName),
                 songActions = rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost),
                 librarySong = currentSong?.takeIf { !isPerformanceModeEnabled && !isImportPreview },
                 setlistFileName = destination.setlistFileName,

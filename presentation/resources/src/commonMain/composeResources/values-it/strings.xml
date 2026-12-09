@@ -1764,6 +1764,7 @@
     <string name="shortcut_zoom_reset">Testo alla dimensione normale</string>
     <string name="shortcut_transpose">Trasponi di un semitono su o giù</string>
     <string name="shortcut_play">Avvia o ferma lo scorrimento automatico della canzone</string>
+    <string name="shortcut_play_or_backing">Avvia o ferma lo scorrimento automatico della canzone o la sua base</string>
     <string name="shortcut_song_step_page">Pagina precedente o successiva</string>
     <string name="shortcut_song_step_column">Colonna precedente o successiva</string>
     <string name="shortcut_song_step_nudge">Scorri un po\' su o giù</string>

@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
  *   the key does anything; the step itself is decided at the time of the press.
  * @param librarySong The song being read where its menu has Edit and Share or export, which Ctrl / Cmd + E and S then
  *   open: not in read only mode, nor in a preview, whose Ctrl / Cmd + S presses its import button instead.
+ * @param space What Space plays and stops on the page being read ([spaceKeyOf]).
  * @param playingKeys Where the song has its playing controls, which are then the same song's: Ctrl / Cmd + Shift + Up and
  *   Down step its transposition and T taps its tempo, as its steppers do. T's series is the screen's, begun again for
  *   another song.
@@ -49,7 +50,7 @@ internal fun Modifier.songDetailsKeyboardShortcuts(
     hasNextSong: Boolean,
     isUncovered: Boolean,
     stepActions: SongStepActions,
-    onToggleAutoScroll: (() -> Unit)?,
+    space: SongSpaceKey,
     songActions: SongActionHandler,
     librarySong: Song?,
     setlistFileName: String?,
@@ -75,7 +76,14 @@ internal fun Modifier.songDetailsKeyboardShortcuts(
         },
         songReadsLeftwards = stepActions.stripReadsLeftwards,
         isUncovered = isUncovered,
-        onToggleAutoScroll = onToggleAutoScroll,
+        onPlay = space.also { it.backingControls?.isAutoScrollTaking = { it.steps.isAutoScrollTaking } }.let { key ->
+            spaceKeyOf(
+                onToggleAutoScroll = key.steps.autoScrolling::togglePlaying.takeIf { key.steps.isContinuous },
+                isAutoScrollTaking = { key.steps.isAutoScrollTaking },
+                backingControls = key.backingControls,
+                fileName = key.currentSongFileName,
+            )
+        },
         onEdit = librarySong?.let { song -> { songActions.edit(song) } },
         onSave = importPreview?.let { preview ->
             // The batch being added is waited for by the controller itself, which ignores the press meanwhile.
@@ -98,6 +106,40 @@ internal fun Modifier.songDetailsKeyboardShortcuts(
             { tapTempo.tap()?.let { bpm -> playingKeys?.overrides?.setTempo(song.fileName, setlistFileName, bpm) } }
         },
     )
+}
+
+/**
+ * What Space reaches on the song details screen: the song scrolling by itself ([steps]) and the backing
+ * ([backingControls], null where the songs play none) of the page being read ([currentSongFileName]).
+ */
+internal class SongSpaceKey(
+    val steps: SongDetailsSteps,
+    val backingControls: SongBackingControls?,
+    val currentSongFileName: String?,
+)
+
+/**
+ * What Space does on the song [fileName] ([spaceActionOf]), decided at the press: null where it can do nothing, neither
+ * auto scroll ([onToggleAutoScroll], one column) nor a backing playing or startable on the page, so the key is left alone.
+ * The start and the stop leave their breadcrumbs in `SongBackingPlayback`.
+ */
+private fun spaceKeyOf(
+    onToggleAutoScroll: (() -> Unit)?,
+    isAutoScrollTaking: () -> Boolean,
+    backingControls: SongBackingControls?,
+    fileName: String?,
+): (() -> Unit)? {
+    val start = fileName?.let { backingControls?.starts?.get(it) }
+    if (onToggleAutoScroll == null && start == null) return null
+    return {
+        val isBackingActive = fileName != null && backingControls?.playback?.song?.value == fileName
+        when (spaceActionOf(isBackingActive = isBackingActive, isAutoScrollTaking = isAutoScrollTaking(), hasBacking = start != null)) {
+            SpaceAction.STOP_BACKING -> fileName?.let { backingControls?.playback?.stop(it) }
+            SpaceAction.TOGGLE_AUTO_SCROLL -> onToggleAutoScroll?.invoke()
+            SpaceAction.START_BACKING -> start?.invoke()
+            SpaceAction.NONE -> Unit
+        }
+    }
 }
 
 /**

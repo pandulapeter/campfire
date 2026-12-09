@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.shortcut_metronome
 import com.pandulapeter.campfire.presentation.resources.shortcut_new
 import com.pandulapeter.campfire.presentation.resources.shortcut_paste
 import com.pandulapeter.campfire.presentation.resources.shortcut_play
+import com.pandulapeter.campfire.presentation.resources.shortcut_play_or_backing
 import com.pandulapeter.campfire.presentation.resources.shortcut_preview_ends
 import com.pandulapeter.campfire.presentation.resources.shortcut_preview_turn
 import com.pandulapeter.campfire.presentation.resources.shortcut_preview_zoom
@@ -66,7 +67,8 @@ import org.jetbrains.compose.resources.StringResource
  * for the second half of a pair, which is listed in its first half's row ([rowLead]). Every entry is named here, so a
  * new one has to be described, and one listed in several groups says what it does in each. A number takes the name of
  * the screen it opens (`%1$s`), which only the sheet knows. A song's step keys say what they move it by in the setup
- * [features] describe ([ShortcutFeatures.songStep]).
+ * [features] describe ([ShortcutFeatures.songStep]), and Space what it plays there: the song scrolling by itself, its
+ * backing, or either.
  */
 fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures): StringResource? = when (this) {
     KeyShortcut.SHORTCUTS -> Res.string.shortcut_shortcuts
@@ -97,7 +99,11 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.FIND_NEXT -> Res.string.shortcut_find_step
     KeyShortcut.FIND_NEXT_FROM_QUERY -> Res.string.shortcut_find_step_from_query
     KeyShortcut.TRANSPOSE_UP -> Res.string.shortcut_transpose
-    KeyShortcut.PLAY -> Res.string.shortcut_play
+    KeyShortcut.PLAY -> when {
+        !features.areBackingTracksEnabled -> Res.string.shortcut_play
+        features.songStep == SongStep.NUDGE -> Res.string.shortcut_play_or_backing
+        else -> Res.string.shortcut_backing_play
+    }
     KeyShortcut.SONG_UP -> when (features.songStep) {
         SongStep.PAGE -> Res.string.shortcut_song_step_page
         SongStep.COLUMN -> Res.string.shortcut_song_step_column

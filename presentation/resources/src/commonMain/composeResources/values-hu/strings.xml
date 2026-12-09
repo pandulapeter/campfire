@@ -1763,6 +1763,7 @@
     <string name="shortcut_zoom_reset">Szöveg az alapméretén</string>
     <string name="shortcut_transpose">Transzponálás egy félhanggal fel vagy le</string>
     <string name="shortcut_play">A dal automatikus görgetésének indítása vagy leállítása</string>
+    <string name="shortcut_play_or_backing">A dal automatikus görgetésének vagy kíséretének indítása vagy leállítása</string>
     <string name="shortcut_song_step_page">Előző vagy következő oldal</string>
     <string name="shortcut_song_step_column">Előző vagy következő hasáb</string>
     <string name="shortcut_song_step_nudge">Görgetés kicsit felfelé vagy lefelé</string>

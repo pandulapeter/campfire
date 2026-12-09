@@ -1824,6 +1824,7 @@
     <string name="shortcut_zoom_reset">טקסט בגודלו הרגיל</string>
     <string name="shortcut_transpose">טרנספוזיציה בחצי טון למעלה או למטה</string>
     <string name="shortcut_play">הפעלה או עצירה של הגלילה האוטומטית של השיר</string>
+    <string name="shortcut_play_or_backing">הפעלה או עצירה של הגלילה האוטומטית של השיר או של הליווי שלו</string>
     <string name="shortcut_song_step_page">העמוד הקודם או הבא</string>
     <string name="shortcut_song_step_column">הטור הקודם או הבא</string>
     <string name="shortcut_song_step_nudge">גלילה מעט למעלה או למטה</string>

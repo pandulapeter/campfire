@@ -13,6 +13,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.shortcut_metronome
+import com.pandulapeter.campfire.presentation.resources.shortcut_play
+import com.pandulapeter.campfire.presentation.resources.shortcut_play_or_backing
 import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -120,12 +122,22 @@ class ShortcutListingTest {
     }
 
     @Test
-    fun `auto-scroll is listed only while songs are read in one scrolling column`() {
+    fun `Space is listed in one scrolling column or with the backing tracks on - saying what it plays there`() {
         fun songShortcuts(features: ShortcutFeatures) = listed(AppBuild.WINDOWS, features).single { it.scope == ShortcutScope.SONG }.rows.flatMap { it.shortcuts }
-        assertTrue(KeyShortcut.PLAY in songShortcuts(everything))
-        val paged = everything.copy(songStep = SongStep.PAGE)
+        fun description(features: ShortcutFeatures) = KeyShortcut.PLAY.descriptionIn(ShortcutScope.SONG, features)
+        val withoutBacking = everything.copy(areBackingTracksEnabled = false)
+        assertTrue(KeyShortcut.PLAY in songShortcuts(withoutBacking))
+        assertEquals(Res.string.shortcut_play, description(withoutBacking))
+        val paged = withoutBacking.copy(songStep = SongStep.PAGE)
         assertFalse(KeyShortcut.PLAY in songShortcuts(paged))
         assertFalse(KeyShortcut.PLAY in systemShortcutGroups(build = AppBuild.ANDROID, features = paged, isApple = false).flatMap { it.second })
+        assertTrue(KeyShortcut.PLAY in songShortcuts(everything))
+        assertEquals(Res.string.shortcut_play_or_backing, description(everything))
+        listOf(SongStep.PAGE, SongStep.COLUMN).forEach { step ->
+            val pagedWithBacking = everything.copy(songStep = step, isReadOnly = true)
+            assertTrue(KeyShortcut.PLAY in songShortcuts(pagedWithBacking), step.name)
+            assertEquals(Res.string.shortcut_backing_play, description(pagedWithBacking), step.name)
+        }
     }
 
     @Test

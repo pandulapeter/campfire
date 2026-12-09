@@ -1769,6 +1769,7 @@
     <string name="shortcut_zoom_reset">Text at its usual size</string>
     <string name="shortcut_transpose">Transpose up or down a semitone</string>
     <string name="shortcut_play">Start or stop the song scrolling by itself</string>
+    <string name="shortcut_play_or_backing">Start or stop the song scrolling by itself, or its backing</string>
     <string name="shortcut_song_step_page">Previous or next page</string>
     <string name="shortcut_song_step_column">Previous or next column</string>
     <string name="shortcut_song_step_nudge">Scroll up or down a little</string>

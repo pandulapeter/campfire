@@ -37,8 +37,8 @@ data class ShortcutRow(val shortcuts: List<KeyShortcut>) {
  * with the songs off, no click's with the metronome off, no tuner's with the Tuner feature off ([isTunerEnabled]; a song
  * shows a way to it otherwise, in the dock, the app bar, or the menu), no Backing screen's with the Backing tracks off
  * ([areBackingTracksEnabled]), nothing that changes the library, a song's transposition, or
- * the selection in read only mode, which hides their controls, and no auto-scroll unless a song is read in one
- * scrolling column ([SongStep.NUDGE]), the only layout it plays in.
+ * the selection in read only mode, which hides their controls, and no Space unless a song is read in one scrolling
+ * column ([SongStep.NUDGE]), the only layout auto-scroll plays in, or the Backing tracks are on, whose backing it plays.
  *
  * @param songStep What the song's step keys move it by, which their row of the table says.
  */
@@ -64,7 +64,7 @@ fun shortcutGroups(
 ): List<ShortcutGroup> {
     val listed = KeyShortcut.entries.filter { shortcut ->
         shortcut.platforms.includes(build) &&
-            !(features.songStep != SongStep.NUDGE && shortcut == KeyShortcut.PLAY) &&
+            !(shortcut == KeyShortcut.PLAY && features.songStep != SongStep.NUDGE && !features.areBackingTracksEnabled) &&
             !(!features.isTunerEnabled && shortcut == KeyShortcut.TUNER) &&
             !(isApple && shortcut == KeyShortcut.REDO_ALTERNATE)
     }

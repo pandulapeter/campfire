@@ -53,6 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_sto
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 
 /**
  * What stands after a grid's heading, or a lyric section's sung over a grid, on song details ([LocalGridBacking]): play
@@ -115,8 +116,9 @@ private fun PlayChip(
     style: TextStyle,
 ) {
     val playState by remember(backing, place) { derivedStateOf { backing.playStateOf(place) } }
+    val isPressedBySpace by remember(backing, place) { derivedStateOf { backing.isPressedBySpace(place) } }
     val label = stringResource(if (playState.isStoppable) Res.string.song_details_backing_stop else Res.string.song_details_backing_play)
-    CampfireTooltip(label = label) {
+    CampfireTooltip(label = label, shortcut = KeyShortcut.PLAY.takeIf { isPressedBySpace }) {
         // Pressed through its content rather than the surface's own click, which would grow it to the 48 dp touch target
         // and the heading with it; the part picker's chip is pressed the same way.
         Surface(

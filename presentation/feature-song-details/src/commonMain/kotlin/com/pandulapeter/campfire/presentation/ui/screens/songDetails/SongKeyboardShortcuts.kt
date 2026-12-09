@@ -71,7 +71,8 @@ import kotlinx.coroutines.launch
  * without detectable auto-repeat), a held key still steps per repeat. A scroll keeps taking every repeat, which is
  * what makes a held arrow scroll continuously.
  *
- * Space plays and stops a song that scrolls by itself ([onToggleAutoScroll]), once a press, as a step key steps once.
+ * Space plays and stops a song that scrolls by itself, or its backing ([onPlay], [spaceActionOf]), once a press, as a step
+ * key steps once.
  * Home goes back to the top of the song ([onBackToTop]), as a long press on the step back button does.
  *
  * Ctrl / Cmd + E opens the editor, the way the overflow menu's Edit does, so not in performance mode, where there is none.
@@ -81,8 +82,8 @@ import kotlinx.coroutines.launch
  * the held button does; T taps the tempo ([onTapTempo]) once a press, as Space plays once, wherever the dock's tempo chip
  * is. M, which starts and stops the click, is heard by the app's root (`MetronomeController.toggleMetronomeByKey`).
  *
- * @param onToggleAutoScroll Plays or stops the song scrolling by itself, null where it is laid out in pages; Space is
- *   then left alone.
+ * @param onPlay What Space does: plays or stops the song scrolling by itself or its backing; null where it can do
+ *   neither (a song in pages with no backing), Space then left alone, so that a focused control has it.
  * @param onEdit Opens the editor on the song being read, or null where it cannot be edited; the key is then left alone.
  * @param onSave Ctrl / Cmd + S, for a preview of songs an import has not written yet to press its button with, as the
  *   import sheets' and the editor's Save are pressed, and for a song of the library to open Share or export with, as
@@ -114,7 +115,7 @@ internal fun Modifier.songKeyboardShortcuts(
     onStepForward: (() -> Unit)?,
     songReadsLeftwards: Boolean?,
     isUncovered: Boolean,
-    onToggleAutoScroll: (() -> Unit)?,
+    onPlay: (() -> Unit)?,
     onEdit: (() -> Unit)?,
     onSave: (() -> Unit)?,
     onTranspose: ((semitones: Int) -> Unit)?,
@@ -186,8 +187,8 @@ internal fun Modifier.songKeyboardShortcuts(
                 if (heldStepKeys.add(keyEvent.key)) onBackToTop()
                 return@onPreviewKeyEvent true
             }
-            if (onToggleAutoScroll != null && KeyShortcut.PLAY.matches(keyEvent)) {
-                if (heldStepKeys.add(keyEvent.key)) onToggleAutoScroll()
+            if (onPlay != null && KeyShortcut.PLAY.matches(keyEvent)) {
+                if (heldStepKeys.add(keyEvent.key)) onPlay()
                 return@onPreviewKeyEvent true
             }
             val songStep = when {

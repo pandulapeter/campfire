@@ -1764,6 +1764,7 @@
     <string name="shortcut_zoom_reset">Tekst op normale grootte</string>
     <string name="shortcut_transpose">Een halve toon omhoog of omlaag transponeren</string>
     <string name="shortcut_play">Automatisch scrollen starten of stoppen</string>
+    <string name="shortcut_play_or_backing">Automatisch scrollen of de begeleiding starten of stoppen</string>
     <string name="shortcut_song_step_page">Vorige of volgende pagina</string>
     <string name="shortcut_song_step_column">Vorige of volgende kolom</string>
     <string name="shortcut_song_step_nudge">Een stukje omhoog of omlaag scrollen</string>

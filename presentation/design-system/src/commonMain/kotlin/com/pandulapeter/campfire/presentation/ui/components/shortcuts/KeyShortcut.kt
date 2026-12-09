@@ -105,7 +105,10 @@ enum class KeyShortcut(
     TRANSPOSE_UP(KeyChord.command(Key.DirectionUp, "↑", shift = KeyChord.Shift.REQUIRED), ShortcutScope.SONG),
     TRANSPOSE_DOWN(KeyChord.command(Key.DirectionDown, "↓", shift = KeyChord.Shift.REQUIRED), ShortcutScope.SONG),
 
-    /** Starts and stops a song scrolling by itself. */
+    /**
+     * Stops a song's backing while it plays; else starts and stops a song scrolling by itself where it is offered, and
+     * elsewhere plays the song's backing from its first bar (`spaceActionOf`).
+     */
     PLAY(KeyChord.plain(Key.Spacebar, label = null), ShortcutScope.SONG),
 
     /**

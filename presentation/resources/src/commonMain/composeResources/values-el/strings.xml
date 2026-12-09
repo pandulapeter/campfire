@@ -1764,6 +1764,7 @@
     <string name="shortcut_zoom_reset">Κείμενο στο κανονικό μέγεθος</string>
     <string name="shortcut_transpose">Αλλαγή τόνου κατά ένα ημιτόνιο πάνω ή κάτω</string>
     <string name="shortcut_play">Έναρξη ή διακοπή της αυτόματης κύλισης</string>
+    <string name="shortcut_play_or_backing">Έναρξη ή διακοπή της αυτόματης κύλισης ή της συνοδείας</string>
     <string name="shortcut_song_step_page">Προηγούμενη ή επόμενη σελίδα</string>
     <string name="shortcut_song_step_column">Προηγούμενη ή επόμενη στήλη</string>
     <string name="shortcut_song_step_nudge">Μικρή κύλιση πάνω ή κάτω</string>

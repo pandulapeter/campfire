@@ -189,6 +189,11 @@ picker (`SongGroovePickerHost`) offers Edit backing; read only mode only plays.
   (chords on, a song with chords) wherever the key chip is, the Playing sheet shut, and T taps its tempo (metronome on)
   wherever the tempo chip is.
 - In one column (`autoScroll/`) the step buttons and step keys nudge it, and Space plays and stops it.
+- **Space and a song's backing** (`spaceActionOf`, tested): while the song's backing plays (counting in or waiting
+  included) Space stops it; else it plays and stops the song scrolling by itself where that runs or is offered; else,
+  where the song has a backing, it plays it from the loop's first bar (`SongBackingControls.starts`), that section's chip
+  waiting as if pressed. Where it can do none of these (pages, no backing) the key is left alone. The chip Space would
+  press names it. Read only mode keeps it; breadcrumbs are `SongBackingPlayback`'s.
 - Home goes back to the song's top, as a long press on the step back button does.
 - M starts and stops the click and T taps the tempo wherever the dock's tempo chip is (the metronome on, not an import
   preview; T not in read only mode, where it would write an override).

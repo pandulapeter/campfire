@@ -11,11 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -26,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
@@ -57,6 +60,12 @@ internal class SongBackingControls(
 ) {
     /** The section whose groove picker is open, or null while none is. */
     var pick by mutableStateOf<SongGroovePick?>(null)
+
+    /** What plays each composed page's backing from the loop's first bar, by its song's file name: what Space starts. */
+    val starts = mutableStateMapOf<String, () -> Unit>()
+
+    /** Whether Space plays and stops the song scrolling by itself rather than its backing, written by the screen. */
+    var isAutoScrollTaking: () -> Boolean = { false }
 }
 
 /**
@@ -118,6 +127,16 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
     val isPlaying = controls.player.isPlaying.collectAsStateWithLifecycle()
     val heardBeat = controls.player.heardBeat.collectAsStateWithLifecycle()
     val pending = controls.playback.pending.collectAsStateWithLifecycle()
+    val startFromTop: (() -> Unit)? = remember(controls, grids, page.fileName) {
+        val first = grids.heard.firstOrNull() ?: return@remember null
+        val section = SongBackingSection(environments = if (first.sung == null) listOf(first.environment) else emptyList(), firstBar = 0, sung = first.sung)
+        val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, section) } }
+        start
+    }
+    DisposableEffect(controls, page.fileName, startFromTop) {
+        if (startFromTop != null) controls.starts[page.fileName] = startFromTop
+        onDispose { if (controls.starts[page.fileName] === startFromTop) controls.starts.remove(page.fileName) }
+    }
     return remember(controls, grids, page.fileName) {
         fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value.takeIf { playingSong.value == page.fileName }
         fun heardBar() = heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt)
@@ -129,15 +148,29 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
             val bar = beat.accompanimentBar?.let(grids::heardAt) ?: return null
             return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, grids.timeSignature.beats))
         }
-        fun playStateOf(place: BackingPlace) = songSectionPlayStateOf(
-            environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
-            isThisSong = playingSong.value == page.fileName,
-            isPlaying = isPlaying.value,
-            heardBeat = heardBeat.value,
-            heard = heardBar(),
-            pending = pending.value,
-            sung = (place as? BackingPlace.Sung)?.ordinal,
-        )
+        fun playStateOf(place: BackingPlace): BackingPlayState {
+            val section = backingSectionOf(grids, place)
+            return songSectionPlayStateOf(
+                environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
+                isThisSong = playingSong.value == page.fileName,
+                isPlaying = isPlaying.value,
+                heardBeat = heardBeat.value,
+                heard = heardBar(),
+                // A section is the one pressed where its first bar is the one asked for, so that a start from the loop's
+                // first bar (Space) waits on the chip of the section holding it, as a press of that chip would.
+                pending = pending.value?.takeIf { it.firstBar == section?.firstBar }?.let { section },
+                sung = (place as? BackingPlace.Sung)?.ordinal,
+            )
+        }
+
+        // Space stops the backing from whichever chip shows stop, and starts it from the one of the loop's first bar.
+        fun isPressedBySpace(place: BackingPlace) = when (
+            spaceActionOf(isBackingActive = playingSong.value == page.fileName, isAutoScrollTaking = controls.isAutoScrollTaking(), hasBacking = true)
+        ) {
+            SpaceAction.STOP_BACKING -> playStateOf(place).isStoppable
+            SpaceAction.START_BACKING -> backingSectionOf(grids, place)?.firstBar == 0
+            SpaceAction.TOGGLE_AUTO_SCROLL, SpaceAction.NONE -> false
+        }
         fun grooveOf(place: BackingPlace) = when (place) {
             is BackingPlace.Grids -> place.environments.firstOrNull()?.let(grids.grooves::get)
             is BackingPlace.Sung -> grids.grooveOfSung(place.ordinal)
@@ -147,6 +180,7 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
             litBar = ::litBar,
             heardSung = ::heardSung,
             grooveOf = ::grooveOf,
+            isPressedBySpace = ::isPressedBySpace,
             onPlayStop = { place ->
                 val current = currentPage
                 val section = backingSectionOf(grids, place)

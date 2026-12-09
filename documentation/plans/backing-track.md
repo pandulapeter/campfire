@@ -833,7 +833,9 @@ section while practicing it.
   Backing tracks is on. Grids are drawn as written; a chart from chords folds as any grid does, nothing folds by
   itself. Stop under sounding clicks: the clicks play on whichever came first (`stop()` keeps the engine where the clicks
   sound on a song, `isClickOfItsOwn`; `hasJoinedClick` decides on the Backing screen). The song-wide groove is changed by
-  Edit backing alone. Not reached: a backing is stopped from another page only by paging back (no key); a library
+  Edit backing alone. Space on the song's own page stops its backing while it plays, else (where it would not play and
+  stop the song scrolling by itself) plays it from the loop's first bar, as that section's chip does, which names the
+  key. Not reached: a backing is stopped from another page only by paging back (no key); a library
   groove picked for a section is not marked in the picker when it is reopened.
 - **Built: a song charted a grid row over each sung line** (the owner's, 2026-12-09: "they should be able to play the
   entire song's backing"; the shape a PDF chart imports as, one `{start_of_grid}` per row among the lyrics). Every grid

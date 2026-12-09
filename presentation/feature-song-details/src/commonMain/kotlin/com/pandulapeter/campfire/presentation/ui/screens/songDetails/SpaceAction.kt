@@ -1,0 +1,35 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+
+/** What Space does on a song (`KeyShortcut.PLAY`), see [spaceActionOf]. */
+internal enum class SpaceAction {
+    STOP_BACKING,
+    TOGGLE_AUTO_SCROLL,
+    START_BACKING,
+    NONE,
+}
+
+/**
+ * What Space does on the song being read: stops its backing while that plays (counting in, or waiting for the bar it was
+ * moved to, included), else plays and stops it scrolling by itself where that is running or offered
+ * ([isAutoScrollTaking]), else plays its backing from the loop's first bar where it has one ([hasBacking]), else nothing.
+ * A backing playing takes auto scroll away, so the two never both want the key.
+ */
+internal fun spaceActionOf(
+    isBackingActive: Boolean,
+    isAutoScrollTaking: Boolean,
+    hasBacking: Boolean,
+) = when {
+    isBackingActive -> SpaceAction.STOP_BACKING
+    isAutoScrollTaking -> SpaceAction.TOGGLE_AUTO_SCROLL
+    hasBacking -> SpaceAction.START_BACKING
+    else -> SpaceAction.NONE
+}
