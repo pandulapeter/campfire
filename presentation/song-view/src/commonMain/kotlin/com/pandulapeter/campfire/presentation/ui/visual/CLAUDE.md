@@ -42,5 +42,11 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   last lyric line.
 - **Every edit is one undo step of the editor's field** keeping the caret, written into the draft's text as it is when
   it runs; a part is named by its place among the blocks, a chord by its line and bracket.
+- **With the Backing tracks off** (`isBackingShown`, the editor's) the song's own editing stays: a part renamed,
+  duplicated, repeated, moved, dragged, and removed; chords picked, added, dragged, and removed; Add line; a grid's
+  name, Times (its repeat signs, drawn in the song), bars, and chords. Gone: the suggestions, Add section (a new section
+  is a grid), every head's groove, timing, and what it is sung over ("Nothing is sung over it" too), a part sheet's
+  backing (`SungSectionContent`), and a grid sheet's tempo, time signature, Groove, and Show in the song. Grids, hidden
+  ones included, are still drawn as the song's sections.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed`, `Visual chord picked` (`: previous`) / `added` / `moved` / `removed`, `Visual line added`.

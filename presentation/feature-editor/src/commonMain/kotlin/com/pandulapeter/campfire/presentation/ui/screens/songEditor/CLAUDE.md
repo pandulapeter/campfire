@@ -19,9 +19,10 @@ and revert all edit the field (one undo step each).
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
   Text / Preview / Split / Visual, the two controls that do not write at the caret, so they stay when the rest folds.
 - Split (Text beside Preview) is offered only at `WindowSize.EXPANDED` but is the default; a window that narrows only
-  *shows* Text, so widening returns to both panes. Visual is offered while the Backing tracks are on (a switched-off
-  feature only *shows* Text). The pane choice is drawn whenever the row is, so the stepper is never alone; where its
-  labels would not fit whole beside the stepper (three segments at 360dp), it takes a line of its own under it.
+  *shows* Text, so widening returns to both panes. Visual is offered whatever the Backing tracks switch says (the
+  owner's), the backing hidden from it while the switch is off. The pane choice is drawn whenever the row is, so the
+  stepper is never alone; where its labels would not fit whole beside the stepper (three segments at 360dp), it takes a
+  line of its own under it.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
   row; only visibility follows the keyboard, so the user's pane and fold come back.
 - Keyboard up in a short window: 48dp title row, lines 18sp apart at unchanged letter size, and on Android the status
@@ -105,6 +106,10 @@ key leaves numbers nothing to count from.
   `openedTextWithHiddenChart`; a later one says whose bars it shares), or the shown chart above the first section;
   dismissing writes nothing. Breadcrumbs: the pane picked, Edit backing opened, the sheet offered, created (shown or
   hidden, with counts) or skipped.
+- **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no transport,
+  menu, groove, or tempo, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),
+  and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same whichever way the switch
+  stands.
 
 ## Preview
 

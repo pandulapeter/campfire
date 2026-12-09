@@ -46,6 +46,7 @@ fun BackingChordLane(
             index = index,
             songParts = null,
             songGroove = songGroove,
+            isBackingShown = true,
             lit = lit,
             headModifier = head,
             handleModifier = handle,

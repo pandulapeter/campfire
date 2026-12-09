@@ -20,13 +20,17 @@ import com.pandulapeter.campfire.presentation.resources.backing_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_unsung
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 
-/** A grid's section: its head, then its bars. */
+/**
+ * A grid's section: its head, then its bars. Without the backing ([isBackingShown] false, a song's grid on the Visual
+ * pane) its head names no groove, no tempo or time signature of its own, and nothing of what is sung over it.
+ */
 @Composable
 internal fun LaneSection(
     lane: ChordLane,
     index: Int,
     songParts: SongChartParts?,
     songGroove: String?,
+    isBackingShown: Boolean,
     lit: LitPlace,
     headModifier: Modifier,
     handleModifier: Modifier,
@@ -43,13 +47,17 @@ internal fun LaneSection(
         handleModifier = handleModifier,
         title = sectionTitleOf(section, index),
         passes = section.passes,
-        groove = section.groove?.takeUnless { it == songGroove },
-        timing = sectionTimingOf(lane.timings.getOrNull(section.environment)),
+        groove = section.groove?.takeUnless { it == songGroove || !isBackingShown },
+        timing = sectionTimingOf(lane.timings.getOrNull(section.environment)).takeIf { isBackingShown },
         litPass = lit.pass.takeIf { isLit },
         isLit = isLit,
         isReorderable = isReorderable,
         isHidden = section.isHidden,
-        notes = if (section.isHidden) hiddenNotesOf(isSungOver = songParts != null && section.environment in songParts.sungGrids) else emptyList(),
+        notes = if (section.isHidden) {
+            hiddenNotesOf(isUnsung = isBackingShown && (songParts == null || section.environment !in songParts.sungGrids))
+        } else {
+            emptyList()
+        },
         onEdit = { onSectionClicked(index) },
     )
     SectionBars(
@@ -63,11 +71,11 @@ internal fun LaneSection(
     )
 }
 
-/** What a hidden grid's head says: that the song does not show it, and where nothing is sung over it, that too. */
+/** What a hidden grid's head says: that the song does not show it, and where nothing is sung over it ([isUnsung]), that too. */
 @Composable
-private fun hiddenNotesOf(isSungOver: Boolean) = listOfNotNull(
+private fun hiddenNotesOf(isUnsung: Boolean) = listOfNotNull(
     stringResource(Res.string.backing_hidden),
-    stringResource(Res.string.backing_hidden_unsung).takeUnless { isSungOver },
+    stringResource(Res.string.backing_hidden_unsung).takeIf { isUnsung },
 )
 
 /**

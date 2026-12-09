@@ -63,7 +63,8 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The tempo is the [tempoPart]'s, given the reading of the text. On a song ([isSong]) the page is Visual alone and its
  * pill has no Undo or Redo, the editor's text and history being the song editor's own; the key is shown, not moved, and
- * the sections keep their order.
+ * the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
+ * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
  */
 @Composable
 fun BackingWorkbench(
@@ -74,6 +75,7 @@ fun BackingWorkbench(
     userPreferences: StateFlow<UserPreferences?>,
     scrollState: ScrollState,
     isSong: Boolean,
+    isBackingShown: Boolean,
     tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
     menu: @Composable () -> Unit,
     contentPadding: PaddingValues,
@@ -119,7 +121,7 @@ fun BackingWorkbench(
         // A backing is played along with, both hands on the instrument, as a click is.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
     ) {
-        BackingTopControls(
+        if (isBackingShown) BackingTopControls(
             session = session,
             isPlaying = isPlaying,
             isClickSounding = isClickSounding,
@@ -161,6 +163,7 @@ fun BackingWorkbench(
                     player = player,
                     edits = edits,
                     isSong = isSong,
+                    isBackingShown = isBackingShown,
                     tempoPart = tempoPart,
                     userPreferences = userPreferences,
                     onTrackHeadClicked = { openedTrack = it },
@@ -174,7 +177,7 @@ fun BackingWorkbench(
 /**
  * The Visual side, one page: the groove (the [style] edited, the song's or a section's, and where it came from), the
  * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
- * together.
+ * together; the chart alone where the backing is not shown ([isBackingShown]).
  */
 @Composable
 private fun BackingVisualPage(
@@ -188,6 +191,7 @@ private fun BackingVisualPage(
     player: BackingPlayer,
     edits: BackingEdits,
     isSong: Boolean,
+    isBackingShown: Boolean,
     tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
     userPreferences: StateFlow<UserPreferences?>,
     onTrackHeadClicked: (track: Int) -> Unit,
@@ -199,6 +203,48 @@ private fun BackingVisualPage(
         .onGloballyPositioned { sectionDragScroll.viewport = it.boundsInWindow() }
         .bounceVerticalScroll(scrollState)
         .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+) {
+    if (isBackingShown) {
+        BackingGrooveAndTempo(
+            session = session,
+            grooves = grooves,
+            style = style,
+            grid = grid,
+            reading = reading,
+            player = player,
+            edits = edits,
+            tempoPart = tempoPart,
+            onTrackHeadClicked = onTrackHeadClicked,
+            contentPadding = contentPadding,
+        )
+    }
+    BackingChartPart(
+        reading = reading,
+        sectionDragScroll = sectionDragScroll,
+        player = player,
+        edits = edits,
+        isSong = isSong,
+        isBackingShown = isBackingShown,
+        grooves = grooves,
+        session = session,
+        userPreferences = userPreferences,
+        contentPadding = contentPadding.only(start = true, end = true),
+    )
+}
+
+/** The page's first two parts, the groove (its step grid) and the tempo, shown only with the backing. */
+@Composable
+private fun BackingGrooveAndTempo(
+    session: BackingSession,
+    grooves: BackingGrooves,
+    style: BackingStyle?,
+    grid: StepGrid?,
+    reading: BackingDraftReading,
+    player: BackingPlayer,
+    edits: BackingEdits,
+    tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
+    onTrackHeadClicked: (track: Int) -> Unit,
+    contentPadding: PaddingValues,
 ) {
     val songOrigin by session.draft.origin.collectAsStateWithLifecycle()
     val grooveOrigins by session.draft.grooveOrigins.collectAsStateWithLifecycle()
@@ -236,17 +282,6 @@ private fun BackingVisualPage(
         contentPadding = contentPadding.only(start = true, end = true),
     )
     tempoPart(reading, contentPadding.only(start = true, end = true))
-    BackingChartPart(
-        reading = reading,
-        sectionDragScroll = sectionDragScroll,
-        player = player,
-        edits = edits,
-        isSong = isSong,
-        grooves = grooves,
-        session = session,
-        userPreferences = userPreferences,
-        contentPadding = contentPadding.only(start = true, end = true),
-    )
 }
 
 /**

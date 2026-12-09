@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
  * sheet follow it) as far as [canMove] lets it, and its
- * groove picker ([SectionGroovePicker]). Once Remove is pressed it shows the section as it was until it
+ * groove picker ([SectionGroovePicker]); its timing, groove, and Show in the song only with the backing
+ * ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none.
  */
 @Composable
@@ -38,6 +39,7 @@ internal fun SectionSheetHost(
     session: BackingSession,
     change: (merge: Any?, edit: ChordLane.(String) -> String) -> Unit,
     isSong: Boolean,
+    isBackingShown: Boolean,
     onMoved: ((index: Int, offset: Int) -> Unit)?,
     canMove: (index: Int, offset: Int) -> Boolean,
     onDismiss: () -> Unit,
@@ -63,8 +65,8 @@ internal fun SectionSheetHost(
         label = section.label,
         groove = section.groove?.takeUnless { it == reading.style?.name },
         passes = section.passes,
-        isShown = (!section.isHidden).takeIf { isSong },
-        timing = sectionTimingOf(reading, section.environment),
+        isShown = (!section.isHidden).takeIf { isSong && isBackingShown },
+        timing = sectionTimingOf(reading, section.environment).takeIf { isBackingShown },
         canMoveUp = canMove(index, -1),
         canMoveDown = canMove(index, 1),
         canRemove = isRemoved || lane.sections.size > 1,
@@ -72,7 +74,7 @@ internal fun SectionSheetHost(
             println("Backing section renamed")
             edit { current -> withLabel(current, index, label) }
         },
-        onGrooveClicked = { if (!isRemoved) isPickingGroove = true },
+        onGrooveClicked = if (isBackingShown) ({ if (!isRemoved) isPickingGroove = true }) else null,
         onPassesChanged = { passes ->
             println("Backing section played $passes times")
             edit { current -> withPasses(current, index, passes) }

@@ -62,6 +62,7 @@ fun BackingScreen(
         userPreferences = holders.userPreferences,
         scrollState = scrollState,
         isSong = false,
+        isBackingShown = true,
         tempoPart = { reading, padding ->
             BackingTempoPart(
                 bpm = reading.tempo,

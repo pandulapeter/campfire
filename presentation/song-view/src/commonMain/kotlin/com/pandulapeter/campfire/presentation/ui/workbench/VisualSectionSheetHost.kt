@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
  * The sheet of the part at [opened] of the Visual pane's song ([VisualSectionSheet]), a part that is no grid: every edit
  * written through `ChordProSongBlocks` into the draft's text as it is when it runs ([changeText]), the part found again by
  * its place. The sheet follows a moved part, and one given bars of its own, which then stands a place further on
- * ([onOpened]). Once Remove is pressed it shows the part as it was until it has slid out, every control inert.
+ * ([onOpened]); what plays under it only with the backing ([isBackingShown]). Once Remove is pressed it shows the part as it was until it has slid out, every control inert.
  */
 @Composable
 internal fun VisualSectionSheetHost(
@@ -42,6 +42,7 @@ internal fun VisualSectionSheetHost(
     session: BackingSession,
     changeText: (edit: (String) -> String) -> Unit,
     onOpened: (Int?) -> Unit,
+    isBackingShown: Boolean,
 ) {
     var removed by remember { mutableStateOf<SongPart.Lyrics?>(null) }
     val part = removed ?: opened?.let(parts.parts::getOrNull) as? SongPart.Lyrics ?: return
@@ -86,7 +87,7 @@ internal fun VisualSectionSheetHost(
         } else {
             null
         },
-        backing = if (lyric != null && lane != null) {
+        backing = if (lyric != null && lane != null && isBackingShown) {
             {
                 SungSectionBacking(
                     lane = lane,

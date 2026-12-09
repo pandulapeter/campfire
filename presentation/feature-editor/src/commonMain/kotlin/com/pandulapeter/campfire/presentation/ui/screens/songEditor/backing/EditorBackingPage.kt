@@ -44,6 +44,10 @@ import kotlinx.coroutines.flow.StateFlow
  * holds Save as new… (the groove edited kept as a library groove), New groove, and the Preferences; the song itself is
  * saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it through the controller while it is shown,
  * and the backing stops as it is left.
+ *
+ * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no transport, groove, tempo,
+ * or menu, nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
+ * nothing can play; the song's own sections, chords, and lines are edited as ever.
  */
 @Composable
 internal fun EditorBackingPage(
@@ -55,6 +59,7 @@ internal fun EditorBackingPage(
     userPreferences: StateFlow<UserPreferences?>,
     dialogHost: DialogHost,
     contentPadding: PaddingValues,
+    isBackingShown: Boolean,
 ) {
     val session = backing.session
     // Followed while composing, not after, so that the page's first frame draws what was typed on the Text page.
@@ -62,16 +67,7 @@ internal fun EditorBackingPage(
     LaunchedEffect(backing) {
         snapshotFlow { text.value }.collect(backing::follow)
     }
-    LaunchedEffect(backing) { backing.offerChartFromChords() }
-    DisposableEffect(session) {
-        controller.editorBackingSession = session
-        onDispose {
-            if (controller.editorBackingSession == session) controller.editorBackingSession = null
-            if (session.player.isPlaying.value) session.player.stop()
-        }
-    }
-    GrooveSavingHost(grooves = grooves)
-    ChartFromChordsHost(backing = backing, userPreferences = userPreferences)
+    if (isBackingShown) BackingHosts(backing = backing, grooves = grooves, controller = controller, userPreferences = userPreferences)
     val edits = remember(session) { BackingEdits(session) }
     BackingWorkbench(
         modifier = modifier,
@@ -81,6 +77,7 @@ internal fun EditorBackingPage(
         userPreferences = userPreferences,
         scrollState = backing.scrollState,
         isSong = true,
+        isBackingShown = isBackingShown,
         tempoPart = { reading, padding ->
             BackingTempoPart(
                 bpm = reading.tempo,
@@ -103,6 +100,30 @@ internal fun EditorBackingPage(
         },
         contentPadding = contentPadding,
     )
+}
+
+/**
+ * What only the backing needs: the controller's keys, the player stopped as the pane is left, Save as new's sheet, and
+ * Chart from chords, which writes a backing grid.
+ */
+@Composable
+private fun BackingHosts(
+    backing: EditorBacking,
+    grooves: BackingGrooves,
+    controller: MetronomeController,
+    userPreferences: StateFlow<UserPreferences?>,
+) {
+    val session = backing.session
+    LaunchedEffect(backing) { backing.offerChartFromChords() }
+    DisposableEffect(session) {
+        controller.editorBackingSession = session
+        onDispose {
+            if (controller.editorBackingSession == session) controller.editorBackingSession = null
+            if (session.player.isPlaying.value) session.player.stop()
+        }
+    }
+    GrooveSavingHost(grooves = grooves)
+    ChartFromChordsHost(backing = backing, userPreferences = userPreferences)
 }
 
 /** Chart from chords over the Visual pane of a song with chords but no grid, while it waits on an answer. */

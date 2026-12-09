@@ -17,21 +17,19 @@ class EditorPanesTest {
 
     @Test
     fun `split shows as edit where two panes do not fit`() =
-        assertEquals(EditorPanes.EDIT, shownPanes(selected = EditorPanes.SPLIT, hasRoomForSplitPanes = false, isBackingOffered = true))
+        assertEquals(EditorPanes.EDIT, shownPanes(selected = EditorPanes.SPLIT, hasRoomForSplitPanes = false))
 
     @Test
     fun `split comes back where they fit again`() =
-        assertEquals(EditorPanes.SPLIT, shownPanes(selected = EditorPanes.SPLIT, hasRoomForSplitPanes = true, isBackingOffered = true))
+        assertEquals(EditorPanes.SPLIT, shownPanes(selected = EditorPanes.SPLIT, hasRoomForSplitPanes = true))
 
     @Test
     fun `a single pane is shown whatever the room`() =
-        assertEquals(EditorPanes.PREVIEW, shownPanes(selected = EditorPanes.PREVIEW, hasRoomForSplitPanes = false, isBackingOffered = true))
+        assertEquals(EditorPanes.PREVIEW, shownPanes(selected = EditorPanes.PREVIEW, hasRoomForSplitPanes = false))
 
     @Test
-    fun `the backing shows while it is offered and the text in its place once it is not`() {
-        assertEquals(EditorPanes.VISUAL, shownPanes(selected = EditorPanes.VISUAL, hasRoomForSplitPanes = false, isBackingOffered = true))
-        assertEquals(EditorPanes.EDIT, shownPanes(selected = EditorPanes.VISUAL, hasRoomForSplitPanes = true, isBackingOffered = false))
-    }
+    fun `the visual pane shows whatever the room`() =
+        assertEquals(EditorPanes.VISUAL, shownPanes(selected = EditorPanes.VISUAL, hasRoomForSplitPanes = false))
 
     @Test
     fun `saved panes restore without enum reflection`() {

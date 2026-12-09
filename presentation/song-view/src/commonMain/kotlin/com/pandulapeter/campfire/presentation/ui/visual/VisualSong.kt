@@ -36,7 +36,9 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of grids as the
  * chord lane's sections ([LaneSection]), any other its head and lines ([VisualLyricPart]), every part dragged by its
  * head's handle or a long press on its name, then Add section. The bar heard and the lyric section sung over a grid
- * are lit, read here ([readLitBar], [readLitPass], [readLitSung]) so that a beat recomposes this alone.
+ * are lit, read here ([readLitBar], [readLitPass], [readLitSung]) so that a beat recomposes this alone. Without the
+ * backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add section (a new section is a grid),
+ * and no head names a groove, a timing, or what is sung over what.
  */
 @Composable
 fun VisualSong(
@@ -50,10 +52,11 @@ fun VisualSong(
     readLitPass: () -> Int?,
     readLitSung: () -> LitSung?,
     notation: ChordNotation,
+    isBackingShown: Boolean,
     actions: VisualSongActions,
 ) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
     val styles = rememberVisualLineStyles(song.textDirection)
-    if (lane != null) {
+    if (lane != null && isBackingShown) {
         parts.suggestions.forEach { suggestion ->
             val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
             SungSuggestionRow(
@@ -80,6 +83,7 @@ fun VisualSong(
                         index = section,
                         songParts = parts,
                         songGroove = songGroove,
+                        isBackingShown = isBackingShown,
                         lit = lit,
                         headModifier = if (isFirst) head else Modifier,
                         handleModifier = if (isFirst) handle else Modifier,
@@ -92,7 +96,7 @@ fun VisualSong(
                 }
             }
             is SongPart.Lyrics -> {
-                val backing = lane?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
+                val backing = lane?.takeIf { isBackingShown }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
                 val isLit = litSung != null && litSung.ordinal == backing?.ordinal
                 VisualLyricPart(
                     part = part,
@@ -112,5 +116,5 @@ fun VisualSong(
             }
         }
     }
-    AddSectionButton(onSectionAdded = actions.onSectionAdded)
+    if (isBackingShown) AddSectionButton(onSectionAdded = actions.onSectionAdded)
 }

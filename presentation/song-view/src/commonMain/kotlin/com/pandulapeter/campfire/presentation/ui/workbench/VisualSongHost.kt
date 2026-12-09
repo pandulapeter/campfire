@@ -48,7 +48,9 @@ import com.pandulapeter.campfire.presentation.ui.visual.sectionAfterMove
  * ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), and Add line ([AddLineSheet]). Every edit is written
  * into the draft's text as it is when it runs ([edits], one undo step), a part found by its place among the song's
  * blocks (`ChordProSongBlocks`) and a chord by its line and bracket (`ChordProLyricChords`). The chord heard over a
- * sung syllable is lit as on song details, through a backing that only lights ([visualGridBackingOf]).
+ * sung syllable is lit as on song details, through a backing that only lights ([visualGridBackingOf]). Without the
+ * backing ([isBackingShown] false) only the song's own editing is offered: no suggestions, Add section, grooves, or
+ * timings, and no sheet's backing controls.
  */
 @Composable
 internal fun VisualSongHost(
@@ -67,6 +69,7 @@ internal fun VisualSongHost(
     edits: LaneEdits,
     removedFrom: ChordLane?,
     onRemovedFrom: (ChordLane?) -> Unit,
+    isBackingShown: Boolean,
 ) {
     val labels = rememberDefaultSectionLabels()
     val parts = remember(reading, lane, labels) {
@@ -93,6 +96,7 @@ internal fun VisualSongHost(
             onRemovedFrom = onRemovedFrom,
             onBarOpened = { openedBar = it },
             onSectionOpened = { openedSection = it },
+            isBackingShown = isBackingShown,
         )
     }
     VisualSectionSheetHost(
@@ -104,6 +108,7 @@ internal fun VisualSongHost(
         session = session,
         changeText = edits::changeText,
         onOpened = { openedPart = it },
+        isBackingShown = isBackingShown,
     )
     LyricChordSheetHost(
         opened = openedChord,
@@ -129,6 +134,7 @@ internal fun VisualSongHost(
             readLitPass = readLitPass,
             readLitSung = readLitSung,
             notation = notation,
+            isBackingShown = isBackingShown,
             actions = VisualSongActions(
                 onPartClicked = { block ->
                     openedPart = block
@@ -183,6 +189,7 @@ private fun GridSheetHosts(
     onRemovedFrom: (ChordLane?) -> Unit,
     onBarOpened: (Int?) -> Unit,
     onSectionOpened: (Int?) -> Unit,
+    isBackingShown: Boolean,
 ) {
     BarSheetHost(
         lane = lane,
@@ -205,6 +212,7 @@ private fun GridSheetHosts(
         session = session,
         change = edits::changeMerged,
         isSong = true,
+        isBackingShown = isBackingShown,
         onMoved = { section, offset ->
             partOfSection(parts.parts, section)?.let { part ->
                 edits.changeText { current -> ChordProSongBlocks.withBlockMoved(current, part.block, offset) }

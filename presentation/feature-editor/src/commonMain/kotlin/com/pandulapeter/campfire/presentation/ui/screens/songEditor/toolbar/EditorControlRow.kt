@@ -35,9 +35,9 @@ import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 
 /**
- * The editor's control row: transposing, switching pane (Text, Preview, Split where two panes fit, and Backing where
- * [isBackingOffered]) and folding the insertions away, the things here that do not write at the caret, and so the ones
- * that stay when the insertions leave.
+ * The editor's control row: transposing, switching pane (Text, Preview, Split where two panes fit, and Visual) and
+ * folding the insertions away, the things here that do not write at the caret, and so the ones that stay when the
+ * insertions leave.
  */
 @Composable
 internal fun EditorControlRow(
@@ -48,7 +48,6 @@ internal fun EditorControlRow(
     onTransposed: (Int) -> Unit,
     panes: EditorPanes,
     hasRoomForSplitPanes: Boolean,
-    isBackingOffered: Boolean,
     onPanesSelected: (EditorPanes) -> Unit,
     isToolbarExpanded: Boolean,
     isToolbarToggleLabeled: Boolean,
@@ -59,7 +58,7 @@ internal fun EditorControlRow(
         EditorPanes.EDIT to stringResource(Res.string.backing_view_text),
         EditorPanes.PREVIEW to stringResource(Res.string.song_editor_preview),
         if (hasRoomForSplitPanes) EditorPanes.SPLIT to stringResource(Res.string.song_editor_split) else null,
-        if (isBackingOffered) EditorPanes.VISUAL to stringResource(Res.string.backing_view_visual) else null,
+        EditorPanes.VISUAL to stringResource(Res.string.backing_view_visual),
     )
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     ControlRowLayout(

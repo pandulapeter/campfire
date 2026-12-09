@@ -12,7 +12,8 @@
 The Backing screen's workbench (`BackingWorkbench`) and its parts: the step grid and its tracks, the tempo, and the
 chart part wiring `ui/chart`'s controls to a draft and the player. Kept here rather than in `ui/screens/backing` so
 that the song editor's Visual pane shows them too (`isSong`: no Text view and no Undo or Redo of its own, the
-editor's being the text's); the screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`.
+editor's being the text's; `isBackingShown` false, the Backing tracks switched off: the chart part alone, no transport,
+groove, or tempo, and nothing lit); the screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`.
 
 ## The step grid
 

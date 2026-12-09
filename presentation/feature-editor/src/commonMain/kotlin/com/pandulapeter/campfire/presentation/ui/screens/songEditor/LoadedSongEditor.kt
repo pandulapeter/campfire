@@ -182,8 +182,8 @@ internal fun LoadedSongEditor(
     // rather than being forgotten the moment it cannot be honored.
     val hasRoomForSplitPanes = windowSize == WindowSize.EXPANDED
     var selectedPanes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking) EditorPanes.VISUAL else EditorPanes.SPLIT) }
-    val isBackingOffered = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
-    val panes = shownPanes(selected = selectedPanes, hasRoomForSplitPanes = hasRoomForSplitPanes, isBackingOffered = isBackingOffered)
+    val isBackingShown = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
+    val panes = shownPanes(selected = selectedPanes, hasRoomForSplitPanes = hasRoomForSplitPanes)
     val hasSideBySidePreview = panes == EditorPanes.SPLIT
     // The matches are found in the field and shown there, so a search started over the preview brings the field back.
     val onOpenSearch = { mode: EditorSearchMode ->
@@ -288,7 +288,6 @@ internal fun LoadedSongEditor(
                         onTransposed = onTransposed,
                         panes = panes,
                         hasRoomForSplitPanes = hasRoomForSplitPanes,
-                        isBackingOffered = isBackingOffered,
                         onPanesSelected = { picked -> selectedPanes = picked.also { println("Editor pane picked: ${it.name.lowercase()}") } },
                         isToolbarExpanded = isToolbarExpanded,
                         isToolbarToggleLabeled = windowSize != WindowSize.COMPACT,
@@ -360,6 +359,7 @@ internal fun LoadedSongEditor(
                     userPreferences = userPreferencesFlow,
                     dialogHost = dialogHost,
                     contentPadding = contentPadding,
+                    isBackingShown = isBackingShown,
                 )
             }
         }

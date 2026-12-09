@@ -36,7 +36,8 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * The chart, the page's last part: the draft's key, the editor's text transposition stepper, which moves every section's
  * chords as the editor moves a file, never the style, over the draft's sections ([BackingChordLaneHost]). On a song
- * ([isSong]) the key is only shown, its text moved nowhere, and the sections keep their order.
+ * ([isSong]) the key is only shown, its text moved nowhere, and the sections keep their order; without the backing
+ * ([isBackingShown]) nothing is lit, nothing playing.
  */
 @Composable
 internal fun BackingChartPart(
@@ -46,6 +47,7 @@ internal fun BackingChartPart(
     player: BackingPlayer,
     edits: BackingEdits,
     isSong: Boolean,
+    isBackingShown: Boolean,
     grooves: BackingGrooves,
     session: BackingSession,
     userPreferences: StateFlow<UserPreferences?>,
@@ -77,13 +79,14 @@ internal fun BackingChartPart(
             reading = reading,
             sectionDragScroll = sectionDragScroll,
             heardBeat = player.heardBeat,
-            loop = loop,
+            loop = loop.takeIf { isBackingShown },
             userPreferences = userPreferences,
             readingOf = edits::readingOf,
             grooves = grooves,
             session = session,
             onDraftChanged = { merge, change -> edits.change(merge = merge, change = change) },
             isSong = isSong,
+            isBackingShown = isBackingShown,
         )
     }
 }

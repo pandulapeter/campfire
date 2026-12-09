@@ -38,7 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
  * again from it, which the player takes from the next beat, the loop keeping its place. The bar lit is the one the last
  * beat heard was in, so it moves a beat at a time, never per frame. Chords are drawn in the reader's notation and picked
  * among the keys spelled as they asked, as the Chords tab lists them. A song ([isSong]) is drawn with its words instead
- * ([VisualSongHost]).
+ * ([VisualSongHost]), without its backing where [isBackingShown] is false.
  */
 @Composable
 internal fun BackingChordLaneHost(
@@ -53,6 +53,7 @@ internal fun BackingChordLaneHost(
     session: BackingSession,
     onDraftChanged: (merge: Any?, change: (String) -> String) -> Unit,
     isSong: Boolean,
+    isBackingShown: Boolean,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
@@ -86,6 +87,7 @@ internal fun BackingChordLaneHost(
             edits = lanes,
             removedFrom = removedFrom,
             onRemovedFrom = { removedFrom = it },
+            isBackingShown = isBackingShown,
         )
         return
     }
@@ -114,6 +116,7 @@ internal fun BackingChordLaneHost(
         session = session,
         change = lanes::changeMerged,
         isSong = false,
+        isBackingShown = true,
         onMoved = { index, offset ->
             lanes.change { current -> withSectionMoved(current, index, offset) }
             // The sheet goes with the section it was opened on, to its new place.

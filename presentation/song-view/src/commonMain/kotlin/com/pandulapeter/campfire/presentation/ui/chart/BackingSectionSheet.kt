@@ -59,7 +59,9 @@ import org.jetbrains.compose.resources.painterResource
  * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
  * @param isShown Whether the song draws and plays it by itself (not [com.pandulapeter.campfire.chordpro.grid.GridSection.isHidden]),
  *   or null where that is not offered: the Backing screen's own draft, which is no song.
- * @param timing Its tempo and time signature, and which of them are its own.
+ * @param timing Its tempo and time signature, and which of them are its own, or null where they are not offered: a song's
+ *   grid with the Backing tracks switched off.
+ * @param onGrooveClicked Opens its groove picker, or null where no groove is offered (the Backing tracks switched off).
  * @param onTempoChanged Sets its tempo, or takes its own away where that is null.
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
@@ -70,12 +72,12 @@ fun BackingSectionSheet(
     groove: String?,
     passes: Int?,
     isShown: Boolean?,
-    timing: SectionTiming,
+    timing: SectionTiming?,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     canRemove: Boolean,
     onLabelChanged: (String?) -> Unit,
-    onGrooveClicked: () -> Unit,
+    onGrooveClicked: (() -> Unit)?,
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
     onTempoChanged: (bpm: Int?) -> Unit,
@@ -117,15 +119,19 @@ fun BackingSectionSheet(
                 onCheckedChange = onShownChanged,
             )
         }
-        SectionTimingControls(timing = timing, onTempoChanged = onTempoChanged, onTimeSignatureChanged = onTimeSignatureChanged)
-        val grooveTitle = stringResource(Res.string.backing_groove)
-        SettingsSectionTitle(text = grooveTitle)
-        PickerChip(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            text = groove ?: stringResource(Res.string.backing_songs_groove),
-            onClickLabel = grooveTitle,
-            onClick = onGrooveClicked,
-        )
+        if (timing != null) {
+            SectionTimingControls(timing = timing, onTempoChanged = onTempoChanged, onTimeSignatureChanged = onTimeSignatureChanged)
+        }
+        if (onGrooveClicked != null) {
+            val grooveTitle = stringResource(Res.string.backing_groove)
+            SettingsSectionTitle(text = grooveTitle)
+            PickerChip(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                text = groove ?: stringResource(Res.string.backing_songs_groove),
+                onClickLabel = grooveTitle,
+                onClick = onGrooveClicked,
+            )
+        }
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_times))
         if (passes == null) {
             SettingsMessage(text = stringResource(Res.string.backing_section_repeats_written))
