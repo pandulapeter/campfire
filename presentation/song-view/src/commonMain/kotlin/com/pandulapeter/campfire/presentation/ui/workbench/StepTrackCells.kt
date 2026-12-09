@@ -189,8 +189,8 @@ private fun StepCell(
 
 /**
  * A cell's look: filled while it sounds, the beat's first a shade apart, and the step lit while the playhead is on it.
- * [isLit] is read only while drawing (the fill and the mark's [ColorProducer]), so the playhead moving on redraws two
- * cells and composes and measures none.
+ * [isLit] is read only while drawing (the fill and the mark's [ColorProducer]), so the playhead moving on composes and
+ * measures no cell; every cell of the grid reads it, so each is drawn again, which is a rounded rectangle and a token.
  */
 @Composable
 private fun CellMark(
