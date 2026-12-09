@@ -17,13 +17,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.ChordSuggestions
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 
-/** The sheet of the bar at [opened], drawn from [removedFrom] (the lane before Remove) until it has slid out. */
+/**
+ * The sheet of the bar at [opened], drawn from [removedFrom] (the lane before Remove) until it has slid out, offering
+ * first the chords the draft's blocks ([blocksOf], read only while a bar is open) and the lane's grids most likely want there (`ChordSuggestions`, in [key]).
+ */
 @Composable
 internal fun BarSheetHost(
     lane: ChordLane,
     opened: Int?,
     removedFrom: ChordLane?,
+    blocksOf: () -> List<SongBlock>,
+    key: String?,
     keys: List<String>,
     notation: ChordNotation,
     change: (edit: ChordLane.(String) -> String) -> Unit,
@@ -37,6 +44,10 @@ internal fun BarSheetHost(
         number = opened + 1,
         cells = editableCellsOf(bar),
         chordBefore = { cell -> chordBefore(shown.bars, opened, cell) },
+        suggestionsOf = { before, chord ->
+            val environment = shown.sectionOf(opened)?.let(shown.sections::getOrNull)?.environment
+            if (environment == null) emptyList() else ChordSuggestions.atBar(blocksOf(), shown.sections, key, environment, before, chord)
+        },
         keys = keys,
         notation = notation,
         canRemove = shown.bars.size > 1,

@@ -119,10 +119,13 @@ internal fun VisualSongHost(
     LyricChordSheetHost(
         opened = openedChord,
         parts = parts.parts,
+        grids = lane?.sections.orEmpty(),
+        key = reading.key,
         keys = keys,
         notation = notation,
         changeText = edits::changeText,
         onOpened = { openedChord = it },
+        onTopMoved = {},
     )
     addingLineTo?.let { block ->
         AddLineSheetHost(parts = parts.parts, block = block, edits = edits, onDismiss = { addingLineTo = null })
@@ -195,6 +198,8 @@ private fun GridSheetHosts(
         lane = lane,
         opened = openedBar,
         removedFrom = removedFrom,
+        blocksOf = { parts.parts.map { it.songBlock } },
+        key = reading.key,
         keys = keys,
         notation = notation,
         change = edits::change,

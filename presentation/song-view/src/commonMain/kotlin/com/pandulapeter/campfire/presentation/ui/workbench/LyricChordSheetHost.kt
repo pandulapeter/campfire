@@ -16,52 +16,60 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
+import com.pandulapeter.campfire.chordpro.grid.ChordSuggestions
+import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordSheet
 import com.pandulapeter.campfire.presentation.ui.visual.bracketAddedAt
-import com.pandulapeter.campfire.presentation.ui.visual.chordBefore
 import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
 
 /**
- * The sheet of the chord at [opened] of a lyric line of the Visual pane, or of a place to add one ([LyricChordSheet]):
- * a pick renames the chord, or adds it, the sheet then picking for the chord added ([onOpened]); Previous chord writes
- * the chord sounding before it. Each pick is written into the draft's text as it is when it runs ([changeText]), the
- * chord found by its line and bracket. Once Remove is pressed, the sheet writes nothing more while it slides out.
+ * The sheet of the chord at [opened] of a lyric line of the Visual pane, or of a place to add one ([LyricChordSheet]),
+ * offering first the chords the song most likely wants there (`ChordSuggestions`, from its [parts], its [grids], and its
+ * [key]): a pick renames the chord, or adds it, the sheet then picking for the chord added ([onOpened]). Each pick is
+ * written into the draft's text as it is when it runs ([changeText]), the chord found by its line and bracket. Once
+ * Remove is pressed, the sheet writes nothing more while it slides out.
  */
 @Composable
 internal fun LyricChordSheetHost(
     opened: LyricChordPlace?,
     parts: List<SongPart>,
+    grids: List<GridSection>,
+    key: String?,
     keys: List<String>,
     notation: ChordNotation,
     changeText: (edit: (String) -> String) -> Unit,
     onOpened: (LyricChordPlace?) -> Unit,
+    onTopMoved: (Float) -> Unit,
 ) {
     var isRemoved by remember { mutableStateOf(false) }
     val place = opened ?: return
-    val before = remember(parts, place) { chordBefore(parts, place) }
+    val suggestions = remember(parts, grids, key, place) {
+        ChordSuggestions.atLyricPlace(parts.map { it.songBlock }, grids, key, place.line, place.position, place.bracket)
+    }
+    val write = { name: String, how: String ->
+        val bracket = place.bracket
+        if (!isRemoved) {
+            if (bracket == null) {
+                println("Visual chord added$how")
+                val added = lyricsAt(parts, place.line)?.let { bracketAddedAt(it, place.position) }
+                changeText { current -> ChordProLyricChords.withChordAdded(current, place.line, place.position, name) }
+                onOpened(added?.let { place.copy(bracket = it, name = name) })
+            } else {
+                println("Visual chord picked$how")
+                changeText { current -> ChordProLyricChords.withChordNamed(current, place.line, bracket, name) }
+                onOpened(place.copy(name = name))
+            }
+        }
+    }
     LyricChordSheet(
         chord = place.name,
-        canHold = before != null,
+        suggestions = suggestions,
         keys = keys,
         notation = notation,
-        onPicked = { picked ->
-            val name = picked ?: before
-            val bracket = place.bracket
-            if (name != null && !isRemoved) {
-                if (bracket == null) {
-                    println("Visual chord added")
-                    val added = lyricsAt(parts, place.line)?.let { bracketAddedAt(it, place.position) }
-                    changeText { current -> ChordProLyricChords.withChordAdded(current, place.line, place.position, name) }
-                    onOpened(added?.let { place.copy(bracket = it, name = name) })
-                } else {
-                    println(if (picked == null) "Visual chord picked: previous" else "Visual chord picked")
-                    changeText { current -> ChordProLyricChords.withChordNamed(current, place.line, bracket, name) }
-                    onOpened(place.copy(name = name))
-                }
-            }
-        },
+        onPicked = { name -> write(name, "") },
+        onChosen = { name, isTyped -> write(name, if (isTyped) ": typed" else ": suggested") },
         onRemove = {
             val bracket = place.bracket
             if (bracket != null && !isRemoved) {
@@ -70,6 +78,7 @@ internal fun LyricChordSheetHost(
                 isRemoved = true
             }
         },
+        onTopMoved = onTopMoved,
         onDismiss = {
             isRemoved = false
             onOpened(null)

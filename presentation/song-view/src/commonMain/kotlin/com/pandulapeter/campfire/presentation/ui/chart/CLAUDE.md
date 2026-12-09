@@ -59,10 +59,18 @@ them to its draft and player); they live here so that an interactive editor of a
   the grid, `line`, and `bar` (`litBarOf`), so a repeat lights its written bars on every pass; its section's head is lit
   with it (`litPassOf` counting a repeated section's pass).
 - **A bar's sheet** (`BackingBarSheet`, nothing to save): the bar's parts (1 to 4), the part picked, its halves
-  (`C~G`), its chord (`BarChordPicker`: Previous chord, the keys as the Chords tab spells them, its qualities), Repeat
-  bar, and Remove while another bar is left. Only what a grid can say: a half never holds; slash chords are kept, not
-  offered. More parts hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
-- Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked or held; a section
-  added, renamed, duplicated, moved, dragged, removed, shown, or hidden, and the times it plays, never its name; a part
+  (`C~G`), its chord (`ChordPicker`), Repeat bar, and Remove while another bar is left. Only what a grid can say: a half
+  never holds. More parts hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
+- **The chord picker** (`ChordPicker`, the bar sheet's and the Visual pane's lyric chord sheet's): Suggestions
+  (`:libs:chordpro`'s `ChordSuggestions`, in the song's `{key}` else the one inferred), a tap writing the chord and
+  closing the sheet: a place, a chord, done; Previous chord (a bar's whole part only) and the roots, a tap writing and
+  staying; the qualities, the eight a chart plays most then More (unfolded where the chord's is among the rest); Bass,
+  unfolding No bass and the roots (a grid cell holds a slash chord as a lyric does; a new root drops the bass, a new
+  quality keeps it); last a chord typed in the reader's notation, read as the Chords tab's search reads one, Enter
+  writing it and closing the sheet, an unreadable name marked. The caret starts in it only with a hardware keyboard
+  (`LocalShowsShortcutHints`), never raising a touch keyboard. A chord name drawn alone (a chip, a sheet's title) is in
+  a left-to-right isolate (`chordLabelOf`), so `E♭` never reads `♭E` in a Hebrew interface.
+- Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked (`: suggested`,
+  `: typed`) or held, a typed name refused; a section added, renamed, duplicated, moved, dragged, removed, shown, or hidden, and the times it plays, never its name; a part
   sung over a grid (none, matching, other), its times, its groove, its bars of its own (how many parts sung over them),
   and a suggestion taken (how many parts).

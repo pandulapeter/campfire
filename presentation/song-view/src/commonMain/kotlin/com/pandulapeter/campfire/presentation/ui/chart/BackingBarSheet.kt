@@ -51,18 +51,20 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 
 /**
  * What a bar of the chord lane opens: how many parts the bar is divided into, its parts to pick one of, whether that one
- * is split in halves, and the chord it holds ([BarChordPicker]), then Repeat bar, with Remove in the header while the
- * grid keeps another bar. Nothing to save: every pick is written at once and heard from the next beat, so the close
- * button only closes it.
+ * is split in halves, and the chord it holds ([ChordPicker], the song's likely chords there first), then Repeat bar,
+ * with Remove in the header while the grid keeps another bar. Nothing to save: every pick is written at once and heard
+ * from the next beat, so the close button only closes it; a suggestion or a typed chord also closes it.
  *
  * @param cells The bar's cells as `editableCellsOf` gives them, never empty.
  * @param chordBefore The chord sounding before a cell, which a holding cell split in halves starts from.
+ * @param suggestionsOf The chords to offer first for a part, from the chord sounding before it and the one it holds.
  */
 @Composable
 fun BackingBarSheet(
     number: Int,
     cells: List<List<String>>,
     chordBefore: (cell: Int) -> String?,
+    suggestionsOf: (chordBefore: String?, chord: String?) -> List<String>,
     keys: List<String>,
     notation: ChordNotation,
     canRemove: Boolean,
@@ -82,6 +84,7 @@ fun BackingBarSheet(
     onDismiss = onDismiss,
 ) { contentPadding ->
     CountAsOverlay()
+    val sheet = this
     val scrollState = rememberScrollState()
     var picked by remember { mutableStateOf(BarPart(cell = 0, part = 0)) }
     val selected = picked.within(cells)
@@ -120,14 +123,22 @@ fun BackingBarSheet(
                 picked = selected.copy(part = if (isHalved) 1 else 0)
             },
         )
-        BarChordPicker(
-            chord = parts.getOrNull(selected.part),
-            canHold = parts.size <= 1,
+        val chord = parts.getOrNull(selected.part)
+        val before = if (selected.part > 0) parts[selected.part - 1] else chordBefore(selected.cell)
+        val pickChord = { picked: String?, how: String ->
+            println(if (picked == null) "Backing bar chord picked: hold" else "Backing bar chord picked$how")
+            onCellsChanged(cells.withPart(selected.cell, selected.part, picked))
+        }
+        ChordPicker(
+            chord = chord,
+            suggestions = remember(before, chord) { suggestionsOf(before, chord) },
             keys = keys,
             notation = notation,
-            onPicked = { chord ->
-                println(if (chord == null) "Backing bar chord picked: hold" else "Backing bar chord picked")
-                onCellsChanged(cells.withPart(selected.cell, selected.part, chord))
+            canHold = parts.size <= 1,
+            onPicked = { picked -> pickChord(picked, "") },
+            onChosen = { picked, isTyped ->
+                pickChord(picked, if (isTyped) ": typed" else ": suggested")
+                sheet.close()
             },
         )
         FilledTonalButton(

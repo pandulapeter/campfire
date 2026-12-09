@@ -890,6 +890,12 @@
     <string name="backing_bar_parts">חלקי התיבה</string>
     <string name="backing_bar_halves">שני אקורדים בחלק זה</string>
     <string name="backing_bar_hold">האקורד הקודם</string>
+    <string name="backing_bar_suggestions">הצעות</string>
+    <string name="backing_bar_more">עוד</string>
+    <string name="backing_bar_bass">בס</string>
+    <string name="backing_bar_no_bass">ללא</string>
+    <string name="backing_bar_typed">הקלדת אקורד</string>
+    <string name="backing_bar_typed_error">זה לא אקורד</string>
     <!-- Edit backing's chart of a song: a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->

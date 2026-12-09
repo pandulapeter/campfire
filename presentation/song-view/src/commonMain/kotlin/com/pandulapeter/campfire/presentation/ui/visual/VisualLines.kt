@@ -36,26 +36,6 @@ internal fun isEditableChord(lyrics: ChordProLine.Lyrics, chord: Int): Boolean {
 internal fun bracketAddedAt(lyrics: ChordProLine.Lyrics, position: Int): Int = lyrics.chords.count { !it.isMark && it.position <= position }
 
 /**
- * The chord sounding before [place] among the song's [parts] (Previous chord): the last chord of a lyric line written
- * before it, the line's own chords before its place included, or null where none is.
- */
-internal fun chordBefore(parts: List<SongPart>, place: LyricChordPlace): String? {
-    var before: String? = null
-    parts.forEach { part ->
-        part.songBlock.lines.forEach { line ->
-            val lyrics = line.lyrics ?: return@forEach
-            if (line.line > place.line) return before
-            lyrics.chords.forEachIndexed { index, chord ->
-                val isBefore = line.line < place.line || chord.position < place.position ||
-                    (chord.position == place.position && place.bracket != null && ChordProLyricChords.bracketOf(lyrics, index)?.let { it < place.bracket } == true)
-                if (isBefore && isEditableChord(lyrics, index)) before = chord.name
-            }
-        }
-    }
-    return before
-}
-
-/**
  * For each line of [block] (its `lines`), its index among the lines of its section as [song] reads them, every piece in
  * order (what a sung line is named by, `SungLine.line`), or null for a blank line or one the reading has none for: the
  * lyric lines are matched in order.

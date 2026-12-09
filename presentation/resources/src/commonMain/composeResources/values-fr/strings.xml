@@ -849,6 +849,12 @@
     <string name="backing_bar_parts">Parties de la mesure</string>
     <string name="backing_bar_halves">Deux accords dans cette partie</string>
     <string name="backing_bar_hold">Accord précédent</string>
+    <string name="backing_bar_suggestions">Suggestions</string>
+    <string name="backing_bar_more">Plus</string>
+    <string name="backing_bar_bass">Basse</string>
+    <string name="backing_bar_no_bass">Aucune</string>
+    <string name="backing_bar_typed">Saisir un accord</string>
+    <string name="backing_bar_typed_error">Ce n’est pas un accord</string>
     <!-- Edit backing's chart of a song: a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->

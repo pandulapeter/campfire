@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
-import com.pandulapeter.campfire.presentation.ui.chart.BarChordPicker
+import com.pandulapeter.campfire.presentation.ui.chart.ChordPicker
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.chart.chordLabelOf
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -31,20 +31,24 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
 
 /**
  * What a chord of a lyric line opens on the Visual pane, or a place between its letters (Add chord): the chord picked as
- * a bar's is ([BarChordPicker], Previous chord where one sounds before it), with Remove in the header for a chord
- * written. Nothing to save: a pick is written at once, an added chord then being the one the sheet picks for.
+ * a bar's is ([ChordPicker]: the song's likely chords there first, each written and done with, then the roots,
+ * qualities, and bass, and a chord typed by name), with Remove in the header for a chord written. Nothing to save: a pick
+ * is written at once, an added chord then being the one the sheet picks for. Where the sheet's top is ([onTopMoved]) is
+ * for the pane to keep the line above it.
  *
  * @param chord The chord in the standard notation, null for one being added.
- * @param onPicked The chord picked, or null for Previous chord.
+ * @param onChosen A suggestion or a typed chord, the sheet closing after it.
  */
 @Composable
 internal fun LyricChordSheet(
     chord: String?,
-    canHold: Boolean,
+    suggestions: List<String>,
     keys: List<String>,
     notation: ChordNotation,
-    onPicked: (String?) -> Unit,
+    onPicked: (String) -> Unit,
+    onChosen: (name: String, isTyped: Boolean) -> Unit,
     onRemove: () -> Unit,
+    onTopMoved: (Float) -> Unit,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
     title = chord?.let { chordLabelOf(it, notation) } ?: stringResource(Res.string.visual_add_chord),
@@ -55,9 +59,11 @@ internal fun LyricChordSheet(
     } else {
         null
     },
+    onTopMoved = onTopMoved,
     onDismiss = onDismiss,
 ) { contentPadding ->
     CountAsOverlay()
+    val sheet = this
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
@@ -68,6 +74,17 @@ internal fun LyricChordSheet(
             .padding(contentPadding)
             .padding(bottom = 16.dp),
     ) {
-        BarChordPicker(chord = chord, canHold = canHold, keys = keys, notation = notation, onPicked = onPicked)
+        ChordPicker(
+            chord = chord,
+            suggestions = suggestions,
+            keys = keys,
+            notation = notation,
+            canHold = false,
+            onPicked = { picked -> picked?.let(onPicked) },
+            onChosen = { name, isTyped ->
+                onChosen(name, isTyped)
+                sheet.close()
+            },
+        )
     }
 }

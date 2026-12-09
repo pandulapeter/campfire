@@ -19,7 +19,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.writtenPositionOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class VisualLinesTest {
@@ -29,14 +28,6 @@ class VisualLinesTest {
 
     private val blocks = ChordProSongBlocks.blocksOf(song)
     private val parts = songPartsOf(blocks, chordLaneOf(song), ChordProSungSections.sectionsOf(song))
-
-    @Test
-    fun `previous chord is the last chord written before the place a chord before it on its own line included`() {
-        assertNull(chordBefore(parts, LyricChordPlace(line = 3, bracket = 0, position = 0, name = "G")))
-        assertEquals("G", chordBefore(parts, LyricChordPlace(line = 3, bracket = 1, position = 4, name = "C")))
-        assertEquals("C", chordBefore(parts, LyricChordPlace(line = 5, bracket = null, position = 0, name = null)))
-        assertEquals("C", chordBefore(parts, LyricChordPlace(line = 13, bracket = 0, position = 0, name = "Am")))
-    }
 
     @Test
     fun `an annotation is not edited as a chord`() {

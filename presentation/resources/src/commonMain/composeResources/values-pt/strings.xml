@@ -847,6 +847,12 @@
     <string name="backing_bar_parts">Partes do compasso</string>
     <string name="backing_bar_halves">Dois acordes nesta parte</string>
     <string name="backing_bar_hold">Acorde anterior</string>
+    <string name="backing_bar_suggestions">Sugestões</string>
+    <string name="backing_bar_more">Mais</string>
+    <string name="backing_bar_bass">Baixo</string>
+    <string name="backing_bar_no_bass">Nenhum</string>
+    <string name="backing_bar_typed">Digite um acorde</string>
+    <string name="backing_bar_typed_error">Não é um acorde</string>
     <!-- Edit backing's chart of a song: a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->

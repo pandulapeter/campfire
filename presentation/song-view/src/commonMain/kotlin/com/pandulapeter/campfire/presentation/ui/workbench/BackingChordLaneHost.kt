@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
@@ -99,6 +100,8 @@ internal fun BackingChordLaneHost(
         lane = lane,
         opened = openedBar,
         removedFrom = removedFrom,
+        blocksOf = { ChordProSongBlocks.blocksOf(reading.text) },
+        key = reading.key,
         keys = keys,
         notation = notation,
         change = lanes::change,
