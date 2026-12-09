@@ -25,7 +25,9 @@ import com.google.android.gms.common.api.Scope
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Single
 
@@ -50,18 +52,30 @@ internal class PlayServicesAuthorization(
     /**
      * Null where the grant is gone: the consent is asked for again, or the account is no longer on the device. Play
      * services answer the latter with a failure of their own, `CANCELED` ("Cannot find a matching credential", measured
-     * on API 30), never a consent to ask for, and without this it would read as the network failing for good.
+     * on API 30), never a consent to ask for, and without this it would read as the network failing for good. Only that
+     * cause of a `CANCELED` was measured, so it is believed only when an immediate second ask answers it too; any other
+     * answer of the second ask stands.
      */
-    override suspend fun token(scopes: List<String>, account: String): String? = try {
-        when (val answer = authorize(scopes, account)) {
+    override suspend fun token(scopes: List<String>, account: String): String? {
+        val answer = try {
+            authorize(scopes, account)
+        } catch (exception: SyncNetworkException) {
+            if (!exception.isCanceled) throw exception
+            try {
+                authorize(scopes, account)
+            } catch (again: SyncNetworkException) {
+                if (!again.isCanceled) throw again
+                logger.log("The Google account the connection names is no longer on this device.")
+                return null
+            }
+        }
+        return when (answer) {
             is Answer.Granted -> answer.result.accessToken
             is Answer.NeedsConsent -> null
         }
-    } catch (exception: SyncNetworkException) {
-        if ((exception.cause as? ApiException)?.statusCode != CommonStatusCodes.CANCELED) throw exception
-        logger.log("The Google account the connection names is no longer on this device.")
-        null
     }
+
+    private val SyncNetworkException.isCanceled get() = (cause as? ApiException)?.statusCode == CommonStatusCodes.CANCELED
 
     override suspend fun clearToken(token: String) {
         try {
@@ -77,7 +91,9 @@ internal class PlayServicesAuthorization(
      * Asks for [scopes], for [account] where one is named (an email address, pinned so another account signed in on the
      * device is never used), else for whichever the user picks in Play services' own account choice ahead of the consent
      * ([forgetRememberedAccount]). Any failure of Play services itself (busy, updating, offline) is [SyncNetworkException]:
-     * only an answer asking for the user's consent says the grant is gone.
+     * only an answer asking for the user's consent says the grant is gone. So is no answer within [ANSWER_TIMEOUT_MILLIS]:
+     * Play services updating themselves may never answer, and a token is asked for under a lock every request of the run
+     * waits on.
      */
     suspend fun authorize(scopes: List<String>, account: String?): Answer {
         if (account == null) {
@@ -88,7 +104,9 @@ internal class PlayServicesAuthorization(
             .apply { if (account != null) setAccount(Account(account, GOOGLE_ACCOUNT_TYPE)) }
             .build()
         val result = try {
-            client.authorize(request).await()
+            withTimeout(ANSWER_TIMEOUT_MILLIS) { client.authorize(request).await() }
+        } catch (exception: TimeoutCancellationException) {
+            throw SyncNetworkException("Google Play services did not answer the request for a token.", exception)
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
@@ -131,5 +149,8 @@ internal class PlayServicesAuthorization(
 
     private companion object {
         const val GOOGLE_ACCOUNT_TYPE = "com.google"
+
+        /** As long as a token endpoint is given (`OAuthTokens.TOKEN_TIMEOUT_MILLIS`). */
+        const val ANSWER_TIMEOUT_MILLIS = 30_000L
     }
 }
