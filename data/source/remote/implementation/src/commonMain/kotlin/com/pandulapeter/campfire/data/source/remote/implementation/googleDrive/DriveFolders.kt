@@ -35,7 +35,8 @@ import kotlin.time.Instant
  * `appProperties.campfire = library`, holding one folder per collection (named and marked by its id), `shared` for the
  * shared copies, and the folder documents. Folders are found by their mark, so one the user renamed or moved is still
  * found; two ways, since neither is promised to be current: the ids stored with the credentials, each confirmed by id,
- * and a search by the mark followed by a listing of each library found. A trashed library is no library: a new one is
+ * and a search by the mark followed by a listing of each library found (a collection's folder neither finds, one moved
+ * out of the library, is searched by its mark too before one is made). A trashed library is no library: a new one is
  * made, its empty listing makes the engine ask before following, and the old one, restored, is a duplicate.
  *
  * Duplicates (two devices connecting to an empty Drive at once, a search that missed a new folder) are one folder: all
@@ -78,8 +79,11 @@ internal class DriveFolders(
         val libraryChildren = libraries.map { library -> async { requests.children(library.id, trashed = false) } }.awaitAll().flatten()
         val folders = mutableMapOf<DriveRole, List<DriveFileResource>>(DriveRole.Documents to libraries.sortedWith(CREATION_ORDER))
         roles.forEach { role ->
+            // A folder the user moved out of the library is still the role's: searched by its mark before one is made, or
+            // a device without its id would make another and sync without what it holds, and [tidy] moves it back.
             val ofRole = (found.filter { it.first == role }.map { it.second } + libraryChildren.filter { it.isLiveFolder && it.mark == markOf(role) })
                 .distinctBy { it.id }
+                .ifEmpty { requests.foldersMarked(markOf(role)) }
             folders[role] = ofRole.ifEmpty {
                 listOf(createFolder(role, name = markOf(role), parentId = folders.getValue(DriveRole.Documents).first().id))
             }.sortedWith(CREATION_ORDER)
@@ -89,9 +93,10 @@ internal class DriveFolders(
 
     /**
      * Moves the children of every duplicate of a role into its oldest folder ([children] are the duplicates' listings, by
-     * folder id), and a collection's folder that is written into out of a duplicate library into the oldest one, or that
-     * library would never empty. A library's duplicates hand over their documents only: their collection folders are each
-     * role's duplicates, merged by role. A few changes at once, as deletions go.
+     * folder id), and a collection's folder that is written into but is not in the library written into back into it:
+     * one left in a duplicate library, or that library would never empty, and one the user moved elsewhere, which a
+     * device finds only by its mark. A library's duplicates hand over their documents only: their collection folders are
+     * each role's duplicates, merged by role. A few changes at once, as deletions go.
      *
      * A duplicate is trashed only where this listing already showed it empty (so never in the pass that moves its
      * children out), where nothing is live in it when asked again just before, and once [newest], the latest creation
@@ -102,18 +107,17 @@ internal class DriveFolders(
     suspend fun tidy(library: DriveLibrary, children: Map<String, List<DriveFileResource>>, newest: String) = coroutineScope {
         val permits = Semaphore(PARALLEL_CHANGES)
         val libraryTarget = library.target(DriveRole.Documents)
-        val duplicateLibraries = library.folderIds(DriveRole.Documents) - libraryTarget.id
         val moves = library.folders.flatMap { (role, folders) ->
             val target = folders.first()
             val fromDuplicates = folders.drop(1).flatMap { duplicate ->
                 children[duplicate.id].orEmpty().filter { role != DriveRole.Documents || !it.isFolder }.map { Move(id = it.id, from = duplicate.id, to = target.id) }
             }
-            val outOfDuplicateLibrary = if (role == DriveRole.Documents) {
+            val outOfLibrary = if (role == DriveRole.Documents || libraryTarget.id in target.parents) {
                 emptyList()
             } else {
-                target.parents.filter { it in duplicateLibraries }.map { Move(id = target.id, from = it, to = libraryTarget.id) }
+                listOf(Move(id = target.id, from = target.parents.joinToString(",").ifEmpty { null }, to = libraryTarget.id))
             }
-            fromDuplicates + outOfDuplicateLibrary
+            fromDuplicates + outOfLibrary
         }
         moves.map { move ->
             async { permits.withPermit { bestEffort { requests.update(id = move.id, addParent = move.to, removeParent = move.from) } } }
@@ -136,7 +140,7 @@ internal class DriveFolders(
         logger.log("Could not merge a duplicate Google Drive folder: ${exception.message}")
     }
 
-    private class Move(val id: String, val from: String, val to: String)
+    private class Move(val id: String, val from: String?, val to: String)
 
     private suspend fun createFolder(role: DriveRole, name: String, parentId: String?): DriveFileResource {
         val id = reservedId(role)

@@ -37,6 +37,29 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a collection folder moved out of the library is read by a new device and moved back`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val library = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        val songs = drive.allFiles().single { it.appProperties["campfire"] == "songs" }
+        drive.update(songs.id, addParents = listOf("elsewhere"))
+        assertEquals(expected = listOf("song.cho"), actual = drive.provider().list().files.map { it.name })
+        device.list()
+        assertEquals(expected = listOf(library.id), actual = drive.file(songs.id)!!.parents)
+        assertEquals(expected = listOf(songs.id), actual = drive.allFiles().filter { it.appProperties["campfire"] == "songs" }.map { it.id })
+    }
+
+    @Test
+    fun `a collection folder moved out of the library by a device that knows it is moved back`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val library = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        val songs = drive.allFiles().single { it.appProperties["campfire"] == "songs" }
+        drive.update(songs.id, addParents = listOf("elsewhere"))
+        device.list()
+        assertEquals(expected = listOf(library.id), actual = drive.file(songs.id)!!.parents)
+    }
+
+    @Test
     fun `folders the search misses are found by the ids stored with the credentials`() = runTest {
         val storage = FakeDriveCredentials()
         written(drive.provider(storage).also { it.list() }.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))

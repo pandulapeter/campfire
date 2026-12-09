@@ -172,9 +172,10 @@ class FakeDrive {
     }
 
     /**
-     * Changes a file: its name, trash flag, `appProperties` (merged, a null value removing the key), parents, or content.
+     * Changes a file: its name, trash flag, `appProperties` (merged, a null value removing the key), parent, or content.
      * Trashing a folder trashes what it holds, and taking it back out takes back everything it holds, also what was
-     * trashed on its own before the folder was, as Drive does (measured 2026-12-08).
+     * trashed on its own before the folder was, as Drive does (measured 2026-12-08). A file has one parent: [addParents]
+     * moves it, whatever [removeParents] names (measured 2026-12-09), so it is never in two folders at once.
      */
     fun update(
         id: String,
@@ -191,7 +192,7 @@ class FakeDrive {
             name = name ?: current.name,
             trashed = trashed ?: current.trashed,
             appProperties = (current.appProperties + appProperties).mapNotNull { (key, value) -> value?.let { key to it } }.toMap(),
-            parents = (current.parents - removeParents.toSet() + addParents).distinct(),
+            parents = addParents.ifEmpty { current.parents - removeParents.toSet() }.also { check(it.size <= 1) { "A Drive file has one parent." } },
             bytes = bytes ?: current.bytes,
             headRevisionId = if (bytes != null) "head$clock" else current.headRevisionId,
         )
