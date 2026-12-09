@@ -24,11 +24,9 @@ for something else.
 
 ## Why directives only
 
-ChordPro has every program ignore a directive whose name starts with `x_`, but print the lines of an environment it does
-not know as lyrics. So a style is directives alone, which another program skips and Campfire's parser keeps out of the
-song (the style and track lines are not even custom metadata, so a song's dozens of them never ride along in a library
-scan's summaries): nothing of it is drawn, transposed, converted to another notation, or counted as the body's start,
-and it splits no section or paragraph wherever it stands. There is no environment and no reading of one.
+ChordPro has every program ignore an `x_` directive but print an unknown environment's lines as lyrics. So a style is
+directives alone, kept out of the song and of custom metadata: nothing of it is drawn, transposed, or counted as the
+body's start, and it splits no section wherever it stands.
 
 ## The lines
 
@@ -39,8 +37,8 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   too. `withStyleName` finds exactly the lines the reader does (either spelling, written over several lines too),
   rewrites the first, and takes out the rest.
 - `x_campfire_backing="<id or name>"` on a `{start_of_grid}` (a stored value too) names the groove that section plays
-  (`ChordProGridSections.withGroove`), carried by every section edit; a grid without it plays the song's. Several style
-  blocks may stand in one file.
+  (`ChordProGridSections.withGroove`), carried by every section edit; a grid without it plays the song's. A
+  `{x_campfire_bars}`'s `backing` names a sung section's (`grid/`). Several style blocks may stand in one file.
 - `{x_campfire_style: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
   line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
   none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a

@@ -167,7 +167,7 @@ class BackingDraft(
 
         /** These origins without those of a groove no section of the text [reading] read names, or the song's own. */
         fun keptFor(reading: BackingDraftReading) =
-            copy(grooves = grooves.filterKeys { it != reading.style?.name && it in reading.sectionGrooves })
+            copy(grooves = grooves.filterKeys { it != reading.style?.name && it in reading.playedSectionGrooves })
     }
 
     private val origins get() = Origins(_origin.value, _grooveOrigins.value)

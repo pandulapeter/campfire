@@ -18,7 +18,8 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
-import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
+import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.chordpro.grid.SongPlay
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
@@ -98,10 +99,11 @@ data class BackingLoop(
 }
 
 /**
- * The loop [source] plays, or null where no chord sounds in any of its grids. Every grid with a bar is played, one where no
- * chord sounds with its drums alone, one after another in the order the text writes them (the sections of a chart), then
- * round from the first, at the `{tempo}` and `{time}` in force at the first one's first line (120 and 4/4 where it names
- * none): a loop has one of each. Each section plays the groove its start line names
+ * The loop [source] plays, or null where no chord sounds in any of its plays. Every play of the text
+ * ([ChordProPlays.playsOf]: each shown grid at its place, each lyric section sung over a grid that grid again at the
+ * section's) is played, one where no chord sounds with its drums alone, one after another, then round from the first, at
+ * the `{tempo}` and `{time}` in force at the first one's first line (120 and 4/4 where it names none): a loop has one of
+ * each. A sung section plays the groove its directive names, else its grid's; a grid plays the groove its start line names
  * ([com.pandulapeter.campfire.chordpro.grid.ChordProGridSections.withGroove]), else the song's, which
  * `{x_campfire_backing}` names: the text's own style of a name before a built-in of that id. A section's groove naming
  * nothing there, or nothing of the meter, plays the song's, and where that does too, the automatic one of the meter
@@ -111,21 +113,23 @@ data class BackingLoop(
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text), source.pitch.shapeTransposition)
-    val grids = ChordProGrids.gridsOf(song)
-    if (grids.none { grid -> grid.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
-    val grid = grids.first()
+    val plays = ChordProPlays.playsOf(song)
+    if (plays.none { play -> play.grid.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
+    val grid = plays.first().grid
     val timeSignature = grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
     val bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(grid.tempo) ?: MetronomePattern.DEFAULT_BPM)
     val resolver = GrooveResolver(source.text, timeSignature, ::readBuiltInStyle)
     val songGroove = resolver.resolve(ChordProBacking.styleNameOf(song.metadata))
     val sectionGrooves = ChordProGridSections.groovesOf(source.text)
-    val playedGrooves = grids.map { resolver.resolve(sectionGrooves.getOrNull(it.environment)) ?: songGroove }
+    val playedGrooves = plays.map { play ->
+        play.groove?.let { resolver.resolve(it) } ?: resolver.resolve(sectionGrooves.getOrNull(play.grid.environment)) ?: songGroove
+    }
     // The song's groove leads where a section plays it, so that a single groove's tracks are the loop's first, as they were
     // before sections had grooves of their own; the others follow in the order they are first heard.
     val grooves = (listOfNotNull(songGroove?.takeIf { it in playedGrooves }) + playedGrooves).distinct()
     val styles = grooves.map { it?.style ?: automaticStyleOf(timeSignature) }
     val grooveOfSection = playedGrooves.map(grooves::indexOf)
-    val sections = grids.map { it.bars }
+    val sections = plays.map { it.grid.bars }
     val accompaniment = arrangeBacking(
         sections = sections,
         styles = styles,
@@ -146,17 +150,23 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         instruments = styles.flatMap { style -> style.tracks.map { it.kind } },
         barsIntoSection = barsIntoSectionOf(sections, accompaniment.bars),
         grooves = loopGrooves,
-        spans = spansOf(grids.map { it.environment }, sections.map { it.size }, grooveOfSection, accompaniment.bars),
+        spans = spansOf(plays, grooveOfSection, accompaniment.bars),
     )
 }
 
-/** Each section's heard bars in a loop of [loopBars], a section past its end left out and the last one cut there. */
-private fun spansOf(environments: List<Int>, sizes: List<Int>, grooveOfSection: List<Int>, loopBars: Int): List<BackingLoopSpan> {
+/** Each play's heard bars in a loop of [loopBars], a play past its end left out and the last one cut there. */
+private fun spansOf(plays: List<SongPlay>, grooveOfSection: List<Int>, loopBars: Int): List<BackingLoopSpan> {
     var firstBar = 0
-    return sizes.indices.mapNotNull { index ->
-        val bars = minOf(sizes[index], loopBars - firstBar)
+    return plays.indices.mapNotNull { index ->
+        val bars = minOf(plays[index].grid.bars.size, loopBars - firstBar)
         if (bars <= 0) return@mapNotNull null
-        BackingLoopSpan(environment = environments[index], firstBar = firstBar, bars = bars, groove = grooveOfSection[index]).also { firstBar += bars }
+        BackingLoopSpan(
+            environment = plays[index].grid.environment,
+            firstBar = firstBar,
+            bars = bars,
+            groove = grooveOfSection[index],
+            sung = plays[index].sung,
+        ).also { firstBar += bars }
     }
 }
 

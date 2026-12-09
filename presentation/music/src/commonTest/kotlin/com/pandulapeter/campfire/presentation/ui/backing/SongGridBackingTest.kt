@@ -68,8 +68,8 @@ class SongGridBackingTest {
             "{start_of_grid}", "| Em . . . |", "{end_of_grid}",
         )
         val backing = backingOf(song)!!
-        assertEquals(SongHeardBar(environment = 0, line = 0, bar = 1), backing.heardAt(1))
-        assertEquals(SongHeardBar(environment = 0, line = 1, bar = 0), backing.heardAt(2))
+        assertEquals(SongHeardBar(environment = 0, line = 0, bar = 1, index = 1), backing.heardAt(1))
+        assertEquals(SongHeardBar(environment = 0, line = 1, bar = 0, index = 2), backing.heardAt(2))
         assertEquals(SongHeardBar(environment = 1, line = 0, bar = 0), backing.heardAt(3))
         assertEquals(SongHeardBar(environment = 0, line = 0, bar = 0), backing.heardAt(4))
         assertEquals(0, backing.firstBarOf(listOf(0)))
@@ -85,5 +85,27 @@ class SongGridBackingTest {
         assertEquals(BackingPlayState.Starting, backingPlayStateOf(isPlaying = true, heardBeat = null))
         assertEquals(BackingPlayState.CountIn(3), backingPlayStateOf(isPlaying = true, heardBeat = beat(2, null)))
         assertEquals(BackingPlayState.Playing, backingPlayStateOf(isPlaying = true, heardBeat = beat(0, 0)))
+    }
+
+    @Test
+    fun `a sung section plays its grid at its place and lights only there`() {
+        val song = text(
+            "{title: Song}", "{x_campfire_backing: folk}", "",
+            "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}", "| G . . . | D . . . |", "{end_of_grid}", "",
+            "{start_of_grid: Outro}", "| C . . . |", "{end_of_grid}", "",
+            "{x_campfire_bars: Intro}", "[G]One", "",
+            "{x_campfire_bars: name=\"Intro\" backing=\"folk\"}", "[G]Two",
+        )
+        val backing = backingOf(song)!!
+        assertEquals(SongHeardBar(environment = 1, line = 0, bar = 0), backing.heardAt(0))
+        assertEquals(SongHeardBar(environment = 0, line = 0, bar = 1, sung = 0, index = 1), backing.heardAt(2))
+        assertEquals(SongHeardBar(environment = 0, line = 0, bar = 0, sung = 1), backing.heardAt(3))
+        assertEquals(null, backing.firstBarOf(listOf(0)))
+        assertEquals(0, backing.firstBarOf(listOf(1)))
+        assertEquals(1, backing.firstBarOfSung(0))
+        assertEquals(3, backing.firstBarOfSung(1))
+        assertEquals(null, backing.firstBarOfSung(2))
+        assertEquals(SongGridGroove(name = "Folk", isOwn = false, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), backing.grooveOfSung(0))
+        assertEquals(SongGridGroove(name = "Folk", isOwn = true, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), backing.grooveOfSung(1))
     }
 }

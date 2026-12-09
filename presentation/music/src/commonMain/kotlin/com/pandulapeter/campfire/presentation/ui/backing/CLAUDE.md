@@ -18,23 +18,21 @@ rules are `ui/metronome/CLAUDE.md`'s).
 ## The source and the mix
 
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
-  its `BackingPitch`), read by `backingLoopOf`: every grid, one after another in the text's order (one where no chord
-  sounds with the style's drums alone, in silence where it has none; nothing where no chord sounds anywhere), then round
-  from the first, at the `{tempo}` and `{time}` in force at the first one (120 and 4/4 where none), the style
-  `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic one where none is there or
-  fits), each grid in the groove its start line's `x_campfire_backing` names where that fits, else the song's (the
-  tracks of every groove heard, one after another, `BackingLoop.grooves`, and which section plays which, `spans`, for a
-  song screen's picker too), guitar shapes as `selectShape` picks them for the standard guitar.
+  its `BackingPitch`), read by `backingLoopOf`: the text's plays (`ChordProPlays`: each shown grid, and each lyric
+  section sung over a grid that grid at its place) one after another (one where no chord sounds with the drums alone;
+  nothing where no chord sounds anywhere), then round, at the first play's `{tempo}` and `{time}` (120 and 4/4 where
+  none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; else the automatic one).
+  A sung play takes its directive's `backing`, else its grid's groove; a grid its start line's, else the song's, where
+  it fits (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks them for the
+  standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
-  `BackingMixKind` (the drums together, bass, plucked strings, pad, and keys, the electric piano, the organ, the
-  vibraphone, and the marimba together), whose ids are stored; the plucked strings are the guitar, the ukulele, the
-  mandolin, and the banjo, on the row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing
+  `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing
   again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing
   screen opens on, never on the Metronome tab, which plays no backing: the count-in
   (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar, or 2 bars), the reference pitch (the
   tuner's own, written through `TunerController` so it never races a tuner's pending write, shown with the Tuner off
   too; no play-A toggle, as a tuner's tone starts and stops only with a tuner), then a switch per kind over its volume,
-  which folds away while the kind is off and is kept for its return. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
+  which folds away while the kind is off. The breadcrumbs name the style's kind, never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMixes`, a `BackingTrackMix` per groove name, in
   `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMixes.alignedTo`, through
@@ -46,7 +44,10 @@ rules are `ui/metronome/CLAUDE.md`'s).
   or moves a playing one there at the next bar line (`moveTo`, an update from the next bar with no count-in); the player
   keeps that bar on every pattern it hands the engine, since an update from the next beat made while a move waits for
   its bar line replaces it. The section pressed is `pending` until its first bar is heard. `songGridBackingOf` names
-  each grid's groove and finds the loop's bar among the drawn ones; a section's groove picked there is written at once (`SongSectionGrooves`, `SongBackingText.withSectionGroove`). The play mark
+  each grid's and sung section's groove (`grooveOfSung`) and finds the loop's bar among the drawn ones (`SongHeardBar.sung`:
+  a grid lights only where `sung` is null; `firstBarOf` counts a grid's own place, `firstBarOfSung` a sung section's);
+  a section's groove picked there is written at once (`SongSectionGrooves`, `withSectionGroove`, `withSungGroove`). A
+  chip names a grid's `environments` or a sung section (`SongBackingSection.sung`, `songSectionPlayStateOf`). The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 
 ## The draft
@@ -58,7 +59,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
   back. Picking a style is a copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is
   replaced by the picked one wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A
   section's groove is a copy written beside the song's (`withSectionGroove`); a block nothing plays any longer goes
-  (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit).
+  (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit; a sung section's `backing` counts as played,
+  `BackingDraftReading.playedSectionGrooves`).
 - **Edit backing edits a song's whole file the same way** (`SongBacking`, its own `BackingSession` and draft, no `{key}`
   written), kept in `preferences/song-backing.json` beside the file's text it opened on, never the groovebox's slot: it
   opens a built-in the song or a section names alone as a copy and names it alone again while unchanged (`SongBackingText`), a song with no
@@ -105,7 +107,7 @@ rules are `ui/metronome/CLAUDE.md`'s).
 ## Pitch
 
 - **The grid names the shapes fingered**: the caller moves the song by `BackingPitch.shapeTransposition` before
-  `ChordProGrids.gridsOf`, so a guitar track's shape is the one `ui/chords` picks for that name (`{define}`, the
+  `ChordProPlays.playsOf`, so a guitar track's shape is the one `ui/chords` picks for that name (`{define}`, the
   player's pick, the app's first, for the standard guitar whatever the player's own instrument), and every note sounds
   `capo` higher. `backingPitchOf` is `ui/playing`'s rule: a capo raises the pitch, unless Capo keeps the key, when a
   capo put on moves the shapes down instead and only the file's `{capo}` counts.

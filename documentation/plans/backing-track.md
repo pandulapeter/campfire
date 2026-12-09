@@ -864,7 +864,7 @@ section while practicing it.
 
 The owner's (2026-12-09, on 100 Folk Celsius' Ohio, whose every verse and chorus repeats the intro's sixteen bars):
 play the whole song without a grid row over every sung line, the chords staying over their syllables; and a grid that
-is not shown, for a song with no intro to name. Under way; each part below is marked **Built** as it lands.
+is not shown, for a song with no intro to name. Under way; each part is marked **Built** as it lands.
 
 - **A lyric section names the grid it is sung over**: `{x_campfire_bars: Intro}`, or with a groove of its own
   `{x_campfire_bars: name="Intro" backing="folk"}` (read as a style line's value is: all quoted attributes, else the
@@ -908,6 +908,20 @@ is not shown, for a song with no intro to name. Under way; each part below is ma
 - Strings in every language, breadcrumbs (kinds and counts), unit tests for the reader, the writers, the plays, and the
   matching, and a UI test: a verse sung over the intro plays from its chip, its chord lit and its line followed, and a
   hidden grid is not drawn.
+
+**Built (part 1 of 3: the format, the plays, and the loop; no UI yet, so hidden grids are still drawn):** the
+directive (`ChordProBlock.Section.sungOver`, a `SungOver` of name, groove, and ordinal), the hidden attribute
+(`ChordProLine.Grid.isHidden`, `PlayableGrid.isHidden`, `GridSection.isHidden`, `ChordProGridSections.withHidden`), the
+one heard order (`ChordProPlays.playsOf`, read by `backingLoopOf`, `songGridBackingOf`, and the chord lane), the
+matching (`ChordProSungBars.of`, `SungBars.chordAt`/`lineAt`), and the text side (`ChordProSungSections`: `sectionsOf`,
+`withSungOver`, `withSungGroove`, `groovesOf`; grid relabels and removals carry the directives; groove renames and
+removals reach their `backing`). The song's screen plays a sung section through `SongBackingSection.sung`,
+`SongGridBacking.firstBarOfSung`/`grooveOfSung`, and `SongSectionGrooves.pickSung`. Decided in building: the ordinal
+counts only the directives that took effect (a section holding a grid line has no `sungOver` at all), the first
+readable directive of a section counts, a directive read between sections heads whichever section opens next, an
+unlabelled grid is named by its section's label before its kind, and a recall of a chorus holding a grid adds no play.
+A section is addressed for writing by its index among the sections the file writes once (`LyricSection.section`, the
+parser's own `SectionGroup`s), so the writer never re-derives where a section begins.
 
 **Reaches step 10:** a span is a play, so a sung section's tempo is the one in force at its own place and its meter its
 grid's; the directive stands inside its section, so the section edits that must learn to carry `{tempo}` and `{time}`

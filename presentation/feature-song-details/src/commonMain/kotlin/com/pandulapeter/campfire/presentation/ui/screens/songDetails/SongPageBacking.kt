@@ -116,13 +116,16 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
     val pending = controls.playback.pending.collectAsStateWithLifecycle()
     return remember(controls, grids, page.fileName) {
         fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value.takeIf { playingSong.value == page.fileName }
-        fun litBar() = heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt)
+        fun heardBar() = heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt)
+
+        // A grid lights only where it is heard at its own place, never while a lyric section is sung over it.
+        fun litBar() = heardBar()?.takeIf { it.sung == null }
         fun playStateOf(environments: List<Int>) = songSectionPlayStateOf(
             environments = environments,
             isThisSong = playingSong.value == page.fileName,
             isPlaying = isPlaying.value,
             heardBeat = heardBeat.value,
-            heardEnvironment = litBar()?.environment,
+            heard = heardBar(),
             pending = pending.value,
         )
         GridBacking(

@@ -36,4 +36,15 @@ class SongSectionGrooves(
             }
         }
     }
+
+    /**
+     * Gives the lyric section of the song [fileName] sung over a grid by its directive [sung] (its ordinal) [choice]'s
+     * groove, or its grid's where that is null, written into the directive.
+     */
+    fun pickSung(fileName: String, sung: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
+        println(if (choice == null) "Sung section's groove cleared" else "Sung section's groove picked: ${tab?.name?.lowercase()}")
+        messageSink.launchLibraryChange("pick a sung section's groove") {
+            songTextStore.editSongText(fileName) { text -> SongBackingText.withSungGroove(text, sung, choice) }
+        }
+    }
 }

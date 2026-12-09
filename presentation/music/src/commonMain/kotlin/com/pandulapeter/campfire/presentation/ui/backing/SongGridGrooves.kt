@@ -14,32 +14,50 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
+import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
- * What a song's backing is on song details: the groove each of its grids plays ([grooves], by the grid's environment),
- * the bars in the order the loop hears them ([heard], by which the loop's bar is found among the drawn ones), and the
- * meter the grooves are offered in ([timeSignature]).
+ * What a song's backing is on song details: the groove each of its grids plays ([grooves], by the grid's environment) and
+ * each lyric section sung over a grid ([sungGrooves], by its directive's ordinal), the bars in the order the loop hears
+ * them ([heard], by which the loop's bar is found among the drawn ones), and the meter the grooves are offered in
+ * ([timeSignature]).
  */
 @Immutable
 data class SongGridBacking(
     val grooves: Map<Int, SongGridGroove>,
     val heard: List<SongHeardBar>,
     val timeSignature: TimeSignature,
+    val sungGrooves: Map<Int, SongGridGroove> = emptyMap(),
 ) {
 
     /** The bar heard at the loop's bar [loopBar], or null where the loop holds none. */
     fun heardAt(loopBar: Int): SongHeardBar? = heard.takeIf { it.isNotEmpty() }?.let { it[loopBar.mod(it.size)] }
 
-    /** The loop's bar the first of the grids [environments] starts at, or null where none of them has a bar heard. */
-    fun firstBarOf(environments: List<Int>): Int? = heard.indexOfFirst { it.environment in environments }.takeIf { it >= 0 }
+    /**
+     * The loop's bar the first of the grids [environments] starts at where it is written (not where a section is sung over
+     * it), or null where none of them has a bar heard there.
+     */
+    fun firstBarOf(environments: List<Int>): Int? = heard.indexOfFirst { it.sung == null && it.environment in environments }.takeIf { it >= 0 }
+
+    /** The loop's bar the section whose directive is [sung] starts at, or null where it plays nothing. */
+    fun firstBarOfSung(sung: Int): Int? = heard.indexOfFirst { it.sung == sung }.takeIf { it >= 0 }
+
+    /** The groove the section whose directive is [sung] plays, or null where it plays nothing. */
+    fun grooveOfSung(sung: Int): SongGridGroove? = sungGrooves[sung]
 }
 
-/** A bar as it is heard, named by its grid, its written line, and its index there, as the drawn ones are. */
+/**
+ * A bar as it is heard, named by its grid, its written line, and its index there, as the drawn ones are, and, where it is
+ * heard under a lyric section sung over the grid, that section's directive's ordinal ([sung]), so that the grid lights
+ * only where it is heard: where [sung] is null.
+ *
+ * @param index The bar's index among its play's heard bars (`PlayableGrid.bars`), which `SungBars` reads.
+ */
 @Immutable
-data class SongHeardBar(val environment: Int, val line: Int, val bar: Int)
+data class SongHeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val index: Int = 0)
 
 /**
  * The groove one grid plays, as it plays it (`backingLoopOf`): its own where its start line names one that is there and
@@ -62,9 +80,9 @@ data class SongGridGroove(
  * are read, such a groove is named by its id.
  */
 fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<String, BackingStyle>>?): SongGridBacking? {
-    val grids = ChordProGrids.gridsOf(song)
-    if (grids.none { grid -> grid.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
-    val timeSignature = grids.first().time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
+    val plays = ChordProPlays.playsOf(song)
+    if (plays.none { play -> play.grid.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
+    val timeSignature = plays.first().grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
     fun resolved(name: String?): SongGridGroove? {
         val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         ChordProBacking.styleIn(text, trimmed)?.takeIf { it.fits(timeSignature) }?.let { own ->
@@ -83,9 +101,17 @@ fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<Stri
     val songs = resolved(ChordProBacking.styleNameOf(song.metadata))?.copy(isOwn = false)
         ?: SongGridGroove(name = null, isOwn = false, style = null, origin = null)
     val sectionGrooves = ChordProGridSections.groovesOf(text)
+    val gridGrooves = ChordProGrids.gridsOf(song).associate { grid -> grid.environment to resolved(sectionGrooves.getOrNull(grid.environment)) }
     return SongGridBacking(
-        grooves = grids.associate { grid -> grid.environment to (resolved(sectionGrooves.getOrNull(grid.environment)) ?: songs) },
-        heard = grids.flatMap { grid -> grid.bars.map { SongHeardBar(grid.environment, it.line, it.bar) } },
+        grooves = gridGrooves.mapValues { (_, groove) -> groove ?: songs },
+        heard = plays.flatMap { play ->
+            play.grid.bars.mapIndexed { index, bar -> SongHeardBar(play.grid.environment, bar.line, bar.bar, sung = play.sung, index = index) }
+        },
         timeSignature = timeSignature,
+        // A section sung over a grid plays its directive's groove as its own, else the grid's, else the song's.
+        sungGrooves = plays.mapNotNull { play ->
+            val sung = play.sung ?: return@mapNotNull null
+            sung to (resolved(play.groove) ?: gridGrooves[play.grid.environment]?.copy(isOwn = false) ?: songs)
+        }.toMap(),
     )
 }

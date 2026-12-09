@@ -91,6 +91,17 @@ class SongBackingPlaybackTest {
         assertEquals(1, metronome.stops)
     }
 
+    @Test
+    fun `a sung section plays from its first bar and is pending until it is heard`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        val sung = SongBackingSection(environments = emptyList(), firstBar = 4, sung = 0)
+        songBacking.play("song.cho", "$text\n\n{x_campfire_bars: Verse}\n[C]Words", playback, sung)
+        assertEquals(4, metronome.starts.single().accompaniment?.startBar)
+        assertEquals(6, metronome.starts.single().accompaniment?.bars)
+        metronome.beats.emit(beat(bar = 4))
+        assertNull(songBacking.pending.value)
+    }
+
     private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
 
     private fun TestScope.songBacking() = SongBackingPlayback(

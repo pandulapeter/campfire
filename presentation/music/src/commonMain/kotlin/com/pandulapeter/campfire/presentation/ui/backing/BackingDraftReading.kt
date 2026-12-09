@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -37,13 +38,19 @@ class BackingDraftReading(val text: String) {
     /** The groove each section names on its start line, by its environment; null for one playing the song's. */
     val sectionGrooves: List<String?> by lazy { ChordProGridSections.groovesOf(text) }
 
+    /** The groove each lyric section sung over a grid names in its `{x_campfire_bars}`, each once. */
+    val sungGrooves: List<String> by lazy { ChordProSungSections.groovesOf(text) }
+
+    /** Every groove a section names, a grid's or a sung one's: the grooves the sections play besides the song's. */
+    val playedSectionGrooves: Set<String> by lazy { sectionGrooves.filterNotNull().toSet() + sungGrooves }
+
     /**
      * Every groove of the chart a step grid can edit, each a style [text] defines, by name: the song's ([style]) first,
      * then the sections' own in the order the chart first names them. A section naming a built-in by its id alone, or
      * nothing [text] defines, has none here, and plays as `backingLoopOf` resolves it.
      */
     val grooves: List<BackingStyle> by lazy {
-        val own = sectionGrooves.filterNotNull().distinct().mapNotNull { ChordProBacking.styleIn(text, it)?.normalized() }
+        val own = playedSectionGrooves.mapNotNull { ChordProBacking.styleIn(text, it)?.normalized() }
         (listOfNotNull(style) + own).distinctBy { it.name }
     }
 

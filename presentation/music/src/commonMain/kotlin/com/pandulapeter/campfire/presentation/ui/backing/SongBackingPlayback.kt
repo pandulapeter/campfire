@@ -47,14 +47,14 @@ class SongBackingPlayback(
      */
     fun play(fileName: String, text: String, playback: SongPlayback, section: SongBackingSection) {
         if (_song.value == fileName && player.isPlaying.value) {
-            println("Song backing moved to grid ${section.environments.firstOrNull()}, bar ${section.firstBar}")
+            println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
             _pending.value = section
             player.moveTo(section.firstBar)
             return
         }
         // Another song's would otherwise be updated to this one's text rather than started over.
         if (player.isPlaying.value) player.stop()
-        println("Song backing played from grid ${section.environments.firstOrNull()}, bar ${section.firstBar}")
+        println("Song backing played from ${section.named()}, bar ${section.firstBar}")
         _song.value = fileName
         _pending.value = section
         player.start(sourceOf(text, playback), startBar = section.firstBar)
@@ -80,6 +80,8 @@ class SongBackingPlayback(
             stop()
         }
     }
+
+    private fun SongBackingSection.named() = if (sung != null) "sung section $sung" else "grid ${environments.firstOrNull()}"
 
     private fun stop() {
         _song.value = null

@@ -28,7 +28,8 @@ data class BackingLoopGroove(
 )
 
 /**
- * The heard bars of one section of a [BackingLoop]: the grid [environment] (as `PlayableGrid.environment` numbers it),
+ * The heard bars of one play of a [BackingLoop]: the grid [environment] (as `PlayableGrid.environment` numbers it), at its
+ * own place or, where [sung] is not null, at the place of the lyric section whose directive has that ordinal (`SongPlay`),
  * from the loop's bar [firstBar], [bars] of them, played in the loop's groove at [groove] ([BackingLoop.grooves]).
  */
 data class BackingLoopSpan(
@@ -36,6 +37,7 @@ data class BackingLoopSpan(
     val firstBar: Int,
     val bars: Int,
     val groove: Int,
+    val sung: Int? = null,
 )
 
 /** A style a name resolved to, and what the breadcrumbs and the mix call it. */

@@ -49,37 +49,45 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
   the song view cuts it into runs there, so a repeat across any of them plays as one. Two environments are two grids,
   one with no bar (a strum row alone, an empty one) is not offered, and a recalled chorus adds none.
 - **One loop has one time signature and one tempo**: a grid plays at the `{tempo}` and `{time}` in force at its first
-  line (the model's plain strings, the header's where the body names none); one written inside it changes nothing
-  heard.
-- **A heard bar is matched to a drawn one** by the grid's `environment`, the bar's `line`, and its `bar`, which are the
-  drawn line's `ChordProLine.Grid.environment` and `line` (numbered by the parser over the environment, empty ones not
-  counted) and the bar's index on that line; no cutting into runs or sections changes them. A recalled chorus draws the
-  same lines again, so the bar lights in both.
-- **Chord names are the given song's**, never transposed here: given the song the song view draws (moved by
-  `ChordProTransposer.transpose`, which applies the song's `{transpose}`, mid-song ones included), they are the ones
-  drawn. The song view reads each run's bars by itself, so a `%%` covering the first bar after a blank line, and the
-  common bar length of an empty bar's width, are read per run there and per environment in playing.
+  line; one written inside it changes nothing heard.
+- **A heard bar is matched to a drawn one** by `environment`, `line` (the parser's, over the environment, empty ones
+  not counted), and `bar` (its index on the line); no cutting into runs changes them. A recalled chorus lights too.
+- **Chord names are the given song's**, never transposed here. The song view reads each run's bars by itself, so a
+  `%%` after a blank line, and an empty bar's width, are read per run there and per environment in playing.
+
+## Sung over a grid, and hidden grids
+
+- **`ChordProPlays.playsOf` is the one heard order** (the loop, the song's screen, the chord lane): each grid not hidden
+  at its first line, each section's `SungOver` grid again at the section's first piece, a recall of a sung chorus once
+  more. A play is named by its grid's `environment` and `sung` (the directive's ordinal, null at the grid's own place).
+- **`{x_campfire_bars}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
+  opened (`SectionGroup`); the first readable one counts; ignored (no `SungOver`, no ordinal) in a section holding a
+  grid line. Ordinals count the directives that took effect, in file order. A name is a grid's label, else for an
+  unlabelled one its section's label, else its kind (`intro`); first match, any case, trimmed; none plays nothing.
+- **`x_campfire_hidden="true"`** on a grid's start line (`GridSectionHiding`): any other value is shown.
+- `ChordProSungBars` matches a section's chords to its grid's changes (neighbours of one name merged on both sides;
+  silence inside the grid a change) for display alone.
+- `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
+  parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
+  unnamed paragraph's first line. Relabelling a grid renames the directives that found it; removing it removes them; a
+  groove renamed or removed reaches their `backing`, which counts as played.
 
 ## Writing: the chord lane
 
-`ChordProGridWriter` reads (`barsOf`) and edits (`withBar`, `withBarAdded`, `withBarRemoved`) one grid of a text for the
-Backing screen's chord lane; its KDoc and tests pin the details.
+`ChordProGridWriter` reads and edits one grid of a text for the chord lane.
 
 - **The lane is the written bars, never the heard ones**, named as `GridPlayedBar` names them, so the bar heard lights
   its lane bar. Repeats, voltas, counts, `%`, and `%%` stay as written, and an edit inside a repeat changes every pass.
-- **Every other line, and every other character of an edited line, is kept**, as `BackingEdit` keeps them; writing
-  what was read changes no byte, and writing anything twice changes nothing.
+- **Every other line and character is kept**; writing what was read, or anything twice, changes nothing.
 - **A strum row (`|S`) keeps its strokes under their bars**: its bar goes and comes with the chord bar, and cells are
   spread over the strum bar's count where they divide it (`C G` over four strokes is `C . G .`). A `|s` row is left.
 - The grid's last bar is never removed: a grid with no line would renumber the ones after it.
 
 ## Writing: sections
 
-`ChordProGridSections` reads a text's grids as the named sections of a chart (the Backing screen's) and edits them: a
-label, the passes, a bar appended, a section added, duplicated, moved, or removed; its KDoc and tests pin the details.
+`ChordProGridSections` reads a text's grids as the named sections of a chart and edits them.
 
-- **A section is a standard labelled grid** (`{start_of_grid: Chorus}`), numbered as the song view numbers its grids,
-  so nothing about it is Campfire's. A label is written as the plain argument where ChordPro's reader too reads it back
+- **A section is a standard labelled grid** (`{start_of_grid: Chorus}`). A label is written as the plain argument where ChordPro's reader too reads it back
   as the label alone (`GridShapes.isPlainLabel`: no `"` or `=`, no space around it, nothing it takes for a shape, such
   as `4x2` or `2 Chorus`), else as `label="…"`. A start line holding attributes keeps them, the label among them, and
   a bare value's shape is made a `shape` attribute (`{start_of_grid: 2 Chorus}` relabelled `shape="2" label="Verse"`),

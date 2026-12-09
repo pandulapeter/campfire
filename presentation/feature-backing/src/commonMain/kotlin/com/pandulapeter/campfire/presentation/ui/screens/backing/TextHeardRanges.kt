@@ -11,9 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProHeardRanges
-import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.presentation.ui.chart.HeardBar
+import com.pandulapeter.campfire.presentation.ui.chart.heardBarsOf
 import com.pandulapeter.campfire.presentation.ui.chordProField.HeardHighlights
 
 /**
@@ -34,7 +34,7 @@ internal class TextHeardRanges(
         /** The ranges of [text], read into [song], whose style's steps are counted [gridSteps] to a bar. Reads the whole text. */
         fun of(text: String, song: ChordProSong, gridSteps: Int) = TextHeardRanges(
             text = text,
-            heard = ChordProGrids.gridsOf(song).flatMap { grid -> grid.bars.map { HeardBar(grid.environment, it.line, it.bar) } },
+            heard = heardBarsOf(song),
             ranges = ChordProHeardRanges.of(text, ChordProBacking.styleNameOf(song.metadata)),
             gridSteps = gridSteps,
         )
@@ -49,7 +49,7 @@ internal class TextHeardRanges(
  */
 internal fun heardHighlightsOf(ranges: TextHeardRanges, heardStep: HeardStep, lightsTracks: Boolean): HeardHighlights {
     val bar = ranges.heard.takeIf { it.isNotEmpty() }?.let { heard ->
-        heard[heardStep.loopBar.mod(heard.size)].let { ranges.ranges.barRange(it.environment, it.line, it.bar) }
+        heard[heardStep.loopBar.mod(heard.size)].takeIf { it.sung == null }?.let { ranges.ranges.barRange(it.environment, it.line, it.bar) }
     }
     val steps = if (!lightsTracks) emptyList() else ranges.ranges.tracks.mapNotNull { bars ->
         val patternBar = bars.getOrNull(heardStep.barIntoSection.mod(bars.size.coerceAtLeast(1))) ?: return@mapNotNull null

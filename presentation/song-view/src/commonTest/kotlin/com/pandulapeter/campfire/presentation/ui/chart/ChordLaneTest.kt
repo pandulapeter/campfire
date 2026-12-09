@@ -62,6 +62,14 @@ class ChordLaneTest {
         assertEquals(listOf(0, 0, 1), (0..2).map { lane.sectionOf(lane.litBarOf(it)!!) })
     }
 
+    @Test
+    fun `a section sung over a grid lights nothing on the lane while it is heard`() {
+        val text = "{start_of_grid: Intro}\n| C . | G . |\n{end_of_grid}\n\n{x_campfire_bars: Intro}\n[C]Words\n"
+        val lane = chordLaneOf(text)!!
+        assertEquals(listOf(0, 1, null, null, 0), (0..4).map { lane.litBarOf(it) })
+        assertEquals(null, lane.litPassOf(2))
+    }
+
     /** A grid of a strum row alone, which has no written bar, so the lane leaves it out. */
     private val strumOnly = "{start_of_grid}\n|S d u d u |\n{end_of_grid}"
 

@@ -29,7 +29,17 @@ class SongSectionPlayStateTest {
         pending: SongBackingSection? = null,
         isThisSong: Boolean = true,
         isPlaying: Boolean = true,
-    ) = songSectionPlayStateOf(environments, isThisSong, isPlaying, heardBeat, heardEnvironment, pending)
+        sung: Int? = null,
+        heardSung: Int? = null,
+    ) = songSectionPlayStateOf(
+        environments = environments,
+        isThisSong = isThisSong,
+        isPlaying = isPlaying,
+        heardBeat = heardBeat,
+        heard = heardEnvironment?.let { SongHeardBar(environment = it, line = 0, bar = 0, sung = heardSung) },
+        pending = pending,
+        sung = sung,
+    )
 
     @Test
     fun `every chip plays while the song does not`() {
@@ -56,5 +66,20 @@ class SongSectionPlayStateTest {
         val pending = SongBackingSection(chorus, firstBar = 4)
         assertEquals(BackingPlayState.Starting, stateOf(chorus, heardBeat = beat(bar = 1), heardEnvironment = 0, pending = pending))
         assertEquals(BackingPlayState.Playing, stateOf(verse, heardBeat = beat(bar = 1), heardEnvironment = 0, pending = pending))
+    }
+
+    @Test
+    fun `a sung section stops the backing only while it is sung and its grid’s own chip does not`() {
+        assertEquals(BackingPlayState.Playing, stateOf(emptyList(), heardBeat = beat(bar = 5), heardEnvironment = 0, sung = 1, heardSung = 1))
+        assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), heardBeat = beat(bar = 5), heardEnvironment = 0, sung = 2, heardSung = 1))
+        assertEquals(BackingPlayState.Stopped, stateOf(verse, heardBeat = beat(bar = 5), heardEnvironment = 0, heardSung = 1))
+        assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), heardBeat = beat(bar = 5), heardEnvironment = 0, sung = 1))
+    }
+
+    @Test
+    fun `a sung section pressed shows the wait and a grid of the same environments does not`() {
+        val pending = SongBackingSection(environments = emptyList(), firstBar = 8, sung = 0)
+        assertEquals(BackingPlayState.Starting, stateOf(emptyList(), pending = pending, sung = 0))
+        assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), pending = pending, sung = 1))
     }
 }
