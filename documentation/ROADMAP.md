@@ -13,7 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## In progress
 - Check debug build Dropbox redirect on Android from the Onboarding screen (with process death too)
-- Inactive Tuner / Metronome FABs on the Song detail screen don't have enough contrast with some light themes
 - **Google Drive sync**, as a second provider beside Dropbox. Built and on `main`, offered by every build with its keys
   (the next release ships it, with the website's `drive-links` branch); every live check done.
   Plan: [google-drive-sync.md](plans/google-drive-sync.md)
