@@ -64,15 +64,17 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindOf
 import com.pandulapeter.campfire.presentation.ui.sections.sectionLabelOf
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What a section's head opens: its name (a kind, or Other, its own), the groove it plays (a pill naming its [groove], or
- * the song's, that opens the caller's groove picker), how many times it plays (where its repeats are not written in its
- * bars, which it then says), whether the song shows it where that can be chosen, Duplicate, Move up and Move down where
- * the section can move, with
+ * What a section's head opens: its name (a kind, or Other, its own), whether the song shows it where that can be chosen,
+ * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), the groove it plays (a pill naming
+ * its [groove], or the song's, that opens the caller's groove picker, offering the grooves of its meter, which is why it
+ * comes after the time signature), how many times it plays (where its repeats are not written in its
+ * bars, which it then says), Duplicate, Move up and Move down where the section can move, with
  * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
  * next beat, so the close button only closes it.
  *
@@ -80,6 +82,8 @@ import org.jetbrains.compose.resources.painterResource
  * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
  * @param isShown Whether the song draws and plays it by itself (not [com.pandulapeter.campfire.chordpro.grid.GridSection.isHidden]),
  *   or null where that is not offered: the Backing screen's own draft, which is no song.
+ * @param timing Its tempo and time signature, and which of them are its own.
+ * @param onTempoChanged Sets its tempo, or takes its own away where that is null.
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
 @Composable
@@ -89,6 +93,7 @@ fun BackingSectionSheet(
     groove: String?,
     passes: Int?,
     isShown: Boolean?,
+    timing: SectionTiming,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     canRemove: Boolean,
@@ -96,6 +101,8 @@ fun BackingSectionSheet(
     onGrooveClicked: () -> Unit,
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
+    onTempoChanged: (bpm: Int?) -> Unit,
+    onTimeSignatureChanged: (TimeSignature) -> Unit,
     onDuplicate: () -> Unit,
     onMoved: ((offset: Int) -> Unit)?,
     onRemove: () -> Unit,
@@ -133,6 +140,7 @@ fun BackingSectionSheet(
                 onCheckedChange = onShownChanged,
             )
         }
+        SectionTimingControls(timing = timing, onTempoChanged = onTempoChanged, onTimeSignatureChanged = onTimeSignatureChanged)
         val grooveTitle = stringResource(Res.string.backing_groove)
         SettingsSectionTitle(text = grooveTitle)
         PickerChip(

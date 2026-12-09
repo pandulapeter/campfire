@@ -57,6 +57,7 @@ internal fun SungSectionSheetHost(
         SungGroovePicker(
             ordinal = ordinal,
             groove = backing.groove,
+            timeSignature = reading.timeSignatureOf(lyric.grid),
             reading = reading,
             grooves = grooves,
             session = session,

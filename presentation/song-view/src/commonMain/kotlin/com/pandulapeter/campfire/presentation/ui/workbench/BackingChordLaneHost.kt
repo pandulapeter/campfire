@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
 import com.pandulapeter.campfire.presentation.ui.chart.BackingSectionSheet
+import com.pandulapeter.campfire.presentation.ui.chart.SectionTiming
 import com.pandulapeter.campfire.presentation.ui.chart.BackingBarSheet
 import com.pandulapeter.campfire.presentation.ui.chart.BackingChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.editableCellsOf
@@ -49,7 +50,8 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 /**
  * The chord lane of the draft [reading] has read, a chart of its sections, and the sheet of the bar or the section opened in it. Every edit
  * goes through `ChordProGridWriter` or `ChordProGridSections` into the
- * draft's text as it is when the edit runs ([onDraftChanged]), its lane read again from it, which the player takes from the next beat, the loop keeping its place. The bar lit
+ * draft's text as it is when the edit runs ([onDraftChanged], one undo step with the edit before it where both name the
+ * same merge), its lane read again from it, which the player takes from the next beat, the loop keeping its place. The bar lit
  * is the one the last beat heard was in, so it moves a beat at a time, never per frame. Chords are drawn in the reader's
  * notation and picked among the keys spelled as they asked, as the Chords tab lists them. On a song ([isSong]) the
  * sections keep their order and the chart is the song's parts, its lyric sections each a row opening its own sheet
@@ -66,14 +68,14 @@ internal fun BackingChordLaneHost(
     readingOf: (text: String) -> BackingDraftReading,
     grooves: BackingGrooves,
     session: BackingSession,
-    onDraftChanged: (change: (String) -> String) -> Unit,
+    onDraftChanged: (merge: Any?, change: (String) -> String) -> Unit,
     isSong: Boolean,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
-    val lane = remember(reading) { chordLaneOf(reading) } ?: return FirstSectionButton(isSong = isSong, onDraftChanged = onDraftChanged)
+    val lane = remember(reading) { chordLaneOf(reading) } ?: return FirstSectionButton(isSong = isSong, onDraftChanged = { onDraftChanged(null, it) })
     val beat = heardBeat.collectAsStateWithLifecycle()
     // Derived, and read only by the lane, so a beat recomposes nothing here (nor an open sheet) and the lane only when the
     // lit bar or pass changes. The lane and the loop are keys rather than updated states, so a new draft's lit bar is
@@ -88,16 +90,17 @@ internal fun BackingChordLaneHost(
     // The lane as it was when Remove was pressed, drawn until the sheet has slid out: the bar's index then names the
     // next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
-    val change = { edit: ChordLane.(String) -> String ->
+    val changeMerged = { merge: Any?, edit: ChordLane.(String) -> String ->
         if (removedFrom == null) {
-            onDraftChanged { current ->
+            onDraftChanged(merge) { current ->
                 val changed = chordLaneOf(readingOf(current))?.edit(current) ?: current
                 if (changed == current) current else BackingDraftText.withoutGroovesLeft(current, changed)
             }
         }
     }
+    val change = { edit: ChordLane.(String) -> String -> changeMerged(null, edit) }
     val changeText = { edit: (String) -> String ->
-        onDraftChanged { current -> edit(current).let { if (it == current) current else BackingDraftText.withoutGroovesLeft(current, it) } }
+        onDraftChanged(null) { current -> edit(current).let { if (it == current) current else BackingDraftText.withoutGroovesLeft(current, it) } }
     }
     BarSheetHost(
         lane = lane,
@@ -118,7 +121,7 @@ internal fun BackingChordLaneHost(
         openedSection = openedSection,
         grooves = grooves,
         session = session,
-        change = change,
+        change = changeMerged,
         isSong = isSong,
         onMoved = if (isSong) null else { to: Int -> openedSection = to },
         onDismiss = { openedSection = null },
@@ -249,7 +252,7 @@ private fun SectionSheetHost(
     openedSection: Int?,
     grooves: BackingGrooves,
     session: BackingSession,
-    change: (edit: ChordLane.(String) -> String) -> Unit,
+    change: (merge: Any?, edit: ChordLane.(String) -> String) -> Unit,
     isSong: Boolean,
     onMoved: ((to: Int) -> Unit)?,
     onDismiss: () -> Unit,
@@ -268,13 +271,15 @@ private fun SectionSheetHost(
             onDismiss = { isPickingGroove = false },
         )
     }
-    val edit = { action: ChordLane.(String) -> String -> if (!isRemoved) change(action) }
+    val editMerged = { merge: Any?, action: ChordLane.(String) -> String -> if (!isRemoved) change(merge, action) }
+    val edit = { action: ChordLane.(String) -> String -> editMerged(null, action) }
     BackingSectionSheet(
         title = sectionTitleOf(section, index),
         label = section.label,
         groove = section.groove?.takeUnless { it == reading.style?.name },
         passes = section.passes,
         isShown = (!section.isHidden).takeIf { isSong },
+        timing = sectionTimingOf(reading, section.environment),
         canMoveUp = index > 0,
         canMoveDown = index < lane.sections.lastIndex,
         canRemove = isRemoved || lane.sections.size > 1,
@@ -290,6 +295,15 @@ private fun SectionSheetHost(
         onShownChanged = { isShown ->
             println(if (isShown) "Backing section shown in the song" else "Backing section hidden from the song")
             edit { current -> withShown(current, index, isShown) }
+        },
+        onTempoChanged = { bpm ->
+            println(if (bpm == null) "Backing section tempo reset" else "Backing section tempo set")
+            // A run of steps, taps, and typed values on one section's stepper is one undo step, as the song's tempo is.
+            editMerged(SectionTempoEdit(section.environment)) { current -> withTempo(current, index, bpm) }
+        },
+        onTimeSignatureChanged = { timeSignature ->
+            println("Backing section time signature set: $timeSignature")
+            edit { current -> withTimeSignature(current, index, timeSignature) }
         },
         onDuplicate = {
             println("Backing section duplicated")
@@ -312,5 +326,20 @@ private fun SectionSheetHost(
             removed = null
             onDismiss()
         },
+    )
+}
+
+/** What a section's tempo edits merge by: its grid, so a run of them on one section is undone as one. */
+private data class SectionTempoEdit(val environment: Int)
+
+/** The tempo and time signature of the grid [environment] as its sheet shows them. */
+private fun sectionTimingOf(reading: BackingDraftReading, environment: Int): SectionTiming {
+    val timing = reading.sectionTimings.getOrNull(environment)
+    return SectionTiming(
+        bpm = reading.tempoOf(environment),
+        timeSignature = reading.timeSignatureOf(environment),
+        isOwnTempo = timing?.hasOwnTempo == true,
+        isOwnTime = timing?.hasOwnTime == true,
+        isOpening = timing?.isOpening != false,
     )
 }

@@ -36,8 +36,9 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 /**
  * What the draft is played as, a row at the head of the groove ([BackingGroovePart]), under its name, the grid's width:
  * the style, named on a pill opening the groove picker ([GroovePickerSheet]: the built-ins, the library's grooves, and
- * the songs' own styles of the grid's meter; a style picked is a copy loaded onto the draft, never a link); the time
- * signature, on a pill opening the shared picker in a sheet, every pick of one opening passed with it
+ * the songs' own styles of the meter of the groove edited, [grooveTimeSignature]; a style picked is a copy loaded onto the
+ * draft, never a link); the song's time signature, on a pill opening the shared picker in a sheet, every pick of one
+ * opening passed with it
  * ([TimeSignatureSheetOpening]). The style pill gives up its width first. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
  */
@@ -49,6 +50,7 @@ internal fun BackingSettingsRow(
     origin: GrooveOrigin?,
     choices: GrooveChoices?,
     timeSignature: TimeSignature,
+    grooveTimeSignature: TimeSignature,
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onNewGroove: () -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
@@ -60,7 +62,7 @@ internal fun BackingSettingsRow(
             choices = choices,
             style = style,
             origin = origin,
-            timeSignature = timeSignature,
+            timeSignature = grooveTimeSignature,
             onPicked = onGroovePicked,
             onNewGroove = onNewGroove,
             onDismiss = { isPickerOpen = false },

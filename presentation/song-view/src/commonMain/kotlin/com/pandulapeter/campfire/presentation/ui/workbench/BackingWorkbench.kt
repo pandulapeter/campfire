@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
+import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
@@ -219,7 +220,7 @@ private fun BackingVisualPage(
             StyleControls(
                 modifier = modifier,
                 style = style,
-                allGrooves = reading.grooves,
+                allGrooves = reading.grooves.filter { it.fits(reading.timeSignature) },
                 origin = origin,
                 grooves = grooves,
                 timeSignature = reading.timeSignature,
@@ -249,7 +250,8 @@ private fun BackingVisualPage(
 
 /**
  * The style and time signature pills, at the groove's head, each pick written into the session's text: a style picked
- * replaces the groove edited ([BackingSession.pick]), and a time signature refits every groove of the text ([allGrooves]).
+ * replaces the groove edited ([BackingSession.pick]), and a time signature refits every groove of the text in the song's
+ * meter ([allGrooves]), a section in a meter of its own keeping its grooves.
  */
 @Composable
 private fun StyleControls(
@@ -268,6 +270,8 @@ private fun StyleControls(
     origin = origin,
     choices = grooves.choices.collectAsStateWithLifecycle().value,
     timeSignature = timeSignature,
+    // A section in a meter of its own plays grooves of that meter, so its groove is replaced by one of them.
+    grooveTimeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: timeSignature,
     onGroovePicked = session::pick,
     onNewGroove = rememberNewGroove(session),
     onTimeSignatureChanged = { picked, opening ->

@@ -15,8 +15,10 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
+import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
+import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.chordpro.grid.SungSuggestion
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -74,6 +76,17 @@ class BackingDraftReading(val text: String) {
 
     /** The time signature the grid plays in, as `backingLoopOf` reads it: 4/4 where it names none. */
     val timeSignature: TimeSignature by lazy { firstGrid?.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME }
+
+    /** The tempo and time signature each grid plays in, by its environment ([ChordProSectionTimings.timingsOf]). */
+    val sectionTimings: List<GridSectionTiming> by lazy { ChordProSectionTimings.timingsOf(text) }
+
+    /** The tempo the grid [environment] plays at, as `backingLoopOf` reads it: [tempo] where it names none of its own. */
+    fun tempoOf(environment: Int?): Int =
+        environment?.let(sectionTimings::getOrNull)?.tempo?.let(ChordProTempo::parse)?.let(MetronomePattern::coerceBpm) ?: tempo
+
+    /** The time signature the grid [environment] plays in, as `backingLoopOf` reads it: [timeSignature] where it names none. */
+    fun timeSignatureOf(environment: Int?): TimeSignature =
+        environment?.let(sectionTimings::getOrNull)?.time?.let(TimeSignature::parse) ?: timeSignature
 
     /** The `{key}` [text] names, or null where it names none. */
     val namedKey: String? by lazy { song.metadata.key?.trim()?.takeIf { it.isNotEmpty() } }

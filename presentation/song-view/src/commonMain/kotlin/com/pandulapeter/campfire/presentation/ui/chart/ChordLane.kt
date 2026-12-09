@@ -13,20 +13,26 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridWriter
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.GridLaneBar
 import com.pandulapeter.campfire.chordpro.grid.GridSection
+import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 
 /**
  * The draft's chord lane, a chart of its sections (its grids, as `ChordProGridSections` reads and edits them), and the
  * bars in the order they are heard, every section after the one before, by which the bar the loop plays is found among
- * the written ones. A bar is named by its index among [bars], every section's bars one after another.
+ * the written ones. A bar is named by its index among [bars], every section's bars one after another. Each grid's tempo
+ * and time signature are [timings], by its environment.
  */
 @Immutable
 data class ChordLane(
     val sections: List<GridSection>,
     private val heard: List<HeardBar>,
+    val timings: List<GridSectionTiming> = emptyList(),
 ) {
 
     /** Every section's written bars, one after another. */
@@ -146,6 +152,19 @@ data class ChordLane(
         return ChordProGridSections.withSectionMoved(text, from.environment, to.environment - from.environment)
     }
 
+    /**
+     * The text with the section at [section] played at [bpm], every other section as it was; a section with a tempo of
+     * its own goes back to the one in force before it where [bpm] is null ([ChordProSectionTimings.withTempo]).
+     */
+    fun withTempo(text: String, section: Int, bpm: Int?) = sections.getOrNull(section)?.let {
+        ChordProSectionTimings.withTempo(text, it.environment, bpm?.toString(), songTempo = MetronomePattern.DEFAULT_BPM.toString())
+    } ?: text
+
+    /** The text with the section at [section] played in [timeSignature], every other section as it was. */
+    fun withTimeSignature(text: String, section: Int, timeSignature: TimeSignature) = sections.getOrNull(section)?.let {
+        ChordProSectionTimings.withTime(text, it.environment, timeSignature.toString(), songTime = TimeSignature.COMMON_TIME.toString())
+    } ?: text
+
     /** The text without the section at [section]; the writer keeps the last one. */
     fun withSectionRemoved(text: String, section: Int) =
         sections.getOrNull(section)?.let { ChordProGridSections.withSectionRemoved(text, it.environment) } ?: text
@@ -187,5 +206,5 @@ fun chordLaneOf(text: String): ChordLane? = chordLaneOf(BackingDraftReading(text
 /** [chordLaneOf] the text [reading] has read, its grids taken from the reading's one parse. */
 fun chordLaneOf(reading: BackingDraftReading): ChordLane? {
     val sections = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
-    return ChordLane(sections = sections, heard = heardBarsOf(reading.song))
+    return ChordLane(sections = sections, heard = heardBarsOf(reading.song), timings = reading.sectionTimings)
 }

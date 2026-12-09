@@ -82,7 +82,7 @@ internal fun BackingChartPart(
             readingOf = edits::readingOf,
             grooves = grooves,
             session = session,
-            onDraftChanged = { change -> edits.change(change = change) },
+            onDraftChanged = { merge, change -> edits.change(merge = merge, change = change) },
             isSong = isSong,
         )
     }

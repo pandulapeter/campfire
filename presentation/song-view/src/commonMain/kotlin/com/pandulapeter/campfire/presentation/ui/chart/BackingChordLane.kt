@@ -20,10 +20,13 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_unsung
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import sh.calvin.reorderable.ReorderableColumn
 
 /**
@@ -200,6 +203,7 @@ private fun LaneSection(
         title = sectionTitleOf(section, index),
         passes = section.passes,
         groove = section.groove?.takeUnless { it == songGroove },
+        timing = sectionTimingOf(lane.timings.getOrNull(section.environment)),
         litPass = lit.pass.takeIf { isLit },
         isLit = isLit,
         isReorderable = isReorderable,
@@ -224,6 +228,18 @@ private fun hiddenNotesOf(isSungOver: Boolean) = listOfNotNull(
     stringResource(Res.string.backing_hidden),
     stringResource(Res.string.backing_hidden_unsung).takeUnless { isSungOver },
 )
+
+/**
+ * What a section's head says of its own tempo and time signature (`{tempo}` and `{time}` lines standing before it), as
+ * the dock names a tempo: "90 BPM · 3/4"; null where it has neither, playing on in the one before it.
+ */
+@Composable
+private fun sectionTimingOf(timing: GridSectionTiming?): String? {
+    if (timing == null) return null
+    val tempo = timing.tempo?.takeIf { timing.hasOwnTempo }?.let { stringResource(Res.string.song_details_tempo, it) }
+    val time = timing.time?.takeIf { timing.hasOwnTime }
+    return listOfNotNull(tempo, time).takeIf { it.isNotEmpty() }?.joinIsolated(" · ")
+}
 
 /** Where a section's drag handle was last placed, read only by its drag's gesture, never in composition. */
 private class HandleCoordinates {

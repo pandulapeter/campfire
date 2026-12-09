@@ -88,8 +88,8 @@ internal fun DraggedSection(
 
 /**
  * A section's name over its bars: the times it plays beside it where it plays more than once (the pass heard, while it
- * plays), an eye crossed out before it where it is hidden ([isHidden]), under it its [notes] and the [groove] it plays
- * where that is not the song's, the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
+ * plays), an eye crossed out before it where it is hidden ([isHidden]), under it its [notes], the [groove] it plays
+ * where that is not the song's, and its [timing] where it has a tempo or a time signature of its own, the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
  * that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars. Lit while
  * one of its bars is heard.
  */
@@ -100,6 +100,7 @@ internal fun SectionHead(
     title: String,
     passes: Int?,
     groove: String?,
+    timing: String?,
     litPass: Int?,
     isLit: Boolean,
     isReorderable: Boolean,
@@ -127,6 +128,7 @@ internal fun SectionHead(
         title = title,
         passes = passes,
         groove = groove,
+        timing = timing,
         litPass = litPass,
         isLit = isLit,
         isHidden = isHidden,
@@ -142,7 +144,8 @@ internal fun SectionHead(
 }
 
 /**
- * The name and the times it plays, then the [notes] and the groove under them, read as one heading. It is no button: in a
+ * The name and the times it plays, then the [notes], the groove, and the [timing] (a tempo and a time signature of its
+ * own) under them, read as one heading. It is no button: in a
  * section's head its long press lifts the section (the caller's [modifier]), and the pencil after it opens the sheet. A
  * row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
@@ -156,6 +159,7 @@ internal fun SectionName(
     isLit: Boolean,
     isHidden: Boolean = false,
     notes: List<String> = emptyList(),
+    timing: String? = null,
     isMerged: Boolean = true,
 ) = Column(
     modifier = modifier
@@ -204,26 +208,32 @@ internal fun SectionName(
     notes.forEach { note ->
         Text(text = note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
-    // The last groove named is kept while its line folds away, so that it leaves with its name.
-    val shownGroove = remember { ShownGroove() }
-    if (groove != null) shownGroove.name = groove
+    FoldingLine(text = groove)
+    FoldingLine(text = timing)
+}
+
+/** A line of a head under its name, folding in and out with [text], which it keeps while it folds away. */
+@Composable
+private fun FoldingLine(text: String?) {
+    val shown = remember { ShownLine() }
+    if (text != null) shown.text = text
     AnimatedVisibility(
-        visible = groove != null,
+        visible = text != null,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        val name = shownGroove.name
+        val line = shown.text
         Text(
-            text = name,
-            style = nameStyle(name, MaterialTheme.typography.bodySmall),
-            color = colors.onSurfaceVariant,
+            text = line,
+            style = nameStyle(line, MaterialTheme.typography.bodySmall),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-/** The groove a head last named. */
-private class ShownGroove {
-    var name = ""
+/** The text a head's line last showed. */
+private class ShownLine {
+    var text = ""
 }
 
 /** The height of the head's top line: a touch target's, as the handle's and the pencil's are. */

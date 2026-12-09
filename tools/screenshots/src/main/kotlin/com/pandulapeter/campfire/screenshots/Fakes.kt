@@ -170,10 +170,12 @@ internal class SilentMetronome : Metronome {
 
     /**
      * Reports the beat at [beatIndex] of the bar as heard, which the beat row and the app bar's mark light up for, in the
-     * loop's bar [accompanimentBar] where a backing plays.
+     * loop's bar [accompanimentBar] where a backing plays, in that bar's time signature and tempo, as the engine hands a
+     * beat out.
      */
     fun beat(beatIndex: Int, accompanimentBar: Int? = null) {
         val pattern = (_playback.value as? MetronomePlayback.Playing)?.pattern ?: return
+        val span = accompanimentBar?.let { pattern.accompaniment?.spanAt(it) }
         _beats.tryEmit(
             MetronomeBeat(
                 beatIndex = beatIndex,
@@ -181,6 +183,8 @@ internal class SilentMetronome : Metronome {
                 level = pattern.beatLevel(beatIndex),
                 isSubdivision = false,
                 accompanimentBar = accompanimentBar,
+                timeSignature = span?.timeSignature ?: pattern.timeSignature,
+                bpm = span?.bpm ?: pattern.bpm,
             ),
         )
     }

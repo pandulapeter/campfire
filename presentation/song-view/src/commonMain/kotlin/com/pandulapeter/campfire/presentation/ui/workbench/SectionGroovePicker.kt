@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 
 /**
  * The groove picker of a [section] (its sheet's Groove pill): the song's groove first, the default, which takes the
- * section's own groove away, then every groove of the meter, a copy of the one picked written for the section alone
+ * section's own groove away, then every groove of its meter, a copy of the one picked written for the section alone
  * ([BackingSession.pickForSection]). No New groove: a section starts one from the groove part, once it plays another.
  */
 @Composable
@@ -37,7 +37,7 @@ internal fun SectionGroovePicker(
         choices = choices,
         style = groove?.let { name -> reading.grooves.firstOrNull { it.name == name } },
         origin = session.draft.originOf(groove),
-        timeSignature = reading.timeSignature,
+        timeSignature = reading.timeSignatureOf(section.environment),
         onPicked = { choice, tab -> session.pickForSection(section.environment, choice, tab) },
         onNewGroove = null,
         isSongsGroovePicked = groove == null,

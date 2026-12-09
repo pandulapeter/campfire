@@ -24,7 +24,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * The step being heard, [steps] to a bar of [beats], or none while nothing plays or the count-in does, as a state that
+ * The step being heard, [steps] to a bar of [beats] (as many to a beat in a bar of another meter, counted by the beats
+ * of the bar heard: a section in a meter of its own), or none while nothing plays or the count-in does, as a state that
  * only drawing reads (the step grid's cells, the Text side's highlights), so a step recomposes nothing: read in a
  * composition, the coroutine's write would recompose every row of the grid once a step. Woken a step at a time, and
  * nothing waits on a frame once the beat's last step is lit: a loop asking for every frame would keep the screen from
@@ -54,17 +55,19 @@ internal fun rememberHeardStep(heardBeat: StateFlow<MetronomeBeat?>, loop: Backi
             while (true) {
                 val playing = currentLoop ?: break
                 val bpm = beat.bpm
+                val beats = beat.timeSignature.beats.coerceAtLeast(1)
+                val steps = (currentSteps * beats / currentBeats.coerceAtLeast(1)).coerceAtLeast(1)
                 heardStep.value = heardStepOf(
                     loopBar = loopBar,
                     barIntoSection = playing.barsIntoSection.let { it.getOrNull(loopBar.mod(it.size.coerceAtLeast(1))) } ?: loopBar,
                     beatIndex = beat.beatIndex,
                     millisSinceBeat = millisSinceBeat,
                     bpm = bpm,
-                    beats = currentBeats,
-                    steps = currentSteps,
+                    beats = beats,
+                    steps = steps,
                 )
                 // Woken for the next step rather than every frame, and not at all once the beat's last step is lit.
-                delay(millisToNextStepOf(millisSinceBeat, bpm = bpm, beats = currentBeats, steps = currentSteps) ?: break)
+                delay(millisToNextStepOf(millisSinceBeat, bpm = bpm, beats = beats, steps = steps) ?: break)
                 millisSinceBeat = withFrameMillis { it } - heardAt
             }
         }

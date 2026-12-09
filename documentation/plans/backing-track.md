@@ -1085,7 +1085,7 @@ When it is built, the roadmap's "interactive editor beside the text" entry is re
   wrap from the last span to the first, the count-in in the first span's, an update across spans, and a loop played
   once ending at its last span. A span in a signature other than the pattern's clicks that signature's default
   accents; the arranger bullet decides whether it carries the player's own.
-- **Tempo and meter per section: the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). The groove
+- **Built: tempo and meter per section, the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). The groove
   per section is built (step 9, the start line's attribute, decided 2026-12-08); what stays is a section's own tempo and
   meter, reaching the engine at the section's first bar (one clock, the click following, as a song's later tempo does),
   `backingLoopOf`'s spans gaining each its tempo and meter, the picker then offering a section the grooves of its own
@@ -1094,7 +1094,14 @@ When it is built, the roadmap's "interactive editor beside the text" entry is re
   section edits learn to carry the directives standing directly before a start line, or the tempo and meter take
   attributes too. Decided (the owner's, 2026-12-09): the section edits carry them, the standard `{tempo}` and `{time}`
   lines standing directly before a start line moving, duplicating, and going with their section, so other ChordPro
-  programs still read them.
+  programs still read them. Built as `ChordProSectionTimings` (every edit keeping every other section in the tempo and
+  meter it played in, by lines of its own where needed; the section opening the song has none, its tempo and meter being
+  the song's), each play of `backingLoopOf` in its grid's `{time}` and the `{tempo}` in force at its place (a sung
+  section too), a span at its first bar where either changes, a groove only where it fits the play's meter. The
+  section's sheet sets both (the song's tempo stepper and a time signature pill, after Show in the song and before the
+  Groove, in the scrolling column, so the pinned height stays the header's), its head names them, its groove picker
+  offers its meter's grooves, and the lit step counts the beat's meter. A song's per-device tempo scales every later
+  tempo by its ratio, as the click does.
 - **Parts and fills**: with grooves per section, a style's parts are no longer how a chorus grooves apart (a section
   picks another groove); what stays is a one-bar fill per style, played in a section's last bar before another groove or
   section begins. The format for the fill is decided in this step, its writers and readers tested as step 2's, within

@@ -20,12 +20,18 @@ them to its draft and player); they live here so that an interactive editor of a
   as a chart prints). Repeat signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the
   reader's notation, written in the standard one.
 - **A section's head** (its label, else "Section 2"; the times it plays, the pass heard while it plays; under them a
-  groove it plays other than the song's) is no button: its
+  groove it plays other than the song's, and its own tempo and time signature, "90 BPM · 3/4") is no button: its
   pencil, at the same place on every card, opens its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
   the kind's name written as the label in the reader's language, since a label is the player's words, and Other, the
   shared picker (`SectionPickerSheet`) on a name of the player's own. **A grid has no kind**: its label is the name
   where one is typed, else the kind's, and a kind is read back from a label that is a kind's name, localized or
-  English (`sectionKindOf`); its Groove, a pill naming it or the song's, opening the caller's picker; the times it plays, 1 to 4 (its own where more),
+  English (`sectionKindOf`); Show in the song (a song only); its **Tempo and time signature** (`SectionTimingControls`:
+  the song's `TempoStepper`, highlighted while the tempo is its own, its reset going back to the one in force before it,
+  and a pill opening the shared `TimeSignaturePicker`, a pick of the one before it taking its own away; the opening
+  section's are the song's, plain, with no reset), written as the `{tempo}` and `{time}` lines before its grid
+  (`ChordProSectionTimings`, which keeps every other section in its own), before the Groove, since the meter decides
+  the grooves offered; its Groove, a pill naming it or the song's, opening the caller's picker (the grooves of its
+  meter); the times it plays, 1 to 4 (its own where more),
   written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
   Remove while another section is left (no Move and no drag on the editor's Backing pane, whose song keeps its order). The sheet
   follows a moved section. **A section is dragged** by the handle at

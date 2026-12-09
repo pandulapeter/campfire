@@ -74,3 +74,8 @@ editor's being the text's); the screens' own rules are in `ui/screens/backing/CL
   player: every edit is written into the draft's text, the bar lit is the beat's. On a song it adds the lyric sections'
   rows and sheets (`SungSectionSheetHost`, `SungGroovePicker`, `BackingSession.pickForSung`) and Show in the song; Bars
   of its own moves the open sheet one section on, past the grid it wrote.
+- **A section's meter is its own** (`BackingDraftReading.timeSignatureOf`): its groove picker and a sung section's (its
+  grid's meter) offer that meter's grooves; the style pill's picker and New groove take the edited groove's meter; the
+  meter pill is the song's, refitting only the grooves of the song's meter. A run of one section's tempo steps is one
+  undo step (`SectionTempoEdit`). The lit step counts the bar heard by the beat's own meter (`rememberHeardStep`).
+  Breadcrumbs: `Backing section tempo set` / `reset`, `Backing section time signature set: <meter>`.

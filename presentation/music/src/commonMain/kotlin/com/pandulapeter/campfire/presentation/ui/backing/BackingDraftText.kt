@@ -108,12 +108,14 @@ object BackingDraftText {
 
     /**
      * [text] playing a new, blank groove named [name] in place of the groove named [groove] (the song's where that is
-     * null): a style of no track in the meter its grid is in, which plays silence (the step grid offers Add track) rather
-     * than the automatic style, as a style of the meter is played as written. The chart, the tempo, the key, and the time
-     * signature are kept.
+     * null): a style of no track in the meter of the groove it replaces (the song's where that is none of the text's own),
+     * which plays silence (the step grid offers Add track) rather than the automatic style, as a style of the meter is
+     * played as written. The chart, the tempo, the key, and the time signature are kept.
      */
     fun withNewGroove(text: String, name: String, groove: String? = null): String {
-        val timeSignature = timeSignatureOf(text)
+        val reading = BackingDraftReading(text)
+        val replaced = groove?.let { reading.grooves.firstOrNull { style -> style.name == it } }
+        val timeSignature = replaced?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature
         return withGrooveReplaced(text, groove, BackingStyle(name = name, tracks = emptyList(), beats = timeSignature.beats, unit = timeSignature.unit))
     }
 

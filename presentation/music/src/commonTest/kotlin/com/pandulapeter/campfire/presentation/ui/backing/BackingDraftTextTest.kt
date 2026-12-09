@@ -95,6 +95,24 @@ class BackingDraftTextTest {
     }
 
     @Test
+    fun `a new groove in place of a section’s groove is in that groove’s meter`() {
+        val text = listOf(
+            "{time: 4/4}",
+            "{x_campfire_style: name=\"Three\" time=\"3/4\"}",
+            "{x_campfire_track: pad: ~}",
+            "{start_of_grid}",
+            "| C . . . |",
+            "{end_of_grid}",
+            "{time: 3/4}",
+            "{start_of_grid: label=\"Waltz\" x_campfire_backing=\"Three\"}",
+            "| F . . |",
+            "{end_of_grid}",
+        ).joinToString("\n")
+        val written = BackingDraftText.withNewGroove(text, "New groove", groove = "Three")
+        assertEquals(listOf(BackingStyle(name = "New groove", tracks = emptyList(), beats = 3, unit = 4)), ChordProBacking.stylesIn(written))
+    }
+
+    @Test
     fun `a track added to a new groove is the groove’s only track`() {
         val text = BackingDraftText.withNewGroove(BackingDraftText.of(bpm = 120, style = folk), "New groove")
         val kick = folk.tracks.first()
