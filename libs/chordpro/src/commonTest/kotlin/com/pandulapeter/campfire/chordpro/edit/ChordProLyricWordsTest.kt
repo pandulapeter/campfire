@@ -1,0 +1,92 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ChordProLyricWordsTest {
+
+    private val song = "{title: Song}\r\n[G]Paper boat on the [C]river\r\nNo chords here\r\n"
+
+    private fun lineOf(text: String, index: Int) = text.split("\r\n")[index]
+
+    private fun typed(raw: String, start: Int, end: Int, words: String) = ChordProLyricWords.withWordsEdited("$raw\n", line = 0, start, end, words).removeSuffix("\n")
+
+    @Test
+    fun `a chord after the edit moves with the text and one before it stays`() {
+        assertEquals(0, ChordProLyricWords.positionAfterEdit(0, start = 3, end = 3, inserted = 2))
+        assertEquals(7, ChordProLyricWords.positionAfterEdit(5, start = 3, end = 3, inserted = 2))
+        assertEquals(3, ChordProLyricWords.positionAfterEdit(5, start = 2, end = 4, inserted = 0))
+    }
+
+    @Test
+    fun `words typed where a chord stands go before it`() {
+        assertEquals(5, ChordProLyricWords.positionAfterEdit(3, start = 3, end = 3, inserted = 2))
+        assertEquals("Big [G]Paper boat on the [C]river", lineOf(ChordProLyricWords.withWordsEdited(song, line = 1, start = 0, end = 0, words = "Big "), 1))
+    }
+
+    @Test
+    fun `a chord whose letters are taken stays where they were`() {
+        assertEquals(2, ChordProLyricWords.positionAfterEdit(3, start = 2, end = 5, inserted = 0))
+        assertEquals(2, ChordProLyricWords.positionAfterEdit(2, start = 2, end = 5, inserted = 4))
+        assertEquals("[G]Paper boat on [C]river", lineOf(ChordProLyricWords.withWordsEdited(song, line = 1, start = 14, end = 18, words = ""), 1))
+        assertEquals("a[G]XYd", typed("ab[G]cd", start = 1, end = 3, words = "XY"))
+    }
+
+    @Test
+    fun `the words written keep every chord where the edit puts it`() {
+        val raw = "[G]Paper boat on the [C]river [D]wide"
+        listOf(Triple(0, 0, "Big "), Triple(6, 10, "ship"), Triple(18, 20, ""), Triple(27, 27, "s"), Triple(5, 25, "x")).forEach { (start, end, words) ->
+            val before = ChordProParser.parseLyrics(raw)
+            val expected = ChordProLyricWords.lyricsEdited(before, start, end, words)
+            val after = ChordProParser.parseLyrics(typed(raw, start, end, words))
+            assertEquals(expected.text, after.text)
+            assertEquals(expected.chords, after.chords)
+        }
+    }
+
+    @Test
+    fun `a line break typed splits the line and the chords after it go along`() {
+        val split = ChordProLyricWords.withWordsEdited(song, line = 1, start = 11, end = 11, words = "\n")
+        assertEquals("{title: Song}\r\n[G]Paper boat \r\non the [C]river\r\nNo chords here\r\n", split)
+        assertEquals("[G]Paper \n[C]river", ChordProLyricWords.withWordsEdited("[G]Paper [C]river", line = 0, start = 6, end = 6, words = "\n"))
+    }
+
+    @Test
+    fun `a line joined to the one above is the split undone`() {
+        val split = ChordProLyricWords.withWordsEdited(song, line = 1, start = 11, end = 11, words = "\n")
+        assertEquals(song, ChordProLyricWords.withLineJoined(split, line = 2))
+        assertEquals(song, ChordProLyricWords.withLineJoined(song, line = 0))
+    }
+
+    @Test
+    fun `markup and character references are kept around the words typed`() {
+        assertEquals("<b>Bold!</b> words", typed("<b>Bold</b> words", start = 4, end = 4, words = "!"))
+        assertEquals("So <b>Bold</b> words", typed("<b>Bold</b> words", start = 0, end = 0, words = "So "))
+        assertEquals("<b>Brave</b> words", typed("<b>Bold</b> words", start = 0, end = 4, words = "Brave"))
+        assertEquals("Rock  Roll", typed("Rock &amp; Roll", start = 5, end = 6, words = ""))
+    }
+
+    @Test
+    fun `brackets typed are left out`() {
+        assertEquals("[G]Paper Am boat", typed("[G]Paper boat", start = 6, end = 6, words = "[Am] "))
+    }
+
+    @Test
+    fun `the formatting moves with the words`() {
+        val lyrics = ChordProParser.parseLyrics("So <b>bold</b>")
+        val edited = ChordProLyricWords.lyricsEdited(lyrics, start = 7, end = 7, words = "er")
+        assertEquals(listOf(ChordProLine.Lyrics.Formatting(3, 9, ChordProLine.Lyrics.Formatting.Style.BOLD)), edited.formatting)
+        assertEquals(ChordProParser.parseLyrics(typed("So <b>bold</b>", start = 7, end = 7, words = "er")).formatting, edited.formatting)
+    }
+}

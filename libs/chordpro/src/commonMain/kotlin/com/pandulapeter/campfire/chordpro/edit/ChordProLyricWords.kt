@@ -1,0 +1,128 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
+import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
+
+/**
+ * The words of a lyric line typed where the line is written, as the editor's Visual pane types them: a range of the
+ * line's words ([ChordProLine.Lyrics.text], markup taken out) replaced, a line split where a line break is typed, and a
+ * line joined to the one above it. Lines are named as [ChordProLyricChords] names them.
+ *
+ * Every chord stays over its letters ([positionAfterEdit]): one after the edit moves with the text, one whose letters
+ * are taken stays where they were, and words typed where a chord stands go before it, so a word typed up to a chord's
+ * syllable never takes the chord. The markup tags and the character references of the line are kept: a tag is never
+ * taken out with the words around it, and words typed where a formatted run ends are formatted with it, while words
+ * typed where one starts are not.
+ */
+public object ChordProLyricWords {
+
+    /**
+     * Where a chord (or anything else standing before the character at [position] of a line's words) stands once the
+     * words from [start] until [end] are replaced by [inserted] characters: where it was before the edit, moved by as many
+     * characters as the edit adds or takes after it, and at [start] where its own letters are taken.
+     */
+    public fun positionAfterEdit(position: Int, start: Int, end: Int, inserted: Int): Int = when {
+        position < start -> position
+        position >= end -> position - (end - start) + inserted
+        else -> start
+    }
+
+    /**
+     * [lyrics] with its words from [start] until [end] replaced by [words] (no line break), its chords and formatting
+     * moved with the text ([positionAfterEdit]), as [withWordsEdited] writes it.
+     */
+    public fun lyricsEdited(lyrics: ChordProLine.Lyrics, start: Int, end: Int, words: String): ChordProLine.Lyrics {
+        val from = start.coerceIn(0, lyrics.text.length)
+        val to = end.coerceIn(from, lyrics.text.length)
+        val moved = { position: Int -> positionAfterEdit(position, from, to, words.length) }
+        return lyrics.copy(
+            text = lyrics.text.replaceRange(from, to, words),
+            chords = lyrics.chords.map { it.copy(position = moved(it.position)) },
+            formatting = lyrics.formatting.map { it.copy(start = moved(it.start), end = moved(it.end)) }.filter { it.end > it.start },
+        )
+    }
+
+    /**
+     * [text] with the words from [start] until [end] of the line [line] replaced by [words]. A line break in [words]
+     * splits the line there, the chords after it going to the new line with their letters. Brackets typed are left out,
+     * since they would write a chord.
+     */
+    public fun withWordsEdited(text: String, line: Int, start: Int, end: Int, words: String): String {
+        val lines = ChordProLines.splitLines(text)
+        val raw = lines.getOrNull(line) ?: return text
+        val typed = words.replace("\r\n", "\n").replace('\r', '\n').filter { it != '[' && it != ']' }
+        val edited = editedRaw(raw, start, end, typed)
+        if (edited == raw) return text
+        return ChordProLines.joinLines(lines.subList(0, line) + edited.split('\n') + lines.subList(line + 1, lines.size), text)
+    }
+
+    /** [text] with the line [line] joined to the end of the line above it, as a line break taken out. */
+    public fun withLineJoined(text: String, line: Int): String {
+        val lines = ChordProLines.splitLines(text)
+        if (line !in 1..lines.lastIndex) return text
+        return ChordProLines.joinLines(lines.subList(0, line - 1) + (lines[line - 1] + lines[line]) + lines.subList(line + 1, lines.size), text)
+    }
+
+    /**
+     * [raw] with the words from [start] until [end] replaced by [words]. The line is read as the parser reads it: its
+     * brackets taken out, then its markup. Every character, character reference, or tag of what is left is a piece
+     * standing at a place in the words; the pieces of the range go, never a tag, and the words are written where the
+     * last of them ended, else before the first piece at or after [start], so the brackets standing there follow them.
+     */
+    private fun editedRaw(raw: String, start: Int, end: Int, words: String): String {
+        val lyric = StringBuilder()
+        val brackets = mutableListOf<Pair<Int, String>>()
+        var consumed = 0
+        ChordProDirectives.brackets(raw).forEach { bracket ->
+            lyric.append(raw, consumed, bracket.range.first)
+            brackets += lyric.length to raw.substring(bracket.range)
+            consumed = bracket.range.last + 1
+        }
+        lyric.append(raw, consumed, raw.length)
+        val written = lyric.toString()
+        val stripped = ChordProMarkup.strip(written)
+        val from = start.coerceIn(0, stripped.text.length)
+        val to = end.coerceIn(from, stripped.text.length)
+        val isTaken = BooleanArray(written.length)
+        var firstAfter = -1
+        var lastTakenEnd = -1
+        var index = 0
+        while (index < written.length) {
+            val entity = if (written[index] == '&') MarkupSymbols.entityAt(written, index) else null
+            val tag = if (entity == null && written[index] == '<') ChordProMarkup.tagAt(written, index) else null
+            val length = entity?.second ?: tag?.length ?: 1
+            val offset = stripped.offsetOf(index)
+            if (firstAfter < 0 && offset >= from) firstAfter = index
+            if (tag == null && offset in from until to) {
+                for (taken in index until index + length) isTaken[taken] = true
+                lastTakenEnd = index + length
+            }
+            index += length
+        }
+        val at = when {
+            lastTakenEnd >= 0 -> lastTakenEnd
+            firstAfter >= 0 -> firstAfter
+            else -> written.length
+        }
+        val result = StringBuilder()
+        var next = 0
+        for (place in 0..written.length) {
+            if (place == at) result.append(words)
+            while (next < brackets.size && brackets[next].first == place) result.append(brackets[next++].second)
+            if (place < written.length && !isTaken[place]) result.append(written[place])
+        }
+        return result.toString()
+    }
+}

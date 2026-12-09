@@ -36,6 +36,10 @@
 - `ChordProLyricChords` edits a lyric line's chords where the line is written (the Visual pane): a chord is the line's
   n-th bracket holding something (a chord row's marks are none), a place an offset into the parsed text; a chord is set
   before the cluster there, outside the tags opening it, after any bracket already standing there.
+- `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
+  text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
+  letters (`positionAfterEdit`, words typed where it stands going before it); tags and character references are never
+  taken out, and brackets typed are left out.
 - Markup is read line by line in one walk, by the parser's rule (`ChordProMarkupLines`), which the editor's line
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.
