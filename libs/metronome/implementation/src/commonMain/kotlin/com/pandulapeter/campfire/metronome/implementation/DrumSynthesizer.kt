@@ -22,8 +22,10 @@ import kotlin.random.Random
 /**
  * A drum machine in the manner of the analog ones, not a played kit: a kick of a sine falling in pitch, a snare of two
  * tones under noise, hi-hats of six detuned square waves (an inharmonic, metallic cluster) high-passed with noise, a rim
- * of two short tones, and a clap of band-passed noise in three quick bursts and a tail. The noise comes from a seeded
- * [Random], the same generator on every platform, so a drum sounds the same everywhere and a golden test can checksum it.
+ * of two short tones, and a clap of band-passed noise in three quick bursts and a tail; toms of a sine falling a little in
+ * pitch, a crash and a ride of the hats' metal rung long, a shaker and a tambourine of band-passed noise, and a cowbell
+ * of two band-passed square waves. The noise comes from a seeded [Random], the same generator on every platform, so a
+ * drum sounds the same everywhere and a golden test can checksum it.
  *
  * Every drum is scaled to a peak of its own, so its loudness beside the others is a number here rather than a result of
  * its synthesis, and starts and ends with a short ramp so it never starts or stops on a step. A hit sounds its drums at their own lengths,
@@ -42,6 +44,14 @@ internal object DrumSynthesizer {
         OPEN_HAT(0.7, 0.4f),
         RIM(0.06, 0.5f),
         CLAP(0.4, 0.6f),
+        LOW_TOM(0.9, 0.7f),
+        MID_TOM(0.75, 0.7f),
+        HIGH_TOM(0.6, 0.7f),
+        CRASH(2.2, 0.45f),
+        RIDE(1.8, 0.35f),
+        SHAKER(0.15, 0.3f),
+        TAMBOURINE(0.4, 0.4f),
+        COWBELL(0.4, 0.45f),
     }
 
     /** The samples of the General MIDI percussion [keys] struck together; empty where none is a drum it has. */
@@ -73,6 +83,14 @@ internal object DrumSynthesizer {
         39 -> Drum.CLAP
         CLOSED_HI_HAT, PEDAL_HI_HAT -> Drum.CLOSED_HAT
         OPEN_HI_HAT -> Drum.OPEN_HAT
+        41, 43, 45 -> Drum.LOW_TOM
+        47, 48 -> Drum.MID_TOM
+        50 -> Drum.HIGH_TOM
+        49, 57 -> Drum.CRASH
+        51, 59 -> Drum.RIDE
+        70, 82 -> Drum.SHAKER
+        54 -> Drum.TAMBOURINE
+        56 -> Drum.COWBELL
         else -> null
     }
 
@@ -86,6 +104,14 @@ internal object DrumSynthesizer {
             Drum.OPEN_HAT -> hat(length, random, sampleRate, decaySeconds = 0.2)
             Drum.RIM -> rim(length, random, sampleRate)
             Drum.CLAP -> clap(length, random, sampleRate)
+            Drum.LOW_TOM -> tom(length, random, sampleRate, hertz = 95.0, decaySeconds = 0.25)
+            Drum.MID_TOM -> tom(length, random, sampleRate, hertz = 135.0, decaySeconds = 0.2)
+            Drum.HIGH_TOM -> tom(length, random, sampleRate, hertz = 190.0, decaySeconds = 0.16)
+            Drum.CRASH -> crash(length, random, sampleRate)
+            Drum.RIDE -> ride(length, random, sampleRate)
+            Drum.SHAKER -> shaker(length, random, sampleRate)
+            Drum.TAMBOURINE -> tambourine(length, random, sampleRate)
+            Drum.COWBELL -> cowbell(length, sampleRate)
         }
     }
 
@@ -121,9 +147,7 @@ internal object DrumSynthesizer {
         var previousDifference = 0.0
         return FloatArray(length) { frame ->
             val time = frame.toDouble() / sampleRate
-            var metal = 0.0
-            for (frequency in HAT_FREQUENCIES) metal += if ((frequency * time) % 1.0 < 0.5) 1.0 else -1.0
-            val source = metal / HAT_FREQUENCIES.size + random.nextDouble() * 2 - 1
+            val source = metalOf(time) + random.nextDouble() * 2 - 1
             val difference = source - previous
             val value = difference - previousDifference
             previous = source
@@ -141,30 +165,149 @@ internal object DrumSynthesizer {
 
     /** Noise through a band-pass around 1.2 kHz, struck three times 10 ms apart, the last ringing out as the room. */
     private fun clap(length: Int, random: Random, sampleRate: Int): FloatArray {
-        val w0 = 2 * PI * 1_200 / sampleRate
-        val alpha = sin(w0) / (2 * 2.0)
-        val a0 = 1 + alpha
-        val b0 = alpha / a0
-        val a1 = -2 * cos(w0) / a0
-        val a2 = (1 - alpha) / a0
-        var x1 = 0.0
-        var x2 = 0.0
-        var y1 = 0.0
-        var y2 = 0.0
+        val filter = BandPass(1_200.0, q = 2.0, sampleRate)
         return FloatArray(length) { frame ->
             val time = frame.toDouble() / sampleRate
-            val x = random.nextDouble() * 2 - 1
-            val y = b0 * x - b0 * x2 - a1 * y1 - a2 * y2
-            x2 = x1
-            x1 = x
-            y2 = y1
-            y1 = y
+            val y = filter.of(random.nextDouble() * 2 - 1)
             val envelope = if (time < 0.03) exp(-(time % 0.01) / 0.004) else exp(-(time - 0.03) / 0.1)
             (y * envelope).toFloat()
         }
     }
 
+    /**
+     * A sine that starts a major third above [hertz] and settles onto it within a few tens of milliseconds, as an analog
+     * machine's tom does, over a click of noise for the stick.
+     */
+    private fun tom(length: Int, random: Random, sampleRate: Int, hertz: Double, decaySeconds: Double): FloatArray {
+        var phase = 0.0
+        return FloatArray(length) { frame ->
+            val time = frame.toDouble() / sampleRate
+            phase += hertz * (1 + 0.25 * exp(-time / 0.025)) / sampleRate
+            (SineTable.of(phase) * exp(-time / decaySeconds) + (random.nextDouble() * 2 - 1) * 0.2 * exp(-time / 0.002)).toFloat()
+        }
+    }
+
+    /**
+     * The hats' metal under more noise, through one difference rather than two, so it keeps the body a cymbal has under its
+     * hiss, rung for over a second: how long it rings and how low it reaches are what tell a crash from an open hat.
+     */
+    private fun crash(length: Int, random: Random, sampleRate: Int): FloatArray {
+        var previous = 0.0
+        return FloatArray(length) { frame ->
+            val time = frame.toDouble() / sampleRate
+            val source = metalOf(time) + 1.5 * (random.nextDouble() * 2 - 1)
+            val value = source - previous
+            previous = source
+            (value * exp(-time / 0.55)).toFloat()
+        }
+    }
+
+    /**
+     * The hats' metal with less noise, a short ping falling onto a long, quieter wash, and two of a bell's partials: a
+     * cymbal played for its time, not for an accent as the crash is.
+     */
+    private fun ride(length: Int, random: Random, sampleRate: Int): FloatArray {
+        var previous = 0.0
+        var previousDifference = 0.0
+        return FloatArray(length) { frame ->
+            val time = frame.toDouble() / sampleRate
+            val source = metalOf(time) + 0.4 * (random.nextDouble() * 2 - 1)
+            val difference = source - previous
+            val wash = (difference - previousDifference) * (0.5 * exp(-time / 0.04) + 0.5 * exp(-time / 0.6))
+            previous = source
+            previousDifference = difference
+            val bell = (0.5 * SineTable.of(2_960.0 * time) + 0.35 * SineTable.of(4_370.0 * time)) * exp(-time / 0.4)
+            (wash + bell).toFloat()
+        }
+    }
+
+    /** Noise band-passed high, swelling over 8 ms and soon gone: the beads thrown against the shell, then settling. */
+    private fun shaker(length: Int, random: Random, sampleRate: Int): FloatArray {
+        val filter = BandPass(5_500.0, q = 1.0, sampleRate)
+        return FloatArray(length) { frame ->
+            val time = frame.toDouble() / sampleRate
+            val envelope = if (time < 0.008) time / 0.008 else exp(-(time - 0.008) / 0.03)
+            (filter.of(random.nextDouble() * 2 - 1) * envelope).toFloat()
+        }
+    }
+
+    /**
+     * Noise band-passed higher still for the jingles, rattling every 20 ms over the first three rattles as they strike
+     * each other, under the hit's own decay.
+     */
+    private fun tambourine(length: Int, random: Random, sampleRate: Int): FloatArray {
+        val filter = BandPass(7_500.0, q = 1.5, sampleRate)
+        return FloatArray(length) { frame ->
+            val time = frame.toDouble() / sampleRate
+            val rattle = if (time < 0.06) 0.6 + 0.4 * exp(-(time % 0.02) / 0.005) else 0.6
+            (filter.of(random.nextDouble() * 2 - 1) * rattle * exp(-time / 0.1)).toFloat()
+        }
+    }
+
+    /**
+     * The analog machines' cowbell, as the click's (`ClickSynthesizer`) but at their own 540 and 800 Hz and rung longer:
+     * two square waves summed from their odd harmonics below [COWBELL_HARMONIC_LIMIT] (a square switched sample by sample
+     * folds those above the Nyquist frequency back down as whistles), through a band-pass that keeps the clang, struck
+     * sharply over its ring.
+     */
+    private fun cowbell(length: Int, sampleRate: Int): FloatArray {
+        val harmonicLimit = min(COWBELL_HARMONIC_LIMIT, sampleRate / 2.0)
+        val filter = BandPass(1_800.0, q = 1.2, sampleRate)
+        return FloatArray(length) { frame ->
+            val time = frame.toDouble() / sampleRate
+            val squares = squareOf(540.0, time, harmonicLimit) + squareOf(800.0, time, harmonicLimit)
+            (filter.of(squares) * (1 + 3 * exp(-time / 0.003)) * exp(-time / 0.09)).toFloat()
+        }
+    }
+
+    /** The hats' six square waves at [time], summed and scaled to at most one. */
+    private fun metalOf(time: Double): Double {
+        var metal = 0.0
+        for (frequency in HAT_FREQUENCIES) metal += if ((frequency * time) % 1.0 < 0.5) 1.0 else -1.0
+        return metal / HAT_FREQUENCIES.size
+    }
+
+    private fun squareOf(frequency: Double, time: Double, harmonicLimit: Double): Double {
+        var sum = 0.0
+        var harmonic = 1
+        while (frequency * harmonic < harmonicLimit) {
+            sum += SineTable.of(frequency * harmonic * time) / harmonic
+            harmonic += 2
+        }
+        return sum
+    }
+
+    /** The cookbook's band-pass of a constant 0 dB peak gain, one sample at a time. */
+    private class BandPass(frequency: Double, q: Double, sampleRate: Int) {
+        private val b0: Double
+        private val a1: Double
+        private val a2: Double
+        private var x1 = 0.0
+        private var x2 = 0.0
+        private var y1 = 0.0
+        private var y2 = 0.0
+
+        init {
+            val w0 = 2 * PI * frequency / sampleRate
+            val alpha = sin(w0) / (2 * q)
+            val a0 = 1 + alpha
+            b0 = alpha / a0
+            a1 = -2 * cos(w0) / a0
+            a2 = (1 - alpha) / a0
+        }
+
+        fun of(x: Double): Double {
+            val y = b0 * x - b0 * x2 - a1 * y1 - a2 * y2
+            x2 = x1
+            x1 = x
+            y2 = y1
+            y1 = y
+            return y
+        }
+    }
+
     private val HAT_FREQUENCIES = doubleArrayOf(205.3, 304.4, 369.6, 522.7, 540.0, 800.0)
+    private const val COWBELL_HARMONIC_LIMIT = 12_000.0
     private const val ATTACK_SECONDS = 0.0005
     private const val RELEASE_SECONDS = 0.002
     private const val SEED = 8_080

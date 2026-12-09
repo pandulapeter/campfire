@@ -52,7 +52,8 @@ virtual time.
   `SineTable`, `sin` being too slow per frame. Every voice has a golden checksum test like the clicks', a peak test on
   its largest hit, and a pitch test; a low string keeps the upper partials a phone speaker plays (tested). A 2.5 s hit renders in about 1–3 ms on the desktop.
   `PadSynthesizer` (PolyBLEP saws, a biquad low-pass) and `DrumSynthesizer` (General MIDI keys; each drum scaled to a
-  peak of its own) are the backing's voices.
+  peak of its own) are the backing's voices. A drum's seed is its place among the drums, so a new one goes last; each
+  drum has a golden checksum of its own (`DrumSynthesizerTest`).
 - A phrase is a layer of whichever session is open: mixed into a playing click's stream, else in one opened as a
   preview's (preview focus) and held 1.5 s after it is heard ending. Its hits are rendered whole on the engine's thread
   and handed to the stream, which reports each back (`HitEvent`) for the beats' release loop to release when heard.
