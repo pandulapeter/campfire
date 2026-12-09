@@ -14,13 +14,10 @@ What's planned for Campfire, grouped by area.
 ## In progress
 - Section expand / collapse: bring back single-click folding. Folding should be disabled in Performance mode
 - Chords bottom sheet - FAB side padding should be improved
-- Backing Play button next to a Section - spacing issue
 - Drive sync test: Remove the Google account from an Android device while connected; it may retry as "network" forever instead of
   showing a failed connection.
 - Check debug build Dropbox redirect on Android from the Onboarding screen (with process death too)
 - Inactive Tuner / Metronome FABs on the Song detail screen don't have enough contrast with some light themes
-- Edit backing screen should only be about the groove (no tempo for example)
-- Backing playback could also highlight the active lyrics, not just the chord
 - Drive sync test: Permanently delete the Campfire folder in Drive while the desktop app is open; sync may fail until restart.
 - **Google Drive sync**, as a second provider beside Dropbox. Built and on `main`, offered by every build with its keys
   (the next release ships it, with the website's `drive-links` branch); every live check done.
@@ -34,7 +31,9 @@ What's planned for Campfire, grouped by area.
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
-  plays. Plan: [backing-track.md](plans/backing-track.md)
+  plays. Left before the release (the plan's steps 9c and 10): the words heard lit, a folded section's pill showing its
+  progress, Edit backing joined with Edit song, the Play chip's spacing, then fills, swing, and a tempo and meter per
+  section. Plan: [backing-track.md](plans/backing-track.md)
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
   section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)
@@ -54,8 +53,8 @@ What's planned for Campfire, grouped by area.
   edit the song as it is drawn, reusing the controls built for the Backing screen's chart and the chord pickers: a
   chord picked, moved over another syllable, or removed; a section renamed, repeated, moved, or removed; a line or a bar
   added; every change written into the ChordPro text the other tab shows, with Undo and Redo shared between the two.
-  The chart's controls and the text field it reuses live in `:presentation:song-view` once step 8 of the backing plan
-  moves them there.
+  The text field it reuses lives in `:presentation:song-view` already; the chart's controls move there when Edit
+  backing is joined with Edit song (step 9c of the backing plan), which is this editor's first part.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 
