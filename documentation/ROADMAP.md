@@ -22,9 +22,8 @@ What's planned for Campfire, grouped by area.
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
-  plays. Left before the release (the plan's steps 9c and 10): the words heard lit, a folded section's pill showing its
-  progress, the Play chip's spacing, then fills, swing, and a tempo and meter per
-  section. Plan: [backing-track.md](plans/backing-track.md)
+  plays. Left before the release (the plan's step 10): fills, swing, strum strokes on the step grid, new drums, and a
+  tempo and meter per section. Plan: [backing-track.md](plans/backing-track.md)
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
   section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)
