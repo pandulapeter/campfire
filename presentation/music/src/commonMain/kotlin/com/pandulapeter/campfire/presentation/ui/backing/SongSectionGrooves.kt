@@ -23,11 +23,17 @@ class SongSectionGrooves(
     private val songTextStore: SongTextStore,
 ) {
 
-    /** Gives the section of the grid [environment] of the song [fileName] [choice]'s groove, or the song's where that is null. */
-    fun pick(fileName: String, environment: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
-        println(if (choice == null) "Song section's groove cleared" else "Song section's groove picked: ${tab?.name?.lowercase()}")
+    /**
+     * Gives the grids [environments] of the song [fileName] (a section's grid, or every lone row of a section) [choice]'s
+     * groove, or the song's where that is null, in one write.
+     */
+    fun pick(fileName: String, environments: List<Int>, choice: GrooveChoice?, tab: GroovePickerTab?) {
+        val grids = "${environments.size} grid${if (environments.size == 1) "" else "s"}"
+        println(if (choice == null) "Song section's groove cleared: $grids" else "Song section's groove picked: ${tab?.name?.lowercase()}, $grids")
         messageSink.launchLibraryChange("pick a song section's groove") {
-            songTextStore.editSongText(fileName) { text -> SongBackingText.withSectionGroove(text, environment, choice) }
+            songTextStore.editSongText(fileName) { text ->
+                environments.fold(text) { written, environment -> SongBackingText.withSectionGroove(written, environment, choice) }
+            }
         }
     }
 }

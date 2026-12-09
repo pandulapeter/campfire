@@ -60,15 +60,20 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
  * (not in read only mode). Both are chips no taller than the heading they stand beside, so the section is as tall with
  * them as without them and the song takes no page more; they come and go travelling sideways.
  *
- * @param environment The grid environment the heading heads, or null for a heading of no grid, which shows nothing.
+ * @param environments The grids the heading plays ([headedGridEnvironments]), the first one's groove named; none for a
+ *   heading of no grid, which shows nothing.
+ * @param isTight Whether the heading is a line of text alone (a card's title), beside which the chips keep no padding of
+ *   their own above and below, or they would make it taller.
  */
 @Composable
 internal fun GridBackingControls(
-    environment: Int?,
+    environments: List<Int>,
     style: TextStyle,
+    isTight: Boolean = false,
 ) {
     val backing = LocalGridBacking.current
-    val groove = environment?.let { backing?.grooveOf(it) }
+    val groove = environments.firstOrNull()?.let { backing?.grooveOf(it) }
+    val verticalPadding = if (isTight) 0.dp else CHIP_VERTICAL_PADDING
     AnimatedVisibility(
         visible = backing != null && groove != null,
         enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
@@ -82,14 +87,19 @@ internal fun GridBackingControls(
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayChip(backing = shownBacking, style = style)
+            PlayChip(backing = shownBacking, style = style, verticalPadding = verticalPadding)
             val onGrooveSelected = shownBacking.onGrooveSelected
             AnimatedVisibility(
-                visible = onGrooveSelected != null && environment != null,
+                visible = onGrooveSelected != null && environments.isNotEmpty(),
                 enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
                 exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
             ) {
-                GrooveChip(groove = shownGroove, style = style, onClick = { if (environment != null) onGrooveSelected?.invoke(environment) })
+                GrooveChip(
+                    groove = shownGroove,
+                    style = style,
+                    verticalPadding = verticalPadding,
+                    onClick = { if (environments.isNotEmpty()) onGrooveSelected?.invoke(environments) },
+                )
             }
         }
     }
@@ -100,6 +110,7 @@ internal fun GridBackingControls(
 private fun PlayChip(
     backing: GridBacking,
     style: TextStyle,
+    verticalPadding: Dp,
 ) {
     val playState by remember(backing) { derivedStateOf(backing.playState) }
     val label = stringResource(if (playState.isStoppable) Res.string.song_details_backing_stop else Res.string.song_details_backing_play)
@@ -115,7 +126,7 @@ private fun PlayChip(
                 modifier = Modifier
                     .semantics { contentDescription = label }
                     .clickable(role = Role.Button, onClick = backing.onPlayStop)
-                    .padding(horizontal = PLAY_HORIZONTAL_PADDING, vertical = CHIP_VERTICAL_PADDING),
+                    .padding(horizontal = PLAY_HORIZONTAL_PADDING, vertical = verticalPadding),
                 state = playState,
                 size = lineHeightOf(style),
             )
@@ -131,6 +142,7 @@ private fun PlayChip(
 private fun GrooveChip(
     groove: SongGridGroove,
     style: TextStyle,
+    verticalPadding: Dp,
     onClick: () -> Unit,
 ) {
     val name = groove.name ?: stringResource(Res.string.backing_groove_automatic)
@@ -152,7 +164,7 @@ private fun GrooveChip(
             transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { shown ->
             Text(
-                modifier = Modifier.padding(horizontal = GROOVE_HORIZONTAL_PADDING, vertical = CHIP_VERTICAL_PADDING),
+                modifier = Modifier.padding(horizontal = GROOVE_HORIZONTAL_PADDING, vertical = verticalPadding),
                 text = shown,
                 style = style,
                 maxLines = 1,

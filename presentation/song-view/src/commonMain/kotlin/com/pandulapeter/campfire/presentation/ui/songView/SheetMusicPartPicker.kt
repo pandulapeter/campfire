@@ -48,14 +48,14 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 /**
  * A sheet music heading ([heading]) with the picker of the part its score shows right after it, where there is one to
  * pick (see `NotationPartChoices`). It comes and goes with the player's instrument, so it travels in and out. A grid's
- * heading has its backing's controls there instead ([GridBackingControls], for [gridEnvironment]).
+ * heading has its backing's controls there instead ([GridBackingControls], for [gridEnvironments]).
  */
 @Composable
 internal fun HeadingWithPartPicker(
     modifier: Modifier = Modifier,
     picker: NotationPartPicker?,
     style: TextStyle,
-    gridEnvironment: Int? = null,
+    gridEnvironments: List<Int> = emptyList(),
     heading: @Composable () -> Unit,
 ) = Row(
     modifier = modifier,
@@ -72,7 +72,7 @@ internal fun HeadingWithPartPicker(
     ) {
         lastPicker.value?.let { PartPicker(modifier = Modifier.padding(start = PICKER_GAP), picker = it, style = style) }
     }
-    GridBackingControls(environment = gridEnvironment, style = style)
+    GridBackingControls(environments = gridEnvironments, style = style)
 }
 
 @Composable

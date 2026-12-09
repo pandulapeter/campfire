@@ -37,10 +37,10 @@ internal fun SongGroovePickerHost(
         style = ownGroove?.style,
         origin = ownGroove?.origin,
         timeSignature = pick.timeSignature,
-        onPicked = { choice, tab -> sectionGrooves.pick(pick.fileName, pick.environment, choice, tab) },
+        onPicked = { choice, tab -> sectionGrooves.pick(pick.fileName, pick.environments, choice, tab) },
         onNewGroove = null,
         isSongsGroovePicked = ownGroove == null,
-        onSongsGroovePicked = { sectionGrooves.pick(pick.fileName, pick.environment, choice = null, tab = null) },
+        onSongsGroovePicked = { sectionGrooves.pick(pick.fileName, pick.environments, choice = null, tab = null) },
         onEditBacking = editBacking?.let { edit ->
             {
                 println("Edit backing from the groove picker")

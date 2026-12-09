@@ -63,6 +63,10 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 - **A grid's backing** (song details alone, `LocalGridBacking`): a grid heading that plays a chord has a play chip and
   a groove chip after it, as tall as the heading (`GridBackingControls`; read only mode keeps play alone, naming an
   unlabelled grid chevron-less to hold it), and the bar heard is lit, read only by the line's drawing (`GridBarLight`).
+  A lone unnamed grid row among lyrics has no heading of its own (it would add a line per sung line): the section's
+  heading plays it, its pill or its card's title, and its groove chip picks one groove for every such row of the section
+  (`headedGridEnvironments`), so a verse charted a row over each line grooves as one verse. A card's title keeps the
+  chips to its line (`isTight`), so no heading grows.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is placed
   right before it is decoded; it is fitted to `LocalSongImageRoom`, the page's room less a row gap (a rest shows that
   much of a row), which joins the measurements' keys only in a song holding a picture. Selecting it opens the viewer;

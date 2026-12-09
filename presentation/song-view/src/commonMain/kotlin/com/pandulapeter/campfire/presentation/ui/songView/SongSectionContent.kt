@@ -259,14 +259,14 @@ private fun SectionHeading(
 ) {
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
-    val gridEnvironment = section.lines.backedGridEnvironment().takeIf { wholeSectionKind == FoldableKind.GRID }
+    val gridEnvironments = section.headedGridEnvironments()
     when {
         // A grid its backing plays is headed in read only mode too, its name alone, so that its play button has a place.
-        header == null || !isHeaderShown -> if (wholeSectionKind != null && (toggle != null || gridEnvironment != null)) HeadingWithPartPicker(
+        header == null || !isHeaderShown -> if (wholeSectionKind != null && (toggle != null || gridEnvironments.isNotEmpty())) HeadingWithPartPicker(
             modifier = if (isOnCard) Modifier.padding(start = CARD_PADDING, top = CARD_PADDING, end = CARD_PADDING) else Modifier,
             picker = partPicker,
             style = style,
-            gridEnvironment = gridEnvironment,
+            gridEnvironments = gridEnvironments,
         ) {
             FoldToggleRow(
                 kind = wholeSectionKind,
@@ -290,9 +290,10 @@ private fun SectionHeading(
             toggle = toggle,
             style = style,
             chevronSize = chevronSize,
+            gridEnvironments = gridEnvironments,
         )
 
-        else -> HeadingWithPartPicker(picker = partPicker, style = style, gridEnvironment = gridEnvironment) {
+        else -> HeadingWithPartPicker(picker = partPicker, style = style, gridEnvironments = gridEnvironments) {
             SectionHeaderPill(
                 header = header,
                 toggle = toggle,
@@ -336,7 +337,7 @@ private fun SectionRun(
     val runModifier = if (!hasToggle || (foldedRuns == null && gridEnvironment == null)) {
         Modifier
     } else {
-        if (0 in shownSlots) HeadingWithPartPicker(picker = notations.partPickerOf(tune), style = headerStyle, gridEnvironment = gridEnvironment) {
+        if (0 in shownSlots) HeadingWithPartPicker(picker = notations.partPickerOf(tune), style = headerStyle, gridEnvironments = listOfNotNull(gridEnvironment)) {
             FoldToggleRow(
                 kind = kind,
                 label = run.first().environmentLabel ?: defaultLabels.labelOf(kind, run),
@@ -425,7 +426,8 @@ private fun SectionRun(
 /**
  * The title row of a section drawn on a card, which folds the section where it has anything to fold ([toggle]), pressed
  * as [FoldGestures] says. It is as wide as the card and pressed as a whole, with the chevron at its far end, since a
- * card has no pill to press.
+ * card has no pill to press. The grids it plays ([gridEnvironments]) have their backing's controls after its name, kept
+ * to the name's line, so that the card is no taller with them.
  */
 @Composable
 private fun CardTitleRow(
@@ -434,6 +436,7 @@ private fun CardTitleRow(
     toggle: FoldToggle?,
     style: TextStyle,
     chevronSize: Dp,
+    gridEnvironments: List<Int>,
 ) = FoldGestures(toggle = toggle) { gestures, chevronGestures ->
     SectionTitle(
         modifier = Modifier
@@ -446,6 +449,7 @@ private fun CardTitleRow(
         chevronSize = chevronSize,
         isChevronAtEnd = true,
         chevronModifier = chevronGestures,
+        afterHeader = { GridBackingControls(environments = gridEnvironments, style = style, isTight = true) },
     )
 }
 

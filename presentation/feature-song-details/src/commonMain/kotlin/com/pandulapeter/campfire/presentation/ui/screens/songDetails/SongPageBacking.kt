@@ -55,11 +55,14 @@ internal class SongBackingControls(
     var pick by mutableStateOf<SongGroovePick?>(null)
 }
 
-/** The groove picker of the grid [environment] of the song [fileName], which plays [groove] in [timeSignature]. */
+/**
+ * The groove picker of the grids [environments] of the song [fileName] (one heading's: a grid, or a section's lone rows),
+ * the first of which plays [groove] in [timeSignature].
+ */
 @Immutable
 internal data class SongGroovePick(
     val fileName: String,
-    val environment: Int,
+    val environments: List<Int>,
     val groove: SongGridGroove,
     val timeSignature: TimeSignature,
 )
@@ -120,9 +123,9 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
             grooveOf = { environment -> grids.grooves[environment] },
             onPlayStop = { currentPage.let { controls.playback.toggle(it.fileName, it.text, it.playback) } },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { environment ->
-                    grids.grooves[environment]?.let { groove ->
-                        controls.pick = SongGroovePick(page.fileName, environment, groove, grids.timeSignature)
+                { environments ->
+                    environments.firstOrNull()?.let(grids.grooves::get)?.let { groove ->
+                        controls.pick = SongGroovePick(page.fileName, environments, groove, grids.timeSignature)
                     }
                 }
             } else {

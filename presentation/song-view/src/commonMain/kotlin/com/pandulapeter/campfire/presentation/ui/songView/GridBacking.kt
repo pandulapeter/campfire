@@ -12,10 +12,14 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
+import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 
 /**
  * A song's backing as its grids show it on song details: each grid's head plays and stops the song's backing and names
@@ -26,7 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
  * so a beat or a bar heard recomposes nothing else.
  *
  * @param grooveOf The groove the grid of an environment plays, or null for a grid that has no bar.
- * @param onGrooveSelected Opens the groove picker of a grid's section; null where the file is not to be written (read only
+ * @param onGrooveSelected Opens the groove picker of the grids a heading stands for (one grid, or every lone row of a
+ *   section, [headedGridEnvironments]), the pick written to each; null where the file is not to be written (read only
  *   mode), which takes the groove chips away.
  */
 @Stable
@@ -35,7 +40,7 @@ class GridBacking(
     val litBar: () -> SongHeardBar?,
     val grooveOf: (environment: Int) -> SongGridGroove?,
     val onPlayStop: () -> Unit,
-    val onGrooveSelected: ((environment: Int) -> Unit)?,
+    val onGrooveSelected: ((environments: List<Int>) -> Unit)?,
 )
 
 /** The backing of the song drawn, see [GridBacking]. */
@@ -49,4 +54,29 @@ val LocalGridBacking = compositionLocalOf<GridBacking?> { null }
 internal fun List<ChordProLine>.backedGridEnvironment(): Int? {
     val environment = firstNotNullOfOrNull { (it as? ChordProLine.Grid)?.environment } ?: return null
     return environment.takeIf { LocalGridBacking.current?.grooveOf(it) != null }
+}
+
+/**
+ * The grids a section's heading plays and picks the groove of, where the song drawn has a backing that plays them: the
+ * section's own grid where it is nothing but one, else every lone unnamed row among its lyrics ([SectionItem.RunSlot.isFoldable]
+ * false), which has no heading of its own and would otherwise have no play button. The heading is the section's, so a
+ * verse written as a grid row over each of its lines plays and grooves as one verse. A run of a grid with a heading of
+ * its own is not the section's: its heading plays it.
+ */
+@Composable
+internal fun RenderSection.Lines.headedGridEnvironments(): List<Int> {
+    val backing = LocalGridBacking.current ?: return emptyList()
+    return remember(this, backing) {
+        val environments = when (wholeFoldableKind) {
+            FoldableKind.GRID -> listOfNotNull(lines.firstNotNullOfOrNull { (it as? ChordProLine.Grid)?.environment })
+            null -> sectionItems.asSequence()
+                .filterIsInstance<SectionItem.RunSlot>()
+                .filter { it.kind == FoldableKind.GRID && !it.isFoldable }
+                .mapNotNull { slot -> slot.run.firstNotNullOfOrNull { (it as? ChordProLine.Grid)?.environment } }
+                .distinct()
+                .toList()
+            else -> emptyList()
+        }
+        environments.filter { backing.grooveOf(it) != null }
+    }
 }

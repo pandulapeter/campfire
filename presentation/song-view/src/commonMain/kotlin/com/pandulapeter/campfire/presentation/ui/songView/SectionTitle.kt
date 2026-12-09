@@ -30,7 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.UNNAMED_SECTION_HEAD
 /**
  * A section's name, followed by the chevron that folds it where it can be folded; only the chevron for a section with
  * no name ([UNNAMED_SECTION_HEADER]), or the room for it where it cannot. [chevronDescription] names the chevron instead
- * of the default "Hide the section", and [chevronModifier] is what it is pressed by ([FoldGestures]).
+ * of the default "Hide the section", and [chevronModifier] is what it is pressed by ([FoldGestures]). [afterHeader] stands
+ * right after the name (a grid's backing controls), the chevron still at the far end where it is there.
  */
 @Composable
 internal fun SectionTitle(
@@ -42,18 +43,26 @@ internal fun SectionTitle(
     isChevronAtEnd: Boolean = false,
     chevronDescription: String? = null,
     chevronModifier: Modifier = Modifier,
+    afterHeader: @Composable () -> Unit = {},
 ) = Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    // An empty name is still laid out, so that a pill with only the chevron in it is as tall as the named ones.
-    Text(
-        modifier = (if (isChevronAtEnd) Modifier.weight(1f) else Modifier)
-            .then(if (header != UNNAMED_SECTION_HEADER) Modifier.semantics { heading() } else Modifier),
-        text = header,
-        style = style,
-        color = MaterialTheme.colorScheme.primary,
-    )
+    // The name and what follows it take the row up to the chevron at its end; the name wraps before it pushes them out.
+    Row(
+        modifier = if (isChevronAtEnd) Modifier.weight(1f) else Modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // An empty name is still laid out, so that a pill with only the chevron in it is as tall as the named ones.
+        Text(
+            modifier = (if (isChevronAtEnd) Modifier.weight(1f, fill = false) else Modifier)
+                .then(if (header != UNNAMED_SECTION_HEADER) Modifier.semantics { heading() } else Modifier),
+            text = header,
+            style = style,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        afterHeader()
+    }
     // The chevron's place is kept in an unnamed pill that has none, which would otherwise be a sliver.
     if (toggle == null && header == UNNAMED_SECTION_HEADER) Spacer(modifier = Modifier.size(chevronSize))
     toggle?.let {
