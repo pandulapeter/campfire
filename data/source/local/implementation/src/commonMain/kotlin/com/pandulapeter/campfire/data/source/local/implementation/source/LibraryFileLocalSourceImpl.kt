@@ -46,7 +46,10 @@ internal class LibraryFileLocalSourceImpl(
     override suspend fun existingSpellingOf(kind: SyncCollection, name: String) = if (fileStorage.exists(kind.directory, name)) {
         name
     } else {
-        fileStorage.listNames(kind.directory).firstOrNull { LibraryFiles.isSameLibraryName(it, name) }
+        // Folded once rather than for every name listed: sync asks this of every file it brings down, so a first sync
+        // lists the folder as many times as it has files.
+        val folded = LibraryFiles.identityKey(name)
+        fileStorage.listNames(kind.directory).firstOrNull { LibraryFiles.identityKey(it) == folded }
     }
 
     override suspend fun writeLibraryFile(kind: SyncCollection, name: String, bytes: ByteArray) = fileStorage.writeBytes(kind.directory, name, bytes)
