@@ -11,12 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.sync
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 
@@ -29,10 +24,7 @@ import androidx.lifecycle.repeatOnLifecycle
  */
 @Composable
 fun SyncLifecycleEffects(syncController: SyncController) {
-    var hasStartedBefore by remember { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) {
-        if (hasStartedBefore) syncController.onAppReturned() else hasStartedBefore = true
-    }
+    AppReturnEffect(onReturned = syncController::onAppReturned)
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner, syncController) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { syncController.watchRemoteChanges() }
