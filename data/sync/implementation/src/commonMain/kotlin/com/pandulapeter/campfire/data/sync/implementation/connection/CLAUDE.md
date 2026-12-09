@@ -48,10 +48,11 @@
 - A run refused by the service (after renewal fails) sets `ConnectionFailed`, not a failed outcome: Disconnect would
   delete the index, Connect keeps it.
 - Disconnecting cancels and awaits a running run, deletes the index under the run lock, and shows Disconnected,
-  completing regardless of caller cancellation; the service is told afterwards, in the background, with the token
-  captured before the credentials were forgotten. A new authorization cancels a revocation of its own service still
-  going (cut short, the grant stays until removed in the service); another service's goes on. A run writes its outcome
-  only into a state still `Connected`.
+  completing regardless of caller cancellation (run in the manager's scope, a move's note included, the caller only
+  waiting; a second disconnect waits for the first, `DetachedOperation`); the service is told afterwards, in the
+  background, with the token captured before the credentials were forgotten. A new authorization cancels a revocation
+  of its own service still going (cut short, the grant stays until removed in the service); another service's goes on.
+  A run writes its outcome only into a state still `Connected`.
 
 ## The moved library note (`library-moved.json`)
 

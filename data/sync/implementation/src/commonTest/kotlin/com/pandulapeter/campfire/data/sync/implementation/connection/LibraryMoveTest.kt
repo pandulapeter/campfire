@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.data.sync.implementation.syncRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -131,6 +133,31 @@ class LibraryMoveTest {
         assertEquals(SyncState.Disconnected, repository.syncState.value)
         assertEquals(listed, provider.listCount)
         assertTrue(logger.lines.none { "another device moved this library" in it })
+    }
+
+    @Test
+    fun `a move whose caller is cancelled while its note is being written still disconnects`() = runTest {
+        val noteWritten = CompletableDeferred<Unit>()
+        val proceed = CompletableDeferred<Unit>()
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+        provider.onDocumentWritten = { name ->
+            if (name == LibraryMovedNote.FILE_NAME) {
+                noteWritten.complete(Unit)
+                proceed.await()
+            }
+        }
+
+        val disconnect = launch { repository.disconnect(isMoving = true) }
+        noteWritten.await()
+        disconnect.cancel()
+        proceed.complete(Unit)
+        repository.syncState.first { it == SyncState.Disconnected }
+
+        assertFalse(provider.connected)
+        assertTrue(stateLocalSource.isArrivingFromMove)
     }
 
     @Test

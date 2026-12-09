@@ -110,6 +110,8 @@ internal class SyncConnectionManager(
     @Volatile
     private var restoreExchange: Deferred<Boolean>? = null
 
+    private val disconnecting = DetachedOperation<Boolean>(scope)
+
     suspend fun restore(onReturnedFromAuthorization: () -> Unit) = restoreMutex.withLock {
         restoreConnection(onReturnedFromAuthorization)
     }
@@ -328,13 +330,16 @@ internal class SyncConnectionManager(
     }
 
     /**
-     * Carried to its end once it has started taking the connection apart: the credentials go first, and a disconnect
-     * stopped after that would leave an account on screen that nothing can sync. What comes before - waiting for a
-     * run to stop - can still be cancelled with the caller. The part that cannot is local; telling the service, which
-     * a dead network can stretch to many seconds, happens after Disconnected is shown, see [SyncRevocations]. A move
-     * first leaves its note with the credentials still there ([LibraryMove.leaveNote]), and answers whether it could.
+     * Carried to its end whatever happens to the caller, in this manager's own scope, the caller only waiting for it: a
+     * move's note may already be in the folder by the time the caller goes (a view model cleared by Back), and a
+     * disconnect stopped there would leave this device connected to a folder whose note it would then read as another
+     * device's. Telling the service, which a dead network can stretch to many seconds, happens after Disconnected is
+     * shown, see [SyncRevocations]. A move first leaves its note with the credentials still there
+     * ([LibraryMove.leaveNote]), and answers whether it could. A second call while one is going waits for that one.
      */
-    suspend fun disconnect(isMoving: Boolean): Boolean {
+    suspend fun disconnect(isMoving: Boolean) = disconnecting.run { disconnectNow(isMoving) }
+
+    private suspend fun disconnectNow(isMoving: Boolean): Boolean {
         // Read before anything changes the state: a note on screen now is one the next connection need not show again.
         val wasMoveNoticeShown = (stateHolder.value as? SyncState.Connected)?.libraryMovedNotice != null
         // An answer still on its way belongs to the account that is about to go, and loadAccount writes the name it
