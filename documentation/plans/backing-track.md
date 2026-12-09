@@ -1031,6 +1031,32 @@ changes the stored format; each is a change of its own, in any order, before the
 - **The chips' backdrop on a chorus card** is the card's, so the chips match the other sections' in shape and size but
   not in the color behind them; evened out only if it reads as a difference.
 
+### 9d. The Visual pane: the song edited as it is drawn
+
+The roadmap's interactive editor beside the text, joined with the editor's Backing pane (the owner's, 2026-12-09): the
+pane grows from a chart of the song's parts into the song itself, drawn as it reads and edited in place, and its
+segment is renamed **Visual** (Text, Preview, and Visual; Preview stays read only). The groove and the tempo stay at
+its top, as the Backing pane has them; nothing of a song is stored differently, every edit being written into the
+editor's text, one undo step each, with the caret kept, as the pane's edits are today.
+
+- **A lyric section is drawn with its lines and chords**, not only as its row: its head keeps what the Backing pane's
+  row offers (Sung over, Times, Groove, Bars of its own, `SungSectionSheet`) and gains Rename (the kinds' chips and
+  Other, as a grid's), Duplicate, Repeat (a `{chorus}` recall after it), Move, drag, and Remove, the lane's controls and
+  their haptics reused. Moving a section takes its `{tempo}` and `{time}` lines with it (step 10's ruling).
+- **A chord** is tapped to open the bar sheet's chord picker (`BarChordPicker`, Previous chord included) with Remove;
+  dragged, it moves over another syllable of its line, its first character kept over the column it lands on (the
+  chords-keep-their-columns rule); a tap between letters on a line adds one there.
+- **A line** is added under another (a sheet with the line's words, the chords then placed by tap); a bar is added to a
+  grid as the lane does today. Words are typed on Text: the pane edits chords and structure, never prose in place.
+- **Grids** stay the lane they are today, in the song's order among the lyric sections, and Move, which the Backing pane
+  left out, comes back now that a lyric section moves too.
+- Lit while playing as the song view is (the bar, the chord, and the words heard, step 9c).
+- Breadcrumbs for every edit by its kind (never words or chord names), strings in every language, and UI tests: a chord
+  picked, moved, and removed; a section renamed, duplicated, recalled, moved with its tempo, and removed; a line added;
+  each undone by the editor's Undo.
+
+When it is built, the roadmap's "interactive editor beside the text" entry is removed.
+
 ### 10. Fills and feel
 
 - **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and

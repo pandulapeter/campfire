@@ -22,8 +22,8 @@ What's planned for Campfire, grouped by area.
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
-  plays. Left before the release (the plan's step 10): fills, swing, strum strokes on the step grid, new drums, and a
-  tempo and meter per section. Plan: [backing-track.md](plans/backing-track.md)
+  plays. Left before the release (the plan's steps 9d and 10): the editor's Visual pane, fills, swing, strum strokes
+  on the step grid, new drums, and a tempo and meter per section. Plan: [backing-track.md](plans/backing-track.md)
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
   section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)
@@ -43,8 +43,8 @@ What's planned for Campfire, grouped by area.
   edit the song as it is drawn, reusing the controls built for the Backing screen's chart and the chord pickers: a
   chord picked, moved over another syllable, or removed; a section renamed, repeated, moved, or removed; a line or a bar
   added; every change written into the ChordPro text the other tab shows, with Undo and Redo shared between the two.
-  The text field it reuses lives in `:presentation:song-view` already; the chart's controls move there when Edit
-  backing is joined with Edit song (step 9c of the backing plan), which is this editor's first part.
+  Built as the editor's Visual pane, grown from its Backing pane: step 9d of
+  [backing-track.md](plans/backing-track.md).
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 
