@@ -63,7 +63,7 @@ import kotlinx.coroutines.sync.withPermit
  * kept while one names them ([SyncPlanner]); [conflictPolicies] lets a document whose two versions differ only in parts
  * nobody chose be one document rather than a conflict, see [ConflictResolver.resolveWith]. [plantedContentHash] is the
  * other exception to keeping both: a file the app planted and nobody touched since yields to the cloud folder's
- * version. Both only reach the [ConflictResolver] the engine builds with them.
+ * version, and to the folder's lack of one where it holds documents ([withUntouchedPlantedFilesLeftBehind]).
  */
 internal class SyncEngine(
     private val libraryFileLocalSource: LibraryFileLocalSource,
@@ -76,7 +76,7 @@ internal class SyncEngine(
      * What the app planted under a name, as a content hash, or null for a file it did not plant; see
      * [ConflictResolver.resolveWith].
      */
-    plantedContentHash: suspend (SyncKey) -> String?,
+    private val plantedContentHash: suspend (SyncKey) -> String?,
     /** Where the failures of single files are written. */
     private val logger: Logger,
     /** What the library is made of, which is how the keys of the index are read back. */
@@ -199,7 +199,7 @@ internal class SyncEngine(
                 index = planningIndex,
                 logger = logger,
                 onProgress = onProgress,
-            )
+            ).withUntouchedPlantedFilesLeftBehind(local, remote, knownKeys = prepared.knownKeys, plantedContentHash = plantedContentHash)
             if (planned.holdsDeletionsBack) asksForFollowUp = true
             logger.log("Sync: pass ${pass + 1}, ${remote.size} files in the folder and ${local.size} here: ${plan.describedForLog()}")
             // Which is what most runs find, so nothing below this costs anything on an ordinary launch.

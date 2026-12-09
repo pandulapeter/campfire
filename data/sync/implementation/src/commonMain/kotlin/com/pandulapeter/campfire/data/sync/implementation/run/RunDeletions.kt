@@ -36,7 +36,7 @@ internal class RunDeletions {
         known += knownKeys.filter { it.kind.isDocument }.map { it.folded() }
         plan.filter { it.key.kind.isDocument }.forEach { operation ->
             when (operation) {
-                is SyncOperation.DeleteLocal -> local += operation.key.folded()
+                is SyncOperation.DeleteLocal -> if (operation.plantedHash == null) local += operation.key.folded()
                 is SyncOperation.DeleteRemote -> remote += operation.key.folded()
                 else -> Unit
             }

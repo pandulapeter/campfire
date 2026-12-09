@@ -134,4 +134,63 @@ class SyncEnginePlantedDemoTest {
         assertEquals(setOf(GIG), local.files.keys)
         assertEquals(emptyList(), assertIs<SyncEngine.Result.Completed>(result).summary.conflicts)
     }
+
+    @Test
+    fun `an untouched demo library joining a folder that holds documents is removed here and never uploaded`() = runTest {
+        val plantedSong = "Demo song, as planted".encodeToByteArray()
+        val plantedSetlist = "Gig;date:2026-10-07;songs:song_1".encodeToByteArray()
+        val theirs = "A song of the folder's".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to plantedSong, GIG to plantedSetlist))
+        var uploads = 0
+        val provider = FakeSyncProvider(files = mapOf(song(2) to theirs), onUpload = { uploads++ })
+
+        val result = synchronize(
+            local = local,
+            provider = provider,
+            document = SyncIndexDocument(),
+            plantedContentHash = { key -> mapOf(song(1) to plantedSong, GIG to plantedSetlist)[key]?.let(::localContentHash) },
+        )
+
+        val completed = assertIs<SyncEngine.Result.Completed>(result)
+        assertEquals(0, uploads)
+        assertEquals(setOf(song(2)), provider.files.keys)
+        assertEquals(setOf(song(2)), local.files.keys)
+        assertEquals(setOf(song(2).path), completed.index.entries.keys)
+    }
+
+    @Test
+    fun `an untouched demo library joining an empty folder is uploaded`() = runTest {
+        val plantedSong = "Demo song, as planted".encodeToByteArray()
+        val plantedSetlist = "Gig;date:2026-10-07;songs:song_1".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to plantedSong, GIG to plantedSetlist))
+        val provider = FakeSyncProvider()
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = SyncIndexDocument(),
+            plantedContentHash = { key -> mapOf(song(1) to plantedSong, GIG to plantedSetlist)[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(setOf(song(1), GIG), provider.files.keys)
+        assertEquals(setOf(song(1), GIG), local.files.keys)
+    }
+
+    @Test
+    fun `a demo song edited here and joining a folder that holds documents is uploaded`() = runTest {
+        val planted = "Demo song, as planted".encodeToByteArray()
+        val edited = "Demo song, with the user's own verse".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to edited))
+        val provider = FakeSyncProvider(files = mapOf(song(2) to "A song of the folder's".encodeToByteArray()))
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = SyncIndexDocument(),
+            plantedContentHash = { key -> if (key == song(1)) localContentHash(planted) else null },
+        )
+
+        assertContentEquals(edited, provider.files.getValue(song(1)).first)
+        assertEquals(setOf(song(1), song(2)), local.files.keys)
+    }
 }

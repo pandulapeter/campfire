@@ -71,7 +71,12 @@ internal sealed interface SyncOperation {
     /** The local version is newer and goes up. [expectedRevision] is null when the file is new to the remote. */
     data class Upload(override val key: SyncKey, val expectedRevision: String?) : SyncOperation
 
-    data class DeleteLocal(override val key: SyncKey) : SyncOperation
+    /**
+     * [plantedHash]: a file the app planted, never synced, that the folder does without (`withUntouchedPlantedFilesLeftBehind`),
+     * deleted only while it still holds those bytes rather than the ones the index knows, and never counted by the
+     * deletion guard.
+     */
+    data class DeleteLocal(override val key: SyncKey, val plantedHash: String? = null) : SyncOperation
 
     data class DeleteRemote(override val key: SyncKey, val revision: String) : SyncOperation
 

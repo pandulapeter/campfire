@@ -30,6 +30,9 @@
     (`LibrarySyncRules` over `SetlistComparison`, so the engine never sees the setlist format);
   - a demo file this device planted that still hashes to `UserPreferences.demoLibraryContentHashes` and has no index
     entry. With an index entry it was changed back on purpose and keeps its copy.
+- **An untouched demo file joins a folder in use by leaving**: one with no index entry, still at its planted hash, that
+  the folder lacks while it holds any document, is deleted here instead of uploaded (`PlantedFiles.kt`), checked again
+  under the lock against the planted bytes and not counted by the deletion guard. Into an empty folder it uploads.
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a

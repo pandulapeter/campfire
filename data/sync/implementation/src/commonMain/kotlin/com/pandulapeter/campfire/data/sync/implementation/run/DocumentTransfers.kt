@@ -110,7 +110,7 @@ internal class DocumentTransfers(
             val local = libraryFileLocalSource.readLibraryFile(key.kind, key.name)
             when {
                 local == null -> OperationOutcome(removals = setOf(key))
-                localHashOf(key, local) != pass.index[key]?.localHash -> null
+                localHashOf(key, local) != (operation.plantedHash ?: pass.index[key]?.localHash) -> null
                 else -> {
                     // Finished together once started, as in [download].
                     withContext(NonCancellable) {
