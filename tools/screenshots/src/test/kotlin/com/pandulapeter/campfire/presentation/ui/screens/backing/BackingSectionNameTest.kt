@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTextInput
@@ -47,7 +48,8 @@ internal class BackingSectionNameTest {
         onNode(hasText(chorus) and hasClickAction() and inSheet).assertIsSelected()
 
         tap(hasText(string(Res.string.backing_section_other_name)) and hasClickAction() and inSheet)
-        onNode(hasSetTextAction() and inSheet).performTextInput("Last chorus, loud")
+        // The name picker opens over the section's sheet, whose tempo is typed into too: its field is the one focused.
+        onNode(hasSetTextAction() and isFocused() and inSheet).performTextInput("Last chorus, loud")
         tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
         waitForLibrary { draft()?.contains("{start_of_grid: Last chorus, loud}") == true }
         onNode(hasText("Last chorus, loud") and hasClickAction() and inSheet).assertIsSelected()
