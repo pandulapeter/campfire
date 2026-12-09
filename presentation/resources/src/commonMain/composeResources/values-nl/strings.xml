@@ -857,10 +857,7 @@
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>
     </plurals>
-    <plurals name="backing_sung_suggestion_action">
-        <item quantity="one">Zing het erover</item>
-        <item quantity="other">Zing ze erover</item>
-    </plurals>
+    <string name="backing_sung_suggestion_action">Zijn maten gebruiken</string>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->

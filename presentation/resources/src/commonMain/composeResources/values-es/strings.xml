@@ -857,10 +857,7 @@
         <item quantity="one">%1$d parte tiene los acordes de %2$s</item>
         <item quantity="other">%1$d partes tienen los acordes de %2$s</item>
     </plurals>
-    <plurals name="backing_sung_suggestion_action">
-        <item quantity="one">Cantarla sobre ella</item>
-        <item quantity="other">Cantarlas sobre ella</item>
-    </plurals>
+    <string name="backing_sung_suggestion_action">Usar sus compases</string>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->

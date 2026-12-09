@@ -902,11 +902,7 @@
         <item quantity="two">ל־%1$d חלקים יש את האקורדים של %2$s</item>
         <item quantity="other">ל־%1$d חלקים יש את האקורדים של %2$s</item>
     </plurals>
-    <plurals name="backing_sung_suggestion_action">
-        <item quantity="one">לשיר אותו עליו</item>
-        <item quantity="two">לשיר אותם עליו</item>
-        <item quantity="other">לשיר אותם עליו</item>
-    </plurals>
+    <string name="backing_sung_suggestion_action">להשתמש בתיבות שלו</string>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->

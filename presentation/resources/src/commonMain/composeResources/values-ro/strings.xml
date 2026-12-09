@@ -903,11 +903,7 @@
         <item quantity="few">%1$d părți au acordurile din %2$s</item>
         <item quantity="other">%1$d de părți au acordurile din %2$s</item>
     </plurals>
-    <plurals name="backing_sung_suggestion_action">
-        <item quantity="one">Cânt-o peste ea</item>
-        <item quantity="few">Cântă-le peste ea</item>
-        <item quantity="other">Cântă-le peste ea</item>
-    </plurals>
+    <string name="backing_sung_suggestion_action">Folosește-i măsurile</string>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->

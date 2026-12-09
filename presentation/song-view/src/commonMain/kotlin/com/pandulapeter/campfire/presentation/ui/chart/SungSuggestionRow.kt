@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
+import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
@@ -44,6 +45,6 @@ internal fun SungSuggestionRow(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     TextButton(onClick = onTake) {
-        Text(pluralTextResource(Res.plurals.backing_sung_suggestion_action, count, count.toString()))
+        Text(stringResource(Res.string.backing_sung_suggestion_action))
     }
 }

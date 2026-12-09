@@ -894,11 +894,7 @@
         <item quantity="few">%1$d części mają akordy %2$s</item>
         <item quantity="other">%1$d części ma akordy %2$s</item>
     </plurals>
-    <plurals name="backing_sung_suggestion_action">
-        <item quantity="one">Śpiewaj ją na niej</item>
-        <item quantity="few">Śpiewaj je na niej</item>
-        <item quantity="other">Śpiewaj je na niej</item>
-    </plurals>
+    <string name="backing_sung_suggestion_action">Użyj jej taktów</string>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->

@@ -900,11 +900,7 @@
         <item quantity="few">%1$d časti majú akordy mriežky %2$s</item>
         <item quantity="other">%1$d častí má akordy mriežky %2$s</item>
     </plurals>
-    <plurals name="backing_sung_suggestion_action">
-        <item quantity="one">Spievať ju na ňu</item>
-        <item quantity="few">Spievať ich na ňu</item>
-        <item quantity="other">Spievať ich na ňu</item>
-    </plurals>
+    <string name="backing_sung_suggestion_action">Použiť jej takty</string>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->

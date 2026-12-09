@@ -910,7 +910,7 @@ is not shown, for a song with no intro to name. Built.
   grid is made without typing; built with the chart). A hidden grid is a section like any other
   with an eye-off mark and "Not shown in the song" on its head; its sheet has **Show in the song**, saying when off
   that it is neither drawn nor played by itself. Where lyric sections with no backing have the chords of a grid, the
-  chart offers them in one press ("7 parts have Intro's chords: sing them over it"), writing the `times` the match
+  chart offers them in one press ("7 parts have Intro's chords: use its bars"), writing the `times` the match
   needs. The Backing screen's own draft has
   no lyrics and is unchanged.
 - **The writers keep the names true**: renaming a grid renames the directives naming it, removing one removes them,
@@ -1004,8 +1004,8 @@ changes the stored format; each is a change of its own, in any order, before the
 
 **Left by the build**
 
-- **The suggestion row's button reads badly** ("Sing it over it", "Sing them over it"). Proposed: "Use its bars", in
-  every language.
+- **The suggestion row's button reads badly** ("Sing it over it", "Sing them over it"). Built: "Use its bars", in
+  every language, one string for any count.
 - **Built: a hidden grid's chords come after the song's own** in the dock's and the chords sheet's list, since a sung
   section's chords name them already: it adds only a chord its sections do not name, last, and never decides the order
   or a spelling (`ChordProChords.forEachName`).

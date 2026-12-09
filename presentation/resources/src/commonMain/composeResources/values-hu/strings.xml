@@ -857,10 +857,7 @@
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>
     </plurals>
-    <plurals name="backing_sung_suggestion_action">
-        <item quantity="one">Ez kísérje</item>
-        <item quantity="other">Ez kísérje őket</item>
-    </plurals>
+    <string name="backing_sung_suggestion_action">Ütemeinek használata</string>
     <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
