@@ -1,0 +1,157 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_bar_bass
+import com.pandulapeter.campfire.presentation.resources.backing_bar_typed_error
+import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_chord
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.pickerChord
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.suggestedChord
+import com.pandulapeter.campfire.screenshots.tap
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The chord picker of the editor's Visual pane: a place in the second verse offers the first verse's chord there first,
+ * and a suggestion tapped writes it and closes the sheet; a slash chord is picked through Bass; a chord is typed by name,
+ * Enter writing it, while a name that is no chord is refused.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorVisualChordPickerTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+
+    @Test
+    fun `the second verse offers the first verse’s chord first and a suggestion tapped writes it and closes the sheet`() = runPickerTest {
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        val suggestions = onAllNodes(hasClickAction() and !isSelectable() and inSheet and hasText("⁦", substring = true)).fetchSemanticsNodes()
+        assertEquals("G".isolatedLeftToRight(), suggestions.first().config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text)
+        tap(suggestedChord("G") and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription("[G]$SECOND_VERSE_WORDS"))
+    }
+
+    @Test
+    fun `a slash chord is picked through Bass`() = runPickerTest {
+        onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        tap(hasText(string(Res.string.backing_bar_bass)) and hasClickAction() and inSheet)
+        // The roots come first, so the second B is the bass's.
+        onAllNodes(pickerChord("B") and inSheet)[1].performScrollTo()
+        onAllNodes(pickerChord("B") and inSheet)[1].performTouchInput { click() }
+        assertDrawn(hasContentDescription(FIRST_VERSE_LINE.replace("[G]", "[G/B]")))
+    }
+
+    @Test
+    fun `a chord is typed by name and a name that is no chord is refused`() = runPickerTest {
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        val field = hasSetTextAction() and inSheet
+        onNode(field).performScrollTo()
+        onNode(field).performTextInput("nope")
+        onNode(field).performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_bar_typed_error)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        onNode(field).performTextInput("7")
+        onNode(field).performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_bar_typed_error)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        clearAndType(field, "am7")
+        onNode(field).performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription("[Am7]$SECOND_VERSE_WORDS"))
+    }
+
+    private fun AppTestScope.clearAndType(field: SemanticsMatcher, text: String) {
+        onNode(field).performKeyInput { repeat(FIELD_CLEARING_PRESSES) { pressKey(Key.Backspace) } }
+        onNode(field).performTextInput(text)
+    }
+
+    /** Opens Add chord at the start of the line [line] finds, over its chord row. */
+    private fun AppTestScope.openPlace(line: SemanticsMatcher) {
+        onNode(line).performScrollTo()
+        onNode(line).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_chord)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun AppTestScope.assertDrawn(matcher: SemanticsMatcher) =
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher and !inSheet).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun runPickerTest(block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+        // A song with chords and no grid is offered Chart from chords first.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription(FIRST_VERSE_LINE))
+        block()
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val CHORD_INSET = 4f
+        const val FIELD_CLEARING_PRESSES = 8
+        const val TITLE = "Campfire picker test"
+        const val SONG_PATH = "songs/campfire_tests-editor_picker.cho"
+        const val FIRST_VERSE_LINE = "[G]Paper boat on the [Em]river"
+        const val SECOND_VERSE_WORDS = "Lanterns on the water"
+        val SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_verse}
+            $FIRST_VERSE_LINE
+            {end_of_verse}
+
+            {start_of_chorus}
+            [C]Hold on to the [D]ember
+            {end_of_chorus}
+
+            {start_of_verse}
+            $SECOND_VERSE_WORDS
+            {end_of_verse}
+
+        """.trimIndent()
+    }
+}

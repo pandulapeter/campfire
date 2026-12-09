@@ -108,6 +108,7 @@ import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.tapScrolledTo
@@ -158,7 +159,7 @@ internal class BackingFlowTest {
         assertTrue(metronome.playback.value is MetronomePlayback.Playing, "Scrolling stopped the backing.")
 
         tapScrolledTo(laneBar(2))
-        tap(hasText("A") and hasClickAction())
+        tap(pickerChord("A"))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.updatesFromNextBar.isNotEmpty() }
         assertEquals(listOf(false), metronome.updatesFromNextBar.distinct(), "An edit did not reach the engine from the next beat.")
         assertEquals(1, metronome.starts, "An edit started the backing over.")

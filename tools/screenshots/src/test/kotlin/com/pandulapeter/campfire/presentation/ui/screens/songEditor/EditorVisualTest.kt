@@ -53,6 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_section_repeat
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
@@ -75,7 +76,7 @@ internal class EditorVisualTest {
         val verseLine = hasContentDescription(VERSE_LINE)
         // A chord is picked: G at the line's start becomes A.
         onNode(verseLine).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
-        tap(hasText("A") and hasClickAction() and inSheet)
+        tap(pickerChord("A") and inSheet)
         closeSheet()
         assertDrawn(hasContentDescription("[A]$VERSE_WORDS"))
         undo()
@@ -84,7 +85,7 @@ internal class EditorVisualTest {
         // A chord is added on the chord row, over the words' last part.
         onNode(verseLine).performTouchInput { click(Offset(width * 0.8f, CHORD_INSET)) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_chord)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText("C") and hasClickAction() and inSheet)
+        tap(pickerChord("C") and inSheet)
         closeSheet()
         assertDrawn(SemanticsMatcher("two chords") { node -> lineDescriptionOf(node).count { it == '[' } == 2 })
         undo()

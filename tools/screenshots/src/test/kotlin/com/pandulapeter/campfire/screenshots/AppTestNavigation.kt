@@ -21,10 +21,12 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.backing
@@ -45,6 +47,15 @@ import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.resources.tuner
 import org.jetbrains.compose.resources.StringResource
+
+/**
+ * A chord among a chord picker's roots, qualities, or basses ([name] as it is drawn, `B♭m7`): a choice of its group, never
+ * one of the picker's Suggestions, which name chords too. A picker draws its names in a left-to-right isolate.
+ */
+internal fun pickerChord(name: String) = hasText(name.isolatedLeftToRight()) and isSelectable()
+
+/** A chord among a chord picker's Suggestions, a button rather than a choice. */
+internal fun suggestedChord(name: String) = hasText(name.isolatedLeftToRight()) and hasClickAction() and !isSelectable()
 
 /** Taps the node [matcher] finds as a finger does, which leaves no pointer hovering over the screen to draw a highlight. */
 internal fun AppTestScope.tap(matcher: SemanticsMatcher) {

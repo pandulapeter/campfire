@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
@@ -91,7 +92,7 @@ internal class EditorVisualWithoutBackingTest {
 
         // A chord is picked in place: G at the line's start becomes A, and Save writes it.
         onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
-        tap(hasText("A") and hasClickAction() and inSheet)
+        tap(pickerChord("A") and inSheet)
         closeSheet()
         assertDrawn(hasContentDescription("[A]$VERSE_WORDS"))
         val saveButton = hasContentDescription(string(Res.string.save)) and hasClickAction() and !inSheet
