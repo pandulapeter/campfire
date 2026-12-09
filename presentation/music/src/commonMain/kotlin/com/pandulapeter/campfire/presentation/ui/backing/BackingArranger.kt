@@ -46,6 +46,8 @@ fun arrangeBacking(
  *
  * @param guitarVoicingOf The shape a guitar track plays a chord name with, as `ui/chords` picks it for the standard
  *   guitar (the song's `{define}`, then the player's pick, then the app's first), or null for a close voicing of its tones.
+ * @param ensureActive Called before each track is arranged, throwing where the arrangement is no longer wanted (a newer
+ *   edit's has started), so that a long chart stops being arranged for nothing.
  */
 fun arrangeBacking(
     sections: List<List<GridPlayedBar>>,
@@ -53,6 +55,7 @@ fun arrangeBacking(
     grooveOfSection: List<Int>,
     setting: BackingSetting,
     guitarVoicingOf: (chordName: String) -> ChordVoicing?,
+    ensureActive: () -> Unit = {},
 ): Accompaniment? {
     val timingOfSection = sections.indices.map { setting.sectionTimings.getOrNull(it) ?: BackingSectionTiming(setting.timeSignature, setting.bpm) }
     val metersOfStyle = styles.indices.map { groove ->
@@ -74,6 +77,7 @@ fun arrangeBacking(
     val chords = mutableMapOf<String, SoundingChord?>()
     val chordOf = { name: String -> chords.getOrPut(name) { soundingChordOf(name, setting.capo, guitarVoicingOf) } }
     val tracks = styles.flatMapIndexed { groove, style -> style.tracks.map { groove to it } }.mapIndexed { index, (groove, track) ->
+        ensureActive()
         val instrument = track.kind ?: return@mapIndexed AccompanimentTrack(hits = emptyList(), level = 0f)
         val notes = BackingInstrumentNotes(instrument, chordOf)
         val written = (0 until loopBars).map { loopBar ->

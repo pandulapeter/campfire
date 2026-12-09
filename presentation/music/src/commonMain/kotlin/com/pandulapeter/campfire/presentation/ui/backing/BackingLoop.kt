@@ -28,10 +28,14 @@ import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
 import com.pandulapeter.campfire.presentation.ui.chords.selectShape
 import com.pandulapeter.campfire.presentation.ui.playing.withTempo
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * What a backing plays: a ChordPro [text] holding a grid, and the style it names or defines, read as `ui/backing`'s
@@ -118,9 +122,12 @@ data class BackingLoop(
  * for a shape is slow, so this is called off the main thread.
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
+    // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
+    val context = currentCoroutineContext()
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), source.pitch.shapeTransposition)
     val plays = ChordProPlays.playsOf(song)
     if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
+    context.ensureActive()
     val timings = plays.map { play ->
         BackingSectionTiming(
             timeSignature = timeSignatureOf(play.grid.time) ?: TimeSignature.COMMON_TIME,
@@ -144,6 +151,8 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val styles = grooves.map { it.resolved?.style ?: automaticStyleOf(it.meter) }
     val grooveOfSection = playedGrooves.map(grooves::indexOf)
     val sections = plays.map { it.bars }
+    val guitarVoicingOf = guitarVoicingsOf(song, storedShapes)
+    context.ensureActive()
     val accompaniment = arrangeBacking(
         sections = sections,
         styles = styles,
@@ -155,7 +164,8 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
             referencePitch = referencePitch,
             sectionTimings = timings,
         ),
-        guitarVoicingOf = guitarVoicingsOf(song, storedShapes),
+        guitarVoicingOf = guitarVoicingOf,
+        ensureActive = context::ensureActive,
     ) ?: return null
     var firstTrack = 0
     val loopGrooves = grooves.mapIndexed { index, groove ->
@@ -207,9 +217,24 @@ private suspend fun readBuiltInStyle(id: String): BackingStyle? = try {
  * the standard guitar. A name another spelling of the same chord stands for (`(G)` beside `G`) is found by its notes.
  */
 private fun guitarVoicingsOf(song: ChordProSong, storedShapes: Map<String, String>): (String) -> ChordVoicing? {
+    val unsearched = songChordsOf(song = song, notation = ChordNotation.STANDARD, tuning = ChordTuning.GUITAR, searchesShapes = false)
+    lastGuitarVoicings?.takeIf { it.chords == unsearched && it.storedShapes == storedShapes }?.let { return it.voicingOf }
     val chords = songChordsOf(song = song, notation = ChordNotation.STANDARD, tuning = ChordTuning.GUITAR)
         .map { chord -> chord to selectShape(chord = chord, tuning = ChordTuning.GUITAR, storedShapes = storedShapes).shape }
     val byName = chords.associate { (chord, shape) -> (chord.spelling ?: chord.name) to shape }
     val byChord = chords.associate { (chord, shape) -> chord.chord to shape }
-    return { name -> byName[name] ?: ChordProChords.parse(name)?.let(byChord::get) }
+    val voicingOf = { name: String -> byName[name] ?: ChordProChords.parse(name)?.let(byChord::get) }
+    lastGuitarVoicings = LastGuitarVoicings(chords = unsearched, storedShapes = storedShapes, voicingOf = voicingOf)
+    return voicingOf
 }
+
+/**
+ * The shapes the last song arranged was played with ([guitarVoicingsOf]), kept with the chords they were found for (as
+ * read without the search, which is the slow part) and the stored shapes they were picked from: a tempo, swing, or groove
+ * edit arranges the loop again over the same chords, which then search for no shape again. One value, written whole, so
+ * that two arrangements overlapping on the arranging dispatcher at worst search twice.
+ */
+private class LastGuitarVoicings(val chords: List<SongChord>, val storedShapes: Map<String, String>, val voicingOf: (String) -> ChordVoicing?)
+
+@Volatile
+private var lastGuitarVoicings: LastGuitarVoicings? = null
