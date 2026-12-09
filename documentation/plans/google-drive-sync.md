@@ -21,7 +21,10 @@ Every live check is done (2026-12-08): sign-in on every platform, a token renewe
 failed connection with the library kept (the web too), every two-device case on the desktop, the 3,000-song first
 upload, a second Google account on Android (Connect asks which account since `e68c48195`; a rotation or a kill during
 the consent ends connected or cancelled), and Drive links opened on Android, iOS, the desktop, and the web, from a
-device connected to Dropbox and from one connected to nothing, and on the website's `/s/` page. The docs, the store
+device connected to Dropbox and from one connected to nothing, and on the website's `/s/` page. Since 2026-12-09: the Google
+account removed from an Android device while connected ends as a failed connection (it retried as the network for
+good), and the library folder deleted for good while the desktop app that made it runs is made again and asks before
+deleting the library (it failed until a restart). The docs, the store
 listings in every language, the README, and the website's pages (its `drive-links` branch) name Google Drive beside
 Dropbox.
 
