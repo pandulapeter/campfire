@@ -43,7 +43,7 @@ internal fun DockControlPill(
 ) = Surface(
     modifier = modifier,
     shape = shape,
-    color = animateColorAsState(if (frame == ControlPillFrame.TONAL) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent).value,
+    color = animateColorAsState(if (frame == ControlPillFrame.TONAL) dockControlColor else Color.Transparent).value,
     contentColor = MaterialTheme.colorScheme.onSurface,
     // The fill alone is a step too close to the dock's own surface to stand out from it.
     border = BorderStroke(1.dp, animateColorAsState(if (frame == ControlPillFrame.NONE) Color.Transparent else MaterialTheme.colorScheme.outlineVariant).value),

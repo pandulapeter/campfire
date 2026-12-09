@@ -67,6 +67,7 @@ internal fun DockInstrumentPill(
         height = height,
         isStacked = isTall,
         shape = if (isTall) RoundedCornerShape(DOCK_TALL_CORNER) else CircleShape,
+        containerColor = dockControlColor,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         // One line, the names sit as far from the card's start as the tempo chip's mark does from its own, and as close to
         // the dividers as its play and stop's mark: the card's room goes to the names before they shrink.

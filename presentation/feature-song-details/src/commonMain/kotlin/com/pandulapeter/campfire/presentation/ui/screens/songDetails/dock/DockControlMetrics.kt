@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.unit.dp
@@ -57,3 +58,12 @@ internal val DOCK_COMPACT_WINDOW_WIDTH = 600.dp
  * room; at full size (a tablet's rows) room for most tunings whole. The side panel's card is as wide as the panel.
  */
 internal fun dockTallCardMaxWidth(compactness: Float) = lerp(200.dp, 116.dp, compactness)
+
+/**
+ * The fill of the dock's controls (the tempo chip, the instrument card): the lowest container rather than the highest,
+ * whose lightness every light scheme gives `secondaryContainer` as well, so that a silent round button on a card
+ * ([DockRoundButton]) was told from it by its hue alone and all but vanished in the paler themes. The lowest is white in
+ * a light scheme and the darkest container in a dark one, a step from both the dock's own surface and the button's fill.
+ */
+internal val dockControlColor: Color
+    @Composable get() = MaterialTheme.colorScheme.surfaceContainerLowest

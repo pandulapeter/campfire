@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
@@ -93,6 +94,7 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabe
  * @param isStacked Whether the tuning half stands under the instrument's rather than after it, the two parted by a
  *   line, for a pill as tall as two lines (song details' dock beside its diagrams, see [InstrumentPillStackedHalves]),
  *   which then takes a [shape] with corners rounded less than a pill's.
+ * @param containerColor The pill's fill, another where a button stands on it (song details' dock, `dockControlColor`).
  * @param border The outline of a pill on a surface its fill alone is too close to (song details' dock).
  * @param isTabChromePart Whether it is the instrument pill of a tool's tab, which a tab swap carries over to the other
  *   tool's as one pill (see SharedTabChrome), drawing its container in its stead.
@@ -116,6 +118,7 @@ fun InstrumentPill(
     height: Dp = songControlHeight(style),
     isStacked: Boolean = false,
     shape: Shape = CircleShape,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     border: BorderStroke? = null,
     isEnabled: Boolean = true,
     isTabChromePart: Boolean = false,
@@ -130,7 +133,6 @@ fun InstrumentPill(
     // Dimmed the way the list items of Settings are while their section is switched off. The container a tab swap draws
     // is outside the dimmed layer, so it is given the dimmed color, which an opaque one drawn at half its alpha is.
     val alpha = if (isEnabled) 1f else DISABLED_ALPHA
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val chrome = if (isTabChromePart) {
         rememberSharedTabChrome(element = TabChromeElement.INSTRUMENT_PILL, containerColor = containerColor.copy(alpha = containerColor.alpha * alpha))
     } else {
