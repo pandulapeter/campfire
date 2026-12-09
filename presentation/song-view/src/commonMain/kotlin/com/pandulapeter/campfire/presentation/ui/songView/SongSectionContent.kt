@@ -246,6 +246,7 @@ private fun SectionHeading(
             modifier = if (isOnCard) Modifier.padding(start = CARD_PADDING, top = CARD_PADDING, end = CARD_PADDING) else Modifier,
             picker = partPicker,
             style = style,
+            headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
             backingPlace = backingPlace,
         ) {
             FoldToggleRow(
@@ -274,7 +275,12 @@ private fun SectionHeading(
             backingPlace = backingPlace,
         )
 
-        else -> HeadingWithPartPicker(picker = partPicker, style = style, backingPlace = backingPlace) {
+        else -> HeadingWithPartPicker(
+            picker = partPicker,
+            style = style,
+            headingOverhang = HEADER_HORIZONTAL_PADDING,
+            backingPlace = backingPlace,
+        ) {
             SectionHeaderPill(
                 header = header,
                 toggle = toggle,
@@ -322,6 +328,7 @@ private fun SectionRun(
         if (0 in shownSlots) HeadingWithPartPicker(
             picker = notations.partPickerOf(tune),
             style = headerStyle,
+            headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
             backingPlace = gridEnvironment?.let { BackingPlace.Grids(listOf(it)) },
         ) {
             FoldToggleRow(

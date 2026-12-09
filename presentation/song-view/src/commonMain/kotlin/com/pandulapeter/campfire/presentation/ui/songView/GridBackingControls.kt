@@ -69,12 +69,14 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
  */
 @Composable
 internal fun GridBackingControls(
+    modifier: Modifier = Modifier,
     place: BackingPlace?,
     style: TextStyle,
 ) {
     val backing = LocalGridBacking.current
     val groove = place?.let { backing?.grooveOf(it) }
     AnimatedVisibility(
+        modifier = modifier,
         visible = backing != null && groove != null,
         enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
         exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),

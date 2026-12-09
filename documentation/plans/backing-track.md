@@ -1000,7 +1000,10 @@ changes the stored format; each is a change of its own, in any order, before the
   `:presentation:song-view` already (`ui/chordProField`); the chart's controls are still in
   `:presentation:feature-backing` and move there first, verbatim.
 - **The Play chip beside a section heading is spaced unevenly**: the gap between the heading, the Play chip, and the
-  groove chip, checked on a plain section and on a chorus card, in both directions of writing.
+  groove chip, checked on a plain section and on a chorus card, in both directions of writing. Built: a pill or a fold
+  row reaches into the column's padding by an offset, which left its chips that much further off than from each other;
+  what follows a heading is drawn moved by as much (`HeadingWithPartPicker`'s `headingOverhang`), so every gap is 8 dp,
+  a card's title (no overhang) already was.
 
 **Left by the build**
 

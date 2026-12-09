@@ -69,5 +69,6 @@ internal fun FoldToggleRow(
     }
 }
 
-private val FOLD_TOGGLE_HORIZONTAL_PADDING = 8.dp
+/** Inside a fold row around its label, which is also how far the row reaches out of its column to the start. */
+internal val FOLD_TOGGLE_HORIZONTAL_PADDING = 8.dp
 private val FOLD_TOGGLE_VERTICAL_PADDING = 4.dp
