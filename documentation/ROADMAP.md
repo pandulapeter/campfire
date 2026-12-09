@@ -21,7 +21,7 @@ What's planned for Campfire, grouped by area.
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
-  plays. Left before the release (the plan's step 9d): the editor's Visual pane. Plan:
+  plays. Left before the release (the plan's step 9c): the rest of the loose ends in a song. Plan:
   [backing-track.md](plans/backing-track.md)
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
@@ -38,12 +38,6 @@ What's planned for Campfire, grouped by area.
 ## Short-term
 
 - Add ability to make notes / markups on music
-- **An interactive editor beside the text**: the editor's Preview (or a tab of its own beside it) becomes a place to
-  edit the song as it is drawn, reusing the controls built for the Backing screen's chart and the chord pickers: a
-  chord picked, moved over another syllable, or removed; a section renamed, repeated, moved, or removed; a line or a bar
-  added; every change written into the ChordPro text the other tab shows, with Undo and Redo shared between the two.
-  Built as the editor's Visual pane, grown from its Backing pane: step 9d of
-  [backing-track.md](plans/backing-track.md).
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 

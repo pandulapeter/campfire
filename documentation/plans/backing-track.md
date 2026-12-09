@@ -29,9 +29,10 @@ with its problems drawn, steps per beat on the step grid, and saving grooves: th
 songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
 from chords: step 8 is done. Step 9 is built and measured (a groove per section, in the song's one meter and
 tempo; a song's grids played, lit, and regrooved on its screen). Step 9b is built: lyric sections sung over a grid,
-hidden grids, and Edit backing's chart of a song's parts. Next: the rest of the loose ends in a song (step 9c, the
-owner's asks after playing it among them; Edit backing joined with Edit song is built). Step 10 is built but the
-new drums' listening: fills, strum strokes on the step grid, and swing. No release ships until the
+hidden grids, and Edit backing's chart of a song's parts. Step 9d is built: the editor's Visual pane, the song edited
+as it is drawn. Next: the rest of the loose ends in a song (step 9c, the owner's asks after playing it among them; Edit
+backing joined with Edit song is built). Step 10 is built but the new drums' listening: fills, strum strokes on the
+step grid, and swing. No release ships until the
 feature is whole. Asked for in [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -1056,7 +1057,17 @@ editor's text, one undo step each, with the caret kept, as the pane's edits are 
   picked, moved, and removed; a section renamed, duplicated, recalled, moved with its tempo, and removed; a line added;
   each undone by the editor's Undo.
 
-When it is built, the roadmap's "interactive editor beside the text" entry is removed.
+**Built** (`ui/visual`, `:libs:chordpro`'s `ChordProSongBlocks` and `ChordProLyricChords`), with these decisions:
+
+- The pane draws the text's blocks in the order it writes them (a section written once, a `{chorus}` between
+  sections), so a recall is a part of its own, moved and removed as one; its sheet has no name and no Repeat. A block
+  holding a grid and lyric lines is drawn as its grids, its words left to Text.
+- Rename writes a kind as its environment with no label (the song view names it in the reader's language); Other is a
+  label in the kind picked, else the one the section is, else a verse; a paragraph renamed becomes an environment.
+- Repeat is offered for a chorus only, as `{chorus}` recalls a chorus alone.
+- Add line is under a section's lines, after its last; a line between two others is typed on Text.
+- A line the text continues over several (`\`) is drawn, never edited in place.
+- The pane is still offered only while the Backing tracks are on, as the Backing pane was.
 
 ### 10. Fills and feel
 
@@ -1172,6 +1183,8 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   song's screen, then Edit backing's chart).
 - **Loose ends in a song** (step 9c): the words lit, the pill's progress, and Edit backing joined with Edit song are
   built; what is left is small.
+- **The Visual pane** (step 9d): built (estimated 4 to 6 hours: the blocks and chord edits in `:libs:chordpro`, the
+  pane and its sheets, then its UI tests).
 - **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
   it, then fills; the new drums need the owner's listening on top.
   - The engine's tempo and meter map (the loop, the sequencer, the beats, the playhead, the click, and the count-in over
