@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -41,9 +42,11 @@ import kotlinx.coroutines.flow.filterNotNull
 /**
  * The place of a lyric line whose chord sheet is open on the Visual pane: its [line] (its index in the text) and the
  * [position] in its words a chord is being added at, null for a chord written, and where the sheet's top stands on the
- * screen ([readSheetTop], null before it is laid out), read only by the effect keeping the line above it.
+ * screen ([readSheetTop], null before it is laid out), read only by the effect keeping the line above it, which tells
+ * the pane how much of the window's bottom the sheet covers ([onCovered], in pixels), for the pane to make that much
+ * room under its content: a line at the song's end could not be scrolled above the sheet otherwise.
  */
-internal class PickedChordPlace(val line: Int, val position: Int?, val readSheetTop: () -> Float?)
+internal class PickedChordPlace(val line: Int, val position: Int?, val readSheetTop: () -> Float?, val onCovered: (Float) -> Unit)
 
 /** The place picked for, provided by the workbench while a lyric chord sheet is open, else null. */
 internal val LocalPickedChordPlace = compositionLocalOf<PickedChordPlace?> { null }
@@ -54,7 +57,7 @@ internal val LocalPickedChordPlace = compositionLocalOf<PickedChordPlace?> { nul
  * ([LyricLinePlacement.anchorOf]), so the player sees where a pick lands. The pane is scrolled as the sheet's top moves
  * (its slide in, More or Bass unfolding), only where the line would be under it: a request to bring the line into view
  * with the sheet's height added below it, which the pane, ending at the window's bottom edge, answers by scrolling just
- * far enough.
+ * far enough, once the room the sheet asked for ([PickedChordPlace.onCovered]) has been laid out.
  */
 @Composable
 internal fun Modifier.pickedChordPlace(line: Int, placement: LyricLinePlacement): Modifier {
@@ -68,10 +71,13 @@ internal fun Modifier.pickedChordPlace(line: Int, placement: LyricLinePlacement)
     LaunchedEffect(picked.line) {
         snapshotFlow { picked.readSheetTop() }.filterNotNull().collectLatest { sheetTop ->
             val placed = coordinates.value?.takeIf { it.isAttached } ?: return@collectLatest
-            val top = placed.positionOnScreen().y
-            if (top + placed.size.height + margin <= sheetTop) return@collectLatest
-            val windowBottom = top - placed.positionInWindow().y + windowHeight
-            requester.bringIntoView(Rect(0f, 0f, placed.size.width.toFloat(), placed.size.height + windowBottom - sheetTop + margin))
+            val windowBottom = placed.positionOnScreen().y - placed.positionInWindow().y + windowHeight
+            val covered = windowBottom - sheetTop + margin
+            picked.onCovered(covered)
+            if (placed.positionOnScreen().y + placed.size.height + margin <= sheetTop) return@collectLatest
+            // The room asked for is laid out in the next frame, which the scroll would otherwise be clamped short of.
+            repeat(2) { withFrameNanos { } }
+            requester.bringIntoView(Rect(0f, 0f, placed.size.width.toFloat(), placed.size.height + covered))
         }
     }
     return bringIntoViewRequester(requester)

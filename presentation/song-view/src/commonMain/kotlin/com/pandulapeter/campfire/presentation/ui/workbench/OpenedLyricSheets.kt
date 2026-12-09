@@ -9,20 +9,25 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
 
 /**
  * The sheets of the Visual pane that name what they edit by its place in the text: a part's ([part], its block) and a
  * lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
- * open on to stay above it ([pickedPlace]).
+ * open on to stay above it ([pickedPlace]), and how much of the window's bottom it covers ([chordSheetCovered], in
+ * pixels, 0 while it is closed), which the pane makes room for under its content.
  */
 @Stable
 internal class OpenedLyricSheets {
@@ -30,16 +35,21 @@ internal class OpenedLyricSheets {
     var chord by mutableStateOf<LyricChordPlace?>(null)
         private set
     var chordSheetTop by mutableStateOf<Float?>(null)
+    var chordSheetCovered by mutableFloatStateOf(0f)
+        private set
 
     /** The chord sheet opened on [place], or closed where it is null. */
     fun chordOpened(place: LyricChordPlace?) {
         chord = place
-        if (place == null) chordSheetTop = null
+        if (place == null) {
+            chordSheetTop = null
+            chordSheetCovered = 0f
+        }
     }
 
     /** The place the chord sheet is open on, for its line; the place marked only for a chord being added. */
     fun pickedPlace() = chord?.let { place ->
-        PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null }, readSheetTop = { chordSheetTop })
+        PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null }, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
     }
 
     fun close() {
@@ -58,4 +68,16 @@ internal fun rememberOpenedLyricSheets(text: String, isOwn: (String) -> Boolean)
     val sheets = remember { OpenedLyricSheets() }
     LaunchedEffect(text) { if (!isOwn(text)) sheets.close() }
     return sheets
+}
+
+/**
+ * The room under the Visual pane's content for a chord sheet covering [covered] pixels of the window's bottom: made at
+ * once, below what is shown, so the line can be scrolled above the sheet, and taken back gliding as the sheet closes,
+ * so a pane scrolled into it settles rather than jumps.
+ */
+@Composable
+internal fun rememberSheetRoom(covered: Float): Dp {
+    val room = remember { Animatable(0f) }
+    LaunchedEffect(covered) { if (covered >= room.value) room.snapTo(covered) else room.animateTo(covered) }
+    return with(LocalDensity.current) { room.value.toDp() }
 }

@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
@@ -133,7 +134,7 @@ internal fun VisualSongHost(
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace) {
         VisualSong(
-            modifier = modifier,
+            modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,
             parts = parts,
             lane = lane,
