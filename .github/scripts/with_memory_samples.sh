@@ -8,8 +8,8 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Runs a command on a macOS runner and prints the machine's swap use and free memory once a minute while it runs, then
-# the most swap seen: a standard macOS runner has 7 GB, which the iOS release link inside the Gradle daemon (its heap)
-# and LLVM (beside it) may outgrow, and a build that swaps takes several times as long without saying why.
+# the most swap seen: a standard macOS runner has 7 GB, which the iOS release link (the compiler's heap, then LLVM beside
+# it) may outgrow, and a build that swaps takes several times as long without saying why.
 #
 #     with_memory_samples.sh COMMAND [ARGUMENT...]
 

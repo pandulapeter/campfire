@@ -12,6 +12,18 @@
 The static `ComposeApp` framework for the Xcode project in `iosApp/` (a SwiftUI wrapper), which also builds the share
 extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireWidgets/`), both Swift only.
 
+## The release link
+
+- The optimized framework is one whole-program compilation, and CI's runners have 7 GB. Its heap is bounded by two
+  settings, measured with `-Xlog:gc` and a class histogram (`jcmd <pid> GC.class_histogram`) of the compiler's JVM:
+  `-Xdisable-phases=RemoveRedundantCallsToStaticInitializersPhase` (`build.gradle.kts`), a phase whose call graph grows
+  with the square of the app's lambdas, and a compiler JVM of this module's own that hands its heap back before LLVM
+  starts (`gradle.properties`, which Gradle reads for this project alone).
+- What is left grows with the code: the devirtualization analysis (about 3.7 GB live) and LLVM (over 5 GB outside the
+  heap). An `OutOfMemoryError` in the link means raising `-Xmx` there, never the daemon's.
+- On a Kotlin bump, link once without the flag: if the heap's peak stays the same, the phase no longer costs it and the
+  flag goes.
+
 ## `CampfireViewController.kt`
 
 - **The Command-hold overlay**: `ContentView.swift`'s `ShortcutListingController` hosts the Compose controller as a

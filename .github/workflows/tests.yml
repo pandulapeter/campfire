@@ -577,8 +577,8 @@ jobs:
           kotlin-native: 'true'
       # Linked before Xcode asks for it, whose build phase then finds it up to date: Xcode starts Gradle on its own, where
       # a daemon that crashed (once, on a commit that linked on a laptop) is not run again. Sampled for swap: the release
-      # link inside the Gradle daemon and LLVM beside it may outgrow the runner's 7 GB, and a build that swaps takes
-      # several times as long without saying why.
+      # link's own JVM (app/ios/gradle.properties) and LLVM inside it may outgrow the runner's 7 GB, and a build that
+      # swaps takes several times as long without saying why.
       - name: Link the iOS release framework for the simulator
         run: >-
           bash .github/scripts/with_memory_samples.sh
