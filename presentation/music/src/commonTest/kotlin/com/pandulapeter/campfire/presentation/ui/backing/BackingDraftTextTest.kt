@@ -42,7 +42,7 @@ class BackingDraftTextTest {
         assertEquals(TimeSignature.COMMON_TIME, BackingDraftText.timeSignatureOf(text))
         val loop = backingLoopOf(BackingSource(text), storedShapes = emptyMap(), referencePitch = 440)
         assertEquals(BackingStyleKind.CUSTOM, loop?.styleKind)
-        assertEquals(96, loop?.bpm)
+        assertEquals(96, loop?.accompaniment?.spans?.single()?.bpm)
     }
 
     @Test
@@ -123,7 +123,7 @@ class BackingDraftTextTest {
         assertTrue(text.contains(BackingDraftText.STARTING_GRID))
         val loop = backingLoopOf(BackingSource(text), storedShapes = emptyMap(), referencePitch = 440)
         assertEquals(BackingStyleKind.CUSTOM, loop?.styleKind)
-        assertEquals(TimeSignature(3, 4), loop?.timeSignature)
+        assertEquals(TimeSignature(3, 4), loop?.accompaniment?.spans?.single()?.timeSignature)
     }
 
     @Test

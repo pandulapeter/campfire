@@ -54,8 +54,8 @@ enum class BackingStyleKind {
 }
 
 /**
- * A backing as the engine loops it: the [accompaniment] at full level, and the tempo and time signature the click counts
- * it in, the grid's.
+ * A backing as the engine loops it: the [accompaniment] at full level, its tempo and meter map
+ * ([Accompaniment.spans]) what the click counts it in: one span today, the first grid's tempo and time signature.
  *
  * @param styleKind Where the first groove heard comes from: the song's, where a section plays it.
  * @param instruments The instrument of each of the accompaniment's tracks, in its order, null for one Campfire does not
@@ -67,8 +67,6 @@ enum class BackingStyleKind {
  */
 data class BackingLoop(
     val accompaniment: Accompaniment,
-    val bpm: Int,
-    val timeSignature: TimeSignature,
     val styleKind: BackingStyleKind,
     val instruments: List<BackingInstrument?>,
     val barsIntoSection: List<Int>,
@@ -144,8 +142,6 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     }
     return BackingLoop(
         accompaniment = accompaniment,
-        bpm = bpm,
-        timeSignature = timeSignature,
         styleKind = loopGrooves.first().kind,
         instruments = styles.flatMap { style -> style.tracks.map { it.kind } },
         barsIntoSection = barsIntoSectionOf(sections, accompaniment.bars),

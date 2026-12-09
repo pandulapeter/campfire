@@ -53,7 +53,7 @@ internal fun rememberHeardStep(heardBeat: StateFlow<MetronomeBeat?>, loop: Backi
             var millisSinceBeat = 0L
             while (true) {
                 val playing = currentLoop ?: break
-                val bpm = playing.bpm
+                val bpm = beat.bpm
                 heardStep.value = heardStepOf(
                     loopBar = loopBar,
                     barIntoSection = playing.barsIntoSection.let { it.getOrNull(loopBar.mod(it.size.coerceAtLeast(1))) } ?: loopBar,

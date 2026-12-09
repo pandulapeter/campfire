@@ -60,18 +60,18 @@ class BackingLoopTest {
     fun `a style of another meter gives way to the automatic one of the grid’s`() = runTest {
         val loop = loopOf("{x_campfire_backing: waltz}", "{time: 4/4}", *grid)!!
         assertEquals(BackingStyleKind.AUTOMATIC, loop.styleKind)
-        assertEquals(TimeSignature.COMMON_TIME, loop.timeSignature)
+        assertEquals(TimeSignature.COMMON_TIME, loop.accompaniment.spans.single().timeSignature)
     }
 
     @Test
     fun `the grid’s tempo and time signature are the loop’s and the defaults stand in for none`() = runTest {
         val loop = loopOf("{tempo: 96}", "{time: 3/4}", "{start_of_grid}", "| C . . | G . . |", "{end_of_grid}")!!
-        assertEquals(96, loop.bpm)
-        assertEquals(TimeSignature(3, 4), loop.timeSignature)
+        assertEquals(96, loop.accompaniment.spans.single().bpm)
+        assertEquals(TimeSignature(3, 4), loop.accompaniment.spans.single().timeSignature)
         assertEquals(listOf(BackingInstrument.BASS, BackingInstrument.GUITAR), loop.instruments)
         val plain = loopOf(*grid)!!
-        assertEquals(120, plain.bpm)
-        assertEquals(TimeSignature.COMMON_TIME, plain.timeSignature)
+        assertEquals(120, plain.accompaniment.spans.single().bpm)
+        assertEquals(TimeSignature.COMMON_TIME, plain.accompaniment.spans.single().timeSignature)
     }
 
     @Test
@@ -87,7 +87,7 @@ class BackingLoopTest {
             "{end_of_grid}",
         )!!
         assertEquals(5, loop.accompaniment.bars)
-        assertEquals(96, loop.bpm)
+        assertEquals(96, loop.accompaniment.spans.single().bpm)
     }
 
     @Test
@@ -129,7 +129,7 @@ class BackingLoopTest {
             "{end_of_grid}",
         )!!
         assertEquals(3, loop.accompaniment.bars)
-        assertEquals(80, loop.bpm)
+        assertEquals(80, loop.accompaniment.spans.single().bpm)
         val (kick, bass, pad) = loop.accompaniment.tracks
         assertEquals(setOf(0, 1, 2), kick.barsWithHits())
         assertEquals(setOf(2), bass.barsWithHits())

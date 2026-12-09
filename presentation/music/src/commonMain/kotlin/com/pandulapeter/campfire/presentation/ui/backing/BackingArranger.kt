@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 
 /**
@@ -90,6 +91,7 @@ fun arrangeBacking(
         referencePitch = setting.referencePitch,
         countInBars = setting.countInBars,
         shortBars = shortBars,
+        spans = listOf(AccompanimentSpan(firstBar = 0, timeSignature = setting.timeSignature, bpm = setting.bpm)),
     )
 }
 

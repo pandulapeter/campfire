@@ -59,8 +59,10 @@ clock with the metronome" rules:
 - A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
   that sound play on, back at the song's click, else it stops); the player tells the end from a stop by
   `Metronome.accompanimentEnds`, which the engine counts before it shows anything of the end.
-- While a backing plays the click counts the grid's tempo and time signature, and the click's own changes reach it from
-  the next beat, never the next bar (which would start the loop over).
+- While a backing plays the click counts the loop's tempo and meter map (`Accompaniment.spans`, one span today: the
+  grid's tempo and time signature; the pattern takes the span the loop starts in), each beat heard carrying its bar's,
+  which the playhead moves by; the click's own changes reach it from the next beat, never the next bar (which would
+  start the loop over).
 
 ### What a click plays for (`MetronomeContext.kt`, tested)
 

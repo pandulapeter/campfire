@@ -71,7 +71,7 @@ class BackingPlayer(
 
     private val _loop = MutableStateFlow<BackingLoop?>(null)
 
-    /** The loop the engine plays, mixed, or null while none does: its tempo and time signature move the playhead between beats. */
+    /** The loop the engine plays, mixed, or null while none does; its tempo and meter map is its accompaniment's `spans`. */
     val loop = _loop.asStateFlow()
 
     private val _isClickSounding = MutableStateFlow(false)
@@ -240,13 +240,21 @@ class BackingPlayer(
         requests.value = null
     }
 
-    private fun MetronomePattern.withBacking(loop: BackingLoop, isClickSounding: Boolean, countInBars: Int = 0) = copy(
-        bpm = loop.bpm,
-        timeSignature = loop.timeSignature,
-        beatLevels = if (timeSignature == loop.timeSignature) beatLevels else beatLevelsOf(loop.timeSignature),
-        accompaniment = loop.accompaniment.copy(countInBars = countInBars, startBar = startBar, isPlayedOnce = isPlayedOnce),
-        isClickSounding = isClickSounding,
-    )
+    /**
+     * The pattern with [loop] laid over it, in the tempo and time signature of the span the loop starts in (its map times
+     * every bar of it; the pattern's is what the click shows and accents its own signature with).
+     */
+    private fun MetronomePattern.withBacking(loop: BackingLoop, isClickSounding: Boolean, countInBars: Int = 0): MetronomePattern {
+        val span = loop.accompaniment.spanAt(startBar)
+        val spanTimeSignature = span?.timeSignature ?: timeSignature
+        return copy(
+            bpm = span?.bpm ?: bpm,
+            timeSignature = spanTimeSignature,
+            beatLevels = if (timeSignature == spanTimeSignature) beatLevels else beatLevelsOf(spanTimeSignature),
+            accompaniment = loop.accompaniment.copy(countInBars = countInBars, startBar = startBar, isPlayedOnce = isPlayedOnce),
+            isClickSounding = isClickSounding,
+        )
+    }
 
     /** Hands the engine a loop just arranged: a start, a join, or an update of the one it plays. */
     private fun apply(arranged: BackingLoop?) {
@@ -272,7 +280,8 @@ class BackingPlayer(
         hasJoinedClick = isJoiningClick
         _loop.value = loop
         println(
-            "Backing started: ${loop.styleKind.name.lowercase()} style, ${loop.timeSignature}, ${loop.accompaniment.bars} bars, " +
+            "Backing started: ${loop.styleKind.name.lowercase()} style, ${loop.accompaniment.spans.map { it.timeSignature }.distinct().joinToString()}, " +
+                "${loop.accompaniment.bars} bars, " +
                 (if (isJoiningClick) "joining the click" else "$countInBars bars counted in") +
                 if (startBar != 0) ", from bar $startBar" else "",
         )

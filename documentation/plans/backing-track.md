@@ -1035,20 +1035,19 @@ changes the stored format; each is a change of its own, in any order, before the
 
 - **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and
   a cowbell, each a new instrument id (a stored value, never renamed) and golden-checksummed.
-- **Tempo and meter per section: the engine** (the owner's, 2026-12-08: built before the release, with the grooves per
-  section below). Today the engine loops bars of one meter and one tempo: `Accompaniment.bars` counts bars in the
-  signature of the pattern carrying it, `AccompanimentLoop` finds a beat's hits at `bar × beatsPerBar + beat`, the
-  sequencer places clicks and hits at the timing's one `bpm` and `timeSignature`, the lit step (`StepPlayhead`, from
-  `heardBeat` and the loop's tempo) and the click's accents assume one of each, and the count-in plays the signature's
-  default accents.
-
-  The step gives the engine a tempo and meter map: the `Accompaniment` names each span's first bar, signature, and bpm;
-  the loop indexes beats by it; the sequencer switches its timing at a span's first bar (the beats, their accents, and
-  the frames of their ticks, as a change from the next bar does today); `MetronomeBeat` carries the bar's signature and
-  tempo, so the playhead, the lit step, and the click follow it; the count-in counts in the first span's; an update from
-  the next beat keeps its place across the map; a loop played once still ends at the last span's end; and `BackingPlayer.loop` gives the map instead of one tempo and
-  signature. Tested on virtual time as step 3's: a change of meter and tempo at a span's bar line, the wrap from the last
-  span to the first, and the count-in in the first span's meter and tempo.
+- **Built: tempo and meter per section, the engine** (the owner's, 2026-12-08: built before the release, with the grooves
+  per section below). The `Accompaniment` names its tempo and meter map (`spans`: `AccompanimentSpan`s, each a first
+  bar, a signature, and a bpm; a bar none covers plays the pattern's own); the loop indexes beats by each bar's own
+  beats; the sequencer switches its timing at a span's first bar (the beats, their accents, and the frames of their
+  ticks), the count-in counting in the span of the bar it leads to; `MetronomeBeat` carries the bar's `timeSignature`
+  and `bpm`, which the step grid's playhead moves by; an update from the next beat keeps its place across the map (a
+  meter shorter than the beat reached passing the bar line); a loop played once ends at its last span's end, the bars
+  after it in that span's meter and tempo. `BackingPlayer.loop` gives the map in its accompaniment instead of one tempo
+  and signature, the arranger naming one span (the first grid's) until the bullet below. Tested on virtual time
+  (`MetronomeSequencerSpanTest`, `MetronomeAccompanimentTest`): a change of meter and tempo at a span's bar line, the
+  wrap from the last span to the first, the count-in in the first span's, an update across spans, and a loop played
+  once ending at its last span. A span in a signature other than the pattern's clicks that signature's default
+  accents; the arranger bullet decides whether it carries the player's own.
 - **Tempo and meter per section: the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). The groove
   per section is built (step 9, the start line's attribute, decided 2026-12-08); what stays is a section's own tempo and
   meter, reaching the engine at the section's first bar (one clock, the click following, as a song's later tempo does),
