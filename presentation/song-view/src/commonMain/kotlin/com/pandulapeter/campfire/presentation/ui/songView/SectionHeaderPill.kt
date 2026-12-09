@@ -27,7 +27,8 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERT
  * The raised pill a section is headed by, which folds the section where it has anything to fold ([toggle]), pressed as
  * [FoldGestures] says: only by a long press, a right click, or a mouse's click on its chevron, folded or not. It is
  * laid out at its own size: the touch target enforcement would grow it to 48dp and push the lines of the section down,
- * just as it would in the lists (see [SectionHeader]).
+ * just as it would in the lists (see [SectionHeader]). Where the section plays a backing ([backingPlace]), the pill shows
+ * how far it has played ([sectionProgress]).
  */
 @Composable
 internal fun SectionHeaderPill(
@@ -37,6 +38,7 @@ internal fun SectionHeaderPill(
     style: TextStyle,
     chevronSize: Dp,
     chevronDescription: String? = null,
+    backingPlace: BackingPlace? = null,
 ) = CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
     FoldGestures(toggle = toggle) { gestures, chevronGestures ->
         // The press is the title's, inside the pill, so that its ripple is clipped to the pill and drawn over its colour.
@@ -47,7 +49,8 @@ internal fun SectionHeaderPill(
             shadowElevation = HEADER_ELEVATION,
         ) {
             SectionTitle(
-                modifier = gestures.padding(horizontal = HEADER_HORIZONTAL_PADDING, vertical = HEADER_VERTICAL_PADDING),
+                // After the press, so that its ripple is drawn over the progress rather than under it.
+                modifier = gestures.sectionProgress(backingPlace).padding(horizontal = HEADER_HORIZONTAL_PADDING, vertical = HEADER_VERTICAL_PADDING),
                 header = header,
                 toggle = toggle,
                 style = style,

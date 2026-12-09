@@ -280,6 +280,7 @@ private fun SectionHeading(
                 toggle = toggle,
                 style = style,
                 chevronSize = chevronSize,
+                backingPlace = backingPlace,
                 // A pill with no name would read as one more "Hide the section" among many, so it is named by its first line.
                 chevronDescription = section.firstLyric?.takeIf { header == UNNAMED_SECTION_HEADER }?.let {
                     textResource(

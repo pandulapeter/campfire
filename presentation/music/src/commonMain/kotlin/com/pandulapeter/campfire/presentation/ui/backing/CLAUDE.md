@@ -49,7 +49,9 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   each grid's and sung section's groove (`grooveOfSung`) and finds the loop's bar among the drawn ones (`SongHeardBar.sung`:
   a grid lights only where `sung` is null; `firstBarOf` counts a grid's own place, `firstBarOfSung` a sung section's);
   a section's groove picked there is written at once (`SongSectionGrooves`, `withSectionGroove`, `withSungGroove`). A
-  chip names a grid's `environments` or a sung section (`SongBackingSection.sung`, `songSectionPlayStateOf`). What is heard
+  chip names a grid's `environments` or a sung section (`SongBackingSection.sung`, `songSectionPlayStateOf`), and its
+  pill how far it has played (`songSectionProgressOf`: a grid section's bars at their own places, a sung section's of the
+  play heard, `SongHeardBar.occurrence`). What is heard
   in a sung section (`SongSungLines.heardAt`: its line, its chord by the beat, which play of it) is matched once per song
   (`SongGridBacking.sungLines`, `ChordProSungBars`). The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.

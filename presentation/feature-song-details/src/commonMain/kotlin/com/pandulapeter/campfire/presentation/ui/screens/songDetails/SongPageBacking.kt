@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionPlayStateOf
+import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
@@ -148,6 +149,12 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
             val bar = beat.accompanimentBar?.let(grids::heardAt) ?: return null
             return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, grids.timeSignature.beats))
         }
+        fun progressOf(place: BackingPlace): Float? = songSectionProgressOf(
+            heard = grids.heard,
+            loopBar = heardBeatOfThisSong()?.takeIf { isPlaying.value }?.accompanimentBar,
+            environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
+            sung = (place as? BackingPlace.Sung)?.ordinal,
+        )
         fun playStateOf(place: BackingPlace): BackingPlayState {
             val section = backingSectionOf(grids, place)
             return songSectionPlayStateOf(
@@ -179,6 +186,7 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
             playStateOf = ::playStateOf,
             litBar = ::litBar,
             heardSung = ::heardSung,
+            progressOf = ::progressOf,
             grooveOf = ::grooveOf,
             isPressedBySpace = ::isPressedBySpace,
             onPlayStop = { place ->

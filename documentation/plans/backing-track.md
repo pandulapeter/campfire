@@ -980,10 +980,13 @@ changes the stored format; each is a change of its own, in any order, before the
   the stretch of words from the chord heard to the next chord (a line's words before its first chord going with the
   statement before), in the lit chord's color, from the same `SungBars` match. A section whose chords do not match its
   grid keeps what it has today: its heading lit, no words. Lyrics-only display gains the most, having no chord to light.
-- **A section's pill shows how far its bars have played**, so a folded section can be followed: a progress drawn on
+- **Built: a section's pill shows how far its bars have played**, so a folded section can be followed: a progress drawn on
   the pill from the bars heard of the section's play over its bars (`SongHeardBar` and `SongPlay.bars`, a sung section
   included), empty while another section plays. It moves bar by bar as the lit bar does, with no animation between
-  bars that a tempo change would falsify.
+  bars that a tempo change would falsify. `songSectionProgressOf` (tested) counts the bar heard, so the last bar fills
+  it; a section of lone rows counts them as one, and a recalled chorus sung over a grid starts again from its first
+  bar. Drawn behind the pill's name in the lit bar's colour (`sectionProgress`); a chorus card's title and a lone grid's
+  heading have no pill and show none.
 - **Edit backing and Edit song become one editor.** Two screens edit one file today, and each has to explain what the
   other is for (this replaces the earlier note that Edit backing should hold only the groove and leave the tempo out:
   in one editor the tempo has one place). It is the same move as the roadmap's interactive editor beside the text, whose
