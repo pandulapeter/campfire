@@ -19,12 +19,19 @@ internal val InstrumentVoice.isHeld get() = this == InstrumentVoice.PAD || this 
  * on over the bar line through the next bar's held chord of the same name, which is then not struck: a pad swelling
  * again, or an organ's percussion clicking again, at every bar line of one chord is not how either is played. Across one
  * bar line only, so that an edit, a mute, or a solo, which the engine leaves a ringing hit to finish, reaches a held
- * chord at most two bars late; never across the loop's end, and not where the two bars at [barMillis] would outlast
- * [LONGEST_HELD_MILLIS], the next bar then striking the chord again as written.
+ * chord at most two bars late; never across the loop's end, nor into a bar of another meter or tempo ([timings], each
+ * bar's), which a sound measured in its first bar's would not fill, and not where the two bars ([barMillisOf]) would
+ * outlast [LONGEST_HELD_MILLIS], the next bar then striking the chord again as written.
  */
-internal fun heldOverBarLines(bars: List<List<BackingSound>>, barMillis: Int): List<List<BackingSound>> {
+internal fun heldOverBarLines(
+    bars: List<List<BackingSound>>,
+    timings: List<BackingSectionTiming>,
+    barMillisOf: (loopBar: Int) -> Int,
+): List<List<BackingSound>> {
     val held = bars.map { it.toMutableList() }
     for (loopBar in 0 until held.size - 1) {
+        if (timings.getOrNull(loopBar) != timings.getOrNull(loopBar + 1)) continue
+        val barMillis = barMillisOf(loopBar)
         val last = held[loopBar].lastOrNull() ?: continue
         val next = held[loopBar + 1].firstOrNull() ?: continue
         val isSameChordHeld = last.isSustained && next.isSustained && last.chord != null && last.chord == next.chord

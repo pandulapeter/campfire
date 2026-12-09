@@ -19,10 +19,12 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
   its `BackingPitch`), read by `backingLoopOf`: the text's plays (`ChordProPlays`: each shown grid, and each lyric
   section sung over a grid that grid at its place, `times` over) one after another (one where no chord sounds with the
-  drums alone; nothing where no chord sounds anywhere), then round, at the first play's `{tempo}` and `{time}` (120 and
-  4/4 where none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; else the
-  automatic one). A sung play takes its directive's `backing`, else its grid's groove; a grid its start line's, else the
-  song's, where it fits (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
+  drums alone; nothing where no chord sounds anywhere), then round, each in its grid's `{time}` and the `{tempo}` in
+  force where it is heard (`SongPlay.tempo`; 120 and 4/4 where none), reaching the engine as a span at its first bar
+  where either changes (`BackingSectionTiming`, `Accompaniment.spans`), in the style `{x_campfire_backing}` names (the
+  text's own before a built-in of that id; else the automatic one). A sung play takes its directive's `backing`, else its
+  grid's groove; a grid its start line's, else the song's, each only where it fits the play's meter, else the automatic
+  one of it (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
   them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets
@@ -38,7 +40,8 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   `MetronomeController.undoBacking`): another style clears it, a track put back or taken out moves the places after it.
 
 - **A song's backing on its screen** (`SongBackingPlayback`, the controller's): one song at a time by file name, its
-  text at the song's pitch and per-device tempo (`sourceOf`), updated from the next beat, let go of however the player
+  text at the song's pitch and per-device tempo (`sourceOf`, `BackingSource.tempo`: every later tempo scaled by the
+  same ratio, `ui/playing`'s `withTempo`, as the click's), updated from the next beat, let go of however the player
   stops. **A song is played once** (`BackingPlayer.start`'s `isPlayedOnce`, kept on every pattern as `startBar` is):
   the engine ends it after its last bar and the player ends with it (`Backing ended by itself`), as a stop on that bar
   line; the groovebox's draft and the editor's Backing pane loop. A section plays it from its first bar (`BackingPlayer.start`'s
@@ -60,7 +63,7 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
 ## The draft
 
 - **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, its sections
-  (labelled grids, played one after another by `backingLoopOf`, at the first one's tempo and meter), and a style
+  (labelled grids, played one after another by `backingLoopOf`, each in its own tempo and meter), and a style
   of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block), every write through `:libs:chordpro`
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is
@@ -137,14 +140,14 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
 ## Time
 
 - Every position is a fraction of the bar scaled by the signature's (`beats` × `TICKS_PER_BEAT`): a step's share of
-  its pattern bar, `chordSpans`, `strokeSpans`. A style plays only over its own meter; `arrangeBacking` returns null
-  otherwise, and `playedStyleOf` gives the automatic one: a waltz in 3/4 and 6/8, else a guitar on `strum`, which is
+  its pattern bar, `chordSpans`, `strokeSpans`, each bar in its section's meter and tempo (`BackingTiming`). A style
+  plays only over its own meter; `arrangeBacking` returns null where a section playing it is in another, and `playedStyleOf` gives the automatic one: a waltz in 3/4 and 6/8, else a guitar on `strum`, which is
   the grid's strum row and a plain strum (down on every beat) in a bar without one. The automatic style is built in
   code, not read from the built-in files, so the fallback needs no resource read and never fails.
-- **A short bar** (`shortBarsOf`): where most of a song's bars hold as many cells as the meter has beats (a chart
+- **A short bar** (`shortBarsOf`): where most of a song's bars hold as many cells as their meter has beats (a chart
   counted a cell to the beat), a bar of fewer cells holding a beat on (`| G . |` in 4/4) lasts that many beats, the
   pattern laid over a whole bar and cut at its end, and the engine's bar line comes with it (`Accompaniment.shortBars`);
-  `| C G |` and `| G |` stay whole bars. A meter of its own per section is step 10's.
+  `| C G |` and `| G |` stay whole bars. Each bar is counted against its own section's meter.
 - **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`)
   and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
   the change. A bass's first note on or after a chord change, inside a bar or at its bar line (the bar opening on
@@ -153,7 +156,7 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
 - **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad, an organ), a `~` reaching its bar's
   end goes on through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at
   most two bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's
-  longest held sound (16 s), the next bar then striking it again. A guitar's, a bass's, the keys', or a mallet's `~` is
+  longest held sound (16 s), nor into a section of another meter or tempo, the next bar then striking it again. A guitar's, a bass's, the keys', or a mallet's `~` is
   struck every bar.
 - **The loop** is the chart's heard bars, every play's `SongPlay.bars` in order (its first 4,096 at most, as
   `songGridBackingOf`'s `heard`). A pattern restarts where each play starts and runs on through its passes; a section of

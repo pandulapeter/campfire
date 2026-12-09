@@ -75,7 +75,7 @@ class BackingLoopTest {
     }
 
     @Test
-    fun `every grid plays one after another at the first one’s tempo and time signature`() = runTest {
+    fun `every grid plays one after another each at its own tempo from its first bar`() = runTest {
         val loop = loopOf(
             "{tempo: 96}",
             "{start_of_grid: label=\"Verse\"}",
@@ -87,7 +87,62 @@ class BackingLoopTest {
             "{end_of_grid}",
         )!!
         assertEquals(5, loop.accompaniment.bars)
-        assertEquals(96, loop.accompaniment.spans.single().bpm)
+        assertEquals(listOf(0 to 96, 4 to 140), loop.accompaniment.spans.map { it.firstBar to it.bpm })
+    }
+
+    @Test
+    fun `a section in a meter of its own plays its bars in it`() = runTest {
+        val loop = loopOf(
+            "{time: 4/4}",
+            "{tempo: 120}",
+            "{start_of_grid: label=\"Verse\"}",
+            "| C . . . | G . . . |",
+            "{end_of_grid}",
+            "{time: 3/4}",
+            "{tempo: 90}",
+            "{start_of_grid: label=\"Waltz\"}",
+            "| F . . | C . . |",
+            "{end_of_grid}",
+        )!!
+        val spans = loop.accompaniment.spans
+        assertEquals(listOf(0, 2), spans.map { it.firstBar })
+        assertEquals(listOf(TimeSignature.COMMON_TIME, TimeSignature(3, 4)), spans.map { it.timeSignature })
+        assertEquals(listOf(120, 90), spans.map { it.bpm })
+        // Both bars of the waltz are whole: three cells to its three beats.
+        assertEquals(emptyMap(), loop.accompaniment.shortBars)
+    }
+
+    @Test
+    fun `a tempo played at on the device keeps every later tempo in its ratio`() = runTest {
+        val text = listOf(
+            "{tempo: 100}",
+            "{start_of_grid: label=\"Verse\"}",
+            "| C . . . |",
+            "{end_of_grid}",
+            "{tempo: 150}",
+            "{start_of_grid: label=\"Chorus\"}",
+            "| F . . . |",
+            "{end_of_grid}",
+        ).joinToString("\n")
+        val loop = backingLoopOf(BackingSource(text = text, tempo = 120), storedShapes = emptyMap(), referencePitch = 440)!!
+        assertEquals(listOf(120, 180), loop.accompaniment.spans.map { it.bpm })
+    }
+
+    @Test
+    fun `a groove plays only in the sections of its own meter and the others in their meter’s automatic one`() = runTest {
+        val loop = loopOf(
+            "{x_campfire_backing: waltz}",
+            "{time: 3/4}",
+            "{start_of_grid: label=\"Verse\"}",
+            "| C . . | G . . |",
+            "{end_of_grid}",
+            "{time: 4/4}",
+            "{start_of_grid: label=\"Chorus\"}",
+            "| F . . . |",
+            "{end_of_grid}",
+        )!!
+        assertEquals(listOf(BackingStyleKind.BUILT_IN, BackingStyleKind.AUTOMATIC), loop.grooves.map { it.kind })
+        assertEquals(listOf(TimeSignature(3, 4), TimeSignature.COMMON_TIME), loop.accompaniment.spans.map { it.timeSignature })
     }
 
     @Test
@@ -129,7 +184,7 @@ class BackingLoopTest {
             "{end_of_grid}",
         )!!
         assertEquals(3, loop.accompaniment.bars)
-        assertEquals(80, loop.accompaniment.spans.single().bpm)
+        assertEquals(listOf(0 to 80, 2 to 140), loop.accompaniment.spans.map { it.firstBar to it.bpm })
         val (kick, bass, pad) = loop.accompaniment.tracks
         assertEquals(setOf(0, 1, 2), kick.barsWithHits())
         assertEquals(setOf(2), bass.barsWithHits())

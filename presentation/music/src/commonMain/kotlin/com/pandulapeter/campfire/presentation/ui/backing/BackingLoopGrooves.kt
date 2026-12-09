@@ -45,25 +45,26 @@ internal data class ResolvedGroove(val name: String, val style: BackingStyle, va
 
 /**
  * The grooves a text's sections play by name, each read once: the text's own style of a name before a built-in of that
- * id ([readBuiltIn]), and only one written for [timeSignature], the song's meter, which every section plays in.
+ * id ([readBuiltIn]), and only one written for the meter of the section playing it.
  */
 internal class GrooveResolver(
     private val text: String,
-    private val timeSignature: TimeSignature,
     private val readBuiltIn: suspend (String) -> BackingStyle?,
 ) {
     private val resolved = mutableMapOf<String, ResolvedGroove?>()
 
-    /** The groove [name] names, or null where it names nothing there or nothing of the meter. */
-    suspend fun resolve(name: String?): ResolvedGroove? {
+    /** The groove [name] names, or null where it names nothing there or nothing of [timeSignature]'s meter. */
+    suspend fun resolve(name: String?, timeSignature: TimeSignature): ResolvedGroove? {
         val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (trimmed in resolved) return resolved[trimmed]
-        val custom = ChordProBacking.styleIn(text, trimmed)
-        val groove = when {
-            custom != null -> ResolvedGroove(name = custom.normalized().name, style = custom, kind = BackingStyleKind.CUSTOM)
-            else -> readBuiltIn(trimmed)?.let { ResolvedGroove(name = trimmed, style = it, kind = BackingStyleKind.BUILT_IN) }
-        }?.takeIf { it.style.fits(timeSignature) }
-        resolved[trimmed] = groove
-        return groove
+        val groove = if (trimmed in resolved) {
+            resolved[trimmed]
+        } else {
+            val custom = ChordProBacking.styleIn(text, trimmed)
+            when {
+                custom != null -> ResolvedGroove(name = custom.normalized().name, style = custom, kind = BackingStyleKind.CUSTOM)
+                else -> readBuiltIn(trimmed)?.let { ResolvedGroove(name = trimmed, style = it, kind = BackingStyleKind.BUILT_IN) }
+            }.also { resolved[trimmed] = it }
+        }
+        return groove?.takeIf { it.style.fits(timeSignature) }
     }
 }

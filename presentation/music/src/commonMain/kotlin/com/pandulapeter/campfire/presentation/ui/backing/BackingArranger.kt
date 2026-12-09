@@ -36,11 +36,12 @@ fun arrangeBacking(
  * sounding only in the bars of the sections playing it, a track on an instrument Campfire does not know muted (no hits,
  * at level 0), so a mixer's rows can follow the styles'. A pattern restarts where each section starts
  * ([barsIntoSectionOf]). A bar of a chart counted a cell to the beat that holds fewer beats than the meter's is that
- * short ([shortBarsOf]). The rules are `ui/backing/CLAUDE.md`'s.
+ * short ([shortBarsOf]). Each section plays in its own meter and tempo ([BackingSetting.sectionTimings]), which reach the
+ * engine at its first bar where they change (`Accompaniment.spans`). The rules are `ui/backing/CLAUDE.md`'s.
  *
- * Only the first [MAX_LOOP_BARS] bars are heard. Null where a style is written for another meter than
- * [BackingSetting.timeSignature], or no section has a bar: the caller plays [playedStyleOf] instead, which is the style
- * itself where it fits and the automatic one of the meter otherwise.
+ * Only the first [MAX_LOOP_BARS] bars are heard. Null where a style is written for another meter than a section playing
+ * it is in, or no section has a bar: the caller plays [playedStyleOf] instead, which is the style itself where it fits
+ * and the automatic one of the meter otherwise.
  *
  * @param guitarVoicingOf The shape a guitar track plays a chord name with, as `ui/chords` picks it for the standard
  *   guitar (the song's `{define}`, then the player's pick, then the app's first), or null for a close voicing of its tones.
@@ -52,15 +53,21 @@ fun arrangeBacking(
     setting: BackingSetting,
     guitarVoicingOf: (chordName: String) -> ChordVoicing?,
 ): Accompaniment? {
-    if (styles.any { !it.fits(setting.timeSignature) }) return null
+    val timingOfSection = sections.indices.map { setting.sectionTimings.getOrNull(it) ?: BackingSectionTiming(setting.timeSignature, setting.bpm) }
+    val metersOfStyle = styles.indices.map { groove ->
+        sections.indices.filter { grooveOfSection.getOrElse(it) { 0 } == groove }.map { timingOfSection[it].timeSignature }.ifEmpty { listOf(setting.timeSignature) }
+    }
+    if (styles.indices.any { groove -> metersOfStyle[groove].any { !styles[groove].fits(it) } }) return null
     // Every grid of a chart is heard one after another, so a text of several long grids could pass what one loop holds.
     val heard = sections.asSequence().flatten().take(MAX_LOOP_BARS).toList().takeIf { it.isNotEmpty() } ?: return null
     val loopBars = heard.size
     val barsIntoSection = barsIntoSectionOf(sections, loopBars)
-    val grooveOfBar = sections.indices.asSequence().flatMap { section -> List(sections[section].size) { grooveOfSection.getOrElse(section) { 0 } } }.take(loopBars).toList()
-    val beats = setting.timeSignature.beats
-    val shortBars = shortBarsOf(heard, beats)
-    val timing = BackingTiming(beats = beats, bpm = setting.bpm.coerceAtLeast(1), loopBars = loopBars)
+    val sectionOfBar = sections.indices.asSequence().flatMap { section -> List(sections[section].size) { section } }.take(loopBars).toList()
+    val grooveOfBar = sectionOfBar.map { grooveOfSection.getOrElse(it) { 0 } }
+    val timingOfBar = sectionOfBar.map { timingOfSection[it] }
+    val beatsOfBar = timingOfBar.map { it.timeSignature.beats }
+    val shortBars = shortBarsOf(heard, beatsOfBar)
+    val timing = BackingTiming(timingOfBar)
     val chords = mutableMapOf<String, SoundingChord?>()
     val chordOf = { name: String -> chords.getOrPut(name) { soundingChordOf(name, setting.capo, guitarVoicingOf) } }
     val tracks = styles.flatMapIndexed { groove, style -> style.tracks.map { groove to it } }.mapIndexed { index, (groove, track) ->
@@ -70,12 +77,13 @@ fun arrangeBacking(
             if (grooveOfBar[loopBar] != groove) return@map emptyList()
             val previousChord = if (instrument == BackingInstrument.BASS) chordBefore(heard, loopBar) else null
             // A short bar is the first beats of a whole one: the pattern laid over it as over any bar, cut at its end.
+            val beats = beatsOfBar[loopBar]
             val barBeats = shortBars[loopBar] ?: beats
             val bar = wholeBarOf(heard[loopBar], barBeats, beats)
             soundsOf(track.pattern, bar, barsIntoSection[loopBar], beats, instrument == BackingInstrument.BASS, previousChord)
                 .cutTo(barBeats.toDouble() / beats)
         }
-        val sounds = if (notes.voice.isHeld) heldOverBarLines(written, barMillis = timing.barMillis) else written
+        val sounds = if (notes.voice.isHeld) heldOverBarLines(written, timingOfBar, timing::barMillisOf) else written
         val hits = sounds.flatMapIndexed { loopBar, barSounds ->
             barSounds.mapNotNull { sound ->
                 notes.notesOf(sound)?.let {
@@ -91,9 +99,14 @@ fun arrangeBacking(
         referencePitch = setting.referencePitch,
         countInBars = setting.countInBars,
         shortBars = shortBars,
-        spans = listOf(AccompanimentSpan(firstBar = 0, timeSignature = setting.timeSignature, bpm = setting.bpm)),
+        spans = spansOf(timingOfBar),
     )
 }
+
+/** The tempo and meter map of a loop whose bars play at [timingOfBar]: a span from bar zero, and one where either changes. */
+private fun spansOf(timingOfBar: List<BackingSectionTiming>) = timingOfBar.indices
+    .filter { it == 0 || timingOfBar[it] != timingOfBar[it - 1] }
+    .map { AccompanimentSpan(firstBar = it, timeSignature = timingOfBar[it].timeSignature, bpm = timingOfBar[it].bpm) }
 
 private fun soundsOf(
     pattern: BackingPattern,

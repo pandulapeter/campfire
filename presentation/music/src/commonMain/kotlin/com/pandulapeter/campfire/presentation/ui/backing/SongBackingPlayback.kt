@@ -119,11 +119,12 @@ class SongBackingPlayback(
         /**
          * What the player hears of a song's [text] played as [playback]: its chords moved as `ui/playing` rules a capo
          * ([backingPitchOf]), at the tempo it is played at on this device ([SongPlayback.tempo]) where that is not the
-         * file's own, which is then written into the header the player reads alone.
+         * file's own, its later tempos keeping their ratio to the file's opening one, as the click's do.
          */
         fun sourceOf(text: String, playback: SongPlayback) = BackingSource(
-            text = if (playback.tempo.isDefault) text else BackingDraftText.withTempo(text, playback.tempo.bpm),
+            text = text,
             pitch = backingPitchOf(playback),
+            tempo = playback.tempo.takeUnless { it.isDefault }?.bpm,
         )
     }
 }

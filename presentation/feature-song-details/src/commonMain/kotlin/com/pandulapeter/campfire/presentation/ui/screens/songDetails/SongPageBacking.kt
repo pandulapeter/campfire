@@ -162,7 +162,7 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
         fun heardSung(): SungHeard? {
             val beat = heardBeatOfThisSong() ?: return null
             val bar = beat.accompanimentBar?.let(grids::heardAt) ?: return null
-            return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, grids.timeSignature.beats))
+            return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, beat.timeSignature.beats))
         }
         fun progressOf(place: BackingPlace): Float? = songSectionProgressOf(
             heard = grids.heard,
@@ -197,6 +197,10 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
             is BackingPlace.Grids -> place.environments.firstOrNull()?.let(grids.grooves::get)
             is BackingPlace.Sung -> grids.grooveOfSung(place.ordinal)
         }
+        fun timeSignatureOf(place: BackingPlace) = when (place) {
+            is BackingPlace.Grids -> grids.timeSignatureOf(place.environments.firstOrNull())
+            is BackingPlace.Sung -> grids.timeSignatureOfSung(place.ordinal)
+        }
         GridBacking(
             playStateOf = ::playStateOf,
             litBar = ::litBar,
@@ -213,7 +217,7 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
                 }
             },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, place, it, grids.timeSignature) } }
+                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, place, it, timeSignatureOf(place)) } }
             } else {
                 null
             },

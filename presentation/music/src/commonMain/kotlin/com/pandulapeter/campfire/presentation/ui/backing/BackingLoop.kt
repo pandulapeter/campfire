@@ -29,16 +29,21 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
 import com.pandulapeter.campfire.presentation.ui.chords.selectShape
+import com.pandulapeter.campfire.presentation.ui.playing.withTempo
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * What a backing plays: a ChordPro [text] holding a grid, and the style it names or defines, read as `ui/backing`'s
- * readers read a song. The Backing screen's draft is one; a song's grid is the same text with the [pitch] its playback
- * gives it ([backingPitchOf]), so both are played by one path.
+ * readers read a song. The Backing screen's draft is one; a song's grid is the same text with the [pitch] and [tempo] its
+ * playback gives it ([backingPitchOf]), so both are played by one path.
+ *
+ * @param tempo The tempo the song opens at on this device where it is not the file's, null where it is: every later
+ *   tempo of the song keeps its ratio to the file's opening one, as the click plays them (`ui/playing`'s `withTempo`).
  */
 data class BackingSource(
     val text: String,
     val pitch: BackingPitch = BackingPitch(shapeTransposition = 0, capo = 0),
+    val tempo: Int? = null,
 )
 
 /** Where the style a backing plays comes from, which the breadcrumbs name instead of the style. */
@@ -55,7 +60,7 @@ enum class BackingStyleKind {
 
 /**
  * A backing as the engine loops it: the [accompaniment] at full level, its tempo and meter map
- * ([Accompaniment.spans]) what the click counts it in: one span today, the first grid's tempo and time signature.
+ * ([Accompaniment.spans]) what the click counts it in: a span where a section's tempo or time signature changes.
  *
  * @param styleKind Where the first groove heard comes from: the song's, where a section plays it.
  * @param instruments The instrument of each of the accompaniment's tracks, in its order, null for one Campfire does not
@@ -99,45 +104,62 @@ data class BackingLoop(
 /**
  * The loop [source] plays, or null where no chord sounds in any of its plays. Every play of the text
  * ([ChordProPlays.playsOf]: each shown grid at its place, each lyric section sung over a grid that grid again at the
- * section's, as many times as its directive's `times` says) is played, one where no chord sounds with its drums alone, one after another, then round from the first, at
- * the `{tempo}` and `{time}` in force at the first one's first line (120 and 4/4 where it names none): a loop has one of
- * each. A sung section plays the groove its directive names, else its grid's; a grid plays the groove its start line names
+ * section's, as many times as its directive's `times` says) is played, one where no chord sounds with its drums alone, one
+ * after another, then round from the first, each in its own time signature and tempo: its grid's `{time}` and the
+ * `{tempo}` in force where it is heard (`SongPlay.tempo`; 120 and 4/4 where the song names none), handed to the engine
+ * as its tempo and meter map ([Accompaniment.spans]). A sung section plays the groove its directive names, else its
+ * grid's; a grid plays the groove its start line names
  * ([com.pandulapeter.campfire.chordpro.grid.ChordProGridSections.withGroove]), else the song's, which
  * `{x_campfire_backing}` names: the text's own style of a name before a built-in of that id. A section's groove naming
- * nothing there, or nothing of the meter, plays the song's, and where that does too, the automatic one of the meter
+ * nothing there, or nothing of its meter, plays the song's, and where that does too, the automatic one of its meter
  * ([playedStyleOf]). A guitar track plays the shapes `ui/chords` picks for the standard guitar: the text's `{define}`, then the player's
  * pick in [storedShapes] (`UserPreferences.storedChordShapes` of [ChordTuning.GUITAR]), then the app's first. The search
  * for a shape is slow, so this is called off the main thread.
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
-    val song = ChordProTransposer.transpose(ChordProParser.parse(source.text), source.pitch.shapeTransposition)
+    val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), source.pitch.shapeTransposition)
     val plays = ChordProPlays.playsOf(song)
     if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
-    val grid = plays.first().grid
-    val timeSignature = grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
-    val bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(grid.tempo) ?: MetronomePattern.DEFAULT_BPM)
-    val resolver = GrooveResolver(source.text, timeSignature, ::readBuiltInStyle)
-    val songGroove = resolver.resolve(ChordProBacking.styleNameOf(song.metadata))
+    val timings = plays.map { play ->
+        BackingSectionTiming(
+            timeSignature = play.grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME,
+            bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(play.tempo) ?: MetronomePattern.DEFAULT_BPM),
+        )
+    }
+    val resolver = GrooveResolver(source.text, ::readBuiltInStyle)
+    val songGrooveName = ChordProBacking.styleNameOf(song.metadata)
     val sectionGrooves = ChordProGridSections.groovesOf(source.text)
-    val playedGrooves = plays.map { play ->
-        play.groove?.let { resolver.resolve(it) } ?: resolver.resolve(sectionGrooves.getOrNull(play.grid.environment)) ?: songGroove
+    val playedGrooves = plays.mapIndexed { index, play ->
+        val meter = timings[index].timeSignature
+        val groove = play.groove?.let { resolver.resolve(it, meter) }
+            ?: resolver.resolve(sectionGrooves.getOrNull(play.grid.environment), meter)
+            ?: resolver.resolve(songGrooveName, meter)
+        LoopGroove(resolved = groove, meter = meter)
     }
     // The song's groove leads where a section plays it, so that a single groove's tracks are the loop's first, as they were
     // before sections had grooves of their own; the others follow in the order they are first heard.
+    val songGroove = resolver.resolve(songGrooveName, timings.first().timeSignature)?.let { LoopGroove(it, timings.first().timeSignature) }
     val grooves = (listOfNotNull(songGroove?.takeIf { it in playedGrooves }) + playedGrooves).distinct()
-    val styles = grooves.map { it?.style ?: automaticStyleOf(timeSignature) }
+    val styles = grooves.map { it.resolved?.style ?: automaticStyleOf(it.meter) }
     val grooveOfSection = playedGrooves.map(grooves::indexOf)
     val sections = plays.map { it.bars }
     val accompaniment = arrangeBacking(
         sections = sections,
         styles = styles,
         grooveOfSection = grooveOfSection,
-        setting = BackingSetting(timeSignature = timeSignature, bpm = bpm, capo = source.pitch.capo, referencePitch = referencePitch),
+        setting = BackingSetting(
+            timeSignature = timings.first().timeSignature,
+            bpm = timings.first().bpm,
+            capo = source.pitch.capo,
+            referencePitch = referencePitch,
+            sectionTimings = timings,
+        ),
         guitarVoicingOf = guitarVoicingsOf(song, storedShapes),
     ) ?: return null
     var firstTrack = 0
     val loopGrooves = grooves.mapIndexed { index, groove ->
-        BackingLoopGroove(name = groove?.name, kind = groove?.kind ?: BackingStyleKind.AUTOMATIC, firstTrack = firstTrack, trackCount = styles[index].tracks.size)
+        val kind = groove.resolved?.kind ?: BackingStyleKind.AUTOMATIC
+        BackingLoopGroove(name = groove.resolved?.name, kind = kind, firstTrack = firstTrack, trackCount = styles[index].tracks.size)
             .also { firstTrack += it.trackCount }
     }
     return BackingLoop(
@@ -165,6 +187,9 @@ private fun spansOf(plays: List<SongPlay>, grooveOfSection: List<Int>, loopBars:
         ).also { firstBar += bars }
     }
 }
+
+/** A groove a loop plays: [resolved], or the automatic one of [meter] where that is null. */
+private data class LoopGroove(val resolved: ResolvedGroove?, val meter: TimeSignature)
 
 /** The built-in style [id] names, or null where it names none or its file cannot be read: the automatic one plays then. */
 private suspend fun readBuiltInStyle(id: String): BackingStyle? = try {

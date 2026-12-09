@@ -13,21 +13,22 @@ import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
 
 /**
- * The bars of [heard] (a loop's bars, in order) that last fewer than the signature's [beats], by their index in the loop,
- * each with its beats (`Accompaniment.shortBars`).
+ * The bars of [heard] (a loop's bars, in order) that last fewer than their own signature's beats ([beats], each bar's),
+ * by their index in the loop, each with its beats (`Accompaniment.shortBars`).
  *
  * A grid's cells divide its bar evenly (`grid/CLAUDE.md`), so `| C G |` in 4/4 is two beats of each. A chart counted a
- * cell to the beat is the exception: where most of a song's bars hold as many cells as the meter has beats
+ * cell to the beat is the exception: where most of a song's bars hold as many cells as their meter has beats
  * (`| C . . . |` in 4/4), a bar holding fewer cells, one of them a beat held on (`| G . |`, a chord lasting more than one
  * cell), is that many beats, the way such a chart writes a bar of 2/4 in a song of 4/4 without a `{time}`. A bar of fewer
  * cells that holds nothing on (`| C G |`, `| G |`) still lasts a whole bar, so a chart that halves its bars that way plays
  * as it always has.
  */
-internal fun shortBarsOf(heard: List<GridPlayedBar>, beats: Int): Map<Int, Int> {
-    val commonCells = heard.groupingBy { it.cells }.eachCount().maxByOrNull { it.value }?.key
-    if (commonCells != beats) return emptyMap()
+internal fun shortBarsOf(heard: List<GridPlayedBar>, beats: List<Int>): Map<Int, Int> {
+    // How many cells a bar holds past its meter's beats, most often: none in a chart counted a cell to the beat.
+    val commonExcess = heard.indices.groupingBy { heard[it].cells - beats[it] }.eachCount().maxByOrNull { it.value }?.key
+    if (commonExcess != 0) return emptyMap()
     return heard.withIndex()
-        .filter { (_, bar) -> bar.cells in 1 until beats && bar.chords.any { it.cells > 1.0 + EPSILON } }
+        .filter { (index, bar) -> bar.cells in 1 until beats[index] && bar.chords.any { it.cells > 1.0 + EPSILON } }
         .associate { (index, bar) -> index to bar.cells }
 }
 

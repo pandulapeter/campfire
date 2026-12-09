@@ -17,7 +17,8 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /**
- * Places a loop's sounds in ticks and milliseconds: a bar of [beats] clicks at [bpm], the loop [loopBars] bars long.
+ * Places a loop's sounds in ticks and milliseconds: the loop's bars one after another, [bars] saying each one's meter and
+ * tempo, a bar taking as many ticks as its own beats, as the engine counts them (`Accompaniment.spans`).
  *
  * Every hit is humanized: moved a little later and made a little softer by a generator seeded with its track and its
  * tick, so the same input gives the same hits on every run and every platform, and an edit elsewhere in the loop leaves
@@ -26,30 +27,36 @@ import kotlin.random.Random
  * (`AccompanimentHit`). It is moved at most a quarter of its own length, so hits keep their order, and never past the
  * loop's end, where it would wrap to the start.
  */
-internal class BackingTiming(beats: Int, private val bpm: Int, loopBars: Int) {
-    private val barTicks = beats * Accompaniment.TICKS_PER_BEAT
-    private val loopTicks = barTicks * loopBars
+internal class BackingTiming(private val bars: List<BackingSectionTiming>) {
+    private val barStarts = bars.runningFold(0) { start, bar -> start + ticksOfBar(bar) }
+    private val loopTicks = barStarts.last()
 
-    /** How long a bar lasts. */
-    val barMillis = millisOf(barTicks)
+    /** How long the loop's bar [loopBar] lasts. */
+    fun barMillisOf(loopBar: Int) = millisOf(ticksOfBar(bars[loopBar]), bpmOf(loopBar))
 
     fun hitOf(track: Int, loopBar: Int, sound: BackingSound, notes: List<Int>, partners: List<Int?>, voice: InstrumentVoice): AccompanimentHit {
-        val tick = loopBar * barTicks + (sound.start * barTicks).roundToInt()
-        val endTick = loopBar * barTicks + (sound.end * barTicks).roundToInt()
+        val bpm = bpmOf(loopBar)
+        val barTicks = ticksOfBar(bars[loopBar])
+        val tick = barStarts[loopBar] + (sound.start * barTicks).roundToInt()
+        val endTick = barStarts[loopBar] + (sound.end * barTicks).roundToInt()
         val random = Random(track * TRACK_SEED + tick)
-        val latestDelay = minOf(ticksOf(maxDelayMillisOf(voice)), (endTick - tick) / 4, loopTicks - 1 - tick).coerceAtLeast(0)
+        val latestDelay = minOf(ticksOf(maxDelayMillisOf(voice), bpm), (endTick - tick) / 4, loopTicks - 1 - tick).coerceAtLeast(0)
         val delay = (random.nextDouble() * (latestDelay + 1)).toInt().coerceAtMost(latestDelay)
         val level = levelOf(sound.emphasis) * (1f - random.nextFloat() * LEVEL_VARIATION)
-        val duration = millisOf(endTick - tick - delay).let { if (sound.emphasis == BackingSound.Emphasis.MUTED) minOf(it, MUTED_MILLIS) else it }
+        val duration = millisOf(endTick - tick - delay, bpm).let { if (sound.emphasis == BackingSound.Emphasis.MUTED) minOf(it, MUTED_MILLIS) else it }
         return AccompanimentHit(
             tick = tick + delay,
             hit = InstrumentHit(notes = notes, durationMillis = duration.coerceAtLeast(1), level = level, voice = voice, partners = partners),
         )
     }
 
-    private fun millisOf(ticks: Int) = (ticks.toLong() * MILLIS_PER_MINUTE / (bpm.toLong() * Accompaniment.TICKS_PER_BEAT)).toInt()
+    private fun bpmOf(loopBar: Int) = bars[loopBar].bpm.coerceAtLeast(1)
 
-    private fun ticksOf(millis: Int) = (millis.toLong() * bpm * Accompaniment.TICKS_PER_BEAT / MILLIS_PER_MINUTE).toInt()
+    private fun ticksOfBar(bar: BackingSectionTiming) = bar.timeSignature.beats * Accompaniment.TICKS_PER_BEAT
+
+    private fun millisOf(ticks: Int, bpm: Int) = (ticks.toLong() * MILLIS_PER_MINUTE / (bpm.toLong() * Accompaniment.TICKS_PER_BEAT)).toInt()
+
+    private fun ticksOf(millis: Int, bpm: Int) = (millis.toLong() * bpm * Accompaniment.TICKS_PER_BEAT / MILLIS_PER_MINUTE).toInt()
 
     private fun maxDelayMillisOf(voice: InstrumentVoice) = if (voice == InstrumentVoice.DRUMS) DRUM_DELAY_MILLIS else DELAY_MILLIS
 
