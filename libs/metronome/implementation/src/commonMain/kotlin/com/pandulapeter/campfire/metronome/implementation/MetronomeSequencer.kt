@@ -209,6 +209,11 @@ internal class MetronomeSequencer(
                 isLoopOver = false
                 loopBar = 0
             }
+            // A song edited shorter than the bar heard has no bar left to play: it ends here rather than going round.
+            if (nextLoop.isPlayedOnce && !isLoopOver && loopBar >= nextLoop.bars) {
+                isLoopOver = true
+                hasLoopJustEnded = true
+            }
             loopBar %= nextLoop.bars
         } else {
             isLoopOver = false

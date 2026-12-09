@@ -37,7 +37,7 @@ package com.pandulapeter.campfire.metronome.api.model
  *   that bar line is heard, and the click with it is stopped as `Metronome.stop` stops it, unless its clicks sound
  *   ([MetronomePattern.isClickSounding]), which then play on without the loop, as after an update leaving it out.
  *   `Metronome.accompanimentEnds` counts the end once it is heard. An update from the next beat keeps it (a loop that has
- *   ended stays ended); a start or an update from the next bar plays it again from [startBar], an update from the next bar
+ *   ended stays ended, and one left with fewer bars than the bar heard ends at that beat); a start or an update from the next bar plays it again from [startBar], an update from the next bar
  *   made once the bar line it ends at is rendered doing so at the bar line after, uncounted as an end.
  */
 public data class Accompaniment(

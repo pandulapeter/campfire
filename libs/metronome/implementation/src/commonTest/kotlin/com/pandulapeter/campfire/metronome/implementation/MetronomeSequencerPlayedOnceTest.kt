@@ -105,6 +105,19 @@ class MetronomeSequencerPlayedOnceTest {
     }
 
     @Test
+    fun `a loop played once updated from the next beat to fewer bars than the bar heard ends at that beat`() {
+        val pattern = once(hiHats(0, 4 * 480, 8 * 480, bars = 3))
+        val sequencer = sequencer(pattern)
+        sequencer.ticksUntil(2 * barFrames + 1)
+        sequencer.change(once(hiHats(0, 4 * 480, bars = 2)), barChangeId = null)
+        val ticks = sequencer.ticksUntil(5 * barFrames)
+        val nextBeat = 2 * barFrames + barFrames / 4
+        assertEquals(listOf(nextBeat), ticks.filter { it.endsPlayedOnce }.map { it.frame })
+        assertEquals(emptyList(), ticks.hitFrames())
+        assertTrue(ticks.none { it.accompanimentBar != null })
+    }
+
+    @Test
     fun `a loop not played once still goes round`() {
         val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 2))).ticksUntil(5 * barFrames)
         assertEquals(listOf(0L, 2 * barFrames, 4 * barFrames), ticks.hitFrames())

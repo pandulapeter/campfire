@@ -131,6 +131,26 @@ class MetronomePlayedOnceTest {
     }
 
     @Test
+    fun `a backing played once edited shorter than the bar heard ends at the next beat`() = runTest {
+        val engine = engine()
+        val longer = song.copy(isClickSounding = false, accompaniment = hiHats(0, 4 * 480, 8 * 480, bars = 3).copy(isPlayedOnce = true))
+        engine.start(longer)
+        runCurrent()
+        val played = output.pull(fromBeat = 0, toBeat = 9)
+        engine.update(song.copy(isClickSounding = false), fromNextBar = false)
+        runCurrent()
+        val edited = output.pull(fromBeat = 9, toBeat = 10)
+        hearAll()
+        val after = output.pull(fromBeat = 10, toBeat = 16)
+        assertEquals(listOf(0L, 4 * BEAT_FRAMES, 8 * BEAT_FRAMES), played.hits)
+        assertEquals(emptyList(), edited.hits)
+        assertEquals(listOf(10 * BEAT_FRAMES), after.fadesOfAll)
+        assertEquals(emptyList(), after.hits)
+        assertEquals(1, engine.accompanimentEnds.value)
+        assertIs<MetronomePlayback.Stopped>(engine.playback.value)
+    }
+
+    @Test
     fun `a backing not played once goes round and is never counted as ended`() = runTest {
         val engine = engine()
         engine.start(song.copy(accompaniment = song.accompaniment!!.copy(isPlayedOnce = false), isClickSounding = false))

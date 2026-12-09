@@ -83,7 +83,8 @@ virtual time.
   a later section starts there, or jumps there at the next bar line.
 - **A loop played once** (`Accompaniment.isPlayedOnce`) ends in the sequencer at the bar line after its last bar (no
   hit or loop bar after it, whole bars on, the clicks going on; an update from the next beat keeps it ended, one from the
-  next bar plays it again), its tick marked (`endsPlayedOnce`). The engine acts when that tick is heard, as a stop made
+  next bar plays it again), its tick marked (`endsPlayedOnce`); an update from the next beat leaving it fewer bars than
+  the bar heard (a song edited shorter) ends it at that beat, never wrapping. The engine acts when that tick is heard, as a stop made
   then: clicks that sound play on and the loop goes from the next beat (faded as a backing taken away), else `stop`'s
   path (a fade of everything from the next frame rendered, a queue's depth after the bar line, so the last hits ring
   as long as under a press); no beat is released after it. Platform outputs have no part in it. A change from the next
