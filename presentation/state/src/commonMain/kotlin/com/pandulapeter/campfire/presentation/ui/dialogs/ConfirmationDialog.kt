@@ -12,12 +12,15 @@ package com.pandulapeter.campfire.presentation.ui.dialogs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
@@ -38,14 +41,12 @@ fun ConfirmationDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
+        // Scrolling, since the dialog clips its text slot: a long sentence at the largest text size on a small phone, the
+        // Disconnect confirmation's four in German above all, would otherwise hide its end and the extra content under it.
         text = {
-            if (extraContent == null) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(text)
-            } else {
-                Column {
-                    Text(text)
-                    extraContent()
-                }
+                extraContent?.invoke()
             }
         },
         confirmButton = {

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -38,7 +39,9 @@ import com.pandulapeter.campfire.presentation.resources.songs_share_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -51,6 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_move
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
 import com.pandulapeter.campfire.screenshots.connectedSyncFakesOffering
 import com.pandulapeter.campfire.screenshots.disconnectedSyncFakesOfferingBoth
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -102,6 +106,25 @@ internal class SharedLinksTest {
 
         onNode(hasText(string(Res.string.settings_sync_disconnect_stop_sharing)) and hasAnyAncestor(isDialog())).assertExists()
         onNode(hasText(string(Res.string.settings_sync_move)) and hasAnyAncestor(isDialog())).assertExists()
+    }
+
+    @Test
+    fun `the disconnect confirmation's offer to stop sharing first can be reached and checked at the largest text on a small phone`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.GERMAN, textScale = 2f),
+        preferenceFiles = mapOf("shared-links.json" to MIRROR),
+        extraFakes = listOf(connectedSyncFakesOffering(bothSyncProviders)),
+    ) {
+        openSettingsTab(string(Res.string.settings_library))
+        val disconnect = hasText(string(Res.string.settings_sync_disconnect)) and hasClickAction()
+        onNode(disconnect).performScrollTo()
+        tap(disconnect)
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+
+        // German's four sentences at twice the text size are taller than the dialog: the checkbox under them scrolls in.
+        val stopSharing = hasText(string(Res.string.settings_sync_disconnect_stop_sharing)) and hasAnyAncestor(isDialog())
+        onNode(stopSharing).performScrollTo()
+        tap(stopSharing)
+        onNode(stopSharing).assertIsOn()
     }
 
     @Test
