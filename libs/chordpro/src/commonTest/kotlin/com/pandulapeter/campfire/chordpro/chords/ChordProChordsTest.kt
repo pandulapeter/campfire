@@ -247,6 +247,15 @@ class ChordProChordsTest {
         assertEquals(listOf("Am", "G", "C", "D", "E7", "F", "Em"), ChordProChords.namesIn(song))
     }
 
+    @Test
+    fun `a hidden grid’s chords come after the song’s own - adding only those its sections do not name`() {
+        val song = ChordProParser.parse(
+            "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| A7 . . . | Bb . . . | D . . . |\n{end_of_grid}\n\n" +
+                "{x_campfire_bars: Intro}\n[D]la [A#]la [Em]la",
+        )
+        assertEquals(listOf("D", "A#", "Em", "A7", "Bb"), ChordProChords.namesIn(song))
+    }
+
     private val chordNameFixture = """
         {title: Fixture}
         {key: G}

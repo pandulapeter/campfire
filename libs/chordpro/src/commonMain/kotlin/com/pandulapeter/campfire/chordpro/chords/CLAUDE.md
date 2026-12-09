@@ -37,3 +37,7 @@
 - `ChordProChords.parse` reads a name through the same walk as `isChordName`. **`Chord.id` (`C#:0.3.7.10`) is what
   player shape choices are stored under**, inside a `voicingKey` (the instrument id where it `drawsDefinitions`, else
   the tuning id); both are synced and stored, so never change either format.
+- **A hidden grid's chords come last** in the song's chords (`ChordProChords.forEachName`, behind the Chords section,
+  the dock's strip, numberings, and keys): drawn nowhere and played under the sections sung over it, whose chords
+  already name its own, it adds only a chord they do not name and never decides the order or a spelling. The
+  rewriter's walk still reads it where it stands.

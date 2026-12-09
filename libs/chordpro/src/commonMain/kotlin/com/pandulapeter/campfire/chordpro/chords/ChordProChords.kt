@@ -144,7 +144,10 @@ public object ChordProChords {
      * chords over its lyrics, the cells of its grids, the rows of chord names above its tabs and the brackets of its
      * comments and labels, where an intro is written down as a row of chords — every name the transposition moves, its
      * key aside, since a key is no chord anybody plays. A recalled chorus is read where it stands, which only matters
-     * for a chorus whose chords appear nowhere else. Whether a name is a chord is [parse]'s to say.
+     * for a chorus whose chords appear nowhere else. A hidden grid's cells (`ChordProLine.Grid.isHidden`) come after
+     * everything else: it is drawn nowhere and played only under the sections sung over it, whose own chords name it, so
+     * it adds only a chord they do not name, and never decides the order or the spelling. Whether a name is a chord is
+     * [parse]'s to say.
      */
     internal fun namesIn(song: ChordProSong): List<String> {
         val names = LinkedHashSet<String>()
@@ -154,10 +157,10 @@ public object ChordProChords {
 
     /**
      * Hands every name [namesIn] reads to [action], as often as it is written, with the offset the `{transpose}` in
-     * force where it stands moved it by: 0 before the first, and a recall read where it stands.
+     * force where it stands moved it by: 0 before the first, a recall read where it stands, and a hidden grid's last.
      */
     internal fun forEachName(song: ChordProSong, action: (name: String, offset: Int) -> Unit) =
-        visitChordNames(song, includeKey = false, includeBracketedText = true, includeRecalls = true) { name, offset ->
+        visitChordNames(song, includeKey = false, includeBracketedText = true, includeRecalls = true, defersHiddenGrids = true) { name, offset ->
             action(name, offset)
             true
         }
@@ -167,6 +170,7 @@ public object ChordProChords {
      * its grids and the rows of chord names above its tabs, each with the offset the `{transpose}` in force where it
      * stands moved it by. [includeKey] adds the song's key first, [includeBracketedText] the brackets of its comments and
      * of its section, grid and tab labels, and [includeRecalls] the chorus a recall repeats, read where the recall stands.
+     * [defersHiddenGrids] reads the lines of hidden grids, labels included, after the rest, each with its own offset.
      * [visit] answers whether to go on, so a caller looking for one name stops at the first that is.
      */
     internal fun visitChordNames(
@@ -174,15 +178,18 @@ public object ChordProChords {
         includeKey: Boolean,
         includeBracketedText: Boolean,
         includeRecalls: Boolean,
+        defersHiddenGrids: Boolean = false,
         visit: (name: String, offset: Int) -> Boolean,
     ) {
         var offset = 0
-        fun visitAll(names: List<String>) = names.all { visit(it, offset) }
-        fun visitBrackets(text: String?) = !includeBracketedText || text == null || visitAll(bracketedNames(text))
+        val deferred = mutableListOf<Pair<ChordProLine, Int>>()
+        fun visitAll(names: List<String>, at: Int = offset) = names.all { visit(it, at) }
+        fun visitBrackets(text: String?, at: Int = offset) = !includeBracketedText || text == null || visitAll(bracketedNames(text), at)
+        fun visitLine(line: ChordProLine, at: Int) = visitBrackets(line.environmentLabel, at) && visitAll(line.chordNames(), at)
         fun visitBlocks(blocks: List<ChordProBlock>): Boolean = blocks.all { block ->
             when (block) {
                 is ChordProBlock.Section -> visitBrackets(block.label) && block.lines.all { line ->
-                    visitBrackets(line.environmentLabel) && visitAll(line.chordNames())
+                    if (defersHiddenGrids && line is ChordProLine.Grid && line.isHidden) deferred.add(line to offset) else visitLine(line, offset)
                 }
                 is ChordProBlock.ChorusRecall -> !includeRecalls || (visitBrackets(block.label) && visitBlocks(block.blocks))
                 is ChordProBlock.Comment -> visitBrackets(block.text)
@@ -196,7 +203,7 @@ public object ChordProChords {
             }
         }
         if (includeKey) song.metadata.key?.let { if (!visit(it, 0)) return }
-        visitBlocks(song.blocks)
+        if (visitBlocks(song.blocks)) deferred.all { (line, at) -> visitLine(line, at) }
     }
 
     /** The chord names in the brackets of a comment or a label, where an intro is written down as a row of chords. */

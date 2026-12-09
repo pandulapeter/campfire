@@ -29,6 +29,13 @@ class SongChordsTest {
         songChordsOf(ChordProParser.parse(text), notation, tuning)
 
     @Test
+    fun `a hidden grid lists only the chords its sections do not name - after theirs and in their spelling`() {
+        val text = "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| A7 . . . | Bb . . . | D . . . |\n{end_of_grid}\n\n" +
+            "{x_campfire_bars: Intro}\n[D]la [A#]la"
+        assertEquals(listOf("D", "A♯", "A7"), names(text).map { it.name })
+    }
+
+    @Test
     fun `a chord played by a name only the song’s definition gives it is drawn with that shape`() {
         val text = "{define: G* base-fret 1 frets 3 x 0 0 3 3}\n{define: Dopen frets x x 0 2 3 2}\n[G*]la [Dopen]la [G]la [Intro]la"
         val chords = songChordsOf(ChordProParser.parse(text), ChordNotation.STANDARD, ChordTuning.GUITAR)

@@ -1006,9 +1006,9 @@ changes the stored format; each is a change of its own, in any order, before the
 
 - **The suggestion row's button reads badly** ("Sing it over it", "Sing them over it"). Proposed: "Use its bars", in
   every language.
-- **A hidden grid's chords are still counted among the song's chords** (the dock's and the chords sheet's list), though
-  a sung section's own chords name them already; a hidden grid adds none of its own unless it names a chord its
-  sections do not.
+- **Built: a hidden grid's chords come after the song's own** in the dock's and the chords sheet's list, since a sung
+  section's chords name them already: it adds only a chord its sections do not name, last, and never decides the order
+  or a spelling (`ChordProChords.forEachName`).
 - **A song's ending is a Stop's**: the last chord rings for about 100 ms and fades over 20 ms. A longer ring-out at a
   song's own end, if the owner finds it abrupt by ear.
 - **Built: a chip pressed just before the song's end wins over the end** and plays its section: pressed in the last
