@@ -119,8 +119,9 @@ with the tuner, and the click. The first section's key and capo are the app bar'
 - **The tempo chip and the instrument pill are outlined tonal pills** (the tempo chip a `DockControlPill`,
   `ControlPillFrame.TONAL`; the app bar's key chip is outlined only), set apart from the chord and scale chips (the
   song's) by their fill rather than by a chevron, the outline giving them contrast on the dock's surface. The fill is
-  `surfaceContainerLowest` (`dockControlColor`), never the highest: in every light scheme that one is as light as
-  `secondaryContainer`, the silent round buttons' fill, which then vanished into its card. A screen reader reads the
+  the song's `background` (`dockControlColor`), never the highest container: in every light scheme that one is as light
+  as `secondaryContainer`, the silent round buttons' fill, which then vanished into its card; the lowest read as a hole
+  past the page. A screen reader reads the
   tempo chip as one description.
 - **The instrument card is the app's pill** (`ui/instrument`'s `InstrumentPill`, which `DockInstrumentPill` only frames,
   never a pill of the dock's own): the instrument the diagrams are drawn for and its tuning ("Standard" too; an
