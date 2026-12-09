@@ -127,7 +127,10 @@ fun ChartFromChordsSheet(
                 title = stringResource(Res.string.chart_from_chords_show),
                 description = stringResource(Res.string.chart_from_chords_hidden).takeUnless { choice.isShown },
                 isChecked = choice.isShown,
-                onCheckedChange = { choice = choice.copy(isShown = it) },
+                onCheckedChange = {
+                    println(if (it) "Chart from chords: chart shown" else "Chart from chords: chart hidden")
+                    choice = choice.copy(isShown = it)
+                },
             )
             BarsPerChordChoice(barsPerChord = choice.barsPerChord, onPicked = { choice = choice.withBarsPerChord(it) })
             val sharedWith = if (choice.isShown) emptyMap() else choice.sharedWithOf(sections)
@@ -195,7 +198,10 @@ private fun ChartFromChordsSection(
     SwitchListItem(
         title = title,
         isChecked = isIncluded,
-        onCheckedChange = { onChoiceChanged(choice.withSection(index, it)) },
+        onCheckedChange = {
+            println(if (it) "Chart from chords: section kept" else "Chart from chords: section left out")
+            onChoiceChanged(choice.withSection(index, it))
+        },
     )
     AnimatedVisibility(visible = isIncluded && sharedWith != null) {
         SettingsMessage(text = sharedWith?.let { textResource(Res.string.chart_from_chords_shared, it) }.orEmpty())
@@ -216,7 +222,10 @@ private fun ChartFromChordsSection(
                             name = shownChordName(name, notation),
                             bars = choice.barsOf(place),
                             isDefault = choice.barsOf(place) == choice.barsPerChord,
-                            onBarsChanged = { onChoiceChanged(choice.withBars(place, it)) },
+                            onBarsChanged = {
+                                println("Chart from chords: a chord's bars stepped")
+                                onChoiceChanged(choice.withBars(place, it))
+                            },
                         )
                     }
                 }

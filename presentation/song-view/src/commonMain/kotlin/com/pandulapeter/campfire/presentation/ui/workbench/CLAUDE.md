@@ -78,9 +78,10 @@ groove, or tempo, and nothing lit); the screens' own rules are in `ui/screens/ba
 - **A pattern is 1, 2, 4, or 8 bars** (a pill beside Add track, under the rows, its dropdown offering those; the pill
   names any length a style holds): a longer pattern plays the bars it has again until the new ones are edited, a shorter
   one keeps its first bars.
-- Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, a key move, a track added (its
-  instrument), removed, re-instrumented, muted, or soloed, a fill added or removed, the swing set (its value), the steps
-  per beat, and the pattern's length, never what a cell holds; no volume.
+- Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, the groovebox's tempo (once a run of
+  steps, `BackingDraft.continues`), a key move, a track added (its instrument), removed, re-instrumented, muted, or
+  soloed, a fill added or removed, the swing set (its value), the steps per beat, and the pattern's length, never what a
+  cell holds; no volume.
 
 ## The chord lane
 
@@ -96,5 +97,6 @@ groove, or tempo, and nothing lit); the screens' own rules are in `ui/screens/ba
   meter pill is the song's, refitting only the grooves of the song's meter. A section's new meter takes away a groove
   it names that is not of it (`ChordLane.withTimeSignature`), so its head names what plays; the picks of one opening of
   its sheet are one undo step, each worked out from the draft it opened on (`SectionTimeSignatureOpening`), so a meter
-  picked and picked back takes nothing away. A run of one section's tempo steps is one undo step (`SectionTempoEdit`). The lit step counts the bar heard by the beat's own meter (`rememberHeardStep`).
+  picked and picked back takes nothing away. A run of one section's tempo steps is one undo step (`SectionTempoEdit`).
+  The lit step counts the bar heard by the beat's own meter (`rememberHeardStep`).
   Breadcrumbs: `Backing section tempo set` / `reset`, `Backing section time signature set: <meter>`.

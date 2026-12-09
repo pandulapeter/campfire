@@ -134,6 +134,9 @@ class BackingDraft(
         return written
     }
 
+    /** Whether an edit naming [merge] would be one undo step with the last one ([update]), so that a run is logged once. */
+    fun continues(merge: Any?) = merge != null && merge == lastMerge
+
     private fun update(merge: Any?, origins: (String) -> Origins, change: (String) -> String): String? {
         val current = current ?: return null
         val changed = change(current).let { if (namesKey) BackingDraftText.withKeyNamed(readingOf(it)) else it }

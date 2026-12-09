@@ -24,9 +24,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class BackingDraftTest {
 
@@ -117,6 +119,20 @@ class BackingDraftTest {
         repeat(3) { draft.update(merge = "tempo") { it + "+" } }
         assertEquals("stored", draft.undo())
         assertNull(draft.undo())
+    }
+
+    @Test
+    fun `a tempo step continues the run of tempo steps until another edit or an undo`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        assertFalse(draft.continues("tempo"))
+        draft.update(merge = "tempo") { it + "+" }
+        assertTrue(draft.continues("tempo"))
+        assertFalse(draft.continues(null))
+        draft.update { it + "a" }
+        assertFalse(draft.continues("tempo"))
+        draft.update(merge = "tempo") { it + "+" }
+        draft.undo()
+        assertFalse(draft.continues("tempo"))
     }
 
     @Test
