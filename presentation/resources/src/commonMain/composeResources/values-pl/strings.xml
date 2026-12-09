@@ -1533,6 +1533,7 @@
     <string name="settings_sync_connect_dropbox">Połącz z Dropbox</string>
     <string name="settings_sync_connect_google_drive">Połącz z Dyskiem Google</string>
     <string name="settings_sync_connecting">Łączenie…</string>
+    <string name="settings_sync_disconnecting">Rozłączanie…</string>
     <string name="settings_sync_connection_failed_network">Nie można połączyć się z usługą. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox odrzucił połączenie.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Dysk Google odrzucił połączenie.</string>

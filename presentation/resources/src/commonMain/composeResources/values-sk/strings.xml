@@ -1539,6 +1539,7 @@
     <string name="settings_sync_connect_dropbox">Pripojiť Dropbox</string>
     <string name="settings_sync_connect_google_drive">Pripojiť Disk Google</string>
     <string name="settings_sync_connecting">Pripája sa…</string>
+    <string name="settings_sync_disconnecting">Odpája sa…</string>
     <string name="settings_sync_connection_failed_network">Služba je nedostupná. Skontroluj pripojenie k internetu a skús to znova.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox pripojenie odmietol.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Disk Google pripojenie odmietol.</string>

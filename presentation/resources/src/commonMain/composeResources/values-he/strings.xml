@@ -1539,6 +1539,7 @@
     <string name="settings_sync_connect_dropbox">חיבור Dropbox</string>
     <string name="settings_sync_connect_google_drive">חיבור Google Drive</string>
     <string name="settings_sync_connecting">מתחבר…</string>
+    <string name="settings_sync_disconnecting">מתנתק…</string>
     <string name="settings_sync_connection_failed_network">אין גישה לשירות. בדקו את החיבור לאינטרנט ונסו שוב.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox דחה את החיבור.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive דחה את החיבור.</string>

@@ -1490,6 +1490,7 @@
     <string name="settings_sync_connect_dropbox">Σύνδεση με το Dropbox</string>
     <string name="settings_sync_connect_google_drive">Σύνδεση με το Google Drive</string>
     <string name="settings_sync_connecting">Σύνδεση…</string>
+    <string name="settings_sync_disconnecting">Αποσύνδεση…</string>
     <string name="settings_sync_connection_failed_network">Δεν ήταν δυνατή η επικοινωνία με την υπηρεσία. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
     <string name="settings_sync_connection_failed_authorization">Το Dropbox απέρριψε τη σύνδεση.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Το Google Drive απέρριψε τη σύνδεση.</string>

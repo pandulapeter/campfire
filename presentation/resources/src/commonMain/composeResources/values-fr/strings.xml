@@ -1494,6 +1494,7 @@
     <string name="settings_sync_connect_dropbox">Connecter Dropbox</string>
     <string name="settings_sync_connect_google_drive">Connecter Google Drive</string>
     <string name="settings_sync_connecting">Connexion…</string>
+    <string name="settings_sync_disconnecting">Déconnexion…</string>
     <string name="settings_sync_connection_failed_network">Impossible de joindre le service. Vérifie la connexion Internet et réessaie.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox a refusé la connexion.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive a refusé la connexion.</string>

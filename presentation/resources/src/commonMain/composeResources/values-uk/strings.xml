@@ -1542,6 +1542,7 @@
     <string name="settings_sync_connect_dropbox">Підключити Dropbox</string>
     <string name="settings_sync_connect_google_drive">Підключити Google Диск</string>
     <string name="settings_sync_connecting">Підключення…</string>
+    <string name="settings_sync_disconnecting">Відключення…</string>
     <string name="settings_sync_connection_failed_network">Не вдалося зв’язатися зі службою. Перевір підключення до інтернету і спробуй ще раз.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox відхилив підключення.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Google Диск відхилив підключення.</string>

@@ -27,6 +27,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -118,12 +120,21 @@ class SyncController(
      */
     val isMoveOffered = syncProviders.size > 1
 
+    private val _isDisconnecting = MutableStateFlow(false)
+
+    /**
+     * Whether a disconnect is still going, which the account's rows are disabled for: a move's note, or a revocation, can
+     * wait on the network for seconds after the confirmation has closed, with the account still shown as connected.
+     */
+    val isDisconnecting = _isDisconnecting.asStateFlow()
+
     /** @param isMoving Whether the library is moving to another service, which the devices still syncing are told of. */
     fun disconnectSyncProvider(isMoving: Boolean = false) {
         if (disconnectJob?.isActive == true) return
+        _isDisconnecting.value = true
         disconnectJob = messageSink.launchLibraryChange(if (isMoving) "disconnect sync to move" else "disconnect sync") {
             if (!connectionUseCases.disconnectSyncProvider(isMoving)) messageSink.sendMessage(Message.LibraryMovedNoteFailed)
-        }
+        }.apply { invokeOnCompletion { _isDisconnecting.value = false } }
     }
 
     /** Keeps syncing with a folder another device's note says was moved away from, see `LibraryMovedNotice`. */

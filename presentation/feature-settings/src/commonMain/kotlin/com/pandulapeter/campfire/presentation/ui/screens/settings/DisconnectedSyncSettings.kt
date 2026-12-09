@@ -34,13 +34,14 @@ import org.jetbrains.compose.resources.painterResource
  * service, since another's would replace them, and, where the build has a second service to switch to
  * ([isSwitchOffered]), Disconnect, which forgets them once the Disconnect confirmation is answered. The other service's
  * row comes back once they are forgotten. A first connection that failed stored nothing, so it offers every service and
- * nothing to disconnect.
+ * nothing to disconnect. Disconnect takes no clicks while one is going ([isDisconnecting]).
  */
 @Composable
 internal fun ColumnScope.DisconnectedSyncSettings(
     syncProviders: List<SyncProviderId>,
     isSwitchOffered: Boolean,
     onConnectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
+    isDisconnecting: Boolean,
     onDisconnect: (SyncProviderId) -> Unit,
     syncState: SyncState,
 ) {
@@ -68,6 +69,7 @@ internal fun ColumnScope.DisconnectedSyncSettings(
         ActionListItem(
             title = stringResource(Res.string.settings_sync_disconnect),
             icon = painterResource(Res.drawable.ic_cloud_off),
+            isEnabled = !isDisconnecting,
             isEmphasized = false,
             onClick = { onDisconnect(failed.providerId) },
         )

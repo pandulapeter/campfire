@@ -1489,6 +1489,7 @@
     <string name="settings_sync_connect_dropbox">Dropbox csatlakoztatása</string>
     <string name="settings_sync_connect_google_drive">Google Drive csatlakoztatása</string>
     <string name="settings_sync_connecting">Csatlakozás…</string>
+    <string name="settings_sync_disconnecting">Leválasztás…</string>
     <string name="settings_sync_connection_failed_network">A szolgáltatás nem érhető el. Ellenőrizd az internetkapcsolatot, és próbáld újra.</string>
     <string name="settings_sync_connection_failed_authorization">A Dropbox elutasította a kapcsolódást.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">A Google Drive elutasította a kapcsolódást.</string>

@@ -1542,6 +1542,7 @@
     <string name="settings_sync_connect_dropbox">Conectează Dropbox</string>
     <string name="settings_sync_connect_google_drive">Conectează Google Drive</string>
     <string name="settings_sync_connecting">Se conectează…</string>
+    <string name="settings_sync_disconnecting">Se deconectează…</string>
     <string name="settings_sync_connection_failed_network">Serviciul nu poate fi accesat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox a refuzat conexiunea.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive a refuzat conexiunea.</string>

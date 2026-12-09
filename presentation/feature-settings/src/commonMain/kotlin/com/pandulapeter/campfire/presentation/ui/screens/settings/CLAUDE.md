@@ -87,6 +87,8 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
   naming only the service and offering no stop of the shares it cannot reach. A first connection that failed stored
   nothing, so every service is offered and there is no Disconnect. Connecting is left through Cancel whether or not the
   attempt still runs (on the web it never does).
+- A disconnect still going after its confirmation closed (a move's note waits on the network) says "Disconnecting…" on
+  the status line, and the rows acting on the account are disabled until it ends (`SyncController.isDisconnecting`).
 - A build with no key says so instead of offering a button that can't work.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
 - Another device's move shows under the account with its day and "Keep syncing here" (`LibraryMovedSettings`). The

@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.library.havePreferencesFailed
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
@@ -47,6 +48,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_delete_rem
 import com.pandulapeter.campfire.presentation.resources.settings_sync_deletions_pending
 import com.pandulapeter.campfire.presentation.resources.settings_sync_description
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnecting
 import com.pandulapeter.campfire.presentation.resources.settings_sync_files_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_preferences_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_failed_authorization
@@ -107,6 +109,9 @@ internal fun ColumnScope.SyncSettings(
         return
     }
     SettingsMessage(text = stringResource(Res.string.settings_sync_description))
+    // A disconnect can wait on the network for seconds after its confirmation closed, the account still shown: the status
+    // line says so, and the rows that act on the account take no clicks meanwhile, rather than doing nothing.
+    val isDisconnecting by syncController.isDisconnecting.collectAsStateWithLifecycle()
     AnimatedContent(
         targetState = syncState,
         contentKey = { it.stage },
@@ -118,6 +123,7 @@ internal fun ColumnScope.SyncSettings(
                     syncProviders = syncController.syncProviders,
                     isSwitchOffered = syncController.isMoveOffered,
                     onConnectSyncProvider = onConnectSyncProvider,
+                    isDisconnecting = isDisconnecting,
                     onDisconnect = { providerId -> showDialog(DialogType.DisconnectSync(accountName = null, providerId = providerId)) },
                     syncState = state,
                 )
@@ -126,7 +132,12 @@ internal fun ColumnScope.SyncSettings(
                     connectingProvider = state.providerId,
                     onCancel = syncController::cancelSyncConnection,
                 )
-                is SyncState.Connected -> ConnectedSyncSettings(syncController = syncController, showDialog = showDialog, syncState = state)
+                is SyncState.Connected -> ConnectedSyncSettings(
+                    syncController = syncController,
+                    showDialog = showDialog,
+                    syncState = state,
+                    isDisconnecting = isDisconnecting,
+                )
             }
         }
     }
@@ -137,17 +148,18 @@ private fun ColumnScope.ConnectedSyncSettings(
     syncController: SyncController,
     showDialog: (DialogType) -> Unit,
     syncState: SyncState.Connected,
+    isDisconnecting: Boolean,
 ) {
     CampfireListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(textResource(syncState.account.providerId.connectedAsLabel, syncState.account.displayName)) },
         supportingContent = {
             AnimatedContent(
-                targetState = syncState,
-                contentKey = { it.statusKey },
+                targetState = syncState.takeUnless { isDisconnecting },
+                contentKey = { it?.statusKey },
                 transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
             ) { state ->
-                Text(state.statusText())
+                Text(state?.statusText() ?: stringResource(Res.string.settings_sync_disconnecting))
             }
         },
     )
@@ -159,11 +171,13 @@ private fun ColumnScope.ConnectedSyncSettings(
                     ActionListItem(
                         title = stringResource(Res.string.settings_sync_delete_locally),
                         icon = painterResource(Res.drawable.ic_delete),
+                        isEnabled = !isDisconnecting,
                         onClick = { syncController.synchronizeLibrary(SyncDeletionPolicy.DELETE_LOCALLY) },
                     )
                     ActionListItem(
                         title = stringResource(Res.string.settings_sync_keep_and_upload),
                         icon = painterResource(Res.drawable.ic_cloud),
+                        isEnabled = !isDisconnecting,
                         onClick = { syncController.synchronizeLibrary(SyncDeletionPolicy.KEEP_AND_UPLOAD) },
                     )
                 }
@@ -172,11 +186,13 @@ private fun ColumnScope.ConnectedSyncSettings(
                     ActionListItem(
                         title = stringResource(Res.string.settings_sync_delete_remotely),
                         icon = painterResource(Res.drawable.ic_delete),
+                        isEnabled = !isDisconnecting,
                         onClick = { syncController.synchronizeLibrary(SyncDeletionPolicy.DELETE_REMOTELY) },
                     )
                     ActionListItem(
                         title = stringResource(Res.string.settings_sync_keep_and_download),
                         icon = painterResource(Res.drawable.ic_cloud),
+                        isEnabled = !isDisconnecting,
                         onClick = { syncController.synchronizeLibrary(SyncDeletionPolicy.KEEP_AND_DOWNLOAD) },
                     )
                 }
@@ -190,7 +206,7 @@ private fun ColumnScope.ConnectedSyncSettings(
     ActionListItem(
         title = stringResource(Res.string.settings_sync_now),
         icon = painterResource(Res.drawable.ic_sync),
-        isEnabled = !syncState.isSyncing,
+        isEnabled = !syncState.isSyncing && !isDisconnecting,
         isEmphasized = false,
         onClick = { syncController.synchronizeLibrary() },
     )
@@ -205,6 +221,7 @@ private fun ColumnScope.ConnectedSyncSettings(
     ActionListItem(
         title = stringResource(Res.string.settings_sync_disconnect),
         icon = painterResource(Res.drawable.ic_cloud_off),
+        isEnabled = !isDisconnecting,
         isEmphasized = false,
         onClick = { showDialog(DialogType.DisconnectSync(accountName = syncState.account.displayName, providerId = syncState.account.providerId)) },
     )
