@@ -132,6 +132,6 @@ internal fun rememberEditorBacking(
             field = field,
         )
         // The draft is the song's whole text at its own tempo, as Save will write it.
-        EditorBacking(field = field, session = BackingSession(draft = draft, player = controller.backingPlayer, played = { it }), builtIns = read)
+        EditorBacking(field = field, session = BackingSession(draft = draft, player = controller.backingPlayer), builtIns = read)
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performScrollTo
@@ -23,25 +24,59 @@ import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes_confirmation
 import com.pandulapeter.campfire.presentation.resources.songs_actions
-import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The editor's Backing page: an edit there is the editor's own, written by its Save with every other line kept, a
- * section added landing after the chorus whose grid is the song's last, and taken back by the bar's Undo.
+ * The editor's Backing pane, opened by the song menu's Edit backing: an edit there is the editor's own, written by its
+ * Save with every other line kept (a section added landing after the chorus whose grid is the song's last), taken back
+ * by the bar's Undo, thrown away by the editor's Discard, and kept by its draft across a second start.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorBackingTest {
+
+    @Test
+    fun `Discard leaves the song’s file as it was`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
+        openBacking()
+        addBridge()
+        pressBack()
+        onNode(hasText(string(Res.string.song_editor_unsaved_changes_confirmation))).assertExists("Leaving with changes asked nothing.")
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isEmpty() }
+        assertEquals(SONG, songFile().readText())
+    }
+
+    @Test
+    fun `an edit survives a second start as the editor’s draft and the song’s file is left as it was`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openBacking()
+        addBridge()
+        waitForIdle()
+
+        restart()
+        // The draft reopens the editor as any draft does, on its text, from which the Backing pane is one press away.
+        val backingPane = hasText(string(Res.string.backing)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(backingPane).fetchSemanticsNodes().isNotEmpty() }
+        tap(backingPane)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(sectionOf(bridge)).performScrollTo().assertExists("The section added is gone after a second start.")
+        assertEquals(SONG, songFile().readText())
+    }
 
     @Test
     fun `Save writes a section added on the Backing page after the chorus holding the last grid and keeps every other line`() = runAppTest(
@@ -74,8 +109,7 @@ internal class EditorBackingTest {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction() and hasAnyAncestor(isPopup()))
-        tap(hasText(string(Res.string.backing)) and hasClickAction())
+        tap(hasText(string(Res.string.edit_backing)) and hasClickAction() and hasAnyAncestor(isPopup()))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
     }
 

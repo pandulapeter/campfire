@@ -94,8 +94,16 @@ key leaves numbers nothing to count from.
   (`EditorBackingField`), so the bar's Undo, Save, and the unsaved question are the editor's; a run of one control's
   edits (the tempo's slider) is one undo step. A built-in groove is written by its name alone, never expanded into the song.
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
-  next beat and stops when the page is left. A song with no grid shows only Add section; Chart from chords is offered
-  once per editor, dismissing it writes nothing.
+  next beat and stops when the page is left. Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a
+  groove, the song untouched), New groove, and Preferences; the key shown, the sections unmoved. Opened on Backing by the
+  song menu's Edit backing (`SongEditor.startsOnBacking`; a draft reopened at a second start opens on Text).
+- A song with no grid shows only Add section. One with chords and no grid is offered **Chart from chords** once per
+  editor (`ChartFromChordsSheet`): Show the chart in the song (off), its sung sections, recalls included, each a switch,
+  each line's chords with a bars stepper (1 to 8) from bars per chord (1, 2, or 4). Create writes a hidden grid per
+  chord sequence before its first section, every section of it sung over it (`hiddenChartOf`,
+  `openedTextWithHiddenChart`; a later one says whose bars it shares), or the shown chart above the first section;
+  dismissing writes nothing. Breadcrumbs: the pane picked, Edit backing opened, the sheet offered, created (shown or
+  hidden, with counts) or skipped.
 
 ## Preview
 

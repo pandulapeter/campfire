@@ -1890,10 +1890,6 @@
     <string name="backing_groove_save_over">Зберегти поверх</string>
     <string name="backing_groove_saved">Ритм збережено</string>
     <string name="edit_backing">Редагувати акомпанемент</string>
-    <string name="edit_backing_unsaved_changes_confirmation">Зберегти зміни акомпанементу цієї пісні перед виходом?</string>
-    <string name="edit_backing_changed_title">Пісня змінилася</string>
-    <string name="edit_backing_changed">Файл пісні змінився після того, як «Редагувати акомпанемент» відкрив його, на цьому пристрої або через синхронізацію. Збереження запише вашу версію всієї пісні поверх цієї зміни.</string>
-    <string name="edit_backing_saved">Акомпанемент збережено</string>
     <string name="backing_groove_titled">Ритм · %1$s</string>
     <string name="backing_groove_edited">Ритм · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

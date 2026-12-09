@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
 /**
- * Edit backing's chart of a song: its [parts] in order ([chartPartsOf]), what names each lyric section's row ([titles], by
+ * The editor's Backing chart of a song: its [parts] in order ([chartPartsOf]), what names each lyric section's row ([titles], by
  * [LyricSection.section]), the grids some section is sung over ([sungGrids], by environment), which a hidden grid's head
  * reads, and the one-press [suggestions] above the parts.
  */

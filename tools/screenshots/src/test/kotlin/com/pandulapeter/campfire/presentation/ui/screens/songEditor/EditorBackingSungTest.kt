@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -50,12 +50,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Edit backing's chart as a song's parts: the suggestion sings every verse matching the intro over it in one press; a
+ * The editor's Backing chart as a song's parts: the suggestion sings every verse matching the intro over it in one press; a
  * lyric section's Bars of its own writes a hidden grid, marked on the chart and not drawn on the song's screen, which
  * Show in the song brings back.
  */
 @OptIn(ExperimentalTestApi::class)
-internal class EditBackingSungTest {
+internal class EditorBackingSungTest {
 
     private val inSheet = hasAnyAncestor(isDialog())
 
@@ -183,7 +183,7 @@ internal class EditBackingSungTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val TITLE = "Campfire sung parts test"
-        const val SONG_PATH = "songs/campfire_tests-edit_backing_sung.cho"
+        const val SONG_PATH = "songs/campfire_tests-editor_backing_sung.cho"
         const val CHORUS = "Ember chorus"
         const val VERSES = 3
         val SONG = """

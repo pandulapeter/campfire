@@ -1832,10 +1832,6 @@
     <string name="backing_groove_save_over">Écraser</string>
     <string name="backing_groove_saved">Rythme enregistré</string>
     <string name="edit_backing">Modifier l’accompagnement</string>
-    <string name="edit_backing_unsaved_changes_confirmation">Voulez-vous enregistrer les modifications de l’accompagnement de ce morceau avant de quitter ?</string>
-    <string name="edit_backing_changed_title">Le morceau a changé</string>
-    <string name="edit_backing_changed">Le fichier du morceau a été modifié après son ouverture dans Modifier l’accompagnement, sur cet appareil ou par la synchronisation. Enregistrer écrit votre version du morceau entier par-dessus cette modification.</string>
-    <string name="edit_backing_saved">Accompagnement enregistré</string>
     <string name="backing_groove_titled">Rythme · %1$s</string>
     <string name="backing_groove_edited">Rythme · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

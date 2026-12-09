@@ -1887,10 +1887,6 @@
     <string name="backing_groove_save_over">Uložiť cez neho</string>
     <string name="backing_groove_saved">Rytmus uložený</string>
     <string name="edit_backing">Upraviť sprievod</string>
-    <string name="edit_backing_unsaved_changes_confirmation">Chcete pred odchodom uložiť zmeny sprievodu tejto piesne?</string>
-    <string name="edit_backing_changed_title">Pieseň sa zmenila</string>
-    <string name="edit_backing_changed">Súbor piesne sa zmenil po tom, čo ho Upraviť sprievod otvoril, v tomto zariadení alebo synchronizáciou. Uložením sa vaša verzia celej piesne zapíše cez túto zmenu.</string>
-    <string name="edit_backing_saved">Sprievod uložený</string>
     <string name="backing_groove_titled">Rytmus · %1$s</string>
     <string name="backing_groove_edited">Rytmus · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

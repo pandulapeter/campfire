@@ -39,7 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
  * two: the editor only ever writes when it is told to, so throwing what was typed away has to be asked for just as
  * explicitly as keeping it, and staying in the editor has to be possible without picking either. While the text is
  * being written only Cancel is left, which still means staying: the write is not something to be pressed twice, and
- * Discard would be answering a question the write is already answering. Edit backing asks it too, in its own [text].
+ * Discard would be answering a question the write is already answering.
  */
 @Composable
 fun UnsavedChangesDialog(
@@ -47,7 +47,6 @@ fun UnsavedChangesDialog(
     onCancel: () -> Unit,
     onDiscard: () -> Unit,
     onSave: () -> Unit,
-    text: String = stringResource(Res.string.song_editor_unsaved_changes_confirmation),
 ) {
     // A dialog is a window of its own, which holds no focus until one of its buttons is clicked: without a target
     // taken as it opens (requested from the title, inside the dialog), Ctrl / Cmd + S, the same key the editor saves
@@ -69,7 +68,7 @@ fun UnsavedChangesDialog(
             }
             Text(stringResource(Res.string.song_editor_unsaved_changes))
         },
-        text = { Text(text) },
+        text = { Text(stringResource(Res.string.song_editor_unsaved_changes_confirmation)) },
         confirmButton = {
             CampfireTooltip(label = null, shortcut = KeyShortcut.SAVE) {
                 TextButton(

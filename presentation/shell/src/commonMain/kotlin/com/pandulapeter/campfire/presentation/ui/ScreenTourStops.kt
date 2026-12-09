@@ -43,11 +43,9 @@ internal data class ScreenTourStop(
 internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop> {
     val details = CampfireDestination.SongDetails(songFileNames = listOf(song.fileName), setlistFileName = null, initialIndex = 0)
     val editor = listOf(details, CampfireDestination.SongEditor(fileName = song.fileName))
-    val editBacking = listOf(details, CampfireDestination.EditBacking(songFileName = song.fileName))
     val destinations = CampfireDestination.TopLevel.entries.map { listOf(it) } + listOf(
         listOf(details),
         editor,
-        editBacking,
         listOf(CampfireDestination.Onboarding(isOpenedFromSettings = true)),
         listOf(CampfireDestination.ImportReport),
     )
@@ -98,7 +96,6 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.ClearCoverArtCache to emptyList(),
         DialogType.DeleteLibrary to emptyList(),
         DialogType.UnsavedChanges to editor,
-        DialogType.UnsavedBackingChanges to editBacking,
         DialogType.ConfirmExit to emptyList(),
         DialogType.StopImportBeforeExit to emptyList(),
         DialogType.ConfirmImportReplace(count = 2) to listOf(CampfireDestination.ImportReport),

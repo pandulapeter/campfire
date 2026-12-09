@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_edit
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * A lyric section on Edit backing's chart: one row naming it as a section's head names a grid, and under the name what
+ * A lyric section on the editor's Backing chart: one row naming it as a section's head names a grid, and under the name what
  * plays under it, "Sung over Intro" ([gridTitle]) or "No backing", then the groove it plays where its directive names
  * one. The times its grid plays stand beside the name as a repeated section's do, the pass heard while it plays, and
  * the whole row is lit while it is heard. The whole row opens its sheet; the pencil only says so, at the place every

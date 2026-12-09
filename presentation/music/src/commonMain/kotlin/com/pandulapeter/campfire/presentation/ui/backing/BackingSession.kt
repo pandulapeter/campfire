@@ -14,15 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * A text the Backing screen edits and plays: the groovebox's own draft, or Edit backing's working text, a song's whole
- * file. Each is a [draft] played by the one [player], through [played], what the player hears of a text: the text
- * itself for the groovebox, the song at the tempo it plays at on this device for Edit backing, whose tempo is never
- * written into the file. Each edits one groove at a time ([editedGroove]): the song's, or one a section plays.
+ * A text the workbench edits and plays: the Backing screen's groovebox draft, or a song's whole file on the song
+ * editor's Backing pane. Each is a [draft] played by the one [player]. Each edits one groove at a time ([editedGroove]):
+ * the song's, or one a section plays.
  */
 class BackingSession(
     val draft: BackingDraft,
     val player: BackingPlayer,
-    private val played: (String) -> String,
 ) {
 
     private val _editedGroove = MutableStateFlow<String?>(null)
@@ -95,11 +93,11 @@ class BackingSession(
     }
 
     /** Hands [text], a text the draft wrote, to the player, heard from the next beat as every edit is. */
-    fun heard(text: String) = player.update(played(text))
+    fun heard(text: String) = player.update(text)
 
     /** Plays the draft as it is settled, or stops the backing playing. */
     fun toggle() {
-        if (player.isPlaying.value) player.stop() else draft.settled.value?.let { player.start(played(it)) }
+        if (player.isPlaying.value) player.stop() else draft.settled.value?.let { player.start(it) }
     }
 
     /**

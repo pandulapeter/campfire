@@ -57,7 +57,7 @@ internal fun preferencesAction(onClick: () -> Unit) = ActionsMenuItem(
 )
 
 /**
- * Edit backing, which opens the Backing screen on the song's own grids. Never let out of the menu: it is how a song's
+ * Edit backing, which opens the song's editor on its Backing pane. Never let out of the menu: it is how a song's
  * backing is written, now and then, not something pressed while the song is played.
  */
 @Composable

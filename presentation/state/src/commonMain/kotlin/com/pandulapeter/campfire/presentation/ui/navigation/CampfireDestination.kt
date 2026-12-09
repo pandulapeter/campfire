@@ -69,12 +69,11 @@ sealed interface CampfireDestination : NavKey {
          * Whether [destination] belongs to a feature that is switched on: the songs screen, a song, and its editor to the
          * songs, the setlists screen and a song read from a setlist to the setlists too, the metronome screen to the
          * metronome, the tuner screen to the tuner, the chords screen to the chord diagrams, the scales screen to the
-         * scales, the Backing screen to the backing tracks, Edit backing to both the songs and the backing tracks. Everything
+         * scales, the Backing screen to the backing tracks. Everything
          * else is always there.
          */
         internal fun isEnabled(destination: CampfireDestination, features: FeatureSwitches) = when (destination) {
             Songs, is SongEditor -> features.areSongsEnabled
-            is EditBacking -> features.areSongsEnabled && features.areBackingTracksEnabled
             Setlists -> features.areSetlistsEnabled
             Metronome -> features.isMetronomeEnabled
             Tuner -> features.isTunerEnabled
@@ -168,15 +167,17 @@ sealed interface CampfireDestination : NavKey {
      *   empty verse its template ends with, an existing one at the top of its text.
      * @param entryKey What the entry is to Navigation 3 in place of [fileName], given to the new song's editor: its
      *   first Save rewrites [fileName] in place, and an entry keyed on it would be a new editor sliding in over itself.
+     * @param startsOnBacking Whether the editor opens on its Backing pane, as the song's Edit backing opens it.
      */
     @Serializable
     data class SongEditor(
         val fileName: String,
         val shouldStartInsideFirstSection: Boolean = false,
         val entryKey: String? = null,
+        val startsOnBacking: Boolean = false,
     ) : CampfireDestination {
 
-        // The flag is deliberately not part of this: it says how to open the editor, not which editor it is.
+        // The flags are deliberately not part of this: they say how to open the editor, not which editor it is.
         override val contentKey get() = "$CONTENT_KEY_PREFIX${entryKey ?: fileName}"
 
         /** Whether this is the editor of a song that has no file yet, see [NEW_SONG_FILE_NAME]. */
@@ -194,17 +195,6 @@ sealed interface CampfireDestination : NavKey {
             /** The editor of a song that has no file yet, keyed by an id of its own, see [entryKey]. */
             fun newSong() = SongEditor(fileName = NEW_SONG_FILE_NAME, entryKey = Uuid.random().toString())
         }
-    }
-
-    /**
-     * Edit backing: the Backing screen on a song's own text, opened over its details screen, whose working text is the
-     * song's whole file and is written into it only by its Save (`ui/screens/backing`).
-     */
-    @Serializable
-    data class EditBacking(
-        val songFileName: String,
-    ) : CampfireDestination {
-        override val contentKey get() = "editBacking|$songFileName"
     }
 
     /**

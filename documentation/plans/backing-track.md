@@ -29,8 +29,8 @@ with its problems drawn, steps per beat on the step grid, and saving grooves: th
 songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
 from chords: step 8 is done. Step 9 is built and measured (a groove per section, in the song's one meter and
 tempo; a song's grids played, lit, and regrooved on its screen). Step 9b is built: lyric sections sung over a grid,
-hidden grids, and Edit backing's chart of a song's parts. Next: the loose ends in a song (step 9c, the owner's asks
-after playing it among them), and fills and feel (step 10). No release ships until the
+hidden grids, and Edit backing's chart of a song's parts. Next: the rest of the loose ends in a song (step 9c, the
+owner's asks after playing it among them; Edit backing joined with Edit song is built), and fills and feel (step 10). No release ships until the
 feature is whole. Asked for in [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -991,14 +991,14 @@ changes the stored format; each is a change of its own, in any order, before the
   it; a section of lone rows counts them as one, and a recalled chorus sung over a grid starts again from its first
   bar. Drawn behind the pill's name in the lit bar's colour (`sectionProgress`); a chorus card's title and a lone grid's
   heading have no pill and show none.
-- **Edit backing and Edit song become one editor.** Two screens edit one file today, and each has to explain what the
-  other is for (this replaces the earlier note that Edit backing should hold only the groove and leave the tempo out:
-  in one editor the tempo has one place). It is the same move as the roadmap's interactive editor beside the text, whose
-  controls are the chart's. The editor's switch reads **Text, Preview, Backing** (the owner's, 2026-12-09): Backing is
-  today's Visual page (Groove, Tempo, and Chart), Edit backing's own Text view goes (the editor's text is it), Split
-  stays Text beside Preview, and the song menu's Edit backing opens the editor on Backing. The text field is in
-  `:presentation:song-view` already (`ui/chordProField`); the chart's controls are still in
-  `:presentation:feature-backing` and move there first, verbatim.
+- **Edit backing and Edit song become one editor**: built. The song editor's switch reads Text, Preview, and Backing
+  (Split, Text beside Preview, where two panes fit; the switch takes a line of its own where its labels would not fit
+  whole beside the stepper). Backing is the workbench Edit backing showed (`:presentation:song-view`'s `ui/workbench`):
+  Groove, Tempo, and Chart, with the chart's lyric sections, their sheets, and the suggestion row, its Text view gone.
+  Every edit there is a whole-text rewrite of the editor's field that keeps the caret, so the editor's undo history,
+  Save, leave confirmation, and draft are the only ones; the tempo is the song's `{tempo}`. The song menu's Edit backing
+  and the groove picker's open the editor on Backing, the route `song/…/backing` opens it there under the editor's
+  address, and Edit backing's screen, its working text slot (`song-backing.json`), and its strings are gone.
 - **The Play chip beside a section heading is spaced unevenly**: the gap between the heading, the Play chip, and the
   groove chip, checked on a plain section and on a chorus card, in both directions of writing. Built: a pill or a fold
   row reaches into the column's padding by an offset, which left its chips that much further off than from each other;
@@ -1112,8 +1112,8 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   section built).
 - **Sung over a grid, and hidden grids** (step 9b): built (estimated 2.5 to 4 hours: the format and the plays, the
   song's screen, then Edit backing's chart).
-- **Loose ends in a song** (step 9c): 3 to 5 hours more without the one editor (the words lit and the pill's progress
-  1 to 1.5 each, the rest small); Edit backing joined with Edit song is estimated once its shape is decided.
+- **Loose ends in a song** (step 9c): the words lit, the pill's progress, and Edit backing joined with Edit song are
+  built; what is left is small.
 - **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
   it, then fills; the new drums need the owner's listening on top.
   - The engine's tempo and meter map (the loop, the sequencer, the beats, the playhead, the click, and the count-in over

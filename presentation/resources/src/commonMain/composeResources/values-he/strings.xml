@@ -1887,10 +1887,6 @@
     <string name="backing_groove_save_over">שמירה מעליו</string>
     <string name="backing_groove_saved">הקצב נשמר</string>
     <string name="edit_backing">עריכת ליווי</string>
-    <string name="edit_backing_unsaved_changes_confirmation">לשמור את השינויים בליווי של השיר לפני היציאה?</string>
-    <string name="edit_backing_changed_title">השיר השתנה</string>
-    <string name="edit_backing_changed">הקובץ של השיר השתנה אחרי שעריכת הליווי פתחה אותו, במכשיר הזה או בסנכרון. השמירה כותבת את הגרסה שלך של השיר כולו מעל השינוי הזה.</string>
-    <string name="edit_backing_saved">הליווי נשמר</string>
     <string name="backing_groove_titled">קצב · %1$s</string>
     <string name="backing_groove_edited">קצב · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

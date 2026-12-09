@@ -57,7 +57,6 @@ import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.create
-import com.pandulapeter.campfire.presentation.resources.edit_backing_unsaved_changes_confirmation
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_replace_message
 import com.pandulapeter.campfire.presentation.resources.import_replace_title
@@ -348,7 +347,7 @@ private fun CampfireDialog(
 
         DialogType.ConfirmExit, DialogType.StopImportBeforeExit -> ExitQuestionDialog(dialog = dialog, appExitController = viewModel.appExitController, dialogHost = viewModel.dialogHost)
 
-        DialogType.UnsavedChanges, DialogType.UnsavedBackingChanges -> UnsavedChangesHost(viewModel = viewModel, dialog = dialog)
+        DialogType.UnsavedChanges -> UnsavedChangesHost(viewModel = viewModel)
 
         DialogType.WhatsNew -> RecordedWhatsNewDialog(viewModel)
 
@@ -357,24 +356,14 @@ private fun CampfireDialog(
     }
 }
 
-/** [UnsavedChangesDialog] over the editor session or Edit backing, whichever [dialog] asks about. */
+/** [UnsavedChangesDialog] over the editor session. */
 @Composable
-private fun UnsavedChangesHost(viewModel: CampfireViewModel, dialog: DialogType) = if (dialog == DialogType.UnsavedBackingChanges) {
-    UnsavedChangesDialog(
-        isSaving = viewModel.songBacking.isSaving.collectAsStateWithLifecycle().value,
-        onCancel = viewModel.songBacking::cancelLeaving,
-        onDiscard = viewModel.songBacking::discardAndLeave,
-        onSave = viewModel.songBacking::saveAndLeave,
-        text = stringResource(Res.string.edit_backing_unsaved_changes_confirmation),
-    )
-} else {
-    UnsavedChangesDialog(
-        isSaving = viewModel.editorSession.isSavingSong.collectAsStateWithLifecycle().value,
-        onCancel = viewModel.dialogHost::dismissDialog,
-        onDiscard = viewModel.editorSession::leaveEditorWithoutSaving,
-        onSave = viewModel.editorSession::saveEditorChangesAndLeave,
-    )
-}
+private fun UnsavedChangesHost(viewModel: CampfireViewModel) = UnsavedChangesDialog(
+    isSaving = viewModel.editorSession.isSavingSong.collectAsStateWithLifecycle().value,
+    onCancel = viewModel.dialogHost::dismissDialog,
+    onDiscard = viewModel.editorSession::leaveEditorWithoutSaving,
+    onSave = viewModel.editorSession::saveEditorChangesAndLeave,
+)
 
 /** [SongFiltersSheet] over the song list's filters as the view model holds them. */
 @Composable

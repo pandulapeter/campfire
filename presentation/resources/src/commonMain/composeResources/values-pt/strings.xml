@@ -1827,10 +1827,6 @@
     <string name="backing_groove_save_over">Salvar por cima</string>
     <string name="backing_groove_saved">Ritmo salvo</string>
     <string name="edit_backing">Editar base</string>
-    <string name="edit_backing_unsaved_changes_confirmation">Deseja salvar as alterações na base desta música antes de sair?</string>
-    <string name="edit_backing_changed_title">A música mudou</string>
-    <string name="edit_backing_changed">O arquivo da música foi alterado depois que Editar base o abriu, neste dispositivo ou pela sincronização. Salvar grava a sua versão da música inteira por cima dessa alteração.</string>
-    <string name="edit_backing_saved">Base salva</string>
     <string name="backing_groove_titled">Ritmo · %1$s</string>
     <string name="backing_groove_edited">Ritmo · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

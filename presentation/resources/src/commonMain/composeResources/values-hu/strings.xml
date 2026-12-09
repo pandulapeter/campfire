@@ -1825,10 +1825,6 @@
     <string name="backing_groove_save_over">Mentés rá</string>
     <string name="backing_groove_saved">Ritmus mentve</string>
     <string name="edit_backing">Kíséret szerkesztése</string>
-    <string name="edit_backing_unsaved_changes_confirmation">Szeretnéd menteni a dal kíséretének módosításait, mielőtt kilépsz?</string>
-    <string name="edit_backing_changed_title">A dal megváltozott</string>
-    <string name="edit_backing_changed">A dal fájlja megváltozott, mióta a Kíséret szerkesztése megnyitotta, ezen az eszközön vagy szinkronizálással. A mentés a te változatodat írja az egész dalra, felülírva azt a módosítást.</string>
-    <string name="edit_backing_saved">Kíséret mentve</string>
     <string name="backing_groove_titled">Ritmus · %1$s</string>
     <string name="backing_groove_edited">Ritmus · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

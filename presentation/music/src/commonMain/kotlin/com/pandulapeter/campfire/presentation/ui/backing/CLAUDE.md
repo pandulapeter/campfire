@@ -41,7 +41,7 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   text at the song's pitch and per-device tempo (`sourceOf`), updated from the next beat, let go of however the player
   stops. **A song is played once** (`BackingPlayer.start`'s `isPlayedOnce`, kept on every pattern as `startBar` is):
   the engine ends it after its last bar and the player ends with it (`Backing ended by itself`), as a stop on that bar
-  line; the groovebox's draft and Edit backing loop. A section plays it from its first bar (`BackingPlayer.start`'s
+  line; the groovebox's draft and the editor's Backing pane loop. A section plays it from its first bar (`BackingPlayer.start`'s
   `startBar`, the engine's `Accompaniment.startBar`),
   or moves a playing one there at the next bar line (`moveTo`, an update from the next bar with no count-in); the player
   keeps that bar on every pattern it hands the engine, since an update from the next beat made while a move waits for
@@ -69,12 +69,13 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   block nothing plays any longer goes
   (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit; a sung section's `backing` counts as played,
   `BackingDraftReading.playedSectionGrooves`).
-- **Edit backing edits a song's whole file the same way** (`SongBacking`, its own `BackingSession` and draft, no `{key}`
-  written), kept in `preferences/song-backing.json` beside the file's text it opened on, never the groovebox's slot: it
-  opens a built-in a song or section names alone as a copy, named alone again while unchanged (`SongBackingText`), a song with no
-  grid on one empty Verse of four bars (or Chart from chords, offered where it has chords, its hidden chart written by
-  `openedTextWithHiddenChart`, which falls back to the shown one where the sheet's sections and the song's lyric
-  sections do not line up), and plays at the song's tempo override, which the file never holds. A song deleted while it is open takes its working text with it.
+- **The song editor's Backing pane edits a song's whole file the same way**, a `BackingSession` and a draft of its
+  own (no `{key}` written) whose every edit goes into the editor's field (`BackingDraftField`): the field's history is
+  the only one, its Save the only write, its draft what a second start keeps, and the draft follows the field
+  (`BackingDraft.follow`). A built-in a song or section names alone is read as a copy and named alone again while
+  unchanged (`SongBackingText`); Chart from chords is offered once where the song has chords and no grid, its hidden
+  chart written by `openedTextWithHiddenChart`, which falls back to the shown one where the sheet's sections and the
+  song's lyric sections do not line up. Its tempo is the song's `{tempo}`, written like any other edit.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
   refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the styles to refit (`from`, every groove
   of the draft): the screen passes those its sheet opened on, and a style in its own meter is written as it is.

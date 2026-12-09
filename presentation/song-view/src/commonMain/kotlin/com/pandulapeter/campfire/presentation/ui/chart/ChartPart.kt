@@ -13,8 +13,8 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
 
 /**
- * A part of a song as Edit backing's chart lists it, in the order the song is sung: a grid section of the lane, drawn with
- * its bars, or a lyric section, a row saying what plays under it.
+ * A part of a song as the chart of the editor's Backing pane lists it, in the order the song is sung: a grid section of
+ * the lane, drawn with its bars, or a lyric section, a row saying what plays under it.
  */
 @Immutable
 sealed interface ChartPart {

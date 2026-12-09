@@ -14,12 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.screens.backing.EditBackingScreen
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.SongEditorScreen
 
 /**
- * The entries of the screens that edit a song's file over its details, the editor and Edit backing, each a card over the
- * chrome ([cardScreen]) laid out edge to edge, ending above the keyboard ([contentPadding]).
+ * The entry of the screen that edits a song's file over its details, the editor (its Backing pane included), a card over
+ * the chrome ([cardScreen]) laid out edge to edge, ending above the keyboard ([contentPadding]).
  */
 internal fun EntryProviderScope<CampfireDestination>.songCardEntries(
     viewModel: CampfireViewModel,
@@ -37,16 +36,6 @@ internal fun EntryProviderScope<CampfireDestination>.songCardEntries(
                 windowSize = windowSize,
                 contentPadding = contentPadding,
                 urlOpener = urlOpener,
-                onBack = viewModel.navigator::navigateBack,
-            )
-        }
-    }
-    entry<CampfireDestination.EditBacking>(metadata = metadata, clazzContentKey = { it.contentKey }) { destination ->
-        cardScreen {
-            EditBackingScreen(
-                holders = viewModel.editBackingHolders(),
-                songFileName = destination.songFileName,
-                contentPadding = contentPadding,
                 onBack = viewModel.navigator::navigateBack,
             )
         }

@@ -21,7 +21,6 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.SongEditorHolders
 import com.pandulapeter.campfire.presentation.ui.screens.songs.SongsHolders
 import com.pandulapeter.campfire.presentation.ui.screens.backing.BackingHolders
-import com.pandulapeter.campfire.presentation.ui.screens.backing.EditBackingHolders
 import com.pandulapeter.campfire.presentation.ui.screens.tuner.TunerHolders
 
 /** The holders the Songs screen takes. */
@@ -80,16 +79,6 @@ internal fun CampfireViewModel.backingHolders() = BackingHolders(
     navigator = navigator,
     userPreferences = userPreferences,
     selectTopLevelDestination = this::selectTopLevelDestination,
-)
-
-/** The holders Edit backing takes. */
-internal fun CampfireViewModel.editBackingHolders() = EditBackingHolders(
-    backingGrooves = backingGrooves,
-    dialogHost = dialogHost,
-    libraryState = libraryState,
-    metronomeController = metronomeController,
-    songBacking = songBacking,
-    userPreferences = userPreferences,
 )
 
 /** The holders the Tuner screen takes. */
@@ -203,9 +192,12 @@ internal fun CampfireViewModel.songDetailsHolders() = SongDetailsHolders(
     songTextStore = songTextStore,
     userPreferences = userPreferences,
     openTunerSheet = this::openTunerSheet,
-    editBacking = songBacking::edit,
+    editBacking = { fileName ->
+        println("Edit backing opened")
+        editorSession.openEditor(fileName = fileName, startsOnBacking = true)
+    },
     backingGrooves = backingGrooves,
-    songSectionGrooves = songBacking.sectionGrooves,
+    songSectionGrooves = songSectionGrooves,
 )
 
 /** The holders the export screen takes. */

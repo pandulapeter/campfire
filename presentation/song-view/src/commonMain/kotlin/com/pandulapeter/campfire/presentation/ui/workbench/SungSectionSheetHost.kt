@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartTitleOf
 
 /**
- * The sheet of the lyric section [opened] ([LyricSection.section]) on Edit backing's chart, and its groove picker
+ * The sheet of the lyric section [opened] ([LyricSection.section]) on the editor's Backing chart, and its groove picker
  * ([SungGroovePicker]). Every pick is written into the draft's text as it is when the edit runs ([changeText]), the
  * section found again by its index there. Bars of its own writes a grid before the section, which then stands one place
  * further among the song's sections, so the sheet is moved along with it ([onOpened]); a dismissal is [onOpened] null.

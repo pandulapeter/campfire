@@ -88,13 +88,6 @@
 - **Undo and Redo** (the pill's buttons, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar, no confirmation.
-- **Edit backing** (`EditBackingScreen`, route `song/…/backing`, from the song's menu) is the same workbench
-  (`BackingWorkbench`) on a song: its title in a bar with back and Save, its menu Save as new… (the song's style as a
-  groove, the song untouched), New groove, and Preferences, the key shown, the sections unmoved, the tempo the song's
-  override (`ui/backing`, `SongBacking`). Save asks first where the file changed (Save over it, or Cancel); back with
-  changes asks Save, Discard, or Cancel. A song with chords but no grid opens on **Chart from chords**
-  (`ChartFromChordsSheet`): Show the chart in the song (off), its sung sections, recalls included, each a switch, each
-  line's chords with a bars stepper (1 to 8) from bars per chord (1, 2, or 4). Create writes off a hidden grid per chord
-  sequence before its first section, every section of it sung over it (`hiddenChartOf`, `openedTextWithHiddenChart`; a
-  later one says whose bars it shares), on the chart above the first section; dismissing keeps the empty Verse.
-  Breadcrumbs: opened, the sheet offered, created (shown or hidden, with counts) or skipped, saved, discarded, answers.
+- **A song's backing** is edited on the song editor's Backing pane (`ui/screens/songEditor`), the same workbench
+  (`BackingWorkbench`) over the editor's text; the song menu's Edit backing opens it, and the retired Edit backing's
+  route `song/…/backing` opens the editor there.

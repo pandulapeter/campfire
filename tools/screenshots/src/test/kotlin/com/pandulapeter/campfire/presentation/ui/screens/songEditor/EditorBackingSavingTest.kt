@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
@@ -42,12 +42,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Edit backing's two ways of saving beyond Save over the song: a song with chords but no grid starts from Chart from
- * chords, one section per sung section shown in the song, or one hidden grid per chord sequence, which only Save writes
- * into the file; and Save as new keeps a groove of it.
+ * The editor's Backing pane, opened by the song menu's Edit backing, beyond a plain Save: a song with chords but no grid
+ * is offered Chart from chords, one section per sung section shown in the song, or one hidden grid per chord sequence,
+ * which only Save writes into the file; and Save as new keeps a groove of it.
  */
 @OptIn(ExperimentalTestApi::class)
-internal class EditBackingSavingTest {
+internal class EditorBackingSavingTest {
 
     private val inSheet = hasAnyAncestor(isDialog())
 
@@ -120,7 +120,7 @@ internal class EditBackingSavingTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val TITLE = "Campfire chart backing test"
-        const val SONG_PATH = "songs/campfire_tests-edit_backing_saving.cho"
+        const val SONG_PATH = "songs/campfire_tests-editor_backing_saving.cho"
         const val GROOVE = "Campfire song groove"
         val CHORDS_ONLY = """
             {title: $TITLE}

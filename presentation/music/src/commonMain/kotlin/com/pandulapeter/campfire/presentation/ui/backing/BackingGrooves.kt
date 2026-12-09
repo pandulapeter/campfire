@@ -67,7 +67,7 @@ class BackingGrooves(
     /** The question a save is waiting on, or null. */
     val saving: StateFlow<GrooveSaving?> = _saving.asStateFlow()
 
-    /** The session the question in [saving] was asked for: the groovebox's, or a song's on Edit backing ([saveAsNew]). */
+    /** The session the question in [saving] was asked for: the groovebox's, or a song's on the editor's Backing pane ([saveAsNew]). */
     private var askedFor: BackingSession = session
 
     /**
@@ -94,8 +94,8 @@ class BackingGrooves(
     }
 
     /**
-     * Save as new…: asks the groove edited a name, its own offered. [from] is the groovebox's session, or Edit backing's on
-     * a song (the song's groove kept as a library groove for other songs), whose groove is saved as it is, its name in the
+     * Save as new…: asks the groove edited a name, its own offered. [from] is the groovebox's session, or the editor's Backing
+     * pane's on a song (the song's groove kept as a library groove for other songs), whose groove is saved as it is, its name in the
      * song and its origin untouched; one playing no style of its own has nothing to save.
      */
     fun saveAsNew(from: BackingSession = session) {

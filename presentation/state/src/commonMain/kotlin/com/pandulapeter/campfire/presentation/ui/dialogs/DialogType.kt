@@ -277,8 +277,6 @@ sealed interface DialogType {
      * `Navigator.navigateBack`.
      */
     data object UnsavedChanges : DialogType
-    /** Asked before Edit backing is left with an edit not written into the song yet, see `Navigator.navigateBack`. */
-    data object UnsavedBackingChanges : DialogType
     /** Asked before a key that otherwise only goes back closes the application, see `AppExitController.confirmExit`. */
     data object ConfirmExit : DialogType
     /**

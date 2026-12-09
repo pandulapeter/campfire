@@ -80,13 +80,6 @@ internal class ScreenTourDriver(
         }
         val top = stack.last()
         awaitOnTop(top)
-        if (top is CampfireDestination.EditBacking) {
-            // A song with chords but no grid opens Edit backing under Chart from chords, a sheet counted as an overlay,
-            // which would keep every menu of the screen under it counted as open; the tour answers it as a dismissal.
-            await("Chart from chords offered or not") { viewModel.songBacking.edited.value != null }
-            viewModel.songBacking.skipChart()
-            await("Chart from chords dismissed") { !dialogHost.overlayState.isAnyMenuOpen }
-        }
         val dialog = stop.dialog
         if (dialog == null) {
             val cover = CampfireDestination.SongDetails(songFileNames = viewModel.libraryState.allSongs.value.map { it.fileName }, setlistFileName = null, initialIndex = 0)

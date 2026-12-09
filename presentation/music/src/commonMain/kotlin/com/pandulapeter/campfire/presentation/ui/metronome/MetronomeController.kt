@@ -143,7 +143,7 @@ class MetronomeController(
     )
 
     /** The Backing screen's draft as its player hears it, exactly as written. */
-    val backingSession = BackingSession(draft = backingDraft, player = backingPlayer, played = { it })
+    val backingSession = BackingSession(draft = backingDraft, player = backingPlayer)
 
     /** A song's backing on song details, see `ui/backing`. */
     val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer)

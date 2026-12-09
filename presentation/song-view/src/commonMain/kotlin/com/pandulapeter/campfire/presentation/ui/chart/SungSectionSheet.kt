@@ -41,7 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
- * What a lyric section's row opens on Edit backing's chart: **Sung over** (No backing first, then the grids it can be
+ * What a lyric section's row opens on the editor's Backing chart: **Sung over** (No backing first, then the grids it can be
  * sung over, those its chords match first and saying so), and while it is sung over one, its **Times** (as a grid
  * section's) and its **Groove** (a pill naming the directive's own, or the grid's, opening the caller's picker); then
  * **Bars of its own** where it has chords. Nothing to save: every pick is written at once and heard from the next beat.

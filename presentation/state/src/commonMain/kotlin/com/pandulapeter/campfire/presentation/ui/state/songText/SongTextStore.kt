@@ -122,7 +122,6 @@ class SongTextStore(
                 when (destination) {
                     is CampfireDestination.SongDetails -> addAll(destination.songFileNames)
                     is CampfireDestination.SongEditor -> add(destination.fileName)
-                    is CampfireDestination.EditBacking -> add(destination.songFileName)
                     else -> Unit
                 }
             }

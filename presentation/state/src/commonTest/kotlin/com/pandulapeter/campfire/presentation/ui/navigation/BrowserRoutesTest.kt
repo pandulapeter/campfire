@@ -179,6 +179,17 @@ class BrowserRoutesTest {
     )
 
     @Test
+    fun `an address of the retired Edit backing opens the editor on its Backing pane under the editor’s own address`() {
+        val editor = CampfireDestination.SongEditor(fileName = "a.cho", startsOnBacking = true)
+        val state = home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho"), editor))
+        assertEquals(
+            state.withoutIds(),
+            BrowserRoutes.resolve(path = "song/a/backing", songs = songs, setlists = setlists, current = home, isPerformanceModeEnabled = false)?.withoutIds(),
+        )
+        assertEquals(listOf("songs", "song/a", "song/a/edit"), BrowserRoutes.paths(inputs(state)))
+    }
+
+    @Test
     fun `the bare address and the old search address open the songs`() {
         assertEquals(home, BrowserRoutes.resolve(path = "", songs = songs, setlists = setlists, current = home, isPerformanceModeEnabled = false))
         assertEquals(

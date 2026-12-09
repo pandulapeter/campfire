@@ -174,10 +174,10 @@ class EditorSession(
      */
     val editorNotation get() = (userPreferences.value?.chordSpelling?.notation ?: UserPreferences.Notation.STANDARD).forTyping
 
-    /** Opens the editor over the song's details screen, putting that screen under it first where it is not on top. */
-    fun openEditor(fileName: String, shouldStartInsideFirstSection: Boolean = false) {
+    /** Opens the editor over the song's details screen, putting that screen under it first where it is not on top, on [startsOnBacking]. */
+    fun openEditor(fileName: String, shouldStartInsideFirstSection: Boolean = false, startsOnBacking: Boolean = false) {
         if (backStack.lastOrNull() !is CampfireDestination.SongEditor) {
-            pushEditor(CampfireDestination.SongEditor(fileName = fileName, shouldStartInsideFirstSection = shouldStartInsideFirstSection))
+            pushEditor(CampfireDestination.SongEditor(fileName, shouldStartInsideFirstSection, startsOnBacking = startsOnBacking))
         }
     }
 

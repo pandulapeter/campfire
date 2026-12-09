@@ -1826,10 +1826,6 @@
     <string name="backing_groove_save_over">Überschreiben</string>
     <string name="backing_groove_saved">Rhythmus gespeichert</string>
     <string name="edit_backing">Begleitung bearbeiten</string>
-    <string name="edit_backing_unsaved_changes_confirmation">Möchtest du die Änderungen an der Begleitung dieses Songs speichern, bevor du gehst?</string>
-    <string name="edit_backing_changed_title">Der Song hat sich geändert</string>
-    <string name="edit_backing_changed">Die Datei des Songs wurde geändert, nachdem „Begleitung bearbeiten“ sie geöffnet hat, auf diesem Gerät oder durch die Synchronisierung. Beim Speichern wird deine Fassung des ganzen Songs über diese Änderung geschrieben.</string>
-    <string name="edit_backing_saved">Begleitung gespeichert</string>
     <string name="backing_groove_titled">Rhythmus · %1$s</string>
     <string name="backing_groove_edited">Rhythmus · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

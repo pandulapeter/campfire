@@ -107,7 +107,6 @@ object BrowserRoutes {
                 // A song with no file yet has no address: a reload reopens its editor from the draft, over the screen
                 // under it, as the onboarding is reopened over nothing.
                 is CampfireDestination.SongEditor -> add(if (destination.isNewSong) lastOrNull() ?: ROOT else "$SONG/${songPathSegment(destination.fileName)}/$EDIT")
-                is CampfireDestination.EditBacking -> add("$SONG/${songPathSegment(destination.songFileName)}/$BACKING")
                 CampfireDestination.ImportReport -> add(IMPORT)
                 is CampfireDestination.Onboarding -> add(lastOrNull() ?: ROOT)
             }
@@ -189,7 +188,8 @@ object BrowserRoutes {
             3 -> when (segments[0]) {
                 SONG -> songFileName(segments[1], songFileNames)?.takeIf { segments[2] == EDIT || segments[2] == BACKING }?.let { fileName ->
                     val songDetails = CampfireDestination.SongDetails(songFileNames = listOf(fileName), setlistFileName = null, initialIndex = 0)
-                    val editor = if (segments[2] == EDIT) CampfireDestination.SongEditor(fileName = fileName) else CampfireDestination.EditBacking(songFileName = fileName)
+                    // An address of the retired Edit backing opens the editor on its Backing pane, under the editor's own address.
+                    val editor = CampfireDestination.SongEditor(fileName = fileName, startsOnBacking = segments[2] == BACKING)
                     home.copy(backStack = home.backStack + listOfNotNull(songDetails, editor.takeUnless { isPerformanceModeEnabled }))
                 }
 
@@ -272,7 +272,6 @@ object BrowserRoutes {
                 }
 
                 is CampfireDestination.SongEditor -> destination.takeIf { !isPerformanceModeEnabled && it.fileName in songFileNames }
-                is CampfireDestination.EditBacking -> destination.takeIf { !isPerformanceModeEnabled && it.songFileName in songFileNames }
                 CampfireDestination.ImportReport -> destination.takeIf { hasImportReport }
                 // The onboarding is opened by a start up that owes it or from Settings, never by an address: an entry left by
                 // finishing, skipping or closing it is not one to go forward into again. One that is still open stays, since a

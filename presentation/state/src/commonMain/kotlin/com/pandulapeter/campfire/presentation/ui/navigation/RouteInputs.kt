@@ -34,6 +34,6 @@ data class RouteInputs(
 
         /** Whether [dialog] or an open menu gets a history entry of its own, see [BrowserRoutes.paths]. */
         fun hasOverlay(dialog: DialogType?, isAnyMenuOpen: Boolean) =
-            dialog != null && dialog != DialogType.UnsavedChanges && dialog != DialogType.UnsavedBackingChanges || isAnyMenuOpen
+            dialog != null && dialog != DialogType.UnsavedChanges || isAnyMenuOpen
     }
 }

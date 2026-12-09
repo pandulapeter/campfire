@@ -70,6 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.metronome.SoundLifetime
 import com.pandulapeter.campfire.presentation.ui.dialogs.SavedDialogRestorer
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.navigation.closeScreensShowing
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.requestLibraryPersistence
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
@@ -92,7 +93,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongContr
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.backing.SongBacking
+import com.pandulapeter.campfire.presentation.ui.backing.SongSectionGrooves
 import com.pandulapeter.campfire.presentation.ui.state.ModeEndings
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -250,7 +251,7 @@ class CampfireViewModel(
         topLevelDestinations = { preferencesController.topLevelDestinations.value },
         userPreferences = { preferencesController.userPreferencesState.value.data },
         hasUnsavedEditorText = { editorSession.hasUnsavedEditorText() },
-        unsavedChangesQuestion = { unsavedChangesQuestionOver(it) },
+        unsavedChangesQuestion = { top -> DialogType.UnsavedChanges.takeIf { top is CampfireDestination.SongEditor && editorSession.hasUnsavedEditorChanges.value } },
         isSetlistReordering = { setlistsController.isSetlistReordering },
         endSetlistReordering = { setlistsController.reorderingSetlistFileName = null },
         isSongSelecting = { songSelection.isSongSelecting },
@@ -419,7 +420,7 @@ class CampfireViewModel(
         openSong = navigator::openSong,
     )
 
-    internal val songBacking: SongBacking = songBackingOf(libraryUseCases, pendingWrites)
+    internal val songSectionGrooves = SongSectionGrooves(messageSink = messageSink, songTextStore = songTextStore)
 
     internal val songPickerState: SongPickerState = SongPickerState(
         scope = viewModelScope,
@@ -496,9 +497,9 @@ class CampfireViewModel(
         duplicateSongDialog = songMetadataEditing::duplicateSongDialog,
         openEditor = { fileName, shouldStartInsideFirstSection -> editorSession.openEditor(fileName, shouldStartInsideFirstSection) },
         clearEditorDraft = editorSession::clearEditorDraft,
-        followMetronomeRename = { from, to -> followPlayersRename(from, to) },
+        followMetronomeRename = metronomeController::followSongRename,
         followScreensRename = navigator::followSongRename,
-        closeScreensShowing = { closeScreensShowingDeletedSong(it) },
+        closeScreensShowing = navigator::closeScreensShowing,
         followReportedFileNames = importReportState::followReportedFileNames,
         getSongContent = getSongContent,
         createSongFile = createSong,
@@ -680,8 +681,7 @@ class CampfireViewModel(
         modeEndings.start(viewModelScope, preferencesController.isPerformanceModeEnabled)
         randomPicksDraw.start(viewModelScope, preferencesController.userPreferences, preferencesController::changeUserPreferences)
         viewModelScope.launch {
-            // From the first read on, so that a start with the songs switched off opens on the first tool rather than
-            // on a songs screen that is not there.
+            // From the first read on, so that a start with the songs switched off opens on the first tool, not a missing songs screen.
             preferencesController.userPreferences.map { FeatureSwitches.of(it) }.distinctUntilChanged().collect { navigator.followFeatureSwitches(it) }
         }
         savedStateStore.startPersisting(

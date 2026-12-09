@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
  * @param storedWrite What writes the draft and its origin once they hold still, and on the way out (`PendingWrites.write`).
  * @param readBuiltInStyle Reads a built-in style by id, [BuiltInBackingStyles.read] outside the tests.
  * @param namesKey Whether an edit names the key its chords tell where the text names none ([update]): the groovebox's
- *   draft does; Edit backing's working text, a song's own file, does not, since the groovebox writes nothing but its
+ *   draft does; the editor's Backing pane's, a song's own file, does not, since the groovebox writes nothing but its
  *   grids, its style, and `{time}` into a song.
  * @param field Where the song editor's Backing page writes every edit, the field's own history being the text's one
  *   ([BackingDraftField]); none for the groovebox, whose history is the draft's own.

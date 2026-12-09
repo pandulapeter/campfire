@@ -123,8 +123,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 - Both menus (read only mode's too) hold About the song (never in a preview), and Preferences (the sheet with every page,
   opening on Song, the read only mark's on General; written at once, so the song changes behind it), never let out as
   buttons. Their head is in one order (`songMenuItems`): Choose setlists where the bar has no room for its star, then
-  Preferences, the tuner where the menu has it, and About the song, then Edit backing (the song's menu alone, with
-  Backing tracks on).
+  Preferences, the tuner where the menu has it, and About the song, then Edit backing (the editor on its Backing pane;
+  the song's menu alone, with Backing tracks on).
 
 ## The questions asked once over a song
 

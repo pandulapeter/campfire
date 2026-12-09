@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.domain.api.backing.GetBackingDraftUseCase
-import com.pandulapeter.campfire.domain.api.backing.GetSongBackingUseCase
 import com.pandulapeter.campfire.domain.api.backing.SaveBackingDraftUseCase
-import com.pandulapeter.campfire.domain.api.backing.SaveSongBackingUseCase
 import com.pandulapeter.campfire.domain.api.grooves.GetGrooveUseCase
 import com.pandulapeter.campfire.domain.api.grooves.GetGroovesUseCase
 import com.pandulapeter.campfire.domain.api.grooves.SaveGrooveUseCase
@@ -33,8 +31,6 @@ class LibraryUseCases(
     val getGrooves: GetGroovesUseCase,
     val getBackingDraft: GetBackingDraftUseCase,
     val saveBackingDraft: SaveBackingDraftUseCase,
-    val getSongBacking: GetSongBackingUseCase,
-    val saveSongBacking: SaveSongBackingUseCase,
     val getGroove: GetGrooveUseCase,
     val saveGroove: SaveGrooveUseCase,
     val createSongFromText: CreateSongFromTextUseCase,

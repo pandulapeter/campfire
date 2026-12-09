@@ -1890,10 +1890,6 @@
     <string name="backing_groove_save_over">Salvează peste</string>
     <string name="backing_groove_saved">Ritm salvat</string>
     <string name="edit_backing">Editează acompaniamentul</string>
-    <string name="edit_backing_unsaved_changes_confirmation">Vrei să salvezi modificările acompaniamentului acestui cântec înainte de a ieși?</string>
-    <string name="edit_backing_changed_title">Cântecul s-a schimbat</string>
-    <string name="edit_backing_changed">Fișierul cântecului a fost modificat după ce Editează acompaniamentul l-a deschis, pe acest dispozitiv sau prin sincronizare. Salvarea scrie versiunea ta a întregului cântec peste acea modificare.</string>
-    <string name="edit_backing_saved">Acompaniament salvat</string>
     <string name="backing_groove_titled">Ritm · %1$s</string>
     <string name="backing_groove_edited">Ritm · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

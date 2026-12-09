@@ -87,7 +87,7 @@ fun BackingWorkbench(
     val density = LocalDensity.current
     SideEffect { sectionDragScroll.bottomInset = with(density) { contentPadding.calculateBottomPadding().toPx() } }
     // The groovebox's draft is read with the preferences, which the launch screen waits for; a song's text is read as
-    // Edit backing opens, and the screen shows nothing for that moment.
+    // the editor's Backing pane opens, and the pane shows nothing for that moment.
     val draft = text ?: return
     val edits = remember(session) { BackingEdits(session) }
     val preferences by userPreferences.collectAsStateWithLifecycle()

@@ -20,16 +20,16 @@ import com.pandulapeter.campfire.chordpro.grid.SungSection
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 
 /**
- * Edit backing's working text, a song's whole file, as it opens and as Save writes it. Both keep every line of the song
+ * The song editor's Backing pane's text, a song's whole file, as it is read and as it is written back. Both keep every line of the song
  * they have no reason to touch: the groovebox writes nothing but grids, the style, and `{time}` into a song.
  */
 object SongBackingText {
 
-    /** The bars of the section a song with no grid opens on: four, empty. */
+    /** The bars of a section added to a song with no grid: four, empty. */
     const val STARTING_BARS = 4
 
     /**
-     * What Edit backing opens on for a song holding [text]: a built-in the song or a section names by id alone
+     * What the Backing pane reads a song holding [text] as: a built-in the song or a section names by id alone
      * ([builtIns]) as a copy of its own, which the step grid edits as any style, and, where the song has no grid,
      * [startingChart] ([startingChartOf]) above its first section ([ChordProGridSections.chartLineOf]).
      */
@@ -52,7 +52,7 @@ object SongBackingText {
     }
 
     /**
-     * What Edit backing opens on for a song holding [text] ([openedTextOf], its style), with [chart] written as hidden grids,
+     * What the Backing pane reads a song holding [text] as ([openedTextOf], its style), with [chart] written as hidden grids,
      * each sung over by the sections of [sung] (Chart from chords' sections, as `ChordProChartFromChords.sungSectionsOf`
      * reads them) [sungBy] names by their index there, and written before the first of them ([ChordProOwnGrids]). Null
      * where the song's lyric sections cannot be told apart as the sheet listed them, for its caller to write the chart

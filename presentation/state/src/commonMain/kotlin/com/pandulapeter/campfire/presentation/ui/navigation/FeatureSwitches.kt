@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
  *   its own, since a scale is played on any instrument, chords or not.
  * @property areScaleSuggestionsEnabled Whether songs and chord sheets suggest scales, which follows the Scale suggestions
  *   switch, disabled by the Scales switch, as the chord diagrams follow theirs.
- * @property areBackingTracksEnabled Whether the Backing screen is there, and with it a grid's play button, Edit backing, and
+ * @property areBackingTracksEnabled Whether the Backing screen is there, and with it a grid's play button, the editor's Backing pane, and
  *   the backing's mixer.
  */
 data class FeatureSwitches(

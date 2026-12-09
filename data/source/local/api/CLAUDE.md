@@ -48,8 +48,8 @@ Plain suspend functions over `:data:model` types: no flows, no platform types.
   dated it). False or null for non-setlist bytes.
 - Outside `library/`, never exported, synced, or backed up: `CoverArtLocalSource` (never throws),
   `SyncCredentialsLocalSource`, `SyncIndexLocalSource` (also the forget-credentials-owed note), `SharedLinksLocalSource`
-  (mirror and journal, opaque, null only when missing), `EditorDraftLocalSource`, `BackingDraftLocalSource` and
-  `SongBackingLocalSource` (an unreadable one counts as none), and
+  (mirror and journal, opaque, null only when missing), `EditorDraftLocalSource` and `BackingDraftLocalSource`
+  (an unreadable one counts as none), and
   `ImportStagingLocalSource` (the launch's cleanup of earlier sessions' staged files; `receiveArchive`, a download's
   or an arriving file's archive (`:data:model`'s `ReceivedArchive`, written front to back or taken whole from a
   platform's own file handle) in a request of its own, which anything but `finish` deletes with its request; whether a staged file

@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui
 import androidx.compose.ui.input.key.Key
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.backing.SongBacking
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -49,12 +48,12 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.TAP_TEMPO
     }
 
-    /** Ctrl / Cmd + Z on the Backing screen and Edit backing, see [undoBackingByKey]. */
+    /** Ctrl / Cmd + Z on the Backing screen, see [undoBackingByKey]. */
     data object UndoBacking : AppShortcut {
         override val keyShortcut = KeyShortcut.UNDO
     }
 
-    /** Ctrl / Cmd + Shift + Z or Y on the Backing screen and Edit backing, see [undoBackingByKey]. */
+    /** Ctrl / Cmd + Shift + Z or Y on the Backing screen, see [undoBackingByKey]. */
     data class RedoBacking(override val keyShortcut: KeyShortcut) : AppShortcut
 
     /** U on song details, see [openTunerByKey]. */
@@ -77,15 +76,12 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.SELECT_ALL
     }
 
-    /**
-     * Ctrl / Cmd + S on the setlists screen ([exportSetlistByKey]), the Backing screen ([saveBackingByKey]), and Edit
-     * backing ([saveSongBackingByKey]).
-     */
+    /** Ctrl / Cmd + S on the setlists screen ([exportSetlistByKey]) and the Backing screen ([saveBackingByKey]). */
     data object Save : AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE
     }
 
-    /** Ctrl / Cmd + Shift + S on the Backing screen and Edit backing, see [saveBackingAsNewByKey]. */
+    /** Ctrl / Cmd + Shift + S on the Backing screen and the editor's Backing pane, see [saveBackingAsNewByKey]. */
     data object SaveBackingAsNew : AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE_AS_NEW
     }
@@ -145,12 +141,11 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
     AppShortcut.SelectAllSongs -> selectAllSongsByKey()
     AppShortcut.Save -> when (top) {
         CampfireDestination.Backing -> saveBackingByKey()
-        is CampfireDestination.EditBacking -> saveSongBackingByKey()
         else -> exportSetlistByKey()
     }
     AppShortcut.SaveBackingAsNew -> when (top) {
         CampfireDestination.Backing -> saveBackingAsNewByKey(metronomeController.backingSession)
-        is CampfireDestination.EditBacking -> songBacking.edited.value?.session?.let(::saveBackingAsNewByKey) == true
+        is CampfireDestination.SongEditor -> metronomeController.editorBackingSession?.let(::saveBackingAsNewByKey) == true
         else -> false
     }
     is AppShortcut.SelectScreen -> selectScreenByKey(shortcut.keyShortcut)
@@ -181,14 +176,13 @@ internal fun CampfireViewModel.openTunerByKey(): Boolean {
 }
 
 /**
- * The Backing screen's or Edit backing's undo or redo ([isRedo]) of its text, while the screen is on top with nothing over it and no
+ * The Backing screen's undo or redo ([isRedo]) of its text, while the screen is on top with nothing over it and no
  * value typed: its tempo is typed into a field, which the root hears only what it leaves of, so Ctrl / Cmd + Z there is
  * the field's own undo whether it takes the key or not. The editor's fields hear their own keys first.
  */
 internal fun CampfireViewModel.undoBackingByKey(isRedo: Boolean): Boolean {
     val overlayState = dialogHost.overlayState
-    val isBackingOnTop = top == CampfireDestination.Backing || top is CampfireDestination.EditBacking
-    if (!isBackingOnTop || !isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    if (top != CampfireDestination.Backing || !isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println(if (isRedo) "Keyboard: backing redo" else "Keyboard: backing undo")
     return if (isRedo) metronomeController.redoBacking() else metronomeController.undoBacking()
 }
@@ -205,17 +199,8 @@ private fun CampfireViewModel.saveBackingByKey(): Boolean {
     return true
 }
 
-/** Edit backing's Save of the song ([SongBacking.save]), under the rules of the Backing screen's ([saveBackingByKey]), while unsaved. */
-private fun CampfireViewModel.saveSongBackingByKey(): Boolean {
-    val overlayState = dialogHost.overlayState
-    if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped || !songBacking.isUnsaved.value) return false
-    println("Keyboard: edit backing save")
-    songBacking.save()
-    return true
-}
-
 /**
- * Save as new… of the groove of [draft] ([BackingGrooves.saveAsNew]), the Backing screen's or Edit backing's, under the
+ * Save as new… of the groove of [draft] ([BackingGrooves.saveAsNew]), the Backing screen's or the editor's Backing pane's, under the
  * rules of the Backing screen's Save ([saveBackingByKey]).
  */
 private fun CampfireViewModel.saveBackingAsNewByKey(session: BackingSession): Boolean {

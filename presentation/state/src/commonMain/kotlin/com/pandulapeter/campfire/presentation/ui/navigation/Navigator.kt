@@ -42,8 +42,8 @@ import kotlinx.serialization.json.Json
  *
  * @param userPreferences The preferences as the repository has read them, which may be ahead of the view model's.
  * @param hasUnsavedEditorText Whether the editor holds text that is not written yet, as of this moment.
- * @param unsavedChangesQuestion What a way back from the screen on top asks first, as its state says: the editor's or
- *   Edit backing's unsaved changes question where either holds an edit not written yet, else null.
+ * @param unsavedChangesQuestion What a way back from the screen on top asks first, as its state says: the editor's
+ *   unsaved changes question where it holds an edit not written yet, else null.
  * @param onTransitionEnded Called once a navigation transition has ended, see [setNavigationTransitionRunning].
  */
 class Navigator(
@@ -453,7 +453,7 @@ class Navigator(
 
     /**
      * Every way out of a screen ends up here - the app bar's button, the system's back gesture and the desktop
-     * window's Escape key - which is why this is where the editor's and Edit backing's unsaved changes are caught: nothing
+     * window's Escape key - which is why this is where the editor's unsaved changes are caught: nothing
      * the user made is thrown away without being asked about it first, and why a settings tab other than the first goes back to that
      * one before the screen is left ([isSettingsBackToHome]), and why a song scrolling by itself is stopped first.
      *
