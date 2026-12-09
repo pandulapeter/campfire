@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
@@ -103,6 +105,8 @@ private const val MIN_NAVIGATION_LABEL_SCALE = 0.75f
  * @param lastTool The tool the Tools item opens where none is on screen, see [toolsItemDestination].
  * @param isKeyboard Whether the player's instrument is a keyboard, which the Chords item's icon is drawn for.
  * @param onToolsItemSelected The Tools item, with the tool it opens, see `CampfireViewModel.selectToolsItem`.
+ * @param badgedDestination The screen whose item carries a dot, as Settings does while sync waits for the user
+ *   (`SyncController.isWaitingForUser`), the same dot its Library tab carries.
  */
 @Composable
 internal fun NavigationChrome(
@@ -113,9 +117,11 @@ internal fun NavigationChrome(
     metronomeBeat: MetronomeIconBeat,
     lastTool: CampfireDestination.TopLevel,
     isKeyboard: Boolean,
+    badgedDestination: CampfireDestination.TopLevel?,
     onDestinationSelected: (CampfireDestination.TopLevel) -> Unit,
     onToolsItemSelected: (CampfireDestination.TopLevel) -> Unit,
 ) {
+    val badgedItem = badgedDestination?.let(NavigationBarItem::Destination)
     // Worked out for this chrome's own kind rather than handed in for the window's: the scaffold composes the chrome it
     // is leaving for the length of a handover, and that one keeps its own grouping while it fades.
     val items = navigationBarItems(destinations, areToolsGrouped(kind, destinations, railCapacity.of(kind)))
@@ -149,7 +155,7 @@ internal fun NavigationChrome(
                             onClick = { onItemClick(item) },
                             enabled = isShown,
                             colors = wideRailItemColors(),
-                            icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard) },
+                            icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard, isBadged = item == badgedItem) },
                             label = { ExpandedRailLabel(stringResource(item.label)) },
                             railExpanded = true,
                         )
@@ -179,7 +185,7 @@ internal fun NavigationChrome(
                                 onClick = { onItemClick(item) },
                                 enabled = isShown,
                                 colors = railItemColors(),
-                                icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard) },
+                                icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard, isBadged = item == badgedItem) },
                                 label = { NavigationItemLabel(stringResource(item.label)) },
                             )
                         }
@@ -206,7 +212,7 @@ internal fun NavigationChrome(
                             onClick = { onItemClick(item) },
                             enabled = isShown,
                             colors = barItemColors(),
-                            icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard) },
+                            icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard, isBadged = item == badgedItem) },
                             label = { NavigationItemLabel(stringResource(item.label)) },
                         )
                     }
@@ -270,10 +276,13 @@ private val NavigationBarItem.label
     }
 
 @Composable
-private fun NavigationBarItemIcon(item: NavigationBarItem, metronomeBeat: MetronomeIconBeat, isKeyboard: Boolean) = when (item) {
-    is NavigationBarItem.Destination -> DestinationIcon(destination = item.destination, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard)
-    NavigationBarItem.Tools -> Icon(painter = painterResource(Res.drawable.ic_tools), contentDescription = null)
-}
+private fun NavigationBarItemIcon(item: NavigationBarItem, metronomeBeat: MetronomeIconBeat, isKeyboard: Boolean, isBadged: Boolean) =
+    BadgedBox(badge = { if (isBadged) Badge() }) {
+        when (item) {
+            is NavigationBarItem.Destination -> DestinationIcon(destination = item.destination, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard)
+            NavigationBarItem.Tools -> Icon(painter = painterResource(Res.drawable.ic_tools), contentDescription = null)
+        }
+    }
 
 /**
  * A navigation item's label, on one line however large the text: one that does not fit its item is made smaller

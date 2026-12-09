@@ -53,6 +53,12 @@ class SyncController(
     /** True while a sync run is going. Acted on rather than drawn: a restart the app offers by itself waits for it. */
     val isSyncing = syncState.map { it is SyncState.Connected && it.isSyncing }.asState(scope, false)
 
+    /**
+     * Whether sync waits for the user, see [isWaitingForUser]: a flow of its own, so that a run reporting every file it
+     * moves recomposes nothing that only draws the dot.
+     */
+    val isWaitingForUser = syncState.map { it.isWaitingForUser }.asState(scope, false)
+
     /** Fixed for the life of the build, so it is a value rather than a flow. Empty means sync is not configured. */
     val syncProviders: List<SyncProviderId> = getSyncProviders()
 

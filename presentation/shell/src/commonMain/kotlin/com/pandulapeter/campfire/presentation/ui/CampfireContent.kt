@@ -126,6 +126,8 @@ internal fun CampfireContent(
         chromeLayers = chromeLayers,
         songColumnWidth = songColumnWidth,
         chrome = { chromeKind ->
+            // Collected here rather than at the root, so that sync starting or stopping to wait composes the chrome alone.
+            val isSyncWaitingForUser by viewModel.syncController.isWaitingForUser.collectAsStateWithLifecycle()
             NavigationChrome(
                 kind = chromeKind,
                 destinations = topLevelDestinations,
@@ -134,6 +136,7 @@ internal fun CampfireContent(
                 metronomeBeat = metronomeBeat,
                 lastTool = viewModel.navigator.lastTool,
                 isKeyboard = isKeyboard,
+                badgedDestination = CampfireDestination.Settings.takeIf { isSyncWaitingForUser },
                 onDestinationSelected = viewModel::selectTopLevelDestination,
                 onToolsItemSelected = viewModel::selectToolsItem,
             )

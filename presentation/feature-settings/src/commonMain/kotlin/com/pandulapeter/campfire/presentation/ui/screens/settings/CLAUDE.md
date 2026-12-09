@@ -54,8 +54,9 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - A `verticalScroll`, not a lazy list: **every row is first composed in its current state**; rows that come and go use
   `AnimatedSettingsRow`, which keeps the last value while leaving. Controls that don't fit a row's end are a
   `SettingsSubsection`.
-- A pending sync deletion question or another device's move notice puts a dot on the Library tab instead of opening it,
-  read through a derived state so per-file progress doesn't recompose the screen.
+- Sync waiting for the user (a deletion question, another device's move notice, or a failed connection still stored:
+  `isWaitingForUser`, `ui/sync`) puts a dot on the Library tab instead of opening it, and on Settings' navigation item
+  (`ui/chrome`), read through a flow of its own so per-file progress doesn't recompose the screen.
 
 ## Navigation and scroll
 

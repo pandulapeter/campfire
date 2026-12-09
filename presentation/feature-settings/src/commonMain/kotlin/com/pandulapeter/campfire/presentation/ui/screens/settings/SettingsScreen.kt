@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,8 +35,6 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.data.model.sync.SyncOutcome
-import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.screens.withoutTopInset
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
@@ -132,15 +129,10 @@ fun SettingsScreen(
     }
     val isImporting by holders.importController.isImporting.collectAsStateWithLifecycle()
     val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
-    // Read through a derived state, so that a run reporting every file it moves recomposes the sync section alone
-    // rather than the whole screen for the one thing the tabs want to know about it.
-    val syncState = holders.syncController.syncState.collectAsStateWithLifecycle()
-    val isSyncAnswerPending by remember(syncState) {
-        derivedStateOf { syncState.value.isAnswerPending }
-    }
+    val isSyncWaitingForUser by holders.syncController.isWaitingForUser.collectAsStateWithLifecycle()
     val layoutDirection = LocalLayoutDirection.current
     val endPadding = contentPadding.calculateEndPadding(layoutDirection)
-    val badgedTab = SettingsTab.LIBRARY.takeIf { isSyncAnswerPending }
+    val badgedTab = SettingsTab.LIBRARY.takeIf { isSyncWaitingForUser }
     // Both layouts are drawn through the fade while a window is resized across the line between them, and so are the
     // pages of the wide one as a category is picked: the pager slides where a finger is dragging it, and everything
     // else changes in place, which is a change of what is on screen rather than of where.
@@ -288,7 +280,3 @@ private fun SettingsTabContent(
         }
     },
 )
-
-/** Whether sync waits for the user: a question about deletions, or another device's move to keep syncing despite. */
-private val SyncState.isAnswerPending
-    get() = (this as? SyncState.Connected)?.let { it.lastOutcome is SyncOutcome.DeletionsNeedConfirmation || it.libraryMovedNotice != null } == true
