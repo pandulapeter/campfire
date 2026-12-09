@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import kotlin.test.Test
@@ -174,5 +175,13 @@ class ChordProSongBlocksTest {
         val moved = ChordProSongBlocks.withBlockMoved(open, block = 0, offset = 1)
         assertEquals(listOf("Chorus", "Verse"), names(moved))
         assertEquals("{end_of_verse}", moved.lines().last { it.isNotEmpty() })
+    }
+
+    @Test
+    fun `a block moved in a long song keeps every timing in time growing with its length`() {
+        fun songOf(blocks: Int) = "{title: Song}\n{tempo: 100}\n{time: 3/4}\n" +
+            (0 until blocks).joinToString("\n") { "\n{start_of_verse: V$it}\n[G]Words [C]here\n{end_of_verse}" }
+        // Each block's timing read from the song parsed again takes time growing with the square of the blocks.
+        assertTakesTimeInProportion(wholeSize = 1_024, inputOf = ::songOf) { ChordProSongBlocks.withBlockMoved(it, block = 0, offset = 1) }
     }
 }

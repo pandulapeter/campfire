@@ -86,13 +86,18 @@ public object ChordProSectionTimings {
         val wanted = inForceOf(before)
         var text = withOpeningLinesInHeader(after) { GridEnvironmentSpan.spansOf(it).firstOrNull()?.start }
         var inForce = inForceOf(text)
-        GridEnvironmentSpan.spansOf(text).indices.forEach { environment ->
+        // Read again only after a line is written, so that a long chart's grids are not found again for each of them.
+        var spans = GridEnvironmentSpan.spansOf(text)
+        var lines = ChordProLines.splitLines(text)
+        spans.indices.forEach { environment ->
             val want = origins.getOrNull(environment)?.let(wanted::get) ?: return@forEach
             Field.entries.forEach { field ->
                 val value = want.of(field) ?: return@forEach
-                val span = GridEnvironmentSpan.spansOf(text)[environment]
-                if (isOpening(ChordProLines.splitLines(text), span) || field.isSame(inForce[environment]?.of(field), value)) return@forEach
+                val span = spans[environment]
+                if (isOpening(lines, span) || field.isSame(inForce[environment]?.of(field), value)) return@forEach
                 text = withOwnLine(text, environment, field, value)
+                spans = GridEnvironmentSpan.spansOf(text)
+                lines = ChordProLines.splitLines(text)
                 inForce = inForceOf(text)
             }
         }

@@ -32,21 +32,24 @@ internal object ChordProBlockTimings {
     fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
         val wanted = inForceOf(before)
         var text = ChordProSectionTimings.withOpeningLinesInHeader(after) { ChordProSongBlocks.blocksOf(it).firstOrNull()?.firstLine }
-        var inForce = inForceOf(text)
-        ChordProSongBlocks.blocksOf(text).indices.forEach { index ->
+        // Read again only after a line is written, so that a long song's blocks are not parsed again for each of them.
+        var blocks = ChordProSongBlocks.blocksOf(text)
+        var bodyStart = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text))
+        var inForce = inForceOf(text, blocks)
+        blocks.indices.forEach { index ->
             val want = origins.getOrNull(index)?.let(wanted::getOrNull) ?: return@forEach
             Field.entries.forEach { field ->
                 val value = want.of(field) ?: return@forEach
-                val block = ChordProSongBlocks.blocksOf(text)[index]
-                if (isOpening(text, block) || field.isSame(inForce.getOrNull(index)?.of(field), value)) return@forEach
+                val block = blocks[index]
+                if (bodyStart >= block.firstLine || field.isSame(inForce.getOrNull(index)?.of(field), value)) return@forEach
                 text = withOwnLine(text, block, field, value)
-                inForce = inForceOf(text)
+                blocks = ChordProSongBlocks.blocksOf(text)
+                bodyStart = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text))
+                inForce = inForceOf(text, blocks)
             }
         }
         return text
     }
-
-    private fun isOpening(text: String, block: SongBlock) = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text)) >= block.firstLine
 
     /** [text] with a `{tempo}` or `{time}` line of [value] directly before [block], replacing its own one. */
     private fun withOwnLine(text: String, block: SongBlock, field: Field, value: String): String {
@@ -58,14 +61,14 @@ internal object ChordProBlockTimings {
     }
 
     /** The tempo and time signature in force where each block of [text] starts, by its index, its own lines included. */
-    private fun inForceOf(text: String): List<InForce> {
+    private fun inForceOf(text: String, blocks: List<SongBlock> = ChordProSongBlocks.blocksOf(text)): List<InForce> {
         val metadata = ChordProParser.parse(text).metadata
         val lines = ChordProLines.splitLines(text)
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
         var tempo = metadata.tempo
         var time = metadata.time
         var read = bodyStart
-        return ChordProSongBlocks.blocksOf(text).map { block ->
+        return blocks.map { block ->
             while (read < block.firstLine && read < lines.size) {
                 when (ChordProSectionTimings.kindOf(lines[read])) {
                     Field.TEMPO -> ChordProSectionTimings.valueOf(lines[read])?.let { tempo = it }

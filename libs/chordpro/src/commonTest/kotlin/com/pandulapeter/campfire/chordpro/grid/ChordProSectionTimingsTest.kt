@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -140,5 +141,13 @@ class ChordProSectionTimingsTest {
         val plays = ChordProPlays.playsOf(ChordProParser.parse(song))
         assertEquals(listOf("120", "80"), plays.map { it.tempo })
         assertEquals(listOf(null, 0), plays.map { it.sung })
+    }
+
+    @Test
+    fun `a section moved in a long chart keeps every timing in time growing with its length`() {
+        fun chartOf(sections: Int) = "{title: Song}\n{tempo: 100}\n{time: 3/4}\n" +
+            (0 until sections).joinToString("\n") { "\n{start_of_grid: label=\"S$it\"}\n| G . . | C . . |\n{end_of_grid}" }
+        // Each section's timing read from the chart split again takes time growing with the square of the sections.
+        assertTakesTimeInProportion(wholeSize = 1_024, inputOf = ::chartOf) { ChordProGridSections.withSectionMoved(it, environment = 0, offset = 1) }
     }
 }
