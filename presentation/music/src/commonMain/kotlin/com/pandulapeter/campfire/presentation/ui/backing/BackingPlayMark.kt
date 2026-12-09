@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,8 +60,16 @@ fun BackingPlayMark(
 
             is BackingPlayState.CountIn -> Text(
                 text = shown.beat.toString(),
-                // As tall as the mark it stands in for, whatever size the button draws it at.
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = with(LocalDensity.current) { (size * COUNT_IN_TEXT_FRACTION).toSp() }),
+                // As tall as the mark it stands in for, whatever size the button draws it at. The line is cut to the
+                // font's own height and centred on it: the typography's line height is taller than a small mark (a grid
+                // heading's chip on song details), and would leave the digit sitting high in it.
+                style = with(LocalDensity.current) { (size * COUNT_IN_TEXT_FRACTION).toSp() }.let { fontSize ->
+                    MaterialTheme.typography.titleMedium.copy(
+                        fontSize = fontSize,
+                        lineHeight = fontSize,
+                        lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.Both),
+                    )
+                },
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 maxLines = 1,

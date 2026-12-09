@@ -55,11 +55,11 @@ class BackingPlayerTest {
     ).joinToString("\n")
 
     @Test
-    fun `a backing from silence starts the engine with no bar counted in and the clicks silent`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a backing from silence starts the engine with one bar counted in and the clicks silent`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.start(draft("C . . .", "G . . ."))
         val started = metronome.starts.single()
-        assertEquals(0, started.accompaniment?.countInBars)
+        assertEquals(1, started.accompaniment?.countInBars)
         assertFalse(started.isClickSounding)
         assertEquals(90, started.bpm)
         assertTrue(player.isPlaying.value)
@@ -114,7 +114,7 @@ class BackingPlayerTest {
             player.start(draft("C . . ."))
             val started = metronome.starts.single()
             assertTrue(started.isClickSounding)
-            assertEquals(0, started.accompaniment?.countInBars)
+            assertEquals(1, started.accompaniment?.countInBars)
             player.stop()
             assertTrue(player.isClickSounding.value)
             player.toggleClick()

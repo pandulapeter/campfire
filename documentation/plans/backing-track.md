@@ -102,7 +102,7 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   bars of clicks from bar zero of the count that sound whatever `isClickSounding` says): only the running clock can sound
   the clicks for exactly one bar and then stop them, which the arranger, handing over one pattern, cannot. The controller
   asks for the device's count-in when the backing starts from silence (`UserPreferences.backingCountInBars`: Off, 1 bar,
-  or 2 bars, one segmented choice in the Backing section, none by default, never synced or in a file), none when it
+  or 2 bars, one segmented choice in the Backing section, one bar by default, never synced or in a file), none when it
   joins a playing click (whose bar is the count-in). No step is lit while it counts; vibration follows the clicks heard.
 - **It sounds what the song sounds**: transposition applied, and the capo raising the pitch unless Capo keeps the key is
   on (`ui/playing`). Guitar tracks are voiced from the guitar's standard-tuning shapes (the song's `{define}`, then the

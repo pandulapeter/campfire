@@ -49,7 +49,7 @@ clock with the metronome" rules:
 
 - Started from silence it starts the engine with the clicks as last chosen (silent until the Backing screen's toggle
   sounds them; the choice is the session's, set while playing or not) and the device's count-in
-  (`UserPreferences.backingCountInBars`: none by default, one bar, or two); started under a playing click it comes in
+  (`UserPreferences.backingCountInBars`: none, one bar by default, or two); started under a playing click it comes in
   from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. An edit or a mixer change reaches the
   engine from the next beat, the loop keeping its place.
 - Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping a backing whose clicks sound and are a
