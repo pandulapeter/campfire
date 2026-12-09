@@ -24,12 +24,14 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.duplicate
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -40,11 +42,13 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
  * With the Backing tracks switched off the editor still offers Visual, the song edited as it is drawn, but nothing of the
- * backing: no transport, groove, or tempo, no Chart from chords, no Add section, and a section's sheet holds no backing.
+ * backing: no transport, groove, or tempo, no Add section, no grid hidden from the song, and a section's sheet holds no
+ * backing; a part moved over the hidden grid passes it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualWithoutBackingTest {
@@ -65,8 +69,9 @@ internal class EditorVisualWithoutBackingTest {
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         assertDrawn(hasContentDescription(VERSE_LINE))
         waitForIdle()
-        // A song with chords and no grid is offered Chart from chords only with the backing, which it would write.
         assertNoneShown(inSheet, "A sheet was offered over the Visual pane.")
+        assertNoneShown(pencilOf(HIDDEN), "The grid hidden from the song was drawn.")
+        assertNoneShown(hasText(string(Res.string.backing_hidden)), "A hidden grid's note was shown.")
         assertNoneShown(hasText(string(Res.string.backing_groove), substring = true), "The groove was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_tempo_slider)), "The tempo was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_start)), "Play was offered.")
@@ -74,10 +79,15 @@ internal class EditorVisualWithoutBackingTest {
         onNode(hasText(string(Res.string.backing_chart))).assertExists("The chart was not shown.")
 
         // A section's sheet keeps its own editing and offers nothing of what plays under it.
-        tap(hasContentDescription(text(Res.string.backing_section_edit, VERSE)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.duplicate)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        openSectionSheet(VERSE)
         assertNoneShown(hasText(string(Res.string.backing_groove)) and inSheet, "The section's sheet offered a groove.")
         closeSheet()
+
+        // The chorus moved up once passes the hidden grid as well as the verse, the place it is drawn in.
+        openSectionSheet(CHORUS)
+        tap(hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet)
+        closeSheet()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { top(pencilOf(CHORUS)) < top(pencilOf(VERSE)) }
 
         // A chord is picked in place: G at the line's start becomes A, and Save writes it.
         onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
@@ -89,8 +99,20 @@ internal class EditorVisualWithoutBackingTest {
         val file = File(library, SONG_PATH)
         waitForLibrary { "[A]$VERSE_WORDS" in file.readText() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton and isEnabled()).fetchSemanticsNodes().isEmpty() }
-        assertTrue("{start_of_grid" !in file.readText(), "A grid was written.")
+        val saved = file.readText()
+        assertTrue(saved.indexOf("{start_of_chorus") < saved.indexOf("{start_of_verse"), saved)
+        assertTrue(saved.indexOf("{start_of_verse") < saved.indexOf("{start_of_grid"), saved)
+        assertEquals(1, saved.split("{start_of_grid").size - 1, saved)
     }
+
+    private fun AppTestScope.pencilOf(title: String) = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction()
+
+    private fun AppTestScope.openSectionSheet(title: String) {
+        tap(pencilOf(title))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.duplicate)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun AppTestScope.top(matcher: SemanticsMatcher) = onNode(matcher).fetchSemanticsNode().boundsInRoot.top
 
     private fun AppTestScope.assertNoneShown(matcher: SemanticsMatcher, message: String) =
         assertTrue(onAllNodes(matcher).fetchSemanticsNodes().isEmpty(), message)
@@ -109,6 +131,8 @@ internal class EditorVisualWithoutBackingTest {
         const val TITLE = "Campfire visual without backing test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_without_backing.cho"
         const val VERSE = "Paper"
+        const val CHORUS = "Ember"
+        const val HIDDEN = "Hidden intro"
         const val VERSE_WORDS = "Paper boat on the river"
         const val VERSE_LINE = "[G]$VERSE_WORDS"
         val SONG = """
@@ -119,7 +143,11 @@ internal class EditorVisualWithoutBackingTest {
             $VERSE_LINE
             {end_of_verse}
 
-            {start_of_chorus: Ember}
+            {start_of_grid: label="$HIDDEN" x_campfire_hidden="true"}
+            | Am | F |
+            {end_of_grid}
+
+            {start_of_chorus: $CHORUS}
             [Am]Hold on to the [F]ember
             {end_of_chorus}
 

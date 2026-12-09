@@ -46,7 +46,9 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   duplicated, repeated, moved, dragged, and removed; chords picked, added, dragged, and removed; Add line; a grid's
   name, Times (its repeat signs, drawn in the song), bars, and chords. Gone: the suggestions, Add section (a new section
   is a grid), every head's groove, timing, and what it is sung over ("Nothing is sung over it" too), a part sheet's
-  backing (`SungSectionContent`), and a grid sheet's tempo, time signature, Groove, and Show in the song. Grids, hidden
-  ones included, are still drawn as the song's sections.
+  backing (`SungSectionContent`), and a grid sheet's tempo, time signature, Groove, and Show in the song. Grids are
+  still drawn as the song's sections, but not one hidden from the song, which only the backing plays
+  (`shownSectionsOf`, `shownBlocksOf`): a part dragged or moved over one passes it, its place counted by block
+  (`blockOffsetOf`), so the text keeps the order the pane shows.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed`, `Visual chord picked` (`: previous`) / `added` / `moved` / `removed`, `Visual line added`.

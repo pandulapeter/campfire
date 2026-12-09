@@ -38,7 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * head's handle or a long press on its name, then Add section. The bar heard and the lyric section sung over a grid
  * are lit, read here ([readLitBar], [readLitPass], [readLitSung]) so that a beat recomposes this alone. Without the
  * backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add section (a new section is a grid),
- * and no head names a groove, a timing, or what is sung over what.
+ * no head names a groove, a timing, or what is sung over what, and only the parts at [shownBlocks] are drawn, a grid
+ * hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it ([blockOffsetOf]).
  */
 @Composable
 fun VisualSong(
@@ -53,6 +54,7 @@ fun VisualSong(
     readLitSung: () -> LitSung?,
     notation: ChordNotation,
     isBackingShown: Boolean,
+    shownBlocks: List<Int>,
     actions: VisualSongActions,
 ) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
     val styles = rememberVisualLineStyles(song.textDirection)
@@ -68,14 +70,18 @@ fun VisualSong(
     }
     val lit = lane?.let { LitPlace(lane = it, bar = readLitBar(), pass = readLitPass()) }
     val litSung = readLitSung()
+    val shown = remember(parts, shownBlocks) { shownBlocks.map(parts.parts::get) }
     ReorderableSections(
-        items = parts.parts,
+        items = shown,
         sectionDragScroll = sectionDragScroll,
-        onMoved = actions.onPartDragged,
+        onMoved = { place, offset ->
+            val block = shown[place].block
+            blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) }
+        },
     ) { _, part, head, handle, isReorderable ->
         when (part) {
             is SongPart.Grids -> if (lane != null && lit != null) {
-                part.sections.forEachIndexed { place, section ->
+                shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
                     // The block moves whole, by the head of its first grid.
                     val isFirst = place == 0
                     LaneSection(
