@@ -63,9 +63,12 @@ internal class SyncIndexStore(
     ) { save(document) }
 
     private companion object {
+        /**
+         * Compact: the index has an entry per library file and is written whole, twice in every run and every few seconds
+         * while files move, so indenting it would only make every write longer. Every version reads either form.
+         */
         val json = Json {
             ignoreUnknownKeys = true
-            prettyPrint = true
             encodeDefaults = true
         }
     }
