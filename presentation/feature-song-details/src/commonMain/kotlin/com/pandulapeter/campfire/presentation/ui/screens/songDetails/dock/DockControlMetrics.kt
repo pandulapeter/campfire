@@ -60,10 +60,10 @@ internal val DOCK_COMPACT_WINDOW_WIDTH = 600.dp
 internal fun dockTallCardMaxWidth(compactness: Float) = lerp(200.dp, 116.dp, compactness)
 
 /**
- * The fill of the dock's controls (the tempo chip, the instrument card): the song's own background, as if the card were
- * cut out of the dock onto the page, rather than the highest container, whose lightness every light scheme gives
- * `secondaryContainer` as well, so that a silent round button on a card ([DockRoundButton]) was told from it by its hue
- * alone. The lowest container stood the button out as well, but read as a hole a step past the page.
+ * The fill of the dock's controls (the tempo chip, the instrument card): the dock's own surface, so that they read as
+ * part of it, set apart by their outline alone; any other fill stood them out of the dock. Never the highest container,
+ * whose lightness every light scheme gives `secondaryContainer` as well, so that a silent round button on a card
+ * ([DockRoundButton]) would be told from it by its hue alone.
  */
 internal val dockControlColor: Color
-    @Composable get() = MaterialTheme.colorScheme.background
+    @Composable get() = MaterialTheme.colorScheme.surfaceContainer
