@@ -87,4 +87,25 @@ class ChordProLyricChordsTest {
         assertEquals("{title: Song}\r\n[G]Paper boat on the [C]river\r\nDown the stream\r\nNo chords here\r\n", added)
         assertEquals(song, ChordProLyricChords.withLineAdded(song, after = 1, words = "  "))
     }
+
+    @Test
+    fun `a chord added where another stands inside markup follows it`() {
+        assertEquals("<i>[G][C]ooh</i>", ChordProLyricChords.withChordAdded("<i>[G]ooh</i>\n", line = 0, position = 0, name = "C").lines()[0])
+        assertEquals("<b>Oh</b>[G][C]yeah", ChordProLyricChords.withChordAdded("<b>Oh</b>[G]yeah\n", line = 0, position = 2, name = "C").lines()[0])
+    }
+
+    @Test
+    fun `the bracket a chord is added as is the one it is written as`() {
+        val lines = listOf("<i>[G]ooh</i>", "<b>Oh</b>[G]yeah", "[G]Paper [C]boat", "<b>[Am]Bold</b> [*soft] words[D]", "&amp;[G] me", "[G] [C] x4", "שָׁלוֹם [Am]עולם", "👍🏽 [G]yes")
+        lines.forEach { raw ->
+            val lyrics = ChordProParser.parseLyrics(raw)
+            (0..lyrics.text.length + 1).forEach { position ->
+                val added = ChordProLyricChords.withChordAdded("$raw\n", line = 0, position = position, name = "X").lines()[0]
+                val parsed = ChordProParser.parseLyrics(added)
+                val bracket = ChordProLyricChords.bracketAddedAt(lyrics, position)
+                val chord = parsed.chords.indices.first { ChordProLyricChords.bracketOf(parsed, it) == bracket }
+                assertEquals("X", parsed.chords[chord].name, "$raw at $position: $added")
+            }
+        }
+    }
 }

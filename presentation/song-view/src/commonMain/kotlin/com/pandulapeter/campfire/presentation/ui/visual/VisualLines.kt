@@ -32,8 +32,8 @@ internal fun isEditableChord(lyrics: ChordProLine.Lyrics, chord: Int): Boolean {
     return !named.isAnnotation && ChordProLyricChords.bracketOf(lyrics, chord) != null
 }
 
-/** The bracket a chord added at [position] of [lyrics] becomes: after every bracket standing at or before it. */
-internal fun bracketAddedAt(lyrics: ChordProLine.Lyrics, position: Int): Int = lyrics.chords.count { !it.isMark && it.position <= position }
+/** The bracket a chord added at [position] of [lyrics] becomes (`ChordProLyricChords.bracketAddedAt`). */
+internal fun bracketAddedAt(lyrics: ChordProLine.Lyrics, position: Int): Int = ChordProLyricChords.bracketAddedAt(lyrics, position)
 
 /**
  * For each line of [block] (its `lines`), its index among the lines of its section as [song] reads them, every piece in

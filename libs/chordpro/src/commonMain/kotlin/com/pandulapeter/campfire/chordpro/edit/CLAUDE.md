@@ -35,7 +35,8 @@
   goes before the tags that open it.
 - `ChordProLyricChords` edits a lyric line's chords where the line is written (the Visual pane): a chord is the line's
   n-th bracket holding something (a chord row's marks are none), a place an offset into the parsed text; a chord is set
-  before the cluster there, outside the tags opening it, after any bracket already standing there.
+  right after the last bracket already standing at that place (inside a tag or not), else before the cluster there,
+  outside the tags opening it, so `bracketAddedAt` says which bracket it became.
 - `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); tags and character references are never

@@ -31,6 +31,12 @@ public object ChordProLyricChords {
         return lyrics.chords.subList(0, chord).count { !it.isMark }.takeIf { named.name.isNotEmpty() }
     }
 
+    /**
+     * The bracket a chord [withChordAdded] sets at [position] of the line read as [lyrics] becomes: after every chord
+     * standing at or before that place.
+     */
+    public fun bracketAddedAt(lyrics: ChordProLine.Lyrics, position: Int): Int = lyrics.chords.count { !it.isMark && it.name.isNotEmpty() && it.position <= position }
+
     /** [text] with the chord [bracket] of the line [line] named [name] (written as `[name]`). */
     public fun withChordNamed(text: String, line: Int, bracket: Int, name: String): String = withLine(text, line) { raw ->
         val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
@@ -81,24 +87,30 @@ public object ChordProLyricChords {
     private fun nameOf(name: String) = name.filter { it != '[' && it != ']' && it != '\n' && it != '\r' }.trim().takeIf { it.isNotEmpty() }
 
     /**
-     * [raw] with [bracket] before the character at [position] of its lyrics (its brackets and markup taken out), after the
-     * brackets already standing there, and at the line's end past its last character.
+     * [raw] with [bracket] before the character at [position] of its lyrics (its brackets and markup taken out), at the
+     * line's end past its last character: right after the last bracket already standing at that place, wherever the
+     * tags stand, else before the cluster there and outside the tags opening it.
      */
     private fun insertedAt(raw: String, position: Int, bracket: String): String {
         val lyric = StringBuilder()
         // Where each character of the lyric stands in the raw line: before it, past every bracket standing at its place.
         val rawOf = mutableListOf<Int>()
+        // Each bracket's end in the raw line, with the place in the lyric it stands before.
+        val bracketEnds = mutableListOf<Pair<Int, Int>>()
         var consumed = 0
         (ChordProDirectives.brackets(raw).map { it.range } + listOf(raw.length..raw.length)).forEach { range ->
             while (consumed < minOf(range.first, raw.length)) {
                 rawOf += consumed
                 lyric.append(raw[consumed++])
             }
+            if (range.first < raw.length) bracketEnds += lyric.length to range.last + 1
             consumed = range.last + 1
         }
         val written = lyric.toString()
         val stripped = ChordProMarkup.strip(written)
         val target = position.coerceIn(0, stripped.text.length)
+        val placeOf = { index: Int -> if (index >= written.length) stripped.text.length else stripped.offsetOf(index) }
+        bracketEnds.lastOrNull { placeOf(it.first) == target }?.let { return raw.substring(0, it.second) + bracket + raw.substring(it.second) }
         val at = ChordProLyricColumns.atoms(written).map { it.start }.firstOrNull { stripped.offsetOf(it) >= target } ?: written.length
         val rawOffset = rawOf.getOrNull(at) ?: raw.length
         return raw.substring(0, rawOffset) + bracket + raw.substring(rawOffset)
