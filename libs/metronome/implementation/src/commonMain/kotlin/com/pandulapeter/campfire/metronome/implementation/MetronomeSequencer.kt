@@ -124,13 +124,24 @@ internal class MetronomeSequencer(
             if (subdivisionIndex >= timing.subdivision.clicksPerBeat) {
                 subdivisionIndex = 0
                 beatIndex++
-                if (beatIndex >= timing.timeSignature.beats) {
+                if (beatIndex >= beatsOfBar()) {
                     beatIndex = 0
                     nextBar()
                 }
             }
         }
         return ticks
+    }
+
+    /**
+     * How many beats the bar being played lasts: a loop's short bar ends early (`Accompaniment.shortBars`), the click's
+     * bar line with it, so that the clicks and the loop never part; a count-in's bars, and every bar without a loop, are
+     * the signature's.
+     */
+    private fun beatsOfBar(): Int {
+        val beats = timing.timeSignature.beats
+        val loop = loop?.takeIf { countInBarsLeft == 0 } ?: return beats
+        return minOf(beats, loop.beatsOfBar(loopBar))
     }
 
     private fun nextBar() {
@@ -161,7 +172,7 @@ internal class MetronomeSequencer(
         pendingTiming = null
         // A signature that got shorter can put the beat past its bar: that is a bar line, passed in the loop playing
         // until now, before a loop coming in here starts.
-        if (barChangeId == null && beatIndex >= timing.timeSignature.beats) {
+        if (barChangeId == null && beatIndex >= beatsOfBar()) {
             beatIndex = 0
             nextBar()
         }

@@ -80,6 +80,9 @@ virtual time.
   never derived from the bar count: an update from the next beat bringing a loop while one plays keeps it (wrapped into
   the new `bars`) and ignores the new `countInBars`; only a start, a loop arriving where none played, and a change from
   the next bar start at bar zero with the count-in.
+- **A short bar** (`Accompaniment.shortBars`, a chart's two-beat bar in 4/4) ends after its beats, and the click's bar
+  line with it (beat one accented again), so clicks and loop never part; a count-in's bars are whole. Its hits are
+  placed from its bar's start in the loop's whole-bar ticks; one past its beats is never heard.
 - **The reverb is per hit** (Freeverb): it is linear and time-invariant, so a hit rendered with its own tail is the
   shared reverb on the mix (tested), costs nothing per frame played, and needs no mixing on the web. A drum's is in its
   sound (`Reverb.withTail`); a damped voice's is a sound of its own (`Reverb.tailOf`), never cut by the damping but

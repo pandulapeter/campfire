@@ -28,12 +28,17 @@ package com.pandulapeter.campfire.metronome.api.model
  *   at full volume where that is zero; no hit of the loop plays in them. Wanted where nothing counted the player in (a backing started from silence),
  *   not where a click already did. Read only where the loop starts at its bar zero; an update from the next beat to a
  *   playing loop leaves the count-in as it was.
+ * @param shortBars The bars of the loop that last fewer beats than the signature's, by their index from 0, each with
+ *   its beats (at least one): a chart's two-beat bar in 4/4. Such a bar ends after its beats, the click's next bar line
+ *   coming with it, its hits placed from its start as in any bar; one not named, and any of the count-in, lasts a
+ *   whole bar. A value outside 1 until the signature's beats is a whole bar too.
  */
 public data class Accompaniment(
     val tracks: List<AccompanimentTrack>,
     val bars: Int,
     val referencePitch: Int = 440,
     val countInBars: Int = 0,
+    val shortBars: Map<Int, Int> = emptyMap(),
 ) {
 
     /**

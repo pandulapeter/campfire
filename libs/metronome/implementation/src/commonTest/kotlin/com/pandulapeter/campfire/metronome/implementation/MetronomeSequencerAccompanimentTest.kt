@@ -185,6 +185,24 @@ class MetronomeSequencerAccompanimentTest {
         assertEquals(listOf(96_000L), ticks.filter { it.endsAccompaniment }.map { it.frame })
     }
 
+    @Test
+    fun `a short bar of the loop ends after its beats and the click’s bar line comes with it`() {
+        val accompaniment = hiHats(0, 4 * 480, bars = 2).copy(shortBars = mapOf(0 to 2))
+        val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = accompaniment)).ticksUntil(SAMPLE_RATE * 4L)
+        assertEquals(listOf(0, 0, 1, 1, 1, 1, 0, 0), ticks.map { it.accompanimentBar })
+        assertEquals(listOf(0, 1, 0, 1, 2, 3, 0, 1), ticks.map { it.beatIndex })
+        assertEquals(listOf(ClickVoice.ACCENT, ClickVoice.ACCENT, ClickVoice.ACCENT), ticks.filter { it.beatIndex == 0 }.map { it.voice })
+        assertEquals(listOf(0L, 48_000L, 144_000L), ticks.hitFrames())
+    }
+
+    @Test
+    fun `a count-in counts whole bars before a loop that starts on a short one`() {
+        val accompaniment = hiHats(0, bars = 1, countInBars = 1).copy(shortBars = mapOf(0 to 2))
+        val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = accompaniment)).ticksUntil(SAMPLE_RATE * 4L)
+        assertEquals(listOf(null, null, null, null, 0, 0, 0, 0), ticks.map { it.accompanimentBar })
+        assertEquals(listOf(96_000L, 144_000L), ticks.hitFrames())
+    }
+
     private companion object {
         const val SAMPLE_RATE = 48_000
     }

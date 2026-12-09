@@ -82,6 +82,7 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
             beatsPerBar = beatsPerBar,
             beats = beats.map { hits -> hits.sortedBy { it.offsetTicks } },
             sounds = used.values.filter { it.samples.isNotEmpty() },
+            shortBars = accompaniment.shortBars,
         )
     }
 
