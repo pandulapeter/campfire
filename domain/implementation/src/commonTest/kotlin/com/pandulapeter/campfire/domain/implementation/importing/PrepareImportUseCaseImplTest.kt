@@ -41,6 +41,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
@@ -302,6 +303,34 @@ class PrepareImportUseCaseImplTest {
         assertTrue("river light" in song.text && "morning" in song.text)
         assertTrue("Sign in" !in song.text && "Great song" !in song.text)
         assertTrue(song.wholePageText.orEmpty().let { "Great song" in it && "river light" in it })
+    }
+
+    @Test
+    fun `a crop leaving out only the title the converter reads converts the page whole`() = runTest {
+        val plan = prepare(pageCropper = FakePageCropper { songLines(2, 3, 4, 5) })(listOf(page("Dropped Song\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric")))
+
+        val song = plan.songs.single()
+        assertEquals("Dropped Song", song.title)
+        assertNull(song.wholePageText)
+    }
+
+    @Test
+    fun `clutter over a song that names its own title is still cropped`() = runTest {
+        val text = "Ultimate Guitar\n\nWonderwall\nOasis\n[Intro]\nEm7  G\nToday is gonna be"
+        val plan = prepare(pageCropper = FakePageCropper { songLines(2, 3, 4, 5, 6) })(listOf(page(text)))
+
+        val song = plan.songs.single()
+        assertEquals("Wonderwall", song.title)
+        assertTrue(song.wholePageText.orEmpty().let { "Ultimate Guitar" in it })
+    }
+
+    @Test
+    fun `a crop leaving out more than the header stands`() = runTest {
+        val plan = prepare(pageCropper = FakePageCropper { songLines(2, 3, 4, 5) })(
+            listOf(page("Dropped Song\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric\n\nComments (12)")),
+        )
+
+        assertTrue(plan.songs.single().wholePageText.orEmpty().let { "Comments (12)" in it })
     }
 
     @Test

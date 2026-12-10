@@ -28,12 +28,15 @@ internal object PageTextCrop {
     /**
      * A page's song as the crop found it: [text], the kept lines with the lines naming the title and artist, and [body],
      * the same without the ones heading the song, which name its [title] and [artist]. Null [body] where no line heads it.
+     * [droppedHead] is what the crop leaves out where that is no more than the page's first one or two printed lines, the
+     * ones straight over its first kept line (trimmed); null where it leaves out anything else.
      */
     data class CroppedPage(
         val text: String,
         val body: String?,
         val title: String?,
         val artist: String?,
+        val droppedHead: List<String>?,
     )
 
     /**
@@ -89,7 +92,34 @@ internal object PageTextCrop {
             body = cropped.body?.joinToString("\n") { lines[it] },
             title = title?.title,
             artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
+            droppedHead = droppedHeadOf(lines, cropped.withHeader),
         )
+    }
+
+    /** The trimmed printed lines of [lines] that [kept] leaves out, where they are at most two and all before its first. */
+    private fun droppedHeadOf(lines: List<String>, kept: List<Int>): List<String>? {
+        val first = kept.firstOrNull() ?: return null
+        val dropped = lines.indices.filter { it !in kept && lines[it].isNotBlank() }
+        return dropped.takeIf { it.size in 1..MAX_DROPPED_HEAD && it.all { index -> index < first } }?.map { lines[it].trim() }
+    }
+
+    /**
+     * Whether [whole], the page converted uncropped, is to stand rather than the crop [page] converted to [converted]: the
+     * crop leaves out only the header [whole] reads its title from ([CroppedPage.droppedHead], each line the title, the
+     * artist, the subtitle, or the title and artist as one line), and finds no title of its own [whole] does not read.
+     * The model may score a lone title line under its threshold, which the converter would have read; but a clutter line
+     * the converter titles the song by is left out all the same, as the song the crop keeps names its own title then.
+     */
+    fun isOnlyTheHeaderDropped(whole: List<String>, page: CroppedPage, converted: ConvertedPage): Boolean {
+        val dropped = page.droppedHead ?: return false
+        if (page.title != null) return false
+        val header = whole.flatMap(ChordProSplitter::split).singleOrNull()?.let(ChordProParser::parseMetadata) ?: return false
+        val title = header.title?.takeIf { it.isNotBlank() } ?: return false
+        val artist = header.artist
+        val values = setOfNotNull(title, artist, header.subtitle, artist?.let { "$title - $it" }, artist?.let { "$it - $title" })
+        if (dropped.any { it !in values }) return false
+        val cropped = converted.songs.flatMap(ChordProSplitter::split).singleOrNull() ?: return false
+        return ChordProParser.parseMetadata(cropped).title.let { it.isNullOrBlank() || it in values }
     }
 
     /**
@@ -134,6 +164,9 @@ internal object PageTextCrop {
         val last = kept.max()
         return lines.indices.filter { index -> index in kept || (lines[index].isBlank() && index in first..last) }
     }
+
+    /** The most lines over a song a crop may leave out and still be found to leave out only the header ([CroppedPage.droppedHead]). */
+    private const val MAX_DROPPED_HEAD = 2
 
     private fun convert(text: String, guessesTitle: Boolean, knownTitle: PageTitle? = null) =
         ChordSheetConverter.convert(ChordSheet.ofPlainText(text), String::normalizedToNfc, guessesTitle = guessesTitle, knownTitle = knownTitle)

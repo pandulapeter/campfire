@@ -67,7 +67,9 @@
   `:domain:api`'s `PageCropper`, each line with its structure marks where the app read the page itself,
   `ImportedFile.pageMarks`, and only where they count the text's lines, `pageTextLinesOf`; such a page is read by the
   model trained with marks, any other by the plain one): only the lines the model keeps, with the blank lines between them; no song, a crop
-  keeping everything, one the converter finds nothing in, or a failure converts the whole text. The title and artist
+  keeping everything, one the converter finds nothing in, or a failure converts the whole text, and so does one leaving
+  out only the one or two lines over the song the whole text's header reads, where it finds no other title
+  (`isOnlyTheHeaderDropped`; so clutter over a song with no title of its own becomes its title). The title and artist
   lines that head the song (`PageSongLines.headerLines`) are kept for the converter's own header reading, which wins;
   where it reads no title and the page is one song, the crop is converted again without them and guessing no title
   (which could then only be a lyric), and their `PageTitle` reading is `SongEntry.pageTitle` / `pageArtist`, which the

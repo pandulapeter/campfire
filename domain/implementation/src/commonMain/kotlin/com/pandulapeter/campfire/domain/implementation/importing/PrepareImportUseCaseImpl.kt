@@ -247,9 +247,14 @@ internal class PrepareImportUseCaseImpl(
                     val whole = ChordSheetConverter.convert(ChordSheet.ofPlainText(original), String::normalizedToNfc)
                     // A page's clutter is cropped before the converter reads it, but never from ChordPro, which the
                     // converter hands back untouched: that text is a song somebody wrote, not a page around one. A crop
-                    // the converter finds nothing in is no crop either, so the whole page stands.
+                    // the converter finds nothing in is no crop either, so the whole page stands, as it does for one that
+                    // leaves out only the header the converter reads.
                     val cropped = if (file.isPageText && whole != listOf(original)) PageTextCrop.cropped(original, file.pageMarks, pageCropper, logger) else null
-                    cropped?.let(PageTextCrop::converted)?.also { wholePage = whole; croppedPage = it }?.songs ?: whole
+                    cropped?.let(PageTextCrop::converted)
+                        ?.takeUnless { converted ->
+                            PageTextCrop.isOnlyTheHeaderDropped(whole, cropped, converted).also { if (it) logger.log("Page crop: only the header left out, converted whole") }
+                        }
+                        ?.also { wholePage = whole; croppedPage = it }?.songs ?: whole
                 }
                 else -> listOf(original!!)
             }
