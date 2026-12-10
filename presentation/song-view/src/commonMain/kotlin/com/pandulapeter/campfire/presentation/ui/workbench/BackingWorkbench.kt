@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -47,7 +48,8 @@ import kotlinx.coroutines.flow.StateFlow
  * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. Pinned at
  * the top, the choice of Visual, one page of two parts, the groove (its step grid) over the chart (the tempo, the key,
  * and the sections), or Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the
- * click, and the [menu] on the search pill's spot, and play and stop (on the New button's spot, as the Metronome's). The
+ * click, and the [menu] on the search pill's spot (handed the Text side's editing while Text is shown, for its Find,
+ * Find and replace, and Shortcuts entries), and play and stop (on the New button's spot, as the Metronome's). The
  * style and the time signature head the groove ([BackingGroovePart]), scrolling with the page; Text has no need of them,
  * being the whole text, `{time}` and the style included. Every edit is written into the session's ChordPro text
  * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
@@ -71,7 +73,7 @@ fun BackingWorkbench(
     isSong: Boolean,
     isBackingShown: Boolean,
     tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
-    menu: @Composable () -> Unit,
+    menu: @Composable (textEditing: BackingTextEditing?) -> Unit,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
     grooveFold: GrooveFold? = null,
@@ -99,6 +101,7 @@ fun BackingWorkbench(
     val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
     val style = reading.grooveNamed(editedGroove)
     val grid = remember(style) { style?.let(::stepGridOf) }
+    val textEditing = if (isTextShown) rememberBackingTextEditing(draft) else null
     Column(
         // A backing is played along with, both hands on the instrument, as a click is.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
@@ -110,7 +113,7 @@ fun BackingWorkbench(
             clickBeat = clickBeat,
             contentPadding = contentPadding.only(start = true, end = true),
             isHistoryShown = !isSong,
-            menu = menu,
+            menu = { menu(textEditing) },
         ) {
             if (!isSong) BackingViewToggle(
                 isTextShown = isTextShown,
@@ -123,14 +126,17 @@ fun BackingWorkbench(
         // Switched at once: the field and the page hold nothing in common to carry over, and fading through both only
         // delays the side asked for.
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            if (isTextShown) {
+            if (textEditing != null) {
                 BackingTextPane(
+                    editing = textEditing,
                     draft = draft,
                     onTyped = edits::type,
                     onUndo = { session.undo() },
                     onRedo = { session.redo() },
                     problems = rememberChordProProblems(settled),
                     playhead = rememberTextPlayhead(settled = reading, player = player),
+                    userPreferences = preferences,
+                    sheetMusicHeader = rememberSheetMusicHeader(key = reading.namedKey, time = reading.song.metadata.time),
                     contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 )
             } else {

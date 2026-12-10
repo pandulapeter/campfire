@@ -14,7 +14,7 @@ Find and replace in a ChordPro text field: the song editor's (`ui/screens/songEd
 side's (`ui/workbench`).
 
 - Ctrl / Cmd + F and + R open it and switch modes; on the web the shell keeps the browser's find bar and reload from
-  both while the editor is on top. F3 and Shift + F3 step to the next and previous match anywhere in the sheet (in the
+  both while the editor is on top, or the Backing screen's Text side is typed into. F3 and Shift + F3 step to the next and previous match anywhere in the sheet (in the
   editor they open Find), Enter and Shift + Enter from the query, in both modes.
 - `EditorSearchSheet` is not a `DialogType`, so it counts itself into `OverlayState`: Escape and the browser's Back close
   it before leaving the editor. Its state is saved with the field.

@@ -21,6 +21,10 @@ class ChangedStretchTest {
     }
 
     @Test
+    fun `a repeated letter is never counted at both ends`() =
+        assertEquals(ChangedStretch(start = 2, beforeEnd = 2, afterEnd = 3), ChangedStretch.of("aa", "aaa"))
+
+    @Test
     fun `an offset after the stretch moves with it — one before stays — one inside goes to its start`() {
         val stretch = ChangedStretch.of("abc x def", "abc yz def")
         assertEquals(2, stretch.moved(2))

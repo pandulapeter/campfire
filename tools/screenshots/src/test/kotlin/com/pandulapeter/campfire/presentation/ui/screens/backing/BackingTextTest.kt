@@ -16,22 +16,30 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.song_editor_find
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_title
+import com.pandulapeter.campfire.presentation.resources.song_editor_show_shortcuts
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -49,6 +57,7 @@ import kotlin.test.assertTrue
 /**
  * The Backing screen's Visual / Text choice: Text is the whole draft, its style and its chart, in the editor's field, the
  * choice the device's, kept through a second start; what is typed there is read back in Visual, a run of it one undo step.
+ * The field stands under the editor's Shortcuts rows and is searched by the editor's Find, both reached from the menu.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class BackingTextTest {
@@ -134,6 +143,29 @@ internal class BackingTextTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { draft.settled.value?.contains("| Am . . .") == true }
         metronome.beat(beatIndex = 0, accompanimentBar = 1)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { lowestLitColumns(typed, fieldPixels()) != null }
+    }
+
+    @Test
+    fun `Text has the song editor’s Shortcuts rows and its search and a Shortcuts button writes into the draft`() = runAppTest {
+        openBacking()
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        // Folded at first in a window as small as a phone's, as the editor's are, and unfolded from the menu.
+        val title = hasText(string(Res.string.song_editor_insert_title)) and hasClickAction()
+        if (onAllNodes(title).fetchSemanticsNodes().isEmpty()) openMenuEntry(Res.string.song_editor_show_shortcuts)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+        tap(title)
+        waitForLibrary { storedBackingDraft()?.contains("{title:") == true }
+
+        openMenuEntry(Res.string.song_editor_find)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun AppTestScope.openMenuEntry(title: StringResource) {
+        tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
+        tap(hasText(string(title)) and hasClickAction() and hasAnyAncestor(isPopup()))
     }
 
     private fun AppTestScope.fieldPixels() = onNode(draftField()).captureToImage().toPixelMap()

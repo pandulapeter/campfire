@@ -15,7 +15,9 @@ that the song editor's Visual pane shows them too (`isSong`: no Text view and no
 editor's being the text's, and no key pill, the editor's own stepper above the pane being the song's key;
 `isBackingShown` false, the Backing tracks switched off: the chart part alone, no transport, groove, tempo, or Chart
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
-screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`.
+screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
+song editor's field, Shortcuts rows, and search (`ui/chordProField`, `ui/chordProToolbar`, `ui/chordProSearch`) over the
+draft, whose state (`BackingTextEditing`) the workbench holds and hands the menu while Text is shown.
 
 - **Song details' groove sheet** (`SongGrooveSheet`, its rules in `ui/screens/songDetails/CLAUDE.md`) is built of the
   same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and

@@ -58,7 +58,8 @@ and most dialogs open with a field focused.
 - **Ctrl/Cmd + F** (a Kotlin listener, since the view model decides synchronously): prevents the find bar only if
   `openCurrentSearch` opened something. In the editor, F and R are always prevented (Find / Find and replace; R would
   reload), B, I, and U without Shift (formatting; U would show the page source), so Ctrl + Shift + I still opens the
-  developer tools, and Y (redo) and F3 (the search's steps).
+  developer tools, and Y (redo) and F3 (the search's steps); the Backing screen's Text side, the same field, keeps
+  the search's, the formatting's, and the redo's keys while it is typed into.
 - **Ctrl/Cmd + E**: prevented on song details outside read only mode and an import preview, where it opens the editor;
   Chrome would focus its address bar.
 - **Ctrl/Cmd + V**: the `paste` event, not the key, since it carries the text with no permission asked; a paste into an

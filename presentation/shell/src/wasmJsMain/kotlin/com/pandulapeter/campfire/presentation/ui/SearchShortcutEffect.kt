@@ -28,7 +28,8 @@ import kotlin.js.unsafeCast
  * (`editorSearchShortcuts`), and B, I, and U its Bold, Italic, and Underline (`editorFormattingShortcuts`), Y its redo, K the
  * Visual pane's Add chord, and F3 its search's steps, so there the browser is kept from its find bar, from reloading the
  * page under the text being typed, from its bookmarks, page info, page source, history, and address bar search, and the key goes on to Compose. The Backing screen's
- * Ctrl / Cmd + Y, its redo while no value is typed, is kept from the history too. Everywhere else - another screen, a dialog - the key is left alone and
+ * Ctrl / Cmd + Y, its redo while no value is typed, is kept from the history too, and while its Text side is typed into, the
+ * editor's field there, so are the search's, the formatting's, and the redo's keys ([TEXT_SHORTCUTS]). Everywhere else - another screen, a dialog - the key is left alone and
  * the browser opens its bar as it always does.
  *
  * It is a listener on the window in the capture phase rather than a key handler inside the composition, for two
@@ -48,6 +49,8 @@ internal fun SearchShortcutEffect(viewModel: CampfireViewModel) = DisposableEffe
             keyEvent.preventDefault()
         } else if (keyEvent.isShortcut(KeyShortcut.REDO_ALTERNATE) && viewModel.isBackingRedoHeard()) {
             keyEvent.preventDefault()
+        } else if (TEXT_SHORTCUTS.any(keyEvent::isShortcut) && viewModel.isBackingTextTyped()) {
+            keyEvent.preventDefault()
         }
     }
     window.addEventListener(EVENT_KEY_DOWN, listener, true)
@@ -62,6 +65,13 @@ private fun CampfireViewModel.isBackingRedoHeard(): Boolean {
 }
 
 /**
+ * Whether the Backing screen is on top with its Text side typed into (its field, or its search sheet's), where the
+ * [TEXT_SHORTCUTS] are heard along the focus path as in the editor.
+ */
+private fun CampfireViewModel.isBackingTextTyped() = navigator.backStack.lastOrNull() == CampfireDestination.Backing &&
+    userPreferences.value?.isBackingTextShown == true && dialogHost.overlayState.isTextBeingTyped
+
+/**
  * The editor's shortcuts the browser has a use of its own for. B, I, and U only without Shift, as the editor hears
  * them, so the browser keeps Ctrl + Shift + I (its developer tools) and the others it gives those keys. Ctrl / Cmd + Y
  * is the editor's redo, the browser's history on a Mac; F3 its search's next match, the browser's find next.
@@ -74,6 +84,18 @@ private val EDITOR_SHORTCUTS = listOf(
     KeyShortcut.UNDERLINE,
     KeyShortcut.REDO_ALTERNATE,
     KeyShortcut.ADD_CHORD,
+    KeyShortcut.FIND_NEXT,
+    KeyShortcut.FIND_PREVIOUS,
+)
+
+/** Those of the [EDITOR_SHORTCUTS] the Backing screen's Text side hears: its search's, its formatting's, and its redo. */
+private val TEXT_SHORTCUTS = listOf(
+    KeyShortcut.FIND,
+    KeyShortcut.REPLACE,
+    KeyShortcut.BOLD,
+    KeyShortcut.ITALIC,
+    KeyShortcut.UNDERLINE,
+    KeyShortcut.REDO_ALTERNATE,
     KeyShortcut.FIND_NEXT,
     KeyShortcut.FIND_PREVIOUS,
 )

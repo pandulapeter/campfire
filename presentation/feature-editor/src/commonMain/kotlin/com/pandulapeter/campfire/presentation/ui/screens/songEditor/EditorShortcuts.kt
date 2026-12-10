@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.ui.chordProField.undoShortcuts
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.toggleFormatting
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.editorFormattingShortcuts
 import androidx.compose.ui.Modifier
@@ -24,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProSearch.editorSearchShor
  * Every key the whole editor hears, wherever in it the focus is: Save ([saveShortcut]), Find and Find and replace
  * ([editorSearchShortcuts]), the formatting keys and the Image button's ([onPickImage], null in read only mode, which
  * offers no button) while the field is shown ([isFieldShown], see [editorFormattingShortcuts]), and undo and redo
- * ([editorUndoShortcuts]).
+ * ([undoShortcuts]).
  */
 internal fun Modifier.editorShortcuts(
     field: EditorField,
@@ -40,28 +41,14 @@ internal fun Modifier.editorShortcuts(
     )
     .editorFormattingShortcuts(isEnabled = isFieldShown, onToggle = field.textFieldState::toggleFormatting)
     .editorImageShortcut(onPickImage?.takeIf { isFieldShown })
-    .editorUndoShortcuts(field)
+    // Wherever in the editor the focus is: the field answers the keys only while it is focused, and the preview pane, the
+    // editor's own focus target, and a toolbar button just pressed would otherwise leave them to nothing. On the web the
+    // shell keeps the browser's history from Ctrl / Cmd + Y.
+    .undoShortcuts(onUndo = field::undo, onRedo = field::redo)
 
 /** Presses the Image button on [KeyShortcut.INSERT_IMAGE] where [onPickImage] is given, taking the key-up too, as the formatting keys do. */
 private fun Modifier.editorImageShortcut(onPickImage: (() -> Unit)?) = onPreviewKeyEvent { keyEvent ->
     val pick = onPickImage?.takeIf { KeyShortcut.INSERT_IMAGE.matches(keyEvent) }
     if (pick != null && keyEvent.type == KeyEventType.KeyDown) pick()
     pick != null
-}
-
-/**
- * Ctrl / Cmd + Z undoes and Ctrl / Cmd + Shift + Z or Ctrl / Cmd + Y redoes in the field's own history, the one the title
- * row's buttons step, wherever in the editor the focus is: the field answers the keys only while it is focused, and
- * the preview pane, the editor's own focus target, and a toolbar button just pressed would otherwise leave them to
- * nothing. Heard before the field, so a focused field does not step the history a second time; the key-up is taken too,
- * like `editorSearchShortcuts`'s, and on the web the shell keeps the browser's history from Ctrl / Cmd + Y.
- */
-private fun Modifier.editorUndoShortcuts(field: EditorField) = onPreviewKeyEvent { keyEvent ->
-    val action = when {
-        KeyShortcut.UNDO.matches(keyEvent) -> field::undo
-        KeyShortcut.REDO.matches(keyEvent) || KeyShortcut.REDO_ALTERNATE.matches(keyEvent) -> field::redo
-        else -> null
-    }
-    if (action != null && keyEvent.type == KeyEventType.KeyDown) action()
-    action != null
 }

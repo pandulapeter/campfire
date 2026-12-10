@@ -77,7 +77,7 @@ fun BackingScreen(
                 contentPadding = padding,
             )
         },
-        menu = {
+        menu = { textEditing ->
             val isSaveEnabled = rememberGrooveSaveEnabled(grooves = grooves, session = session)
             BackingMenu(
                 onSave = if (isSaveEnabled != null) grooves::save else null,
@@ -87,6 +87,7 @@ fun BackingScreen(
                 onNewGroove = rememberNewGroove(session),
                 onStartOver = grooves::startOver,
                 onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
+                textEditing = textEditing,
             )
         },
         contentPadding = contentPadding,

@@ -24,13 +24,22 @@
 - **Visual: one page, all in sight** (the owner's, over tabs): **Groove** (the step grid), **Tempo**, and **Chart**
   (the key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
   the pinned controls; none scrolls by itself. A tap on the bar scrolls the page to the top.
-- **Text: the whole draft** in the song editor's field (`BackingTextPane`, `ChordProTextField`: its highlighting and
-  its chord sheet paste; no search; left to right in every language). The draft is the one history: the field's own is
-  emptied after every change, and its Undo and Redo keys step the draft's. What is typed is read and heard once
-  typing rests, the loop never stopping; a run of typing is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named (`rememberChordProProblems`).
+- **Text: the whole draft**, edited as the song editor's Text pane edits a song, with the editor's own parts
+  (`BackingTextPane`, never copies): its field (`ChordProTextField`: the highlighting, the chord sheet paste, the lines
+  set closer while typing in a short window), its Shortcuts rows over it (`ui/chordProToolbar`, following the caret,
+  folded as the editor's are: on a phone at first, and once the keyboard comes up), its Find and Find and replace
+  (`ui/chordProSearch`), and its keys while the caret is in the field: Ctrl / Cmd + F and R, F3, B, I, and U, and Undo
+  and Redo. Left to right in every language, and in standard notation, a file's.
+- **Not the editor's**: the rows have no Image or Attachment (a draft is no library file, so it has no shelf for one).
+  The draft is the one history: the field's own is emptied after every change, and its Undo and Redo keys step the
+  draft's. What is typed, written by a Shortcuts button, or replaced is read and heard once typing rests, the loop never
+  stopping; a run of it is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named
+  (`rememberChordProProblems`). Breadcrumbs: the search opened (which), the Shortcuts shown or hidden.
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`), fading only beside a tab
   without one; play and stop is the New button part, as the Metronome's.
-- **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): Save (Ctrl / Cmd + S,
+- **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): on Text first Find, Find and
+  replace, and Show or Hide shortcuts (the editor's chevron, which the pinned row has no room for beside the choice at
+  360 dp; `BackingTextEditing`), then Save (Ctrl / Cmd + S,
   `saveBackingByKey`, under Undo's rules; in the menu only for a library groove, pressable while its `*` shows,
   `grooveSaveEnabledOf`, the owner's: else it would only repeat Save as new…, which its key still opens), Save as new… (Ctrl / Cmd + Shift + S, `saveBackingAsNewByKey`, not on the
   web, whose browsers take the keys; Save refuses Shift), Save as song…, New groove, Start over (the whole starting
