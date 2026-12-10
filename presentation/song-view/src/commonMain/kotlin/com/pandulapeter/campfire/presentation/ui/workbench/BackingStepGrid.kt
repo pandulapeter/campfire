@@ -24,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -66,9 +68,12 @@ internal fun BackingStepGrid(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val heardStep = rememberHeardStep(heardBeat = heardBeat, loop = loop, beats = grid.beats, steps = grid.steps)
-    // Only a bar playing this groove lights a cell: another groove's steps are not this grid's.
-    val litStep = remember(heardStep, grid.bars, loop, groove) {
-        derivedStateOf { heardStep.value?.takeIf { loop?.grooveAt(it.loopBar)?.name == groove }?.litIn(grid.bars) }
+    // Only a bar playing this groove lights a cell: another groove's steps are not this grid's. The loop, new on every
+    // edit, is read through an updated state rather than as a key, so that an edit hands the rows the same lit step and
+    // every row it left equal skips; the lit step is read only while drawing, after the frame's recomposition wrote it.
+    val currentLoop by rememberUpdatedState(loop)
+    val litStep = remember(heardStep, grid.bars, groove) {
+        derivedStateOf { heardStep.value?.takeIf { currentLoop?.grooveAt(it.loopBar)?.name == groove }?.litIn(grid.bars) }
     }
     val horizontalScrollState = rememberScrollState()
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -82,17 +87,21 @@ internal fun BackingStepGrid(
             ),
         ) {
             grid.tracks.forEach { track ->
+                // The callbacks capture the track's index rather than the track, new whenever its cells change, so that
+                // the cells of the row an edit changed keep their callbacks and all but the changed one skip.
+                val index = track.index
                 StepGridRow(
                     track = track,
-                    grid = grid,
+                    bars = grid.bars,
+                    beats = grid.beats,
                     stepWidth = stepWidth,
                     litStep = litStep,
                     level = trackMix.of(track.index),
                     isHeard = trackMix.isHeard(track.index),
                     horizontalScrollState = horizontalScrollState,
                     appDirection = layoutDirection,
-                    onHeadClicked = { onTrackHeadClicked(track.index) },
-                    onCellChanged = { bar, step, change -> onCellChanged(track.index, bar, step, change) },
+                    onHeadClicked = { onTrackHeadClicked(index) },
+                    onCellChanged = { bar, step, change -> onCellChanged(index, bar, step, change) },
                 )
             }
             StepGridFooter(
@@ -108,12 +117,14 @@ internal fun BackingStepGrid(
 /**
  * One track's row: its head on the left and its steps running rightwards in every language, as a sequencer's time does
  * and as the playhead, the chord names, and the ChordPro steps read; the head's name, the cells' dropdowns, and a locked
- * row's line are in the app's direction ([appDirection]).
+ * row's line are in the app's direction ([appDirection]). It takes of the grid only its [bars] and [beats], which an edit
+ * of another track leaves equal, so that the row then skips.
  */
 @Composable
 private fun StepGridRow(
     track: StepGridTrack,
-    grid: StepGrid,
+    bars: Int,
+    beats: Int,
     stepWidth: Dp,
     litStep: State<LitStep?>,
     level: BackingTrackLevel,
@@ -127,14 +138,14 @@ private fun StepGridRow(
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
             StepTrackHead(track = track, level = level, isHeard = isHeard, onClick = onHeadClicked)
         }
-        val bars = remember(track, grid.bars) { track.rowOf(grid.bars) }
+        val row = remember(track, bars) { track.rowOf(bars) }
         StepTrackCells(
             // Every row scrolling sideways shares one state, whose range is that of the row measured last: a locked row's
             // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction.
-            modifier = if (bars != null) Modifier.bounceHorizontalScroll(horizontalScrollState) else Modifier,
+            modifier = if (row != null) Modifier.bounceHorizontalScroll(horizontalScrollState) else Modifier,
             track = track,
-            bars = bars,
-            beats = grid.beats,
+            bars = row,
+            beats = beats,
             stepWidth = stepWidth,
             litStep = litStep,
             appDirection = appDirection,

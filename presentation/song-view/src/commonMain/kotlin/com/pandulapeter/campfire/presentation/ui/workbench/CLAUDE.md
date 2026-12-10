@@ -74,7 +74,9 @@ going to the field holding it, so a header line or a groove lands where it belon
   longest pattern; **Text** the grid's bar and each track's step behind the letters (`TextPlayhead`, ranges of the
   settled text read once off the main thread, mapped into the area holding each, `heardHighlightsIn`), none while
   typing is unsettled. Read only where drawn: a step
-  recomposes and lays out nothing. Nothing scrolls after it, away from an edit.
+  recomposes and lays out nothing. Nothing scrolls after it, away from an edit. An edit recomposes only what it changed:
+  the grid's classes are `@Immutable` and the lit step and the lane's lit bar are keyed without the loop (new on every
+  edit), so a cell tap recomposes its own row, and the grid's other rows and the lane's sections skip.
 
 ## The tracks
 

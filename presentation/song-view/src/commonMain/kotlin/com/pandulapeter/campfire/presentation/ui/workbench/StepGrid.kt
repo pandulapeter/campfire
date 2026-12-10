@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingRole
@@ -22,7 +23,10 @@ import com.pandulapeter.campfire.chordpro.backing.BackingTrack
  *
  * @param beats The beats of a bar, which the cells are grouped by.
  * @param resolutions What the steps per beat offers ([stepResolutionsOf]), empty where the meter allows one only.
+ *
+ * Immutable: its lists are never changed once [stepGridOf] built them, so a row whose track an edit left equal skips.
  */
+@Immutable
 internal data class StepGrid(
     val steps: Int,
     val bars: Int,
@@ -45,7 +49,10 @@ internal data class StepGrid(
  *   style, which plays as the automatic one. A fill's is its one bar.
  * @param isFill Whether the track is a fill ([BackingTrack.isFill]): [instrument] and [written] are then the instrument it
  *   plays, and [name] the name of the track it fills in for, which its head names.
+ *
+ * Immutable: its bars are never changed once [stepGridOf] built them, so an edit that left it equal skips its row.
  */
+@Immutable
 internal data class StepGridTrack(
     val index: Int,
     val instrument: BackingInstrument?,

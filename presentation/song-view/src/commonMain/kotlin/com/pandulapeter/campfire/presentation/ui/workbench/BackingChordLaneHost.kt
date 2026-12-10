@@ -14,6 +14,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,14 +61,17 @@ internal fun BackingChordLaneHost(
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
-    val lane = remember(reading) { chordLaneOf(reading) }
+    val lane = rememberLaneOf(reading)
+    val currentReading by rememberUpdatedState(reading)
     val beat = heardBeat.collectAsStateWithLifecycle()
+    val isLooping = loop != null
     // Derived, and read only by the lane, so a beat recomposes nothing here (nor an open sheet) and the lane only when the
-    // lit bar or pass changes. The lane and the loop are keys rather than updated states, so a new draft's lit bar is
-    // worked out from the new lane in the same frame.
-    val litBar = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let { lane?.litBarOf(it) } } }
-    val litPass = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let { lane?.litPassOf(it) } } }
-    val litSung = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let { lane?.litSungOf(it) } } }
+    // lit bar or pass changes. The lane and whether a loop plays are keys rather than updated states, so a new draft's lit
+    // bar is worked out from the new lane in the same frame; the loop itself, new on every edit, is not, so that an edit
+    // leaves the sections it did not touch skipping.
+    val litBar = remember(lane, isLooping) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { isLooping }?.let { lane?.litBarOf(it) } } }
+    val litPass = remember(lane, isLooping) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { isLooping }?.let { lane?.litPassOf(it) } } }
+    val litSung = remember(lane, isLooping) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { isLooping }?.let { lane?.litSungOf(it) } } }
     // The lane as it was when a bar's Remove was pressed, drawn until the sheet has slid out: the bar's index then names
     // the next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
@@ -78,7 +82,7 @@ internal fun BackingChordLaneHost(
             reading = reading,
             lane = lane,
             sectionDragScroll = sectionDragScroll,
-            beat = { beat.value?.takeIf { loop != null } },
+            beat = { beat.value?.takeIf { isLooping } },
             readLitBar = { litBar.value },
             readLitPass = { litPass.value },
             readLitSung = { litSung.value },
@@ -101,7 +105,7 @@ internal fun BackingChordLaneHost(
         lane = lane,
         opened = openedBar,
         removedFrom = removedFrom,
-        blocksOf = { ChordProSongBlocks.blocksOf(reading.text) },
+        blocksOf = { ChordProSongBlocks.blocksOf(currentReading.text) },
         key = reading.key,
         keys = keys,
         notation = notation,
@@ -136,7 +140,7 @@ internal fun BackingChordLaneHost(
         sectionDragScroll = sectionDragScroll,
         readLitBar = { litBar.value },
         readLitPass = { litPass.value },
-        readBeat = { beat.value?.takeIf { loop != null } },
+        readBeat = { beat.value?.takeIf { isLooping } },
         notation = notation,
         onBarClicked = { openedBar = it },
         onBarAdded = { section ->
@@ -146,7 +150,7 @@ internal fun BackingChordLaneHost(
         onSectionClicked = { index ->
             openedSection = index
             // The groove part edits the groove of the section last opened.
-            session.edit(lane.sections.getOrNull(index)?.groove?.takeUnless { it == reading.style?.name })
+            session.edit(lane.sections.getOrNull(index)?.groove?.takeUnless { it == currentReading.style?.name })
         },
         onSectionAdded = { label ->
             println("Backing section added")
@@ -157,4 +161,15 @@ internal fun BackingChordLaneHost(
             lanes.change { current -> withSectionMoved(current, section, offset) }
         },
     )
+}
+
+/**
+ * The lane of [reading]. An edit reads the draft again, so the lane is a new instance even where the chart did not change:
+ * the one before is kept while it is equal, so that each section compares it by identity rather than walking the whole
+ * lane. A plain holder rather than a state, as it is written while composing.
+ */
+@Composable
+private fun rememberLaneOf(reading: BackingDraftReading): ChordLane? {
+    val lastLane = remember { arrayOfNulls<ChordLane>(1) }
+    return remember(reading) { chordLaneOf(reading).let { new -> if (new == lastLane[0]) lastLane[0] else new.also { lastLane[0] = it } } }
 }
