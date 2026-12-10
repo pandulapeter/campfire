@@ -176,6 +176,21 @@ internal fun CampfireViewModel.openTunerByKey(): Boolean {
 }
 
 /**
+ * Whether Space is the Backing screen's play and stop (`KeyShortcut.PLAY`): the screen on top with nothing over it, and
+ * no field typed into, whose space it is.
+ */
+internal fun CampfireViewModel.isBackingPlayedBySpace(): Boolean {
+    val overlayState = dialogHost.overlayState
+    return top == CampfireDestination.Backing && isUncovered && !overlayState.isValueBeingTyped && !overlayState.isTextBeingTyped
+}
+
+/** Plays or stops the Backing screen's backing, from Space ([isBackingPlayedBySpace]). */
+internal fun CampfireViewModel.playBackingByKey() {
+    println("Keyboard: backing")
+    metronomeController.backingSession.toggle()
+}
+
+/**
  * The Backing screen's undo or redo ([isRedo]) of its text, while the screen is on top with nothing over it and no
  * value typed: its tempo is typed into a field, which the root hears only what it leaves of, so Ctrl / Cmd + Z there is
  * the field's own undo whether it takes the key or not. The editor's fields hear their own keys first.

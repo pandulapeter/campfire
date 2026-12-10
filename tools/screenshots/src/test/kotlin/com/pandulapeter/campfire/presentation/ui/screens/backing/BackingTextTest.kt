@@ -186,6 +186,28 @@ internal class BackingTextTest {
         assertTrue(metronome.playback.value !is MetronomePlayback.Playing, "An M typed into the draft played the backing.")
     }
 
+    @Test
+    fun `on a desktop Space plays and stops the backing and is typed into a field of Text`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        onRoot().performKeyInput { pressKey(Key.Spacebar) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        onRoot().performKeyInput { pressKey(Key.Spacebar) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(draftField()).performMouseInput { click() }
+        waitForIdle()
+        onRoot().performKeyInput { pressKey(Key.Spacebar) }
+        waitForIdle()
+        assertTrue(metronome.playback.value !is MetronomePlayback.Playing, "A space typed into the draft played the backing.")
+    }
+
     private fun AppTestScope.openMenuEntry(title: StringResource) {
         tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
         tap(hasText(string(title)) and hasClickAction() and hasAnyAncestor(isPopup()))

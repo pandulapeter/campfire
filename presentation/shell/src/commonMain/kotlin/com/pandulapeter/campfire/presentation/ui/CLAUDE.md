@@ -24,6 +24,8 @@ The view model facade and the composition root. The view model's holders are `:p
   Playing or Tempo sheet, with the Tuner feature on), and is left unconsumed where it does not. `?` and U are left
   alone while a field is being typed in (an open text input session, counted by `InterceptPlatformTextInput` in
   `CampfireApp`): the desktop and iOS type a character from an event after its key-down, which reaches the root.
+  Space on the Backing screen is the one key the root takes before what is under it (`isBackingPlayedBySpace`): it plays
+  and stops the backing whatever is focused, but a field being typed in.
 - Snackbars are queued with a running number: two identical messages are the same object.
 - **Rescans** only on `ON_START` (not `ON_RESUME`, which iOS sends after Control Center), on desktop window focus if the
   last is ten seconds old (`refreshIfStale`), on launch, and on retry after a failed load — and only where the library

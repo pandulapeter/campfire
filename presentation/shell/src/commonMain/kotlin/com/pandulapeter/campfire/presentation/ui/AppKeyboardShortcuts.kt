@@ -81,11 +81,18 @@ internal fun Modifier.appKeyboardShortcuts(viewModel: CampfireViewModel): Modifi
         }
     }
     return this
-        // In the preview pass and never consumed, so that a release whatever took the press still counts.
+        // In the preview pass and, but for the Backing screen's Space, never consumed, so that a release whatever took the
+        // press still counts.
         .onPreviewKeyEvent { keyEvent ->
             when (keyEvent.type) {
                 KeyEventType.KeyDown -> lastPress.isRepeat = !heldKeys.add(keyEvent.key)
                 KeyEventType.KeyUp -> heldKeys.remove(keyEvent.key)
+            }
+            // Space plays and stops the Backing screen's backing whatever is focused there, so it is taken here, before a
+            // focused button reads it as its own press; its release too, which would otherwise press that button.
+            if (KeyShortcut.PLAY.matches(keyEvent) && viewModel.isBackingPlayedBySpace()) {
+                if (keyEvent.type == KeyEventType.KeyDown && !lastPress.isRepeat) viewModel.playBackingByKey()
+                return@onPreviewKeyEvent true
             }
             false
         }

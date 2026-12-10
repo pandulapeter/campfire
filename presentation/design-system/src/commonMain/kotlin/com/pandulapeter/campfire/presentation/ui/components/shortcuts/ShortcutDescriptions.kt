@@ -102,6 +102,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.FIND_NEXT_FROM_QUERY -> Res.string.shortcut_find_step_from_query
     KeyShortcut.TRANSPOSE_UP -> Res.string.shortcut_transpose
     KeyShortcut.PLAY -> when {
+        scope == ShortcutScope.BACKING -> Res.string.shortcut_backing_play
         !features.hasSongBacking -> Res.string.shortcut_play
         features.songStep == SongStep.NUDGE -> Res.string.shortcut_play_or_backing
         else -> Res.string.shortcut_backing_play

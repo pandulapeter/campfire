@@ -67,12 +67,13 @@ fun shortcutGroups(
 ): List<ShortcutGroup> {
     val listed = KeyShortcut.entries.filter { shortcut ->
         shortcut.platforms.includes(build) &&
-            !(shortcut == KeyShortcut.PLAY && features.songStep != SongStep.NUDGE && !features.hasSongBacking) &&
             !(!features.isTunerEnabled && shortcut == KeyShortcut.TUNER) &&
             !(isApple && shortcut == KeyShortcut.REDO_ALTERNATE)
     }
     return ShortcutScope.entries.filter { features.lists(it) }.mapNotNull { scope ->
         val rows = listed.filter { scope in it.scopes && !(features.isReadOnly && it.isHiddenInReadOnly(scope)) }
+            // A song read in pages with no backing has nothing for Space to play.
+            .filter { !(it == KeyShortcut.PLAY && scope == ShortcutScope.SONG && features.songStep != SongStep.NUDGE && !features.hasSongBacking) }
             .groupBy { it.rowLead }
             .map { (_, shortcuts) -> ShortcutRow(shortcuts) }
         val isCommandScrollListed = (scope == ShortcutScope.SONG || scope == ShortcutScope.PRINT_PREVIEW) && rows.isNotEmpty()
