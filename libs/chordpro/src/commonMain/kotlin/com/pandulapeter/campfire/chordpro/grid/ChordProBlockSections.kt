@@ -40,6 +40,34 @@ public object ChordProBlockSections {
         return SongBlockEdit(ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(written, text), origins), blocks = listOf(place))
     }
 
+    /**
+     * [text] with the block [block] cut before its line [line] (a place among its [SongBlock.lines] past the first): the
+     * lines from there on become a section of the environment [environment] labelled [label] right after it, the first
+     * part keeping its kind and name. An environment gets an end line after its last line before the cut (blank lines
+     * there kept between the two, one written where none is), and its own end line ends the new one; a paragraph or a
+     * Campfire 3 heading is cut by the new section's start line, its end line written after the block's last line.
+     */
+    public fun withBlockSplit(text: String, block: Int, line: Int, environment: String, label: String?): SongBlockEdit? {
+        val (start, end) = ChordProSongBlocks.environmentLinesOf(environment, label) ?: return null
+        val split = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
+        if (line !in 1 until split.lines.size) return null
+        val lines = ChordProLines.splitLines(text)
+        // A stanza gap named is cut at the line after it, so that the blank lines stay between the two parts.
+        val cut = split.lines[line].let { if (it.lyrics == null) split.lines[line + 1] else it }.line
+        var firstEnd = cut
+        while (firstEnd > split.firstLine && lines[firstEnd - 1].isBlank()) firstEnd--
+        val gap = lines.subList(firstEnd, cut).ifEmpty { listOf("") }
+        val rest = lines.subList(cut, split.lastLine + 1)
+        val second = when {
+            split.environment == null -> rest + end
+            ChordProSongBlocks.isEndLine(lines[split.lastLine]) -> rest.dropLast(1) + end
+            else -> rest
+        }
+        val firstPart = lines.subList(0, firstEnd) + listOfNotNull(split.environment?.let { "{end_of_$it}" })
+        val written = firstPart + gap + start + second + lines.subList(split.lastLine + 1, lines.size)
+        return SongBlockEdit(ChordProLines.joinLines(written, text), blocks = listOf(block + 1))
+    }
+
     /** [lines] with [added] before the line [before], a blank line after them, and one before them where a line precedes. */
     internal fun withLinesBefore(lines: List<String>, before: Int, added: List<String>): List<String> {
         val leading = if (lines.getOrNull(before - 1)?.isNotBlank() == true) listOf("") else emptyList()

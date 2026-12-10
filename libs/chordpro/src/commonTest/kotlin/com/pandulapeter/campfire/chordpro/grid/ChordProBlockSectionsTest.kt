@@ -95,4 +95,44 @@ class ChordProBlockSectionsTest {
         assertNull(ChordProBlockSections.withSectionInserted(song, after = 2, environment = "verse", label = null))
         assertNull(ChordProBlockSections.withSectionInserted(song, after = 0, environment = " {} ", label = null))
     }
+
+    private val stanzas = text("{title: Song}", "{tempo: 90}", "", "{start_of_verse: First}", "One", "Two", "", "Three", "{end_of_verse}", "", "{chorus}")
+
+    @Test
+    fun `an environment split at a line ends before it and the new section takes its end line`() {
+        val edit = ChordProBlockSections.withBlockSplit(stanzas, block = 0, line = 1, environment = "chorus", label = null)!!
+        assertEquals(text("{title: Song}", "{tempo: 90}", "", "{start_of_verse: First}", "One", "{end_of_verse}", "", "{start_of_chorus}", "Two", "", "Three", "{end_of_chorus}", "", "{chorus}"), edit.text)
+        assertEquals(listOf(1), edit.blocks)
+        assertEquals(listOf("First", null, "recall"), ChordProSongBlocks.blocksOf(edit.text).map { if (it.recall != null) "recall" else it.label })
+    }
+
+    @Test
+    fun `a split at a stanza gap keeps the gap between the parts and never doubles it`() {
+        val expected = text("{title: Song}", "{tempo: 90}", "", "{start_of_verse: First}", "One", "Two", "{end_of_verse}", "", "{start_of_bridge}", "Three", "{end_of_bridge}", "", "{chorus}")
+        assertEquals(expected, ChordProBlockSections.withBlockSplit(stanzas, block = 0, line = 3, environment = "bridge", label = null)?.text)
+        assertEquals(expected, ChordProBlockSections.withBlockSplit(stanzas, block = 0, line = 2, environment = "bridge", label = null)?.text)
+    }
+
+    @Test
+    fun `a paragraph split is cut by the new section’s start line and stays a paragraph`() {
+        val paragraph = "{title: Song}\r\n\r\n[G]One\r\n[C]Two \\\r\n  more\r\nThree"
+        val edit = ChordProBlockSections.withBlockSplit(paragraph, block = 0, line = 1, environment = "chorus", label = "Hook")!!
+        assertEquals("{title: Song}\r\n\r\n[G]One\r\n\r\n{start_of_chorus: Hook}\r\n[C]Two \\\r\n  more\r\nThree\r\n{end_of_chorus}", edit.text)
+        val blocks = ChordProSongBlocks.blocksOf(edit.text)
+        assertEquals(listOf(null, "chorus"), blocks.map { it.environment })
+        assertEquals(listOf(listOf("One"), listOf("Two more", "Three")), blocks.map { block -> block.lines.mapNotNull { it.lyrics?.text } })
+    }
+
+    @Test
+    fun `a heading section split keeps its heading for the first part`() {
+        val heading = text("{comment: Chorus}", "Sing", "Again")
+        assertEquals(text("{comment: Chorus}", "Sing", "", "{start_of_verse}", "Again", "{end_of_verse}"), ChordProBlockSections.withBlockSplit(heading, block = 0, line = 1, environment = "verse", label = null)?.text)
+    }
+
+    @Test
+    fun `a split at the first line or naming no line or a recall does nothing`() {
+        assertNull(ChordProBlockSections.withBlockSplit(stanzas, block = 0, line = 0, environment = "chorus", label = null))
+        assertNull(ChordProBlockSections.withBlockSplit(stanzas, block = 0, line = 4, environment = "chorus", label = null))
+        assertNull(ChordProBlockSections.withBlockSplit(stanzas, block = 1, line = 1, environment = "chorus", label = null))
+    }
 }
