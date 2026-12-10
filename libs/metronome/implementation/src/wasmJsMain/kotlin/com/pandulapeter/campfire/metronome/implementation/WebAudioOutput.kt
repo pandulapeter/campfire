@@ -25,7 +25,6 @@ import org.koin.core.annotation.Single
 import kotlin.js.Promise
 import kotlin.js.toJsString
 import kotlin.math.ceil
-import kotlin.math.roundToInt
 
 /**
  * Web Audio with the usual two clocks: every click due within the next [AudioOutput.QUEUED_SECONDS] is scheduled on
@@ -90,12 +89,12 @@ internal class WebAudioOutput : AudioOutput {
             override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) {
                 val time = onTimeOf(frame) ?: return
                 val key = voiceKey(sound, voice)
-                if (loadedVoices.add(key)) loadVoice(key, stream.samplesOf(sound, voice))
+                if (loadedVoices.add(key)) loadVoice(key, stream.samplesOf(sound, voice).toSoundSamples())
                 playVoice(key, time, gain.toDouble())
             }
 
             override fun hits(frame: Long, hits: List<RenderedHit>) {
-                hits.forEachIndexed { index, hit -> loadVoice(hitKey(index), hit.samples) }
+                hits.forEachIndexed { index, hit -> loadVoice(hitKey(index), hit.samples.toSoundSamples()) }
                 hits.forEachIndexed { index, hit -> playHit(hitKey(index), timeOf(frame + hit.offsetFrames), hit.gain.toDouble()) }
             }
 
@@ -425,16 +424,16 @@ private fun freeVoice(key: String): Unit = js("{ delete window.__campfireMetrono
 /**
  * Copies a voice into an `AudioBuffer` of the key's. Samples cross the Kotlin/Wasm boundary as text, the one thing that
  * crosses in bulk (one call per sample would be millions for a backing's loop, on the page's only thread), a 16-bit sample a
- * character, as the other platforms play them, [SAMPLE_CHUNK_SIZE] at a time: an unpaired surrogate is carried as it
+ * character as it is kept ([toSoundSamples]), [SAMPLE_CHUNK_SIZE] at a time: an unpaired surrogate is carried as it
  * is (tested).
  */
-internal fun loadVoice(key: String, samples: FloatArray) {
+internal fun loadVoice(key: String, samples: ShortArray) {
     createVoiceBuffer(key, samples.size)
     var start = 0
     while (start < samples.size) {
         val end = minOf(start + SAMPLE_CHUNK_SIZE, samples.size)
         val first = start
-        val chunk = CharArray(end - first) { ((samples[first + it].coerceIn(-1f, 1f) * Short.MAX_VALUE).roundToInt() and 0xFFFF).toChar() }.concatToString()
+        val chunk = CharArray(end - first) { (samples[first + it].toInt() and 0xFFFF).toChar() }.concatToString()
         putVoiceChunk(key, first, chunk.toJsString())
         start = end
     }

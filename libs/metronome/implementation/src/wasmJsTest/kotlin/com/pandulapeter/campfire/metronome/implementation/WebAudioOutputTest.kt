@@ -110,7 +110,7 @@ class WebAudioOutputTest {
         val samples = FloatArray(0x10000 + 2) { (it - 0x8001).toFloat() / Short.MAX_VALUE }
         withMetronomeFieldsRestored {
             openOfflineContext()
-            loadVoice(KEY, samples)
+            loadVoice(KEY, samples.toSoundSamples())
             samples.forEachIndexed { index, sample ->
                 val read = bufferSampleAt(KEY, index)
                 assertTrue(abs(read - sample.coerceIn(-1f, 1f)) <= 1.0 / Short.MAX_VALUE, "Sample $index reads back as $read, not $sample")
@@ -122,7 +122,7 @@ class WebAudioOutputTest {
     fun `copying a backing loop of seven million samples into web buffers is timed`() = runTest {
         // A 12-chord loop of six tracks at 120 bpm: what step 2 of the copy (yielding between sounds) is gated on. A
         // measurement, not a bound: the machine sets the time.
-        val sound = FloatArray(SOUND_SAMPLES) { (it % 200 - 100) / 100f }
+        val sound = FloatArray(SOUND_SAMPLES) { (it % 200 - 100) / 100f }.toSoundSamples()
         withMetronomeFieldsRestored {
             openOfflineContext()
             val start = TimeSource.Monotonic.markNow()

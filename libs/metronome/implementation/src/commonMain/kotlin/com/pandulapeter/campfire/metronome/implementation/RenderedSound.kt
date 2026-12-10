@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import kotlin.math.roundToInt
+
 /**
  * An accompaniment's sound rendered once for the output's rate, whatever the durations its hits are played for, and
  * played every time round the loop. [id] names it within its stream, for an output that keeps a copy of its own (the
@@ -19,6 +21,10 @@ package com.pandulapeter.campfire.metronome.implementation
  * by the output, while [reverb], the room alone, rings on into the release and then dies away as a room does, by
  * [reverbDecayDbPerSecond] ([Reverb.dampingCurve]). So a tempo step, whose durations change, renders nothing.
  *
+ * Both are kept in 16 bits ([toSoundSamples]), half what floats hold for a long backing's sounds, and exactly what the
+ * web's buffers were always copied from, so every platform plays the same values. No rendered sound comes near full
+ * scale, so nothing is clipped; the quantization adds at most half a step (-96 dBFS) a sound.
+ *
  * @param samples The dry sound of a voice that is damped, with its release after [holdFrames]; a drum's whole sound,
  *   reverb included, which no hit's duration touches.
  * @param reverb The reverb of [samples] alone, through its tail; null for a drum and for a voice with no send.
@@ -28,10 +34,10 @@ package com.pandulapeter.campfire.metronome.implementation
  */
 internal class RenderedSound(
     val id: Int,
-    val samples: FloatArray,
+    val samples: ShortArray,
     val cutsOpenHat: Boolean = false,
     val isOpenHat: Boolean = false,
-    val reverb: FloatArray? = null,
+    val reverb: ShortArray? = null,
     val holdFrames: Int = Int.MAX_VALUE,
     val releaseFrames: Int = 1,
     val reverbDecayDbPerSecond: Double = 0.0,
@@ -55,3 +61,9 @@ internal class RenderedSound(
     /** Where a hit played for [durationFrames] is damped, in frames after its start; null where it plays as rendered. */
     fun dampFrameOf(durationFrames: Int) = durationFrames.takeIf { isDamped && it < holdFrames }
 }
+
+/** What a 16-bit sample of a [RenderedSound] is multiplied by to be read as a float: the exact inverse of [toSoundSamples]. */
+internal const val SAMPLE_SCALE_INVERSE = 1f / Short.MAX_VALUE
+
+/** These samples in 16 bits, clamped to full scale, as a [RenderedSound] keeps them. */
+internal fun FloatArray.toSoundSamples() = ShortArray(size) { (this[it].coerceIn(-1f, 1f) * Short.MAX_VALUE).roundToInt().toShort() }

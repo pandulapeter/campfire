@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import kotlinx.coroutines.test.runTest
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -94,6 +95,15 @@ class AccompanimentRendererTest {
         val loop = renderer.loopOf(pattern)!!
         // Every sound was rendered once: the one the abandoned render made is not made again.
         assertEquals((0 until chordTracks().size).toList(), loop.sounds.map { it.id }.sorted())
+    }
+
+    @Test
+    fun `a rendered sound keeps the synthesizer’s samples in 16 bits`() {
+        val sound = loopOf(track(InstrumentVoice.GUITAR, listOf(64), 250)).sounds.single()
+        // Held a whole second, the hit's duration rounded up.
+        val rendered = InstrumentSynthesizer.render(InstrumentHit(listOf(64), 1_000, voice = InstrumentVoice.GUITAR), 440, SAMPLE_RATE)
+        assertEquals(rendered.size, sound.samples.size)
+        assertTrue(rendered.indices.all { abs(sound.samples[it] - rendered[it] * Short.MAX_VALUE) <= 0.5f })
     }
 
     private fun chordTracks() = listOf(

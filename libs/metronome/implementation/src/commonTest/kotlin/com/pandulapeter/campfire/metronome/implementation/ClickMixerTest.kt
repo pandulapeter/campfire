@@ -165,7 +165,7 @@ class ClickMixerTest {
 
     private fun drum(key: Int) = RenderedSound(
         id = key,
-        samples = DrumSynthesizer.render(listOf(key), SAMPLE_RATE),
+        samples = DrumSynthesizer.render(listOf(key), SAMPLE_RATE).toSoundSamples(),
         cutsOpenHat = key == DrumSynthesizer.CLOSED_HI_HAT,
         isOpenHat = key == DrumSynthesizer.OPEN_HI_HAT,
     )

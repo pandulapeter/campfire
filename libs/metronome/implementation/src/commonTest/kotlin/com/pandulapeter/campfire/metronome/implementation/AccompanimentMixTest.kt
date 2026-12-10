@@ -49,7 +49,7 @@ class AccompanimentMixTest {
     @Test
     fun `a damped hit falls silent after its release and its room after the room’s tail`() {
         val hit = InstrumentHit(listOf(52, 59, 64), durationMillis = 200, voice = InstrumentVoice.GUITAR)
-        val dry = RenderedSound(id = 0, samples = InstrumentSynthesizer.render(hit.copy(durationMillis = 1_000), 440, SAMPLE_RATE), holdFrames = SAMPLE_RATE, releaseFrames = 3_840)
+        val dry = RenderedSound(id = 0, samples = InstrumentSynthesizer.render(hit.copy(durationMillis = 1_000), 440, SAMPLE_RATE).toSoundSamples(), holdFrames = SAMPLE_RATE, releaseFrames = 3_840)
         val output = ShortArray(SAMPLE_RATE).also { ClickMixer(SAMPLE_RATE).apply { addAccompaniment(0, dry, 1f, dampFrames = 9_600) }.render(it, it.size) }
         assertTrue((0 until 9_600).any { output[it] != 0.toShort() })
         assertTrue((9_600 + 3_840 until output.size).all { output[it] == 0.toShort() })

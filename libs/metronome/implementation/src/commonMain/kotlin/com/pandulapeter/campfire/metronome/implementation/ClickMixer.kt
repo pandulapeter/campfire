@@ -40,12 +40,12 @@ internal class ClickMixer(private val sampleRate: Int) {
 
     /** Adds a click that starts at [frame], which a click due before [position] is moved up to. */
     fun add(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) {
-        playing += PlayingSound(samplesOf(sound, voice), maxOf(frame, position), gain, Layer.CLICK)
+        playing += PlayingSound(samplesOf(sound, voice), shorts = null, maxOf(frame, position), gain, Layer.CLICK)
     }
 
     /** Adds a phrase's hit that starts at [frame], moved up to [position] where it is due before it. */
     fun addHit(frame: Long, samples: FloatArray, gain: Float) {
-        playing += PlayingSound(samples, maxOf(frame, position), gain, Layer.PHRASE)
+        playing += PlayingSound(samples, shorts = null, maxOf(frame, position), gain, Layer.PHRASE)
     }
 
     /**
@@ -57,11 +57,11 @@ internal class ClickMixer(private val sampleRate: Int) {
         val start = maxOf(frame, position)
         if (sound.cutsOpenHat) playing.forEach { if (it.isOpenHat && it.startFrame < start) it.fadeFrom(start, cutFrames) }
         val dampFrom = dampFrames?.let { start + it }
-        playing += PlayingSound(sound.samples, start, gain, Layer.ACCOMPANIMENT, sound.isOpenHat).apply {
+        playing += PlayingSound(floats = null, sound.samples, start, gain, Layer.ACCOMPANIMENT, sound.isOpenHat).apply {
             if (dampFrom != null) dampFrom(dampFrom, sound.releaseFrames, curve = null)
         }
         val reverb = sound.reverb ?: return
-        playing += PlayingSound(reverb, start, gain, Layer.ACCOMPANIMENT).apply {
+        playing += PlayingSound(floats = null, reverb, start, gain, Layer.ACCOMPANIMENT).apply {
             if (dampFrom == null) return@apply
             val curve = roomDampings.getOrPut(sound.reverbDecayDbPerSecond) { Reverb.dampingCurve(sampleRate, sound.reverbDecayDbPerSecond) }
             dampFrom(dampFrom + sound.reverbDampDelayFrames, curve.size, curve)
@@ -100,10 +100,10 @@ internal class ClickMixer(private val sampleRate: Int) {
             if (sound.startFrame >= end) continue
             val firstOutput = (sound.startFrame - position).coerceAtLeast(0).toInt()
             val firstSample = (position - sound.startFrame).coerceAtLeast(0).toInt()
-            val count = minOf(frames - firstOutput, sound.samples.size - firstSample)
+            val count = minOf(frames - firstOutput, sound.size - firstSample)
             if (sound.fadeFrom == null && sound.dampFrom == null) {
                 for (index in 0 until count) {
-                    mixBuffer[firstOutput + index] += sound.samples[firstSample + index] * sound.gain
+                    mixBuffer[firstOutput + index] += sound.sampleAt(firstSample + index) * sound.gain
                 }
             } else {
                 // A fade or a damping may start later than this chunk (a cut hi-hat, an accompaniment ending at a bar line,
@@ -111,10 +111,10 @@ internal class ClickMixer(private val sampleRate: Int) {
                 for (index in 0 until count) {
                     val level = sound.levelAt(position + firstOutput + index)
                     if (level <= 0f) break
-                    mixBuffer[firstOutput + index] += sound.samples[firstSample + index] * sound.gain * level
+                    mixBuffer[firstOutput + index] += sound.sampleAt(firstSample + index) * sound.gain * level
                 }
             }
-            if (sound.startFrame + sound.samples.size <= end || sound.endFrame <= end) iterator.remove()
+            if (sound.startFrame + sound.size <= end || sound.endFrame <= end) iterator.remove()
         }
         for (index in 0 until frames) {
             output[index] = (SoftClip.of(mixBuffer[index]) * Short.MAX_VALUE).toInt().toShort()
@@ -124,13 +124,20 @@ internal class ClickMixer(private val sampleRate: Int) {
 
     private enum class Layer { CLICK, PHRASE, ACCOMPANIMENT }
 
+    /** A sound mixed from [floats] (a click's, a phrase's hit) or the 16-bit [shorts] of an accompaniment's, one of them set. */
     private class PlayingSound(
-        val samples: FloatArray,
+        private val floats: FloatArray?,
+        private val shorts: ShortArray?,
         val startFrame: Long,
         val gain: Float,
         val layer: Layer,
         val isOpenHat: Boolean = false,
     ) {
+        val size = floats?.size ?: shorts!!.size
+
+        /** Read from the 16-bit samples where it has them, each converted as it is mixed rather than a whole sound per hit. */
+        fun sampleAt(index: Int) = if (floats != null) floats[index] else shorts!![index] * SAMPLE_SCALE_INVERSE
+
         var fadeFrom: Long? = null
             private set
         private var fadeFrames = 1

@@ -76,7 +76,10 @@ virtual time.
   for the longest duration the loop asks of its key, rounded up to a whole second and capped at the voice's ring (16 s
   held), so a tempo step rarely renders; drums ignore durations, never damped (a drum has no release, so its step's end
   would cut it and its room mid-waveform, a pop on every hit; tested). A sound stays cached while its key is in the current
-  loop, a muted track's too, and for a minute after the output closes (a backing played again renders nothing); phrases still render whole, durations included. The sequencer hands a
+  loop, a muted track's too, and for a minute after the output closes (a backing played again renders nothing); phrases still render whole, durations included.
+  **Rendered sounds are stored in 16 bits** (`RenderedSound`, scaled by `Short.MAX_VALUE`, read back as each is mixed),
+  what the web always played: a 200-bar song of 16 chords over five voices holds about 49 MB, 98 MB during a
+  transposition (floats held twice that). No rendered sound reaches full scale, so nothing is clipped. The sequencer hands a
   beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never disagree; a loop comes and
   goes with the timing (next beat, or the bar line), except that one taken away from the next beat fades at once (unless
   a change from the next bar waits, which it waits with, as the clicks' switch does).

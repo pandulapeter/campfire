@@ -15,8 +15,8 @@ import kotlin.test.assertNull
 
 class LateStartTest {
 
-    private val pad = RenderedSound(id = 0, samples = FloatArray(4 * SAMPLE_RATE), reverb = FloatArray(5 * SAMPLE_RATE), holdFrames = 4 * SAMPLE_RATE, releaseFrames = SAMPLE_RATE / 2)
-    private val drum = RenderedSound(id = 1, samples = FloatArray(SAMPLE_RATE))
+    private val pad = RenderedSound(id = 0, samples = ShortArray(4 * SAMPLE_RATE), reverb = ShortArray(5 * SAMPLE_RATE), holdFrames = 4 * SAMPLE_RATE, releaseFrames = SAMPLE_RATE / 2)
+    private val drum = RenderedSound(id = 1, samples = ShortArray(SAMPLE_RATE))
 
     @Test
     fun `a held pad due before a stall starts where it would be by now`() {

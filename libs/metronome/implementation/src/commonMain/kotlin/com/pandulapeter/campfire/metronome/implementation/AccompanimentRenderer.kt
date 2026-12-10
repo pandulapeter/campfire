@@ -184,15 +184,15 @@ internal open class AccompanimentRenderer(
             val keys = key.notes + key.partners.filterNotNull()
             return RenderedSound(
                 id = nextId++,
-                samples = Reverb.withTail(dry, send, sampleRate),
+                samples = Reverb.withTail(dry, send, sampleRate).toSoundSamples(),
                 cutsOpenHat = keys.any { it == DrumSynthesizer.CLOSED_HI_HAT || it == DrumSynthesizer.PEDAL_HI_HAT },
                 isOpenHat = DrumSynthesizer.OPEN_HI_HAT in keys,
             )
         }
         return RenderedSound(
             id = nextId++,
-            samples = dry,
-            reverb = Reverb.tailOf(dry, send, sampleRate),
+            samples = dry.toSoundSamples(),
+            reverb = Reverb.tailOf(dry, send, sampleRate)?.toSoundSamples(),
             holdFrames = framesOf(holdMillis),
             releaseFrames = (InstrumentSynthesizer.releaseSecondsOf(key.voice) * sampleRate).roundToInt().coerceAtLeast(1),
             reverbDecayDbPerSecond = Reverb.decayDbPerSecondOf(InstrumentSynthesizer.ringDecayDbPerSecondOf(key.voice)),
