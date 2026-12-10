@@ -35,6 +35,15 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `chords against their syllables or a directive make ChordPro and a chord sheet or prose does not`() {
+        assertTrue(ChordSheetConverter.isChordPro("[Am]There is a [C]house"))
+        assertTrue(ChordSheetConverter.isChordPro("Words\n{comment: Slowly}\nMore words"))
+        assertFalse(ChordSheetConverter.isChordPro("G        C\nPaper boat on the river"))
+        assertFalse(ChordSheetConverter.isChordPro("[Verse 1]\nPaper boat on the river"))
+        assertFalse(ChordSheetConverter.isChordPro("Just some words\nand more words"))
+    }
+
+    @Test
     fun `a heading the parser does not know still ends the lyrics before it`() {
         val result = convert("Hello\nworld\nInterlude\nC   G")
 

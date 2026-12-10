@@ -263,9 +263,10 @@ public object ChordSheetConverter {
      * sung on (`[G]Hello`), is ChordPro: neither occurs in a chord-over-lyrics sheet or in prose, and treating such a
      * file as prose would escape every chord in it. Brackets that stand apart from the words only count in a majority
      * of the lines, since a `[C]` in prose is as likely a footnote or an annotation. The ChordPro program's own text
-     * export ([ChordProTextExport]) holds a directive and is no ChordPro.
+     * export ([ChordProTextExport]) holds a directive and is no ChordPro. Pasted text is judged by it too, so that a
+     * ChordPro paste keeps its chords where a chord sheet would be converted.
      */
-    private fun isChordPro(text: String): Boolean {
+    public fun isChordPro(text: String): Boolean {
         if (ChordProTextExport.isExport(text)) return false
         val lines = text.lines().filter { it.isNotBlank() }
         if (lines.any { line ->
