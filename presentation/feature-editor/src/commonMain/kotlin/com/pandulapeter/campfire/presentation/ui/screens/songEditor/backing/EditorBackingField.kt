@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftField
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.replaceAll
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.replaceChanged
 
 /**
  * The editor's field as the Visual pane's draft sees it. The draft is the song's text in the standard notation, a
@@ -24,9 +24,9 @@ import com.pandulapeter.campfire.presentation.ui.screens.songEditor.replaceAll
  * `SongBackingText.openedTextOf`); the field is the reader's notation, a groove equal to a built-in named by its id again
  * ([fieldTextOf], `SongBackingText.savedTextOf`), as a song names one.
  *
- * Every edit is a whole-text rewrite of the field keeping the caret, one step of the field's undo history, as the
- * editor's sheets write. An edit naming the [merge] of the one before it, with nothing else written in between, takes
- * that one's step back first and is written in its place, so that a run of tempo steps is undone as one.
+ * Every edit is written into the field as the stretch of it that changed, keeping the caret, one step of the field's
+ * undo history however long the song. An edit naming the [merge] of the one before it, with nothing else written in
+ * between, takes that one's step back first and is written in its place, so that a run of tempo steps is undone as one.
  */
 internal class EditorBackingField(
     private val textFieldState: TextFieldState,
@@ -51,7 +51,7 @@ internal class EditorBackingField(
         if (isMerged) textFieldState.undoState.undo()
         if (written != textFieldState.text.toString()) {
             summaryCache.clear()
-            textFieldState.replaceAll(written, isSelectionMapped = true)
+            textFieldState.replaceChanged(written)
         }
         lastMerge = merge
         lastWritten = written

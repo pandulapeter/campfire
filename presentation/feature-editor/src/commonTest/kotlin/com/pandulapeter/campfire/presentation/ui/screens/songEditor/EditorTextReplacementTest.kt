@@ -60,4 +60,18 @@ class EditorTextReplacementTest {
         assertEquals(before, state.text.toString())
         assertTrue(state.undoState.canUndo)
     }
+
+    @Test
+    fun `a few places changed are written as one step keeping a long document’s history and the caret by its text`() {
+        val state = typedInto("ab ".repeat(20_000))
+        val before = state.text.toString()
+        state.edit { selection = TextRange(before.length - 1) }
+        val changed = "Q" + before.substring(1, 30_000) + "XY" + before.substring(30_000)
+        state.replaceChanged(changed)
+        assertEquals(changed, state.text.toString())
+        assertEquals(TextRange(changed.length - 1), state.selection)
+        state.undoState.undo()
+        assertEquals(before, state.text.toString())
+        assertTrue(state.undoState.canUndo)
+    }
 }

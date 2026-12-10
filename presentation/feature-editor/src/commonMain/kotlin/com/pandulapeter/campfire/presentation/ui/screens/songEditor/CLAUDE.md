@@ -94,9 +94,10 @@ key leaves numbers nothing to count from.
 - The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: Groove, Tempo,
   and Chart, no Text view and no undo of its own. The groove and tempo start folded into one row of pills (the groove,
   the meter, the tempo; `EditorBacking.grooveFold`, kept while the editor is open), so a player opening Visual sees the
-  song first; a pill unfolds them (`ui/workbench`'s rules). Each edit is a whole-text rewrite of the field that keeps the caret
-  (`EditorBackingField`), so the bar's Undo, Save, and the unsaved question are the editor's; a run of one control's
-  edits (the tempo's slider) is one undo step. A built-in groove is written by its name alone, never expanded into the song.
+  song first; a pill unfolds them (`ui/workbench`'s rules). Each edit is written into the field as the stretch that
+  changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's
+  Undo, Save, and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo
+  step. A built-in groove is written by its name alone, never expanded into the song.
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
   next beat and stops when the page is left. Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a
   groove, the song untouched), New groove, and Preferences; the sections unmoved, and no key pill of the chart's, the

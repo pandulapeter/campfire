@@ -45,6 +45,24 @@ internal fun TextFieldState.replaceAll(text: String, isSelectionMapped: Boolean)
 }
 
 /**
+ * Writes [text] over the field's by replacing only the stretch where the two differ, the caret and the selection kept
+ * next to their text ([editedOffset]): for an edit made elsewhere of a few places of the text (the Visual pane's). It is
+ * recorded as that change alone, one step of the history, so unlike [replaceAll] it keeps a long document's history.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+internal fun TextFieldState.replaceChanged(text: String) {
+    val before = this.text.toString()
+    if (before == text) return
+    val prefix = before.commonPrefixWith(text).length
+    val suffix = before.commonSuffixWith(text).length.coerceAtMost(minOf(before.length, text.length) - prefix)
+    edit {
+        val newSelection = TextRange(editedOffset(before, text, selection.start), editedOffset(before, text, selection.end))
+        replace(prefix, before.length - suffix, text.substring(prefix, text.length - suffix))
+        selection = newSelection
+    }
+}
+
+/**
  * Replaces the document with its transposition, keeping the caret and the selection next to the text they were next
  * to (see [ChordProTransposer.transposedOffset]) rather than at the same character count. The history is treated the
  * way [replaceAll] treats it.
