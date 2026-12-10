@@ -155,15 +155,13 @@ public object ChordProSongBlocks {
      */
     public fun withBlockRenamed(text: String, block: Int, environment: String, label: String?): String {
         val renamed = blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection || it.recall != null } ?: return text
-        val name = environment.trim().lowercase().filter { !it.isWhitespace() && it != '{' && it != '}' && it != ':' }.ifEmpty { return text }
-        val value = label?.let(::labelValueOf)
+        val (start, end) = environmentLinesOf(environment, label) ?: return text
         val lines = ChordProLines.splitLines(text).toMutableList()
         if (renamed.recall != null) {
+            val value = label?.let(::labelValueOf)
             lines.writeOver(renamed.firstLine, renamed.lastLine - renamed.firstLine + 1, if (value == null) CHORUS else "{chorus: $value}")
             return ChordProLines.joinLines(lines, text)
         }
-        val start = if (value == null) "{start_of_$name}" else "{start_of_$name: $value}"
-        val end = "{end_of_$name}"
         val startLine = startLineOf(text, renamed)
         // A start line written over several (`{start_of_verse: Verse \` and `  one}`) is written again as one.
         val startLineCount = if (ChordProContinuations.opensDirective(lines[startLine])) ChordProContinuations.lineCountAt(lines, startLine) else 1
@@ -214,14 +212,14 @@ public object ChordProSongBlocks {
      * The lines of [block] from [start], closed by its `{end_of_…}` where it was left open: placed before other lines, an
      * open environment would take them in as its own.
      */
-    private fun linesOf(lines: List<String>, block: SongBlock, start: Int): List<String> {
+    internal fun linesOf(lines: List<String>, block: SongBlock, start: Int): List<String> {
         val own = lines.subList(start, block.lastLine + 1)
         val environment = block.environment ?: return own
         return if (isEndLine(lines[block.lastLine])) own else own + "{end_of_$environment}"
     }
 
     /** [lines] with [added] after the line [after], a blank line between, and one after them where a line follows. */
-    private fun withLinesAfter(lines: List<String>, after: Int, added: List<String>): List<String> {
+    internal fun withLinesAfter(lines: List<String>, after: Int, added: List<String>): List<String> {
         val next = lines.getOrNull(after + 1)
         val trailing = if (next != null && next.isNotBlank()) listOf("") else emptyList()
         return lines.subList(0, after + 1) + listOf("") + added + trailing + lines.subList(after + 1, lines.size)
@@ -264,7 +262,17 @@ public object ChordProSongBlocks {
         return !group.isParagraph && !group.isExplicit
     }
 
-    private fun isEndLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment) != null
+    internal fun isEndLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment) != null
+
+    /**
+     * The start and end lines of the environment [environment] (`verse`, `pre-chorus`) labelled [label] (none where null or
+     * blank), or null where nothing is left of its name.
+     */
+    internal fun environmentLinesOf(environment: String, label: String?): Pair<String, String>? {
+        val name = environment.trim().lowercase().filter { !it.isWhitespace() && it != '{' && it != '}' && it != ':' }.ifEmpty { return null }
+        val value = label?.let(::labelValueOf)
+        return (if (value == null) "{start_of_$name}" else "{start_of_$name: $value}") to "{end_of_$name}"
+    }
 
     /** A label as a section's start line writes it: bare where ChordPro reads it back whole, else quoted. */
     private fun labelValueOf(label: String): String? {

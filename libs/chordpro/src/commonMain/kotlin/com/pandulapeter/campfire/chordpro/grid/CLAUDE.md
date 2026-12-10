@@ -129,6 +129,13 @@ leaves an environment handed to another program as it is (`isLyricSection`). The
 before a block (never the header's) go with it, and every other block keeps what was in force at it, as the grids are
 kept (`ChordProBlockTimings`, in force read line by line from the song's own).
 
+## Writing: a song's sections and lines
+
+`ChordProBlockSections` adds, cuts, and joins lyric sections for the Visual pane, each returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the caret), null where it names nothing.
+
+- A section inserted is an empty environment (its start and end lines alone), a blank line apart from each neighbour,
+  after a block's last line (before the next one's `{tempo}`), else before the first block's lead line.
+
 ## Writing: Chart from chords
 
 `ChordProChartFromChords` reads a song's sections as they are sung (a recalled chorus again, under the recall's label
