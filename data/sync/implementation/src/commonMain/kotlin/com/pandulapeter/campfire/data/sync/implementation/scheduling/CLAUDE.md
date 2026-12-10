@@ -36,6 +36,10 @@
   `library-moved.json` into the notice). Anything else starts a run at once (no `AUTOMATIC_RUN_DELAY`, which is for this
   device's edits) and stops watching until that run hands over a new point. A run clears the point as it starts and only
   a completed one sets it, so a stopped run or an open deletion question is never restarted by the feed.
+- Except a deletion of a file the index holds: a service deletes a batch over minutes, and a run per feed event would
+  plan it in slices the deletion guard lets through one by one. Its run waits until a read of the changes, one every
+  `SETTLE_TIME`, finds nothing new (a read, not a poll's answer: Drive polls on an interval of its own), for
+  `SETTLE_CAP` at most. Only the feed's run waits: any other run starting clears the point, which cancels the wait.
 - A poll held for `HELD_POLL` and then lost is asked again at once; one failing sooner waits `NETWORK_RETRY_DELAYS`, the
   first a couple of seconds, since one failure on a working link reports no reconnection to end the wait; any other
   failure schedules a run.

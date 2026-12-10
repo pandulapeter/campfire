@@ -48,8 +48,12 @@ internal data class SyncWatchPoint(
  */
 internal fun SyncWatchPoint.hasOtherChanges(changes: RemoteChanges, ownDocuments: Set<String>) =
     changes.files.any { !isOwnRevision(SyncKey(kind = it.kind, name = it.name), it.revision) } ||
-        changes.deletedFiles.any { isIndexed(SyncKey(kind = it.kind, name = it.name)) } ||
+        hasOtherDeletions(changes) ||
         changes.documents.any { it !in ownDocuments }
+
+/** Whether [changes] delete a library file the index still holds: another device's (or another program's) deletion. */
+internal fun SyncWatchPoint.hasOtherDeletions(changes: RemoteChanges) =
+    changes.deletedFiles.any { isIndexed(SyncKey(kind = it.kind, name = it.name)) }
 
 private fun SyncWatchPoint.isOwnRevision(key: SyncKey, revision: String) = index[key]?.let { it.remoteRevision == revision }
     ?: indexByFolded[key.folded()].orEmpty().any { it.remoteRevision == revision }

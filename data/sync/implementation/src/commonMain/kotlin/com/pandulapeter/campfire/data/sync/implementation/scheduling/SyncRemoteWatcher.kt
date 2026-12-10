@@ -10,11 +10,14 @@
 package com.pandulapeter.campfire.data.sync.implementation.scheduling
 
 import com.pandulapeter.campfire.data.source.remote.api.ConnectivityMonitor
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteChanges
 import com.pandulapeter.campfire.data.sync.implementation.SyncEnvironment
 import com.pandulapeter.campfire.data.sync.implementation.downloadFolderDocument
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.core.annotation.Single
 import kotlin.time.Duration
@@ -26,7 +29,8 @@ import kotlin.time.Duration.Companion.seconds
  * where the last completed run left the folder, and asks for an automatic run once something there is not this device's
  * own doing. Nothing is watched before a run has completed, nor while one is going (see [SyncRunner.watchPoint]): the
  * run that follows a change hands over a new point to watch from. A change of a document one of the [steps] owns alone
- * starts no run, which nothing it settles needs, but is handed to that step to read.
+ * starts no run, which nothing it settles needs, but is handed to that step to read. Another device's deletion asks for
+ * its run only once the feed is quiet, see [awaitQuietFeed].
  */
 @Single
 internal class SyncRemoteWatcher(
@@ -86,6 +90,7 @@ internal class SyncRemoteWatcher(
                 cursor = changes.cursor
                 failures = 0
                 if (isOtherDevices) {
+                    if (point.hasOtherDeletions(changes)) awaitQuietFeed(point.folder, cursor, changes)
                     scheduler.schedule(after = Duration.ZERO, reason = SyncRunScheduler.RunReason.OTHER_DEVICE)
                     return
                 }
@@ -109,14 +114,65 @@ internal class SyncRemoteWatcher(
         }
     }
 
-    private companion object {
+    /**
+     * Holds the run another device's deletion asks for until a read of the feed, one every [SETTLE_TIME], finds nothing
+     * more (so between one and two of them after the last change), or for [SETTLE_CAP] at most. A service deletes a batch a few files a second, minutes for a thousand, and a run at
+     * every change of the feed would each plan the few deleted since the last one, which the deletion guard lets through
+     * one slice after another: the whole deletion has to reach one run for its question about most of the library to be
+     * asked. Each wait ends in a read of the changes rather than in a poll's answer, which a service that polls on an
+     * interval of its own (Drive's 30 s) or asks for a pause before the next poll would only give after the wait.
+     *
+     * Anything ending the watching cancels this with it: leaving the front, a disconnect, and a run starting for any other
+     * reason, which clears the watch point and carries whatever had been deleted by then. A network failure here counts
+     * as not quiet, and the cap still holds: the run then reports the failure itself.
+     */
+    private suspend fun awaitQuietFeed(folder: SyncFolder, from: String, first: RemoteChanges) {
+        val startedAt = environment.timeSource.markNow()
+        var cursor = from
+        var files = first.files.size
+        var deletions = first.deletedFiles.size
+        environment.logger.log("Sync feed: deletions from elsewhere, waiting for the feed to be quiet ($deletions deletions, $files files)")
+        while (startedAt.elapsedNow() < SETTLE_CAP) {
+            delay(minOf(SETTLE_TIME, SETTLE_CAP - startedAt.elapsedNow()))
+            val changes = try {
+                folder.changesSince(cursor)
+            } catch (exception: SyncNetworkException) {
+                environment.logger.log("Sync feed: could not read the changes while waiting for quiet: ${exception.message}")
+                continue
+            }
+            cursor = changes.cursor
+            if (changes.files.isEmpty() && changes.deletedFiles.isEmpty() && changes.documents.isEmpty()) {
+                environment.logger.log("Sync feed: quiet after ${startedAt.elapsedNow().inWholeSeconds}s ($deletions deletions, $files files in all)")
+                return
+            }
+            files += changes.files.size
+            deletions += changes.deletedFiles.size
+        }
+        environment.logger.log("Sync feed: still changing after ${SETTLE_CAP.inWholeMinutes} min, running anyway ($deletions deletions, $files files so far)")
+    }
+
+    internal companion object {
+        /**
+         * How long the feed has to report nothing more before a run carries another device's deletions. Longer than the
+         * providers' own waits before a rate-limited request is tried again up to the fourth try (2, 4, 8, 16 s), so the
+         * device deleting being held back that long does not read as its deletion being over, and short enough that a
+         * single song deleted elsewhere is gone here in well under a minute.
+         */
+        val SETTLE_TIME: Duration = 20.seconds
+
+        /**
+         * How long a deletion elsewhere holds the run at most: the measured services take about four minutes for a thousand
+         * files, and a run then carries whatever is left in a slice of its own.
+         */
+        val SETTLE_CAP: Duration = 5.minutes
+
         /**
          * The waits after the feed could not be reached, the last one repeated. The first is short: a single failure on a
          * working link - a pooled connection the far end had already closed, one 5xx of the service's - is the common one,
          * no reconnection is reported to end the wait for it, and the desktop reports none at all, so a long first wait
          * would leave another device's change unseen for that long.
          */
-        val NETWORK_RETRY_DELAYS: List<Duration> = listOf(2.seconds, 30.seconds, 1.minutes, 2.minutes, 5.minutes)
+        private val NETWORK_RETRY_DELAYS: List<Duration> = listOf(2.seconds, 30.seconds, 1.minutes, 2.minutes, 5.minutes)
 
         /**
          * How long a poll has to have been open for its failure to count as the service holding it and then losing it
@@ -125,6 +181,6 @@ internal class SyncRemoteWatcher(
          * request, so that a poll it drops so is held too. Such a poll is asked again at once, which can repeat at most
          * this often.
          */
-        val HELD_POLL: Duration = 45.seconds
+        private val HELD_POLL: Duration = 45.seconds
     }
 }

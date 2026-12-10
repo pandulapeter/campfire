@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation.scheduling
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
+import com.pandulapeter.campfire.data.model.sync.SyncOutcome
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
@@ -37,6 +38,8 @@ import com.pandulapeter.campfire.data.sync.implementation.TEST_ACCOUNT
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexStore
 import com.pandulapeter.campfire.data.sync.implementation.merge.FolderDocumentJson
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesDocument
+import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRemoteWatcher.Companion.SETTLE_CAP
+import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRemoteWatcher.Companion.SETTLE_TIME
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunScheduler.Companion.AUTOMATIC_RUN_DELAY
 import com.pandulapeter.campfire.data.sync.implementation.shared.FakeSharedLinksLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksDocument
@@ -61,6 +64,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
@@ -103,10 +107,118 @@ class SyncRemoteWatcherTest {
         world.synchronizeAndWatch()
 
         world.provider.deleteElsewhere(song(2))
-        advanceTimeBy(AUTOMATIC_RUN_DELAY + MARGIN)
+        advanceTimeBy(SETTLE_TIME + MARGIN * 2)
 
         assertEquals(2, world.runs.count)
         assertEquals(setOf(song(1)), world.local.files.keys)
+    }
+
+    @Test
+    fun `another device’s deletion waits for the feed to be quiet`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE, song(2) to TWO))
+        world.synchronizeAndWatch()
+
+        world.provider.deleteElsewhere(song(2))
+        advanceTimeBy(SETTLE_TIME - MARGIN)
+
+        assertEquals(1, world.runs.count)
+        assertEquals(setOf(song(1), song(2)), world.local.files.keys)
+    }
+
+    @Test
+    fun `a deletion going on for minutes reaches one run that asks about all of it`() = runTest {
+        val world = world(localFiles = (1..20).associate { song(it) to ONE })
+        world.synchronizeAndWatch()
+        val listings = world.provider.listCount
+
+        (1..19).forEach { number ->
+            world.provider.deleteElsewhere(song(number))
+            advanceTimeBy(5.seconds)
+        }
+        assertEquals(listings, world.provider.listCount)
+        // The feed is read every SETTLE_TIME, so the first read finding nothing comes within twice that of the last change.
+        advanceTimeBy(SETTLE_TIME * 2 + MARGIN * 2)
+
+        assertEquals(20, world.local.files.size)
+        val outcome = (world.stateHolder.value as SyncState.Connected).lastOutcome
+        assertEquals(19, assertIs<SyncOutcome.DeletionsNeedConfirmation>(outcome).count)
+        val listingsOfTheRun = world.provider.listCount
+        advanceTimeBy(1.hours)
+        assertEquals(listingsOfTheRun, world.provider.listCount)
+    }
+
+    @Test
+    fun `a deletion that never stops is carried by a run once the wait reaches its cap`() = runTest {
+        val world = world(localFiles = (1..100).associate { song(it) to ONE })
+        world.synchronizeAndWatch()
+        backgroundScope.launch {
+            (1..60).forEach { number ->
+                world.provider.deleteElsewhere(song(number))
+                delay(10.seconds)
+            }
+        }
+
+        advanceTimeBy(SETTLE_CAP - MARGIN)
+        assertEquals(1, world.runs.count)
+        advanceTimeBy(MARGIN * 3)
+
+        assertEquals(2, world.runs.count)
+    }
+
+    @Test
+    fun `a run asked for during the wait carries the deletion and no other follows`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE, song(2) to TWO))
+        world.synchronizeAndWatch()
+        world.provider.deleteElsewhere(song(2))
+        advanceTimeBy(SETTLE_TIME / 2)
+
+        world.scheduler.synchronize(SyncDeletionPolicy.ASK)
+        advanceTimeBy(1.hours)
+
+        assertEquals(2, world.runs.count)
+        assertEquals(setOf(song(1)), world.local.files.keys)
+    }
+
+    @Test
+    fun `leaving the front during the wait starts no run`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE, song(2) to TWO))
+        val watching = world.synchronizeAndWatch()
+        world.provider.deleteElsewhere(song(2))
+        advanceTimeBy(SETTLE_TIME / 2)
+
+        watching.cancel()
+        advanceTimeBy(1.hours)
+
+        assertEquals(1, world.runs.count)
+    }
+
+    @Test
+    fun `a disconnect during the wait starts no run`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE, song(2) to TWO))
+        world.synchronizeAndWatch()
+        world.provider.deleteElsewhere(song(2))
+        advanceTimeBy(SETTLE_TIME / 2)
+
+        world.scheduler.stopForConnectionChange()
+        advanceTimeBy(1.hours)
+
+        assertEquals(1, world.runs.count)
+    }
+
+    @Test
+    fun `a feed that cannot be read during the wait is not taken for a quiet one`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE, song(2) to TWO))
+        world.synchronizeAndWatch()
+        world.provider.deleteElsewhere(song(2))
+        runCurrent()
+        world.provider.onChangesSince = { throw SyncNetworkException("Offline") }
+
+        advanceTimeBy(SETTLE_CAP - MARGIN)
+        assertEquals(1, world.runs.count)
+        world.provider.onChangesSince = {}
+        advanceTimeBy(MARGIN * 3)
+
+        assertEquals(2, world.runs.count)
     }
 
     @Test
@@ -131,7 +243,7 @@ class SyncRemoteWatcherTest {
         world.synchronizeAndWatch()
 
         world.provider.deleteElsewhere(song("song"))
-        advanceTimeBy(AUTOMATIC_RUN_DELAY + MARGIN)
+        advanceTimeBy(SETTLE_TIME + MARGIN * 2)
 
         assertEquals(2, world.runs.count)
         assertEquals(setOf(song(1)), world.local.files.keys)
@@ -454,6 +566,7 @@ class SyncRemoteWatcherTest {
         val local: FakeLibraryFileLocalSource,
         val connectivity: FakeConnectivityMonitor,
         val sharedLinks: FakeSharedLinksLocalSource,
+        val stateHolder: SyncStateHolder,
     ) {
 
         /** A first run, then the watching the app does while in front, for as long as the test lasts. */
@@ -526,6 +639,7 @@ class SyncRemoteWatcherTest {
             local = libraryFileLocalSource,
             connectivity = connectivityMonitor,
             sharedLinks = sharedLinks,
+            stateHolder = stateHolder,
         )
     }
 
