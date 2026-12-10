@@ -79,8 +79,11 @@ fun grooveChoicesOf(builtIns: List<Pair<String, BackingStyle>>, grooves: List<Gr
             groove to named.normalized()
         }
     }.sortedWith(compareBy({ it.second.name.lowercase() }, { it.first.fileName })).let { named ->
-        named.map { (groove, style) ->
-            val hasNamesake = named.any { (other, otherStyle) -> other !== groove && LibraryFiles.isSameLibraryName(otherStyle.name, style.name) }
+        // Folded once per name rather than once per pair, a library holding hundreds of grooves.
+        val keys = named.map { (_, style) -> LibraryFiles.identityKey(style.name) }
+        val counts = keys.groupingBy { it }.eachCount()
+        named.mapIndexed { index, (groove, style) ->
+            val hasNamesake = counts.getValue(keys[index]) > 1
             GrooveChoice(style = style, origin = GrooveOrigin.Library(groove.fileName, groove.text), description = groove.fileName.takeIf { hasNamesake })
         }
     }
