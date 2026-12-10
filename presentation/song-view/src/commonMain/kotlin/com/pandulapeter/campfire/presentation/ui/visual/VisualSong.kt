@@ -64,10 +64,13 @@ internal fun VisualSong(
 ) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
     val styles = rememberVisualLineStyles(song.textDirection)
     val typingEndFocus = LocalTypingEndFocus.current
+    // Read in the composition the change arrives in: a line's field the change takes away (an undo of the part a pending
+    // line stood in) loses its focus and ends the typing before the effect runs, leaving the focus nowhere.
+    val isTyping = editing.line != null || editing.pending != null
     LaunchedEffect(linesMovedFromOutside) {
         // The line typed into is named by its index, which may now be another line's: typing ends, the focus going back
         // to the editor as at Escape, which ends it too.
-        if (editing.line != null) typingEndFocus?.requestFocus()
+        if (isTyping) typingEndFocus?.requestFocus()
         editing.stop()
     }
     if (lane != null && isBackingShown) {

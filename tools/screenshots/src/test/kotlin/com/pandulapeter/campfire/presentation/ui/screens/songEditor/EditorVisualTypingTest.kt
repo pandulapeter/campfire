@@ -22,8 +22,10 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -45,7 +48,7 @@ import kotlin.test.fail
 
 /**
  * Typing into a line of the editor's Visual pane hands the editor its keys back once it ends, and ends where an Undo
- * takes away the line it went on in.
+ * takes away the line it went on in, an empty line being typed into among them.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualTypingTest {
@@ -79,6 +82,27 @@ internal class EditorVisualTypingTest {
         }
         assertDrawn(hasContentDescription(SECOND_LINE))
     }
+
+    @Test
+    fun `Undo of a section added while its empty line is typed into leaves the editor its keys`() = runTypingTest {
+        startTyping(VERSE_LINE)
+        typedLine().performTextInput("Big ")
+        assertDrawn(hasContentDescription("Big $VERSE_LINE"))
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+        val add = hasText(string(Res.string.backing_add_section)) and hasClickAction() and !inSheet and !inMenu
+        onNode(add).performScrollTo()
+        tap(add)
+        tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inMenu)
+        typedLine()
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+        // The second Undo is heard only where the focus went back to the editor as the empty line went.
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        assertDrawn(hasContentDescription(VERSE_LINE))
+    }
+
+    private val inMenu = hasAnyAncestor(isPopup())
 
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
 
