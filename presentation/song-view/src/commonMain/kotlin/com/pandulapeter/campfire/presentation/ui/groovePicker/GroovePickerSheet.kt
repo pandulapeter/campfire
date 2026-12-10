@@ -79,9 +79,9 @@ import org.jetbrains.compose.resources.painterResource
  * section's, with its grid's, named by [defaultGrooveTitle]). In a song's context it lists starting points
  * ([GrooveStartSheet]): titled so ([title]), the song named under it ([subtitle]), marking nothing, and led on every tab
  * by From scratch ([onFromScratch], an action rather than a result, so a search never hides it) in place of the header's
- * New groove; it opens for browsing, the caret left out of the search. The search over the list narrows the open tab by
- * a groove's name or what tells it apart ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's
- * field in look and in use: elsewhere the sheet opens with the caret in it; it keeps the tallest height it has had, so
+ * New groove. The search over the list narrows the open tab by a groove's name or what tells it apart
+ * ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's field in look, but the sheet always opens
+ * for browsing, the caret left out of the search; it keeps the tallest height it has had, so
  * that neither a search nor a shorter tab moves the field, and the list starts over at its top with every letter and
  * puts the keyboard away when it is scrolled down. Breadcrumb: a sheet closed without a pick.
  *

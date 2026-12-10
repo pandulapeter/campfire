@@ -111,7 +111,7 @@
   unchanged and from there: an edited or refitted copy marks none, and picking it again is the reset. A tab with none
   of the meter says so in a line, once the built-ins are read; none is refitted. A search field over the list narrows
   the open tab by name or by what tells a row apart (a song's title, a file name), kept across tabs, empty on each
-  opening. It is the tag sheet's field: the caret is in it as the sheet opens, and the sheet keeps its tallest height,
+  opening. It is the tag sheet's field in look, but the sheet opens for browsing, the caret left out of it, and keeps its tallest height,
   so that no search or tab moves it. Breadcrumb: the tab picked from.
 - **Undo and Redo** (the pill's buttons, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
