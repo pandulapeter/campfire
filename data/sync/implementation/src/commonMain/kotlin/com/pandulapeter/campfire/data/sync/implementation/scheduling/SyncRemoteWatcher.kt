@@ -161,10 +161,11 @@ internal class SyncRemoteWatcher(
         val SETTLE_TIME: Duration = 20.seconds
 
         /**
-         * How long a deletion elsewhere holds the run at most: the measured services take about four minutes for a thousand
-         * files, and a run then carries whatever is left in a slice of its own.
+         * How long a deletion elsewhere holds the run at most: Dropbox took 317 s to delete 1,325 files (measured
+         * 2026-12-09), so a library several times that still reaches one run, and a run past the cap carries whatever is
+         * left in a slice of its own.
          */
-        val SETTLE_CAP: Duration = 5.minutes
+        val SETTLE_CAP: Duration = 15.minutes
 
         /**
          * The waits after the feed could not be reached, the last one repeated. The first is short: a single failure on a

@@ -149,10 +149,10 @@ class SyncRemoteWatcherTest {
 
     @Test
     fun `a deletion that never stops is carried by a run once the wait reaches its cap`() = runTest {
-        val world = world(localFiles = (1..100).associate { song(it) to ONE })
+        val world = world(localFiles = (1..200).associate { song(it) to ONE })
         world.synchronizeAndWatch()
         backgroundScope.launch {
-            (1..60).forEach { number ->
+            (1..150).forEach { number ->
                 world.provider.deleteElsewhere(song(number))
                 delay(10.seconds)
             }
