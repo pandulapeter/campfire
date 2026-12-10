@@ -853,22 +853,22 @@
     <string name="backing_bar_no_bass">None</string>
     <string name="backing_bar_typed">Type a chord</string>
     <string name="backing_bar_typed_error">Not a chord</string>
-    <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over the bars of Intro", the name a
+    <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Played over the bars of Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Sung over the bars of %1$s</string>
+    <string name="backing_sung_over">Played over the bars of %1$s</string>
     <string name="backing_no_backing">No backing</string>
-    <string name="backing_sung_over_title">Sung over</string>
+    <string name="backing_sung_over_title">Played over</string>
     <string name="backing_sung_matching">Has this part’s chords</string>
     <string name="backing_grids_groove">Grid’s groove</string>
     <string name="backing_bars_groove">Groove of its bars</string>
     <string name="backing_own_bars">Bars of its own</string>
     <string name="backing_own_bars_description">Hidden bars of this part’s chords, shared by every part with the same chords and no backing.</string>
     <string name="backing_hidden">Not shown in the song</string>
-    <string name="backing_hidden_note">Hidden bars, played only under the parts sung over them</string>
-    <string name="backing_hidden_unsung">No part is sung over them yet</string>
+    <string name="backing_hidden_note">Hidden bars, heard only under the parts played over them</string>
+    <string name="backing_hidden_unsung">No part is played over them yet</string>
     <string name="backing_show_in_song">Show in the song</string>
-    <string name="backing_show_in_song_off">Off, these bars are hidden and play only under the parts sung over them.</string>
+    <string name="backing_show_in_song_off">Off, these bars are hidden and heard only under the parts played over them.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines, the hint of a section with no line yet, Add bars (a grid section) beside Add section, a section sheet's
          rows (another section after it, merged into the one above, the chords of another section copied word by word),
@@ -908,14 +908,14 @@
     <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
          at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
-         grids the parts are sung over. -->
+         grids the parts are played over. -->
     <string name="chart_from_chords">Chart from chords</string>
     <string name="chart_from_chords_bars_per_chord">Bars per chord</string>
     <string name="chart_from_chords_shorter">Shorten %1$s</string>
     <string name="chart_from_chords_longer">Lengthen %1$s</string>
     <string name="chart_from_chords_show">Show the chart in the song</string>
     <string name="chart_from_chords_hidden">Off, the bars stay hidden, and parts with the same chords share them.</string>
-    <string name="chart_from_chords_shared">Sung over the bars of %1$s</string>
+    <string name="chart_from_chords_shared">Played over the bars of %1$s</string>
     <string name="chart_from_chords_suggestion">Make a backing chart from this song’s chords.</string>
     <!-- What a step of the Backing screen's grid can hold, as its dropdown lists it: a name, then the style's token. -->
     <string name="backing_step_choice">%1$s (%2$s)</string>
@@ -1306,11 +1306,11 @@
     <string name="field_problem_unclosed_quote">This quote is never closed, so other ChordPro apps ignore the whole line. Add the closing quote.</string>
     <string name="field_problem_grid_shape_without_cells">A grid can’t have 0 cells, so other ChordPro apps ignore this line and its name. Remove the shape.</string>
     <string name="field_problem_uneven_bar">This bar’s cells don’t divide its beats evenly, unlike the rest of its grid, so its chords fall off the beat.</string>
-    <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s sung over, so none of them is lit while it plays.</string>
-    <string name="field_problem_reserved_grid_label">“none” means no backing, so no part is ever sung over a grid named so. Rename it.</string>
+    <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s played over, so none of them is lit while it plays.</string>
+    <string name="field_problem_reserved_grid_label">“none” means no backing, so no part is ever played over a grid named so. Rename it.</string>
     <string name="field_problem_reserved_groove_label">“none” means no groove, so no groove is ever played by that name. Rename it.</string>
     <string name="field_problem_unknown_grid">No grid has this name, so the backing skips this part.</string>
-    <string name="field_problem_shadowed_grid">A grid above already answers to this name, so parts sung over it play that one. Rename one of them.</string>
+    <string name="field_problem_shadowed_grid">A grid above already answers to this name, so parts played over it play that one. Rename one of them.</string>
     <string name="field_problem_unknown_groove">No groove has this name, so the automatic one plays in its place.</string>
     <string name="field_problem_shadowed_groove">A groove above already has this name, so this one never plays. Rename it.</string>
 

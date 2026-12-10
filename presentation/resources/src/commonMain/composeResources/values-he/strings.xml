@@ -895,19 +895,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">מושר על התיבות של %1$s</string>
+    <string name="backing_sung_over">מנוגן על התיבות של %1$s</string>
     <string name="backing_no_backing">ללא ליווי</string>
-    <string name="backing_sung_over_title">מושר על</string>
+    <string name="backing_sung_over_title">מנוגן על</string>
     <string name="backing_sung_matching">יש בו את האקורדים של חלק זה</string>
     <string name="backing_grids_groove">סגנון הגריד</string>
     <string name="backing_bars_groove">הסגנון של התיבות שלו</string>
     <string name="backing_own_bars">תיבות משלו</string>
     <string name="backing_own_bars_description">תיבות מוסתרות מהאקורדים של חלק זה, משותפות לכל חלק עם אותם אקורדים וללא ליווי.</string>
     <string name="backing_hidden">לא מוצג בשיר</string>
-    <string name="backing_hidden_note">תיבות מוסתרות, מתנגנות רק מתחת לחלקים המושרים עליהן</string>
-    <string name="backing_hidden_unsung">עדיין אף חלק לא מושר עליהן</string>
+    <string name="backing_hidden_note">תיבות מוסתרות, נשמעות רק מתחת לחלקים המנוגנים עליהן</string>
+    <string name="backing_hidden_unsung">עדיין אף חלק לא מנוגן עליהן</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
-    <string name="backing_show_in_song_off">כשהאפשרות כבויה, התיבות האלה מוסתרות ומתנגנות רק מתחת לחלקים המושרים עליהן.</string>
+    <string name="backing_show_in_song_off">כשהאפשרות כבויה, התיבות האלה מוסתרות ונשמעות רק מתחת לחלקים המנוגנים עליהן.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">חזרה</string>
@@ -952,7 +952,7 @@
     <string name="chart_from_chords_longer">הארכת %1$s</string>
     <string name="chart_from_chords_show">הצגת הגריד בשיר</string>
     <string name="chart_from_chords_hidden">כשהאפשרות כבויה, התיבות נשארות מוסתרות, וחלקים עם אותם אקורדים חולקים אותן.</string>
-    <string name="chart_from_chords_shared">מושר על התיבות של %1$s</string>
+    <string name="chart_from_chords_shared">מנוגן על התיבות של %1$s</string>
     <string name="chart_from_chords_suggestion">צור תיבות לליווי מהאקורדים של השיר.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">ערך צעד עבור %1$s</string>
@@ -1344,11 +1344,11 @@
     <string name="field_problem_unclosed_quote">המירכאות האלה לא נסגרות, ולכן אפליקציות ChordPro אחרות מתעלמות מכל השורה. הוסיפו מירכאות סוגרות.</string>
     <string name="field_problem_grid_shape_without_cells">לרשת לא יכולות להיות 0 משבצות, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
     <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הרשת, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
-    <string name="field_problem_sung_chords_unmatched">האקורדים של חלק זה אינם אלה של התיבות שעליהן הוא מושר, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
-    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא מושר על רשת בשם הזה. שנו את שמה.</string>
+    <string name="field_problem_sung_chords_unmatched">האקורדים של חלק זה אינם אלה של התיבות שעליהן הוא מנוגן, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
+    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא מנוגן על רשת בשם הזה. שנו את שמה.</string>
     <string name="field_problem_reserved_groove_label">המילה “none” פירושה ללא סגנון, ולכן אף סגנון לא מתנגן בשם הזה. שנו את שמו.</string>
     <string name="field_problem_unknown_grid">אין רשת בשם הזה, ולכן הליווי מדלג על החלק הזה.</string>
-    <string name="field_problem_shadowed_grid">רשת שמופיעה מעל כבר עונה לשם הזה, ולכן חלקים שמושרים עליו מנגנים אותה. שנו את שמה של אחת מהן.</string>
+    <string name="field_problem_shadowed_grid">רשת שמופיעה מעל כבר עונה לשם הזה, ולכן מתחת לחלקים שמנוגנים עליו נשמעת היא. שנו את שמה של אחת מהן.</string>
     <string name="field_problem_unknown_groove">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
     <string name="field_problem_shadowed_groove">לסגנון שמופיע מעל כבר יש את השם הזה, ולכן הסגנון הזה לעולם לא מתנגן. שנו את שמו.</string>
 

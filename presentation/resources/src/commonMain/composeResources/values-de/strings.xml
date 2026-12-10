@@ -852,19 +852,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Gesungen über die Takte von %1$s</string>
+    <string name="backing_sung_over">Gespielt über die Takte von %1$s</string>
     <string name="backing_no_backing">Keine Begleitung</string>
-    <string name="backing_sung_over_title">Gesungen über</string>
+    <string name="backing_sung_over_title">Gespielt über</string>
     <string name="backing_sung_matching">Hat die Akkorde dieses Teils</string>
     <string name="backing_grids_groove">Stil des Rasters</string>
     <string name="backing_bars_groove">Stil seiner Takte</string>
     <string name="backing_own_bars">Eigene Takte</string>
     <string name="backing_own_bars_description">Verborgene Takte aus den Akkorden dieses Teils, geteilt von jedem Teil mit denselben Akkorden und ohne Begleitung.</string>
     <string name="backing_hidden">Im Lied nicht angezeigt</string>
-    <string name="backing_hidden_note">Verborgene Takte, nur unter den Teilen gespielt, die darüber gesungen werden</string>
-    <string name="backing_hidden_unsung">Noch wird kein Teil darüber gesungen</string>
+    <string name="backing_hidden_note">Verborgene Takte, nur unter den Teilen zu hören, die darüber gespielt werden</string>
+    <string name="backing_hidden_unsung">Noch wird kein Teil darüber gespielt</string>
     <string name="backing_show_in_song">Im Lied anzeigen</string>
-    <string name="backing_show_in_song_off">Aus: Diese Takte sind verborgen und klingen nur unter den Teilen, die darüber gesungen werden.</string>
+    <string name="backing_show_in_song_off">Aus: Diese Takte sind verborgen und klingen nur unter den Teilen, die darüber gespielt werden.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Wiederholen</string>
@@ -908,7 +908,7 @@
     <string name="chart_from_chords_longer">%1$s länger</string>
     <string name="chart_from_chords_show">Raster im Lied anzeigen</string>
     <string name="chart_from_chords_hidden">Aus: Die Takte bleiben verborgen, und Teile mit denselben Akkorden teilen sie sich.</string>
-    <string name="chart_from_chords_shared">Gesungen über die Takte von %1$s</string>
+    <string name="chart_from_chords_shared">Gespielt über die Takte von %1$s</string>
     <string name="chart_from_chords_suggestion">Mach aus den Akkorden des Lieds Takte für die Begleitung.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Schrittwert für %1$s</string>
@@ -1298,11 +1298,11 @@
     <string name="field_problem_unclosed_quote">Dieses Anführungszeichen wird nie geschlossen, daher ignorieren andere ChordPro-Apps die ganze Zeile. Füge das schließende hinzu.</string>
     <string name="field_problem_grid_shape_without_cells">Ein Raster kann nicht 0 Zellen haben, daher ignorieren andere ChordPro-Apps diese Zeile samt Namen. Entferne die Form.</string>
     <string name="field_problem_uneven_bar">Die Zellen dieses Takts teilen seine Schläge nicht gleichmäßig auf, anders als der Rest des Rasters, daher fallen seine Akkorde neben den Schlag.</string>
-    <string name="field_problem_sung_chords_unmatched">Die Akkorde dieses Teils sind nicht die der Takte, über die er gesungen wird, daher leuchtet keiner davon auf, während er spielt.</string>
-    <string name="field_problem_reserved_grid_label">„none“ bedeutet keine Begleitung, daher wird kein Teil über ein so benanntes Raster gesungen. Benenne es um.</string>
+    <string name="field_problem_sung_chords_unmatched">Die Akkorde dieses Teils sind nicht die der Takte, über die er gespielt wird, daher leuchtet keiner davon auf, während er spielt.</string>
+    <string name="field_problem_reserved_grid_label">„none“ bedeutet keine Begleitung, daher wird kein Teil über ein so benanntes Raster gespielt. Benenne es um.</string>
     <string name="field_problem_reserved_groove_label">„none“ bedeutet kein Stil, daher wird nie ein Stil unter diesem Namen gespielt. Benenne ihn um.</string>
     <string name="field_problem_unknown_grid">Kein Raster hat diesen Namen, daher überspringt die Begleitung diesen Teil.</string>
-    <string name="field_problem_shadowed_grid">Ein Raster weiter oben hört bereits auf diesen Namen, daher spielen darüber gesungene Teile jenes. Benenne eines der beiden um.</string>
+    <string name="field_problem_shadowed_grid">Ein Raster weiter oben hört bereits auf diesen Namen, daher erklingt unter Teilen, die darüber gespielt werden, jenes. Benenne eines der beiden um.</string>
     <string name="field_problem_unknown_groove">Kein Stil hat diesen Namen, daher spielt an seiner Stelle der automatische.</string>
     <string name="field_problem_shadowed_groove">Ein Stil weiter oben hat bereits diesen Namen, daher spielt dieser nie. Benenne ihn um.</string>
 

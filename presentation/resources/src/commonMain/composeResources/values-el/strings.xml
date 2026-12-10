@@ -852,19 +852,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Τραγουδιέται πάνω στα μέτρα του %1$s</string>
+    <string name="backing_sung_over">Παίζεται πάνω στα μέτρα του %1$s</string>
     <string name="backing_no_backing">Χωρίς συνοδεία</string>
-    <string name="backing_sung_over_title">Τραγουδιέται πάνω σε</string>
+    <string name="backing_sung_over_title">Παίζεται πάνω σε</string>
     <string name="backing_sung_matching">Έχει τις συγχορδίες αυτού του μέρους</string>
     <string name="backing_grids_groove">Στιλ του πλέγματος</string>
     <string name="backing_bars_groove">Στιλ των μέτρων του</string>
     <string name="backing_own_bars">Δικά του μέτρα</string>
     <string name="backing_own_bars_description">Κρυφά μέτρα από τις συγχορδίες αυτού του μέρους, κοινά σε κάθε μέρος με τις ίδιες συγχορδίες και χωρίς συνοδεία.</string>
     <string name="backing_hidden">Δεν εμφανίζεται στο τραγούδι</string>
-    <string name="backing_hidden_note">Κρυφά μέτρα, παίζουν μόνο κάτω από τα μέρη που τραγουδιούνται πάνω τους</string>
-    <string name="backing_hidden_unsung">Κανένα μέρος δεν τραγουδιέται ακόμα πάνω τους</string>
+    <string name="backing_hidden_note">Κρυφά μέτρα, ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους</string>
+    <string name="backing_hidden_unsung">Κανένα μέρος δεν παίζεται ακόμα πάνω τους</string>
     <string name="backing_show_in_song">Εμφάνιση στο τραγούδι</string>
-    <string name="backing_show_in_song_off">Όταν είναι ανενεργό, αυτά τα μέτρα είναι κρυφά και παίζουν μόνο κάτω από τα μέρη που τραγουδιούνται πάνω τους.</string>
+    <string name="backing_show_in_song_off">Όταν είναι ανενεργό, αυτά τα μέτρα είναι κρυφά και ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Επανάληψη</string>
@@ -908,7 +908,7 @@
     <string name="chart_from_chords_longer">Επιμήκυνση %1$s</string>
     <string name="chart_from_chords_show">Εμφάνιση του πλέγματος στο τραγούδι</string>
     <string name="chart_from_chords_hidden">Όταν είναι ανενεργό, τα μέτρα μένουν κρυφά και τα μέρη με τις ίδιες συγχορδίες τα μοιράζονται.</string>
-    <string name="chart_from_chords_shared">Τραγουδιέται πάνω στα μέτρα του %1$s</string>
+    <string name="chart_from_chords_shared">Παίζεται πάνω στα μέτρα του %1$s</string>
     <string name="chart_from_chords_suggestion">Φτιάξε μέτρα για τη συνοδεία από τις συγχορδίες του τραγουδιού.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Τιμή βήματος για %1$s</string>
@@ -1298,11 +1298,11 @@
     <string name="field_problem_unclosed_quote">Αυτά τα εισαγωγικά δεν κλείνουν ποτέ, οπότε άλλες εφαρμογές ChordPro αγνοούν όλη τη γραμμή. Προσθέστε τα εισαγωγικά που κλείνουν.</string>
     <string name="field_problem_grid_shape_without_cells">Ένα πλέγμα δεν μπορεί να έχει 0 κελιά, οπότε άλλες εφαρμογές ChordPro αγνοούν αυτή τη γραμμή και το όνομά της. Αφαιρέστε το σχήμα.</string>
     <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χρόνους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
-    <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία τραγουδιέται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
-    <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν τραγουδιέται πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
+    <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία παίζεται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
+    <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν παίζεται πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
     <string name="field_problem_reserved_groove_label">Το «none» σημαίνει χωρίς στιλ, οπότε κανένα στιλ δεν παίζεται ποτέ με αυτό το όνομα. Μετονομάστε το.</string>
     <string name="field_problem_unknown_grid">Κανένα πλέγμα δεν έχει αυτό το όνομα, οπότε η συνοδεία παραλείπει αυτό το μέρος.</string>
-    <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω απαντά ήδη σε αυτό το όνομα, οπότε τα μέρη που τραγουδιούνται πάνω του παίζουν εκείνο. Μετονομάστε ένα από τα δύο.</string>
+    <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω απαντά ήδη σε αυτό το όνομα, οπότε κάτω από τα μέρη που παίζονται πάνω του ακούγεται εκείνο. Μετονομάστε ένα από τα δύο.</string>
     <string name="field_problem_unknown_groove">Κανένα στιλ δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει το αυτόματο.</string>
     <string name="field_problem_shadowed_groove">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονομάστε το.</string>
 

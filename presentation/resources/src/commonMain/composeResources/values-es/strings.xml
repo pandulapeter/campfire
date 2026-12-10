@@ -852,19 +852,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Cantada sobre los compases de %1$s</string>
+    <string name="backing_sung_over">Se toca sobre los compases de %1$s</string>
     <string name="backing_no_backing">Sin base</string>
-    <string name="backing_sung_over_title">Cantada sobre</string>
+    <string name="backing_sung_over_title">Se toca sobre</string>
     <string name="backing_sung_matching">Tiene los acordes de esta parte</string>
     <string name="backing_grids_groove">Estilo de la cuadrícula</string>
     <string name="backing_bars_groove">Estilo de sus compases</string>
     <string name="backing_own_bars">Compases propios</string>
     <string name="backing_own_bars_description">Compases ocultos con los acordes de esta parte, compartidos por cada parte con los mismos acordes y sin base.</string>
     <string name="backing_hidden">No se muestra en la canción</string>
-    <string name="backing_hidden_note">Compases ocultos, suenan solo bajo las partes que se cantan sobre ellos</string>
-    <string name="backing_hidden_unsung">Aún no se canta ninguna parte sobre ellos</string>
+    <string name="backing_hidden_note">Compases ocultos, suenan solo bajo las partes que se tocan sobre ellos</string>
+    <string name="backing_hidden_unsung">Aún no se toca ninguna parte sobre ellos</string>
     <string name="backing_show_in_song">Mostrar en la canción</string>
-    <string name="backing_show_in_song_off">Desactivado, estos compases están ocultos y solo suenan bajo las partes que se cantan sobre ellos.</string>
+    <string name="backing_show_in_song_off">Desactivado, estos compases están ocultos y solo suenan bajo las partes que se tocan sobre ellos.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetir</string>
@@ -908,7 +908,7 @@
     <string name="chart_from_chords_longer">Alargar %1$s</string>
     <string name="chart_from_chords_show">Mostrar la cuadrícula en la canción</string>
     <string name="chart_from_chords_hidden">Desactivado, los compases quedan ocultos y las partes con los mismos acordes los comparten.</string>
-    <string name="chart_from_chords_shared">Cantada sobre los compases de %1$s</string>
+    <string name="chart_from_chords_shared">Se toca sobre los compases de %1$s</string>
     <string name="chart_from_chords_suggestion">Haz compases para el acompañamiento con los acordes de la canción.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valor de paso para %1$s</string>
@@ -1298,11 +1298,11 @@
     <string name="field_problem_unclosed_quote">Estas comillas nunca se cierran, así que otras apps de ChordPro ignoran toda la línea. Añade las comillas de cierre.</string>
     <string name="field_problem_grid_shape_without_cells">Una cuadrícula no puede tener 0 celdas, así que otras apps de ChordPro ignoran esta línea y su nombre. Quita la forma.</string>
     <string name="field_problem_uneven_bar">Las celdas de este compás no dividen sus tiempos por igual, a diferencia del resto de la rejilla, así que sus acordes caen fuera del tiempo.</string>
-    <string name="field_problem_sung_chords_unmatched">Los acordes de esta parte no son los de los compases sobre los que se canta, así que ninguno se ilumina mientras suena.</string>
-    <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna parte se canta sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
+    <string name="field_problem_sung_chords_unmatched">Los acordes de esta parte no son los de los compases sobre los que se toca, así que ninguno se ilumina mientras suena.</string>
+    <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna parte se toca sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
     <string name="field_problem_reserved_groove_label">«none» significa sin estilo, así que ningún estilo suena nunca con ese nombre. Cámbiale el nombre.</string>
     <string name="field_problem_unknown_grid">Ninguna cuadrícula tiene este nombre, así que la base se salta esta parte.</string>
-    <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya responde a este nombre, así que las partes cantadas sobre él tocan esa. Cámbiale el nombre a una de las dos.</string>
+    <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya responde a este nombre, así que bajo las partes que se tocan sobre él suena esa. Cámbiale el nombre a una de las dos.</string>
     <string name="field_problem_unknown_groove">Ningún estilo tiene este nombre, así que en su lugar suena el automático.</string>
     <string name="field_problem_shadowed_groove">Un estilo de más arriba ya tiene este nombre, así que este nunca suena. Cámbiale el nombre.</string>
 

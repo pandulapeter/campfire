@@ -853,19 +853,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Cantada sobre os compassos de %1$s</string>
+    <string name="backing_sung_over">Tocada sobre os compassos de %1$s</string>
     <string name="backing_no_backing">Sem base</string>
-    <string name="backing_sung_over_title">Cantada sobre</string>
+    <string name="backing_sung_over_title">Tocada sobre</string>
     <string name="backing_sung_matching">Tem os acordes desta parte</string>
     <string name="backing_grids_groove">Estilo da grade</string>
     <string name="backing_bars_groove">Estilo dos seus compassos</string>
     <string name="backing_own_bars">Compassos próprios</string>
     <string name="backing_own_bars_description">Compassos ocultos com os acordes desta parte, compartilhados por qualquer parte com os mesmos acordes e sem base.</string>
     <string name="backing_hidden">Não aparece na música</string>
-    <string name="backing_hidden_note">Compassos ocultos, tocados só sob as partes cantadas sobre eles</string>
-    <string name="backing_hidden_unsung">Nenhuma parte é cantada sobre eles ainda</string>
+    <string name="backing_hidden_note">Compassos ocultos, tocados só sob as partes tocadas sobre eles</string>
+    <string name="backing_hidden_unsung">Nenhuma parte é tocada sobre eles ainda</string>
     <string name="backing_show_in_song">Mostrar na música</string>
-    <string name="backing_show_in_song_off">Desativado, estes compassos ficam ocultos e só tocam sob as partes cantadas sobre eles.</string>
+    <string name="backing_show_in_song_off">Desativado, estes compassos ficam ocultos e só tocam sob as partes tocadas sobre eles.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetir</string>
@@ -909,7 +909,7 @@
     <string name="chart_from_chords_longer">Alongar %1$s</string>
     <string name="chart_from_chords_show">Mostrar a grade na música</string>
     <string name="chart_from_chords_hidden">Desativado, os compassos ficam ocultos, e as partes com os mesmos acordes os compartilham.</string>
-    <string name="chart_from_chords_shared">Cantada sobre os compassos de %1$s</string>
+    <string name="chart_from_chords_shared">Tocada sobre os compassos de %1$s</string>
     <string name="chart_from_chords_suggestion">Transforme os acordes da música em compassos para o acompanhamento.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valor do passo para %1$s</string>
@@ -1299,11 +1299,11 @@
     <string name="field_problem_unclosed_quote">Estas aspas nunca são fechadas, por isso outras apps de ChordPro ignoram a linha inteira. Acrescente as aspas de fecho.</string>
     <string name="field_problem_grid_shape_without_cells">Uma grelha não pode ter 0 células, por isso outras apps de ChordPro ignoram esta linha e o seu nome. Remova a forma.</string>
     <string name="field_problem_uneven_bar">As células deste compasso não dividem os seus tempos por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
-    <string name="field_problem_sung_chords_unmatched">Os acordes desta parte não são os dos compassos sobre os quais é cantada, por isso nenhum se acende enquanto toca.</string>
-    <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma parte é cantada sobre uma grelha com este nome. Mude-lhe o nome.</string>
+    <string name="field_problem_sung_chords_unmatched">Os acordes desta parte não são os dos compassos sobre os quais é tocada, por isso nenhum se acende enquanto toca.</string>
+    <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma parte é tocada sobre uma grelha com este nome. Mude-lhe o nome.</string>
     <string name="field_problem_reserved_groove_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Mude-lhe o nome.</string>
     <string name="field_problem_unknown_grid">Nenhuma grelha tem este nome, por isso a base salta esta parte.</string>
-    <string name="field_problem_shadowed_grid">Uma grelha mais acima já responde a este nome, por isso as partes cantadas sobre ele tocam essa. Mude o nome a uma delas.</string>
+    <string name="field_problem_shadowed_grid">Uma grelha mais acima já responde a este nome, por isso é essa que soa sob as partes tocadas sobre ele. Mude o nome a uma delas.</string>
     <string name="field_problem_unknown_groove">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>
     <string name="field_problem_shadowed_groove">Um estilo mais acima já tem este nome, por isso este nunca toca. Mude-lhe o nome.</string>
 

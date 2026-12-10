@@ -46,20 +46,22 @@ them to its draft and player); they live here so that an interactive editor of a
   dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
 - **A song's sections** (the editor's Visual pane) are drawn and edited by `ui/visual`, which reuses the lane's section
   for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):
-  Sung over (No backing, writing `none` where a hidden grid's label would bind the part otherwise, then the grids a name
+  Played over (No backing, writing `none` where a hidden grid's label would bind the part otherwise, then the grids a name
   finds, matching ones first and marked, `sungChoicesOf`), Times and
   Groove while sung over one, Bars of its own where it has chords (a hidden grid named for it, a bar per chord, sung by
   it and every part of its chords with no backing). Its parts are `SongPart`s (`songPartsOf`), named as the song view
   names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
   words), lit with the pass heard (`litSungOf`). An edit the chart offers rather than makes is a `SuggestionRow` (a
   quiet line and its button): a grid's chords some lyric parts have (`SungSuggestionRow`), Chart from chords.
-- **Words**: here, in the Visual pane, and in their sheets a chart is made of bars, and a part is "sung over the bars of"
-  one; "grid" is left to Text's Shortcuts, the reader, and the format.
+- **Words**: here, in the Visual pane, and in their sheets a chart is made of bars, and a part is "played over the bars
+  of" one, never "sung" (not every part is sung); "grid" is left to Text's Shortcuts, the reader, and the format. The
+  code and the format keep "sung over" (`x_campfire_over`).
 - **A grid's title** (`sectionTitleOf`) is its label, else the song section holding it as the song names it (the first
   unlabelled grid there only, `gridTitlesOf`; a draft's grids have none), else "Section N": on its head, its sheet, the
-  suggestion, the "Sung over the bars of" note, and the sung-over sheet's rows (`SungChoice.title`; `name` is written) alike.
-- **A hidden grid's head** has an eye crossed out, "Hidden bars, played only under the parts sung over them"
-  (`backing_hidden_note`; `backing_hidden` stays Text's action), and "No part is sung over them yet" where nothing is; its sheet's Show in the song (a song only, `isShown`) says when off that it plays only under the parts sung over it.
+  suggestion, the "Played over the bars of" note, and the sung-over sheet's rows (`SungChoice.title`; `name` is written) alike.
+- **A hidden grid's head** has an eye crossed out, "Hidden bars, heard only under the parts played over them"
+  (`backing_hidden_note`; `backing_hidden` stays Text's action), and "No part is played over them yet" where nothing is;
+  its sheet's Show in the song (a song only, `isShown`) says when off that it is heard only under the parts played over it.
 - Removing a section's last bar removes the section (never the lane's last bar).
 - **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
   only one wider than a row shrinks its text (to ¾), then wraps it. A name is never ellipsized.

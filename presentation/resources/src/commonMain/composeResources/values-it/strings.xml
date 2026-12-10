@@ -852,19 +852,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Cantata sulle battute di %1$s</string>
+    <string name="backing_sung_over">Suonata sulle battute di %1$s</string>
     <string name="backing_no_backing">Nessuna base</string>
-    <string name="backing_sung_over_title">Cantata su</string>
+    <string name="backing_sung_over_title">Suonata su</string>
     <string name="backing_sung_matching">Ha gli accordi di questa parte</string>
     <string name="backing_grids_groove">Stile della griglia</string>
     <string name="backing_bars_groove">Stile delle sue battute</string>
     <string name="backing_own_bars">Battute proprie</string>
     <string name="backing_own_bars_description">Battute nascoste con gli accordi di questa parte, condivise da ogni parte con gli stessi accordi e senza base.</string>
     <string name="backing_hidden">Non mostrata nella canzone</string>
-    <string name="backing_hidden_note">Battute nascoste, suonate solo sotto le parti cantate su di esse</string>
-    <string name="backing_hidden_unsung">Ancora nessuna parte vi è cantata sopra</string>
+    <string name="backing_hidden_note">Battute nascoste, suonate solo sotto le parti suonate su di esse</string>
+    <string name="backing_hidden_unsung">Ancora nessuna parte vi è suonata sopra</string>
     <string name="backing_show_in_song">Mostra nella canzone</string>
-    <string name="backing_show_in_song_off">Se disattivato, queste battute sono nascoste e suonano solo sotto le parti cantate su di esse.</string>
+    <string name="backing_show_in_song_off">Se disattivato, queste battute sono nascoste e suonano solo sotto le parti suonate su di esse.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Ripeti</string>
@@ -908,7 +908,7 @@
     <string name="chart_from_chords_longer">Allunga %1$s</string>
     <string name="chart_from_chords_show">Mostra la griglia nella canzone</string>
     <string name="chart_from_chords_hidden">Se disattivato, le battute restano nascoste e le parti con gli stessi accordi le condividono.</string>
-    <string name="chart_from_chords_shared">Cantata sulle battute di %1$s</string>
+    <string name="chart_from_chords_shared">Suonata sulle battute di %1$s</string>
     <string name="chart_from_chords_suggestion">Ricava le battute per l’accompagnamento dagli accordi della canzone.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valore del passo per %1$s</string>
@@ -1298,11 +1298,11 @@
     <string name="field_problem_unclosed_quote">Queste virgolette non vengono mai chiuse, quindi altre app ChordPro ignorano l’intera riga. Aggiungi le virgolette di chiusura.</string>
     <string name="field_problem_grid_shape_without_cells">Una griglia non può avere 0 celle, quindi altre app ChordPro ignorano questa riga e il suo nome. Rimuovi la forma.</string>
     <string name="field_problem_uneven_bar">Le celle di questa battuta non dividono i suoi movimenti in modo uniforme, a differenza del resto della griglia, quindi i suoi accordi cadono fuori tempo.</string>
-    <string name="field_problem_sung_chords_unmatched">Gli accordi di questa parte non sono quelli delle battute su cui è cantata, quindi nessuno si illumina mentre suona.</string>
-    <string name="field_problem_reserved_grid_label">«none» significa nessuna base, quindi nessuna parte viene cantata su una griglia con questo nome. Rinominala.</string>
+    <string name="field_problem_sung_chords_unmatched">Gli accordi di questa parte non sono quelli delle battute su cui è suonata, quindi nessuno si illumina mentre suona.</string>
+    <string name="field_problem_reserved_grid_label">«none» significa nessuna base, quindi nessuna parte viene suonata su una griglia con questo nome. Rinominala.</string>
     <string name="field_problem_reserved_groove_label">«none» significa nessuno stile, quindi nessuno stile suona mai con questo nome. Rinominalo.</string>
     <string name="field_problem_unknown_grid">Nessuna griglia ha questo nome, quindi la base salta questa parte.</string>
-    <string name="field_problem_shadowed_grid">Una griglia più in alto risponde già a questo nome, quindi le parti cantate su di esso suonano quella. Rinominane una.</string>
+    <string name="field_problem_shadowed_grid">Una griglia più in alto risponde già a questo nome, quindi sotto le parti suonate su di esso suona quella. Rinominane una.</string>
     <string name="field_problem_unknown_groove">Nessuno stile ha questo nome, quindi al suo posto suona quello automatico.</string>
     <string name="field_problem_shadowed_groove">Uno stile più in alto ha già questo nome, quindi questo non suona mai. Rinominalo.</string>
 

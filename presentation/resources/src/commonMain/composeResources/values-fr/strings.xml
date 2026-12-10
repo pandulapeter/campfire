@@ -855,19 +855,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Chantée sur les mesures de %1$s</string>
+    <string name="backing_sung_over">Jouée sur les mesures de %1$s</string>
     <string name="backing_no_backing">Sans accompagnement</string>
-    <string name="backing_sung_over_title">Chantée sur</string>
+    <string name="backing_sung_over_title">Jouée sur</string>
     <string name="backing_sung_matching">A les accords de cette partie</string>
     <string name="backing_grids_groove">Style de la grille</string>
     <string name="backing_bars_groove">Style de ses mesures</string>
     <string name="backing_own_bars">Mesures à elle</string>
     <string name="backing_own_bars_description">Mesures masquées des accords de cette partie, partagées par toute partie aux mêmes accords sans accompagnement.</string>
     <string name="backing_hidden">Non affichée dans la chanson</string>
-    <string name="backing_hidden_note">Mesures masquées, jouées seulement sous les parties chantées dessus</string>
-    <string name="backing_hidden_unsung">Aucune partie n’est encore chantée dessus</string>
+    <string name="backing_hidden_note">Mesures masquées, jouées seulement sous les parties jouées dessus</string>
+    <string name="backing_hidden_unsung">Aucune partie n’est encore jouée dessus</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
-    <string name="backing_show_in_song_off">Désactivé, ces mesures sont masquées et ne jouent que sous les parties chantées dessus.</string>
+    <string name="backing_show_in_song_off">Désactivé, ces mesures sont masquées et ne jouent que sous les parties jouées dessus.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Répéter</string>
@@ -911,7 +911,7 @@
     <string name="chart_from_chords_longer">Allonger %1$s</string>
     <string name="chart_from_chords_show">Afficher la grille dans la chanson</string>
     <string name="chart_from_chords_hidden">Désactivé, les mesures restent masquées, et les parties aux mêmes accords les partagent.</string>
-    <string name="chart_from_chords_shared">Chantée sur les mesures de %1$s</string>
+    <string name="chart_from_chords_shared">Jouée sur les mesures de %1$s</string>
     <string name="chart_from_chords_suggestion">Crée des mesures d’accompagnement à partir des accords de la chanson.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valeur de pas pour %1$s</string>
@@ -1302,11 +1302,11 @@
     <string name="field_problem_unclosed_quote">Ce guillemet n’est jamais fermé, d’autres apps ChordPro ignorent donc toute la ligne. Ajoutez le guillemet fermant.</string>
     <string name="field_problem_grid_shape_without_cells">Une grille ne peut pas avoir 0 case, d’autres apps ChordPro ignorent donc cette ligne et son nom. Retirez la forme.</string>
     <string name="field_problem_uneven_bar">Les cases de cette mesure ne divisent pas ses temps de façon égale, contrairement au reste de la grille, ses accords tombent donc à côté du temps.</string>
-    <string name="field_problem_sung_chords_unmatched">Les accords de cette partie ne sont pas ceux des mesures sur lesquelles elle est chantée, aucun ne s’allume donc pendant qu’elle joue.</string>
-    <string name="field_problem_reserved_grid_label">« none » signifie sans accompagnement, aucune partie n’est donc chantée sur une grille ainsi nommée. Renommez-la.</string>
+    <string name="field_problem_sung_chords_unmatched">Les accords de cette partie ne sont pas ceux des mesures sur lesquelles elle est jouée, aucun ne s’allume donc pendant qu’elle joue.</string>
+    <string name="field_problem_reserved_grid_label">« none » signifie sans accompagnement, aucune partie n’est donc jouée sur une grille ainsi nommée. Renommez-la.</string>
     <string name="field_problem_reserved_groove_label">« none » signifie aucun style, aucun style n’est donc jamais joué sous ce nom. Renommez-le.</string>
     <string name="field_problem_unknown_grid">Aucune grille ne porte ce nom, l’accompagnement saute donc cette partie.</string>
-    <string name="field_problem_shadowed_grid">Une grille plus haut répond déjà à ce nom, les parties chantées sur ce nom jouent donc celle-là. Renommez l’une des deux.</string>
+    <string name="field_problem_shadowed_grid">Une grille plus haut répond déjà à ce nom, c’est donc elle qui sonne sous les parties jouées sur ce nom. Renommez l’une des deux.</string>
     <string name="field_problem_unknown_groove">Aucun style ne porte ce nom, c’est donc le style automatique qui joue à sa place.</string>
     <string name="field_problem_shadowed_groove">Un style plus haut porte déjà ce nom, celui-ci ne joue donc jamais. Renommez-le.</string>
 
