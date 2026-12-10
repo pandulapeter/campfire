@@ -11,11 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -23,12 +25,17 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_groove
@@ -41,8 +48,10 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_insert_title
 import com.pandulapeter.campfire.presentation.resources.song_editor_show_shortcuts
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -160,6 +169,21 @@ internal class BackingTextTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun `on a desktop an M typed into a field of Text plays nothing`() = runAppTest(window = TestWindow.DESKTOP, platform = ImpersonatedPlatform.WINDOWS) {
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(draftField()).performMouseInput { click() }
+        waitForIdle()
+        // A bare key-down, as the desktop sends one before the event that types the character.
+        onRoot().performKeyInput { pressKey(Key.M) }
+        waitForIdle()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        assertTrue(metronome.playback.value !is MetronomePlayback.Playing, "An M typed into the draft played the backing.")
     }
 
     private fun AppTestScope.openMenuEntry(title: StringResource) {

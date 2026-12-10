@@ -236,12 +236,11 @@ class MetronomeController(
     /**
      * The keyboard's way to [toggleMetronome], asked from the desktop window and the web page: M on the Metronome tab and on
      * the song details screen, and on the Backing screen and the editor's Backing page the backing's play and stop instead, as M is the play button's
-     * key wherever it is; while nothing is drawn over any of them and no tempo is being typed. Pedals send only arrows,
-     * so this is for keyboards. Answers whether it did, so that anywhere else the key is left alone.
+     * key wherever it is; while nothing is drawn over any of them and nothing is being typed ([isKeyHeard]). Pedals send
+     * only arrows, so this is for keyboards. Answers whether it did, so that anywhere else the key is left alone.
      */
     fun toggleMetronomeByKey(): Boolean {
-        val overlayState = dialogHost.overlayState
-        if (dialogHost.visibleDialog.value != null || overlayState.isAnyMenuOpen || overlayState.isValueBeingTyped) return false
+        if (!isKeyHeard()) return false
         when (val top = backStack.lastOrNull()) {
             CampfireDestination.Metronome -> toggleMetronome()
             // A preview shows no metronome, so nothing would be on screen to stop the click with.
@@ -260,6 +259,9 @@ class MetronomeController(
         return true
     }
 
+    /** Whether a plain key is the app's: nothing over the screen, nothing typed (the desktop and iOS type an `m` after its key-down). */
+    private fun isKeyHeard() = dialogHost.visibleDialog.value == null && dialogHost.overlayState.run { !isAnyMenuOpen && !isValueBeingTyped && !isTextBeingTyped }
+
     /** Undoes the last edit of the Backing screen on top, from its keys; answers whether there was one. */
     fun undoBacking() = backingSessionOnTop()?.undo() == true
 
@@ -273,8 +275,7 @@ class MetronomeController(
      * hears its own T, wherever its tempo chip is (`songKeyboardShortcuts`), so this answers only the tab.
      */
     fun tapTempoByKey(): Boolean {
-        val overlayState = dialogHost.overlayState
-        if (dialogHost.visibleDialog.value != null || overlayState.isAnyMenuOpen || overlayState.isValueBeingTyped) return false
+        if (!isKeyHeard()) return false
         if (backStack.lastOrNull() != CampfireDestination.Metronome) return false
         keyTapTempo.tap()?.let { bpm -> updateMetronomeSettings { copy(bpm = MetronomePattern.coerceBpm(bpm)) } }
         return true

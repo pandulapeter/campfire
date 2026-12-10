@@ -89,7 +89,7 @@ clock with the metronome" rules:
 - The notification names what is heard (`metronomeNotificationTitleOf`, tested): the song, else the backing while one
   plays, else the metronome.
 - M (tab and song, not an import preview) toggles it on desktop and web, and on the Backing screen and the editor's Backing pane the backing (the
-  Shortcuts sheet's Backing group), under no dialog or menu, only on a held key's first press (never Space, which a
+  Shortcuts sheet's Backing group), under no dialog or menu and with no field typed into, only on a held key's first press (never Space, which a
   focused button takes as its press). T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
   its own screen, wherever its dock's tempo chip is.
 
