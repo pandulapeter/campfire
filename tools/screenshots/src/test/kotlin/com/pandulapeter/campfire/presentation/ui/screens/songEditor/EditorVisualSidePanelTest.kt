@@ -19,19 +19,21 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * The editor's Visual pane in a desktop's window: the song and the side panel holding its groove stand side by side,
- * the song from the top beside it; narrowed under 840 dp of the interface (the desktop's interface is drawn smaller, so
+ * The editor's Visual pane in a desktop's window: the song and the side panel holding its card and its groove stand side
+ * by side; narrowed under 840 dp of the interface (the desktop's interface is drawn smaller, so
  * that is a narrower window than 840 of the test's), the panel goes and the groove heads the song again.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -42,7 +44,9 @@ internal class EditorVisualSidePanelTest {
         val line = requireNotNull(boundsOf(LINE))
         val groove = requireNotNull(boundsOf(string(Res.string.backing_groove)))
         assertTrue(groove.left >= line.right, "The groove ($groove) did not stand beside the song ($line).")
-        assertTrue(line.top < groove.top, "The song ($line) stood under the panel's groove ($groove) rather than beside it.")
+        // The panel heads nothing of the song: the song's card stands in it too, beside the song rather than above it.
+        val card = requireNotNull(onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().firstOrNull()?.boundsInRoot)
+        assertTrue(card.left >= line.right, "The song's card ($card) stood above the song ($line) rather than beside it.")
     }
 
     @Test
