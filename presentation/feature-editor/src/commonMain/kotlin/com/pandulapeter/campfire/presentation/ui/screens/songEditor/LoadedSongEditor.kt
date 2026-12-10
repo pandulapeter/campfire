@@ -345,7 +345,7 @@ internal fun LoadedSongEditor(
         // The panes take what the app bar and the toggle above them leave, rather than the whole window: a Column
         // measures a child that does not weigh anything against an unbounded height, and a song longer than the
         // screen then lays the field out past the bottom edge of it instead of scrolling inside it.
-        val backing = rememberEditorBacking(textFieldState, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController)
+        val backing = rememberEditorBacking(textFieldState, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor)
         EditorPaneLayout(modifier = Modifier.weight(1f).fillMaxWidth(), panes = panes, editor = editor, preview = preview) { paneModifier ->
             if (backing != null) {
                 EditorBackingPage(

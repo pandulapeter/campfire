@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -41,13 +42,16 @@ import com.pandulapeter.campfire.presentation.ui.workbench.GrooveFold
 /**
  * The editor's Visual pane as the editor keeps it while its panes change places: the [session] editing and playing
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
- * scrolled to, whether the groove and tempo are folded, and Chart from chords' sheet while it is open.
+ * scrolled to, whether the groove and tempo are folded, Chart from chords' sheet while it is open, and what takes the
+ * focus as a line of the pane stops being typed into ([typingEndFocus], the editor's own target, so its keys are heard
+ * again).
  */
 @Stable
 internal class EditorBacking(
     val field: EditorBackingField,
     val session: BackingSession,
     private val builtIns: List<Pair<String, BackingStyle>>,
+    val typingEndFocus: FocusRequester,
 ) {
     val scrollState = ScrollState(0)
 
@@ -130,6 +134,7 @@ internal fun rememberEditorBacking(
     notation: UserPreferences.Notation,
     grooves: BackingGrooves,
     controller: MetronomeController,
+    typingEndFocus: FocusRequester,
 ): EditorBacking? {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -147,6 +152,6 @@ internal fun rememberEditorBacking(
             field = field,
         )
         // The draft is the song's whole text at its own tempo, as Save will write it.
-        EditorBacking(field = field, session = BackingSession(draft = draft, player = controller.backingPlayer), builtIns = read)
+        EditorBacking(field = field, session = BackingSession(draft = draft, player = controller.backingPlayer), builtIns = read, typingEndFocus = typingEndFocus)
     }
 }

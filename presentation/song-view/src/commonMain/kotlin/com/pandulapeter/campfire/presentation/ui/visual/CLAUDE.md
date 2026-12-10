@@ -34,7 +34,8 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   being the editor's content padding). Each chord stays over its letters (`ChordProLyricWords`); brackets typed are left out. Enter splits the
   line, the caret going to the new one; Backspace at the start (heard through a zero width space before the words,
   `VisualLineFieldState`) joins it to the lyric line right above in its part (`joinedLineOf`). Typing ends at a press
-  outside the line, Escape, or the touch keyboard put away. The field draws the line as typed until the draft catches
+  outside the line, Escape, or the touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`)
+  so its keys (Undo) are heard. The field draws the line as typed until the draft catches
   up, so nothing typed is put back; a change from elsewhere (an undo) is followed.
 - **A line's gestures are one detector** (`lyricLineGestures`), so a tap and a drag never both take a press, and a
   press moved more up or down than sideways is the page's scroll. It hears a press before a field does, so a typed

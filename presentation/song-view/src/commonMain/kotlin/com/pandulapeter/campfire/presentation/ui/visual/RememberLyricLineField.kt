@@ -46,7 +46,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * ([rememberKeptAboveKeyboard]). Typing ends as the field
  * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
  * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
- * to type with would keep its caret.
+ * to type with would keep its caret. The focus goes to the editor's own target ([LocalTypingEndFocus]), so its keys are
+ * heard again.
  */
 @Composable
 internal fun rememberLyricLineField(
@@ -60,6 +61,8 @@ internal fun rememberLyricLineField(
     val session = remember(state) { editing.session }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val endFocus = LocalTypingEndFocus.current
+    val endTyping: () -> Unit = { if (endFocus != null) endFocus.requestFocus() else focusManager.clearFocus() }
     val keyboard = LocalSoftwareKeyboardController.current
     val overlayState = LocalOverlayState.current
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -71,7 +74,7 @@ internal fun rememberLyricLineField(
     DisposableEffect(overlayState, state) {
         overlayState.onValueTypingStarted(
             bounds = { coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero },
-            onEnd = { focusManager.clearFocus() },
+            onEnd = endTyping,
         )
         onDispose { overlayState.onValueTypingEnded() }
     }
@@ -80,7 +83,7 @@ internal fun rememberLyricLineField(
     val isImeVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
     var hasImeBeenVisible by remember(state) { mutableStateOf(false) }
     LaunchedEffect(isImeVisible) {
-        if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) focusManager.clearFocus()
+        if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) endTyping()
     }
     val currentOnEdited by rememberUpdatedState(onEdited)
     val currentOnSplit by rememberUpdatedState(onSplit)
@@ -98,7 +101,7 @@ internal fun rememberLyricLineField(
                 // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
                 // which would leave the editor rather than the line.
                 if (keyEvent.key != Key.Escape) return@onPreviewKeyEvent false
-                if (keyEvent.type == KeyEventType.KeyUp) focusManager.clearFocus()
+                if (keyEvent.type == KeyEventType.KeyUp) endTyping()
                 true
             }
     }

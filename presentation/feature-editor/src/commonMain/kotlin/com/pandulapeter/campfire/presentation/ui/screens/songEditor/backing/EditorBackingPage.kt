@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -39,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingEdits
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingTempoPart
@@ -54,7 +56,8 @@ import kotlinx.coroutines.flow.StateFlow
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Its menu
  * holds Save as new… (the groove edited kept as a library groove), New groove, and the Preferences; the song itself is
  * saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it through the controller while it is shown,
- * and the backing stops as it is left.
+ * and the backing stops as it is left. A line typed into hands the focus back to the editor's
+ * ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again.
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no transport, groove, tempo,
  * or menu, nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
@@ -80,39 +83,41 @@ internal fun EditorBackingPage(
     }
     if (isBackingShown) BackingHosts(backing = backing, grooves = grooves, controller = controller, userPreferences = userPreferences)
     val edits = remember(session) { BackingEdits(session) }
-    BackingWorkbench(
-        modifier = modifier,
-        session = session,
-        grooves = grooves,
-        controller = controller,
-        userPreferences = userPreferences,
-        scrollState = backing.scrollState,
-        isSong = true,
-        isBackingShown = isBackingShown,
-        tempoPart = { reading, padding ->
-            BackingTempoPart(
-                bpm = reading.tempo,
-                isDefault = true,
-                onBpmChanged = { bpm -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) } },
-                onReset = null,
-                contentPadding = padding,
-            )
-        },
-        menu = {
-            BackingMenu(
-                onSave = null,
-                isSaveEnabled = false,
-                onSaveAsNew = { grooves.saveAsNew(from = session) },
-                onSaveAsSong = null,
-                onNewGroove = rememberNewGroove(session),
-                onStartOver = null,
-                onPreferencesClicked = { dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
-            )
-        },
-        contentPadding = contentPadding,
-        chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
-        grooveFold = backing.grooveFold,
-    )
+    CompositionLocalProvider(LocalTypingEndFocus provides backing.typingEndFocus) {
+        BackingWorkbench(
+            modifier = modifier,
+            session = session,
+            grooves = grooves,
+            controller = controller,
+            userPreferences = userPreferences,
+            scrollState = backing.scrollState,
+            isSong = true,
+            isBackingShown = isBackingShown,
+            tempoPart = { reading, padding ->
+                BackingTempoPart(
+                    bpm = reading.tempo,
+                    isDefault = true,
+                    onBpmChanged = { bpm -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) } },
+                    onReset = null,
+                    contentPadding = padding,
+                )
+            },
+            menu = {
+                BackingMenu(
+                    onSave = null,
+                    isSaveEnabled = false,
+                    onSaveAsNew = { grooves.saveAsNew(from = session) },
+                    onSaveAsSong = null,
+                    onNewGroove = rememberNewGroove(session),
+                    onStartOver = null,
+                    onPreferencesClicked = { dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
+                )
+            },
+            contentPadding = contentPadding,
+            chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
+            grooveFold = backing.grooveFold,
+        )
+    }
 }
 
 /**
