@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -18,6 +19,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
@@ -30,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.chart_from_chords
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_show
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_suggestion
 import com.pandulapeter.campfire.presentation.resources.create
+import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
@@ -119,6 +123,25 @@ internal class EditorBackingSavingTest {
         waitForLibrary { grooveFiles().any { "label=\"$GROOVE\"" in it.readText() } }
         assertTrue(grooveFiles().all { "{x_campfire_track" in it.readText() }, "The groove keeps no track.")
         assertEquals(WITH_GRID, songFile().readText())
+    }
+
+    @Test
+    fun `the tempo slider of the Visual pane sets the song’s tempo, which Save writes into the file`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray()),
+    ) {
+        openEditBacking()
+        unfoldGrooveAndTempo()
+        val slider = hasContentDescription(string(Res.string.metronome_tempo_slider))
+        onNode(slider).performScrollTo()
+        listOf(100f, 140f).forEach { bpm ->
+            onNode(slider).performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(bpm) }
+        }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(WITH_GRID, songFile().readText())
+        tap(saveButton())
+        waitForLibrary { songFile().readText() != WITH_GRID }
+        val saved = songFile().readText()
+        assertTrue("{tempo: 140}" in saved && "{tempo: 100}" !in saved, "The slider’s last tempo is not the song’s:\n$saved")
     }
 
     private fun AppTestScope.openEditBacking() {
