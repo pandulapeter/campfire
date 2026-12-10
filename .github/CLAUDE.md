@@ -42,8 +42,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   but nothing publishes them.
 - **A macOS job GitHub finds no runner for gets two more tries**: GitHub cancels it after a quarter of an hour or more,
   without a step run ("not acquired"). `find-unacquired.yml`, called after each macOS job and after its second try
-  (`-again`, then `-third`), asks the API whether it never started (`unacquired_jobs.py`: cancelled, no runner, no step)
-  and waits (20, then 60 minutes) before the next, since a retry made at once is cancelled too. Never by
+  (`-again`, then `-third`), asks the API whether it never started (`unacquired_jobs.py`: cancelled, no runner, no step;
+  asked again for up to two minutes while the API, seconds behind the dependents, has the job not yet ended) and waits (20, then 60 minutes) before the next, since a retry made at once is cancelled too. Never by
   `needs.<job>.result`: dependents are told `abandoned` for such a job, a value GitHub does not document. `!cancelled()`
   stays true for them, and false in a run cancelled by hand or by a newer push. The cancelled job fails its workflow for
   good, so `publish-all.yml` reads outputs, never results.

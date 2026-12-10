@@ -26,6 +26,9 @@ started and no other failed.
     unacquired_jobs.py --plan '<json>' --jobs jobs.jsonl
     unacquired_jobs.py --title 'Compile the iOS app' --jobs jobs.jsonl
 
+The API may not yet know how a job just cancelled ended, though its dependents already run: a job it judges with no
+conclusion exits 75 having printed nothing, for the caller to ask again.
+
 Asked of the API, not of `needs.<job>.result`: GitHub hands its dependents such a job's result as `abandoned`, a value
 its documentation does not list (the API says `cancelled`), and it never says whether the job started.
 """
@@ -33,6 +36,9 @@ its documentation does not list (the API says `cancelled`), and it never says wh
 import argparse
 import json
 import sys
+
+
+NOT_SETTLED = 75
 
 
 def find_job(jobs, title):
@@ -65,6 +71,11 @@ def jobs_titled(jobs, title):
     return [job for leaf, job in leaves if leaf == title or leaf.startswith(f"{title} (")]
 
 
+def unsettled(jobs):
+    """The names of the jobs the API does not yet say ended."""
+    return [job.get("name") for job in jobs if job is not None and job.get("conclusion") is None]
+
+
 def is_worth_retrying(jobs):
     """Whether any of the jobs never started, and every other one passed."""
     return any(never_started(job) for job in jobs) and all(never_started(job) or job.get("conclusion") == "success" for job in jobs)
@@ -81,6 +92,11 @@ def main(arguments):
         jobs = [json.loads(line) for line in file if line.strip()]
     # A release calls tests.yml and screenshots.yml twice, each time skipping the other call's jobs, which have the same names.
     jobs = [job for job in jobs if job.get("conclusion") != "skipped"]
+    judged = jobs_titled(jobs, options.title) if options.title else [find_job(jobs, entry["title"]) for entry in json.loads(options.plan)]
+    pending = unsettled(judged)
+    if pending:
+        print(f"Not ended yet as the API has it: {', '.join(pending)}.", file=sys.stderr)
+        return NOT_SETTLED
     if options.title:
         should_retry = is_worth_retrying(jobs_titled(jobs, options.title))
     else:

@@ -65,11 +65,20 @@ jobs:
           TITLE: ${{ inputs.title }}
           PLAN: ${{ inputs.plan }}
         run: |
+          # The API lags the jobs' dependents by seconds: a job it has not yet seen end (exit 75) is asked about again.
           JOBS="$RUNNER_TEMP/jobs.jsonl"
-          gh api --paginate --jq '.jobs[]' \
-            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
+          ANSWER="$RUNNER_TEMP/answer"
           if [ -n "$PLAN" ]; then WHAT=(--plan "$PLAN"); else WHAT=(--title "$TITLE"); fi
-          python3 -I .github/scripts/unacquired_jobs.py "${WHAT[@]}" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
+          for attempt in $(seq 12); do
+            gh api --paginate --jq '.jobs[]' \
+              "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
+            status=0
+            python3 -I .github/scripts/unacquired_jobs.py "${WHAT[@]}" --jobs "$JOBS" > "$ANSWER" || status=$?
+            [ "$status" -ne 75 ] && break
+            sleep 10
+          done
+          [ "$status" -eq 0 ] || exit "$status"
+          cat "$ANSWER" >> "$GITHUB_OUTPUT"
       - name: Wait for runners
         if: steps.find.outputs.retry == 'true'
         env:

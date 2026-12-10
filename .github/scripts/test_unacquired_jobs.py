@@ -13,7 +13,7 @@ import os
 import tempfile
 import unittest
 
-from unacquired_jobs import entries_to_retry, main
+from unacquired_jobs import NOT_SETTLED, entries_to_retry, main
 
 PLAN = [
     {"title": "Render Apple (0/2)", "runner": "macos-latest"},
@@ -29,14 +29,19 @@ def unacquired(name):
     return job(name, "cancelled", runner_name=None, steps=())
 
 
-def printed(test, what, jobs):
+def answered(test, what, jobs):
+    """What main returns and prints."""
     with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8") as file:
         file.writelines(json.dumps(job) + "\n" for job in jobs)
     test.addCleanup(os.remove, file.name)
     output = io.StringIO()
     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
-        main([*what, "--jobs", file.name])
-    return output.getvalue().strip()
+        status = main([*what, "--jobs", file.name])
+    return status, output.getvalue().strip()
+
+
+def printed(test, what, jobs):
+    return answered(test, what, jobs)[1]
 
 
 class UnacquiredJobsTest(unittest.TestCase):
@@ -68,6 +73,11 @@ class UnacquiredJobsTest(unittest.TestCase):
     def test_the_legs_are_printed_without_their_titles(self):
         jobs = [job("Render Apple (0/2)", "success"), unacquired("Render Apple (1/2)")]
         self.assertEqual(printed(self, ["--plan", json.dumps(PLAN)], jobs), 'include=[{"runner":"macos-latest"}]\nretry=true')
+
+    # As the API listed run 48599352955's four seconds after GitHub cancelled the legs: no conclusion yet.
+    def test_a_leg_the_api_has_not_seen_end_is_asked_about_again(self):
+        jobs = [job("Render Apple (0/2)", None, runner_name="", steps=()), unacquired("Render Apple (1/2)")]
+        self.assertEqual(answered(self, ["--plan", json.dumps(PLAN)], jobs), (NOT_SETTLED, ""))
 
 
 class OneJobTest(unittest.TestCase):
@@ -108,6 +118,14 @@ class OneJobTest(unittest.TestCase):
 
     def test_a_job_that_succeeded_does_not_run_again(self):
         self.assertEqual(self.retry("Compile the iOS app", [job("Compile the iOS app", "success")]), "retry=false")
+
+    def test_a_job_the_api_has_not_seen_end_is_asked_about_again(self):
+        jobs = [job("Run the unit and UI tests on macOS", None, runner_name="", steps=())]
+        self.assertEqual(answered(self, ["--title", "Run the unit and UI tests on macOS"], jobs), (NOT_SETTLED, ""))
+
+    def test_an_unrelated_job_still_running_does_not_hold_the_answer(self):
+        jobs = [unacquired("Compile the iOS app"), job("Start the iOS release build", None)]
+        self.assertEqual(answered(self, ["--title", "Compile the iOS app"], jobs), (0, "retry=true"))
 
 
 if __name__ == "__main__":
