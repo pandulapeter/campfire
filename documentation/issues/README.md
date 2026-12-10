@@ -30,7 +30,7 @@ faster way to fill the step grid than a list opened on every cell (plans 47 and 
 
 ## Fixed during the review
 
-`e9d231c2c..ef5239467` on `main` (not pushed), each verified by the commit checks:
+`e9d231c2c..7e3cb1253` on `main` (not pushed), each verified by the commit checks:
 
 - `e39778512` Drop the backing format notes' claim that nothing reads the groove line.
 - `136286638` Leave an M typed into a field of the Backing screen or the editor to the field instead of playing the backing.
@@ -51,6 +51,9 @@ faster way to fill the step grid than a list opened on every cell (plans 47 and 
 - `a9ddeddd9` Stop the clicks with a groove stopped on a song's groove sheet or in the editor, where they played on with nothing to stop them. (The owner's report.)
 - `c0bd94ee9` Show how far a chorus has played on its card's title, as the other sections' pills do. (The owner's request.)
 - `ef5239467` Keep the part a backing plays in view when the text size changes while it plays. (The owner's request; no UI test of its own.)
+- `9afd42c20` Set every groove apart by a blank line when the editor's Prettify tidies a song. (The owner's request; plan 11 keeps the spacing.)
+- `23e02d26a` Play and stop the Backing screen's backing with Space whatever is focused, unless a field is being typed in. (The owner's request.)
+- `7e3cb1253` Fill a playing section's pill and a chorus card's title smoothly through each beat instead of a bar at a time. (The owner's request.)
 
 ## Index
 
@@ -90,6 +93,7 @@ faster way to fill the step grid than a list opened on every cell (plans 47 and 
 | 46 | Name a compound meter's tempo marking by its felt beat | low | W |
 | 47 | Stamp a track's current value with one tap, from a value strip | medium | W |
 | 48 | Put a track's current value on every step or beat, or clear it, from its sheet | low | W |
+| 49 | Pick which sections of a song's chart From a song… takes | medium | W |
 | 50 | Hide the Backing screen's library writes in read only mode | low | W |
 
 ## Lanes
@@ -99,7 +103,7 @@ faster way to fill the step grid than a list opened on every cell (plans 47 and 
 | E | the engine | 23 → 24 → 25 | `libs/metronome/**` |
 | F | the format | 10 → 11 → 12 → 14 → 37 → 13 → 16 → 15 | `libs/chordpro/**`, `documentation/BACKING_FORMAT.md`, in `presentation/music/.../ui/backing`: `BackingFeel.kt`, `BackingSounds.kt`, `BackingHeldChords.kt`, `BackingTiedBars.kt` (new), `BackingArranger.kt`, `BackingLoopGrooves.kt`, `SongGrooves.kt`; for 15 alone `GrooveNameSheet.kt`, `GrooveSavingHost.kt`, `SongGrooveSheet.kt` (workbench) and `chordProField/FieldProblemReason.kt` |
 | S | state and hosts | 01 → 02 → 07 → 03 → 35 → 04 → 05 → 06 | the rest of `presentation/music/.../ui/backing`, `MetronomeController.kt`, `presentation/state/**`, `presentation/feature-editor/**`, `presentation/feature-song-details/**`, `presentation/feature-backing/**` (the Text view), `chordProField/TypingRequest.kt`, `chordProToolbar/**` |
-| W | the workbench | 20 → 21 → 22 → 36 → 39 → 41 → 42 → 44 → 47 → 48 → 50 → 38 → 40 → 43 → 45 → 46 | `presentation/song-view/.../ui/workbench`, `ui/chart`, `ui/groovePicker`, `ui/visual`, `presentation/design-system/**`, and what its plans name elsewhere |
+| W | the workbench | 20 → 21 → 22 → 36 → 39 → 41 → 42 → 44 → 47 → 48 → 50 → 38 → 40 → 43 → 45 → 49 → 46 | `presentation/song-view/.../ui/workbench`, `ui/chart`, `ui/groovePicker`, `ui/visual`, `presentation/design-system/**`, and what its plans name elsewhere |
 
 E, F, and S run in parallel from the same start. **W is cut from `main` after F and S have landed**: 36 calls 15's
 `isReservedName`, 21 reads the arranger after 13 and 16, 46 and 50 edit `EditorBackingPage.kt` and
@@ -112,6 +116,9 @@ backing group and never reordering; `presentation/music/.../ui/backing/CLAUDE.md
 conflict is merged keeping every key and sentence of both sides. File size budgets to keep: `MetronomeEngine.kt` is at
 500 lines (23 moves the renderer's keeping to `RendererKeeper.kt`), `WebAudioOutput.kt` must stay within 500 after 24
 and 25, `MetronomeController.kt` reaches 499 with 07.
+
+**Translations:** since `692376845` every language but English calls a groove its word for "style" (stílus, Stil,
+estilo, …); a new string about a groove is translated with that word, never the loanword.
 
 **Outside the app:** the website screenshot `tablet-backing` (`tools/screenshots/.../Website.kt`) taps the groove pill
 reading "Boom-chuck" and picks "Pop": a plan that changes the pill's text or the picker (39, 41, 36) keeps its two
@@ -157,6 +164,8 @@ edits), 38, 39 (the chip can wrap a heading and cost a page), 40, 41, 42, 45, 46
 Dropped: none. Plan 16 was written from the owner's report during the challenge and challenged alone: amended (the tie is read by
 `stepSoundsOf` so that swing and short bars apply to it, chains of held bars, a bass's root answered once, and the tie
 across the loop's wrap; the engine needs no change, and no shipped groove or fixture opens a bar on a hold).
+ Plan 49 (the owner's request, written and challenged the same way): amended (the picked song is held as picked, so a
+sync cannot empty the checklist; the two sheets' closes on Take; rows keep the chart's numbering).
 
 ## Checked and found solid
 
