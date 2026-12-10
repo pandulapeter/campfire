@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
@@ -95,7 +96,8 @@ import org.jetbrains.compose.resources.painterResource
  * for browsing, the caret left out of the search; it keeps the tallest height it has had, so
  * that neither a search nor a shorter tab moves the field, and the list starts over at its top with every letter and
  * puts the keyboard away when it is scrolled down. A library groove's row on Yours ends in a menu renaming or deleting
- * the groove ([libraryGrooves], [LibraryGrooveRowMenu]), its questions asked over the picker, which stays open.
+ * the groove ([libraryGrooves], [LibraryGrooveRowMenu]; none in read only mode), its questions asked over the picker,
+ * which stays open.
  * Breadcrumb: a sheet closed without a pick.
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
@@ -276,6 +278,8 @@ private fun GroovePickerList(
     // Held here rather than in a row, which a rename or a sync can dispose of while its question is up.
     var asked by remember { mutableStateOf<LibraryGrooveQuestion?>(null) }
     if (libraryGrooves != null) asked?.let { question -> LibraryGrooveQuestionHost(question = question, grooves = libraryGrooves, onDone = { asked = null }) }
+    // Read only mode hides every write to the library, a library groove's Rename and Delete among them.
+    val canChangeLibrary = libraryGrooves != null && libraryGrooves.isLibraryReadOnly.collectAsStateWithLifecycle().value.not()
     val all = when (tab) {
         GroovePickerTab.BUILT_IN -> choices?.builtIns
         GroovePickerTab.YOURS -> choices?.yours
@@ -343,7 +347,7 @@ private fun GroovePickerList(
                 // A groove this version cannot play says so in place of what tells it apart.
                 description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
                 isSelected = choice.isPlayed(played, origin),
-                trailingContent = (choice.origin as? GrooveOrigin.Library)?.takeIf { libraryGrooves != null }?.let { library ->
+                trailingContent = (choice.origin as? GrooveOrigin.Library)?.takeIf { canChangeLibrary }?.let { library ->
                     {
                         LibraryGrooveRowMenu(
                             onRename = { asked = LibraryGrooveQuestion(fileName = library.fileName, name = choice.style.name, isDelete = false) },

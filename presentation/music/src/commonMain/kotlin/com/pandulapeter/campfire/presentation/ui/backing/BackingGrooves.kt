@@ -40,6 +40,8 @@ import kotlinx.coroutines.launch
  *
  * @param openSong Opens a song Save as song wrote in song details.
  * @param normalizeForSearch The app's search normalization, which the picker's search compares the choices with.
+ * @param isLibraryReadOnly Whether read only mode is in effect, which hides every library write this offers: the saves,
+ *   and the picker's Rename and Delete. The draft, the device's, stays editable.
  */
 class BackingGrooves(
     private val scope: CoroutineScope,
@@ -49,6 +51,7 @@ class BackingGrooves(
     private val messageSink: MessageSink,
     private val openSong: (Song) -> Unit,
     val normalizeForSearch: (String) -> String,
+    val isLibraryReadOnly: StateFlow<Boolean>,
 ) {
 
     private val draft = session.draft

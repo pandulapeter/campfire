@@ -11,8 +11,10 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.metronome.StopSoundOnBack
@@ -79,11 +81,13 @@ fun BackingScreen(
         },
         menu = { textEditing ->
             val isSaveEnabled = rememberGrooveSaveEnabled(grooves = grooves, session = session)
+            // Read only mode hides the library's writes; New groove and Start over change only the draft, the device's.
+            val isReadOnly by grooves.isLibraryReadOnly.collectAsStateWithLifecycle()
             BackingMenu(
-                onSave = if (isSaveEnabled != null) grooves::save else null,
+                onSave = if (isSaveEnabled != null && !isReadOnly) grooves::save else null,
                 isSaveEnabled = isSaveEnabled == true,
-                onSaveAsNew = grooves::saveAsNew,
-                onSaveAsSong = grooves::saveAsSong,
+                onSaveAsNew = if (isReadOnly) null else ({ grooves.saveAsNew() }),
+                onSaveAsSong = if (isReadOnly) null else grooves::saveAsSong,
                 onNewGroove = rememberNewGroove(session),
                 onStartOver = grooves::startOver,
                 onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },

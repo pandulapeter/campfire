@@ -156,6 +156,7 @@ class BackingGroovesTest {
             messageSink = MessageSink(backgroundScope),
             openSong = {},
             normalizeForSearch = { it.lowercase() },
+            isLibraryReadOnly = MutableStateFlow(false),
         )
         backgroundScope.launch { grooves.grooves.collect {} }
         return grooves to session

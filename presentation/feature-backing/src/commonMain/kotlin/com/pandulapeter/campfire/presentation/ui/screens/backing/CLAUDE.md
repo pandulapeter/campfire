@@ -60,7 +60,8 @@
   `grooveSaveEnabledOf`, the owner's: else it would only repeat Save as new…, which its key still opens), Save as new… (Ctrl / Cmd + Shift + S, `saveBackingAsNewByKey`, not on the
   web, whose browsers take the keys; Save refuses Shift), Save as song…, New groove, Start over (the whole starting
   draft, one undo step, the mix cleared), and Preferences (`ic_tune`), whose sheet (`PreferencesContext.BACKING`)
-  opens on the Backing page.
+  opens on the Backing page. Read only mode hides the three saves and leaves their keys unconsumed
+  (`BackingGrooves.isLibraryReadOnly`); New groove and Start over change only the draft, the device's.
 - **Saving** (`BackingGrooves`, `GrooveSavingHost`): Save writes over the library groove the draft came from, only where
   its file still holds the text it was taken with (else it asks: Save over it, Save as new…, or Cancel); a built-in's,
   a song's style's, or one whose file sync deleted or renamed is Save as new… instead. Save as new… asks a name

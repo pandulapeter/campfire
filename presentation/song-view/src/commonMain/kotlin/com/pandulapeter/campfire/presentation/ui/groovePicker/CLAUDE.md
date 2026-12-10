@@ -23,6 +23,7 @@ of a meter, in three tabs, with a search.
   (`LibraryGrooveRowMenu`, a click target of its own, the row's press still picking) with Rename groove (the
   `GrooveNameSheet`, refusing another library groove's name and `none`) and Delete groove (a `ConfirmationDialog`; songs
   keep their own copy). The question is held by the list, outside its rows, which a rename or a sync may dispose of; the
-  picker stays open under it. Built-in and From songs rows have no menu.
+  picker stays open under it. Built-in and From songs rows have no menu, and no row has one in read only mode
+  (`BackingGrooves.isLibraryReadOnly`).
 - **A groove is browsed for**, so the search takes no caret as the sheet opens, in either vocabulary: the keyboard would
   cover the list it is opened to look over.

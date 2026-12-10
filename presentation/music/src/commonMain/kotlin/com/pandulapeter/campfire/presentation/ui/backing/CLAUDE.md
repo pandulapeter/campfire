@@ -139,7 +139,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 - **The grooves** (`BackingGrooves`, the view model's): the picker's choices (`grooveChoicesOf`, pure and tested), the
   `*` (`isGrooveEdited`), where Save writes (`saveTargetOf`), and every save, each a library write through
   `launchLibraryChange` whose question waits in `saving` (`GrooveSaving`) for the screen to answer; and a library
-  groove's rename and delete (`rename`, `delete`, `isLibraryNameFree`). A rename of the groove the draft's song or a
+  groove's rename and delete (`rename`, `delete`, `isLibraryNameFree`); `isLibraryReadOnly`, read only mode in effect,
+  hides every one of these writes wherever it is offered. A rename of the groove the draft's song or a
   section plays, from that file and still of its old name, renames it in the draft too (`BackingSession.rename`, one
   undo step, its tracks and their unsaved edits untouched, the origin moved to the renamed file), unless another groove
   of the draft has the new name; otherwise, and after a delete, the draft keeps its groove, whose Save is Save as new….

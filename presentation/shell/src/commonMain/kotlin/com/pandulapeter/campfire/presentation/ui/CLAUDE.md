@@ -20,6 +20,7 @@ The view model facade and the composition root. The view model's holders are `:p
   under a dialog or menu), since keys travel only along the focus path. A held key acts once; the keys held are
   forgotten as a dialog, a sheet, or a menu comes or goes, since their release reaches its window instead. Each asks the
   view model whether the screen on top offers what it presses (New only outside read only mode and the selection,
+  S and Shift + S on the Backing screen only outside read only mode,
   Ctrl / Cmd + 1 to 8 only over a main screen, the shortcuts sheet over no dialog, U only over song details, or its
   Playing or Tempo sheet, with the Tuner feature on), and is left unconsumed where it does not. `?` and U are left
   alone while a field is being typed in (an open text input session, counted by `InterceptPlatformTextInput` in

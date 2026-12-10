@@ -144,7 +144,7 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
         else -> exportSetlistByKey()
     }
     AppShortcut.SaveBackingAsNew -> when (top) {
-        CampfireDestination.Backing -> saveBackingAsNewByKey(metronomeController.backingSession)
+        CampfireDestination.Backing -> !preferencesController.isPerformanceModeEnabled.value && saveBackingAsNewByKey(metronomeController.backingSession)
         is CampfireDestination.SongEditor -> metronomeController.editorBackingSession?.let(::saveBackingAsNewByKey) == true
         else -> false
     }
@@ -204,11 +204,12 @@ internal fun CampfireViewModel.undoBackingByKey(isRedo: Boolean): Boolean {
 
 /**
  * The Backing screen's Save of its groove ([BackingGrooves.save]), under the rules of its undo ([undoBackingByKey]); a
- * sheet over it hears its own Ctrl / Cmd + S first.
+ * sheet over it hears its own Ctrl / Cmd + S first. Not in read only mode, which hides every write to the library, the
+ * Backing screen's Save as new… key with it.
  */
 private fun CampfireViewModel.saveBackingByKey(): Boolean {
     val overlayState = dialogHost.overlayState
-    if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    if (preferencesController.isPerformanceModeEnabled.value || !isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println("Keyboard: backing save")
     backingGrooves.save()
     return true

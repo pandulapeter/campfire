@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
@@ -41,6 +43,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_groove_yours_emp
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
@@ -52,6 +56,7 @@ import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.rename_groove
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songPieces
@@ -61,6 +66,7 @@ import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -244,6 +250,50 @@ internal class BackingGroovesTest {
         assertTitled(MY_GROOVE, isEdited = false)
     }
 
+    @Test
+    fun `read only mode hides the saves and the Yours rows’ menus and leaves the draft editable`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        libraryFiles = mapOf("grooves/$SHUFFLE_FILE" to shuffle("x . x . | x . x .").encodeToByteArray()),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to READ_ONLY_DRAFT),
+        extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true)),
+    ) {
+        openBackingOnDesktop()
+        tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
+        val inMenu = hasAnyAncestor(isPopup())
+        onNode(hasText(string(Res.string.backing_new_groove)) and inMenu).assertExists()
+        onNode(hasText(string(Res.string.settings_preferences)) and inMenu).assertExists()
+        listOf(Res.string.backing_save_as_new, Res.string.backing_save_as_song).forEach { entry ->
+            assertTrue(onAllNodes(hasText(string(entry)) and inMenu).fetchSemanticsNodes().isEmpty(), "${string(entry)} is offered in read only mode.")
+        }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inMenu).fetchSemanticsNodes().isEmpty() }
+
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.S) } } }
+        waitForIdle()
+        assertTrue(onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isEmpty(), "The key asked for a name in read only mode.")
+        assertEquals(listOf(SHUFFLE_FILE), grooveFiles().map { it.name })
+
+        onNode(step(string(Res.string.instrument_bass), 1)).performTouchInput { click() }
+        waitForLibrary { storedBackingDraft()?.lines()?.any { it.replace(" ", "") == "{x_campfire_track:bass:..5.}" } == true }
+
+        val rowMenu = hasContentDescription(string(Res.string.backing_actions)) and inSheet
+        tap(hasText(KICK) and hasClickAction() and !inSheet)
+        tap(hasText(string(Res.string.backing_groove_yours)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SHUFFLE) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodes(rowMenu).fetchSemanticsNodes().isEmpty(), "The style picker's Yours row has a menu in read only mode.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+
+        val edit = hasContentDescription(text(Res.string.backing_section_edit, VERSE)) and hasClickAction()
+        onNode(edit).performScrollTo()
+        tap(edit)
+        tap(hasText(string(Res.string.backing_songs_groove)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.backing_groove_yours)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SHUFFLE) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodes(rowMenu).fetchSemanticsNodes().isEmpty(), "A section's picker's Yours row has a menu in read only mode.")
+    }
+
     /** The Backing screen from the desktop's navigation rail, where the tools are buttons of their own. */
     private fun AppTestScope.openBackingOnDesktop() {
         val backing = string(Res.string.backing)
@@ -291,5 +341,17 @@ internal class BackingGroovesTest {
         const val VERSE = "Verse"
         const val CHORUS = "Chorus"
         const val SONG_TITLE = "Campfire jam"
+        const val KICK = "Kick"
+        val READ_ONLY_DRAFT = listOf(
+            "{tempo: 120}",
+            "{time: 4/4}",
+            "{x_campfire_groove: $KICK}",
+            "{x_campfire_start_of_groove: label=\"$KICK\" time=\"4/4\"}",
+            "{x_campfire_track: bass: R . 5 .}",
+            "{x_campfire_end_of_groove}",
+            "{start_of_grid: $VERSE}",
+            "| G . . . |",
+            "{end_of_grid}",
+        ).joinToString("\n", postfix = "\n")
     }
 }

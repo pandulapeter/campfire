@@ -191,11 +191,10 @@ class CampfireViewModel(
     private val pendingWrites = PendingWrites(viewModelScope, PREFERENCE_WRITE_DEBOUNCE_MILLIS, updateUserPreferences::invoke)
 
     /**
-     * The tags and libraryState.languages the song list is narrowed to. Held here and in [savedStateStore] only, so it lasts
-     * exactly as long as the app does - a process killed in the background and restored is still the same run of the
-     * app as far as the user can tell: a filter is a question asked of the library for the moment, and one that came
-     * back on the next launch would read as songs having gone missing. Declared before [libraryState.screenData], which is built
-     * from it.
+     * The tags and languages the song list is narrowed to. Held here and in [savedStateStore] only, so it lasts exactly as
+     * long as the app does - a process killed in the background and restored is still the same run of the app as far as
+     * the user can tell: a filter is a question asked of the library for the moment, and one that came back on the next
+     * launch would read as songs having gone missing. Declared before [libraryState.screenData], which is built from it.
      */
     private val _songFilter = MutableStateFlow(
         savedStateStore.restore<SavedSongFilter>(SONG_FILTER_KEY)
@@ -419,6 +418,7 @@ class CampfireViewModel(
         messageSink = messageSink,
         openSong = navigator::openSong,
         normalizeForSearch = songRenderer::normalizeForSearch,
+        isLibraryReadOnly = preferencesController.isPerformanceModeEnabled,
     )
 
     internal val songSectionGrooves = SongSectionGrooves(messageSink = messageSink, songTextStore = songTextStore, pendingWrites = pendingWrites)
