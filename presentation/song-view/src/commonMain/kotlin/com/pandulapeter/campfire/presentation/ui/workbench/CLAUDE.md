@@ -38,9 +38,10 @@ going to the field holding it, so a header line or a groove lands where it belon
 
 - **A song's groove is edited in one way on every screen**: the song editor's Visual pane opens song details' sheets
   (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
-  the page. Under the transport, always shown whole (nothing folds), the Groove part (`SongGroovePart`): the song's
-  groove on a `GroovePill` (its name, "Automatic" where it names none) opening the groove sheet on it, and the time
-  signature pill (`TimeSignaturePill`, refitting the grooves of the song's meter); the Tempo part under it. A section's
+  the page. Under the transport, always shown whole (nothing folds), the song's card (`songInfo`, the preview's
+  `SongInfoCard`, whose Song defaults are where the song's key, capo, tempo, and time signature are edited, so the page
+  has no Tempo part or time signature pill of its own), then the Groove part (`SongGroovePart`): the song's groove on a
+  `GroovePill` (its name, "Automatic" where it names none) opening the groove sheet on it. A section's
   sheet's groove pill (`SectionSheetHost`, `SungSectionBacking`) opens the song's grooves, as a section's groove chip
   does on song details; the Backing screen's opens the library's picker (`SectionGroovePicker`).
 

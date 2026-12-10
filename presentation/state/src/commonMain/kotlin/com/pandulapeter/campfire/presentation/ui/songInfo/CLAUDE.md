@@ -11,7 +11,7 @@
 
 # :presentation — ui/songInfo
 
-The About the song body, shared by its sheet and the editor's preview card.
+The About the song body, shared by its sheet and the editor's card (the preview's, and the Visual pane's head).
 
 - **The one place a song's description is edited**: each group is a tile opening its own sheet. Key, capo, tempo, and
   time stay on the page; the sheet only reads what the file declares and opens Song defaults. No menu lists the sheet's

@@ -217,6 +217,7 @@ internal class EditorBackingSungTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        scrollPastSongCard()
     }
 
     /** Saves the working text and waits for the song's file to hold it. */

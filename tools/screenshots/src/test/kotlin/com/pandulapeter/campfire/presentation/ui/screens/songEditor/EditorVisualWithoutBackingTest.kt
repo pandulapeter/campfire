@@ -70,6 +70,7 @@ internal class EditorVisualWithoutBackingTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         assertDrawn(hasContentDescription(VERSE_LINE))
+        scrollPastSongCard()
         waitForIdle()
         assertNoneShown(inSheet, "A sheet was offered over the Visual pane.")
         assertNoneShown(pencilOf(HIDDEN), "The grid hidden from the song was drawn.")

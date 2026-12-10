@@ -32,8 +32,8 @@ and revert all edit the field (one undo step each).
   over the draft in every pane; Prettify; the directives reference; Revert last, behind a confirmation so it can't be
   mistapped next to Save, done through the field's editing so it is undoable. No Export or Delete: those belong to the
   list and the viewer.
-- Sheets from the menu or the preview's card edit a snapshot of the draft, applied as field edits. They stay up when
-  the file leaves the library, since the draft remains.
+- Sheets from the menu or the card (the preview's, the Visual pane's) edit a snapshot of the draft, applied as field
+  edits. They stay up when the file leaves the library, since the draft remains.
 
 ## Notation
 
@@ -92,8 +92,10 @@ key leaves numbers nothing to count from.
 
 ## Visual (`backing/`)
 
-- The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: Groove (the
-  song's groove pill and time signature), Tempo, and Chart, always shown whole, no Text view and no undo of its own.
+- The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: the preview's
+  card of what the song is (`EditorSongInfo`, its tiles opening the same editors; its Song defaults are the pane's key,
+  capo, tempo, and time signature, edited nowhere else on it), Groove (the song's groove pill), and Chart, always shown
+  whole, no Text view and no undo of its own.
   **A song's grooves are song details' sheets** (`ui/songBacking`, `EditorGrooveSheets`): the Groove pill opens the
   groove sheet on the song's groove (its steps, swing, starting point, rename, Remove, and the song's other grooves), a
   section's groove pill the song's grooves, each read from and written into the field (`EditorGrooveWrites`: a pick at
@@ -102,9 +104,7 @@ key leaves numbers nothing to count from.
   Undo, Save, and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo
   step. A groove made in the song, from a starting point too, is written in full; a built-in the song already names by
   its id stays so while unchanged (`ui/backing`).
-- The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
-  next beat and stops when the page is left; `Backing tempo set` is logged once a run of its changes
-  (`EditorBackingField.continues`). Its menu: Save groove as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
+- Its menu: Save groove as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
   song untouched) and Preferences (no New groove: it would replace the song's groove, which only the groove sheet's
   Remove takes out); the sections unmoved, and no key pill of the chart's, the control row's
   stepper being the song's key, never shown twice. Opened on Visual by the retired Edit backing's route

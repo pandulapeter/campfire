@@ -60,7 +60,9 @@ import kotlinx.coroutines.flow.StateFlow
  * being the whole text, `{time}` and the style included. Every edit is written into the session's ChordPro text
  * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
  *
- * The tempo is the [tempoPart]'s, given the reading of the text. On a song ([isSong]) the page is Visual alone and its
+ * The tempo is the [tempoPart]'s, given the reading of the text (the Backing screen's alone). On a song ([isSong]) the
+ * page is Visual alone, headed by what the song is ([songInfo], the card the song editor's preview starts with, where its
+ * key, capo, tempo, and time signature are edited, so that the page edits none of them a second time), and its
  * pill has no Undo or Redo, the editor's text and history being the song editor's own; the chart has no key (the
  * editor's stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
  * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
@@ -77,10 +79,11 @@ fun BackingWorkbench(
     scrollState: ScrollState,
     isSong: Boolean,
     isBackingShown: Boolean,
-    tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
+    tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
     menu: @Composable (textEditing: BackingTextEditing?) -> Unit,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
+    songInfo: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)? = null,
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
@@ -164,6 +167,7 @@ fun BackingWorkbench(
                     userPreferences = userPreferences,
                     contentPadding = contentPadding,
                     chartLead = chartLead,
+                    songInfo = songInfo,
                     onChartFromSong = onChartFromSong,
                 )
             }
@@ -194,8 +198,9 @@ private fun ChartSongPickerHost(grooves: BackingGrooves, timeSignature: TimeSign
 /**
  * The Visual side, one page: the groove (the [style] edited, the song's or a section's, and where it came from), the
  * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
- * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) has its groove's pill
- * and its time signature in place of the groove part ([SongGroovePart]), every part shown whole.
+ * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by what it is
+ * ([songInfo]) and has its groove's pill in place of the groove part and the tempo ([SongGroovePart]), every part shown
+ * whole.
  */
 @Composable
 private fun BackingVisualPage(
@@ -210,10 +215,11 @@ private fun BackingVisualPage(
     edits: BackingEdits,
     isSong: Boolean,
     isBackingShown: Boolean,
-    tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
+    tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit,
+    songInfo: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
     onChartFromSong: (() -> Unit)?,
 ) = Column(
     modifier = Modifier
@@ -223,10 +229,10 @@ private fun BackingVisualPage(
         .bounceVerticalScroll(scrollState)
         .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
 ) {
+    songInfo?.invoke(reading, contentPadding.only(start = true, end = true))
     if (isBackingShown) {
         if (isSong) {
-            SongGroovePart(reading = reading, edits = edits, contentPadding = contentPadding.only(start = true, end = true))
-            tempoPart(reading, contentPadding.only(start = true, end = true))
+            SongGroovePart(reading = reading, contentPadding = contentPadding.only(start = true, end = true))
         } else {
             BackingGrooveAndTempo(
                 session = session,
@@ -265,7 +271,7 @@ private fun BackingGrooveAndTempo(
     grid: StepGrid?,
     reading: BackingDraftReading,
     edits: BackingEdits,
-    tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
+    tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
     contentPadding: PaddingValues,
 ) {
     BackingEditedGroove(
@@ -291,5 +297,5 @@ private fun BackingGrooveAndTempo(
         onNewGroove = null,
         contentPadding = contentPadding.only(start = true, end = true),
     )
-    tempoPart(reading, contentPadding.only(start = true, end = true))
+    tempoPart?.invoke(reading, contentPadding.only(start = true, end = true))
 }

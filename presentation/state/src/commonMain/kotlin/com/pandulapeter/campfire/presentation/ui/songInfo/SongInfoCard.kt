@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.rememberSettledCoverArtUrl
 
 /**
- * What the song is, in the editor's preview: the About the song sheet's grouped tiles, as wide as their column whatever
+ * What the song is, in the editor's preview and at the head of its Visual pane: the About the song sheet's grouped tiles, as wide as their column whatever
  * they hold, untitled since every tile names itself, the Song defaults among them in place of a line of text reading the
  * same four values under the card. [metadata] holds them the way that line would read them (see `withMetadataSection`),
  * and the tempo and the time signature the click starts at stand in where the text names none, as in the sheet. The preview has the room the sheet would only repeat, so each tile
@@ -32,11 +32,12 @@ import com.pandulapeter.campfire.presentation.ui.components.coverArt.rememberSet
  */
 @Composable
 fun SongInfoCard(
+    modifier: Modifier = Modifier,
     metadata: ChordProMetadata,
     editing: SongInfoEditing?,
     fontScale: Float,
 ) = SongInfoBody(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth(),
     metadata = metadata,
     coverArtUrl = rememberSettledCoverArtUrl(metadata.coverArt.takeIf { editing?.onEditCoverArt != null }),
     fontScale = fontScale,
