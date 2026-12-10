@@ -882,6 +882,7 @@
     <string name="visual_part_repeated">%1$s (repetição)</string>
     <string name="visual_part_text_block">Bloco de texto</string>
     <string name="visual_content_grid">Grelha de acordes</string>
+    <string name="visual_content_tab_for">Tablatura · %1$s</string>
     <string name="visual_content_other">Outras linhas</string>
     <string name="visual_edit_on_text">Editar em Texto</string>
     <string name="visual_note">Nota</string>

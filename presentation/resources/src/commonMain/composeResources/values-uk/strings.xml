@@ -925,6 +925,7 @@
     <string name="visual_part_repeated">%1$s (повтор)</string>
     <string name="visual_part_text_block">Блок тексту</string>
     <string name="visual_content_grid">Сітка акордів</string>
+    <string name="visual_content_tab_for">Табулатура · %1$s</string>
     <string name="visual_content_other">Інші рядки</string>
     <string name="visual_edit_on_text">Редагувати в Тексті</string>
     <string name="visual_note">Примітка</string>

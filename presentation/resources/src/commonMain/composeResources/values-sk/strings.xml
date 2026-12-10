@@ -922,6 +922,7 @@
     <string name="visual_part_repeated">%1$s (opakovanie)</string>
     <string name="visual_part_text_block">Blok textu</string>
     <string name="visual_content_grid">Akordová mriežka</string>
+    <string name="visual_content_tab_for">Tabulatúra · %1$s</string>
     <string name="visual_content_other">Ďalšie riadky</string>
     <string name="visual_edit_on_text">Upraviť v Texte</string>
     <string name="visual_note">Poznámka</string>

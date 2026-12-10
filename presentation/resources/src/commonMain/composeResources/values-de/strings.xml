@@ -881,6 +881,7 @@
     <string name="visual_part_repeated">%1$s (Wiederholung)</string>
     <string name="visual_part_text_block">Textblock</string>
     <string name="visual_content_grid">Akkordraster</string>
+    <string name="visual_content_tab_for">Tab · %1$s</string>
     <string name="visual_content_other">Weitere Zeilen</string>
     <string name="visual_edit_on_text">Im Text bearbeiten</string>
     <string name="visual_note">Notiz</string>

@@ -33,7 +33,13 @@ internal object ChordProSongBlockContents {
             val style = directive?.name?.let(COMMENT_STYLES::get)
             val kind = kindOf(line) ?: SongBlockContent.Kind.OTHER.takeIf { directive != null && style == null }
             when {
-                kind != null -> contents.addRun(kind, line.index, end)
+                kind != null -> contents.addRun(
+                    kind = kind,
+                    selector = directive?.name?.let(ChordProEnvironments::selectorOf),
+                    isStart = directive?.name?.let(ChordProEnvironments::startOfEnvironment) != null,
+                    line = line.index,
+                    end = end,
+                )
                 directive != null && style != null -> contents += SongBlockContent.Comment(directive.value.orEmpty().trim(), style, line.index, end)
                 else -> lineAt[line.index]?.let { contents += SongBlockContent.Line(it, line.index, lines[it].lastLine) }
             }
@@ -41,10 +47,19 @@ internal object ChordProSongBlockContents {
         return contents
     }
 
-    /** The lines [line] to [end], of [kind], added as a run of their own, or to the run before where it is of that kind. */
-    private fun MutableList<SongBlockContent>.addRun(kind: SongBlockContent.Kind, line: Int, end: Int) {
+    /**
+     * The lines [line] to [end], of [kind], added as a run of their own, or to the run before where it is of that kind. A
+     * start line ([isStart]) joins that run only where it also has the run's [selector], so that a guitar's tab written
+     * straight after a ukulele's stays a row of its own; the lines inside a run (a tab's own, its end) join it whatever
+     * they read.
+     */
+    private fun MutableList<SongBlockContent>.addRun(kind: SongBlockContent.Kind, selector: String?, isStart: Boolean, line: Int, end: Int) {
         val previous = lastOrNull()
-        if (previous is SongBlockContent.Other && previous.kind == kind) set(lastIndex, previous.copy(lastLine = end)) else add(SongBlockContent.Other(kind, line, end))
+        if (previous is SongBlockContent.Other && previous.kind == kind && (!isStart || previous.selector == selector)) {
+            set(lastIndex, previous.copy(lastLine = end))
+        } else {
+            add(SongBlockContent.Other(kind = kind, selector = selector, line = line, lastLine = end))
+        }
     }
 
     /** What [line] is part of where it is no lyric, blank, or comment line: a tab, a grid, notation, or a picture. */

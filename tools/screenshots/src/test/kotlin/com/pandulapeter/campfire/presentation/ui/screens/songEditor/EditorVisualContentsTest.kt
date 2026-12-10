@@ -30,6 +30,11 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.instrument_banjo
+import com.pandulapeter.campfire.presentation.resources.instrument_bass
+import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
+import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
@@ -42,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_content_other
+import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
 import com.pandulapeter.campfire.presentation.resources.visual_edit_on_text
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
@@ -117,6 +123,13 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
+    fun `tabs written for instruments are each named by theirs`() = runContentsTest(TABS_SONG) {
+        listOf(Res.string.instrument_guitar, Res.string.instrument_ukulele, Res.string.instrument_mandolin, Res.string.instrument_banjo, Res.string.instrument_bass).forEach {
+            assertDrawn(hasText(string(Res.string.visual_content_tab_for, string(it))))
+        }
+    }
+
+    @Test
     fun `a recall and an unnamed paragraph are titled as what they are`() = runContentsTest {
         val chorus = string(Res.string.song_editor_section_chorus)
         assertDrawn(hasContentDescription(text(Res.string.backing_section_edit, text(Res.string.visual_part_repeated, chorus))))
@@ -176,6 +189,8 @@ internal class EditorVisualContentsTest {
             "{chorus}\n\n" +
             "Just some words\nwith no section\n\n" +
             "{start_of_abc}\nX:1\nK:G\nGABc|\n{end_of_abc}\n"
+        val TABS_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
+            listOf("guitar", "ukulele", "mandolin", "banjo", "bass").joinToString("") { "{start_of_tab-$it: Picking pattern}\nG|--0--2--|\n{end_of_tab}\n\n" }
         val SUNG_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_grid: Verse 1}\n{x_campfire_hidden}\n| G . . . | C . . . |\n{end_of_grid}\n\n" +
             "{start_of_verse: Verse 1}\n{x_campfire_over: Verse 1}\n{x_campfire_groove: folk}\n$VERSE_LINE\n[C]Drifting down\n{end_of_verse}\n"

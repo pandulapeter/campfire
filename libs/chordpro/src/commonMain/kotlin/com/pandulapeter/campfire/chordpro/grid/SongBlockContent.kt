@@ -26,8 +26,13 @@ public sealed interface SongBlockContent {
     /** A `{comment}`, `{c}`, `{ci}`, `{cb}`, or `{highlight}` among its lines: its [text] and [style] as the parser reads them. */
     public data class Comment(val text: String, val style: CommentStyle, override val line: Int, override val lastLine: Int) : SongBlockContent
 
-    /** A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `{transpose}`. */
-    public data class Other(val kind: Kind, override val line: Int, override val lastLine: Int) : SongBlockContent
+    /**
+     * A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `{transpose}`.
+     *
+     * @param selector The instrument selector of a tab or delegated environment's start line, as written (`guitar`,
+     *   `piano`, `guitar!`), null where it has none.
+     */
+    public data class Other(val kind: Kind, val selector: String?, override val line: Int, override val lastLine: Int) : SongBlockContent
 
     /** What an [Other] is, as a player would name it. */
     public enum class Kind { TAB, SHEET_MUSIC, PICTURE, GRID, OTHER }

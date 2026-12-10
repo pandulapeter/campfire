@@ -881,6 +881,7 @@
     <string name="visual_part_repeated">%1$s (ismétlés)</string>
     <string name="visual_part_text_block">Szövegblokk</string>
     <string name="visual_content_grid">Akkordrács</string>
+    <string name="visual_content_tab_for">Tab · %1$s</string>
     <string name="visual_content_other">Egyéb sorok</string>
     <string name="visual_edit_on_text">Szerkesztés a Szövegben</string>
     <string name="visual_note">Megjegyzés</string>

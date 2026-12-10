@@ -916,6 +916,7 @@
     <string name="visual_part_repeated">%1$s (powtórzenie)</string>
     <string name="visual_part_text_block">Blok tekstu</string>
     <string name="visual_content_grid">Siatka akordów</string>
+    <string name="visual_content_tab_for">Tabulatura · %1$s</string>
     <string name="visual_content_other">Inne wiersze</string>
     <string name="visual_edit_on_text">Edytuj w Tekście</string>
     <string name="visual_note">Uwaga</string>

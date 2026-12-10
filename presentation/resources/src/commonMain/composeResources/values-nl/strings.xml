@@ -881,6 +881,7 @@
     <string name="visual_part_repeated">%1$s (herhaling)</string>
     <string name="visual_part_text_block">Tekstblok</string>
     <string name="visual_content_grid">Akkoordenraster</string>
+    <string name="visual_content_tab_for">Tab · %1$s</string>
     <string name="visual_content_other">Andere regels</string>
     <string name="visual_edit_on_text">Bewerken in Tekst</string>
     <string name="visual_note">Notitie</string>

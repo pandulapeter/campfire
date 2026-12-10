@@ -124,7 +124,7 @@ private fun selectorsOf(instrument: UserPreferences.Instrument) = when (instrume
 }
 
 /** The instrument a tab's selector names: one of the instruments' own ids, or `piano`, which ChordPro's examples use. */
-internal fun instrumentOfSelector(selector: String) = if (selector == PIANO_SELECTOR) UserPreferences.Instrument.KEYBOARD else UserPreferences.Instrument.fromId(selector)
+fun instrumentOfSelector(selector: String) = if (selector == PIANO_SELECTOR) UserPreferences.Instrument.KEYBOARD else UserPreferences.Instrument.fromId(selector)
 
 /**
  * Whether a tab can be played on the instrument at all: the keyboard has no strings and the violin no frets, and Other

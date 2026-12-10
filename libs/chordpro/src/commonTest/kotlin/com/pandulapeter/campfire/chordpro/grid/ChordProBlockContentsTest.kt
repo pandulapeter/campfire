@@ -58,24 +58,24 @@ class ChordProBlockContentsTest {
             listOf(
                 Line(0, 1, 1),
                 Comment("Softly", CommentStyle.ITALIC, 2, 2),
-                Other(Kind.TAB, 3, 7),
-                Other(Kind.SHEET_MUSIC, 8, 10),
-                Other(Kind.PICTURE, 11, 11),
-                Other(Kind.OTHER, 12, 13),
+                Other(Kind.TAB, null, 3, 7),
+                Other(Kind.SHEET_MUSIC, null, 8, 10),
+                Other(Kind.PICTURE, null, 11, 11),
+                Other(Kind.OTHER, null, 12, 13),
                 Line(1, 14, 14),
                 Line(2, 15, 16),
             ),
             blocks[0].contents,
         )
         assertEquals(listOf("First", null, "Second part"), blocks[0].lines.map { it.lyrics?.text })
-        assertEquals(listOf(Line(0, 20, 20), Comment("Loud", CommentStyle.BOX, 21, 21), Other(Kind.GRID, 22, 24)), blocks[1].contents)
+        assertEquals(listOf(Line(0, 20, 20), Comment("Loud", CommentStyle.BOX, 21, 21), Other(Kind.GRID, null, 22, 24)), blocks[1].contents)
         assertEquals(emptyList(), blocks[2].contents)
     }
 
     @Test
     fun `a paragraph names its comments and a block of notation names its lines alone`() {
         assertEquals(listOf(Line(0, 0, 0), Comment("Note", CommentStyle.PLAIN, 1, 1), Line(1, 2, 2)), ChordProSongBlocks.blocksOf(text("One", "{highlight: Note}", "Two")).single().contents)
-        assertEquals(listOf(Other(Kind.SHEET_MUSIC, 1, 1)), ChordProSongBlocks.blocksOf(text("{start_of_abc}", "X:1", "{end_of_abc}")).single().contents)
+        assertEquals(listOf(Other(Kind.SHEET_MUSIC, null, 1, 1)), ChordProSongBlocks.blocksOf(text("{start_of_abc}", "X:1", "{end_of_abc}")).single().contents)
     }
 
     @Test
@@ -91,6 +91,34 @@ class ChordProBlockContentsTest {
         val heading = ChordProSongBlocks.blocksOf(text("{x_campfire_over: Verse 1}", "{x_campfire_groove: Folk}", "{start_of_verse}", "[G]Words", "{end_of_verse}"))
         assertEquals(listOf(Line(0, 3, 3)), heading.single().contents)
         val other = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "{x_foo: bar}", "[G]Words", "{end_of_verse}"))
-        assertEquals(listOf(Other(Kind.OTHER, 1, 1), Line(0, 2, 2)), other.single().contents)
+        assertEquals(listOf(Other(Kind.OTHER, null, 1, 1), Line(0, 2, 2)), other.single().contents)
+    }
+
+    @Test
+    fun `tabs for two instruments written back to back are two runs named by their selectors`() {
+        val contents = ChordProSongBlocks.blocksOf(
+            text("{start_of_verse}", "{start_of_tab-guitar}", "e|--0--|", "{end_of_tab}", "{start_of_tab-ukulele}", "A|--0--|", "{end_of_tab}", "{end_of_verse}"),
+        ).single().contents
+        assertEquals(listOf(Other(Kind.TAB, "guitar", 1, 3), Other(Kind.TAB, "ukulele", 4, 6)), contents)
+    }
+
+    @Test
+    fun `a tab’s selector is kept as written and a plain tab has none`() {
+        assertEquals(listOf(Other(Kind.TAB, null, 0, 2)), ChordProSongBlocks.blocksOf(text("{start_of_tab}", "e|--0--|", "{end_of_tab}")).single().contents)
+        assertEquals(listOf(Other(Kind.TAB, "guitar!", 0, 2)), ChordProSongBlocks.blocksOf(text("{start_of_tab-guitar!}", "e|--0--|", "{end_of_tab}")).single().contents)
+    }
+
+    @Test
+    fun `a tab’s own lines stay in the run its start line opened`() {
+        val contents = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "{start_of_tab-guitar}", "e|--0--|", "", "B|--1--|", "{end_of_tab}", "{end_of_verse}")).single().contents
+        assertEquals(listOf(Other(Kind.TAB, "guitar", 1, 5)), contents)
+    }
+
+    @Test
+    fun `two tabs for one instrument written back to back stay one run`() {
+        val contents = ChordProSongBlocks.blocksOf(
+            text("{start_of_verse}", "{start_of_tab-guitar}", "e|--0--|", "{end_of_tab}", "{start_of_tab-guitar}", "e|--1--|", "{end_of_tab}", "{end_of_verse}"),
+        ).single().contents
+        assertEquals(listOf(Other(Kind.TAB, "guitar", 1, 6)), contents)
     }
 }

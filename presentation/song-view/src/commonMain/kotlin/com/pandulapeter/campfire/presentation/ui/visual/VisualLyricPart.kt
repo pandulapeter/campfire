@@ -158,7 +158,7 @@ private fun PartContent(content: SongBlockContent, notation: ChordNotation, acti
         is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onNoteClicked(content) })
         is SongBlockContent.Other -> VisualOtherContent(
             icon = otherContentIconOf(content.kind),
-            name = otherContentNameOf(content.kind),
+            name = otherContentNameOf(content),
             line = content.line,
             breadcrumb = content.kind.name.lowercase(),
         )

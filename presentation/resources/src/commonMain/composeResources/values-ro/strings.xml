@@ -925,6 +925,7 @@
     <string name="visual_part_repeated">%1$s (repetare)</string>
     <string name="visual_part_text_block">Bloc de text</string>
     <string name="visual_content_grid">Grilă de acorduri</string>
+    <string name="visual_content_tab_for">Tabulatură · %1$s</string>
     <string name="visual_content_other">Alte rânduri</string>
     <string name="visual_edit_on_text">Editează în Text</string>
     <string name="visual_note">Notă</string>

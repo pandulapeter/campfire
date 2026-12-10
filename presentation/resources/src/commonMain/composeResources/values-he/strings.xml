@@ -924,6 +924,7 @@
     <string name="visual_part_repeated">%1$s (חזרה)</string>
     <string name="visual_part_text_block">גוש טקסט</string>
     <string name="visual_content_grid">טבלת אקורדים</string>
+    <string name="visual_content_tab_for">טאב · %1$s</string>
     <string name="visual_content_other">שורות אחרות</string>
     <string name="visual_edit_on_text">עריכה בטקסט</string>
     <string name="visual_note">הערה</string>

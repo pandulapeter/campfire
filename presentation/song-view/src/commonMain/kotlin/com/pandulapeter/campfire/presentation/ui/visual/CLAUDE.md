@@ -28,7 +28,8 @@ workbench's `VisualSongHost`.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**
-  (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line.
+  (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line. A tab written for one
+  instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows.
 - **Every part moves whole** (handle, long press on its name, or its sheet), the `{tempo}` and `{time}` before it too.
 - **The pane's rhythm is the song view's**: a part's head stands a section's gap (`SECTION_GAP`) below whatever comes
   before it (lines, a grid's bars, a comment, a quiet row) and a header's gap (`HEADER_GAP`) above its content, as
