@@ -77,7 +77,8 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
 - **A line's buttons name its parts; with the caret inside a part, the row lists its values.** A value or a step picked
   is written there and the caret moves past it; a part named is selected, or added (quoted, other attributes kept in
   order) and selected, the keyboard brought up. Every write is the stretch that changed (`ChangedStretch`), one undo step.
-  Worked out off the main thread (`rememberCaretContext`); the row crossfades only when the kind changes, a label
+  Worked out off the main thread (`rememberCaretContext`), once typing rests (a caret moved at once, `caretContextsOf`,
+  tested): typing a chord into a long song would parse it per key; the row crossfades only when the kind changes, a label
   (not a button) naming it, and the content row keeps its scroll.
 - Values: a groove's name (the song's grooves, then Built-in: those of the meter, shown by name, written as id; in a
   section's line first one taking it out, named for the fallback: Song's groove in a grid, Grid's groove in a lyric section),

@@ -19,20 +19,49 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
 /**
  * What the caret stands in ([editorCaretContextOf]), worked out away from the main thread, since it reads the song down to
- * the caret, which moves with every key typed.
+ * the caret, and only once typing rests ([caretContextsOf]): with the caret in a chord it parses the whole song, which
+ * per key typed would block the web's one thread for frames in a long song. A caret moved, the text unchanged, is worked
+ * out at once, and so is the first place.
  */
 @Composable
 internal fun rememberCaretContext(textFieldState: TextFieldState, isBackingShown: Boolean, notation: ChordNotation): State<EditorCaretContext> =
     produceState<EditorCaretContext>(initialValue = EditorCaretContext.Content, textFieldState, isBackingShown, notation) {
-        snapshotFlow { textFieldState.text to textFieldState.selection.max }.collectLatest { (text, caret) ->
-            value = withContext(Dispatchers.Default) { editorCaretContextOf(text.toString(), caret, isBackingShown, notation) }
-        }
+        caretContextsOf(
+            places = snapshotFlow { textFieldState.text to textFieldState.selection.max },
+            restMillis = CARET_CONTEXT_TYPING_REST_MILLIS,
+            contextOf = { text, caret -> withContext(Dispatchers.Default) { editorCaretContextOf(text, caret, isBackingShown, notation) } },
+        ).collect { value = it }
     }
+
+/**
+ * The caret context of each (text, caret) of [places], worked out by [contextOf]: at once where only the caret moved (the
+ * first place included, nothing being worked out before it), and only once the text has held still for [restMillis]
+ * where it changed, so that a run of keys typed into a long song is worked out once, for the last of them.
+ */
+internal fun caretContextsOf(
+    places: Flow<Pair<CharSequence, Int>>,
+    restMillis: Long,
+    contextOf: suspend (String, Int) -> EditorCaretContext,
+): Flow<EditorCaretContext> = channelFlow {
+    var workedOut: String? = null
+    places.collectLatest { (text, caret) ->
+        val current = text.toString()
+        if (workedOut != null && current != workedOut) delay(restMillis)
+        send(contextOf(current, caret))
+        workedOut = current
+    }
+}
+
+/** Under the editor's own typing rest, so that the row has caught up by the time a player looks up from a word. */
+private const val CARET_CONTEXT_TYPING_REST_MILLIS = 120L
 
 /**
  * Every built-in groove by its id, in the picker's order ([BuiltInBackingStyles.ids]), read once for the groove name's
