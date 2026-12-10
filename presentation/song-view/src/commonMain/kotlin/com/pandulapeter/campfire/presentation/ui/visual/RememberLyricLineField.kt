@@ -42,7 +42,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 
 /**
  * The field a line of the Visual pane is typed into while [editing] names it ([state], the draft's line [written]
- * followed): focused with the keyboard up as it opens, the caret where the line was selected. Typing ends as the field
+ * followed): focused with the keyboard up as it opens, the caret where the line was selected, and kept above the keyboard
+ * ([rememberKeptAboveKeyboard]). Typing ends as the field
  * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
  * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
  * to type with would keep its caret.
@@ -84,8 +85,10 @@ internal fun rememberLyricLineField(
     val currentOnEdited by rememberUpdatedState(onEdited)
     val currentOnSplit by rememberUpdatedState(onSplit)
     val currentOnJoined by rememberUpdatedState(onJoined)
+    val keptAboveKeyboard = rememberKeptAboveKeyboard()
     val modifier = remember(state) {
         Modifier
+            .then(keptAboveKeyboard)
             .onGloballyPositioned { coordinates = it }
             .focusRequester(focusRequester)
             .onFocusChanged {

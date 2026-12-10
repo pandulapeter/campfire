@@ -1,0 +1,71 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.collectLatest
+
+/**
+ * Keeps the line typed into above the touch keyboard, for the modifier this returns to be set on its field: as the line
+ * starts being typed into and whenever the keyboard's height changes, a line the keyboard would cover is brought into
+ * view with the keyboard's height added below it. The pane runs on under the keyboard to the window's bottom edge, the
+ * room the keyboard takes being the editor's content padding under the song, so a request reaching the window's bottom
+ * scrolls the line just above the keyboard; one that only brought the line itself into view would leave it under the
+ * keyboard, the pane seeing it within its bounds.
+ */
+@Composable
+internal fun rememberKeptAboveKeyboard(): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    val placed = remember { PlacedField() }
+    // Some platforms hand out a new insets object on every composition: read through the latest.
+    val ime by rememberUpdatedState(WindowInsets.ime)
+    val density = LocalDensity.current
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    val margin = with(density) { KEYBOARD_MARGIN.toPx() }
+    LaunchedEffect(requester, windowHeight) {
+        snapshotFlow { ime.getBottom(density) }.collectLatest { keyboard ->
+            if (keyboard <= 0) return@collectLatest
+            // The room the keyboard's height makes under the song is laid out in the next frame, which the scroll would
+            // otherwise be clamped short of.
+            repeat(2) { withFrameNanos { } }
+            val coordinates = placed.value?.takeIf { it.isAttached } ?: return@collectLatest
+            val keyboardTop = windowHeight - keyboard
+            if (coordinates.positionInWindow().y + coordinates.size.height + margin <= keyboardTop) return@collectLatest
+            requester.bringIntoView(Rect(0f, 0f, coordinates.size.width.toFloat(), coordinates.size.height + keyboard + margin))
+        }
+    }
+    return remember(requester) { Modifier.bringIntoViewRequester(requester).onGloballyPositioned { placed.value = it } }
+}
+
+/** Where the field was last placed, read only by the effect, so a move recomposes nothing. */
+private class PlacedField {
+    var value: LayoutCoordinates? = null
+}
+
+/** The room kept between the line typed into and the keyboard's top. */
+private val KEYBOARD_MARGIN = 16.dp

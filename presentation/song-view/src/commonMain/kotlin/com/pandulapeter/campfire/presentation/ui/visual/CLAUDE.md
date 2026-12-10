@@ -30,7 +30,8 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   typed on Text.
 - **A line's words selected are typed into in place** (`VisualLineEditing`, one line at a time): the line becomes
   `SongLineWithChords`' field, laid out as drawn (the padding an output transformation), the caret at the character
-  selected. Each chord stays over its letters (`ChordProLyricWords`); brackets typed are left out. Enter splits the
+  selected, the line scrolled above the touch keyboard as it rises (`rememberKeptAboveKeyboard`, the keyboard's room
+  being the editor's content padding). Each chord stays over its letters (`ChordProLyricWords`); brackets typed are left out. Enter splits the
   line, the caret going to the new one; Backspace at the start (heard through a zero width space before the words,
   `VisualLineFieldState`) joins it to the lyric line right above in its part (`joinedLineOf`). Typing ends at a press
   outside the line, Escape, or the touch keyboard put away. The field draws the line as typed until the draft catches
