@@ -14,6 +14,9 @@ import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -40,11 +43,17 @@ class SongGrooveEditing(
     private val groove: String?,
     val target: SongGrooveTarget,
     private val startingPoint: GrooveStart?,
+    private val sectionGrooveName: String?,
 ) {
     private val copies = SongBackingText.builtInCopiesOf(fileText, builtIns)
     private var openedText = SongBackingText.openedTextOf(fileText, builtIns, startingChart = emptyList())
     private var heldMix: BackingTrackMixes? = null
     private var stopFlushing: (() -> Unit)? = null
+    private val _naming = MutableStateFlow<String?>(null)
+    private var namingStep: Any? = null
+
+    /** The groove just created ([create]), whose name the sheet asks for next ([named]); null while none is. */
+    val naming: StateFlow<String?> = _naming.asStateFlow()
 
     private val draft = BackingDraft(
         scope = scope,
@@ -84,34 +93,52 @@ class SongGrooveEditing(
         stopFlushing = writer.whileOpen { write(writer) }
     }
     /**
-     * New groove, one undo step: a copy of [start] (a preset picked, or a blank groove), the song's own, named apart from
-     * every groove the song holds ([numberedGrooveName]), made the groove of [target], or the song's groove where the song
-     * has none and the section plays the automatic style; the groove edited becomes the new one.
+     * New groove, one undo step with the name it is given next ([named]): a copy of [start] (a preset picked, or a blank
+     * groove), the song's own, made the groove of [target], or the song's groove where the song has none and the section
+     * plays the automatic style; the groove edited becomes the new one. It is named for its section ([sectionGrooveName],
+     * "Chorus groove"), or where the section has no label or the groove becomes the song's, as its starting point (a blank
+     * one "New groove"), apart from every groove the song holds ([numberedGrooveName]); the sheet then asks for its name,
+     * that one offered ([naming]).
      */
     fun create(start: GrooveStart) {
         val text = draft.current ?: return
         val reading = draft.readingOf(text)
-        val taken = reading.grooves.map { it.name } + reading.referencedGrooves
+        val taken = reading.heldGrooves.map { it.name } + reading.referencedGrooves
         val tab = (start as? GrooveStart.Preset)?.tab
         println("Song groove created: ${tab?.name?.lowercase() ?: "blank"}")
+        val isSongs = reading.style == null && target.isAutomatic && reading.timeSignature == target.timeSignature
+        val startName = when (start) {
+            is GrooveStart.Blank -> start.name
+            is GrooveStart.Preset -> start.choice.style.normalized().name
+        }
+        val name = numberedGrooveName(sectionGrooveName?.takeUnless { isSongs } ?: startName, taken)
         val style = when (start) {
-            is GrooveStart.Blank -> BackingStyle(
-                name = numberedGrooveName(start.name, taken),
-                tracks = emptyList(),
-                beats = target.timeSignature.beats,
-                unit = target.timeSignature.unit,
-            )
-            is GrooveStart.Preset -> start.choice.style.normalized().let { it.copy(name = numberedGrooveName(it.name, taken)) }
+            is GrooveStart.Blank -> BackingStyle(name = name, tracks = emptyList(), beats = target.timeSignature.beats, unit = target.timeSignature.unit)
+            is GrooveStart.Preset -> start.choice.style.normalized().copy(name = name)
         }
         val choice = GrooveChoice(style = style, origin = (start as? GrooveStart.Preset)?.choice?.origin, description = null)
+        val step = Any()
         when {
-            reading.style == null && target.isAutomatic && reading.timeSignature == target.timeSignature -> {
+            isSongs -> {
                 session.edit(null)
-                if (tab == null) session.newGroove(style.name) else session.pick(choice, tab)
+                if (tab == null) session.newGroove(style.name, merge = step) else session.pick(choice, tab, merge = step)
             }
-            target.sung != null -> session.pickForSung(target.sung, choice, tab)
-            else -> session.pickForSections(target.environments, choice, tab)
+            target.sung != null -> session.pickForSung(target.sung, choice, tab, merge = step)
+            else -> session.pickForSections(target.environments, choice, tab, merge = step)
         }
+        namingStep = step
+        _naming.value = style.name
+    }
+
+    /**
+     * The name the groove just created is given ([naming]): renamed in the same undo step as its creation where [name]
+     * differs and is free ([canRename]), else kept as it was named; null where the sheet asking was dismissed.
+     */
+    fun named(name: String?) {
+        val created = _naming.value ?: return
+        _naming.value = null
+        if (name != null) rename(from = created, name = name, merge = namingStep)
+        namingStep = null
     }
 
     /** Whether the groove edited, named [from], may be named [name] in the song ([isGrooveNameFree]). */
@@ -121,9 +148,9 @@ class SongGrooveEditing(
      * The groove named [from] named [name] wherever the song names it ([withGrooveRenamed]), one undo step, still the
      * groove edited where it was; nothing where [canRename] says no.
      */
-    fun rename(from: String, name: String) {
+    fun rename(from: String, name: String, merge: Any? = null) {
         if (!canRename(from, name)) return
-        session.rename(from = from, to = BackingStyle(name = name, tracks = emptyList()).normalized().name) { text ->
+        session.rename(from = from, to = BackingStyle(name = name, tracks = emptyList()).normalized().name, merge = merge) { text ->
             withGrooveRenamed(text, from, name, builtIns)
         }
     }

@@ -77,6 +77,7 @@ fun SongGrooveSheet(
     val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
     val reading = remember(session, settledText) { settledText?.let(session.draft::readingOf) }
     val name = reading?.grooveNamed(editedGroove)?.name
+    val naming by editing.naming.collectAsStateWithLifecycle()
     var renamed by remember { mutableStateOf<String?>(null) }
     val renameLabel = stringResource(Res.string.rename_groove)
     CampfireBottomSheet(
@@ -91,6 +92,18 @@ fun SongGrooveSheet(
         onDismiss = onDismiss,
     ) { contentPadding ->
         CountAsOverlay()
+        // A groove just created asks for its name at once, its default offered selected, so a key typed replaces it.
+        naming?.let { created ->
+            GrooveNameSheet(
+                title = renameLabel,
+                label = stringResource(Res.string.backing_groove_name),
+                name = created,
+                confirmLabel = stringResource(Res.string.done),
+                isNameFree = { editing.canRename(created, it) },
+                onNamed = editing::named,
+                onDismiss = { editing.named(null) },
+            )
+        }
         renamed?.let { from ->
             GrooveNameSheet(
                 title = renameLabel,

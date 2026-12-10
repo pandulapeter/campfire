@@ -1892,6 +1892,7 @@
     <string name="edit_groove">Ritmus szerkesztése</string>
     <string name="groove_starting_point">Kiindulópont</string>
     <string name="groove_from_scratch">Nulláról</string>
+    <string name="groove_of_section">%1$s ritmusa</string>
     <string name="rename_groove">Ritmus átnevezése</string>
     <string name="song_groove_not_written">A dal megváltozott, miközben a ritmusát szerkesztetted, ezért a módosításaid nem lettek mentve.</string>
     <string name="backing_groove_titled">Ritmus · %1$s</string>

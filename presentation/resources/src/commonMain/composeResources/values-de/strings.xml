@@ -1893,6 +1893,7 @@
     <string name="edit_groove">Rhythmus bearbeiten</string>
     <string name="groove_starting_point">Ausgangspunkt</string>
     <string name="groove_from_scratch">Ohne Vorlage</string>
+    <string name="groove_of_section">Rhythmus – %1$s</string>
     <string name="rename_groove">Rhythmus umbenennen</string>
     <string name="song_groove_not_written">Der Song hat sich geändert, während sein Rhythmus bearbeitet wurde, daher wurden deine Änderungen nicht gespeichert.</string>
     <string name="backing_groove_titled">Rhythmus · %1$s</string>

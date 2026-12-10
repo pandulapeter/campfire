@@ -212,7 +212,31 @@ class SongGrooveEditingTest {
         assertEquals("Pad", editing.session.editedGroove.value)
     }
 
-    private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false, target: SongGrooveTarget? = null, player: BackingPlayer? = null) = SongGrooveEditing(
+    @Test
+    fun `a new groove is named for its section and its first name is one undo step with it`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(groove = null, start = GrooveStart.Blank("New groove"), sectionGrooveName = "Chorus groove")
+        assertEquals("Chorus groove", editing.naming.value)
+        assertEquals(listOf(null, "Chorus groove"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
+        editing.named("Big chorus")
+        assertEquals(null, editing.naming.value)
+        assertEquals(listOf(null, "Big chorus"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
+        assertEquals("Big chorus", editing.session.editedGroove.value)
+        assertEquals(true, editing.session.undo())
+        assertEquals(text, editing.session.draft.current)
+    }
+
+    @Test
+    fun `a new groove kept under its offered name and one that becomes the song’s take the starting point’s name`() = runTest(UnconfinedTestDispatcher()) {
+        val kept = editing(groove = null, start = GrooveStart.Blank("New groove"), sectionGrooveName = "Chorus groove")
+        kept.named(null)
+        assertEquals(listOf(null, "Chorus groove"), ChordProGridSections.groovesOf(kept.session.draft.current!!))
+        val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
+        val songs = editing(groove = null, text = plain, start = GrooveStart.Blank("New groove"), isAutomatic = true, sectionGrooveName = "Verse groove")
+        assertEquals("New groove", BackingDraftReading(songs.session.draft.current!!).style?.name)
+        assertEquals("New groove", songs.naming.value)
+    }
+
+    private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false, target: SongGrooveTarget? = null, player: BackingPlayer? = null, sectionGrooveName: String? = null) = SongGrooveEditing(
         scope = backgroundScope,
         fileName = "song.cho",
         fileText = text,
@@ -226,6 +250,7 @@ class SongGrooveEditingTest {
         groove = groove,
         target = target ?: SongGrooveTarget(environments = listOf(1), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = isAutomatic),
         startingPoint = start,
+        sectionGrooveName = sectionGrooveName,
     ).also { it.start(writer) }
 
     private fun TestScope.player() = BackingPlayer(

@@ -1953,6 +1953,7 @@
     <string name="edit_groove">עריכת קצב</string>
     <string name="groove_starting_point">נקודת התחלה</string>
     <string name="groove_from_scratch">מאפס</string>
+    <string name="groove_of_section">קצב – %1$s</string>
     <string name="rename_groove">שינוי שם הקצב</string>
     <string name="song_groove_not_written">השיר השתנה בזמן שהקצב שלו נערך, ולכן השינויים שלך לא נשמרו.</string>
     <string name="backing_groove_titled">קצב · %1$s</string>

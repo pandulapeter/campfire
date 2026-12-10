@@ -1943,6 +1943,7 @@
     <string name="edit_groove">Edytuj rytm</string>
     <string name="groove_starting_point">Punkt wyjścia</string>
     <string name="groove_from_scratch">Od zera</string>
+    <string name="groove_of_section">Rytm – %1$s</string>
     <string name="rename_groove">Zmień nazwę rytmu</string>
     <string name="song_groove_not_written">Utwór zmienił się podczas edycji jego rytmu, więc twoje zmiany nie zostały zapisane.</string>
     <string name="backing_groove_titled">Rytm · %1$s</string>

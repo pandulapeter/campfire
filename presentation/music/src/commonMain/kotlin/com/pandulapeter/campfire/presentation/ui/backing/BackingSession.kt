@@ -71,8 +71,8 @@ class BackingSession(
      * one undo step: its origin and its mix in the session move with it, and it stays the groove edited where it was, before
      * the text is heard, so that a loop limited to it follows it.
      */
-    fun rename(from: String, to: String, rename: (String) -> String) {
-        val written = draft.renamed(from = from, to = to, change = rename) ?: return
+    fun rename(from: String, to: String, merge: Any? = null, rename: (String) -> String) {
+        val written = draft.renamed(from = from, to = to, merge = merge, change = rename) ?: return
         println("Backing groove renamed")
         player.updateTrackMix { renamed(from = from, to = to) }
         renamed(from = from, to = to)
@@ -92,13 +92,13 @@ class BackingSession(
      * Picks [choice] for the groove edited, in place of it wherever it plays (the song and every section naming it), its
      * origin the choice's, one undo step; the session's mix of the groove replaced is cleared. Breadcrumb: the [tab].
      */
-    fun pick(choice: GrooveChoice, tab: GroovePickerTab) {
+    fun pick(choice: GrooveChoice, tab: GroovePickerTab, merge: Any? = null) {
         println("Backing style picked: ${tab.name.lowercase()}")
         val text = draft.current ?: return
         val replaced = editedSectionGroove(text)
         val before = draft.readingOf(text).grooveNamed(replaced)?.name
         // The groove edited is renamed before the text is heard, which a loop limited to it is made of.
-        val written = draft.pick(choice.origin, groove = choice.style.name) { BackingDraftText.withGrooveReplaced(it, replaced, choice.style) }
+        val written = draft.pick(choice.origin, groove = choice.style.name, merge = merge) { BackingDraftText.withGrooveReplaced(it, replaced, choice.style) }
         if (replaced != null) setEdited(choice.style.normalized().name)
         written?.let {
             player.updateTrackMix { without(before) }
@@ -114,22 +114,22 @@ class BackingSession(
     fun pickForSection(environment: Int, choice: GrooveChoice?, tab: GroovePickerTab?) = pickForSections(listOf(environment), choice, tab)
 
     /** [pickForSection] for every grid of [environments] at once (a section's lone rows), one undo step. */
-    fun pickForSections(environments: List<Int>, choice: GrooveChoice?, tab: GroovePickerTab?) {
+    fun pickForSections(environments: List<Int>, choice: GrooveChoice?, tab: GroovePickerTab?, merge: Any? = null) {
         println(if (choice == null) "Backing section's groove cleared" else "Backing section's groove picked: ${tab?.name?.lowercase() ?: "blank"}")
-        pickFor(choice) { text -> environments.fold(text) { written, environment -> BackingDraftText.withSectionGroove(written, environment, choice?.style, keepsGrooves) } }
+        pickFor(choice, merge) { text -> environments.fold(text) { written, environment -> BackingDraftText.withSectionGroove(written, environment, choice?.style, keepsGrooves) } }
     }
 
     /**
      * Gives the lyric section whose `{x_campfire_over}` is [ordinal] a copy of [choice]'s groove, or its grid's where that
      * is null, as [pickForSection] gives a grid's section one. Breadcrumb: the [tab], or that its groove was cleared.
      */
-    fun pickForSung(ordinal: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
+    fun pickForSung(ordinal: Int, choice: GrooveChoice?, tab: GroovePickerTab?, merge: Any? = null) {
         println(if (choice == null) "Backing part's groove cleared" else "Backing part's groove picked: ${tab?.name?.lowercase() ?: "blank"}")
-        pickFor(choice) { text -> BackingDraftText.withSungSectionGroove(text, ordinal, choice?.style, keepsGrooves) }
+        pickFor(choice, merge) { text -> BackingDraftText.withSungSectionGroove(text, ordinal, choice?.style, keepsGrooves) }
     }
 
-    private fun pickFor(choice: GrooveChoice?, change: (String) -> String) {
-        val written = if (choice == null) draft.update(change = change) else draft.pick(choice.origin, groove = choice.style.normalized().name, change = change)
+    private fun pickFor(choice: GrooveChoice?, merge: Any?, change: (String) -> String) {
+        val written = if (choice == null) draft.update(merge = merge, change = change) else draft.pick(choice.origin, groove = choice.style.normalized().name, merge = merge, change = change)
         setEdited(choice?.style?.normalized()?.name)
         written?.let(::heard)
     }
@@ -155,12 +155,12 @@ class BackingSession(
      * everything else of the draft kept, with no origin, so that Save asks a name; one undo step, never confirmed, the
      * session's mix cleared with the style it was set for. Unlike Start over, which puts back the whole starting draft.
      */
-    fun newGroove(name: String) {
+    fun newGroove(name: String, merge: Any? = null) {
         println("Backing new groove")
         val text = draft.current ?: return
         val replaced = editedSectionGroove(text)
         val before = draft.readingOf(text).grooveNamed(replaced)?.name
-        val written = draft.pick(origin = null, groove = name) { BackingDraftText.withNewGroove(it, name, replaced) }
+        val written = draft.pick(origin = null, groove = name, merge = merge) { BackingDraftText.withNewGroove(it, name, replaced) }
         if (replaced != null) setEdited(name)
         written?.let {
             player.updateTrackMix { without(before) }

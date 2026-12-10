@@ -1953,6 +1953,7 @@
     <string name="edit_groove">Upraviť rytmus</string>
     <string name="groove_starting_point">Východiskový bod</string>
     <string name="groove_from_scratch">Od nuly</string>
+    <string name="groove_of_section">Rytmus – %1$s</string>
     <string name="rename_groove">Premenovať rytmus</string>
     <string name="song_groove_not_written">Pieseň sa počas úprav rytmu zmenila, takže tvoje zmeny neboli uložené.</string>
     <string name="backing_groove_titled">Rytmus · %1$s</string>

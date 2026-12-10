@@ -133,20 +133,20 @@ class BackingDraft(
      * Writes what [change] makes of the draft as a groove picked from [origin] (or one started over), an edit of its
      * own, the origin undone with it: the origin of the groove named [groove] in the text written, the song's where that
      * is null. A pick that leaves the text as it was (the groove the draft holds unchanged) still takes its origin, which
-     * no undo step is needed for.
+     * no undo step is needed for. [merge] as [update] takes it: a new groove and the name it is first given are one step.
      */
-    fun pick(origin: GrooveOrigin?, groove: String? = null, change: (String) -> String): String? {
-        val written = update(merge = null, origins = { text -> origins.with(readingOf(text), groove, origin) }, change = change)
+    fun pick(origin: GrooveOrigin?, groove: String? = null, merge: Any? = null, change: (String) -> String): String? {
+        val written = update(merge = merge, origins = { text -> origins.with(readingOf(text), groove, origin) }, change = change)
         if (written == null && originOf(groove) != origin) saved(origin, groove)
         return written
     }
 
     /**
      * Writes what [change] makes of the draft as the groove named [from] renamed [to], an edit of its own: the origin of
-     * the groove moves to its new name, undone with it.
+     * the groove moves to its new name, undone with it, or with the edit before it naming the same [merge].
      */
-    fun renamed(from: String, to: String, change: (String) -> String): String? =
-        update(merge = null, origins = { text -> origins.renamed(from, to).keptFor(readingOf(text)) }, change = change)
+    fun renamed(from: String, to: String, merge: Any? = null, change: (String) -> String): String? =
+        update(merge = merge, origins = { text -> origins.renamed(from, to).keptFor(readingOf(text)) }, change = change)
 
     /** Whether an edit naming [merge] would be one undo step with the last one ([update]), so that a run is logged once. */
     fun continues(merge: Any?) = merge != null && merge == lastMerge

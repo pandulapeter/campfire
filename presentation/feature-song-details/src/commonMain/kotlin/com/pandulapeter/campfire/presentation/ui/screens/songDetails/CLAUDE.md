@@ -199,9 +199,13 @@ style or a groove of the library.
   else does, since the song keeps every groove it holds (`ui/backing`). No meter, tempo, key, chart, or saves to the library: those are the song editor's and the
   Backing screen's.
 - **A new groove is made in the sheet's draft** (`SongGrooveEditing.create`, tested), as its history's first step: a
-  copy of the start, named apart from the song's grooves (`numberedGrooveName`: "Folk 2"), made the groove of the
-  section it was started for, or the song's where the song plays the automatic style and the section with it; Undo takes
-  it back, and only the close writes it.
+  copy of the start, made the groove of the section it was started for, or the song's where the song plays the automatic
+  style and the section with it, and named for the section as the song labels it ("Chorus groove", `groove_of_section`;
+  a section with no label, and a groove that becomes the song's, take the starting point's name, "New groove" from
+  scratch), apart from the song's grooves (`numberedGrooveName`: "Chorus groove 2"). The name sheet then opens over the
+  groove sheet (`naming`, `named`), that name offered selected so a key typed replaces it, Done or a dismissal keeping
+  it; the creation and that first name are one undo step. A pour names nothing. Undo takes it back, and only the close
+  writes it.
 - **The title renames the groove** (a press on it, an edit mark beside it, `CampfireBottomSheet`'s `titleEdit`; none
   for the automatic style): Rename groove (`GrooveNameSheet`, counted as an overlay), whose Done is disabled and field in
   its error state while the name is blank or another groove's of the song (`isGrooveNameFree`). Done renames it wherever

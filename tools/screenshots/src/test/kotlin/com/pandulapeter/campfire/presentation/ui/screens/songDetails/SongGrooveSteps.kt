@@ -34,7 +34,8 @@ import com.pandulapeter.campfire.screenshots.tap
 
 /**
  * From a section's open grooves sheet, a new groove started from the preset [preset] (New groove, then the start-from
- * picker), and its groove sheet closed once it is up, which writes it into the song as the section's.
+ * picker), the name it is offered kept, and its groove sheet closed once it is up, which writes it into the song as the
+ * section's.
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun AppTestScope.startGrooveFrom(preset: String) {
@@ -43,7 +44,11 @@ internal fun AppTestScope.startGrooveFrom(preset: String) {
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
     onNode(row).performScrollTo()
     tap(row)
-    // The groove sheet is up once its Starting point pill is, and alone once the picker has slid away.
+    // The new groove asks for its name at once, the one offered kept by Done.
+    val done = hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog())
+    waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
+    tap(done)
+    // The groove sheet is up once its Starting point pill is, and alone once the picker and the name sheet have slid away.
     val close = hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
         onAllNodes(hasText(string(Res.string.groove_starting_point)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&

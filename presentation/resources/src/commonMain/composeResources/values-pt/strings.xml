@@ -1894,6 +1894,7 @@
     <string name="edit_groove">Editar ritmo</string>
     <string name="groove_starting_point">Ponto de partida</string>
     <string name="groove_from_scratch">Do zero</string>
+    <string name="groove_of_section">Ritmo de %1$s</string>
     <string name="rename_groove">Renomear ritmo</string>
     <string name="song_groove_not_written">A música mudou enquanto o ritmo era editado, então suas alterações não foram salvas.</string>
     <string name="backing_groove_titled">Ritmo · %1$s</string>

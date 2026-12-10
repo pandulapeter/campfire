@@ -59,7 +59,7 @@ internal fun BackingStyleControls(
         onGroovePicked = if (isSongs) {
             { choice, tab -> session.pour(GrooveStart.Preset(choice, tab)) }
         } else {
-            session::pick
+            { choice, tab -> session.pick(choice, tab) }
         },
         onNewGroove = newGroove.takeUnless { isSongs },
         onFromScratch = if (isSongs) {

@@ -16,6 +16,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.groove_of_section
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveTarget
@@ -44,6 +49,7 @@ internal fun SongGrooveSheetHost(
     val opening = controls?.grooveSheet ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val sectionGrooveName = sectionLabelOf(opening.pick)?.let { plainTextResource(Res.string.groove_of_section, it) }
     val editing = remember(opening, builtIns != null) {
         val text = songTextStore.songTexts.value[opening.pick.fileName]
         val read = builtIns
@@ -60,6 +66,7 @@ internal fun SongGrooveSheetHost(
                 groove = opening.groove,
                 target = songGrooveTargetOf(opening.pick),
                 startingPoint = opening.start,
+                sectionGrooveName = sectionGrooveName,
             )
         }
     }
@@ -91,3 +98,9 @@ private fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
     timeSignature = pick.timeSignature,
     isAutomatic = !pick.groove.isOwn && pick.groove.name == null,
 )
+
+/** The label the section [pick] names shows, which a new groove made for it is named after, or null where it has none. */
+private fun sectionLabelOf(pick: SongGroovePick): String? = when (val place = pick.place) {
+    is BackingPlace.Grids -> ChordProGridSections.sectionsOf(pick.text).firstOrNull { it.environment == place.environments.firstOrNull() }?.label
+    is BackingPlace.Sung -> ChordProSungSections.sectionsOf(pick.text).firstOrNull { it.sungOver?.ordinal == place.ordinal }?.let { it.sungOver?.name ?: it.label }
+}?.takeIf { it.isNotBlank() }
