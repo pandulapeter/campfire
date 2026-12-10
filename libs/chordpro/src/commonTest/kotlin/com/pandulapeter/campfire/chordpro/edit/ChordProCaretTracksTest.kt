@@ -60,13 +60,16 @@ class ChordProCaretTracksTest {
     }
 
     @Test
-    fun `the backing menu adds a track to the groove the caret is in — else to the first`() {
+    fun `the backing menu finds the groove the caret is in — else the first`() {
         val text = "{x_campfire_groove: A}\n{x_campfire_track: kick: x .}\n\nWords\n{x_campfire_groove: B}\n{x_campfire_track: hat: x x x x}"
-        val inSecond = ChordProCaretTracks.trackAddedToGroove(text, text.length, "rim")!!.text
-        assertTrue(inSecond.endsWith("{x_campfire_track: hat: x x x x}\n{x_campfire_track: rim: . . . .}"))
-        val elsewhere = ChordProCaretTracks.trackAddedToGroove(text, text.indexOf("Words"), "rim")!!.text
-        assertTrue("{x_campfire_track: kick: x .}\n{x_campfire_track: rim:  . . . . . . . .}\n" in elsewhere)
-        assertNull(ChordProCaretTracks.trackAddedToGroove("Words", 0, "rim"))
+        assertEquals(text.indexOf("\n{x_campfire_track: hat"), ChordProCaretTracks.grooveLineFor(text, text.length))
+        assertEquals(text.indexOf("\n{x_campfire_track: kick"), ChordProCaretTracks.grooveLineFor(text, text.indexOf("Words")))
+        assertNull(ChordProCaretTracks.grooveLineFor("Words", 0))
+    }
+
+    @Test
+    fun `a bar line is inserted and never types over a step`() {
+        assertEquals("{x_campfire_track: kick: x . |¦ x .}", step("{x_campfire_track: kick: x . ¦x .}", "|"))
     }
 
     @Test

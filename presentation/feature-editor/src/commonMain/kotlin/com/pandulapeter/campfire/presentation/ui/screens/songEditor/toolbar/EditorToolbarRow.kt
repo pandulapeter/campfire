@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,6 +33,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * @param groups Rendered in order with a divider between them, which is the only thing that tells them apart.
+ * @param label What the row is about where it is not the content row (`caretContextLabel`): drawn first, de-emphasised and
+ *   not a button, so that the row changing under the caret says what it changed to.
  */
 @Composable
 internal fun EditorToolbarRow(
@@ -38,6 +42,7 @@ internal fun EditorToolbarRow(
     groups: List<List<EditorInsertion>>,
     contentPadding: PaddingValues,
     scrollState: ScrollState = rememberScrollState(),
+    label: String? = null,
     onInsert: (EditorInsertion) -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -52,6 +57,15 @@ internal fun EditorToolbarRow(
         horizontalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (label != null) {
+            Text(
+                text = label,
+                modifier = Modifier.padding(end = TOOLBAR_GAP),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
         groups.forEachIndexed { index, group ->
             if (index > 0) EditorToolbarDivider()
             group.forEach { insertion ->

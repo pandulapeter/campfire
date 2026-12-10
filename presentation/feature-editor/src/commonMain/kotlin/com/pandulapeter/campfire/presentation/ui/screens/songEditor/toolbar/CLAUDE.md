@@ -41,10 +41,13 @@ The editor's Shortcuts rows and its control row.
   value (one line, no braces), since it stays part of the song. Tempo and Time signature go into the header while it has
   none of their kind, else at the caret's line as a change.
 - Grid offers a grid or a strum pattern: an empty `|S` row, never a ready-made pattern (the buttons write scaffolding, not
-  music), added to the grid the caret is in. Its menu also holds Chart from chords (the chords of the section at the caret, a
-  bar each and a row per line, written after it; nothing where it has none) and Backing style (the first built-in of
-  the song's meter as a style of its own; where the song names one, the caret put on that line; gone with Backing tracks). **In a grid the second row holds what its rows are made of** (strokes in a
-  strum row), since brackets and markup mean nothing there.
+  music), added to the grid the caret is in, and Chart from chords (the chords of the section at the caret, a bar each and
+  a row per line, written after it; nothing where it has none).
+- **Backing** follows Grid while Backing tracks is on: Groove (the song's `{x_campfire_backing}`), New groove (the first
+  built-in of the song's meter as a block of its own under a free name, `Folk 2`; named as the song's groove only where
+  it names none), Add track (to the groove line at the caret, else the first; New groove where there is none), Sung over
+  (an empty `{x_campfire_over: }` first in the lyric section at the caret), Grid's groove, and Not shown in the song (the
+  grid at the caret). Each selects what exists or starts the line; one with nothing to act on only logs.
 - **Named section** ends the sections' group: the shared picker (`ui/sections`' `SectionPickerSheet`, the Backing
   section sheet's too) on Verse, the kind written as the environment and an optional name of the section's own as its
   label (`{start_of_verse: label="Verse 2, quiet"}`, `ChordProSectionStarts`), where the kind's button would write.
@@ -67,6 +70,22 @@ The editor's Shortcuts rows and its control row.
   else the app's first, frets selected; or moves to an existing line's frets. With the caret in no chord it writes a
   placeholder C, name selected (a line to edit teaches the syntax). The preview's Chords section shows every definition,
   each on its own instrument, whatever the switches.
+
+## The second row follows the caret (`EditorCaretContext`)
+
+- **A line's buttons name its parts; with the caret inside a part, the row lists its values.** A value or a step picked
+  is written there and the caret moves past it; a part named is selected, or added (quoted, other attributes kept in
+  order) and selected, the keyboard brought up. Every write is the stretch that changed (`ChangedStretch`), one undo step.
+  Worked out off the main thread (`rememberCaretContext`); the row crossfades only when the kind changes, a label
+  (not a button) naming it, and the content row keeps its scroll.
+- Values: a groove's name (the song's grooves, then Built-in: those of the meter, shown by name, written as id), a
+  sung-over line's grid (the song's grid names), its times (1, 2, 3, 4, 6, 8), a meter (`{time}`'s or a groove's: 2/4,
+  3/4, 4/4, 6/8, 12/8), and a chord in brackets on a lyric line (the Visual pane's suggestions, in the field's notation).
+- Lines: a track (its instrument's steps as the groovebox's dropdown offers them, typed over the step at the caret, then
+  Bar line, Add track, and Fill), a groove (Name, Time signature, Swing, Add track), a grid's start (Name, Groove, Times
+  played by repeat signs unless its bars write them, and the hiding toggle named for what it does), a sung-over line
+  (Grid, Groove, Times played), a grid's rows (what they are made of), else the content row. `times` is written only
+  when picked. The backing's contexts follow the Backing tracks switch; a chord, a `{time}`, and a grid's rows do not.
 
 ## Folding
 

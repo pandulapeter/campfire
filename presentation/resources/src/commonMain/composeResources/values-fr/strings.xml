@@ -934,6 +934,7 @@
     <string name="backing_swing_less">Moins de swing</string>
     <string name="backing_swing_more">Plus de swing</string>
     <string name="backing_swing_straight">Droit</string>
+    <string name="backing_swing_title">Swing</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordeur</string>
@@ -1211,7 +1212,6 @@
     <string name="song_editor_tab_any_instrument">Tout instrument</string>
     <string name="song_editor_section_grid">Grille</string>
     <string name="song_editor_section_strum_pattern">Rythmique</string>
-    <string name="song_editor_insert_backing_style">Style d’accompagnement</string>
     <string name="song_editor_insert_bar_line">Barre de mesure</string>
     <string name="song_editor_section_abc">Partition</string>
     <string name="song_editor_insert_image">Image</string>

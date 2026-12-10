@@ -976,6 +976,7 @@
     <string name="backing_swing_less">Mai puțin swing</string>
     <string name="backing_swing_more">Mai mult swing</string>
     <string name="backing_swing_straight">Drept</string>
+    <string name="backing_swing_title">Swing</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Acordor</string>
@@ -1255,7 +1256,6 @@
     <string name="song_editor_tab_any_instrument">Orice instrument</string>
     <string name="song_editor_section_grid">Grilă</string>
     <string name="song_editor_section_strum_pattern">Model de ritm</string>
-    <string name="song_editor_insert_backing_style">Stil de acompaniament</string>
     <string name="song_editor_insert_bar_line">Bară de măsură</string>
     <string name="song_editor_section_abc">Partitură</string>
     <string name="song_editor_insert_image">Imagine</string>

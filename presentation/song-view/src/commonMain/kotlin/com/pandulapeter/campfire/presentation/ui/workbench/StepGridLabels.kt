@@ -63,7 +63,7 @@ import org.jetbrains.compose.resources.StringResource
  * What a cell shows: the step's own token from the style line (`x`, `R`, `-`, `~`), since that is what a player who
  * writes styles by hand reads, with a dot for a rest and an accent as a capital, so that the grid and the file agree.
  */
-internal fun stepMarkOf(step: BackingStep): String = when (step) {
+fun stepMarkOf(step: BackingStep): String = when (step) {
     BackingStep.Rest -> "·"
     is BackingStep.Hit -> if (step.isAccent) "X" else "x"
     is BackingStep.Note -> when (step.role) {
@@ -97,7 +97,7 @@ internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String =
  * The word for what a step holds, the dropdown's and a screen reader's: a hit is the whole chord on a melodic track, and a
  * step this version cannot read is the rest it is heard as (its track is locked, so no cell shows one).
  */
-internal fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step) {
+fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step) {
     BackingStep.Rest -> Res.string.backing_step_rest
     is BackingStep.Hit -> when {
         step.isAccent -> Res.string.backing_step_accent
@@ -139,7 +139,7 @@ internal fun trackNameOf(track: StepGridTrack): String {
 
 /** An instrument's name, as a track's head and the instrument choices show it. */
 @Composable
-internal fun instrumentNameOf(instrument: BackingInstrument): String = when (instrument) {
+fun instrumentNameOf(instrument: BackingInstrument): String = when (instrument) {
     BackingInstrument.KICK -> stringResource(Res.string.backing_kick)
     BackingInstrument.SNARE -> stringResource(Res.string.backing_snare)
     BackingInstrument.HAT -> stringResource(Res.string.metronome_sound_hi_hat)

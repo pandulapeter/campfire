@@ -975,6 +975,7 @@
     <string name="backing_swing_less">פחות סווינג</string>
     <string name="backing_swing_more">יותר סווינג</string>
     <string name="backing_swing_straight">ישר</string>
+    <string name="backing_swing_title">סווינג</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">טיונר</string>
@@ -1253,7 +1254,6 @@
     <string name="song_editor_tab_any_instrument">כל כלי</string>
     <string name="song_editor_section_grid">גריד</string>
     <string name="song_editor_section_strum_pattern">תבנית פריטה</string>
-    <string name="song_editor_insert_backing_style">סגנון ליווי</string>
     <string name="song_editor_insert_bar_line">קו תיבה</string>
     <string name="song_editor_section_abc">תווים</string>
     <string name="song_editor_insert_image">תמונה</string>

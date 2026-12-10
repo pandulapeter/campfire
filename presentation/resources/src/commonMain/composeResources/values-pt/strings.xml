@@ -932,6 +932,7 @@
     <string name="backing_swing_less">Menos swing</string>
     <string name="backing_swing_more">Mais swing</string>
     <string name="backing_swing_straight">Reto</string>
+    <string name="backing_swing_title">Swing</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>
@@ -1208,7 +1209,6 @@
     <string name="song_editor_tab_any_instrument">Qualquer instrumento</string>
     <string name="song_editor_section_grid">Grade</string>
     <string name="song_editor_section_strum_pattern">Batida</string>
-    <string name="song_editor_insert_backing_style">Estilo de base</string>
     <string name="song_editor_insert_bar_line">Barra de compasso</string>
     <string name="song_editor_section_abc">Partitura</string>
     <string name="song_editor_insert_image">Imagem</string>

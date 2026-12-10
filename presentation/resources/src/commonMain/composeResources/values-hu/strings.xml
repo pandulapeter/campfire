@@ -931,6 +931,7 @@
     <string name="backing_swing_less">Kevesebb swing</string>
     <string name="backing_swing_more">Több swing</string>
     <string name="backing_swing_straight">Egyenes</string>
+    <string name="backing_swing_title">Swing</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Hangoló</string>
@@ -1206,7 +1207,6 @@
     <string name="song_editor_tab_any_instrument">Bármely hangszer</string>
     <string name="song_editor_section_grid">Rács</string>
     <string name="song_editor_section_strum_pattern">Pengetésminta</string>
-    <string name="song_editor_insert_backing_style">Kíséret stílusa</string>
     <string name="song_editor_insert_bar_line">Ütemvonal</string>
     <string name="song_editor_section_abc">Kotta</string>
     <string name="song_editor_insert_image">Kép</string>

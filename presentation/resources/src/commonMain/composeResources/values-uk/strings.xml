@@ -976,6 +976,7 @@
     <string name="backing_swing_less">Менше свінгу</string>
     <string name="backing_swing_more">Більше свінгу</string>
     <string name="backing_swing_straight">Рівно</string>
+    <string name="backing_swing_title">Свінг</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Тюнер</string>
@@ -1255,7 +1256,6 @@
     <string name="song_editor_tab_any_instrument">Будь-який інструмент</string>
     <string name="song_editor_section_grid">Сітка</string>
     <string name="song_editor_section_strum_pattern">Ритм бою</string>
-    <string name="song_editor_insert_backing_style">Стиль акомпанементу</string>
     <string name="song_editor_insert_bar_line">Тактова риска</string>
     <string name="song_editor_section_abc">Ноти</string>
     <string name="song_editor_insert_image">Зображення</string>

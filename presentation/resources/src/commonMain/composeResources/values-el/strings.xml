@@ -931,6 +931,7 @@
     <string name="backing_swing_less">Λιγότερο swing</string>
     <string name="backing_swing_more">Περισσότερο swing</string>
     <string name="backing_swing_straight">Ίσια</string>
+    <string name="backing_swing_title">Swing</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Κουρδιστήρι</string>
@@ -1207,7 +1208,6 @@
     <string name="song_editor_tab_any_instrument">Οποιοδήποτε όργανο</string>
     <string name="song_editor_section_grid">Πλέγμα</string>
     <string name="song_editor_section_strum_pattern">Μοτίβο χτυπήματος</string>
-    <string name="song_editor_insert_backing_style">Στυλ συνοδείας</string>
     <string name="song_editor_insert_bar_line">Διαστολή</string>
     <string name="song_editor_section_abc">Παρτιτούρα</string>
     <string name="song_editor_insert_image">Εικόνα</string>

@@ -14,6 +14,10 @@ import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.edit.ChordProCaretDirectives
+import com.pandulapeter.campfire.chordpro.edit.ChordProCaretSections
+import com.pandulapeter.campfire.chordpro.edit.ChordProCaretTracks
+import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
@@ -47,40 +51,107 @@ internal fun TextFieldState.insertChartFromChords(names: Map<SectionKind, String
 }
 
 /**
- * Backing style: [style], a built-in's text to start from, written into a song playing none
- * ([BackingDraftText.withStyle]: its name after the header's directives, its tracks after it), one undo step; in a song
- * naming one already, the caret is put on that line instead, as a button for a directive the file holds selects it.
+ * New groove: [text] with a copy of [builtIn] (the first built-in of the song's meter) as a groove of its own, under a name
+ * no groove of it has (`Folk`, else `Folk 2`, …), so that it is always a new block, never an edit of one the song holds:
+ * where the song names no groove, named by its `{x_campfire_backing}` too ([BackingDraftText.withStyle]), else written
+ * beside the others for a groove name to pick. The caret ends its groove line.
  */
-internal fun TextFieldState.insertBackingStyle(style: BackingStyle?) {
-    val before = text.toString()
-    if (ChordProBacking.styleNameOf(ChordProParser.parseMetadata(before)) != null) {
-        val line = before.indexOf(BACKING_DIRECTIVE, ignoreCase = true)
-        if (line >= 0) edit { selection = TextRange(line) }
-        println("Editor: backing style already named")
-        return
+internal fun newGrooveWritten(text: String, builtIn: BackingStyle): ChordProCaretWrites.Written {
+    val taken = ChordProBacking.stylesIn(text).map { it.name }.toSet()
+    val base = builtIn.normalized().name
+    val name = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base $it" }.first { it !in taken }
+    val style = builtIn.copy(name = name).normalized()
+    val written = if (ChordProBacking.styleNameOf(ChordProParser.parseMetadata(text)) == null) {
+        BackingDraftText.withStyle(text, style)
+    } else {
+        ChordProBacking.withStyle(text, style)
     }
-    if (style == null) {
+    return ChordProCaretWrites.Written(written, grooveLineEndOf(written, name) ?: ChangedStretch.of(text, written).afterEnd)
+}
+
+/** Where the line of the groove named [name] ends in [text], or null where none is named so. */
+private fun grooveLineEndOf(text: String, name: String): Int? {
+    var lineStart = 0
+    while (lineStart <= text.length) {
+        val directive = ChordProCaretDirectives.onLine(text, lineStart)
+        val lineEnd = text.indexOf('\n', lineStart).takeIf { it >= 0 } ?: text.length
+        if (directive?.kind == ChordProCaretDirectives.Kind.GROOVE) {
+            val part = directive.part(NAME) ?: directive.part(null)
+            if (part != null && text.substring(part.start, part.end).trim() == name) return lineEnd
+        }
+        if (lineEnd >= text.length) return null
+        lineStart = lineEnd + 1
+    }
+    return null
+}
+
+/** New groove ([newGrooveWritten]) of [builtIn], one undo step; nothing where no built-in of the song's meter reads. */
+internal fun TextFieldState.insertNewGroove(builtIn: BackingStyle?) {
+    if (builtIn == null) {
         println("Editor: no backing style of the song's meter")
         return
     }
-    writeChange(before, BackingDraftText.withStyle(before, style))
-    println("Editor: backing style added")
+    writeChanged(newGrooveWritten(text.toString(), builtIn))
+    println("Editor: new groove added")
 }
 
-/** Writes [after] in place of [before], the field's text, as the one span between their shared ends, the caret after it. */
-private fun TextFieldState.writeChange(before: String, after: String) {
-    var start = 0
-    while (start < before.length && start < after.length && before[start] == after[start]) start++
-    var beforeEnd = before.length
-    var afterEnd = after.length
-    while (beforeEnd > start && afterEnd > start && before[beforeEnd - 1] == after[afterEnd - 1]) {
-        beforeEnd--
-        afterEnd--
-    }
-    edit {
-        replace(start, beforeEnd, after.substring(start, afterEnd))
-        selection = TextRange(afterEnd)
-    }
+/** Groove: the song's `{x_campfire_backing}` value selected, or the line added with the caret in it ([ChordProCaretSections.backingNamed]). */
+internal fun TextFieldState.selectSongGroove() {
+    writeChanged(ChordProCaretSections.backingNamed(text.toString()))
+    println("Editor: song's groove selected")
 }
 
-private const val BACKING_DIRECTIVE = "x_campfire_backing"
+/**
+ * Add track: the caret put at the end of the line of the groove the caret stands in, else the song's first
+ * ([ChordProCaretTracks.grooveLineFor]), where the second row's Add track picks the instrument; false where the song has no
+ * groove, which the caller answers with New groove.
+ */
+internal fun TextFieldState.moveToGrooveForTrack(): Boolean {
+    val end = ChordProCaretTracks.grooveLineFor(text.toString(), selection.max) ?: return false
+    edit { selection = TextRange(end) }
+    println("Editor: groove line found for a track")
+    return true
+}
+
+/** Sung over (true where written): the lyric section at the caret's `{x_campfire_over}` name selected, or one started ([ChordProCaretSections.sungOverStarted]). */
+internal fun TextFieldState.startSungOver(): Boolean {
+    val written = ChordProCaretSections.sungOverStarted(text.toString(), selection.max)
+    if (written == null) {
+        println("Editor: sung over found no lyric section at the caret")
+        return false
+    }
+    writeChanged(written)
+    println("Editor: sung over started")
+    return true
+}
+
+/** Grid's groove (true where written): the groove of the grid the caret stands in selected, or its attribute added; nothing outside a grid. */
+internal fun TextFieldState.selectGridGroove(): Boolean {
+    val grid = ChordProCaretSections.gridAt(text.toString(), selection.max)
+    val written = grid?.let { ChordProCaretWrites.attributeSelected(text.toString(), it.startOffset, GROOVE_ATTRIBUTE) }
+    if (written == null) {
+        println("Editor: grid's groove found no grid at the caret")
+        return false
+    }
+    writeChanged(written)
+    println("Editor: grid's groove selected")
+    return true
+}
+
+/** Not shown in the song: the grid the caret stands in hidden, or shown again, the caret kept; nothing outside a grid. */
+internal fun TextFieldState.toggleGridHidden() {
+    val grid = ChordProCaretSections.gridAt(text.toString(), selection.max)
+    val written = grid?.let { ChordProCaretWrites.hiddenSet(text.toString(), it.startOffset, isHidden = !it.isHidden) }
+    if (grid == null || written == null) {
+        println("Editor: grid hiding found no grid at the caret")
+        return
+    }
+    writeKeepingSelection(written.text)
+    println(if (grid.isHidden) "Editor: grid shown" else "Editor: grid hidden")
+}
+
+/** Writes [after] in place of [before], the field's text, as the stretch that changed, the caret after it. */
+private fun TextFieldState.writeChange(before: String, after: String) = writeChanged(after, TextRange(ChangedStretch.of(before, after).afterEnd))
+
+private const val NAME = "name"
+private const val GROOVE_ATTRIBUTE = "x_campfire_backing"

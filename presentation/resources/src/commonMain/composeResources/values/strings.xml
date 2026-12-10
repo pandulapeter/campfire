@@ -939,6 +939,7 @@
     <string name="backing_swing_less">Less swing</string>
     <string name="backing_swing_more">More swing</string>
     <string name="backing_swing_straight">Straight</string>
+    <string name="backing_swing_title">Swing</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>
@@ -1215,7 +1216,6 @@
     <string name="song_editor_tab_any_instrument">Any instrument</string>
     <string name="song_editor_section_grid">Grid</string>
     <string name="song_editor_section_strum_pattern">Strum pattern</string>
-    <string name="song_editor_insert_backing_style">Backing style</string>
     <string name="song_editor_insert_bar_line">Bar line</string>
     <string name="song_editor_section_abc">Sheet music</string>
     <string name="song_editor_insert_image">Image</string>

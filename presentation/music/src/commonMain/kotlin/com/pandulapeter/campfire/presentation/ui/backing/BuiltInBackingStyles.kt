@@ -84,7 +84,7 @@ object BuiltInBackingStyles {
 
     /**
      * The first built-in ([firstOf]) of the meter a song holding [text] names in its header, 4/4 where it names none: the
-     * editor's Backing style, a style to start a song's own from.
+     * editor's New groove, a style to start a song's own from.
      */
     suspend fun firstForSong(text: String): BackingStyle? =
         firstOf(timeSignatureOf(ChordProParser.parseMetadata(text).time) ?: TimeSignature.COMMON_TIME, ::read)?.second

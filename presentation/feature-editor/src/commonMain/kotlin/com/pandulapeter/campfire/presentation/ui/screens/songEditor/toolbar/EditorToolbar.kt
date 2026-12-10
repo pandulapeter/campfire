@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
@@ -31,7 +33,6 @@ import com.pandulapeter.campfire.presentation.resources.song_details_arranger
 import com.pandulapeter.campfire.presentation.resources.song_details_copyright
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_album
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_artist
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_comment
@@ -76,8 +77,8 @@ import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
  * as each other, so that neither is the one always scrolled through, and what is reached for less often waits behind a
  * menu rather than lengthening its row.
  *
- * In a grid the second row holds what its rows are made of instead ([gridRowInsertions]), since neither a bracketed chord nor
- * markup is read there.
+ * Where the caret stands in something with parts or values of its own ([EditorCaretContext]: a grid's row, a chord, a
+ * backing directive), the second row offers those instead ([caretContextInsertions]), named by a label at its start.
  *
  * Each row scrolls horizontally rather than wrapping, because the alternative on a phone is four rows of buttons
  * over an editor that is two lines tall. The buttons take no focus ([Modifier.focusProperties]): a toolbar that
@@ -86,8 +87,8 @@ import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
  *
  * @param userPreferences What the Chord shape menu writes a definition with for the instrument picked from it
  *   ([chordShapeInstruments], see `chordShapeInsertion`) and the empty staff the Tab button writes where nothing is
- *   selected ([rememberTabStaff]) are read from, in the field's [notation]; and whether the Grid menu offers Backing
- *   style, which the Backing tracks switch takes away ([rememberGridMenuActions]).
+ *   selected ([rememberTabStaff]) are read from, in the field's [notation]; and whether the Backing menu and the
+ *   backing's caret contexts are offered, which the Backing tracks switch takes away.
  * @param sheetMusicHeader The lines the Sheet music button writes above the caret where nothing is selected
  *   (`sheetMusicHeader`).
  * @param imagePick What the Image button does. Null where the song may not take a picture (read only mode), which leaves
@@ -108,10 +109,14 @@ internal fun EditorToolbar(
     imagePick: EditorImagePick?,
     typingRequest: TypingRequest,
 ) {
-    val gridRow by rememberGridRowAtCaret(textFieldState)
+    val isBackingShown = userPreferences?.areBackingTracksEnabled != false
+    val caretContext by rememberCaretContext(textFieldState, isBackingShown, notation.toChordNotation())
+    val builtInGrooves by rememberBuiltInGrooves()
     val chordShapes = rememberEditorChordShapes(userPreferences, notation)
     val tabStaff = rememberTabStaff(userPreferences, notation)
-    val gridMenu = rememberGridMenuActions(textFieldState, isBackingStyleShown = userPreferences?.areBackingTracksEnabled != false)
+    val gridMenu = rememberGridMenuActions(textFieldState)
+    val backingMenu = rememberBackingMenuActions(textFieldState, typingRequest).takeIf { isBackingShown }
+    val caretActions = rememberCaretActions(textFieldState, typingRequest)
     var isNamingSection by remember { mutableStateOf(false) }
     val contentScrollState = rememberScrollState()
     val onInsert = onInsert@{ insertion: EditorInsertion ->
@@ -137,16 +142,25 @@ internal fun EditorToolbar(
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
     ) {
         EditorToolbarRow(
-            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(gridMenu, tabStaff, sheetMusicHeader, imagePick),
+            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick),
             contentPadding = contentPadding,
             onInsert = onInsert,
         )
-        Crossfade(targetState = gridRow) { shownGridRow ->
+        // Keyed by the kind alone, so that a value list changing within one context (a chord's suggestions as the caret
+        // moves along a line) is redrawn in place rather than faded.
+        updateTransition(targetState = caretContext).Crossfade(contentKey = { it::class }) { shownContext ->
             EditorToolbarRow(
-                groups = if (shownGridRow == null) contentInsertions(onNamedSection = { isNamingSection = true }) else gridRowInsertions(shownGridRow, textFieldState::insertGridCell),
+                groups = caretContextInsertions(
+                    context = shownContext,
+                    actions = caretActions,
+                    builtIns = builtInGrooves,
+                    onCell = textFieldState::insertGridCell,
+                    onNamedSection = { isNamingSection = true },
+                ),
                 contentPadding = contentPadding,
-                // Kept while a grid's buttons stand in, so that leaving the grid finds the row where it was.
-                scrollState = if (shownGridRow == null) contentScrollState else rememberScrollState(),
+                // Kept while another context's buttons stand in, so that coming back finds the row where it was.
+                scrollState = if (shownContext == EditorCaretContext.Content) contentScrollState else rememberScrollState(),
+                label = caretContextLabel(shownContext),
                 onInsert = onInsert,
             )
         }
@@ -224,8 +238,9 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
  * breaking it in two, see [SectionType][com.pandulapeter.campfire.chordpro.model.SectionType].
  *
  * The Grid button asks whether the grid is of chords or a strum pattern, which starts as an empty row ([strumPatternEdit]),
- * and offers Chart from chords, a grid of the chords of the section at the caret written after it ([chartFromChordsOf]),
- * and Backing style, a built-in's lines to start a song's own style from ([insertBackingStyle]); see [GridMenuActions].
+ * and offers Chart from chords, a grid of the chords of the section at the caret written after it ([chartFromChordsOf]);
+ * see [GridMenuActions]. The Backing menu after it ([backingMenu], null while the Backing tracks switch is off) starts
+ * each part of a backing, whose values the second row then offers ([BackingMenuActions]).
  *
  * The Tab button first asks what the tab is for: any instrument, which writes a plain `{start_of_tab}`, or one of the
  * instruments with frets ([tabInstruments]), whose id becomes its selector (`{start_of_tab-ukulele}`), so that of the
@@ -240,6 +255,7 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
 @Composable
 private fun lineKindInsertions(
     gridMenu: GridMenuActions,
+    backingMenu: BackingMenuActions?,
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
@@ -247,13 +263,13 @@ private fun lineKindInsertions(
     listOfNotNull(
         EditorInsertion.menu(
             label = stringResource(Res.string.song_editor_section_grid),
-            choices = listOfNotNull(
+            choices = listOf(
                 EditorInsertion.section(stringResource(Res.string.song_editor_section_grid), name = "grid"),
                 EditorInsertion.action(stringResource(Res.string.song_editor_section_strum_pattern), action = gridMenu.onStrumPattern),
                 EditorInsertion.action(stringResource(Res.string.chart_from_chords), action = gridMenu.onChartFromChords),
-                gridMenu.onBackingStyle?.let { EditorInsertion.action(stringResource(Res.string.song_editor_insert_backing_style), action = it) },
             ),
         ),
+        backingMenu?.let { backingMenuInsertion(it) },
         EditorInsertion.menu(
             label = stringResource(Res.string.song_editor_section_tab),
             choices = listOf(EditorInsertion.tab(stringResource(Res.string.song_editor_tab_any_instrument), selector = null, staff = tabStaff(null))) +

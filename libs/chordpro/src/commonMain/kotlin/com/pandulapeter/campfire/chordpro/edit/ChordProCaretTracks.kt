@@ -42,8 +42,8 @@ public object ChordProCaretTracks {
     /**
      * [text] with the step [token] written at the selection [start] to [end] of a track line's steps: a collapsed caret at
      * the start of a step or inside one types over it, the caret then at the start of the next step (bar lines skipped) or
-     * past the last; anywhere else (between steps, past the last, a selection) it is inserted as a word of its own, the
-     * caret after it. A caret before the steps writes at their start, one past them (the track's `;` and attributes) at
+     * past the last; anywhere else (between steps, past the last, a selection), and a bar line ([BAR_LINE]) anywhere, it is
+     * inserted as a word of its own, the caret after it. A caret before the steps writes at their start, one past them (the track's `;` and attributes) at
      * their end, which is never passed. Null where the selection stands on no track line.
      */
     public fun stepWritten(text: String, start: Int, end: Int, token: String): Written? {
@@ -52,7 +52,7 @@ public object ChordProCaretTracks {
         val from = start.coerceIn(steps.start, steps.end)
         val to = end.coerceIn(from, steps.end)
         val layout = BackingTrackLayout.of(directive.value)
-        if (from == to && layout != null) {
+        if (from == to && layout != null && token != BAR_LINE) {
             val valueStart = steps.start - stepsStartOf(directive.value, layout)
             val tokens = layout.bars.flatten().map { (valueStart + it.range.first)..(valueStart + it.range.last) }
             val index = tokens.indexOfFirst { from in it }
@@ -98,14 +98,16 @@ public object ChordProCaretTracks {
     }
 
     /**
-     * [text] with a track of [instrument] added to the groove whose block the line at [caret] stands in, else to the
-     * text's first groove ([trackAdded]); null where the text writes no groove.
+     * Where the line of the groove whose block the line at [caret] stands in ends (its groove line, its track lines, and what
+     * stands between them), else the text's first groove's; null where the text writes no groove. Where the Backing menu's
+     * Add track puts the caret, for the groove line's own Add track to pick the instrument.
      */
-    public fun trackAddedToGroove(text: String, caret: Int, instrument: String): Written? {
+    public fun grooveLineFor(text: String, caret: Int): Int? {
         val blocks = blocksOf(text)
         val line = text.substring(0, caret.coerceIn(0, text.length)).count { it == '\n' }
         val block = blocks.lastOrNull { line >= it.grooveLine && line <= it.lastLine } ?: blocks.firstOrNull() ?: return null
-        return trackAdded(text, block, instrument)
+        val start = lineStartOf(text, block.grooveLine)
+        return text.indexOf('\n', start).takeIf { it >= 0 } ?: text.length
     }
 
     private fun trackAdded(text: String, block: Block, instrument: String): Written {
@@ -189,6 +191,9 @@ public object ChordProCaretTracks {
         }
         return blocks
     }
+
+    /** The token between two bars of a track's steps. */
+    public const val BAR_LINE: String = "|"
 
     /** The steps of a bar of a track added where nothing says how many: eighths of 4/4. */
     private const val DEFAULT_STEPS = 8

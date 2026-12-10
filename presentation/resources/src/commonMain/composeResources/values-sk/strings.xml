@@ -973,6 +973,7 @@
     <string name="backing_swing_less">Menej swingu</string>
     <string name="backing_swing_more">Viac swingu</string>
     <string name="backing_swing_straight">Rovno</string>
+    <string name="backing_swing_title">Swing</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Ladička</string>
@@ -1252,7 +1253,6 @@
     <string name="song_editor_tab_any_instrument">Ľubovoľný nástroj</string>
     <string name="song_editor_section_grid">Mriežka</string>
     <string name="song_editor_section_strum_pattern">Rytmus úderov</string>
-    <string name="song_editor_insert_backing_style">Štýl sprievodu</string>
     <string name="song_editor_insert_bar_line">Taktová čiara</string>
     <string name="song_editor_section_abc">Noty</string>
     <string name="song_editor_insert_image">Obrázok</string>

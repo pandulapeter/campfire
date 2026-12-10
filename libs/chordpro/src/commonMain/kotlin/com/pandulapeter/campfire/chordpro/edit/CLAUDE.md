@@ -49,6 +49,10 @@
 - Markup is read line by line in one walk, by the parser's rule (`ChordProMarkupLines`), which the editor's line
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.
+- `ChordProCaret*` read and write a backing directive at a caret for the editor's Shortcuts: its parts (`Directives`, a
+  line's written name and alias kept), a part's value or an attribute selected or added (`Writes`), a track's steps,
+  tracks, and fills (`Tracks`), the song's groove, a sung-over line, and the grid and meter at a caret (`Sections`), and a
+  chord in brackets (`Chords`). New lines are written as the readers read them, never through a model.
 
 ### `ChordProHighlighter`
 

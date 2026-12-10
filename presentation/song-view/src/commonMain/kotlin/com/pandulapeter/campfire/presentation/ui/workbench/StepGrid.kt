@@ -124,7 +124,7 @@ internal fun spreadBars(bars: List<List<BackingStep>>, steps: Int, isDrum: Boole
  * strummed one ([STRUMMED]) with an upstroke and a muted stroke after the chord struck, so that a strum's direction is
  * written in steps (D-DU-UDU).
  */
-internal fun stepChoicesOf(instrument: BackingInstrument?) = when {
+fun stepChoicesOf(instrument: BackingInstrument?) = when {
     instrument?.isDrum == true -> DRUM_CHOICES
     instrument in STRUMMED -> STRUMMED_CHOICES
     else -> MELODIC_CHOICES
