@@ -29,10 +29,11 @@ internal class PrintDiagramRows(
      * ([PrintLabels.chordTuning]), which is not selectable for the reason the names are not: the importer would read it
      * back as a line of the song. As on the screen, where the chords are in more than one key, each key's chords
      * ([PrintChord.keyName]) start a row of their own under a line naming the key, set as a label rather than as a chord,
-     * part of that row so that it is never left at the foot of a column.
+     * part of that row so that it is never left at the foot of a column. A chord a `{chord}` draws where it stands
+     * ([placedRows]) is left out, being on the page already.
      */
     fun songRows(chords: List<PrintChord>): List<Row> {
-        val diagramRows = rows(chords)
+        val diagramRows = rows(chords.filter { it.places.isEmpty() })
         if (diagramRows.isEmpty()) return diagramRows
         return labels.chordTuning?.let { printRows.wrapped(it, printRows.detailStyle, isSelectable = false) + diagramRows } ?: diagramRows
     }

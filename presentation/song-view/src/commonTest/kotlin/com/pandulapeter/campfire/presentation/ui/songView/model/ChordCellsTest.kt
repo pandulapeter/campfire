@@ -50,4 +50,20 @@ class ChordCellsTest {
         val song = ChordProParser.parse("{define: G* frets 3 x 0 0 3 3}\n[G*]la\n{chord: G*}\n{chord: G}")
         assertEquals(listOf(0, 1), placedChordsOf(song, songChordsOf(song, ChordNotation.STANDARD, ChordTuning.GUITAR)))
     }
+
+    @Test
+    fun `a chord drawn where it stands is left out of the Chords section`() {
+        val cells = chordCellsOf(chords, ChordTuning.GUITAR, emptyMap())
+        val placed = RenderSection.Chords(cells = cells.take(1), places = listOf(0))
+        assertEquals(cells.drop(1), withoutPlacedCells(cells, listOf(placed)))
+        assertEquals(cells, withoutPlacedCells(cells, listOf(RenderSection.Chords(cells = cells))))
+    }
+
+    @Test
+    fun `a definition for another instrument stays beside a placed diagram of its name`() {
+        val song = ChordProParser.parse("{define-ukulele: G frets 0 2 3 2}\n{define: G frets 3 2 0 0 3 3}\n{chord: G}")
+        val definitions = definitionCellsOf(song, ChordNotation.STANDARD)
+        val placed = RenderSection.Chords(cells = definitions.filter { it.tuning == ChordTuning.GUITAR }, places = listOf(0))
+        assertEquals(definitions.filter { it.tuning != ChordTuning.GUITAR }, withoutPlacedCells(definitions, listOf(placed)))
+    }
 }

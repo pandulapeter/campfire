@@ -1044,7 +1044,8 @@ internal class PrintLayoutTest {
         val source = source(PrintSong("song.cho", "A song", null, song = song, chords = chords))
         val page = layout(source, PrintSettings(showChordDiagrams = true)).pages.single()
         fun y(text: String) = page.texts.last { it.text.contains(text) }.y
-        assertEquals(3, page.diagrams.size)
+        // G among the song's chords and Am where it stands, which is not drawn among them again.
+        assertEquals(2, page.diagrams.size)
         assertTrue(y("One") < page.diagrams.last().y && page.diagrams.last().y < y("Two"))
         assertTrue(layout(source, PrintSettings(showChordDiagrams = false)).pages.single().diagrams.isEmpty())
     }

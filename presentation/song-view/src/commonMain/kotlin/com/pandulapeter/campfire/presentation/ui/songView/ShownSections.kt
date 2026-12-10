@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.definitionCellsO
 import com.pandulapeter.campfire.presentation.ui.songView.model.withChordsSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.withMetadataSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.withPlacedDiagrams
+import com.pandulapeter.campfire.presentation.ui.songView.model.withoutPlacedCells
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
@@ -40,8 +41,9 @@ internal fun rememberShownSections(
     shouldShowTempo: Boolean,
     isSongInfoEditable: Boolean,
 ): List<RenderSection> {
-    val cells = rememberChordCells(model, chordDiagrams.takeIf { showsPlayingSections })
+    val songCells = rememberChordCells(model, chordDiagrams.takeIf { showsPlayingSections })
     val songSections = rememberSongSections(model, chordDiagrams)
+    val cells = remember(songCells, songSections) { withoutPlacedCells(songCells, songSections) }
     if (!showsPlayingSections) return songSections
     val sections = remember(
         songSections,

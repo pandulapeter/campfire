@@ -95,6 +95,16 @@ internal fun withPlacedDiagrams(sections: List<RenderSection>, cells: List<Chord
 }
 
 /**
+ * [cells], those of the Chords section, without the ones a `{chord}` of [sections] draws where it stands: a diagram the
+ * song places itself is on the page already. Told by name and tuning, since the editor's preview draws definitions here,
+ * which are not the song's chords the placed ones are counted among.
+ */
+internal fun withoutPlacedCells(cells: List<ChordCell>, sections: List<RenderSection>): List<ChordCell> {
+    val placed = sections.filterIsInstance<RenderSection.Chords>().filterNot { it.isWholeSong }.flatMap { it.cells }.map { it.name to it.tuning }.toSet()
+    return if (placed.isEmpty()) cells else cells.filterNot { (it.name to it.tuning) in placed }
+}
+
+/**
  * The cells of every definition [song] holds, in file order and each on its own instrument in standard tuning, see
  * [ChordDiagrams.showsDefinitionsOnly]. A numbering leaves a song's definitions in letters, which is how they are named.
  */
