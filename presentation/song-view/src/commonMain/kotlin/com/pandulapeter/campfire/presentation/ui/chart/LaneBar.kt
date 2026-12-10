@@ -109,7 +109,7 @@ internal fun SectionBars(
                             val index = firstBar + indexInSection
                             val texts = remember(bar, notation) { laneBarTextsOf(bar, notation) }
                             // Measured apart from the layout, which a resized window changes without changing a name.
-                            val widths = remember(texts, textStyle) {
+                            val widths = remember(texts, textStyle, textMeasurer) {
                                 texts.map { textMeasurer.measure(text = it, style = textStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
                             }
                             val layout = remember(widths, rowWidth, metrics) { laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics) }
