@@ -62,8 +62,9 @@
   meter browsed and put back loses no step.
 - **The tempo and the key are the song's**, not the style's. The tempo is a part of its own (`BackingTempoPart`, the
   owner's: it belongs to no section today, and a tempo per section is set there later): the Metronome tab's layout, the
-  Italian marking beside the song's tempo pill (Tap and a typed value) and the slider under them, a run of steps or a
-  drag one undo step. The key heads the chart: the editor's text transposition stepper (`TextTranspositionControls`),
+  Italian marking beside the song's tempo pill (Tap and a typed value) and the slider under them (at most 480 dp wide,
+  at the start edge, so a wide window does not make a millimetre several beats), a run of steps or a drag one undo
+  step. The key heads the chart: the editor's text transposition stepper (`TextTranspositionControls`),
   which moves the draft's grids and `{key}` a semitone at a time, as the editor moves a file, never relabels; one
   width for every key. A draft naming no key is in
   the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can be told.
