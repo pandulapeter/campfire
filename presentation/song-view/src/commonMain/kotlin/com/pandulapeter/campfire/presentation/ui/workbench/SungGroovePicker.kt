@@ -45,6 +45,7 @@ internal fun SungGroovePicker(
         normalizeForSearch = grooves.normalizeForSearch,
         onPicked = { choice, tab -> session.pickForSung(ordinal, choice, tab) },
         onNewGroove = null,
+        libraryGrooves = grooves,
         isSongsGroovePicked = groove == null,
         onSongsGroovePicked = { session.pickForSung(ordinal, choice = null, tab = null) },
         defaultGrooveTitle = stringResource(Res.string.backing_grids_groove),

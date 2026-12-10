@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
@@ -43,7 +44,8 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
  * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
  * ([GrooveSwing]), folding away where it cannot. The style pill gives up its width first. A song's own grooves
  * ([isSongs], the song editor's) mark no row of the picker, which they call Starting point, led by From scratch
- * ([onFromScratch]) in place of New groove ([onNewGroove]): a pick is a copy that is the song's. The tempo and the key are the song's
+ * ([onFromScratch]) in place of New groove ([onNewGroove]): a pick is a copy that is the song's. The picker's library
+ * grooves are renamed and deleted through [libraryGrooves]. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
@@ -56,6 +58,7 @@ internal fun BackingSettingsRow(
     timeSignature: TimeSignature,
     grooveTimeSignature: TimeSignature,
     normalizeForSearch: (String) -> String,
+    libraryGrooves: BackingGrooves,
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onNewGroove: (() -> Unit)?,
     onFromScratch: (() -> Unit)?,
@@ -74,6 +77,7 @@ internal fun BackingSettingsRow(
             normalizeForSearch = normalizeForSearch,
             onPicked = onGroovePicked,
             onNewGroove = onNewGroove,
+            libraryGrooves = libraryGrooves,
             title = if (isSongs) stringResource(Res.string.groove_starting_point) else null,
             onFromScratch = onFromScratch,
             onDismiss = { isPickerOpen = false },

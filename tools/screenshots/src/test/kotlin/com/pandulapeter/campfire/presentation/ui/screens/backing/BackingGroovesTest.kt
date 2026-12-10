@@ -33,9 +33,11 @@ import com.pandulapeter.campfire.presentation.resources.backing_groove_another_n
 import com.pandulapeter.campfire.presentation.resources.backing_groove_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_groove_edited
 import com.pandulapeter.campfire.presentation.resources.backing_groove_from_songs
+import com.pandulapeter.campfire.presentation.resources.backing_groove_name
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name_taken_title
 import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
 import com.pandulapeter.campfire.presentation.resources.backing_groove_yours
+import com.pandulapeter.campfire.presentation.resources.backing_groove_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
@@ -43,8 +45,12 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.create
+import com.pandulapeter.campfire.presentation.resources.delete
+import com.pandulapeter.campfire.presentation.resources.delete_groove
+import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
+import com.pandulapeter.campfire.presentation.resources.rename_groove
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -113,6 +119,35 @@ internal class BackingGroovesTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         assertTitled(SHUFFLE, isEdited = false)
         waitForLibrary { File(dataDirectory, "preferences/backing-draft-origin.json").takeIf { it.exists() }?.readText()?.contains("conflict") == true }
+    }
+
+    @Test
+    fun `a library groove is renamed and deleted from its row’s menu on Yours`() = runAppTest {
+        openBacking()
+        openMenuEntry(string(Res.string.backing_save_as_new))
+        name(MY_GROOVE, confirm = string(Res.string.save))
+        waitForLibrary { grooveFiles().size == 1 }
+        assertTitled(MY_GROOVE, isEdited = false)
+
+        tap(hasText(MY_GROOVE) and hasClickAction() and !inSheet)
+        // The screen's own menu behind the sheet is "Groove actions" too.
+        val rowMenu = hasContentDescription(string(Res.string.backing_actions)) and hasClickAction() and inSheet
+        tap(rowMenu)
+        tap(hasText(string(Res.string.rename_groove)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        // The picker's search is a field of a sheet too.
+        val nameField = hasSetTextAction() and hasText(string(Res.string.backing_groove_name)) and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(nameField).fetchSemanticsNodes().isNotEmpty() }
+        onNode(nameField).performTextReplacement(RENAMED)
+        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(RENAMED) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        assertTitled(RENAMED, isEdited = false)
+        waitForLibrary { grooveFiles().singleOrNull()?.readText()?.contains("label=\"$RENAMED\"") == true }
+
+        tap(rowMenu)
+        tap(hasText(string(Res.string.delete_groove)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.delete)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_groove_yours_empty)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        waitForLibrary { grooveFiles().isEmpty() }
     }
 
     @Test
@@ -250,6 +285,7 @@ internal class BackingGroovesTest {
         const val BOOM_CHUCK = "Boom-chuck"
         const val MY_GROOVE = "Campfire groove"
         const val SHUFFLE = "Shuffle"
+        const val RENAMED = "Fireside groove"
         const val SHUFFLE_FILE = "Shuffle.groove"
         const val CONFLICT_FILE = "Shuffle (conflicted copy).groove"
         const val VERSE = "Verse"

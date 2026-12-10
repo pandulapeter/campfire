@@ -10,8 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.groove.Groove
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
@@ -33,7 +35,8 @@ import kotlinx.coroutines.launch
  * The Backing screen's grooves and the library: what the groove picker offers ([choices]), and Save, Save as new…, Save
  * as song…, and Start over, each acting on the groovebox's [session] and the groove it edits
  * ([BackingSession.editedGroove]; picking a groove and New groove are any session's). A question a save asks (a name, a
- * name taken, a file changed meanwhile) is [saving], which the screen draws and answers here.
+ * name taken, a file changed meanwhile) is [saving], which the screen draws and answers here. A library groove is renamed
+ * ([rename]) and deleted ([delete]) here too, from any picker's Yours rows.
  *
  * @param openSong Opens a song Save as song wrote in song details.
  * @param normalizeForSearch The app's search normalization, which the picker's search compares the choices with.
@@ -187,6 +190,64 @@ class BackingGrooves(
                 session.heard(text)
             }
             session.edit(null)
+        }
+    }
+
+    /**
+     * Whether the library groove in [exceptFileName] may be named [name]: never a blank or reserved name
+     * ([ChordProBacking.isReservedName]), nor one another library groove has as the file compares names; its own in
+     * another case is free.
+     */
+    fun isLibraryNameFree(name: String, exceptFileName: String): Boolean {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty() || ChordProBacking.isReservedName(trimmed)) return false
+        return grooves.value.orEmpty().none { it.fileName != exceptFileName && LibraryFiles.isSameLibraryName(it.name, trimmed) }
+    }
+
+    /**
+     * Names the library groove in [fileName] [name]. The draft's grooves from that file follow it where they still have
+     * its old name and the new one is free in the draft ([followRename]), their tracks untouched; elsewhere the draft
+     * keeps its own, whose Save is then Save as new….
+     */
+    fun rename(fileName: String, name: String) {
+        val old = grooves.value?.firstOrNull { it.fileName == fileName }?.name
+        messageSink.launchLibraryChange("Groove renamed") {
+            val renamed = useCases.renameGroove(fileName, name.trim())
+            if (renamed == null) {
+                println("Backing library groove rename: not found")
+                return@launchLibraryChange
+            }
+            println("Backing library groove renamed")
+            if (old != null && followRename(fileName = fileName, old = old, renamed = renamed)) println("Backing library groove renamed: draft followed")
+        }
+    }
+
+    /**
+     * The draft's grooves from the library file [fileName] named [old] renamed as [renamed], one undo step each, the origin
+     * moving to the renamed file; whether any did. Never one the draft names otherwise, nor where another groove of the
+     * draft has the new name, which would make two grooves one.
+     */
+    private fun followRename(fileName: String, old: String, renamed: Groove): Boolean {
+        val text = draft.current ?: return false
+        val reading = draft.readingOf(text)
+        val builtIns = builtIns.value.orEmpty()
+        val follows = (listOfNotNull(reading.style?.name) + reading.grooves.map { it.name }).distinct().any { name ->
+            name == old && (draft.originOf(name) as? GrooveOrigin.Library)?.fileName == fileName
+        }
+        if (!follows || !isGrooveNameFree(reading, from = old, name = renamed.name, builtIns = builtIns)) return false
+        session.rename(from = old, to = renamed.name) { withGrooveRenamed(it, old, renamed.name, builtIns) }
+        draft.saved(GrooveOrigin.Library(fileName = renamed.fileName, text = renamed.text), groove = renamed.name)
+        return true
+    }
+
+    /**
+     * Deletes the library groove in [fileName]. A draft that came from it plays on, its Save then Save as new…; a song
+     * holds its own copy.
+     */
+    fun delete(fileName: String) {
+        messageSink.launchLibraryChange("Groove deleted") {
+            useCases.deleteGroove(fileName)
+            println("Backing library groove deleted")
         }
     }
 

@@ -19,5 +19,10 @@ of a meter, in three tabs, with a search.
   (`GrooveStartSheet`). Each leads every tab with **From scratch** (`ActionListItem`, `ic_add`, as the grooves sheet's
   New groove) in place of the header's button: an action, not a result, so it stays while a search narrows the list. A
   sheet closed without a pick leaves a breadcrumb.
+- **A library groove is renamed and deleted from its Yours row**, in every host: a three-dot menu at the row's end
+  (`LibraryGrooveRowMenu`, a click target of its own, the row's press still picking) with Rename groove (the
+  `GrooveNameSheet`, refusing another library groove's name and `none`) and Delete groove (a `ConfirmationDialog`; songs
+  keep their own copy). The question is held by the list, outside its rows, which a rename or a sync may dispose of; the
+  picker stays open under it. Built-in and From songs rows have no menu.
 - **A groove is browsed for**, so the search takes no caret as the sheet opens, in either vocabulary: the keyboard would
   cover the list it is opened to look over.

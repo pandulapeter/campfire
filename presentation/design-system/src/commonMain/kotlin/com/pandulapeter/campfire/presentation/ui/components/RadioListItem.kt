@@ -23,6 +23,7 @@ fun RadioListItem(
     description: String? = null,
     isSelected: Boolean,
     isEnabled: Boolean = true,
+    trailingContent: (@Composable () -> Unit)? = null,
     onSelected: () -> Unit,
 ) = CampfireListItem(
     modifier = modifier,
@@ -30,6 +31,7 @@ fun RadioListItem(
     headlineContent = { Text(title) },
     supportingContent = description?.let { { Text(it) } },
     leadingContent = { RadioButton(selected = isSelected, enabled = isEnabled, onClick = null) },
+    trailingContent = trailingContent,
     isEnabled = isEnabled,
     isSelected = isSelected,
     onClick = onSelected,

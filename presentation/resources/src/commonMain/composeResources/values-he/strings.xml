@@ -1960,6 +1960,8 @@
     <string name="groove_from_scratch">מאפס</string>
     <string name="groove_of_section">סגנון – %1$s</string>
     <string name="rename_groove">שינוי שם הסגנון</string>
+    <string name="delete_groove">מחיקת הסגנון</string>
+    <string name="delete_groove_confirmation">למחוק את “%1$s”? הוא יוסר מהספרייה שלך; שירים שמנגנים אותו שומרים עותק משלהם.</string>
     <string name="song_groove_not_written">השיר השתנה בזמן שהסגנון שלו נערך, ולכן השינויים שלך לא נשמרו.</string>
     <string name="backing_nothing_to_play">עדיין אין מה לנגן. הוסיפו קודם תיבה עם אקורד.</string>
     <string name="backing_groove_titled">סגנון · %1$s</string>

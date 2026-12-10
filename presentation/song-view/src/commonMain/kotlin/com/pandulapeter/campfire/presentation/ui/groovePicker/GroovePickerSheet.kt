@@ -24,12 +24,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove_built_in
+import com.pandulapeter.campfire.presentation.resources.backing_groove_name
 import com.pandulapeter.campfire.presentation.resources.backing_groove_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_groove_no_search_results
 import com.pandulapeter.campfire.presentation.resources.backing_groove_none_for_meter
@@ -41,9 +44,15 @@ import com.pandulapeter.campfire.presentation.resources.backing_groove_yours_emp
 import com.pandulapeter.campfire.presentation.resources.backing_groove_yours_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
+import com.pandulapeter.campfire.presentation.resources.delete
+import com.pandulapeter.campfire.presentation.resources.delete_groove
+import com.pandulapeter.campfire.presentation.resources.delete_groove_confirmation
+import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
 import com.pandulapeter.campfire.presentation.resources.groove_from_scratch
 import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.resources.rename_groove
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
@@ -60,12 +69,14 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.only
+import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetContentScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.SheetFooterFrame
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.retainSheetContentHeight
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.workbench.GrooveNameSheet
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -83,7 +94,9 @@ import org.jetbrains.compose.resources.painterResource
  * ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's field in look, but the sheet always opens
  * for browsing, the caret left out of the search; it keeps the tallest height it has had, so
  * that neither a search nor a shorter tab moves the field, and the list starts over at its top with every letter and
- * puts the keyboard away when it is scrolled down. Breadcrumb: a sheet closed without a pick.
+ * puts the keyboard away when it is scrolled down. A library groove's row on Yours ends in a menu renaming or deleting
+ * the groove ([libraryGrooves], [LibraryGrooveRowMenu]), its questions asked over the picker, which stays open.
+ * Breadcrumb: a sheet closed without a pick.
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
@@ -96,6 +109,7 @@ fun GroovePickerSheet(
     normalizeForSearch: (String) -> String,
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onNewGroove: (() -> Unit)?,
+    libraryGrooves: BackingGrooves?,
     isSongsGroovePicked: Boolean = false,
     onSongsGroovePicked: (() -> Unit)? = null,
     defaultGrooveTitle: String? = null,
@@ -121,6 +135,7 @@ fun GroovePickerSheet(
             origin = origin,
             timeSignature = timeSignature,
             normalizeForSearch = normalizeForSearch,
+            libraryGrooves = libraryGrooves,
             onPicked = { choice, tab ->
                 isPicked[0] = true
                 onPicked(choice, tab)
@@ -181,6 +196,7 @@ private fun BottomSheetContentScope.GroovePickerContent(
     origin: GrooveOrigin?,
     timeSignature: TimeSignature,
     normalizeForSearch: (String) -> String,
+    libraryGrooves: BackingGrooves?,
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
     songsGroove: SongsGroove?,
     onFromScratch: (() -> Unit)?,
@@ -221,6 +237,7 @@ private fun BottomSheetContentScope.GroovePickerContent(
             timeSignature = timeSignature,
             songsGroove = songsGroove,
             onFromScratch = onFromScratch,
+            libraryGrooves = libraryGrooves,
             onPicked = onPicked,
             close = sheet::close,
         )
@@ -252,9 +269,13 @@ private fun GroovePickerList(
     timeSignature: TimeSignature,
     songsGroove: SongsGroove?,
     onFromScratch: (() -> Unit)?,
+    libraryGrooves: BackingGrooves?,
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
     close: () -> Unit,
 ) {
+    // Held here rather than in a row, which a rename or a sync can dispose of while its question is up.
+    var asked by remember { mutableStateOf<LibraryGrooveQuestion?>(null) }
+    if (libraryGrooves != null) asked?.let { question -> LibraryGrooveQuestionHost(question = question, grooves = libraryGrooves, onDone = { asked = null }) }
     val all = when (tab) {
         GroovePickerTab.BUILT_IN -> choices?.builtIns
         GroovePickerTab.YOURS -> choices?.yours
@@ -322,12 +343,60 @@ private fun GroovePickerList(
                 // A groove this version cannot play says so in place of what tells it apart.
                 description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
                 isSelected = choice.isPlayed(played, origin),
+                trailingContent = (choice.origin as? GrooveOrigin.Library)?.takeIf { libraryGrooves != null }?.let { library ->
+                    {
+                        LibraryGrooveRowMenu(
+                            onRename = { asked = LibraryGrooveQuestion(fileName = library.fileName, name = choice.style.name, isDelete = false) },
+                            onDelete = { asked = LibraryGrooveQuestion(fileName = library.fileName, name = choice.style.name, isDelete = true) },
+                        )
+                    }
+                },
                 onSelected = {
                     onPicked(choice, tab)
                     close()
                 },
             )
         }
+    }
+}
+
+/** A library groove's Rename groove or Delete groove ([isDelete]) asked about: the groove in [fileName], named [name]. */
+private data class LibraryGrooveQuestion(val fileName: String, val name: String, val isDelete: Boolean)
+
+/**
+ * [question] asked over the picker: the groove's new name, its own offered (a name another library groove has or a
+ * reserved one refused), or whether to delete it, which songs playing it survive with their own copy.
+ */
+@Composable
+private fun LibraryGrooveQuestionHost(question: LibraryGrooveQuestion, grooves: BackingGrooves, onDone: () -> Unit) {
+    if (question.isDelete) {
+        ConfirmationDialog(
+            title = stringResource(Res.string.delete_groove),
+            text = textResource(Res.string.delete_groove_confirmation, question.name),
+            confirmLabel = stringResource(Res.string.delete),
+            onDismiss = {
+                println("Backing library groove delete cancelled")
+                onDone()
+            },
+            onConfirm = {
+                grooves.delete(question.fileName)
+                onDone()
+            },
+        )
+    } else {
+        GrooveNameSheet(
+            title = stringResource(Res.string.rename_groove),
+            label = stringResource(Res.string.backing_groove_name),
+            name = question.name,
+            confirmLabel = stringResource(Res.string.done),
+            isNameFree = { grooves.isLibraryNameFree(it, exceptFileName = question.fileName) },
+            isNameReserved = ChordProBacking::isReservedName,
+            onNamed = { name ->
+                if (name != question.name) grooves.rename(fileName = question.fileName, name = name)
+                onDone()
+            },
+            onDismiss = onDone,
+        )
     }
 }
 

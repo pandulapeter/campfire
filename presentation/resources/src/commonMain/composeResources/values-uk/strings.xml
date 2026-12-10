@@ -1963,6 +1963,8 @@
     <string name="groove_from_scratch">З нуля</string>
     <string name="groove_of_section">Стиль – %1$s</string>
     <string name="rename_groove">Перейменувати стиль</string>
+    <string name="delete_groove">Видалити стиль</string>
+    <string name="delete_groove_confirmation">Видалити «%1$s»? Його буде видалено з бібліотеки; пісні, що його грають, зберігають власну копію.</string>
     <string name="song_groove_not_written">Пісня змінилася, поки редагувався її стиль, тому твої зміни не збережено.</string>
     <string name="backing_nothing_to_play">Поки що нічого відтворювати. Спершу додай такт з акордом.</string>
     <string name="backing_groove_titled">Стиль · %1$s</string>

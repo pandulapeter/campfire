@@ -1900,6 +1900,8 @@
     <string name="groove_from_scratch">Desde cero</string>
     <string name="groove_of_section">Estilo de %1$s</string>
     <string name="rename_groove">Renombrar estilo</string>
+    <string name="delete_groove">Eliminar estilo</string>
+    <string name="delete_groove_confirmation">¿Eliminar «%1$s»? Se quitará de tu biblioteca; las canciones que lo tocan conservan su propia copia.</string>
     <string name="song_groove_not_written">La canción cambió mientras se editaba su estilo, así que tus cambios no se guardaron.</string>
     <string name="backing_nothing_to_play">Todavía no hay nada que reproducir. Añade primero un compás con un acorde.</string>
     <string name="backing_groove_titled">Estilo · %1$s</string>

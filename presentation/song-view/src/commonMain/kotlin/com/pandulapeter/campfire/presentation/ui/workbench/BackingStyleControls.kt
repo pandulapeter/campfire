@@ -56,6 +56,7 @@ internal fun BackingStyleControls(
         // A section in a meter of its own plays grooves of that meter, so its groove is replaced by one of them.
         grooveTimeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: timeSignature,
         normalizeForSearch = grooves.normalizeForSearch,
+        libraryGrooves = grooves,
         onGroovePicked = if (isSongs) {
             { choice, tab -> session.pour(GrooveStart.StartingPoint(choice, tab)) }
         } else {

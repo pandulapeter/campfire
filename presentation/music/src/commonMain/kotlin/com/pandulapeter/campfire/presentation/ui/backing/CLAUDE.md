@@ -138,7 +138,11 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   which plays silence), and set by a save (`saved`, no undo step); an undo or a redo puts back the origin its text had.
 - **The grooves** (`BackingGrooves`, the view model's): the picker's choices (`grooveChoicesOf`, pure and tested), the
   `*` (`isGrooveEdited`), where Save writes (`saveTargetOf`), and every save, each a library write through
-  `launchLibraryChange` whose question waits in `saving` (`GrooveSaving`) for the screen to answer.
+  `launchLibraryChange` whose question waits in `saving` (`GrooveSaving`) for the screen to answer; and a library
+  groove's rename and delete (`rename`, `delete`, `isLibraryNameFree`). A rename of the groove the draft's song or a
+  section plays, from that file and still of its old name, renames it in the draft too (`BackingSession.rename`, one
+  undo step, its tracks and their unsaved edits untouched, the origin moved to the renamed file), unless another groove
+  of the draft has the new name; otherwise, and after a delete, the draft keeps its groove, whose Save is Save as new….
 - `BackingDraft` keeps it in a file of its own (`preferences/backing-draft.cho`, `SaveBackingDraftUseCase`), not in the
   preferences document, which every write would rewrite and publish whole: written once it holds still and on the way
   out (`PendingWrites.write`), never synced, backed up, or in the library; with none stored it is the first readable

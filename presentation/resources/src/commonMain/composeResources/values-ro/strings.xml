@@ -1963,6 +1963,8 @@
     <string name="groove_from_scratch">De la zero</string>
     <string name="groove_of_section">Stil – %1$s</string>
     <string name="rename_groove">Redenumește stilul</string>
+    <string name="delete_groove">Șterge stilul</string>
+    <string name="delete_groove_confirmation">Ștergi „%1$s”? Este eliminat din biblioteca ta; cântecele care îl cântă își păstrează propria copie.</string>
     <string name="song_groove_not_written">Melodia s-a schimbat în timp ce îi editai stilul, așa că modificările tale nu au fost salvate.</string>
     <string name="backing_nothing_to_play">Încă nu e nimic de redat. Adaugă mai întâi o măsură cu un acord.</string>
     <string name="backing_groove_titled">Stil · %1$s</string>

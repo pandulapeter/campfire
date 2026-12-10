@@ -41,6 +41,7 @@ internal fun SectionGroovePicker(
         normalizeForSearch = grooves.normalizeForSearch,
         onPicked = { choice, tab -> session.pickForSection(section.environment, choice, tab) },
         onNewGroove = null,
+        libraryGrooves = grooves,
         isSongsGroovePicked = groove == null,
         onSongsGroovePicked = { session.pickForSection(section.environment, choice = null, tab = null) },
         onDismiss = onDismiss,

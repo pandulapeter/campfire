@@ -1900,6 +1900,8 @@
     <string name="groove_from_scratch">Ohne Vorlage</string>
     <string name="groove_of_section">Stil – %1$s</string>
     <string name="rename_groove">Stil umbenennen</string>
+    <string name="delete_groove">Stil löschen</string>
+    <string name="delete_groove_confirmation">„%1$s“ löschen? Er wird aus deiner Bibliothek entfernt; Songs, die ihn spielen, behalten ihre eigene Kopie.</string>
     <string name="song_groove_not_written">Der Song hat sich geändert, während sein Stil bearbeitet wurde, daher wurden deine Änderungen nicht gespeichert.</string>
     <string name="backing_nothing_to_play">Noch nichts zum Abspielen. Füge zuerst einen Takt mit einem Akkord hinzu.</string>
     <string name="backing_groove_titled">Stil · %1$s</string>

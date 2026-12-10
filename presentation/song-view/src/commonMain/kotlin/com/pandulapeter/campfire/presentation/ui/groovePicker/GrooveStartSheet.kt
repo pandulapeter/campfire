@@ -46,6 +46,7 @@ fun GrooveStartSheet(
         normalizeForSearch = grooves.normalizeForSearch,
         onPicked = onPicked,
         onNewGroove = null,
+        libraryGrooves = grooves,
         title = stringResource(Res.string.groove_starting_point),
         subtitle = subtitle,
         onFromScratch = { onBlank(blankName) },

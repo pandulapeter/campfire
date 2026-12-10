@@ -113,7 +113,8 @@
   of the meter says so in a line, once the built-ins are read; none is refitted. A search field over the list narrows
   the open tab by name or by what tells a row apart (a song's title, a file name), kept across tabs, empty on each
   opening. It is the tag sheet's field in look, but the sheet opens for browsing, the caret left out of it, and keeps its tallest height,
-  so that no search or tab moves it. Breadcrumb: the tab picked from.
+  so that no search or tab moves it. A Yours row's menu renames or deletes that library groove (`ui/groovePicker`).
+  Breadcrumb: the tab picked from.
 - **Undo and Redo** (the pill's buttons, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar, no confirmation.
