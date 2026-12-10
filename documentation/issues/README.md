@@ -129,7 +129,8 @@ F lands.
 
 The owner answered 16, 35, 36, and 47 on 2026-12-10: the recommended option each time (a bar's opening hold continues
 the bar before; a row in the Tempo sheet; a menu on the picker's Yours rows; the value strip, a tap stamping at once).
-The others await the owner; the recommended default is the one the plan carries out.
+On the same day the owner took the recommended option for 02, 10, 12, 13, and 15 too; 03, 24, 43, and 50 are taken as
+recommended (UI and internal choices), as are the two rows without a plan.
 
 | Plan | Question | Recommended |
 |---|---|---|
