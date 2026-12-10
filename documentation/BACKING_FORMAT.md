@@ -39,6 +39,10 @@ later version must read and write back unchanged.
 
 ## Directives
 
+Directive and attribute names are read in any case (`{X_Campfire_Groove: folk}`, `LABEL="Intro"`), and, as ChordPro
+allows, a directive's value may follow its name after whitespace instead of a colon (`{x_campfire_groove folk}`).
+Writers write them in lower case, with the colon.
+
 ### `{x_campfire_groove: <name>}`
 
 Names a groove to play: a groove of the file's own by its name, or a built-in by its id
@@ -91,7 +95,8 @@ One track of the groove: a header ending in a colon, then its steps, then, after
 - **The attributes** after the `;` are the track's own settings in `key="value"` form (`; octave="-1" volume="0.8"`).
   Version 1 reads none of them and keeps them verbatim, through a step edit too; they are never steps. A groove holding
   one is never written as the id of a built-in groove equal to it, which would drop them.
-- A value opening with `#` is a track put aside, and one with no colon is none.
+- A value opening with `#` is a track put aside, and one with no colon, or with no header before its colon (`: x .`),
+  is none.
 - A header ending in the word `fill` is no fill: `{x_campfire_track: kick fill: …}` is a track named `kick` of the
   instrument `fill`, which no reader plays.
 
@@ -138,8 +143,8 @@ it at the section's place.
 
 | Attribute | Value | Default |
 |---|---|---|
-| `label` | The grid it is sung over: its label, or for a grid with none the label of the section it stands in (any case). | none |
-| `times` | How many passes of the grid play: 1 to 16. | as many as the section's chords take |
+| `label` | The grid it is sung over: its label, or for a grid with none the label of the section it stands in, else that section's kind (`intro` for a grid inside `{start_of_intro}`); any case. | none |
+| `times` | How many passes of the grid play: 1 to 16, a smaller number read as 1 and a larger one as 16. A value that is no whole number (`2.0`, or one too large to read) is left out. | as many as the section's chords take |
 
 A value that is not attributes is the label: `{x_campfire_over: Intro}`, which is how a writer writes one that holds only
 a plain label. A value of attributes holding no `label` names nothing. A section's first readable one counts, and one in
@@ -162,6 +167,7 @@ chords say.
 sides: they light while heard, and play nothing. Two leniencies keep a part written as it is sung:
 
 - The grid's last change struck after its last bar's downbeat may go unwritten: a turnaround into the next section.
+  Only the last pass's may: where several passes play, every earlier pass's turnaround is written.
 - **Pickups**: where the chords do not match as written, those before the first chord named as the play opens, on that
   chord's line, may be left over (`She [D]was a [G]fast machine` over a grid opening on G). They light over the end of
   the play heard before the section, where that play's last changes, all in its last bar, are their names in order;
@@ -219,4 +225,6 @@ and nothing else does: renaming the groove rewrites every such line, and removin
   start line; a lyric section's directly after its `{x_campfire_over}`, else as the first line inside its block;
   `{x_campfire_hidden}` after the start line and the groove line. Write one groove line per section, and take it out
   rather than leave one naming nothing.
+- **Write `{x_campfire_hidden}` with no value**, and take the line out to show the grid: any value hides it, `false`
+  too.
 - There is no version number: `requires` and "unknown is kept" replace it.
