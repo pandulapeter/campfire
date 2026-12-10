@@ -22,6 +22,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -131,7 +132,8 @@ internal fun SectionHead(
         enter = fadeIn() + expandHorizontally(),
         exit = fadeOut() + shrinkHorizontally(),
     ) {
-        DragHandle(modifier = handleModifier, contentDescription = stringResource(Res.string.backing_reorder_sections))
+        // The gap to the pill is the handle's, so that a lone section's pill starts at its bars' edge.
+        DragHandle(modifier = Modifier.padding(end = 8.dp).then(handleModifier), contentDescription = stringResource(Res.string.backing_reorder_sections))
     }
     SectionName(
         modifier = modifier.weight(1f),
@@ -180,24 +182,23 @@ internal fun SectionName(
 ) = Column(
     modifier = modifier
         .then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier)
-        .heightIn(min = SECTION_HEAD_HEIGHT)
-        .padding(horizontal = 8.dp),
-    verticalArrangement = Arrangement.Center,
+        .padding(end = 8.dp),
 ) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        // Room for the pill's shadow, and between the pill and the lines under it.
-        modifier = Modifier.padding(vertical = 4.dp),
-        shape = MaterialTheme.shapes.large,
-        color = colors.surfaceContainerHigh,
-        shadowElevation = HEADER_ELEVATION,
-    ) {
-        Row(
-            modifier = Modifier.sectionPlayProgress(progress).padding(horizontal = HEADER_HORIZONTAL_PADDING, vertical = HEADER_VERTICAL_PADDING),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    // The pill is centred on the head's top line, where the handle and the pencil are, whatever lines follow it.
+    Box(modifier = Modifier.heightIn(min = SECTION_HEAD_HEIGHT), contentAlignment = Alignment.CenterStart) {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = colors.surfaceContainerHigh,
+            shadowElevation = HEADER_ELEVATION,
         ) {
-            SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden)
+            Row(
+                modifier = Modifier.sectionPlayProgress(progress).padding(horizontal = HEADER_HORIZONTAL_PADDING, vertical = HEADER_VERTICAL_PADDING),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden)
+            }
         }
     }
     notes.forEach { note ->
