@@ -161,9 +161,20 @@ public object ChordProSongBlocks {
         val blocks = blocksOf(text)
         val (first, second) = listOf(blocks[block], blocks[block + step]).sortedBy { it.firstLine }
         val lines = ChordProLines.splitLines(text)
-        val swapped = lines.subList(0, first.leadLine) + linesOf(lines, second, second.leadLine) +
-            lines.subList(first.lastLine + 1, second.leadLine) + linesOf(lines, first, first.leadLine) + lines.subList(second.lastLine + 1, lines.size)
+        val between = lines.subList(first.lastLine + 1, second.leadLine)
+        val after = lines.subList(second.lastLine + 1, lines.size)
+        val swapped = lines.subList(0, first.leadLine) + apart(linesOf(lines, second, second.leadLine), between.ifEmpty { lines.subList(first.leadLine, first.lastLine + 1) }) +
+            between + apart(linesOf(lines, first, first.leadLine), after) + after
         return ChordProLines.joinLines(swapped, text)
+    }
+
+    /**
+     * [moved] with a blank line after it where it ends in no end line and [next] (what now follows it) starts with a line
+     * that is not blank: a paragraph or a Campfire 3 heading runs on into the next line written directly after it.
+     */
+    private fun apart(moved: List<String>, next: List<String>): List<String> {
+        val isOpenEnded = moved.lastOrNull()?.let(::isEndLine) != true
+        return if (isOpenEnded && next.firstOrNull()?.isNotBlank() == true) moved + "" else moved
     }
 
     /**

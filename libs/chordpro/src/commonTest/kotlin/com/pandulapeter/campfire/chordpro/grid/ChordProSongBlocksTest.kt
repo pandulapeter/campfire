@@ -209,6 +209,22 @@ class ChordProSongBlocksTest {
     }
 
     @Test
+    fun `a block with no end line moved never runs into the one after it`() {
+        assertEquals("{comment: Chorus}\nLine B\n\nLine A\n", ChordProSongBlocks.withBlockMoved("Line A\n{comment: Chorus}\nLine B\n", block = 1, offset = -1))
+        assertEquals("{comment: Chorus}\nLine B\n\nLine A", ChordProSongBlocks.withBlockMoved("Line A\n{comment: Chorus}\nLine B", block = 0, offset = 1))
+        val crlf = "{title: S}\r\n\r\nLine A\r\n{comment: Chorus}\r\nLine B\r\n"
+        val moved = ChordProSongBlocks.withBlockMoved(crlf, block = 1, offset = -1)
+        assertEquals("{title: S}\r\n\r\n{comment: Chorus}\r\nLine B\r\n\r\nLine A\r\n", moved)
+        assertEquals(listOf("Chorus", "Paragraph"), names(moved))
+    }
+
+    @Test
+    fun `environments written with no blank line between stay so when moved`() {
+        val tight = text("{start_of_verse}", "One", "{end_of_verse}", "{start_of_chorus}", "Two", "{end_of_chorus}")
+        assertEquals(text("{start_of_chorus}", "Two", "{end_of_chorus}", "{start_of_verse}", "One", "{end_of_verse}"), ChordProSongBlocks.withBlockMoved(tight, block = 1, offset = -1))
+    }
+
+    @Test
     fun `a line written over several names its first and last written line`() {
         val line = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "[G]One two \\", "  three four", "Five", "{end_of_verse}"))[0].lines
         assertEquals(listOf(1 to 2, 3 to 3), line.map { it.line to it.lastLine })

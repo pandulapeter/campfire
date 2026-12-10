@@ -121,7 +121,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 found by the parser's `SectionGroup` (its first line, a heading directive included, to its `endLine`: its `{end_of_…}`,
 else its last line that is not blank), and each `{chorus}` between sections, with its lyric lines where they are
 written. A block moves by swapping with its neighbour, what stands between staying put, one left open getting its end
-line; a copy or a recall goes after it with a blank line between; a removed one takes one blank line; Rename rewrites an
+line, and one with no end line a blank line before a line written directly after it (or it would run on); a copy or a recall goes after it with a blank line between; a removed one takes one blank line; Rename rewrites an
 environment's start and end lines, a Campfire 3 heading's line, or puts a paragraph in an environment. The `{tempo}` and
 `{time}` lines directly before a block go with it, and every other block keeps what was in force at it, as the grids
 are kept (`ChordProBlockTimings`, in force read line by line from the song's own).
