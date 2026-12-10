@@ -1709,6 +1709,7 @@
     <string name="print_comments">Comments</string>
     <string name="print_key">Key, transposition, and capo</string>
     <string name="print_tempo">Tempo and time signature</string>
+    <string name="print_title">Title</string>
     <string name="print_metadata">Artist</string>
     <string name="print_page_numbers">Page numbers</string>
     <string name="print_overview">Include running order</string>

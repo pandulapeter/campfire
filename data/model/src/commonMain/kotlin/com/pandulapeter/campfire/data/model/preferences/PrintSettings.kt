@@ -40,6 +40,11 @@ data class PrintSettings(
     /** The tempo and the time signature, under a song's heading and where the song changes them. */
     val showTempo: Boolean = true,
     val showComments: Boolean = true,
+    /**
+     * A song's title over its sheet, left out only of one song's PDF: a sheet somebody wrote as a page of their own (a
+     * handout of several songs' chords) names itself. A setlist's and several songs' sheets are told apart by theirs.
+     */
+    val showTitle: Boolean = true,
     val showMetadata: Boolean = true,
     val showPageNumbers: Boolean = true,
     val startSongsOnNewPage: Boolean = true,

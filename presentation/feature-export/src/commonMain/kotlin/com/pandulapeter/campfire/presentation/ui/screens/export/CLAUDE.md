@@ -42,6 +42,8 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 - The PDF's options are **sections of the document, one heading each** (Page, Running order, Song sheets), a sheet's
   items in the order they print. Columns are a stepper inside the section they shape, never between sections; a new
   option goes into the section, and at the place, where it prints.
+- **Title is offered for one song only** (`PrintSettings.showTitle`): a setlist's and several songs' sheets always print
+  theirs, which tell the sheets apart and are what the running order's numbers point to.
 - **Only what is printed goes into a PDF**: no original ChordPro or excluded metadata. No platform print service: the
   file is saved or shared.
 

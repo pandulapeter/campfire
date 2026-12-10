@@ -1701,6 +1701,7 @@
     <string name="print_comments">Comentarios</string>
     <string name="print_key">Tonalidad, transposición y capo</string>
     <string name="print_tempo">Tempo y compás</string>
+    <string name="print_title">Título</string>
     <string name="print_metadata">Artista</string>
     <string name="print_page_numbers">Números de página</string>
     <string name="print_overview">Incluir orden de canciones</string>

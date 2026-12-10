@@ -133,7 +133,7 @@ private class PrintLayouter(
         if (hasSongSheets) source.songs.forEachIndexed { index, entry ->
             yield()
             if (index > 0 && options.startSongsOnNewPage) newPage()
-            song(entry)
+            song(entry, showsTitle = options.showTitle || source.hasSeveralSongs)
         }
         return finish()
     }
@@ -226,8 +226,11 @@ private class PrintLayouter(
         columnWidth = columnWidthFor(columns)
     }
 
-    /** One song sheet: its heading, how it is played, its chord diagrams and its scales, then its blocks. */
-    private suspend fun song(entry: PrintSong) {
+    /**
+     * One song sheet: its heading, how it is played, its chord diagrams and its scales, then its blocks. Only one song's
+     * sheet goes without its title ([showsTitle]): several are told apart by theirs.
+     */
+    private suspend fun song(entry: PrintSong, showsTitle: Boolean) {
         printRows.notations = notations[entry.fileName].orEmpty()
         val direction = entry.song?.textDirection
         // Columns filled from the other side would run into the ones the song before filled, so a song turning the
@@ -236,7 +239,7 @@ private class PrintLayouter(
         printRows.direction = direction
         printRows.notation = entry.notationChords.notation
         val title = entry.index?.let { "$it. ${entry.title}" } ?: entry.title
-        val heading = printRows.wrapped(title, printRows.titleStyle).toMutableList()
+        val heading = (if (showsTitle) printRows.wrapped(title, printRows.titleStyle) else emptyList()).toMutableList()
         if (options.showMetadata) entry.artist?.takeIf { it.isNotBlank() }?.let { heading += printRows.wrapped(it) }
         entry.song?.let { heading += printRows.detailRows(playingDetails(entry, it)) }
         // The heading travels with the first segment that prints anything (a missing song's notice standing in for it),
@@ -271,12 +274,12 @@ private class PrintLayouter(
             }
         }
         val firstRows = chordRows.ifEmpty { firstBlockRows }
-        val headingHeight = heading.height()
-        val keepFirstWhole = !firstRows.holdsSheetMusic() && headingHeight + headingGap + firstRows.height() <= capacity
-        val together = headingHeight + headingGap + if (keepFirstWhole) firstRows.height() else firstRows.take(2).height()
+        val headingHeight = heading.height() + if (heading.isEmpty()) 0f else headingGap
+        val keepFirstWhole = !firstRows.holdsSheetMusic() && headingHeight + firstRows.height() <= capacity
+        val together = headingHeight + if (keepFirstWhole) firstRows.height() else firstRows.take(2).height()
         if (firstRows.isNotEmpty() && together <= capacity && y + together > bottom) nextColumn()
         place(heading)
-        space(headingGap)
+        if (heading.isNotEmpty()) space(headingGap)
         if (chordRows.isNotEmpty()) {
             place(chordRows, keepWhole = keepFirstWhole)
             space(options.fontSize * 0.65f)

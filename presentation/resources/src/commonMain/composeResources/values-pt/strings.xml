@@ -1702,6 +1702,7 @@
     <string name="print_comments">Comentários</string>
     <string name="print_key">Tom, transposição e capotraste</string>
     <string name="print_tempo">Andamento e fórmula de compasso</string>
+    <string name="print_title">Título</string>
     <string name="print_metadata">Artista</string>
     <string name="print_page_numbers">Números de página</string>
     <string name="print_overview">Incluir ordem das músicas</string>

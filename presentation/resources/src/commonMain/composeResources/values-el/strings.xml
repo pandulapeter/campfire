@@ -1701,6 +1701,7 @@
     <string name="print_comments">Σχόλια</string>
     <string name="print_key">Τόνος, αλλαγή τόνου και καπό</string>
     <string name="print_tempo">Τέμπο και ένδειξη μέτρου</string>
+    <string name="print_title">Τίτλος</string>
     <string name="print_metadata">Καλλιτέχνης</string>
     <string name="print_page_numbers">Αριθμοί σελίδων</string>
     <string name="print_overview">Συμπερίληψη σειράς τραγουδιών</string>

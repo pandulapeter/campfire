@@ -1701,6 +1701,7 @@
     <string name="print_comments">Opmerkingen</string>
     <string name="print_key">Toonsoort, transpositie en capo</string>
     <string name="print_tempo">Tempo en maatsoort</string>
+    <string name="print_title">Titel</string>
     <string name="print_metadata">Artiest</string>
     <string name="print_page_numbers">Paginanummers</string>
     <string name="print_overview">Volgorde opnemen</string>

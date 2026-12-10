@@ -1759,6 +1759,7 @@
     <string name="print_comments">הערות</string>
     <string name="print_key">טונליות, טרנספוזיציה וקאפו</string>
     <string name="print_tempo">טמפו ומשקל</string>
+    <string name="print_title">שם</string>
     <string name="print_metadata">אמן</string>
     <string name="print_page_numbers">מספרי עמודים</string>
     <string name="print_overview">הוספת סדר ההופעה</string>

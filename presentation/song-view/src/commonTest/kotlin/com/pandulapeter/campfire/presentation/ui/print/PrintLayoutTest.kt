@@ -1038,6 +1038,20 @@ internal class PrintLayoutTest {
         assertEquals(listOf("I", "IV", "V", "vi", "I", "IV", "V", "vi"), chords.map { it.degree })
     }
 
+    @Test fun `only one song’s sheet is printed without its title`() = runTest {
+        val untitled = PrintSettings(showTitle = false, showMetadata = false, showKey = false)
+        val entry = song(lyrics(1))
+        fun PrintDocument.texts() = pages.flatMap { it.texts }.map { it.text }
+        assertTrue("A song" in layout(source(entry)).texts())
+        val page = layout(source(entry), untitled).pages.single()
+        assertTrue(page.texts.none { it.text == "A song" })
+        // The song moves up into the room its heading leaves.
+        fun PrintPage.lineY() = texts.single { it.text == "Line 1" }.y
+        assertTrue(page.lineY() < layout(source(entry), untitled.copy(showTitle = true)).pages.single().lineY())
+        val setlist = PrintSource("A setlist", kind = PrintSource.Kind.SONGS, songs = listOf(entry, entry.copy(fileName = "other.cho", title = "Another")))
+        assertTrue(layout(setlist, untitled).texts().containsAll(listOf("A song", "Another")))
+    }
+
     @Test fun `a diagram a chord directive asks for is printed where it stands`() = runTest {
         val song = ChordProParser.parse("{sov}\n[G]One\n{chord: Am}\nTwo\n{eov}")
         val chords = printChordsOf(song, ChordNotation.STANDARD, ChordTuning.standard(ChordInstrument.GUITAR), emptyMap())

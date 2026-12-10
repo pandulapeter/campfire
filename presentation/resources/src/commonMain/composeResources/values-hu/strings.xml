@@ -1700,6 +1700,7 @@
     <string name="print_comments">Megjegyzések</string>
     <string name="print_key">Hangnem, transzponálás és capo</string>
     <string name="print_tempo">Tempó és ütemmutató</string>
+    <string name="print_title">Cím</string>
     <string name="print_metadata">Előadó</string>
     <string name="print_page_numbers">Oldalszámok</string>
     <string name="print_overview">Dalsorrend hozzáadása</string>

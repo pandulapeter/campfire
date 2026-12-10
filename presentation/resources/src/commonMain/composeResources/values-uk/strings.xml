@@ -1762,6 +1762,7 @@
     <string name="print_comments">Коментарі</string>
     <string name="print_key">Тональність, транспонування й каподастр</string>
     <string name="print_tempo">Темп і розмір</string>
+    <string name="print_title">Назва</string>
     <string name="print_metadata">Виконавець</string>
     <string name="print_page_numbers">Номери сторінок</string>
     <string name="print_overview">Додати порядок пісень</string>

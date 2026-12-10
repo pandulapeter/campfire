@@ -1750,6 +1750,7 @@
     <string name="print_comments">Komentarze</string>
     <string name="print_key">Tonacja, transpozycja i kapodaster</string>
     <string name="print_tempo">Tempo i metrum</string>
+    <string name="print_title">Tytuł</string>
     <string name="print_metadata">Wykonawca</string>
     <string name="print_page_numbers">Numery stron</string>
     <string name="print_overview">Dołącz kolejność utworów</string>

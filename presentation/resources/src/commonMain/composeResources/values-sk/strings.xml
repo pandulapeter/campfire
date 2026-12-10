@@ -1759,6 +1759,7 @@
     <string name="print_comments">Komentáre</string>
     <string name="print_key">Tónina, transpozícia a kapodaster</string>
     <string name="print_tempo">Tempo a takt</string>
+    <string name="print_title">Názov</string>
     <string name="print_metadata">Interpret</string>
     <string name="print_page_numbers">Čísla strán</string>
     <string name="print_overview">Zahrnúť poradie piesní</string>

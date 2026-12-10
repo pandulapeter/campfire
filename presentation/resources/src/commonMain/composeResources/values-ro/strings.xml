@@ -1762,6 +1762,7 @@
     <string name="print_comments">Comentarii</string>
     <string name="print_key">Tonalitate, transpunere și capodastru</string>
     <string name="print_tempo">Tempo și măsură</string>
+    <string name="print_title">Titlu</string>
     <string name="print_metadata">Artist</string>
     <string name="print_page_numbers">Numere de pagină</string>
     <string name="print_overview">Include ordinea cântecelor</string>

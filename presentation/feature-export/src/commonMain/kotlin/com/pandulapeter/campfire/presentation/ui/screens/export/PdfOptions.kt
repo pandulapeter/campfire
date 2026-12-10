@@ -56,6 +56,7 @@ import com.pandulapeter.campfire.presentation.resources.print_song_sheets_includ
 import com.pandulapeter.campfire.presentation.resources.print_sheet_music
 import com.pandulapeter.campfire.presentation.resources.print_tabs
 import com.pandulapeter.campfire.presentation.resources.print_tempo
+import com.pandulapeter.campfire.presentation.resources.print_title
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
 import com.pandulapeter.campfire.presentation.resources.settings_scale_suggestions
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size
@@ -218,6 +219,14 @@ private fun SongSheetOptions(
                 title = stringResource(Res.string.print_new_page),
                 isChecked = settings.startSongsOnNewPage,
                 onCheckedChange = { onSettings(settings.copy(startSongsOnNewPage = it)) },
+            )
+        }
+        // Several songs' sheets are told apart by their titles, so only one song's can go without.
+        if (!source.hasSeveralSongs) {
+            CheckboxListItem(
+                title = stringResource(Res.string.print_title),
+                isChecked = settings.showTitle,
+                onCheckedChange = { onSettings(settings.copy(showTitle = it)) },
             )
         }
         CheckboxListItem(
