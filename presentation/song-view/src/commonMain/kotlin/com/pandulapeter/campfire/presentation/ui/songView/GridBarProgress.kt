@@ -42,6 +42,13 @@ internal class GridBarProgress {
      */
     fun fillOf(bar: Int): Float = if (bar == this.bar) fraction else 1f
 
+    /**
+     * How much of [bar] has been heard, from 0 to 1: the bar played as far as it is filled, and any other one nothing, so
+     * that a section's progress (`ui/chart`'s `ChordLane.progressOf`) never counts a bar whole in the frame before its
+     * first beat fills it.
+     */
+    fun heardOf(bar: Int): Float = if (bar == this.bar) fraction else 0f
+
     /** Lights [bar], empty until its first beat fills it; a bar left keeps its fill while it fades out. */
     suspend fun moveTo(bar: Int?) {
         if (bar != null && bar != this.bar) fillTo(bar, 0f)

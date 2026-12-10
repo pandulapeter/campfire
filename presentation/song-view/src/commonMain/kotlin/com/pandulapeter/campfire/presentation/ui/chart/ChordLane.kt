@@ -90,17 +90,19 @@ data class ChordLane(
     }
 
     /**
-     * How far the section at [section] has played at the loop's bar [loopBar], from above 0 to 1: its bars heard so far,
-     * the one heard included, over all it plays, every pass counted, so it moves bar by bar as the lit bar does and is
-     * whole on its last. Null while the bar heard is not one of its own (another section, a lyric section sung over it).
+     * How far the section at [section] has played at the loop's bar [loopBar], from 0 to 1: its bars heard before this
+     * one, and [barFraction] of the one heard, over all it plays, every pass counted. With the bar heard counted whole it
+     * moves bar by bar as the lit bar does and is whole on its last; with the bar's own fill it moves through the section
+     * as evenly as that fill moves through the bar. Null while the bar heard is not one of its own (another section, a
+     * lyric section sung over it).
      */
-    fun progressOf(section: Int, loopBar: Int): Float? {
+    fun progressOf(section: Int, loopBar: Int, barFraction: Float = 1f): Float? {
         if (heard.isEmpty()) return null
         val at = loopBar.mod(heard.size)
         val own = firstBarOf(section) until firstBarOf(section + 1)
         if (heardLaneBars[at]?.let { it in own } != true) return null
         val played = (0..at).count { heardLaneBars[it]?.let { bar -> bar in own } == true }
-        return played.toFloat() / heardLaneBars.count { it?.let { bar -> bar in own } == true }
+        return (played - 1 + barFraction.coerceIn(0f, 1f)) / heardLaneBars.count { it?.let { bar -> bar in own } == true }
     }
 
     /**

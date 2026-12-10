@@ -22,8 +22,9 @@ import androidx.compose.ui.unit.dp
 /**
  * How far the section a head names has played ([ChordLane.progressOf]), drawn behind its name from its start edge in the
  * lit bar's colour over a fainter track of it, as song details fills a section's pill; nothing while another section
- * plays. It jumps from bar to bar with the lit bar and is never animated between them: a tempo change mid-bar would make
- * a glide towards the next bar a false one. Read only by the drawing, so a beat recomposes nothing.
+ * plays. It moves with the lit bar's own fill (`GridBarProgress`), gliding through each beat by its tempo and holding at
+ * the beat's end until the next is heard, so a tempo change mid-bar is never glided past. Read only by the drawing, so a
+ * beat or a frame of the glide recomposes nothing.
  */
 @Composable
 internal fun Modifier.sectionPlayProgress(progress: State<Float?>): Modifier {

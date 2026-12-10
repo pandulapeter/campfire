@@ -37,7 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
  * it holds that bar, so that a beat recomposes only the section it lights and the one it leaves, never the whole lane.
  *
  * As song details shows a song's backing, the bar heard fills like a progress bar through its beats ([readBeat]), the
- * head's name behind it bar by bar through the section ([ChordLane.progressOf]), and what the loop has played on its way
+ * head's name behind it as evenly through the section ([ChordLane.progressOf]), and what the loop has played on its way
  * round is dimmed: a bar played for the last time while its section has bars ahead, else the whole section, head and
  * bars ([ChordLane.isSectionPlayed]). Each is read only by its drawing or its layer, so a beat recomposes nothing more;
  * stopping fades everything back.
@@ -68,8 +68,10 @@ internal fun LaneSection(
     val isLit = litBar != null
     val currentReadBeat by rememberUpdatedState(readBeat)
     val loopBar = remember { derivedStateOf { currentReadBeat()?.accompanimentBar } }
-    val progress = remember(lane, index) { derivedStateOf { loopBar.value?.let { lane.progressOf(index, it) } } }
     val barProgress = remember(lane, index) { GridBarProgress() }
+    val progress = remember(lane, index) {
+        derivedStateOf { loopBar.value?.let { lane.progressOf(index, it, barFraction = litBar?.let(barProgress::heardOf) ?: 0f) } }
+    }
     LaunchedEffect(barProgress) { barProgress.follow(litBar = { litBar }, heardBeat = { currentReadBeat() }) }
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
     Column(modifier = Modifier.fillMaxWidth().dimmedOncePlayed(isPlayed)) {

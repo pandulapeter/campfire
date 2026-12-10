@@ -206,6 +206,14 @@ class ChordLaneTest {
     }
 
     @Test
+    fun `a section’s progress moves through the bar heard by how much of it is filled`() {
+        val lane = chordLaneOf(chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |"))!!
+        assertEquals(listOf(0f, 0.25f, 0.5f), listOf(0f, 0.5f, 1f).map { lane.progressOf(0, 0, barFraction = it) })
+        assertEquals(listOf(0.5f, 0.75f, 1f), listOf(0f, 0.5f, 1f).map { lane.progressOf(0, 1, barFraction = it) })
+        assertEquals(null, lane.progressOf(1, 0, barFraction = 0.5f))
+    }
+
+    @Test
     fun `a bar is added to its own section and a section added holds the chord the lane ends on`() {
         val text = chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |")
         val lane = chordLaneOf(text)!!

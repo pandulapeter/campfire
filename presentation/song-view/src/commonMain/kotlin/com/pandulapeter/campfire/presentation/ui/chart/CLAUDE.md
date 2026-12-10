@@ -60,8 +60,8 @@ them to its draft and player); they live here so that an interactive editor of a
 - **The bar lit is the one heard**: the beat's `accompanimentBar` round the heard bars of every section, matched by
   the grid, `line`, and `bar` (`litBarOf`), so a repeat lights its written bars on every pass; its section's head is lit
   with it (`litPassOf` counting a repeated section's pass). As on song details, the bar fills like a progress bar through
-  its parts by the beat (`songView`'s `GridBarProgress`, `laneBarFillEndOf`), the head's name bar by bar through the
-  section's passes (`progressOf`, `sectionPlayProgress`), and what the loop has played is dimmed (`dimmedOncePlayed`):
+  its parts by the beat (`songView`'s `GridBarProgress`, `laneBarFillEndOf`), the head's name as evenly through the
+  section's passes by that fill (`progressOf`, `sectionPlayProgress`), and what the loop has played is dimmed (`dimmedOncePlayed`):
   a bar after its last pass while its section has bars ahead, else the whole section; stopping fades it all back.
 - **A bar's sheet** (`BackingBarSheet`, nothing to save): the bar's parts (1 to 4), the part picked, its halves
   (`C~G`), its chord (`ChordPicker`), Repeat bar, and Remove while another bar is left. Only what a grid can say: a half
