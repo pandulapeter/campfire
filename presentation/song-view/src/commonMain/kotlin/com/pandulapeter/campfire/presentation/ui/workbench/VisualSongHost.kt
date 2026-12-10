@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
@@ -85,7 +86,8 @@ internal fun VisualSongHost(
     val shownBlocks = remember(parts, lane, isBackingShown) { shownBlocksOf(parts.parts, lane, isBackingShown) }
     var openedBar by remember { mutableStateOf<Int?>(null) }
     var openedSection by remember { mutableStateOf<Int?>(null) }
-    val sheets = rememberOpenedLyricSheets(reading.text, edits::isOwn)
+    val draftMoves by session.moves.collectAsStateWithLifecycle()
+    val sheets = rememberOpenedLyricSheets(draftMoves)
     var addingLineTo by remember { mutableStateOf<Int?>(null) }
     if (lane != null) {
         GridSheetHosts(
@@ -135,7 +137,7 @@ internal fun VisualSongHost(
     }
     val gridBacking = rememberGridBacking(reading, beat)
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
-    val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, edits::isOwn)
+    val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text) { session.moves.value }
     val actions = rememberVisualSongActions(
         parts = parts,
         reading = reading,

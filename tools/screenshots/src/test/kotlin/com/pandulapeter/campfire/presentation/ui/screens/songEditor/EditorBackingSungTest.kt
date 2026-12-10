@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
 import com.pandulapeter.campfire.presentation.resources.backing_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
@@ -152,6 +153,29 @@ internal class EditorBackingSungTest {
         onNode(hasText(CHORUS) and hasText(string(Res.string.backing_sung_matching)) and isSelected() and inSheet).assertDoesNotExist()
     }
 
+    @Test
+    fun `a groove picked for a part keeps the part’s sheet open`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        openEditBacking()
+        openPart(CHORUS)
+        // The last of the two: the first is the kind chip naming the part an intro.
+        val sungOverIntro = hasText(INTRO) and hasClickAction() and inSheet
+        onAllNodes(sungOverIntro).onLast().performScrollTo()
+        onAllNodes(sungOverIntro).onLast().performTouchInput { click() }
+        val groove = hasText(string(Res.string.backing_grids_groove)) and hasClickAction() and inSheet
+        onNode(groove).performScrollTo()
+        tap(groove)
+        tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(BOOM_CHUCK) and hasClickAction() and inSheet).fetchSemanticsNodes().size == 1 }
+        waitForIdle()
+        onNode(hasText(string(Res.string.backing_own_bars)) and inSheet).assertExists("The part's sheet closed with the groove picker.")
+        pressBack()
+        save()
+        assertTrue(songFile().readText().contains(BOOM_CHUCK, ignoreCase = true), songFile().readText())
+    }
+
     /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */
     private fun AppTestScope.openPart(title: String) {
         // A grid of the part's own bars is named as it is and drawn before it, so the part's is the last.
@@ -193,12 +217,14 @@ internal class EditorBackingSungTest {
         const val TITLE = "Campfire sung parts test"
         const val SONG_PATH = "songs/campfire_tests-editor_backing_sung.cho"
         const val CHORUS = "Ember chorus"
+        const val INTRO = "Intro"
+        const val BOOM_CHUCK = "Boom-chuck"
         const val VERSES = 3
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
 
-            {start_of_grid: label="Intro"}
+            {start_of_grid: label="$INTRO"}
             | G . . . | C . . . |
             {end_of_grid}
 

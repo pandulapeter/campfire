@@ -17,15 +17,15 @@ class OutsideLineMovesTest {
     @Test
     fun `only a change from outside into another number of lines is counted`() {
         val moves = OutsideLineMoves()
-        val own = setOf("a\nb\nc", "a\nB\nc")
-        val isOwn = { text: String -> text in own }
-        assertEquals(0, moves.of("a\nbc", isOwn))
+        assertEquals(0, moves.of("a\nbc", draftMoves = 0))
         // The pane's own split.
-        assertEquals(0, moves.of("a\nb\nc", isOwn))
+        assertEquals(0, moves.of("a\nb\nc", draftMoves = 0))
         // An undo of a word typed, the lines where they were.
-        assertEquals(0, moves.of("a\nb\nC", isOwn))
-        // An undo of the split.
-        assertEquals(1, moves.of("a\nbc", isOwn))
-        assertEquals(1, moves.of("a\nbc", isOwn))
+        assertEquals(0, moves.of("a\nb\nC", draftMoves = 1))
+        // The pane's own join, after it.
+        assertEquals(0, moves.of("a\nbC", draftMoves = 1))
+        // An undo of the join.
+        assertEquals(1, moves.of("a\nb\nC", draftMoves = 2))
+        assertEquals(1, moves.of("a\nb\nC", draftMoves = 2))
     }
 }

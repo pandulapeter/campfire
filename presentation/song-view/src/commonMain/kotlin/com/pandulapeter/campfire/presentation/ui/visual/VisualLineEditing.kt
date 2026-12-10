@@ -55,27 +55,29 @@ internal class VisualLineEditing {
 
 /**
  * How many times the draft's text has changed from outside the Visual pane (an undo or a redo of the editor's field, a
- * sync followed; [of]'s `isOwn` false) into a different number of lines. A line typed into is named by its index in the
- * text, so after such a change it may be another line, which typing must not go on in: an undo of a split would
- * otherwise move the caret into the line after the one split.
+ * sync followed: the session's `moves` counted on) into a different number of lines. A line typed into is named by its
+ * index in the text, so after such a change it may be another line, which typing must not go on in: an undo of a split
+ * would otherwise move the caret into the line after the one split.
  */
 internal class OutsideLineMoves {
 
     private var lines = -1
+    private var draftMoves = 0
     private var moves = 0
 
-    /** The count once the draft's text is [text], which [isOwn] tells whether the pane wrote. */
-    fun of(text: String, isOwn: (String) -> Boolean): Int {
+    /** The count once the draft's text is [text], the draft having been moved from outside [draftMoves] times. */
+    fun of(text: String, draftMoves: Int): Int {
         val count = text.count { it == '\n' }
-        if (lines >= 0 && count != lines && !isOwn(text)) moves++
+        if (lines >= 0 && count != lines && draftMoves != this.draftMoves) moves++
         lines = count
+        this.draftMoves = draftMoves
         return moves
     }
 }
 
-/** [OutsideLineMoves]' count for the draft's [text], which [isOwn] tells whether the pane wrote. */
+/** [OutsideLineMoves]' count for the draft's [text], read with how many times the draft was moved from outside ([draftMoves]). */
 @Composable
-internal fun rememberLinesMovedFromOutside(text: String, isOwn: (String) -> Boolean): Int {
+internal fun rememberLinesMovedFromOutside(text: String, draftMoves: () -> Int): Int {
     val moves = remember { OutsideLineMoves() }
-    return remember(text) { moves.of(text, isOwn) }
+    return remember(text) { moves.of(text, draftMoves()) }
 }

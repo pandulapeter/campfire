@@ -59,14 +59,17 @@ internal class OpenedLyricSheets {
 }
 
 /**
- * The [OpenedLyricSheets] of a draft whose text is now [text], closed whenever the text changes from outside the pane
- * ([isOwn] false: a sync the editor followed, an undo of its field), which may have moved what they name by its line or
- * block, so that a pick never lands on another chord or part.
+ * The [OpenedLyricSheets] of a draft moved [draftMoves] times from outside the pane (`BackingSession.moves`: an undo or a
+ * redo of the editor's field, a sync the editor followed, typing on Text), closed at every move after the first count
+ * seen, which may have moved what they name by its line or block, so that a pick never lands on another chord or part.
+ * Whatever the pane writes itself (a groove picked in a part's sheet, a section added, a line typed) is no move and
+ * closes nothing.
  */
 @Composable
-internal fun rememberOpenedLyricSheets(text: String, isOwn: (String) -> Boolean): OpenedLyricSheets {
+internal fun rememberOpenedLyricSheets(draftMoves: Int): OpenedLyricSheets {
     val sheets = remember { OpenedLyricSheets() }
-    LaunchedEffect(text) { if (!isOwn(text)) sheets.close() }
+    val opening = remember { draftMoves }
+    LaunchedEffect(draftMoves) { if (draftMoves != opening) sheets.close() }
     return sheets
 }
 

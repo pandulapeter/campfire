@@ -31,6 +31,16 @@ class BackingSession(
      */
     val editedGroove: StateFlow<String?> = _editedGroove.asStateFlow()
 
+    private val _moves = MutableStateFlow(0)
+
+    /**
+     * How many times the draft has been moved other than by an edit of its own: an undo, a redo, or a text its field came
+     * to hold otherwise ([follow]). What names a part or a line by its place in the text (an open sheet, a line typed
+     * into) may name another after one, so it is let go; an edit of the draft's own, whichever control wrote it, never
+     * counts, as a text followed that the draft already holds is no move.
+     */
+    val moves: StateFlow<Int> = _moves.asStateFlow()
+
     /** Makes the groove named [groove] (the song's where null) the one edited. */
     fun edit(groove: String?) {
         if (_editedGroove.value != groove) println(if (groove == null) "Backing song's groove edited" else "Backing section's groove edited")
@@ -138,6 +148,7 @@ class BackingSession(
     private fun move(move: () -> String?, breadcrumb: String?): Boolean {
         val before = draft.current
         val after = move() ?: return false
+        _moves.value++
         breadcrumb?.let(::println)
         player.updateTrackMix { alignedTo(before = before, after = after) }
         heard(after)

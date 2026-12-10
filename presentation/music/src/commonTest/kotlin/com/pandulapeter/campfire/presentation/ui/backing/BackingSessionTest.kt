@@ -32,6 +32,17 @@ class BackingSessionTest {
         assertEquals(listOf(true, true, false), (0..2).map(session.player.trackMix.value.of("Rock")::isHeard))
     }
 
+    @Test
+    fun `only a text the draft did not write itself counts as a move`() = runTest(UnconfinedTestDispatcher()) {
+        val session = fieldSession(opened = songOf("bass"))
+        session.draft.update { songOf("bass", "kick") }
+        // The field echoing what the draft wrote, as the editor follows its field after every edit of the pane's.
+        session.follow(songOf("bass", "kick"))
+        assertEquals(0, session.moves.value)
+        session.follow(songOf("bass"))
+        assertEquals(1, session.moves.value)
+    }
+
     private fun songOf(vararg instruments: String) = (
         listOf("{title: Song}", "{x_campfire_backing: Rock}", "{x_campfire_groove: name=\"Rock\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +
