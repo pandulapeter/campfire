@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.syntax
 
+import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -73,22 +74,48 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
 
         /**
          * [blocks] (the parser's top-level ones, before choruses are recalled) with each section of [groups] carrying the
-         * grid it is sung over: its first readable directive, unless a piece of it holds a grid line of its own; numbered
-         * in the order the file writes them, every piece of a section sharing its number.
+         * grid it is sung over, unless a piece of it holds a grid line of its own: its first readable directive, else,
+         * where it writes no directive at all and holds lyrics, the first hidden grid whose label names it (its label,
+         * else its kind's name, [SungOverDirectives.bindsByLabel]). Numbered in the order the file writes them, the
+         * directives first, so that a binding by label coming or going renumbers no directive; every piece of a section
+         * shares its number.
          */
         fun applied(blocks: List<ChordProBlock>, groups: List<SectionGroup>): List<ChordProBlock> {
-            if (groups.none { it.directive != null }) return blocks
+            val hiddenLabels = hiddenGridLabelsOf(blocks)
+            if (groups.none { it.directive != null } && hiddenLabels.isEmpty()) return blocks
             val result = blocks.toMutableList()
             var ordinal = 0
+            fun sing(group: SectionGroup, sungOver: (ordinal: Int) -> SungOver) {
+                val pieces = group.blocks.map { result[it] as ChordProBlock.Section }
+                if (pieces.isEmpty() || pieces.any { piece -> piece.lines.any { it is ChordProLine.Grid } }) return
+                val applied = sungOver(ordinal++)
+                group.sungOver = applied
+                group.blocks.forEach { index -> result[index] = (result[index] as ChordProBlock.Section).copy(sungOver = applied) }
+            }
             groups.forEach { group ->
                 val directive = group.directive ?: return@forEach
-                val pieces = group.blocks.map { result[it] as ChordProBlock.Section }
-                if (pieces.any { piece -> piece.lines.any { it is ChordProLine.Grid } }) return@forEach
-                val sungOver = SungOver(name = directive.name, groove = directive.groove, ordinal = ordinal++, times = directive.times)
-                group.sungOver = sungOver
-                group.blocks.forEach { index -> result[index] = (result[index] as ChordProBlock.Section).copy(sungOver = sungOver) }
+                sing(group) { SungOver(name = directive.name, groove = directive.groove, ordinal = it, times = directive.times) }
+            }
+            if (hiddenLabels.isEmpty()) return result
+            groups.forEach { group ->
+                if (group.directiveLines.isNotEmpty()) return@forEach
+                val first = group.blocks.firstOrNull()?.let { result[it] as ChordProBlock.Section } ?: return@forEach
+                if (group.blocks.none { index -> (result[index] as ChordProBlock.Section).lines.any { it is ChordProLine.Lyrics } }) return@forEach
+                val name = first.label ?: ChordProPlays.kindNameOf(first.type) ?: return@forEach
+                val label = hiddenLabels.firstOrNull { SungOverDirectives.bindsByLabel(name, it) } ?: return@forEach
+                sing(group) { SungOver(name = label, groove = null, ordinal = it, isImplicit = true) }
             }
             return result
         }
+
+        /** The label of every hidden grid of [blocks] that has one, in the order the file writes them. */
+        private fun hiddenGridLabelsOf(blocks: List<ChordProBlock>) = blocks.asSequence()
+            .filterIsInstance<ChordProBlock.Section>()
+            .flatMap { it.lines.asSequence() }
+            .filterIsInstance<ChordProLine.Grid>()
+            .filter { it.isHidden && it.label != null }
+            .mapNotNull { it.label }
+            .distinct()
+            .toList()
     }
 }

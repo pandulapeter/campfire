@@ -45,7 +45,7 @@ public object ChordProSungSections {
             val lines = pieces.flatMap { it.lines }
             if (lines.none { it is ChordProLine.Lyrics } || lines.any { it is ChordProLine.Grid }) return
             val sungOver = pieces.first().sungOver
-            val grid = sungOver?.let { ChordProPlays.environmentNamed(song, it.name) }
+            val grid = sungOver?.let { ChordProPlays.environmentOf(song, it) }
             val matchingGrids = grids.mapNotNull { grid -> ChordProPlays.matchingTimesOf(grid, lines)?.let { MatchingGrid(grid.environment, it) } }
             sections += LyricSection(
                 section = index,
@@ -173,7 +173,8 @@ public object ChordProSungSections {
     internal fun withDirectivesFollowing(text: String, edited: String, environment: Int, isRemoved: Boolean): String {
         val before = Reading(text)
         val following = before.groups.indices.filter { index ->
-            before.groups[index].sungOver?.let { ChordProPlays.environmentNamed(before.song, it.name) } == environment
+            // A section bound by a label writes no directive to follow the grid with: its binding ends with the label.
+            before.groups[index].sungOver?.takeUnless { it.isImplicit }?.let { ChordProPlays.environmentNamed(before.song, it.name) } == environment
         }
         if (following.isEmpty()) return edited
         if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, groove = null, times = null) }

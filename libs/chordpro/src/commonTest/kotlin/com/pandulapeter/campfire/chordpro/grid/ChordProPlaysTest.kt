@@ -126,4 +126,14 @@ class ChordProPlaysTest {
         val inner = plays("{start_of_grid: A}", "| C |: G :| F |", "{end_of_grid}", "", "{x_campfire_over: A}", "[C]One")
         assertEquals(listOf(4, 4), inner.map { it.bars.size })
     }
+
+    @Test
+    fun `a section bound by its label plays its hidden grid and never a shown grid of that label`() {
+        val plays = plays(
+            "{start_of_grid: Chorus}", "| D |", "{end_of_grid}",
+            "{start_of_grid: label=\"chorus\" x_campfire_hidden=\"true\"}", "| G | C |", "{end_of_grid}",
+            "", "{start_of_chorus}", "[G]One [C]two", "{end_of_chorus}",
+        )
+        assertEquals(listOf(0 to null, 1 to 0), plays.named())
+    }
 }

@@ -10,8 +10,9 @@
 package com.pandulapeter.campfire.chordpro.model
 
 /**
- * The grid a lyric section is sung over, as its `{x_campfire_over}` names it: the backing plays that grid's bars again at
- * the section's place (`grid/`'s `ChordProPlays`). A section holding a grid line of its own has none.
+ * The grid a lyric section is sung over, as its `{x_campfire_over}` names it, or, where it writes none, a hidden grid
+ * whose label names the section ([isImplicit]): the backing plays that grid's bars again at the section's place
+ * (`grid/`'s `ChordProPlays`). A section holding a grid line of its own has none.
  */
 public data class SungOver(
     /** The name the directive gives, trimmed: a grid's label, or the name of the section an unlabelled grid stands in. */
@@ -30,4 +31,10 @@ public data class SungOver(
      * section's chords match (`grid/`'s `ChordProPlays.timesOf`).
      */
     val times: Int? = null,
+    /**
+     * Whether no directive names the grid: the section writes no `{x_campfire_over}`, and a hidden grid's label names it
+     * (its label, else its kind's name, compared as [com.pandulapeter.campfire.chordpro.grid.ChordProPlays] compares
+     * labels). [name] is then that grid's label, which only a hidden grid answers to, and nothing of it is in the file.
+     */
+    val isImplicit: Boolean = false,
 )

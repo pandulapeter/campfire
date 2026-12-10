@@ -73,4 +73,12 @@ internal object SungOverDirectives {
 
     /** Whether [name], a directive's, names [candidate], a grid's or a section's name: any case, trimmed. */
     fun matches(name: String, candidate: String?) = candidate != null && name.trim().equals(candidate.trim(), ignoreCase = true)
+
+    /**
+     * Whether a section named [name] (its label, else its kind's) is sung over a hidden grid labelled [label] with no
+     * directive: any case, spaces, hyphens, and underscores ignored, so `Pre-chorus` binds `{start_of_prechorus}`.
+     */
+    fun bindsByLabel(name: String, label: String?) = label != null && labelKeyOf(name).let { it.isNotEmpty() && it == labelKeyOf(label) }
+
+    private fun labelKeyOf(name: String) = name.filterNot { it.isWhitespace() || it == '-' || it == '_' }.lowercase()
 }
