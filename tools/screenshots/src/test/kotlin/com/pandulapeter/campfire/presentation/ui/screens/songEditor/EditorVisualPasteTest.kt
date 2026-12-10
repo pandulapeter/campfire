@@ -69,6 +69,17 @@ internal class EditorVisualPasteTest {
         assertDrawn(hasContentDescription("[D]Drifting down [G]to the sea"))
     }
 
+    @Test
+    fun `chordpro pasted keeps its chords and its chorus`() = runPasteTest {
+        tap(emptyRow())
+        typedLine().performTextInput("{start_of_chorus}\n[G]Sing it [C]loud\n[D]Sing it clear\n{end_of_chorus}\n")
+        assertDrawn(hasContentDescription("[G]Sing it [C]loud"))
+        save()
+        val blocks = ChordProSongBlocks.blocksOf(songFile().readText())
+        assertEquals(listOf("chorus"), blocks.map { it.environment })
+        assertEquals(listOf("Sing it loud", "Sing it clear"), blocks.single().lines.map { it.lyrics?.text })
+    }
+
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
 
     private fun AppTestScope.emptyRow() = hasText(string(Res.string.visual_type_the_words)) and hasClickAction() and !inSheet

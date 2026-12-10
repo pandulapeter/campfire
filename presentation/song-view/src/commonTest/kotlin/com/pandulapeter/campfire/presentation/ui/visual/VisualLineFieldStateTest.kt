@@ -103,6 +103,13 @@ class VisualLineFieldStateTest {
     }
 
     @Test
+    fun `lines pasted keep their brackets for the paste to read as chordpro`() {
+        val field = fieldOf("Paper boat", caret = 6)
+        field.type { insert(selection.start, "[G]One\n[C]Two") }
+        assertEquals(listOf("[G]One\n[C]Two"), field.pastes)
+    }
+
+    @Test
     fun `a line break typed is handed over and the words left as they were`() {
         val field = fieldOf("Paper boat", caret = 6)
         field.type { insert(selection.start, "\n") }

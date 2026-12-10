@@ -102,7 +102,8 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
             return
         }
         val edit = typedEditOf(old, words, selection.end.coerceIn(0, words.length))
-        val typed = edit.words.replace("\r\n", "\n").replace('\r', '\n').replace(NO_BREAK_SPACE, ' ').filter { it !in LEFT_OUT }
+        val written = edit.words.replace("\r\n", "\n").replace('\r', '\n').replace(NO_BREAK_SPACE, ' ')
+        val typed = written.filter { it !in LEFT_OUT }
         if (typed.isEmpty() && edit.start == edit.end) {
             buffer.revertAllChanges()
             return
@@ -115,7 +116,8 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
                 typed.lineSequence().count { it.isNotBlank() } < 2 -> typing.broken(TypedEdit(edit.start, edit.end, typed))
                 !isPasted -> {
                     isPasted = true
-                    typing.pasted(typed)
+                    // Unfiltered, since a paste may be ChordPro, whose brackets are chords.
+                    typing.pasted(written)
                 }
             }
             return

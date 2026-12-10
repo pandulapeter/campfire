@@ -62,7 +62,15 @@ internal fun LaneEdits.chordsCopied(source: Int, target: Int) {
 internal fun LaneEdits.lyricsPasted(place: PendingLine, text: String) {
     var pasted: PastedLyrics? = null
     changeText { current -> withLyricsPasted(current, place.block, place.at, text)?.also { pasted = it }?.text ?: current }
-    pasted?.let { println(if (it.isConverted) "Visual lyrics pasted: converted" else "Visual lyrics pasted") }
+    pasted?.let {
+        println(
+            when (it.readAs) {
+                PastedAs.LYRICS -> "Visual lyrics pasted"
+                PastedAs.CHORD_SHEET -> "Visual lyrics pasted: converted"
+                PastedAs.CHORDPRO -> "Visual lyrics pasted: ChordPro"
+            },
+        )
+    }
 }
 
 /** Writes [edit], logging [breadcrumb] where it added a block: the place of the first block it added, if any. */

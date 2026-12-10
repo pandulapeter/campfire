@@ -21,7 +21,7 @@ class PastedLyricsTest {
     @Test
     fun `three stanzas pasted into a new song’s verse become three verses`() {
         val pasted = withLyricsPasted(newSong, block = 0, at = 0, pasted = "One\nTwo\n\nThree\nFour\n\n\nFive\n")!!
-        assertFalse(pasted.isConverted)
+        assertEquals(PastedAs.LYRICS, pasted.readAs)
         assertEquals(
             "{title: Song}\n\n{start_of_verse}\nOne\nTwo\n{end_of_verse}\n\n{start_of_verse}\nThree\nFour\n{end_of_verse}\n\n" +
                 "{start_of_verse}\nFive\n{end_of_verse}\n",
@@ -43,19 +43,45 @@ class PastedLyricsTest {
     @Test
     fun `a chord sheet pasted has its chords set into the words`() {
         val pasted = withLyricsPasted(newSong, block = 0, at = 0, pasted = "G        C\nPaper boat on the river\nD\nDrifting\n")!!
-        assertTrue(pasted.isConverted)
+        assertEquals(PastedAs.CHORD_SHEET, pasted.readAs)
         assertEquals("{title: Song}\n\n{start_of_verse}\n[G]Paper boa[C]t on the river\n[D]Drifting\n{end_of_verse}\n", pasted.text)
     }
 
     @Test
     fun `a chord sheet with headings brings its sections and leaves no empty verse`() {
         val pasted = withLyricsPasted(newSong, block = 0, at = 0, pasted = "[Verse 1]\nG       C\nPaper boat on the river\n\n[Chorus]\nC       G\nSing it loud and clear\n")!!
-        assertTrue(pasted.isConverted)
+        assertEquals(PastedAs.CHORD_SHEET, pasted.readAs)
         assertEquals(
             "{title: Song}\n\n{start_of_verse: Verse 1}\n[G]Paper bo[C]at on the river\n{end_of_verse}\n\n" +
                 "{start_of_chorus: Chorus}\n[C]Sing it [G]loud and clear\n{end_of_chorus}\n",
             pasted.text,
         )
+    }
+
+    @Test
+    fun `chordpro lines pasted keep their chords and are cut by stanzas`() {
+        val pasted = withLyricsPasted(newSong, block = 0, at = 0, pasted = "[Am]There is a [C]house\n[D]In New Orleans\n\n[Am]They call the [C]Rising Sun\n")!!
+        assertEquals(PastedAs.CHORDPRO, pasted.readAs)
+        assertEquals(
+            "{title: Song}\n\n{start_of_verse}\n[Am]There is a [C]house\n[D]In New Orleans\n{end_of_verse}\n\n" +
+                "{start_of_verse}\n[Am]They call the [C]Rising Sun\n{end_of_verse}\n",
+            pasted.text,
+        )
+    }
+
+    @Test
+    fun `chordpro pasted with sections and comments brings them as written`() {
+        val pasted = withLyricsPasted(
+            newSong,
+            block = 0,
+            at = 0,
+            pasted = "{start_of_chorus}\n[G]Sing it [C]loud\n{end_of_chorus}\n\n{comment: Slowly}\n[D]Last line\n",
+        )!!
+        assertEquals(PastedAs.CHORDPRO, pasted.readAs)
+        assertTrue("{start_of_chorus}\n[G]Sing it [C]loud\n{end_of_chorus}" in pasted.text, pasted.text)
+        assertTrue("{comment: Slowly}" in pasted.text, pasted.text)
+        assertTrue("[D]Last line" in pasted.text, pasted.text)
+        assertFalse("{start_of_verse}\n\n{end_of_verse}" in pasted.text, pasted.text)
     }
 
     @Test

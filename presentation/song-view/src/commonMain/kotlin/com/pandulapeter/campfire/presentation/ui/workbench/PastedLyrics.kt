@@ -16,27 +16,40 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PastedStanzas
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 
-/** A song's [text] once lyrics were pasted into it on the Visual pane, and whether they were read as a chord sheet ([isConverted]). */
-internal data class PastedLyrics(val text: String, val isConverted: Boolean)
+/** A song's [text] once lyrics were pasted into it on the Visual pane, and how the paste was read ([readAs]). */
+internal data class PastedLyrics(val text: String, val readAs: PastedAs)
+
+/** How a paste was read: plain words, a chord sheet converted, or ChordPro kept as written. */
+internal enum class PastedAs { LYRICS, CHORD_SHEET, CHORDPRO }
 
 /**
  * [text] with [pasted] put into its block [block] before its line [at] (a place among its lines), read as the Text pane
- * reads a paste (`ChordSheetConverter.convertFragment`: chord rows over words set into them, headings made sections).
- * Where that brings sections of its own, they all go after the block, and the block, if it holds no line, goes: a paste
- * into a new song's empty verse gives exactly the song pasted. Otherwise the paste is cut into stanzas
- * (`PastedStanzas`): the first one's lines go into the block at [at], every further one is a verse of its own after it,
- * in order, for the player to rename or cut. Null where nothing was pasted.
+ * reads a paste: ChordPro (`[Am]Words`, a directive; `ChordSheetConverter.isChordPro`) as written, its brackets chords,
+ * any other text through `ChordSheetConverter.convertFragment` (chord rows over words set into them, headings made
+ * sections). Where that brings sections or directives of its own, they all go after the block, and the block, if it holds
+ * no line, goes: a paste into a new song's empty verse gives exactly the song pasted. Otherwise the paste is cut into
+ * stanzas (`PastedStanzas`): the first one's lines go into the block at [at], every further one is a verse of its own
+ * after it, in order, for the player to rename or cut. Null where nothing was pasted.
  */
 internal fun withLyricsPasted(text: String, block: Int, at: Int, pasted: String): PastedLyrics? {
-    val converted = ChordSheetConverter.convertFragment(pasted)
-    if (converted != null && ChordProSongBlocks.blocksOf(converted).any { it.environment != null || it.recall != null || !it.isLyricSection }) {
-        // Laid out as the Text pane lays out a paste, so that its sections stand apart as the song's own do.
-        val added = ChordProBlockSections.withFragmentAdded(text, block, ChordProPrettifier.prettify(converted))?.text ?: return null
-        val isLeftEmpty = ChordProSongBlocks.blocksOf(added).getOrNull(block)?.isEmptyLyricSection() == true
-        return PastedLyrics(if (isLeftEmpty) ChordProSongBlocks.withBlockRemoved(added, block) else added, isConverted = true)
+    val isWritten = ChordSheetConverter.isChordPro(pasted)
+    val converted = if (isWritten) null else ChordSheetConverter.convertFragment(pasted)
+    val readAs = when {
+        isWritten -> PastedAs.CHORDPRO
+        converted != null -> PastedAs.CHORD_SHEET
+        else -> PastedAs.LYRICS
     }
-    val isChordPro = converted != null
+    if (isWritten && pasted.lines().any { ChordProDirectives.isKnownDirective(it.trim()) } || converted != null && converted.hasSections()) {
+        // A converted sheet is laid out as the Text pane lays out a paste, so that its sections stand apart as the song's
+        // own do; ChordPro is the player's own text, kept as written.
+        val fragment = converted?.let(ChordProPrettifier::prettify) ?: pasted
+        val added = ChordProBlockSections.withFragmentAdded(text, block, fragment)?.text ?: return null
+        val isLeftEmpty = ChordProSongBlocks.blocksOf(added).getOrNull(block)?.isEmptyLyricSection() == true
+        return PastedLyrics(if (isLeftEmpty) ChordProSongBlocks.withBlockRemoved(added, block) else added, readAs)
+    }
+    val isChordPro = readAs != PastedAs.LYRICS
     val stanzas = PastedStanzas.stanzasOf(converted ?: pasted).ifEmpty { return null }
     var written = ChordProBlockLines.withLinesAdded(text, block, at, stanzas.first(), isChordPro)?.text ?: return null
     var after = block
@@ -46,8 +59,10 @@ internal fun withLyricsPasted(text: String, block: Int, at: Int, pasted: String)
         written = ChordProBlockLines.withLinesAdded(section.text, added, 0, stanza, isChordPro)?.text ?: section.text
         after = added
     }
-    return PastedLyrics(written, isConverted = isChordPro)
+    return PastedLyrics(written, readAs)
 }
+
+private fun String.hasSections() = ChordProSongBlocks.blocksOf(this).any { it.environment != null || it.recall != null || !it.isLyricSection }
 
 private fun SongBlock.isEmptyLyricSection() = isLyricSection && recall == null && lines.isEmpty()
 
