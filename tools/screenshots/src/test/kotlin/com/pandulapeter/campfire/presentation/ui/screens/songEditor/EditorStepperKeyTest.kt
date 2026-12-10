@@ -18,9 +18,10 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 
-/** The editor's transposition stepper names the key a song's chords are in where the song names none. */
+/** The editor's transposition stepper names the key a song's chords are in where the song names none, in the reader's notation. */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorStepperKeyTest {
 
@@ -33,10 +34,27 @@ internal class EditorStepperKeyTest {
         waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("D")).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test
+    fun `a song naming no key shows the key of its chords in German notation`() = runAppTest(
+        libraryFiles = mapOf(FLAT_SONG_PATH to FLAT_SONG.encodeToByteArray()),
+        extraPreferences = mapOf("notation" to JsonPrimitive("german")),
+    ) {
+        tap(hasText(FLAT_TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        // B flat, which German writes B: the field's B read as the standard B would name another key.
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("B")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     private companion object {
         const val TITLE = "Campfire stepper key test"
         const val SONG_PATH = "songs/campfire_tests-editor_stepper_key.cho"
         const val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n[D]Paper boat [G]on the [A]river [D]home\n" +
             "[Bm]Drifting [G]down to the [A]sea and [D]back\n{end_of_verse}\n"
+        const val FLAT_TITLE = "Campfire stepper key flat test"
+        const val FLAT_SONG_PATH = "songs/campfire_tests-editor_stepper_key_flat.cho"
+        const val FLAT_SONG = "{title: $FLAT_TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n[Bb]Paper boat [Eb]on the [F]river [Bb]home\n" +
+            "[Gm]Drifting [Eb]down to the [F]sea and [Bb]back\n{end_of_verse}\n"
     }
 }
