@@ -17,15 +17,29 @@ class OutsideLineMovesTest {
     @Test
     fun `only a change from outside into another number of lines is counted`() {
         val moves = OutsideLineMoves()
-        assertEquals(0, moves.of("a\nbc", draftMoves = 0))
+        assertEquals(0, moves.of(typedLine = null, text = "a\nbc", draftMoves = 0))
         // The pane's own split.
-        assertEquals(0, moves.of("a\nb\nc", draftMoves = 0))
+        assertEquals(0, moves.of(typedLine = null, text = "a\nb\nc", draftMoves = 0))
         // An undo of a word typed, the lines where they were.
-        assertEquals(0, moves.of("a\nb\nC", draftMoves = 1))
+        assertEquals(0, moves.of(typedLine = null, text = "a\nb\nC", draftMoves = 1))
         // The pane's own join, after it.
-        assertEquals(0, moves.of("a\nbC", draftMoves = 1))
+        assertEquals(0, moves.of(typedLine = null, text = "a\nbC", draftMoves = 1))
         // An undo of the join.
-        assertEquals(1, moves.of("a\nb\nC", draftMoves = 2))
-        assertEquals(1, moves.of("a\nb\nC", draftMoves = 2))
+        assertEquals(1, moves.of(typedLine = null, text = "a\nb\nC", draftMoves = 2))
+        assertEquals(1, moves.of(typedLine = null, text = "a\nb\nC", draftMoves = 2))
+    }
+
+    @Test
+    fun `a change from outside that keeps the number of lines is counted where it puts another line where the one typed into was`() {
+        val moves = OutsideLineMoves()
+        val verseFirst = "{start_of_verse}\nOne\n{end_of_verse}\n{start_of_chorus}\nTwo\n{end_of_chorus}"
+        val chorusFirst = "{start_of_chorus}\nTwo\n{end_of_chorus}\n{start_of_verse}\nOne\n{end_of_verse}"
+        assertEquals(0, moves.of(typedLine = 1, text = verseFirst, draftMoves = 0))
+        // An undo of a part moved: as many lines, another part's words where the line typed into was.
+        assertEquals(1, moves.of(typedLine = 1, text = chorusFirst, draftMoves = 1))
+        // An undo elsewhere, the line typed into as it was.
+        assertEquals(1, moves.of(typedLine = 1, text = chorusFirst.replace("One", "One!"), draftMoves = 2))
+        // An undo of the words typed into the line, which its field follows.
+        assertEquals(1, moves.of(typedLine = 1, text = chorusFirst.replace("One", "One!").replace("Two", "Tw"), draftMoves = 3))
     }
 }

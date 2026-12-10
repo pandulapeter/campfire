@@ -133,29 +133,44 @@ internal fun lineAboveOf(lines: List<SongBlockLine>, at: Int): SongBlockLine? = 
 
 /**
  * How many times the draft's text has changed from outside the Visual pane (an undo or a redo of the editor's field, a
- * sync followed: the session's `moves` counted on) into a different number of lines. A line typed into is named by its
- * index in the text, so after such a change it may be another line, which typing must not go on in: an undo of a split
- * would otherwise move the caret into the line after the one split.
+ * sync followed: the session's `moves` counted on) into a different number of lines, or into another line at the index
+ * of the line typed into. A line typed into is named by its index in the text, so after such a change it may be another
+ * line, which typing must not go on in: an undo of a split would otherwise move the caret into the line after the one
+ * split, and an undo of a part moved into the line of the part moved back over it. A change of the line typed into alone
+ * (an undo of its words, which its field follows) and a change that leaves it as it was keep the typing.
  */
 internal class OutsideLineMoves {
 
-    private var lines = -1
+    private var text: String? = null
     private var draftMoves = 0
     private var moves = 0
 
-    /** The count once the draft's text is [text], the draft having been moved from outside [draftMoves] times. */
-    fun of(text: String, draftMoves: Int): Int {
-        val count = text.count { it == '\n' }
-        if (lines >= 0 && count != lines && draftMoves != this.draftMoves) moves++
-        lines = count
+    /**
+     * The count once the draft's text is [text], the draft having been moved from outside [draftMoves] times, the line
+     * [typedLine] of the text being typed into, if any.
+     */
+    fun of(text: String, draftMoves: Int, typedLine: Int?): Int {
+        val previous = this.text
+        if (previous != null && draftMoves != this.draftMoves && isAnotherLine(previous.split('\n'), text.split('\n'), typedLine)) moves++
+        this.text = text
         this.draftMoves = draftMoves
         return moves
     }
+
+    /** Whether [after] holds another number of lines than [before], or another line at [typedLine] along with any other. */
+    private fun isAnotherLine(before: List<String>, after: List<String>, typedLine: Int?): Boolean {
+        if (before.size != after.size) return true
+        if (typedLine == null || before.getOrNull(typedLine) == after.getOrNull(typedLine)) return false
+        return before.indices.any { it != typedLine && before[it] != after[it] }
+    }
 }
 
-/** [OutsideLineMoves]' count for the draft's [text], read with how many times the draft was moved from outside ([draftMoves]). */
+/**
+ * [OutsideLineMoves]' count for the draft's [text], read with how many times the draft was moved from outside
+ * ([draftMoves]) and the line typed into ([typedLine]).
+ */
 @Composable
-internal fun rememberLinesMovedFromOutside(text: String, draftMoves: () -> Int): Int {
+internal fun rememberLinesMovedFromOutside(text: String, draftMoves: () -> Int, typedLine: () -> Int?): Int {
     val moves = remember { OutsideLineMoves() }
-    return remember(text) { moves.of(text, draftMoves()) }
+    return remember(text) { moves.of(text, draftMoves(), typedLine()) }
 }

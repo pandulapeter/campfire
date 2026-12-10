@@ -139,7 +139,7 @@ internal fun VisualSongHost(
     VisualNoteSheetHost(opened = sheets.note, edits = edits, onDismiss = { sheets.note = null })
     val gridBacking = rememberGridBacking(reading, beat)
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
-    val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text) { session.moves.value }
+    val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLine = { editing.line })
     val actions = rememberVisualSongActions(
         parts = parts,
         reading = reading,

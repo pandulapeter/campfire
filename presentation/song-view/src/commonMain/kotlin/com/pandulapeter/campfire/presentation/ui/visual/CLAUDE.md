@@ -52,7 +52,8 @@ workbench's `VisualSongHost`.
   it. A line emptied of words and chords leaves the text and is pending at its place;
   a paragraph's only line takes the paragraph, and typing ends. Typing ends at a press outside the line, Escape, or the
   touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`). A change from elsewhere
-  that moves the text's lines ends the typing, a line being named by its index (`OutsideLineMoves`).
+  that moves the text's lines, or puts another line where the one typed into was (an undo of a part moved), ends the
+  typing, a line being named by its index (`OutsideLineMoves`); one of that line's words alone it follows.
 - **Lines pasted** into a line (two with words or more) are read as Text reads a paste, one undo step, typing ending
   (`workbench/PastedLyrics.kt`; ChordPro kept as written): sections or directives of its own go after the part, a
   part holding nothing (no comment or tab either) going; else the first stanza after the line, each further one a verse after the part. A song with no line
