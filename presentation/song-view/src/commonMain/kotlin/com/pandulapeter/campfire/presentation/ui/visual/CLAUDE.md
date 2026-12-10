@@ -29,7 +29,7 @@ workbench's `VisualSongHost`.
   Add section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding
   chords, its own kind first), and what plays under it (`ui/chart`'s `SungSectionContent`); for every part Duplicate,
   Move up, Move down, and Remove in the header while another part is left. A recall or any other part gets those four
-  only. A part removed is drawn as it was, inert, until the sheet has slid out.
+  only. A part removed or merged is drawn as it was, title too, inert, until the sheet has slid out.
 - **Add section** stands at the song's end (`AddPartButtons`): the kinds, Other…, and Repeat chorus where a chorus is
   written out (`LyricSectionKindMenu`), an empty section typed into at once; with the backing, **Add bars** adds a grid.
 - **Lines are drawn as the song view draws them** (`SongLineWithChords`), the chord heard lit; a chordless line keeps

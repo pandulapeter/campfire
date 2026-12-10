@@ -38,7 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
  * lyric section's own actions ([LyricSectionActions]) close the sheet once done; a section added below is
  * typed into once the sheet has slid out ([onTypingStarted]), so the field's focus is not the closing sheet's. The sheet follows a moved part, and one given bars of its own, which then stands a place further on
  * ([onOpened]); what plays under it only with the backing ([isBackingShown]). It moves among the parts drawn
- * ([shownBlocks]), passing any that are not. Once Remove is pressed it shows the part as it was until it has slid out, every control inert.
+ * ([shownBlocks]), passing any that are not. Once Remove or Merge with the one above is pressed it shows the part as it was until it has slid out, every control
+ * inert: its place is then the next part's.
  */
 @Composable
 internal fun VisualSectionSheetHost(
@@ -54,13 +55,15 @@ internal fun VisualSectionSheetHost(
     isBackingShown: Boolean,
     shownBlocks: List<Int>,
 ) {
-    var removed by remember { mutableStateOf<SongPart.Lyrics?>(null) }
+    // The part gone and the parts it was among, so that its title, a place's name, is the one it had.
+    var gone by remember { mutableStateOf<Pair<SongChartParts, SongPart.Lyrics>?>(null) }
     var typedAfterClose by remember { mutableStateOf<PendingLine?>(null) }
-    val part = removed ?: opened?.let(parts.parts::getOrNull) as? SongPart.Lyrics ?: return
-    val isRemoved = removed != null
+    val shownParts = gone?.first ?: parts
+    val part = gone?.second ?: opened?.let(parts.parts::getOrNull) as? SongPart.Lyrics ?: return
+    val isGone = gone != null
     val block = part.songBlock
     val edit = { kind: String, action: (String) -> String ->
-        if (!isRemoved) {
+        if (!isGone) {
             println("Visual section $kind")
             edits.changeText(action)
         }
@@ -69,10 +72,10 @@ internal fun VisualSectionSheetHost(
     // A recall, and a block handed to another program, are only moved, copied, and removed here; Text edits them.
     val isOwnLyrics = block.isLyricSection && block.recall == null
     VisualSectionSheet(
-        title = visualPartTitleOf(parts, part),
+        title = visualPartTitleOf(shownParts, part),
         canMoveUp = blockOffsetOf(shownBlocks, part.block, -1) != null,
         canMoveDown = blockOffsetOf(shownBlocks, part.block, 1) != null,
-        canRemove = isRemoved || parts.parts.size > 1,
+        canRemove = isGone || parts.parts.size > 1,
         onDuplicate = { edit("duplicated") { ChordProSongBlocks.withBlockDuplicated(it, part.block) } },
         onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus) {
             { edit("repeated") { ChordProSongBlocks.withChorusRecalled(it, part.block) } }
@@ -82,15 +85,15 @@ internal fun VisualSectionSheetHost(
         onMoved = { offset ->
             blockOffsetOf(shownBlocks, part.block, offset)?.let { by ->
                 edit("moved") { ChordProSongBlocks.withBlockMoved(it, part.block, by) }
-                if (!isRemoved) onOpened(part.block + by)
+                if (!isGone) onOpened(part.block + by)
             }
         },
         onRemove = {
             edit("removed") { ChordProSongBlocks.withBlockRemoved(it, part.block) }
-            removed = part
+            gone = parts to part
         },
         onDismiss = {
-            removed = null
+            gone = null
             onOpened(null)
             typedAfterClose?.let(onTypingStarted)
             typedAfterClose = null
@@ -104,7 +107,7 @@ internal fun VisualSectionSheetHost(
         } else {
             null
         },
-        lyricActions = if (isRemoved || !isOwnLyrics) {
+        lyricActions = if (isGone || !isOwnLyrics) {
             null
         } else {
             @Composable { close ->
@@ -124,6 +127,7 @@ internal fun VisualSectionSheetHost(
                     onMerged = if (remember(reading.text, part.block) { ChordProBlockSections.withBlockMerged(reading.text, part.block) != null }) {
                         {
                             edits.sectionMerged(part.block)
+                            gone = parts to part
                             close()
                         }
                     } else {
@@ -142,11 +146,11 @@ internal fun VisualSectionSheetHost(
                 SungSectionBacking(
                     lane = lane,
                     reading = reading,
-                    songParts = parts,
+                    songParts = shownParts,
                     lyric = lyric,
                     grooves = grooves,
                     session = session,
-                    changeText = { action -> if (!isRemoved) edits.changeText(action) },
+                    changeText = { action -> if (!isGone) edits.changeText(action) },
                     onOwnBars = { onOpened(part.block + 1) },
                 )
             }

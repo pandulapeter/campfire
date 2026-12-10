@@ -53,7 +53,8 @@ import kotlin.test.assertEquals
 
 /**
  * Lyric sections made on the editor's Visual pane: Add section at the song's end and Add section below on a part's sheet
- * each add one of the kind picked, typed into at once; a part merged into the one above it; and a part given the chords
+ * each add one of the kind picked, typed into at once; a part merged into the one above it, its sheet showing it as it
+ * slides out; and a part given the chords
  * of another, word by word.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -106,6 +107,20 @@ internal class EditorVisualSectionsTest {
     }
 
     @Test
+    fun `the sheet of a part merged shows that part while it slides out and never the part after it`() = runSectionsTest(THREE_PARTS) {
+        openSheetOf(SECOND)
+        assertEquals(0, onAllNodes(hasText(THIRD) and inSheet).fetchSemanticsNodes().size)
+        mainClock.autoAdvance = false
+        onNode(hasText(string(Res.string.visual_merge_above)) and hasClickAction() and inSheet).performTouchInput { click() }
+        repeat(SLIDE_FRAMES) {
+            mainClock.advanceTimeByFrame()
+            assertEquals(0, onAllNodes(hasText(THIRD) and inSheet).fetchSemanticsNodes().size, "The closing sheet showed the part after the one merged.")
+        }
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
     fun `a part given another’s chords has them word by word`() = runSectionsTest {
         openSheetOf(SECOND)
         tap(hasText(string(Res.string.visual_use_chords_of)) and hasClickAction() and inSheet)
@@ -146,8 +161,8 @@ internal class EditorVisualSectionsTest {
 
     private fun environmentsOf(text: String) = ChordProSongBlocks.blocksOf(text).map { it.environment }
 
-    private fun runSectionsTest(block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runSectionsTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
@@ -171,5 +186,10 @@ internal class EditorVisualSectionsTest {
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_verse: label=\"$FIRST\"}\n$FIRST_LINE\n{end_of_verse}\n\n" +
             "{start_of_verse: label=\"$SECOND\"}\n$SECOND_WORDS\n{end_of_verse}\n"
+        const val THIRD = "Third"
+
+        /** More frames than a sheet takes to slide out. */
+        const val SLIDE_FRAMES = 60
+        val THREE_PARTS = "$SONG\n{start_of_verse: label=\"$THIRD\"}\nEmbers\n{end_of_verse}\n"
     }
 }
