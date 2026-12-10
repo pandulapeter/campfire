@@ -51,20 +51,26 @@ internal object NoSetlistComparison : SetlistComparison {
     override fun isSameApartFromDate(first: ByteArray, second: ByteArray) = false
 
     override fun withoutDate(bytes: ByteArray): ByteArray? = null
+
+    override fun songFilesNamedBy(bytes: ByteArray) = emptySet<String>()
 }
 
 /**
- * Reads a `date:…;` token in a test's text as the day a setlist names, so that the engine's handling of it is what is
- * tested rather than the JSON the real comparison reads.
+ * Reads a `date:…;` token in a test's text as the day a setlist names, and a `songs:a,b` one as the songs `a.cho` and
+ * `b.cho`, so that the engine's handling of them is what is tested rather than the JSON the real comparison reads.
  */
 internal object DayBlindSetlistComparison : SetlistComparison {
 
     private val day = Regex("date:[^;]*;")
+    private val songs = Regex("songs:([^;]*)")
 
     override fun isSameApartFromDate(first: ByteArray, second: ByteArray) =
         first.decodeToString().replace(day, "") == second.decodeToString().replace(day, "")
 
     override fun withoutDate(bytes: ByteArray) = bytes.decodeToString().replace(day, "").encodeToByteArray()
+
+    override fun songFilesNamedBy(bytes: ByteArray) = songs.find(bytes.decodeToString())?.groupValues?.get(1)
+        ?.split(',')?.filter { it.isNotEmpty() }?.mapTo(mutableSetOf()) { "$it.cho" }.orEmpty()
 }
 
 /**

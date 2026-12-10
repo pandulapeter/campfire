@@ -45,6 +45,7 @@ class SyncEngineRestoreTest {
         references = LibrarySyncRules.references,
         conflictPolicies = LibrarySyncRules.conflictPolicies(NoSetlistComparison),
         plantedContentHash = { null },
+        documentReferences = emptyMap(),
         logger = Logger.Standard,
         collections = LibraryCollections.all,
         largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,

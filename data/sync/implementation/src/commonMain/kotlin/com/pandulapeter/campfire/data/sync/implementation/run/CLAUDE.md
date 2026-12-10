@@ -33,8 +33,10 @@
 - **An untouched demo file joins a folder in use by leaving**: one with no index entry, still at its planted hash, that
   the folder lacks while it holds any document, is deleted here instead of uploaded (`PlantedFiles.kt`), checked again
   under the lock against the planted bytes and not counted by the deletion guard. Into an empty folder it uploads, and
-  so do all of them where one planted file was edited here (the demo setlist names the demo songs). A setlist of the
-  user's own naming an untouched demo song is not seen (the engine reads no setlist): that song is still left behind.
+  so do all of them where one planted file was edited here (the demo setlist names the demo songs). One a local document
+  that was not planted names goes up too (`DocumentReferences`: Campfire's setlists, their songs), read only then; an
+  unreadable or oversized document of a referencing collection keeps them all. A setlist saved between the plan and
+  the deletion is not seen (accepted: one pass of a first sync).
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a

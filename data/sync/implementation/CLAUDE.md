@@ -37,7 +37,9 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
 - **Folder document** (`merge/`, not a step: the index keeps its base): one JSON document three-way merged by
   `MergedFolderDocument` through a `MergedFolderDocumentCodec`. → `preferences/SyncedPreferencesCodec`.
 - **Constructor values**: `imageWritesGate` (`ImageRepository.withImagesKept`), the planted demo hash (a lambda over
-  `UserPreferencesRepository`, which Koin cannot inject), the large file threshold. `DataSyncModule` builds all of it.
+  `UserPreferencesRepository`, which Koin cannot inject), the document references (`run/DocumentReferences`: the songs a
+  setlist names, through `SetlistComparison`, read only for planted files), the large file threshold. `DataSyncModule`
+  builds all of it.
 
 Still Campfire's in the engine, for the extraction: `LibraryFiles`' name folding and content-name rule, `Logger`, and
 the index's `syncedPreferences*` keys (stored names). `DemoLibraryRepositoryImpl` lives here because it records demo

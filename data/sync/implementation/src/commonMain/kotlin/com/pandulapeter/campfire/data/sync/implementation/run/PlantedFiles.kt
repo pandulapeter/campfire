@@ -19,7 +19,9 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
  * has never seen, turned into its deletion here, where the folder already holds a document: a library in use has its own
  * say about the demo (its owner may have deleted it long ago), and uploading it would undo that on every device. Into an
  * empty folder it goes up like any other file, and one edited here is the user's and goes up anywhere, taking the untouched
- * ones with it. The deletion is decided again under the lock against the planted bytes
+ * ones with it. One a document of the user's own here names ([namedByUnplanted]: Campfire's setlist naming a demo song) goes
+ * up as well, or that document would name a file that exists nowhere; null from it, a document it could not read, keeps
+ * them all. The deletion is decided again under the lock against the planted bytes
  * ([SyncOperation.DeleteLocal.plantedHash]), so an edit made meanwhile goes up instead, and the deletion guard does not
  * count it, since nothing anybody wrote goes with it.
  */
@@ -28,6 +30,7 @@ internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
     remote: List<RemoteFileState>,
     knownKeys: Set<SyncKey>,
     plantedContentHash: suspend (SyncKey) -> String?,
+    namedByUnplanted: suspend (planted: Set<SyncKey>) -> Set<SyncKey>?,
 ): List<SyncOperation> {
     if (remote.none { it.key.kind.isDocument }) return this
     val localHashes = local.associate { it.key to it.hash }
@@ -36,6 +39,9 @@ internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
     }.mapNotNull { operation -> plantedContentHash(operation.key)?.let { operation.key to it } }.toMap()
     // The planted documents name each other (Campfire's demo setlist its songs): one edited here goes up, so they all do,
     // or it would name documents that exist nowhere.
-    if (planted.any { (key, hash) -> hash != localHashes[key] }) return this
-    return map { operation -> planted[operation.key]?.let { SyncOperation.DeleteLocal(operation.key, plantedHash = it) } ?: operation }
+    if (planted.isEmpty() || planted.any { (key, hash) -> hash != localHashes[key] }) return this
+    val named = namedByUnplanted(planted.keys) ?: return this
+    return map { operation ->
+        planted[operation.key]?.takeIf { operation.key !in named }?.let { SyncOperation.DeleteLocal(operation.key, plantedHash = it) } ?: operation
+    }
 }

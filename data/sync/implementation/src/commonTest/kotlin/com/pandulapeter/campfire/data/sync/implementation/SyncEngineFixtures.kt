@@ -105,6 +105,7 @@ internal suspend fun synchronize(
     references = LibrarySyncRules.references,
     conflictPolicies = LibrarySyncRules.conflictPolicies(setlistComparison),
     plantedContentHash = plantedContentHash,
+    documentReferences = LibrarySyncRules.documentReferences(setlistComparison),
     logger = logger,
     collections = LibraryCollections.all,
     largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,

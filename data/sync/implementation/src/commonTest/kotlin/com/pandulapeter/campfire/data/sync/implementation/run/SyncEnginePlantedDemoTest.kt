@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
+import com.pandulapeter.campfire.data.sync.implementation.DayBlindSetlistComparison
 import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.GIG
@@ -18,6 +19,7 @@ import com.pandulapeter.campfire.data.sync.implementation.indexOf
 import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -159,6 +161,52 @@ class SyncEnginePlantedDemoTest {
     }
 
     @Test
+    fun `an untouched demo song a setlist of the user’s own names is uploaded into a folder that holds documents`() = runTest {
+        val plantedFiles = mapOf(
+            song(1) to "Demo song, as planted".encodeToByteArray(),
+            song(2) to "Another demo song".encodeToByteArray(),
+            GIG to "Gig;date:2026-10-07;songs:song_1,song_2".encodeToByteArray(),
+        )
+        val local = FakeLibraryFileLocalSource(files = plantedFiles + (MINE to "Mine;songs:Song_1".encodeToByteArray()))
+        val provider = FakeSyncProvider(files = mapOf(song(3) to "A song of the folder's".encodeToByteArray()))
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = SyncIndexDocument(),
+            setlistComparison = DayBlindSetlistComparison,
+            plantedContentHash = { key -> plantedFiles[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(setOf(song(1), song(3), MINE), provider.files.keys)
+        assertEquals(setOf(song(1), song(3), MINE), local.files.keys)
+    }
+
+    @Test
+    fun `an unreadable setlist here keeps the untouched demo library`() = runTest {
+        val plantedFiles = mapOf(
+            song(1) to "Demo song, as planted".encodeToByteArray(),
+            song(2) to "Another demo song".encodeToByteArray(),
+        )
+        val local = FakeLibraryFileLocalSource(
+            files = plantedFiles + (MINE to "Mine;songs:song_1".encodeToByteArray()),
+            onRead = { key -> if (key == MINE) throw LibraryStorageException("Unreadable") },
+        )
+        val provider = FakeSyncProvider(files = mapOf(song(3) to "A song of the folder's".encodeToByteArray()))
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = SyncIndexDocument(),
+            setlistComparison = DayBlindSetlistComparison,
+            plantedContentHash = { key -> plantedFiles[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(setOf(song(1), song(2), song(3), MINE), local.files.keys)
+        assertEquals(setOf(song(1), song(2), song(3)), provider.files.keys)
+    }
+
+    @Test
     fun `a demo setlist edited here goes up with the untouched demo songs it names into a folder that holds documents`() = runTest {
         val plantedSongs = mapOf(song(1) to "Demo song, as planted".encodeToByteArray(), song(2) to "Another demo song".encodeToByteArray())
         val plantedSetlist = "Gig;date:2026-10-07;songs:song_1,song_2".encodeToByteArray()
@@ -211,5 +259,9 @@ class SyncEnginePlantedDemoTest {
 
         assertContentEquals(edited, provider.files.getValue(song(1)).first)
         assertEquals(setOf(song(1), song(2)), local.files.keys)
+    }
+
+    private companion object {
+        val MINE = SyncKey(kind = LibraryCollections.SETLISTS, name = "mine.setlist.json")
     }
 }

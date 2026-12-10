@@ -45,7 +45,8 @@ Plain suspend functions over `:data:model` types: no flows, no platform types.
   `numberedVariantHolding` finds one already holding the incoming bytes, so sync reuses it; `existingSpellingOf` finds a
   file under any case or Unicode form of a name, so sync writes over it rather than beside it.
 - `SetlistComparison` is sync's one look inside a file (setlists differing only in their day, or a file before a read
-  dated it). False or null for non-setlist bytes.
+  dated it, and the song files one names, read only to keep a planted demo song). False, null, or empty for non-setlist
+  bytes.
 - Outside `library/`, never exported, synced, or backed up: `CoverArtLocalSource` (never throws),
   `SyncCredentialsLocalSource`, `SyncIndexLocalSource` (also the forget-credentials-owed note), `SharedLinksLocalSource`
   (mirror and journal, opaque, null only when missing), `EditorDraftLocalSource` and `BackingDraftLocalSource`

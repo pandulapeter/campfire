@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.source.local.api.SetlistComparison
 import com.pandulapeter.campfire.data.sync.implementation.run.ConflictPolicy
+import com.pandulapeter.campfire.data.sync.implementation.run.DocumentReferences
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncReferences
 
 /** What the sync engine asks of the inside of Campfire's documents, which it never reads itself. */
@@ -22,10 +23,20 @@ internal object LibrarySyncRules {
 
     /**
      * Songs name the pictures they show and the files they attach, read with `libraryFilesNamedBy`: the same generous
-     * reading the library's pruning uses, so that sync never deletes a file the library keeps. Setlists name none.
+     * reading the library's pruning uses, so that sync never deletes a file the library keeps. Setlists name no content file;
+     * their songs are read only for planted files ([documentReferences]).
      */
     val references: Map<SyncCollection, SyncReferences> = mapOf(
         LibraryCollections.SONGS to SyncReferences { document -> libraryFilesNamedBy(document.decodeLibraryText()) },
+    )
+
+    /**
+     * A setlist names songs by file name ([SetlistComparison.songFilesNamedBy], so the engine never sees the setlist
+     * format): read only where a planted demo song would leave a folder in use, which one a setlist of the user's names
+     * keeps.
+     */
+    fun documentReferences(setlistComparison: SetlistComparison): Map<SyncCollection, DocumentReferences> = mapOf(
+        LibraryCollections.SETLISTS to DocumentReferences(LibraryCollections.SONGS, setlistComparison::songFilesNamedBy),
     )
 
     /**

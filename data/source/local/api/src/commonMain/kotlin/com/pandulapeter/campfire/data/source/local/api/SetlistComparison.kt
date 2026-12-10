@@ -15,7 +15,8 @@ package com.pandulapeter.campfire.data.source.local.api
  *
  * Every device gives a setlist file that names no day the day it first reads it on, so two devices that read one undated
  * setlist on different days hold two files that differ in nothing but that day. These are the two questions that lets
- * sync answer as one setlist rather than a conflict.
+ * sync answer as one setlist rather than a conflict. [songFilesNamedBy] is the one other look: which songs a setlist
+ * names, so that sync keeps a planted demo song a setlist of the user's own names.
  */
 interface SetlistComparison {
 
@@ -32,4 +33,10 @@ interface SetlistComparison {
      * comes back in the app's own formatting, so it is never mistaken for one the app dated.
      */
     fun withoutDate(bytes: ByteArray): ByteArray?
+
+    /**
+     * The file names of the songs [bytes] names, as the setlist stores them (extension included, in whatever case and
+     * Unicode form it was written in), or an empty set when they are not a setlist document.
+     */
+    fun songFilesNamedBy(bytes: ByteArray): Set<String>
 }

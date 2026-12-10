@@ -80,6 +80,7 @@ object DataSyncModule {
         references = LibrarySyncRules.references,
         conflictPolicies = LibrarySyncRules.conflictPolicies(setlistComparison),
         plantedContentHash = { key -> userPreferencesRepository.loadUserPreferencesIfNeeded()?.demoLibraryContentHashes?.get(key.path) },
+        documentReferences = LibrarySyncRules.documentReferences(setlistComparison),
         logger = logger,
         collections = LibraryCollections.all,
         largeFileThreshold = LibraryCollections.LARGE_FILE_THRESHOLD,

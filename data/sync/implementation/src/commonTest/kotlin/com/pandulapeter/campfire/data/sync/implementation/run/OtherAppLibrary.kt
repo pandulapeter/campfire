@@ -92,6 +92,7 @@ internal object OtherAppLibrary {
                 references = references,
                 conflictPolicies = conflictPolicies,
                 plantedContentHash = { null },
+                documentReferences = emptyMap(),
                 logger = Logger.Standard,
                 collections = collections,
                 largeFileThreshold = MAX_SIZE,

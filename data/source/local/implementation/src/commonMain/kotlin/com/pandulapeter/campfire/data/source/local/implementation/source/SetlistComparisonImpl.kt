@@ -31,6 +31,8 @@ internal class SetlistComparisonImpl : SetlistComparison {
     override fun withoutDate(bytes: ByteArray) = bytes.decodedOrNull()
         ?.let { SetlistDocumentFormat.encode(it.copy(date = null)).encodeToByteArray() }
 
+    override fun songFilesNamedBy(bytes: ByteArray) = bytes.decodedOrNull()?.songs?.mapTo(mutableSetOf()) { it.file }.orEmpty()
+
     private fun ByteArray.decodedOrNull(): SetlistDocument? = try {
         SetlistDocumentFormat.decode(decodeLibraryText())
     } catch (_: Exception) {

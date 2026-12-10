@@ -63,7 +63,8 @@ import kotlinx.coroutines.sync.withPermit
  * kept while one names them ([SyncPlanner]); [conflictPolicies] lets a document whose two versions differ only in parts
  * nobody chose be one document rather than a conflict, see [ConflictResolver.resolveWith]. [plantedContentHash] is the
  * other exception to keeping both: a file the app planted and nobody touched since yields to the cloud folder's
- * version, and to the folder's lack of one where it holds documents ([withUntouchedPlantedFilesLeftBehind]).
+ * version, and to the folder's lack of one where it holds documents ([withUntouchedPlantedFilesLeftBehind]), unless a
+ * document of the user's own names it ([documentReferences], read only then).
  */
 internal class SyncEngine(
     private val libraryFileLocalSource: LibraryFileLocalSource,
@@ -77,6 +78,8 @@ internal class SyncEngine(
      * [ConflictResolver.resolveWith].
      */
     private val plantedContentHash: suspend (SyncKey) -> String?,
+    /** The documents each referencing collection's documents name, read only to keep a planted one the user's names. */
+    private val documentReferences: Map<SyncCollection, DocumentReferences>,
     /** Where the failures of single files are written. */
     private val logger: Logger,
     /** What the library is made of, which is how the keys of the index are read back. */
@@ -200,7 +203,9 @@ internal class SyncEngine(
                 index = planningIndex,
                 logger = logger,
                 onProgress = onProgress,
-            ).withUntouchedPlantedFilesLeftBehind(local, remote, knownKeys = prepared.knownKeys, plantedContentHash = plantedContentHash)
+            ).withUntouchedPlantedFilesLeftBehind(local, remote, knownKeys = prepared.knownKeys, plantedContentHash = plantedContentHash) { planted ->
+                documentReferences.namedByUnplanted(planted, localListing, libraryFileLocalSource, logger)
+            }
             if (planned.holdsDeletionsBack) asksForFollowUp = true
             logger.log("Sync: pass ${pass + 1}, ${remote.size} files in the folder and ${local.size} here: ${plan.describedForLog()}")
             // Which is what most runs find, so nothing below this costs anything on an ordinary launch.

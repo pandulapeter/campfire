@@ -19,6 +19,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -80,6 +81,13 @@ internal class SetlistComparisonImplTest {
 
     @Test
     fun `a file that is no setlist has no undated form`() = assertNull(comparison.withoutDate("not json".encodeToByteArray()))
+
+    @Test
+    fun `a setlist names the files of its songs`() =
+        assertEquals(setOf("a.cho", "b.cho"), comparison.songFilesNamedBy(DOCUMENT.bytes()))
+
+    @Test
+    fun `a file that is no setlist names no song`() = assertEquals(emptySet(), comparison.songFilesNamedBy("not json".encodeToByteArray()))
 
     private fun SetlistDocument.bytes() = SetlistDocumentFormat.encode(this).encodeToByteArray()
 
