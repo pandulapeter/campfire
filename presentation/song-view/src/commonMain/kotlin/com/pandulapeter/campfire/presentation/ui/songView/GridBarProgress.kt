@@ -142,4 +142,4 @@ internal fun gridBarFillEndOf(placed: PlacedGridBar, fraction: Float): Float {
     return end
 }
 
-private fun beatMillisOf(bpm: Int) = 60_000.0 / bpm.coerceAtLeast(1)
+internal fun beatMillisOf(bpm: Int) = 60_000.0 / bpm.coerceAtLeast(1)

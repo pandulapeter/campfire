@@ -36,7 +36,7 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
                 }
             }
         },
-        progressOf = { null },
+        progressOf = { _, _ -> null },
         grooveOf = { null },
         isPressedBySpace = { false },
         onPlayStop = {},

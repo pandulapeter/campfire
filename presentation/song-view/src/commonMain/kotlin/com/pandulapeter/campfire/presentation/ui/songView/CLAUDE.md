@@ -72,8 +72,8 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   them (`backingChipHeight`) with or without them, its padding the less, so they never change what the song measures.
   Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, or a chorus card's
   title row, fills from its start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be
-  followed; empty while another plays, it jumps bar by bar with the lit bar, never animated: a tempo change would make
-  a glide between bars false.
+  followed; empty while another plays, it glides as the lit bar's own fill does: through each beat by its tempo, held
+  at the beat's end until the next is heard, so a tempo change is never glided past.
 - **What the backing has played is dimmed** while it plays (`SongPlayOrder`, `PlayedDimming`): a grid line once the loop
   is past its last bar, a line sung over a grid once its play is over or a later line is followed, a chunk whose every
   played line is (its heading with it), each faded and read only by its layer. By the loop's order, not the page's: a

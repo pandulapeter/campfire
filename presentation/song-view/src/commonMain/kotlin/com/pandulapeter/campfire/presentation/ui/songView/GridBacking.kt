@@ -39,8 +39,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * @param heardBeat The beat of this song heard, null while none is: how far into the lit bar the backing is
  *   ([GridBarProgress]).
  * @param heardSung The line and the chord heard in a lyric section sung over a grid, null while none is.
- * @param progressOf How far the section a heading stands for has played, from above 0 to 1 by whole bars
- *   (`songSectionProgressOf`), null while it is not the one heard: drawn on its pill ([sectionProgress]).
+ * @param progressOf How far the section a heading stands for has played, from 0 to 1, the bar heard counted as far as
+ *   it is handed (`songSectionProgressOf`), null while it is not the one heard: drawn on its pill ([sectionProgress]).
  * @param grooveOf The groove a place plays (a grid's, the first of several), or null for one that plays nothing.
  * @param isPressedBySpace Whether Space presses the play chip of a place (`KeyShortcut.PLAY`), which its tooltip then names.
  * @param onPlayStop Plays the song from the first bar of the place it is handed, or stops it where its chip shows stop.
@@ -54,7 +54,7 @@ class GridBacking(
     val litBar: () -> SongHeardBar?,
     val heardBeat: () -> MetronomeBeat?,
     val heardSung: () -> SungHeard?,
-    val progressOf: (place: BackingPlace) -> Float?,
+    val progressOf: (place: BackingPlace, barFraction: Float) -> Float?,
     val grooveOf: (place: BackingPlace) -> SongGridGroove?,
     val isPressedBySpace: (place: BackingPlace) -> Boolean,
     val onPlayStop: (place: BackingPlace) -> Unit,

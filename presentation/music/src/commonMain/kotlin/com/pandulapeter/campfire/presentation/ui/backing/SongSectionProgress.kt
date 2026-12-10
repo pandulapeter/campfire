@@ -12,7 +12,9 @@ package com.pandulapeter.campfire.presentation.ui.backing
 /**
  * How far the section of the grids [environments], or the lyric section sung over a grid [sung], has played, from above
  * 0 to 1: the bars of its play heard so far, the one heard at the loop's bar [loopBar] included, over the play's bars
- * ([heard], `SongGridBacking.heard`). So it moves bar by bar as the lit bar does, and is whole on the play's last bar.
+ * ([heard], `SongGridBacking.heard`), the bar heard counted as far as it has played ([barFraction], whole by default).
+ * So with whole bars it moves bar by bar as the lit bar does, and is whole on the play's last bar; with the bar's own
+ * fill it moves through the section as evenly as that fill moves through the bar.
  * Null while the section is not the one heard (another section, the count-in, nothing playing: [loopBar] null).
  *
  * A grid section's bars are those of its grids at their own places (a section of lone rows counts them all as one). A sung
@@ -24,6 +26,7 @@ fun songSectionProgressOf(
     loopBar: Int?,
     environments: List<Int>,
     sung: Int?,
+    barFraction: Float = 1f,
 ): Float? {
     if (loopBar == null || heard.isEmpty()) return null
     val at = loopBar.mod(heard.size)
@@ -35,5 +38,5 @@ fun songSectionProgressOf(
     if (!isOfPlay(current)) return null
     val bars = heard.count(::isOfPlay)
     val played = (0..at).count { isOfPlay(heard[it]) }
-    return played.toFloat() / bars
+    return (played - 1 + barFraction.coerceIn(0f, 1f)) / bars
 }

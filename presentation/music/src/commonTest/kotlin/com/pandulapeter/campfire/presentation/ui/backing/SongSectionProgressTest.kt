@@ -33,6 +33,12 @@ class SongSectionProgressTest {
     }
 
     @Test
+    fun `the bar heard counts as far as it has played`() {
+        assertEquals(0f, songSectionProgressOf(heard = heard, loopBar = 0, environments = listOf(0), sung = null, barFraction = 0f))
+        assertEquals(0.625f, songSectionProgressOf(heard = heard, loopBar = 2, environments = listOf(0), sung = null, barFraction = 0.5f))
+    }
+
+    @Test
     fun `a section of several lone rows counts them as one`() {
         assertEquals(0.25f, progressOf(8, environments = listOf(1, 2)))
         assertEquals(0.75f, progressOf(10, environments = listOf(1, 2)))

@@ -196,11 +196,12 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
             val bar = beat.accompanimentBar?.let(grids::heardAt) ?: return null
             return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, beat.timeSignature.beats))
         }
-        fun progressOf(place: BackingPlace): Float? = songSectionProgressOf(
+        fun progressOf(place: BackingPlace, barFraction: Float): Float? = songSectionProgressOf(
             heard = grids.heard,
             loopBar = heardBeatOfThisSong()?.takeIf { isPlaying.value }?.accompanimentBar,
             environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
             sung = (place as? BackingPlace.Sung)?.ordinal,
+            barFraction = barFraction,
         )
         fun playStateOf(place: BackingPlace): BackingPlayState {
             val section = backingSectionOf(grids, place)
