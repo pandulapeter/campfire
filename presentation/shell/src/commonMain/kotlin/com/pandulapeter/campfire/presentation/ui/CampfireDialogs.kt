@@ -414,6 +414,7 @@ private fun SongPlayingDialog(
             metronomeController = viewModel.metronomeController,
             dialogHost = viewModel.dialogHost,
             onTunerClicked = viewModel::openTunerSheet,
+            onBackingOffered = { song -> viewModel.editorSession.openEditor(song.fileName, opensChartFromChords = true) },
             dialog = dialog,
         )
         else -> Unit

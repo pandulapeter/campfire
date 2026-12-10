@@ -124,7 +124,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   opening on Song, the read only mark's on General; written at once, so the song changes behind it), never let out as
   buttons. Their head is in one order (`songMenuItems`): Choose setlists where the bar has no room for its star, then
   Preferences, the tuner where the menu has it, and About the song. Edit song file is the one way into the editor from
-  it, opening on Text or Visual, whichever was last picked (`ui/screens/songEditor`); no entry of its own for the backing.
+  it, opening on Text or Visual, whichever was last picked (`ui/screens/songEditor`); no entry of its own for the backing
+  (the Tempo sheet's offer is the one way in for a song with no chart, `dialogs/playing`).
 
 ## The questions asked once over a song
 

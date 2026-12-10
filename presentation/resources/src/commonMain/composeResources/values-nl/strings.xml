@@ -1471,6 +1471,7 @@
     <string name="song_details_chords">Akkoorden</string>
     <string name="song_details_dock_playing">Spelen</string>
     <string name="song_details_dock_tempo">Tempo</string>
+    <string name="song_details_tempo_backing_offer">Speel mee met een begeleiding gemaakt van de akkoorden van het lied.</string>
     <string name="song_details_overrides_kept_setlist">Wijzigingen bewaard in deze setlist. Het bestand van het nummer blijft zoals het is.</string>
     <string name="song_details_overrides_kept_app">Wijzigingen bewaard in de app. Het bestand van het nummer blijft zoals het is.</string>
     <string name="song_details_tempo_kept_setlist">Het tempo wordt bewaard in deze setlist, de accenten in de app. Het bestand van het nummer blijft zoals het is.</string>

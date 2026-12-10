@@ -114,7 +114,10 @@ key leaves numbers nothing to count from.
   (the draft's, counted from the end, since a built-in groove named by id is a copy in the draft's header: `fieldLineOf`),
   typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Chart from chords** at the head of its chart, a
   line and a button (`SuggestionRow`, `chartFromChordsSectionsOf`), never a sheet opened by itself: the player came to
-  edit the song. The offer stays until the song has a grid. The button opens `ChartFromChordsSheet`: Show the chart in
+  edit the song. Opened from the Tempo sheet's offer (`SongEditor.opensChartFromChords`, which implies Visual and is
+  never in the address, `BrowserRoutes.validate` clearing it) the sheet opens once the draft has its first text, the
+  player's own request (`EditorBacking.takeChartFromChordsRequest`, held in a `rememberSaveable`), nothing where the text
+  has nothing to chart. The offer stays until the song has a grid. The button opens `ChartFromChordsSheet`: Show the chart in
   the song (off), its sung sections, recalls included, each a switch, each line's chords with a bars stepper (1 to 8)
   from bars per chord (1, 2, or 4). Create writes a hidden grid per chord sequence before its first section, every
   section of it sung over it (`hiddenChartOf`, `openedTextWithHiddenChart`; a later one says whose bars it shares), or

@@ -1521,6 +1521,7 @@
     <string name="song_details_chords">Акорди</string>
     <string name="song_details_dock_playing">Гра</string>
     <string name="song_details_dock_tempo">Темп</string>
+    <string name="song_details_tempo_backing_offer">Грай разом із супроводом, зробленим з акордів пісні.</string>
     <string name="song_details_overrides_kept_setlist">Зміни збережено в цьому сетлисті. Файл пісні залишається без змін.</string>
     <string name="song_details_overrides_kept_app">Зміни збережено в застосунку. Файл пісні залишається без змін.</string>
     <string name="song_details_tempo_kept_setlist">Темп збережено в цьому сетлисті, акценти – у застосунку. Файл пісні залишається без змін.</string>

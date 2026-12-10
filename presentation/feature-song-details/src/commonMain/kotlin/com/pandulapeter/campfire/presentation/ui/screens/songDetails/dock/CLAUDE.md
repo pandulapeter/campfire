@@ -162,7 +162,8 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   tuner's too); the metronome panel's is the chip-high one. The mark is drawn
   only there, never again before the number. The click is the screen's (`DockMetronome`), not a page's. It opens the
   Tempo sheet (`DialogType.Tempo`): stepper with Tap, and the song's accents with a round play / stop; not the time
-  signature, which is the file's (Song defaults). Read only mode's opens nothing; the click still plays.
+  signature, which is the file's (Song defaults); last, for a song with chords and no chart, the offer of a backing made
+  from them (`dialogs/playing`). Read only mode's opens nothing; the click still plays.
 - **The scale chips** are the Scales section's groups, the home one untitled, the rest under their titles ("Over E7").
   A song with none (a songbook, a song over `MAX_PLAYED_CHORDS` included) has no scale row. A group none of whose
   sections (`SongScaleGroup.sections`) has a line on the screen is faded back as the diagrams are, title and chips, still opening

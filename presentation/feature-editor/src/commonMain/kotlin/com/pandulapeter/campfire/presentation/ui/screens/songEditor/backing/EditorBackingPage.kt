@@ -50,12 +50,14 @@ import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
 import com.pandulapeter.campfire.presentation.ui.workbench.ChartFromChordsSheet
 import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 /**
  * The editor's Visual pane: the Backing screen's Visual page (the groove, the tempo, and the chart, `ui/workbench`)
  * on the field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Its menu
- * holds Save as new… (the groove edited kept as a library groove), New groove, and the Preferences; the song itself is
+ * holds Save as new… (the groove edited kept as a library groove) and the Preferences; the song itself is
  * saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it through the controller while it is shown,
  * and the backing stops as it is left. A line typed into hands the focus back to the editor's
  * ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
@@ -155,7 +157,8 @@ private fun BackingHosts(
 /**
  * Chart from chords offered at the head of the chart, never opened by itself: a line saying a chart can be made of the
  * song's chords and a button opening the sheet, while the song has chords and no grid ([chartFromChordsSectionsOf],
- * read from the settled draft). It goes once the song has a grid.
+ * read from the settled draft). It goes once the song has a grid. The editor opened to make one (the Tempo sheet's offer,
+ * the player's own request) opens the sheet once the draft has its first text, where that text has anything to chart.
  */
 @Composable
 private fun ChartFromChordsOffer(
@@ -166,6 +169,18 @@ private fun ChartFromChordsOffer(
     val settled by draft.settled.collectAsStateWithLifecycle()
     val read = settled ?: text
     val sections = remember(read) { read?.let { chartFromChordsSectionsOf(draft.readingOf(it)) } }
+    LaunchedEffect(backing) {
+        // Null while the draft is still loading, which says nothing yet about the song's chords.
+        val opened = draft.text.filterNotNull().first()
+        if (!backing.takeChartFromChordsRequest()) return@LaunchedEffect
+        val asked = chartFromChordsSectionsOf(draft.readingOf(opened))
+        if (asked == null) {
+            println("Chart from chords not opened from song details: nothing to chart")
+        } else {
+            println("Chart from chords opened from song details")
+            backing.openChartFromChords(asked)
+        }
+    }
     AnimatedVisibility(
         visible = sections != null,
         enter = fadeIn() + expandVertically(),

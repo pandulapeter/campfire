@@ -1518,6 +1518,7 @@
     <string name="song_details_chords">Akordy</string>
     <string name="song_details_dock_playing">Hranie</string>
     <string name="song_details_dock_tempo">Tempo</string>
+    <string name="song_details_tempo_backing_offer">Hraj spolu so sprievodom z akordov piesne.</string>
     <string name="song_details_overrides_kept_setlist">Zmeny sú uložené v tomto setliste. Súbor piesne zostáva bez zmeny.</string>
     <string name="song_details_overrides_kept_app">Zmeny sú uložené v aplikácii. Súbor piesne zostáva bez zmeny.</string>
     <string name="song_details_tempo_kept_setlist">Tempo je uložené v tomto setliste, dôrazy v aplikácii. Súbor piesne zostáva bez zmeny.</string>

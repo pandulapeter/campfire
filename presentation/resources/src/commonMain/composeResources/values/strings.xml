@@ -1479,6 +1479,7 @@
     <string name="song_details_chords">Chords</string>
     <string name="song_details_dock_playing">Playing</string>
     <string name="song_details_dock_tempo">Tempo</string>
+    <string name="song_details_tempo_backing_offer">Play along with a backing made from this song’s chords.</string>
     <string name="song_details_overrides_kept_setlist">Changes kept in this setlist. The song file stays as it is.</string>
     <string name="song_details_overrides_kept_app">Changes kept in the app. The song file stays as it is.</string>
     <string name="song_details_tempo_kept_setlist">The tempo is kept in this setlist, the accents in the app. The song file stays as it is.</string>

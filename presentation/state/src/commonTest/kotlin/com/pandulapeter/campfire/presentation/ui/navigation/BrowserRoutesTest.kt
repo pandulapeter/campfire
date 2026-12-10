@@ -313,6 +313,14 @@ class BrowserRoutesTest {
     }
 
     @Test
+    fun `an editor gone forward into again never asks for Chart from chords again`() {
+        val editor = CampfireDestination.SongEditor(fileName = "a.cho", opensChartFromChords = true)
+        val state = home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho"), editor))
+        val validated = BrowserRoutes.validate(state, songs, setlists, isPerformanceModeEnabled = false, hasImportReport = false, reviewId = null, openOnboarding = null)
+        assertEquals(editor.copy(opensChartFromChords = false), validated.backStack.last())
+    }
+
+    @Test
     fun `the editor is cut in performance mode and the import screen without a report`() {
         val state = home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho"), CampfireDestination.SongEditor(fileName = "a.cho")))
         assertEquals(2, BrowserRoutes.validate(state, songs, setlists, isPerformanceModeEnabled = true, hasImportReport = false, reviewId = null, openOnboarding = null).backStack.size)

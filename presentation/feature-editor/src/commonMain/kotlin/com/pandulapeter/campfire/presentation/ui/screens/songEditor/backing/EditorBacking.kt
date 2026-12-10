@@ -12,12 +12,14 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 import androidx.compose.foundation.ScrollState
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.EditorField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +55,7 @@ internal class EditorBacking(
     val session: BackingSession,
     private val builtIns: List<Pair<String, BackingStyle>>,
     val typingEndFocus: FocusRequester,
+    private val chartFromChordsAsked: MutableState<Boolean>,
 ) {
     val scrollState = ScrollState(0)
 
@@ -83,6 +86,12 @@ internal class EditorBacking(
         isChartFromChordsOffered = true
         println("Chart from chords offered")
     }
+
+    /**
+     * Whether the editor was opened to make a chart of the song's chords (the Tempo sheet's offer), true once: the request
+     * is taken back as it is read, and held across a rotation or a process restore, so the sheet is never opened again.
+     */
+    fun takeChartFromChordsRequest() = chartFromChordsAsked.value.also { chartFromChordsAsked.value = false }
 
     /** Opens Chart from chords' sheet on [sections], the song's sung ones ([chartFromChordsSectionsOf]). */
     fun openChartFromChords(sections: List<SungSection>) {
@@ -133,7 +142,8 @@ internal fun chartFromChordsSectionsOf(reading: BackingDraftReading): List<SungS
 
 /**
  * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in grooves have been
- * read, which the draft opens a built-in named by its id alone as a copy of.
+ * read, which the draft opens a built-in named by its id alone as a copy of; Chart from chords opened once where
+ * [opensChartFromChords] ([EditorBacking.takeChartFromChordsRequest]).
  */
 @Composable
 internal fun rememberEditorBacking(
@@ -145,9 +155,11 @@ internal fun rememberEditorBacking(
     grooves: BackingGrooves,
     controller: MetronomeController,
     typingEndFocus: FocusRequester,
+    opensChartFromChords: Boolean,
 ): EditorBacking? {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val chartFromChordsAsked = rememberSaveable { mutableStateOf(opensChartFromChords) }
     val read = builtIns ?: return null
     return remember(editorField, read, notation) {
         val field = EditorBackingField(editorField.textFieldState, summaryCache, songRenderer, notation, read)
@@ -168,6 +180,7 @@ internal fun rememberEditorBacking(
             session = BackingSession(draft = draft, player = controller.backingPlayer, keepsGrooves = true),
             builtIns = read,
             typingEndFocus = typingEndFocus,
+            chartFromChordsAsked = chartFromChordsAsked,
         )
     }
 }

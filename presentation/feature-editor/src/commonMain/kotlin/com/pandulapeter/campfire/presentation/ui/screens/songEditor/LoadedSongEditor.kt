@@ -149,9 +149,9 @@ internal fun LoadedSongEditor(
         if (hasUnsavedChanges) editorSession.saveSongContent(destination.fileName, textFieldState.text.toString())
         Unit
     }
-    // The editor opens on whichever of Text and Visual was last picked, or on Visual where the groove picker's Edit
-    // backing asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
-    var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
+    // The editor opens on whichever of Text and Visual was last picked, or on Visual where the groove picker's Edit backing
+    // or the Tempo sheet's offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
+    var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.opensChartFromChords || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
     val isBackingShown = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
     // The matches are found in the field and shown there, so a search started over the preview brings the field back.
     val onOpenSearch = { mode: EditorSearchMode ->
@@ -305,7 +305,7 @@ internal fun LoadedSongEditor(
         // The panes take what the app bar and the toggle above them leave, rather than the whole window: a Column
         // measures a child that does not weigh anything against an unbounded height, and a song longer than the
         // screen then lays the field out past the bottom edge of it instead of scrolling inside it.
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor)
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.opensChartFromChords)
         EditorPaneLayout(modifier = Modifier.weight(1f).fillMaxWidth(), panes = panes, editor = editor, preview = preview) { paneModifier ->
             if (backing != null) {
                 EditorBackingPage(
