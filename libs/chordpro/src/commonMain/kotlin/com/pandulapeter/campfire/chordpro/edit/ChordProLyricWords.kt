@@ -56,16 +56,16 @@ public object ChordProLyricWords {
 
     /**
      * [text] with the words from [start] until [end] of the line [line] replaced by [words]. A line break in [words]
-     * splits the line there, the chords after it going to the new line with their letters. Brackets typed are left out,
+     * splits the line there, the chords after it going to the new line with their letters. The words are written so that
+     * every line reads them back as typed and stays a lyric line ([ChordProTypedWords]): brackets typed are left out,
      * since they would write a chord.
      */
     public fun withWordsEdited(text: String, line: Int, start: Int, end: Int, words: String): String {
         val lines = ChordProLines.splitLines(text)
         val raw = lines.getOrNull(line) ?: return text
-        val typed = words.replace("\r\n", "\n").replace('\r', '\n').filter { it != '[' && it != ']' }
-        val edited = editedRaw(raw, start, end, typed)
+        val edited = editedRaw(raw, start, end, words.replace("\r\n", "\n").replace('\r', '\n'))
         if (edited == raw) return text
-        return ChordProLines.joinLines(lines.subList(0, line) + edited.split('\n') + lines.subList(line + 1, lines.size), text)
+        return ChordProLines.joinLines(lines.subList(0, line) + edited.split('\n').map(ChordProTypedWords::keptLyric) + lines.subList(line + 1, lines.size), text)
     }
 
     /** [text] with the line [line] joined to the end of the line above it, as a line break taken out. */
@@ -121,7 +121,7 @@ public object ChordProLyricWords {
         val result = StringBuilder()
         var next = 0
         for (place in 0..written.length) {
-            if (place == at) result.append(words)
+            if (place == at) result.append(ChordProTypedWords.escaped(words, before = written.substring(0, at)))
             while (next < brackets.size && brackets[next].first == place) result.append(brackets[next++].second)
             if (place < written.length && !isTaken[place]) result.append(written[place])
         }

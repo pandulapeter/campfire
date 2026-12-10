@@ -63,11 +63,15 @@ public object ChordProLyricChords {
         insertedAt(raw, position, "[$written]")
     }
 
-    /** [text] with a line of [words] (one line, its breaks made spaces) right under the written line [after]. */
+    /**
+     * [text] with a line of [words] (one line, its breaks made spaces) right under the written line [after], written as
+     * typed words are ([ChordProTypedWords]): a lyric line reading them back, never a chord.
+     */
     public fun withLineAdded(text: String, after: Int, words: String): String {
         val lines = ChordProLines.splitLines(text)
         if (after !in lines.indices) return text
-        val line = words.map { if (it == '\n' || it == '\r') ' ' else it }.joinToString("").trimEnd()
+        val typed = words.map { if (it == '\n' || it == '\r') ' ' else it }.joinToString("").trimEnd()
+        val line = ChordProTypedWords.keptLyric(ChordProTypedWords.escaped(typed, before = ""))
         if (line.isBlank()) return text
         return ChordProLines.joinLines(lines.subList(0, after + 1) + line + lines.subList(after + 1, lines.size), text)
     }

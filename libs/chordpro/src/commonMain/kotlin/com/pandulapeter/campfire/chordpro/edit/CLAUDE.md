@@ -40,7 +40,8 @@
 - `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); a tag is taken out only with all it writes
-  (a `<br>`'s space, a symbol), and brackets typed are left out.
+  (a `<br>`'s space, a symbol). Words typed or added never change what kind of line it is (`ChordProTypedWords`):
+  brackets are left out, and `<`, `&`, a leading `#` or `{`, and a trailing `\` are written as character references.
 - Markup is read line by line in one walk, by the parser's rule (`ChordProMarkupLines`), which the editor's line
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.
