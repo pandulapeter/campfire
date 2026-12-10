@@ -21,8 +21,8 @@ class SungWordsTest {
     private val text = listOf(
         "{title: Song}",
         "{start_of_intro}", "{start_of_grid}", "| C . . . | G . . . | Am . F . | C . . . |", "{end_of_grid}", "{end_of_intro}", "",
-        "{start_of_verse}", "{x_campfire_bars: Intro}", "[C]One and [G]two", "and [Am]three [F]four", "(hum)", "[C]five", "{end_of_verse}", "",
-        "{start_of_chorus}", "{x_campfire_bars: Intro}", "[D]Nothing alike", "{end_of_chorus}",
+        "{start_of_verse}", "{x_campfire_over: Intro}", "[C]One and [G]two", "and [Am]three [F]four", "(hum)", "[C]five", "{end_of_verse}", "",
+        "{start_of_chorus}", "{x_campfire_over: Intro}", "[D]Nothing alike", "{end_of_chorus}",
     ).joinToString("\n")
 
     /** The words heard at [beat] of the loop's bar [loopBar] of [text], in 4/4. */
@@ -59,7 +59,7 @@ class SungWordsTest {
     fun `a chord the grid does not state again is sung over by the chord before it`() {
         val text = listOf(
             "{start_of_intro}", "{start_of_grid}", "| C . . . | G . . . |", "{end_of_grid}", "{end_of_intro}", "",
-            "{start_of_verse}", "{x_campfire_bars: Intro}", "[C]one [C]more [G]then", "{end_of_verse}",
+            "{start_of_verse}", "{x_campfire_over: Intro}", "[C]one [C]more [G]then", "{end_of_verse}",
         ).joinToString("\n")
         val words = wordsAt(loopBar = 2, beat = 0, text = text)!!
         assertEquals("one more ", words.rangeOn(line = 0, length = 13)?.let("one more then"::substring))

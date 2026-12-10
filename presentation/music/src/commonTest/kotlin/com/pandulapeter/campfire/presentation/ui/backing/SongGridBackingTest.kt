@@ -93,8 +93,8 @@ class SongGridBackingTest {
             "{title: Song}", "{x_campfire_backing: folk}", "",
             "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}", "| G . . . | D . . . |", "{end_of_grid}", "",
             "{start_of_grid: Outro}", "| C . . . |", "{end_of_grid}", "",
-            "{x_campfire_bars: Intro}", "[G]One", "",
-            "{x_campfire_bars: name=\"Intro\" backing=\"folk\"}", "[G]Two",
+            "{x_campfire_over: Intro}", "[G]One", "",
+            "{x_campfire_over: name=\"Intro\" backing=\"folk\"}", "[G]Two",
         )
         val backing = backingOf(song)!!
         assertEquals(SongHeardBar(environment = 1, line = 0, bar = 0), backing.heardAt(0))

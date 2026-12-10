@@ -33,7 +33,7 @@ class BackingFeelTest {
         ChordProGrids.gridsOf(ChordProParser.parse(grids.joinToString("\n") { "{start_of_grid}\n$it\n{end_of_grid}" })).map { it.bars }
 
     private fun style(vararg tracks: String, swing: String = "") = ChordProBacking.stylesIn(
-        (listOf("{x_campfire_style: name=\"Test\" time=\"4/4\"$swing}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
+        (listOf("{x_campfire_groove: name=\"Test\" time=\"4/4\"$swing}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
     ).single()
 
     private fun arrange(sections: List<List<GridPlayedBar>>, style: BackingStyle) = arrangeBacking(

@@ -25,7 +25,7 @@ class StepGridTest {
 
     /** A style read from its lines, as the draft holds one. */
     private fun style(vararg tracks: String, time: String = "4/4") = ChordProBacking.stylesIn(
-        (listOf("{x_campfire_style: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
+        (listOf("{x_campfire_groove: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
     ).single()
 
     private val rest = BackingStep.Rest

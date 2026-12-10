@@ -24,17 +24,17 @@ class ChordProParserSungOverTest {
 
     @Test
     fun `a directive inside a section is the section’s`() {
-        assertEquals(listOf(SungOver("Intro", groove = null, ordinal = 0)), sungOver("{start_of_verse}\n{x_campfire_bars: Intro}\n[D]Words\n{end_of_verse}"))
+        assertEquals(listOf(SungOver("Intro", groove = null, ordinal = 0)), sungOver("{start_of_verse}\n{x_campfire_over: Intro}\n[D]Words\n{end_of_verse}"))
     }
 
     @Test
     fun `a directive heading an unnamed paragraph is the paragraph’s`() {
-        assertEquals(listOf(null, SungOver("Intro", null, 0)), sungOver("[C]One\n\n{x_campfire_bars: Intro}\n[D]Two"))
+        assertEquals(listOf(null, SungOver("Intro", null, 0)), sungOver("[C]One\n\n{x_campfire_over: Intro}\n[D]Two"))
     }
 
     @Test
     fun `a directive standing among a paragraph’s lines is that paragraph’s and cuts nothing`() {
-        val sections = sections("[C]One\n{x_campfire_bars: Intro}\n[D]Two")
+        val sections = sections("[C]One\n{x_campfire_over: Intro}\n[D]Two")
         assertEquals(1, sections.size)
         assertEquals(2, sections.single().lines.size)
         assertEquals("Intro", sections.single().sungOver?.name)
@@ -42,13 +42,13 @@ class ChordProParserSungOverTest {
 
     @Test
     fun `attributes name the grid and the groove`() {
-        assertEquals(listOf(SungOver("Intro", groove = "folk", ordinal = 0)), sungOver("{x_campfire_bars: name=\"Intro\" backing=\"folk\"}\n[D]Words"))
-        assertEquals(listOf(SungOver("Rock = Pop", groove = null, ordinal = 0)), sungOver("{x_campfire_bars: Rock = Pop}\n[D]Words"))
+        assertEquals(listOf(SungOver("Intro", groove = "folk", ordinal = 0)), sungOver("{x_campfire_over: name=\"Intro\" backing=\"folk\"}\n[D]Words"))
+        assertEquals(listOf(SungOver("Rock = Pop", groove = null, ordinal = 0)), sungOver("{x_campfire_over: Rock = Pop}\n[D]Words"))
     }
 
     @Test
     fun `times says how often the grid plays - once where it says nothing readable - at most sixteen`() {
-        fun times(value: String) = sungOver("{x_campfire_bars: name=\"Intro\"$value}\n[D]Words").single()?.times
+        fun times(value: String) = sungOver("{x_campfire_over: name=\"Intro\"$value}\n[D]Words").single()?.times
         assertEquals(4, times(" times=\"4\""))
         assertEquals(1, times(""))
         assertEquals(1, times(" times=\"0\""))
@@ -58,19 +58,19 @@ class ChordProParserSungOverTest {
 
     @Test
     fun `the ordinal counts the directives that took effect in file order`() {
-        val text = "{x_campfire_bars: A}\n[C]One\n\n{start_of_verse}\n{x_campfire_bars: B}\n{start_of_grid}\n| C |\n{end_of_grid}\n{end_of_verse}\n\n" +
-            "{x_campfire_bars:}\n[D]Two\n\n{x_campfire_bars: C}\n[E]Three"
+        val text = "{x_campfire_over: A}\n[C]One\n\n{start_of_verse}\n{x_campfire_over: B}\n{start_of_grid}\n| C |\n{end_of_grid}\n{end_of_verse}\n\n" +
+            "{x_campfire_over:}\n[D]Two\n\n{x_campfire_over: C}\n[E]Three"
         assertEquals(listOf(SungOver("A", null, 0), null, null, SungOver("C", null, 1)), sungOver(text))
     }
 
     @Test
     fun `the first directive of a section counts`() {
-        assertEquals(listOf("A"), sungOver("{start_of_verse}\n{x_campfire_bars: A}\n[C]One\n{x_campfire_bars: B}\n{end_of_verse}").map { it?.name })
+        assertEquals(listOf("A"), sungOver("{start_of_verse}\n{x_campfire_over: A}\n[C]One\n{x_campfire_over: B}\n{end_of_verse}").map { it?.name })
     }
 
     @Test
     fun `every piece of a cut section and a recall of its chorus carry its directive`() {
-        val song = ChordProParser.parse("{start_of_chorus}\n[C]One\n{comment: louder}\n{x_campfire_bars: Intro}\n[D]Two\n{end_of_chorus}\n{chorus}")
+        val song = ChordProParser.parse("{start_of_chorus}\n[C]One\n{comment: louder}\n{x_campfire_over: Intro}\n[D]Two\n{end_of_chorus}\n{chorus}")
         val expected = SungOver("Intro", null, 0)
         assertEquals(listOf(expected, expected), song.blocks.filterIsInstance<ChordProBlock.Section>().map { it.sungOver })
         val recall = song.blocks.filterIsInstance<ChordProBlock.ChorusRecall>().single()
@@ -79,7 +79,7 @@ class ChordProParserSungOverTest {
 
     @Test
     fun `a directive is no custom metadata and does not start the body`() {
-        val text = "{title: Song}\n{x_campfire_bars: Intro}\n{transpose: 2}\n[G]Words"
+        val text = "{title: Song}\n{x_campfire_over: Intro}\n{transpose: 2}\n[G]Words"
         assertTrue(ChordProParser.parse(text).metadata.custom.isEmpty())
         assertTrue(ChordProParser.summarize(text).metadata.custom.isEmpty())
         assertEquals(2, ChordProParser.parse(text).metadata.transpose)
@@ -94,8 +94,8 @@ class ChordProParserSungOverTest {
 
     @Test
     fun `a song sung over grids survives the serializer’s round trip`() {
-        val text = "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: name=\"Intro\" backing=\"folk\"}\n[C]One [G]two\n\n" +
-            "{start_of_chorus}\n{x_campfire_bars: Intro}\n[C]Three\n{end_of_chorus}\n\n{chorus}"
+        val text = "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: name=\"Intro\" backing=\"folk\"}\n[C]One [G]two\n\n" +
+            "{start_of_chorus}\n{x_campfire_over: Intro}\n[C]Three\n{end_of_chorus}\n\n{chorus}"
         val song = ChordProParser.parse(text)
         assertEquals(song, ChordProParser.parse(ChordProSerializer.serialize(song)))
     }

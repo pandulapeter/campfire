@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 
 class SectionTimeSignatureOpeningTest {
 
-    private val text = "{x_campfire_style: name=\"Rock\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n" +
+    private val text = "{x_campfire_groove: name=\"Rock\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n" +
         "{start_of_grid: label=\"Verse\"}\n| C . |\n{end_of_grid}\n" +
         "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Rock\"}\n| F . |\n{end_of_grid}\n"
 

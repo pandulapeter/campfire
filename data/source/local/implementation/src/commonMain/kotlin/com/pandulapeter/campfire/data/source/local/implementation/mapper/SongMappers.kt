@@ -70,9 +70,9 @@ internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song
 /**
  * The styles [text] defines that a picker could offer (a name and a track each), as a groove file holds them, or null.
  * The summary keeps the style lines out (`:libs:chordpro`'s `backing/CLAUDE.md`), so a file holding one is walked again,
- * and only such a file: a case-blind search for the directive's name is all the rest cost.
+ * and only such a file: a case-blind search for the directive's name is all the rest cost (`mayDefineStyles`).
  */
-private fun backingStylesOf(text: String) = if (!text.contains(BACKING_STYLE_DIRECTIVE, ignoreCase = true)) {
+private fun backingStylesOf(text: String) = if (!ChordProBacking.mayDefineStyles(text)) {
     null
 } else {
     ChordProBacking.stylesIn(text)
@@ -80,5 +80,3 @@ private fun backingStylesOf(text: String) = if (!text.contains(BACKING_STYLE_DIR
         .takeIf { it.isNotEmpty() }
         ?.joinToString(separator = "\n", postfix = "\n") { style -> ChordProBacking.linesOf(style).joinToString("\n") }
 }
-
-private const val BACKING_STYLE_DIRECTIVE = "x_campfire_style"

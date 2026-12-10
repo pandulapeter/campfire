@@ -17,15 +17,16 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYLE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMMENT
 
 /**
  * A song's backing style, read and written: the `{x_campfire_backing: <id or name>}` directive naming the one it plays,
- * and the styles of its own, each an `{x_campfire_style: name="…"}` line and the `{x_campfire_track: …}` lines after it
+ * and the styles of its own, each an `{x_campfire_groove: name="…"}` line and the `{x_campfire_track: …}` lines after it
  * up to the next style line, wherever they stand. They are `x_` directives, which every other ChordPro program ignores
  * and the parser keeps out of the song, so nothing of them is drawn. Reading is total; writing edits the text, keeping
  * every byte of a style that did not change, and normalizes the style first ([BackingStyle.normalized]).
@@ -38,6 +39,12 @@ public object ChordProBacking {
      * over for the next that does.
      */
     public fun styleNameOf(metadata: ChordProMetadata): String? = metadata.custom[BACKING]?.firstNotNullOfOrNull { name -> name.trim().takeIf { it.isNotEmpty() } }
+
+    /**
+     * Whether [text] may define a groove of its own, found by a case-blind search for the directive opening one, so that a
+     * caller walking many files walks [stylesIn] only for those that may.
+     */
+    public fun mayDefineStyles(text: String): Boolean = ChordProVocabulary.mayHold(text, GROOVE)
 
     /** Every style of [text], in the order written, a style with no track or no name among them. */
     public fun stylesIn(text: String): List<BackingStyle> = blocksIn(text).map { it.style }
@@ -245,9 +252,9 @@ public object ChordProBacking {
      * a style moves before its style line, one before track lines of no style after them.
      */
     private fun safeIndex(text: String, index: Int, blocks: List<Block>): Int {
-        val backingLines = ChordProLineScanner.read(text).filter { it.directive?.name == BACKING_STYLE || it.directive?.name == BACKING_TRACK }.toList()
+        val backingLines = ChordProLineScanner.read(text).filter { it.directive?.name == GROOVE || it.directive?.name == BACKING_TRACK }.toList()
         val next = backingLines.firstOrNull { it.index >= index } ?: return index
-        if (next.directive?.name == BACKING_STYLE) return index
+        if (next.directive?.name == GROOVE) return index
         blocks.firstOrNull { block -> block.trackLines.any { it.index == next.index } }?.let { return it.styleLine.index }
         val lastOrphan = backingLines.dropWhile { it !== next }.takeWhile { it.directive?.name == BACKING_TRACK }.last()
         return lastOrphan.index + lastOrphan.writtenLines.size
@@ -288,7 +295,7 @@ public object ChordProBacking {
         var trackLines = mutableListOf<ChordProLineScanner.ScannedLine>()
         ChordProLineScanner.read(text).forEach { line ->
             when (line.directive?.name) {
-                BACKING_STYLE -> {
+                GROOVE -> {
                     styleLine?.let { blocks += Block(it, trackLines) }
                     styleLine = line
                     trackLines = mutableListOf()

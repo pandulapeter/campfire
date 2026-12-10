@@ -20,12 +20,12 @@ class ChordProHeardRangesTest {
 
     private val style = listOf(
         "{x_campfire_backing: Rock}",
-        "{x_campfire_style: name=\"Rock\" time=\"4/4\"}",
+        "{x_campfire_groove: name=\"Rock\" time=\"4/4\"}",
         "{x_campfire_track: kick:   x . x . | X . x x}",
         "{x_campfire_track: # kick: q}",
         "  {x_campfire_track: rhythm guitar: R - 5 ~}",
         "{x_campfire_track: bass:   strum}",
-        "{x_campfire_style: name=\"Pop\"}",
+        "{x_campfire_groove: name=\"Pop\"}",
         "{x_campfire_track: hat: x x x x}",
     ).joinToString("\n")
 

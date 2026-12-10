@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import androidx.compose.runtime.Immutable
 
 /**
- * A line of a lyric section sung over a grid as the section's backing names it: the [ordinal] of its `{x_campfire_bars}`
+ * A line of a lyric section sung over a grid as the section's backing names it: the [ordinal] of its `{x_campfire_over}`
  * (`SungOver.ordinal`) and the [line]'s index among the section's lines as written, every piece of it in order (what
  * `ChordProSungBars` matches), whatever lyrics-only mode or a trimmed blank line leaves out of the drawing.
  */

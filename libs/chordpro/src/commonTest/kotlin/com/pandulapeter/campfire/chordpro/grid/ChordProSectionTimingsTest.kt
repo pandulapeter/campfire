@@ -136,7 +136,7 @@ class ChordProSectionTimingsTest {
             "{tempo: 120}",
             "{start_of_grid: Intro}", "| G | C |", "{end_of_grid}",
             "", "{tempo: 80}",
-            "{start_of_verse}", "{x_campfire_bars: Intro}", "[G]Words", "{end_of_verse}",
+            "{start_of_verse}", "{x_campfire_over: Intro}", "[G]Words", "{end_of_verse}",
         )
         val plays = ChordProPlays.playsOf(ChordProParser.parse(song))
         assertEquals(listOf("120", "80"), plays.map { it.tempo })

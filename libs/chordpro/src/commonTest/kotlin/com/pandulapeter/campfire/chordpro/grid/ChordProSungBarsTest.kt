@@ -46,7 +46,7 @@ class ChordProSungBarsTest {
 
     @Test
     fun `a chord changing inside a bar is heard from its cell`() {
-        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| C . G . |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]two"))
+        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| C . G . |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]two"))
         assertEquals(SungBarPosition(0, 0.5), bars.chords[1].from)
         assertEquals(0, bars.chordAt(bar = 0, fraction = 0.25)?.chord)
         assertEquals(1, bars.chordAt(bar = 0, fraction = 0.75)?.chord)
@@ -54,27 +54,27 @@ class ChordProSungBarsTest {
 
     @Test
     fun `a chord written as often as the grid writes it takes its own bars`() {
-        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| C | C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One\n[C]Two [G]three"))
+        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| C | C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One\n[C]Two [G]three"))
         assertEquals(listOf(listOf(0, 0, 0, 1), listOf(1, 0, 1, 2), listOf(1, 1, 2, 3)), bars.chords.map { it.named() })
     }
 
     @Test
     fun `annotations and marks are no chords`() {
-        assertNotNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[*softly][C]One [G]two x2"))
+        assertNotNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[*softly][C]One [G]two x2"))
     }
 
     @Test
     fun `chords that do not match one to one light nothing`() {
-        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [F]two"))
-        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]two [C]three"))
-        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\nNo chords"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [F]two"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]two [C]three"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\nNo chords"))
     }
 
     @Test
     fun `silence inside a grid is a change and silence around it is none`() {
-        assertNotNull(sungBars("{start_of_grid: A}\n| N.C. | C | G | N.C. |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]two"))
-        assertNotNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [N.C.]two [G]three"))
-        assertNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]three"))
+        assertNotNull(sungBars("{start_of_grid: A}\n| N.C. | C | G | N.C. |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]two"))
+        assertNotNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [N.C.]two [G]three"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]three"))
     }
 
     /** Each sung section of [text] matched to the bars of its play. */
@@ -102,7 +102,7 @@ class ChordProSungBarsTest {
 
     @Test
     fun `a restated chord opening a line takes the last row start that leaves one for each chord after it`() {
-        val grid = "{start_of_grid: A}\n| C | C |\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n"
+        val grid = "{start_of_grid: A}\n| C | C |\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n"
         val bars = assertNotNull(sungBars(grid + "[C]One\n[C]Two [G]three"))
         assertEquals(listOf(listOf(0, 0, 0, 2), listOf(1, 0, 2, 3), listOf(1, 1, 3, 4)), bars.chords.map { it.named() })
         val unsplit = assertNotNull(sungBars(grid + "[C]One [C]two [G]three"))

@@ -19,8 +19,8 @@ class SongSungLinesTest {
     private val text = listOf(
         "{title: Song}",
         "{start_of_intro}", "{start_of_grid}", "| C . . . | G . . . | Am . F . | C . . . |", "{end_of_grid}", "{end_of_intro}", "",
-        "{start_of_chorus}", "{x_campfire_bars: Intro}", "[C]One [G]two", "[Am]Three [F]four [C]five", "{end_of_chorus}", "",
-        "{start_of_verse}", "{x_campfire_bars: Intro}", "[D]Nothing alike", "{end_of_verse}", "",
+        "{start_of_chorus}", "{x_campfire_over: Intro}", "[C]One [G]two", "[Am]Three [F]four [C]five", "{end_of_chorus}", "",
+        "{start_of_verse}", "{x_campfire_over: Intro}", "[D]Nothing alike", "{end_of_verse}", "",
         "{chorus}",
     ).joinToString("\n")
 

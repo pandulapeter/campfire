@@ -19,7 +19,7 @@ sealed interface BackingPlace {
     @Immutable
     data class Grids(val environments: List<Int>) : BackingPlace
 
-    /** The lyric section whose `{x_campfire_bars}` has the ordinal [ordinal] (`SungOver.ordinal`). */
+    /** The lyric section whose `{x_campfire_over}` has the ordinal [ordinal] (`SungOver.ordinal`). */
     @Immutable
     data class Sung(val ordinal: Int) : BackingPlace
 }

@@ -45,24 +45,42 @@ public object ChordProVocabulary {
     internal const val ABC = "abc"
 
     /**
-     * The directive naming the backing style a song plays (`{x_campfire_backing: boom-chuck}`), the one opening a style of
-     * the song's own (`{x_campfire_style: name="…"}`), and the one writing each of its tracks
-     * (`{x_campfire_track: kick: x . x .}`), see [com.pandulapeter.campfire.chordpro.backing.ChordProBacking].
+     * The directive naming the groove a song plays (`{x_campfire_backing: boom-chuck}`), the one opening a groove of the
+     * song's own (`{x_campfire_groove: name="…"}`), and the one writing each of its tracks
+     * (`{x_campfire_track: kick: x . x .}`), see [com.pandulapeter.campfire.chordpro.backing.ChordProBacking] and
+     * `documentation/BACKING_FORMAT.md`.
      */
     internal const val BACKING = "x_campfire_backing"
-    internal const val BACKING_STYLE = "x_campfire_style"
+    internal const val GROOVE = "x_campfire_groove"
     internal const val BACKING_TRACK = "x_campfire_track"
 
     /**
-     * The directive naming the grid a lyric section is sung over (`{x_campfire_bars: Intro}`, or
-     * `{x_campfire_bars: name="Intro" backing="folk" times="4"}`), its attributes, and the attribute of a `{start_of_grid}` that hides
+     * The directive naming what a lyric section is sung over (`{x_campfire_over: Intro}`, or
+     * `{x_campfire_over: name="Intro" backing="folk" times="4"}`), its attributes, and the attribute of a `{start_of_grid}` that hides
      * it (`x_campfire_hidden="true"`): stored values, see `grid/`'s `ChordProPlays`.
      */
-    internal const val BARS = "x_campfire_bars"
-    internal const val BARS_NAME = "name"
-    internal const val BARS_BACKING = "backing"
-    internal const val BARS_TIMES = "times"
+    internal const val OVER = "x_campfire_over"
+    internal const val OVER_NAME = "name"
+    internal const val OVER_BACKING = "backing"
+    internal const val OVER_TIMES = "times"
     internal const val HIDDEN = "x_campfire_hidden"
+
+    /**
+     * The pre-release spellings of [GROOVE] and [OVER], which the owner's own songs and grooves of the week before the
+     * format shipped hold: read as the names they became ([ChordProDirectives] reads every directive name through this),
+     * never written, so any line rewritten takes the released name. Stored values: never removed, never reused.
+     */
+    internal val preReleaseAliases = mapOf(
+        "x_campfire_style" to GROOVE,
+        "x_campfire_bars" to OVER,
+    )
+
+    /**
+     * Whether [text] may hold the directive [name], in any case and in either spelling ([preReleaseAliases]): the cheap
+     * search a reader makes before it walks a long text for it.
+     */
+    internal fun mayHold(text: String, name: String): Boolean =
+        text.contains(name, ignoreCase = true) || preReleaseAliases.any { (alias, released) -> released == name && text.contains(alias, ignoreCase = true) }
 
     /** The signs that may follow a note letter: the ASCII ones a file is written with and the typographic ones it may hold. */
     internal const val ACCIDENTALS = "#b♯♭"

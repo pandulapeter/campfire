@@ -25,12 +25,12 @@ class ChordProBackingStyleWritersTest {
     private val song = listOf(
         "{title: Song}",
         "{x_campfire_backing: Rock}",
-        "{x_campfire_style: name=\"Rock\" time=\"4/4\" part='verse'}",
+        "{x_campfire_groove: name=\"Rock\" time=\"4/4\" part='verse'}",
         kick,
         comment,
         bass,
         pad,
-        "{x_campfire_style: name=\"Waltz\" time=\"3/4\"}",
+        "{x_campfire_groove: name=\"Waltz\" time=\"3/4\"}",
         "{x_campfire_track: bass: R . .}",
         "",
         "[G]Words",
@@ -89,28 +89,28 @@ class ChordProBackingStyleWritersTest {
 
     @Test
     fun `a style line of a bare name or of no name attribute gets one`() {
-        val bare = "{x_campfire_style: Rock}\n$kick"
-        assertEquals("{x_campfire_style: name=\"Pop\"}\n$kick", ChordProBacking.withStyleRenamed(bare, "Rock", "Pop"))
-        val unnamed = "{x_campfire_style: time=\"3/4\"}\n$kick"
-        assertEquals("{x_campfire_style: name=\"Pop\" time=\"3/4\"}\n$kick", ChordProBacking.withStyleRenamed(unnamed, "", "Pop"))
+        val bare = "{x_campfire_groove: Rock}\n$kick"
+        assertEquals("{x_campfire_groove: name=\"Pop\"}\n$kick", ChordProBacking.withStyleRenamed(bare, "Rock", "Pop"))
+        val unnamed = "{x_campfire_groove: time=\"3/4\"}\n$kick"
+        assertEquals("{x_campfire_groove: name=\"Pop\" time=\"3/4\"}\n$kick", ChordProBacking.withStyleRenamed(unnamed, "", "Pop"))
     }
 
     @Test
     fun `a bare name is renamed in place and other bare attributes are kept as written`() {
-        val bare = "{x_campfire_style: name=Rock time=3/4 part=verse}\n$kick"
-        assertEquals("{x_campfire_style: name=\"Pop\" time=3/4 part=verse}\n$kick", ChordProBacking.withStyleRenamed(bare, "Rock", "Pop"))
+        val bare = "{x_campfire_groove: name=Rock time=3/4 part=verse}\n$kick"
+        assertEquals("{x_campfire_groove: name=\"Pop\" time=3/4 part=verse}\n$kick", ChordProBacking.withStyleRenamed(bare, "Rock", "Pop"))
     }
 
     @Test
     fun `a changed meter keeps a bare attribute as written`() {
-        val text = "{x_campfire_style: name=Rock part=verse}\n$kick"
+        val text = "{x_campfire_groove: name=Rock part=verse}\n$kick"
         val style = ChordProBacking.styleIn(text, "Rock")!!
-        assertEquals("{x_campfire_style: name=\"Rock\" time=\"3/4\" part=verse}\n$kick", ChordProBacking.withStyle(text, style.copy(beats = 3)))
+        assertEquals("{x_campfire_groove: name=\"Rock\" time=\"3/4\" part=verse}\n$kick", ChordProBacking.withStyle(text, style.copy(beats = 3)))
     }
 
     @Test
     fun `a rename renames every style line of the name`() {
-        val twice = song.replace("{x_campfire_style: name=\"Waltz\" time=\"3/4\"}", "{x_campfire_style: name=\"Rock\" part=\"chorus\" feel=loose}")
+        val twice = song.replace("{x_campfire_groove: name=\"Waltz\" time=\"3/4\"}", "{x_campfire_groove: name=\"Rock\" part=\"chorus\" feel=loose}")
         val expected = twice
             .replace("{x_campfire_backing: Rock}", "{x_campfire_backing: Pop}")
             .replace("name=\"Rock\" time=\"4/4\"", "name=\"Pop\" time=\"4/4\"")
@@ -120,7 +120,7 @@ class ChordProBackingStyleWritersTest {
 
     @Test
     fun `a rename never brings a shadowed style forward`() {
-        val twice = "{x_campfire_style: Rock}\n$kick\n{x_campfire_style: name=\"Rock\" part=\"chorus\"}\n$bass"
+        val twice = "{x_campfire_groove: Rock}\n$kick\n{x_campfire_groove: name=\"Rock\" part=\"chorus\"}\n$bass"
         assertNull(ChordProBacking.styleIn(ChordProBacking.withStyleRenamed(twice, "Rock", "Pop"), "Rock"))
     }
 
@@ -134,7 +134,7 @@ class ChordProBackingStyleWritersTest {
     @Test
     fun `a removed style takes its lines and the backing line naming it`() {
         val expected = song.replace("{x_campfire_backing: Rock}\n", "")
-            .replace("{x_campfire_style: name=\"Rock\" time=\"4/4\" part='verse'}\n$kick\n$comment\n$bass\n$pad\n", "")
+            .replace("{x_campfire_groove: name=\"Rock\" time=\"4/4\" part='verse'}\n$kick\n$comment\n$bass\n$pad\n", "")
         assertWritesOnce(expected) { ChordProBacking.withoutStyle(it, "Rock") }
         val removed = ChordProBacking.withoutStyle(song, "Rock")
         assertNull(styleNameOf(removed))
@@ -143,7 +143,7 @@ class ChordProBackingStyleWritersTest {
 
     @Test
     fun `removing a style the song does not play keeps the backing line and the other style`() {
-        assertWritesOnce(song.replace("\n{x_campfire_style: name=\"Waltz\" time=\"3/4\"}\n{x_campfire_track: bass: R . .}", "")) {
+        assertWritesOnce(song.replace("\n{x_campfire_groove: name=\"Waltz\" time=\"3/4\"}\n{x_campfire_track: bass: R . .}", "")) {
             ChordProBacking.withoutStyle(it, "Waltz")
         }
         assertEquals(rock, ChordProBacking.styleIn(ChordProBacking.withoutStyle(song, "Waltz"), "Rock"))
@@ -151,8 +151,8 @@ class ChordProBackingStyleWritersTest {
 
     @Test
     fun `every style of the name is removed`() {
-        val twice = "{x_campfire_style: A}\n$kick\n{x_campfire_style: B}\n$bass\n{x_campfire_style: A}\n$pad"
-        assertEquals("{x_campfire_style: B}\n$bass", ChordProBacking.withoutStyle(twice, "A"))
+        val twice = "{x_campfire_groove: A}\n$kick\n{x_campfire_groove: B}\n$bass\n{x_campfire_groove: A}\n$pad"
+        assertEquals("{x_campfire_groove: B}\n$bass", ChordProBacking.withoutStyle(twice, "A"))
     }
 
     @Test

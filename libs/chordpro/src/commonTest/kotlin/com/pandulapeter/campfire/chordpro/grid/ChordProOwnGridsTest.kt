@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 
 class ChordProOwnGridsTest {
 
-    private val song = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}\n\n{x_campfire_bars: name=\"Gone\" backing=\"folk\"}\n" +
+    private val song = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}\n\n{x_campfire_over: name=\"Gone\" backing=\"folk\"}\n" +
         "[G]Three\n[C]four\n\n{start_of_chorus}\n[D]Five\n{end_of_chorus}"
 
     private fun verseBars(label: String = "Verse") = NewGridSection(label = label, bars = listOf(listOf(listOf("G")), listOf(listOf("C"))))
@@ -25,7 +25,7 @@ class ChordProOwnGridsTest {
         val sections = ChordProSungSections.sectionsOf(song)
         assertEquals(listOf(0, 1), ChordProOwnGrids.sharingChordsWith(sections, sections[0]))
         assertEquals(listOf(2), ChordProOwnGrids.sharingChordsWith(sections, sections[2]))
-        val sung = ChordProSungSections.sectionsOf("{start_of_grid: A}\n| G | C |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[G]One [C]two\n\n[G]Three [C]four")
+        val sung = ChordProSungSections.sectionsOf("{start_of_grid: A}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: A}\n[G]One [C]two\n\n[G]Three [C]four")
         assertEquals(listOf(2), ChordProOwnGrids.sharingChordsWith(sung, sung[1]))
         assertEquals(emptyList(), ChordProOwnGrids.sharingChordsWith(ChordProSungSections.sectionsOf("No chords"), ChordProSungSections.sectionsOf("No chords")[0]))
     }
@@ -48,11 +48,11 @@ class ChordProOwnGridsTest {
 
     @Test
     fun `a hidden grid goes before the directive heading a paragraph and its name is made unique`() {
-        val text = "{start_of_grid: Verse}\n| D |\n{end_of_grid}\n\n{x_campfire_bars: Nothing}\n[G]One [C]two"
+        val text = "{start_of_grid: Verse}\n| D |\n{end_of_grid}\n\n{x_campfire_over: Nothing}\n[G]One [C]two"
         val written = ChordProOwnGrids.withOwnGrids(text, listOf(OwnGrid(verseBars(), sections = listOf(1))))
         assertEquals(listOf("Verse", "Verse 2"), ChordProGridSections.sectionsOf(written).map { it.label })
         val lines = written.lines()
-        assertTrue(lines.lastIndexOf("{end_of_grid}") < lines.indexOfFirst { it.startsWith("{x_campfire_bars") }, written)
+        assertTrue(lines.lastIndexOf("{end_of_grid}") < lines.indexOfFirst { it.startsWith("{x_campfire_over") }, written)
         assertEquals(listOf(1), ChordProSungSections.sectionsOf(written).map { it.grid })
     }
 

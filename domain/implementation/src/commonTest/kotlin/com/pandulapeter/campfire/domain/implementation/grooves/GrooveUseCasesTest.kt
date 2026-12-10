@@ -40,7 +40,7 @@ class GrooveUseCasesTest {
     fun `a save over a groove its file no longer holds as opened writes nothing`() = runTest {
         val save = SaveGrooveUseCaseImpl(repository)
         val opened = assertNotNull(save(FOLK, fileName = null, expectedText = null))
-        repository.files[opened.fileName] = "{x_campfire_style: name=\"Folk strum\" time=\"3/4\"}\n"
+        repository.files[opened.fileName] = "{x_campfire_groove: name=\"Folk strum\" time=\"3/4\"}\n"
 
         assertNull(save(FOLK.copy(beats = 6), fileName = opened.fileName, expectedText = opened.text))
         assertNull(save(FOLK.copy(beats = 6), fileName = "gone.groove", expectedText = opened.text))

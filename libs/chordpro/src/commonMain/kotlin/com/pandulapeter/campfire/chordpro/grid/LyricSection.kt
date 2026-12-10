@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   file writes once, grids' and empty ones' included: what [ChordProSungSections.withSungOver] takes.
  * @param label The label the song gives it (a recall's own, else its chorus's), or null where it gives none.
  * @param lines The chords of each of its lines that have any, in order, as written (annotations and marks left out).
- * @param sungOver What its `{x_campfire_bars}` says, or null where it has none.
+ * @param sungOver What its `{x_campfire_over}` says, or null where it has none.
  * @param grid The environment of the grid [sungOver] names, or null where it names none that is there.
  * @param matchingGrids The song's grids (hidden ones included) whose chord changes, played some times in a row, are
  *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, in the order the

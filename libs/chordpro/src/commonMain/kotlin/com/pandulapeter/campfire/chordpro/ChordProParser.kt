@@ -38,7 +38,8 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.abc.AbcLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BARS
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
@@ -78,11 +79,11 @@ public object ChordProParser {
     public fun parse(text: String, notation: ChordNotation = ChordNotation.STANDARD): ChordProSong = ChordProNotation.normalized(parseAsWritten(text), notation)
 
     /** The song with every chord spelled the way its file spells it. */
-    internal fun parseAsWritten(text: String): ChordProSong = readAsWritten(text, recordsGroups = text.contains(BARS, ignoreCase = true)).first
+    internal fun parseAsWritten(text: String): ChordProSong = readAsWritten(text, recordsGroups = ChordProVocabulary.mayHold(text, OVER)).first
 
     /**
      * [parseAsWritten]'s song and its sections as the file writes each once ([SectionGroup]), the pieces of one being its
-     * blocks in the song's top-level [ChordProSong.blocks]: what a text edit of a section's `{x_campfire_bars}` finds it by.
+     * blocks in the song's top-level [ChordProSong.blocks]: what a text edit of a section's `{x_campfire_over}` finds it by.
      * Without [recordsGroups] the list is empty and no section is sung over: a group a section holds until the parse
      * ends, and a song of hundreds of thousands of them runs Android's heap out where only its blocks fit, so only a text
      * that names the directive pays for them.
@@ -328,7 +329,7 @@ public object ChordProParser {
             ChordProImageDirectives.IMAGE -> images.read(directive.value)?.let(section::addBlock)
             "new_song", "ns" -> Unit // Splitting is ChordProSplitter's job.
             // The section's, never metadata; one inside notation handed to another program is that program's text.
-            BARS -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
+            OVER -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
             // Not the section's: each colour holds from here on, across sections, until another one changes it.
             CHORD_COLOUR -> section.chordColor = ChordProColors.parse(directive.value)
             TEXT_COLOUR -> section.textColor = ChordProColors.parse(directive.value)

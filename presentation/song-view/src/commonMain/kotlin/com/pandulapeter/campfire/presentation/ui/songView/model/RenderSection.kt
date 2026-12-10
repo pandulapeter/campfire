@@ -151,7 +151,7 @@ sealed interface RenderSection {
         /** Choruses (and their recalls) are drawn on a raised card so that they stand out. */
         val isOnCard: Boolean,
         /**
-         * The ordinal of the `{x_campfire_bars}` of a lyric section sung over a grid (`SungOver.ordinal`), whose heading
+         * The ordinal of the `{x_campfire_over}` of a lyric section sung over a grid (`SungOver.ordinal`), whose heading
          * plays it; null for any other, and for the rest of a section something cut, which its first piece heads.
          */
         val sung: Int? = null,

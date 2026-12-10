@@ -92,7 +92,8 @@ public object ChordProDirectives {
         while (index < closeIndex && trimmedLine[index].isDirectiveNameCharacter) index++
         if (index == nameStartIndex) return null
         val nameEndIndex = index
-        val writtenName = withBritishColour(trimmedLine.substring(nameStartIndex, nameEndIndex).lowercase())
+        val lowercaseName = trimmedLine.substring(nameStartIndex, nameEndIndex).lowercase()
+        val writtenName = ChordProVocabulary.preReleaseAliases[lowercaseName] ?: withBritishColour(lowercaseName)
         // A negated selector holds wherever nothing matches the selector, which in Campfire is everywhere, so the
         // directive is read as the one it is written on. A `!` anywhere else is not part of a directive name.
         val name = if ('!' in writtenName) negatedSelectorBase(writtenName) ?: return null else writtenName

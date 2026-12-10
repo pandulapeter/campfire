@@ -10,12 +10,12 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProTime
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYLE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import kotlin.math.roundToInt
 
 /**
- * The `{x_campfire_style: name="…" time="3/4"}` line opening a backing style, read and written. Its value is attributes,
- * their values quoted or bare as ChordPro writes them, or a name written as no attributes (`{x_campfire_style: Driving
+ * The `{x_campfire_groove: name="…" time="3/4"}` line opening a backing style, read and written. Its value is attributes,
+ * their values quoted or bare as ChordPro writes them, or a name written as no attributes (`{x_campfire_groove: Driving
  * rock}`); an attribute but `name`, `time`, and `swing` (a later version's), and a bare word among them, is kept as
  * written when the line is rewritten. Only reading takes bare values: every value written is quoted. `swing` is the
  * share of a triplet's delay the off-beat is moved by, a decimal from 0 to 1 ([BackingStyle.swing] in hundredths),
@@ -91,7 +91,7 @@ internal object BackingStyleLines {
 
     private fun nameAttribute(name: String) = "$NAME=" + if ('"' in name) "'$name'" else "\"$name\""
 
-    private fun line(attributes: List<String>) = attributes.joinToString(" ", prefix = "{$BACKING_STYLE: ", postfix = "}")
+    private fun line(attributes: List<String>) = attributes.joinToString(" ", prefix = "{$GROOVE: ", postfix = "}")
 
     /**
      * The attributes [value] is written as, as ChordPro writes them: each a name, an `=`, and a value in either quotes or

@@ -31,9 +31,9 @@ class ChordProPlaysTest {
     fun `a sung section plays its grid again at its place`() {
         val plays = plays(
             "{start_of_grid: Intro}", "| C | G |", "{end_of_grid}",
-            "", "{x_campfire_bars: intro }", "[C]One",
+            "", "{x_campfire_over: intro }", "[C]One",
             "", "{start_of_grid: Outro}", "| F |", "{end_of_grid}",
-            "", "{start_of_verse}", "{x_campfire_bars: name=\"INTRO\" backing=\"folk\"}", "[C]Two", "{end_of_verse}",
+            "", "{start_of_verse}", "{x_campfire_over: name=\"INTRO\" backing=\"folk\"}", "[C]Two", "{end_of_verse}",
         )
         assertEquals(listOf(0 to null, 0 to 0, 1 to null, 0 to 1), plays.named())
         assertEquals(listOf(null, null, null, "folk"), plays.map { it.groove })
@@ -52,21 +52,21 @@ class ChordProPlaysTest {
             "{start_of_intro}", "{start_of_grid: Riff}", "| C |", "{end_of_grid}", "{end_of_intro}",
             "{start_of_grid: Intro}", "| D |", "{end_of_grid}",
             "{start_of_grid: Intro}", "| E |", "{end_of_grid}",
-            "", "{x_campfire_bars: Intro}", "[D]Words",
+            "", "{x_campfire_over: Intro}", "[D]Words",
         )
         assertEquals(listOf(0 to null, 1 to null, 2 to null, 1 to 0), plays.named())
     }
 
     @Test
     fun `a name matching no grid plays nothing`() {
-        assertEquals(listOf(0 to null), plays("{start_of_grid: Intro}", "| C |", "{end_of_grid}", "", "{x_campfire_bars: Bridge}", "[C]Words").named())
+        assertEquals(listOf(0 to null), plays("{start_of_grid: Intro}", "| C |", "{end_of_grid}", "", "{x_campfire_over: Bridge}", "[C]Words").named())
     }
 
     @Test
     fun `a hidden grid plays only where it is sung over`() {
         val plays = plays(
             "{start_of_grid: label=\"Verse\" x_campfire_hidden=\"true\"}", "| C | G |", "{end_of_grid}",
-            "", "{x_campfire_bars: Verse}", "[C]One", "", "{x_campfire_bars: Verse}", "[C]Two",
+            "", "{x_campfire_over: Verse}", "[C]One", "", "{x_campfire_over: Verse}", "[C]Two",
         )
         assertEquals(listOf(0 to 0, 0 to 1), plays.named())
         assertTrue(plays.all { it.grid.isHidden })
@@ -77,18 +77,18 @@ class ChordProPlaysTest {
     fun `a recalled chorus sung over a grid plays it again and a recalled grid does not`() {
         val plays = plays(
             "{start_of_grid: Intro}", "| C |", "{end_of_grid}",
-            "{start_of_chorus}", "{x_campfire_bars: Intro}", "[C]Sung", "{end_of_chorus}",
+            "{start_of_chorus}", "{x_campfire_over: Intro}", "[C]Sung", "{end_of_chorus}",
             "{start_of_chorus: Solo}", "{start_of_grid}", "| D |", "{end_of_grid}", "{end_of_chorus}",
             "{chorus}",
         )
         assertEquals(listOf(0 to null, 0 to 0, 1 to null), plays.named())
-        val sungAgain = plays("{start_of_grid: Intro}", "| C |", "{end_of_grid}", "{start_of_chorus}", "{x_campfire_bars: Intro}", "[C]Sung", "{end_of_chorus}", "{chorus}")
+        val sungAgain = plays("{start_of_grid: Intro}", "| C |", "{end_of_grid}", "{start_of_chorus}", "{x_campfire_over: Intro}", "[C]Sung", "{end_of_chorus}", "{chorus}")
         assertEquals(listOf(0 to null, 0 to 0, 0 to 0), sungAgain.named())
     }
 
     @Test
     fun `a section holding a grid of its own ignores its directive`() {
-        val plays = plays("{start_of_grid: Intro}", "| C |", "{end_of_grid}", "{start_of_verse}", "{x_campfire_bars: Intro}", "[C]Words", "{start_of_grid}", "| D |", "{end_of_grid}", "{end_of_verse}")
+        val plays = plays("{start_of_grid: Intro}", "| C |", "{end_of_grid}", "{start_of_verse}", "{x_campfire_over: Intro}", "[C]Words", "{start_of_grid}", "| D |", "{end_of_grid}", "{end_of_verse}")
         assertEquals(listOf(0 to null, 1 to null), plays.named())
     }
 
@@ -103,7 +103,7 @@ class ChordProPlaysTest {
     @Test
     fun `a play holds at most the bars a grid is heard for`() {
         val bars = "| C ".repeat(1_000) + "|"
-        val plays = plays("{start_of_grid: A}", bars, "{end_of_grid}", "", "{x_campfire_bars: name=\"A\" times=\"16\"}", "[C]One")
+        val plays = plays("{start_of_grid: A}", bars, "{end_of_grid}", "", "{x_campfire_over: name=\"A\" times=\"16\"}", "[C]One")
         assertEquals(MAX_BARS, plays.last().bars.size)
     }
 }

@@ -83,7 +83,7 @@ class ChordProBackingStyleNameTest {
         val start = "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"
         val text = listOf(
             "{x_campfire_backing: Funk}",
-            "{x_campfire_style: name=\"Funk\"}",
+            "{x_campfire_groove: name=\"Funk\"}",
             "{x_campfire_track: kick: x . x .}",
             start,
             "| G |",
@@ -101,7 +101,7 @@ class ChordProBackingStyleNameTest {
     fun `a style line typed by hand is found and edited by the name it is read back with`() {
         val text = listOf(
             "{x_campfire_backing: Rock [live]}",
-            "{x_campfire_style: name=\"Rock [live]\"}",
+            "{x_campfire_groove: name=\"Rock [live]\"}",
             "{x_campfire_track: kick: x . x .}",
         ).joinToString("\n")
         val style = assertNotNull(ChordProBacking.styleIn(text, "Rock [live]"))

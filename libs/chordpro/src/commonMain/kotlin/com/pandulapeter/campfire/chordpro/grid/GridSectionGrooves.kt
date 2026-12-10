@@ -81,7 +81,7 @@ internal object GridSectionGrooves {
      * [text] with every grid's start line naming the groove [from] (compared as a writer writes a name) naming [to]
      * instead, or naming none where that is null; every other line, and every other attribute, kept as written. Every
      * `{start_of_grid}` is looked at, one holding no line included, so that no grid is left naming a groove that is gone,
-     * and so is every `{x_campfire_bars}` (its `backing`).
+     * and so is every `{x_campfire_over}` (its `backing`).
      */
     fun withGroovesRenamed(text: String, from: String, to: String?): String {
         val normalized = BackingNormalization.name(from)

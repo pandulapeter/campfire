@@ -23,7 +23,7 @@ class ChordProProblemsTest {
     private fun grid(vararg lines: String) = (listOf("{start_of_grid}") + lines + "{end_of_grid}").joinToString("\n")
 
     private fun style(time: String?, vararg tracks: String) =
-        (listOf("{x_campfire_style: name=\"Rock\"" + (time?.let { " time=\"$it\"" } ?: "") + "}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n")
+        (listOf("{x_campfire_groove: name=\"Rock\"" + (time?.let { " time=\"$it\"" } ?: "") + "}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n")
 
     @Test
     fun `a song whose grid and style read as written has no problem`() {

@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
 
 /**
  * One section of a song as the file writes it once ([SectionBuilder]): every piece a comment, a break, or a recall cut it
- * into, where in the text it opened, and the `{x_campfire_bars}` lines read in it (or heading it). What a text edit of a
+ * into, where in the text it opened, and the `{x_campfire_over}` lines read in it (or heading it). What a text edit of a
  * section's directive finds the section by; never part of the model.
  *
  * @param insertAt The written line a directive of its own goes before: the one after its start line (`{start_of_verse}`,
@@ -44,7 +44,7 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
     var directiveLine: Int? = null
         private set
 
-    /** The index of every `{x_campfire_bars}` line read in it or heading it, in order, the unreadable ones included. */
+    /** The index of every `{x_campfire_over}` line read in it or heading it, in order, the unreadable ones included. */
     val directiveLines = mutableListOf<Int>()
 
     /** Where its pieces are in the song's top-level blocks, in order. */

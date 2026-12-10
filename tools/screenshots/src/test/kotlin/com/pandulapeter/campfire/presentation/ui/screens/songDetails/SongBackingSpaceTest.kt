@@ -97,7 +97,7 @@ internal class SongBackingSpaceTest {
         private val VERSES = (1..12).joinToString("\n\n") { verse ->
             """
             {start_of_verse}
-            {x_campfire_bars: $INTRO}
+            {x_campfire_over: $INTRO}
             [G]Lanterns along the [C]harbour wall $verse
             [D]glowing until the [G]morning call $verse
             {end_of_verse}

@@ -66,7 +66,7 @@ class ChordLaneTest {
 
     @Test
     fun `a section sung over a grid lights nothing on the lane while it is heard`() {
-        val text = "{start_of_grid: Intro}\n| C . | G . |\n{end_of_grid}\n\n{x_campfire_bars: Intro}\n[C]Words\n"
+        val text = "{start_of_grid: Intro}\n| C . | G . |\n{end_of_grid}\n\n{x_campfire_over: Intro}\n[C]Words\n"
         val lane = chordLaneOf(text)!!
         assertEquals(listOf(0, 1, null, null, 0), (0..4).map { lane.litBarOf(it) })
         assertEquals(null, lane.litPassOf(2))
@@ -204,7 +204,7 @@ class ChordLaneTest {
 
     @Test
     fun `a section moved into a meter its groove is not of plays the song’s groove again`() {
-        val waltz = "{x_campfire_style: name=\"Waltz\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n"
+        val waltz = "{x_campfire_groove: name=\"Waltz\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n"
         val text = waltz + "{start_of_grid: label=\"Verse\"}\n| C . |\n{end_of_grid}\n" +
             "{time: 3/4}\n{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Waltz\"}\n| F . . |\n{end_of_grid}\n"
         val lane = chordLaneOf(text)!!

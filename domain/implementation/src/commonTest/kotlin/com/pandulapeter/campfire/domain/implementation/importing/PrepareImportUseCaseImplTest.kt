@@ -61,7 +61,7 @@ class PrepareImportUseCaseImplTest {
 
     @Test
     fun `a groove beside a song is planned as a groove and never as a song`() = runTest {
-        val groove = "{x_campfire_style: name=\"Folk strum\" time=\"4/4\"}\n{x_campfire_track: kick: x . . . x . x .}\n"
+        val groove = "{x_campfire_groove: name=\"Folk strum\" time=\"4/4\"}\n{x_campfire_track: kick: x . . . x . x .}\n"
 
         val plan = prepare()(listOf(song("song.cho"), ImportedFile("grooves/folk_strum.groove", groove.encodeToByteArray())))
 

@@ -57,7 +57,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   at its first line, each section's `SungOver` grid again at the section's first piece, a recall of a sung chorus once
   more. A play is named by its grid's `environment` and `sung` (the directive's ordinal, null at the grid's own place);
   its `bars` (the grid's `times` times, at most 4,096) are what every consumer reads, never `grid.bars`.
-- **`{x_campfire_bars}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
+- **`{x_campfire_over}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
   opened (`SectionGroup`); the first readable one counts; ignored (no `SungOver`, no ordinal) in a section holding a
   grid line. Ordinals count the directives that took effect, in file order. `times` is 1 to 16, 1 where unreadable. A
   name is a grid's label, else for an unlabelled one its section's label, else its kind (`intro`); first match, any

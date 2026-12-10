@@ -44,7 +44,7 @@ class BackingDraftReading(val text: String) {
     /** The groove each section names on its start line, by its environment; null for one playing the song's. */
     val sectionGrooves: List<String?> by lazy { ChordProGridSections.groovesOf(text) }
 
-    /** The groove each lyric section sung over a grid names in its `{x_campfire_bars}`, each once. */
+    /** The groove each lyric section sung over a grid names in its `{x_campfire_over}`, each once. */
     val sungGrooves: List<String> by lazy { ChordProSungSections.groovesOf(text) }
 
     /** The lyric sections of [text] in the order they are sung, each with the grid it is sung over ([ChordProSungSections.sectionsOf]). */

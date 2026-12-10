@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYLE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
@@ -50,7 +50,7 @@ public object ChordProProblems {
                         grid?.end()
                         grid = GridProblems(GridShapes.marginsOf(directive.value), problems)
                     }
-                    if (directive.name == BACKING_STYLE || directive.name == BACKING_TRACK) backingLine(scanned, lineStart, backing)
+                    if (directive.name == GROOVE || directive.name == BACKING_TRACK) backingLine(scanned, lineStart, backing)
                 }
                 scanned.environment == GRID -> grid?.line(scanned.raw, lineStart)
             }
@@ -102,7 +102,7 @@ public object ChordProProblems {
         val value = written?.first.orEmpty()
         val valueOffset = written?.second ?: lineStart
         val indent = scanned.raw.indexOfFirst { !it.isWhitespace() }
-        if (scanned.directive?.name == BACKING_STYLE) {
+        if (scanned.directive?.name == GROOVE) {
             backing.styleLine(value, valueOffset)
         } else {
             backing.trackLine(value, valueOffset, lineStart + indent..lineStart + indent + scanned.trimmed.length - 1)

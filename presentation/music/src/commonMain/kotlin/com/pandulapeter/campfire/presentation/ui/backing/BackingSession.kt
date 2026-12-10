@@ -78,7 +78,7 @@ class BackingSession(
     }
 
     /**
-     * Gives the lyric section whose `{x_campfire_bars}` is [ordinal] a copy of [choice]'s groove, or its grid's where that
+     * Gives the lyric section whose `{x_campfire_over}` is [ordinal] a copy of [choice]'s groove, or its grid's where that
      * is null, as [pickForSection] gives a grid's section one. Breadcrumb: the [tab], or that its groove was cleared.
      */
     fun pickForSung(ordinal: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {

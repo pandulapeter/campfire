@@ -27,7 +27,7 @@ class SungLinePlacesTest {
 
     private val text = listOf(
         "{start_of_grid: label=\"Intro\"}", "| C | G | C |", "{end_of_grid}", "",
-        "{start_of_chorus}", "{x_campfire_bars: Intro}", "[C]One", "[G]", "[C]Three", "{end_of_chorus}", "",
+        "{start_of_chorus}", "{x_campfire_over: Intro}", "[C]One", "[G]", "[C]Three", "{end_of_chorus}", "",
         "{start_of_verse}", "Not sung over anything", "{end_of_verse}", "",
         "{chorus}",
     ).joinToString("\n")

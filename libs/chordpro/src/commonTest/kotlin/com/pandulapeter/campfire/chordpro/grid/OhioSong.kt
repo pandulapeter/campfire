@@ -32,7 +32,7 @@ internal object OhioSong {
             "{end_of_intro}",
             "",
             "{start_of_verse}",
-            "{x_campfire_bars: Intro}",
-        ) + verse + listOf("{end_of_verse}", "", "{x_campfire_bars: Intro}") + verse
+            "{x_campfire_over: Intro}",
+        ) + verse + listOf("{end_of_verse}", "", "{x_campfire_over: Intro}") + verse
         ).joinToString("\n")
 }

@@ -101,7 +101,7 @@ object SongBackingText {
         }
 
     /**
-     * A song's [text] with the lyric section whose `{x_campfire_bars}` is [sung] (its ordinal) playing [choice], or its
+     * A song's [text] with the lyric section whose `{x_campfire_over}` is [sung] (its ordinal) playing [choice], or its
      * grid's groove where that is null, written into the directive's `backing` as [withSectionGroove] writes a grid's.
      */
     fun withSungGroove(text: String, sung: Int, choice: GrooveChoice?): String {

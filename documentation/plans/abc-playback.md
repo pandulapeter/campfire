@@ -105,7 +105,7 @@ plan says waits for them applies from the start; Edit backing is now the song ed
   - **Its groove**: `x_campfire_backing="…"` on `{start_of_abc}`, as on `{start_of_grid}`, written by the same groove
     chip; absent, the song's groove plays. ChordPro hands a delegate only the environment's body, so abc2svg never sees
     it; another ChordPro program's reading of an unknown attribute on the start line is as unchecked as the grid's.
-  - **Sung over a tune** (if in v1, below): `{x_campfire_bars: <name>}`, `times` and `backing` included, the name being
+  - **Sung over a tune** (if in v1, below): `{x_campfire_over: <name>}`, `times` and `backing` included, the name being
     the tune's `{start_of_abc: label=…}`, else its first `T:`. **A grid answering to the name wins**, so no file already
     written changes what it plays.
 - An older version, or another program, draws the tune and plays nothing of it: it plays less and loses nothing. The

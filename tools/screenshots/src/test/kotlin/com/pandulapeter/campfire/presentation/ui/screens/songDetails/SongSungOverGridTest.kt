@@ -112,7 +112,7 @@ internal class SongSungOverGridTest {
         private val VERSE_TEXT = (1..VERSES).joinToString("\n\n") { verse ->
             """
             {start_of_verse}
-            {x_campfire_bars: $INTRO}
+            {x_campfire_over: $INTRO}
             [G]Paper boats on the [C]${lineOf(verse, 1)}
             [D]drifting past the old [G]${lineOf(verse, 2)}
             {end_of_verse}

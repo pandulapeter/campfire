@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 
 class SongPartTest {
 
-    private val song = "{start_of_grid: Intro}\n| G | C |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_bars: name=\"Intro\" times=\"2\" backing=\"folk\"}\n" +
+    private val song = "{start_of_grid: Intro}\n| G | C |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_over: name=\"Intro\" times=\"2\" backing=\"folk\"}\n" +
         "[G]One [C]two\n{end_of_verse}\n\n{start_of_verse}\n[G]Three [C]four\n{end_of_verse}\n\n{start_of_grid: Solo}\n| D |\n{end_of_grid}\n\n" +
         "[D]Five words of a paragraph\n\n{start_of_chorus}\n[D]Six\n{end_of_chorus}\n\n{chorus}"
 
@@ -56,7 +56,7 @@ class SongPartTest {
     fun `a row says the grid it is sung over with its times and its groove or no backing`() {
         assertEquals(SungBacking(grid = 0, times = 2, groove = "folk", ordinal = 0), sungBackingOf(lyrics[0], lane))
         assertEquals(SungBacking(grid = null, times = 1, groove = null, ordinal = null), sungBackingOf(lyrics[1], lane))
-        val dangling = ChordProSungSections.sectionsOf("{x_campfire_bars: Nothing}\n[C]One").single()
+        val dangling = ChordProSungSections.sectionsOf("{x_campfire_over: Nothing}\n[C]One").single()
         assertNull(sungBackingOf(dangling, lane).grid)
     }
 

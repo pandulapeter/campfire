@@ -32,7 +32,7 @@ class ArchiveEntryPolicyTest {
 
     @Test
     fun `a groove is known by its name and never taken for a text read for its bytes`() {
-        val groove = ArchiveEntryPolicy.importedFileOf("grooves/folk_strum.groove", "{x_campfire_style: name=\"Folk strum\"}\n".encodeToByteArray())
+        val groove = ArchiveEntryPolicy.importedFileOf("grooves/folk_strum.groove", "{x_campfire_groove: name=\"Folk strum\"}\n".encodeToByteArray())
 
         assertEquals("folk_strum.groove", groove.name)
         assertFalse(groove.isPlainTextByContent)

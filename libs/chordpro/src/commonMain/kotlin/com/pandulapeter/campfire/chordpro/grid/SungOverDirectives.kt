@@ -16,15 +16,15 @@ import com.pandulapeter.campfire.chordpro.grid.GridSectionLabels.quoted
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
- * The `{x_campfire_bars}` line, read and written. Its value is read as a style line's is ([BackingStyleLines]): quoted
+ * The `{x_campfire_over}` line, read and written. Its value is read as a style line's is ([BackingStyleLines]): quoted
  * attributes (`name="Intro" backing="folk" times="4"`), else the whole value is the name; any other attribute is kept as
  * written when the line is written again.
  */
 internal object SungOverDirectives {
 
-    private const val NAME = ChordProVocabulary.BARS_NAME
-    private const val BACKING = ChordProVocabulary.BARS_BACKING
-    private const val TIMES = ChordProVocabulary.BARS_TIMES
+    private const val NAME = ChordProVocabulary.OVER_NAME
+    private const val BACKING = ChordProVocabulary.OVER_BACKING
+    private const val TIMES = ChordProVocabulary.OVER_TIMES
 
     /**
      * What the directive says: the name, trimmed, the groove as a writer writes a style's name, or null for none, and how
@@ -49,7 +49,7 @@ internal object SungOverDirectives {
     /**
      * The directive naming [name] with [groove] (none where null or blank), played [times] times ([timesOf]; not written at
      * 1), in place of one whose value was [value] (null for a new one): every other attribute it wrote kept, in order. A
-     * name alone that reads back as itself is the plain value (`{x_campfire_bars: Intro}`); anything more is quoted
+     * name alone that reads back as itself is the plain value (`{x_campfire_over: Intro}`); anything more is quoted
      * attributes.
      */
     fun lineOf(name: String, groove: String?, times: Int, value: String? = null): String {
@@ -65,7 +65,7 @@ internal object SungOverDirectives {
                 listOfNotNull(cleanGroove?.let { "$BACKING=" + quoted(it) }, cleanTimes?.let { "$TIMES=" + quoted(it.toString()) })
             (own + others).joinToString(" ")
         }
-        return "{${ChordProVocabulary.BARS}: $written}"
+        return "{${ChordProVocabulary.OVER}: $written}"
     }
 
     private val OWN = setOf(NAME, BACKING, TIMES)

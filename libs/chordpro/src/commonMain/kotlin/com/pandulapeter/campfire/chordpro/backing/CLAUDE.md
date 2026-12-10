@@ -15,7 +15,7 @@ for something else.
 
 ```
 {x_campfire_backing: Driving rock}
-{x_campfire_style: name="Driving rock" time="4/4"}
+{x_campfire_groove: name="Driving rock" time="4/4"}
 {x_campfire_track: kick:          x . . . x . x .}
 {x_campfire_track: bass:          R . . R 5 . R .}
 {x_campfire_track: rhythm guitar: . . X . . . X . | . . X . X - X .}
@@ -38,8 +38,8 @@ body's start, and it splits no section wherever it stands.
   rewrites the first, and takes out the rest.
 - `x_campfire_backing="<id or name>"` on a `{start_of_grid}` (a stored value too) names the groove that section plays
   (`ChordProGridSections.withGroove`), carried by every section edit; a grid without it plays the song's. A
-  `{x_campfire_bars}`'s `backing` names a sung section's (`grid/`). Several style blocks may stand in one file.
-- `{x_campfire_style: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
+  `{x_campfire_over}`'s `backing` names a sung section's (`grid/`). Several style blocks may stand in one file.
+- `{x_campfire_groove: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
   line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
   none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
   value that is not all quoted attributes and has no `name` is the name, so `6=8 feel` and `Rock = Pop` stay names.
@@ -116,7 +116,9 @@ The first release reads every file a version after it writes, so **an app never 
 an unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
 `kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
 track's. A change that a reader of the first release could not degrade to "plays less, loses nothing" takes a new
-directive name, which that reader ignores; there is no version marker. Fills, the strum strokes, and swing were added
+directive name, which that reader ignores; there is no version marker. The pre-release names `x_campfire_style` and
+`x_campfire_bars` are read as `x_campfire_groove` and `x_campfire_over` (`ChordProVocabulary.preReleaseAliases`,
+applied where every directive name is read), never written: a line rewritten takes the released name. Fills, the strum strokes, and swing were added
 so (`ChordProBackingFeelTest`). A style's parts and their chain were dropped (a
 section picks its groove): a file holding several style lines of one name plays the first, the rest kept, renamed, and
 removed with it.

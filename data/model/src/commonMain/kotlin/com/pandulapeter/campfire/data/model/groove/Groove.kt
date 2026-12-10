@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.data.model.groove
 
 /**
  * One `*.groove` file in the library: a backing style the user saved, so that any song can use it. The file holds the
- * style block alone, an `{x_campfire_style}` line and its `{x_campfire_track}` lines, as `:libs:chordpro`'s
+ * style block alone, an `{x_campfire_groove}` line and its `{x_campfire_track}` lines, as `:libs:chordpro`'s
  * `ChordProBacking.linesOf` writes them, which [text] is; a song using it copies the block into its own file.
  */
 data class Groove(

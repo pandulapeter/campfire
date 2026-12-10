@@ -30,12 +30,12 @@ class BackingSectionGroovesTest {
 
     private val songStyle = arrayOf(
         "{x_campfire_backing: Kick}",
-        "{x_campfire_style: name=\"Kick\"}",
+        "{x_campfire_groove: name=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
-        "{x_campfire_style: name=\"Pad\"}",
+        "{x_campfire_groove: name=\"Pad\"}",
         "{x_campfire_track: pad: ~}",
         "{x_campfire_track: bass: R . . .}",
-        "{x_campfire_style: name=\"Waltz pad\" time=\"3/4\"}",
+        "{x_campfire_groove: name=\"Waltz pad\" time=\"3/4\"}",
         "{x_campfire_track: pad: ~}",
     )
 

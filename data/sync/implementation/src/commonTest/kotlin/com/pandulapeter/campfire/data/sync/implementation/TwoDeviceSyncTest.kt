@@ -83,15 +83,15 @@ abstract class TwoDeviceSyncTest {
     fun `a groove saved on one device reaches the other in its own folder and its deletion follows`() = cloudTest {
         val groove = SyncKey(kind = LibraryCollections.GROOVES, name = "folk.groove")
         val (a, b) = devicesInStep()
-        a.library.files[groove] = "{x_campfire_style: name=\"Folk\"}".encodeToByteArray()
+        a.library.files[groove] = "{x_campfire_groove: name=\"Folk\"}".encodeToByteArray()
         a.sync(cloud)
         b.sync(cloud)
-        assertEquals("{x_campfire_style: name=\"Folk\"}", b.contents["folk.groove"])
+        assertEquals("{x_campfire_groove: name=\"Folk\"}", b.contents["folk.groove"])
         assertTrue(cloud.view().files.any { it.first == groove }, "The groove in the cloud folder's grooves")
-        b.library.files[groove] = "{x_campfire_style: name=\"Folk\" time=\"3/4\"}".encodeToByteArray()
+        b.library.files[groove] = "{x_campfire_groove: name=\"Folk\" time=\"3/4\"}".encodeToByteArray()
         b.sync(cloud)
         a.sync(cloud)
-        assertEverywhere(sharedContents() + ("folk.groove" to "{x_campfire_style: name=\"Folk\" time=\"3/4\"}"), a, b)
+        assertEverywhere(sharedContents() + ("folk.groove" to "{x_campfire_groove: name=\"Folk\" time=\"3/4\"}"), a, b)
 
         a.library.files -= groove
         a.sync(cloud)
@@ -724,8 +724,8 @@ abstract class TwoDeviceSyncTest {
         val SHARED_SONG = sharedEntry(shareId = "songshare0000001", kind = SharedLinkKind.SONG, fileName = "song_1.cho", title = "Song 1")
         val FOLK_GROOVE = SyncKey(kind = LibraryCollections.GROOVES, name = "folk.groove")
         val WALTZ_GROOVE = SyncKey(kind = LibraryCollections.GROOVES, name = "waltz.groove")
-        const val FOLK = "{x_campfire_style: name=\"Folk\"}\n{x_campfire_track: kick: x . x .}\n"
-        const val WALTZ = "{x_campfire_style: name=\"Waltz\"}\n{x_campfire_track: kick: x . x .}\n"
+        const val FOLK = "{x_campfire_groove: name=\"Folk\"}\n{x_campfire_track: kick: x . x .}\n"
+        const val WALTZ = "{x_campfire_groove: name=\"Waltz\"}\n{x_campfire_track: kick: x . x .}\n"
     }
 }
 

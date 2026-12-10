@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
 
 /**
- * A text's lyric sections and the `{x_campfire_bars}` each is sung over, read and edited. A directive belongs to the
+ * A text's lyric sections and the `{x_campfire_over}` each is sung over, read and edited. A directive belongs to the
  * section it stands in, else to the next one opened, so a section's own is written as its first line (after its
  * `{start_of_…}`), or as the line heading an unnamed paragraph. Every edit keeps every line it does not touch.
  */
@@ -143,7 +143,7 @@ public object ChordProSungSections {
     }
 
     /**
-     * The groove every `{x_campfire_bars}` of [text] names, in order, each once: grooves a section plays, which a groove
+     * The groove every `{x_campfire_over}` of [text] names, in order, each once: grooves a section plays, which a groove
      * nothing plays any longer is not.
      */
     public fun groovesOf(text: String): List<String> = ChordProLineScanner.read(text)
@@ -183,7 +183,7 @@ public object ChordProSungSections {
     }
 
     private fun ChordProLineScanner.ScannedLine.barsDirective() =
-        directive?.takeIf { !isSourceComment && !isDelegated && it.name == ChordProVocabulary.BARS }
+        directive?.takeIf { !isSourceComment && !isDelegated && it.name == ChordProVocabulary.OVER }
 
     /** [text] parsed once, in the app's chord notation, with its sections as the file writes each once. */
     private class Reading(text: String) {

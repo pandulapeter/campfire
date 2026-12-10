@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
  * The Backing screen's draft, a ChordPro text of a header (`{tempo}`, `{time}`), its sections (labelled grids), and the
- * style it plays as a copy of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block under it), read and
+ * style it plays as a copy of its own (`{x_campfire_backing}` naming the `{x_campfire_groove}` block under it), read and
  * written through `:libs:chordpro` alone, so that the screen and `backingLoopOf` read the same text the same way.
  */
 object BackingDraftText {
@@ -71,7 +71,7 @@ object BackingDraftText {
     }
 
     /**
-     * [text] with the lyric section whose `{x_campfire_bars}` is [ordinal] playing a copy of [style] (its directive's
+     * [text] with the lyric section whose `{x_campfire_over}` is [ordinal] playing a copy of [style] (its directive's
      * `backing`), or its grid's groove where that is null, as [withSectionGroove] gives a grid's section one.
      */
     fun withSungSectionGroove(text: String, ordinal: Int, style: BackingStyle?): String {

@@ -493,13 +493,13 @@ internal class BackingFlowTest {
 
     /** A draft whose style is a kick of two bars of eight steps, then a strummed guitar, which the grid cannot edit. */
     private fun lockedLastDraft() = draftOf(
-        "{x_campfire_style: name=\"Locked last\" time=\"4/4\"}\n" +
+        "{x_campfire_groove: name=\"Locked last\" time=\"4/4\"}\n" +
             "{x_campfire_track: kick: x . . . x . . . | x . x . x . . .}\n{x_campfire_track: guitar: strum}",
     )
 
     /** A draft whose style is a bass of two bars of eight steps, wider than a phone's grid. */
     private fun twoBarBassDraft() = draftOf(
-        "{x_campfire_style: name=\"Two bars\" time=\"4/4\"}\n{x_campfire_track: bass: R . . . 5 . . . | R . 3 . 5 . . .}",
+        "{x_campfire_groove: name=\"Two bars\" time=\"4/4\"}\n{x_campfire_track: bass: R . . . 5 . . . | R . 3 . 5 . . .}",
     )
 
     private fun draftOf(styles: String) =

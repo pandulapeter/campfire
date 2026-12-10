@@ -242,7 +242,7 @@ internal class BackingGroovesTest {
 
     private fun AppTestScope.grooveFiles() = File(library, "grooves").listFiles().orEmpty().filter { it.name.endsWith(".groove") }
 
-    private fun shuffle(kick: String) = "{x_campfire_style: name=\"$SHUFFLE\" time=\"4/4\"}\n{x_campfire_track: kick: $kick}\n"
+    private fun shuffle(kick: String) = "{x_campfire_groove: name=\"$SHUFFLE\" time=\"4/4\"}\n{x_campfire_track: kick: $kick}\n"
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

@@ -9,9 +9,9 @@
  */
 package com.pandulapeter.campfire.chordpro.syntax
 
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYLE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BARS
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CUSTOM_PREFIX
 import com.pandulapeter.campfire.chordpro.model.ChordDefinition
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
@@ -154,7 +154,7 @@ internal class MetadataBuilder {
             // A backing style's lines are read from the text by ChordProBacking, never from the model, so they stay out of
             // the custom metadata, where a song's dozens of them would ride along in every summary of a library scan; the grid a
             // section is sung over is the section's (`SungOver`).
-            BACKING_STYLE, BACKING_TRACK, BARS -> Unit
+            GROOVE, BACKING_TRACK, OVER -> Unit
             else -> if (directive.name.startsWith(CUSTOM_PREFIX) && directive.name.length > CUSTOM_PREFIX.length) {
                 custom.getOrPut(directive.name) { mutableListOf() } += value
             }

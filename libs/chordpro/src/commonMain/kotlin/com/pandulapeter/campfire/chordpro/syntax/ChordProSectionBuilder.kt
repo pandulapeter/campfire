@@ -56,7 +56,7 @@ internal class SectionBuilder(
     /** Every section emitted so far, as the file writes it once, in order ([SectionGroup]). */
     val groups = mutableListOf<SectionGroup>()
 
-    /** The section running, and the `{x_campfire_bars}` lines read while none runs, which head the next one opened. */
+    /** The section running, and the `{x_campfire_over}` lines read while none runs, which head the next one opened. */
     private var group: SectionGroup? = null
     private var heading = SectionGroup(insertAt = 0, isParagraph = false)
 
@@ -233,7 +233,7 @@ internal class SectionBuilder(
     }
 
     /**
-     * A `{x_campfire_bars}` saying [value] ([SungOverDirectives.read]) at the line being read: the running section's, else
+     * A `{x_campfire_over}` saying [value] ([SungOverDirectives.read]) at the line being read: the running section's, else
      * the next one's opened. It cuts nothing and opens nothing.
      */
     fun readSungOver(value: SungOverDirectives.Value?) {

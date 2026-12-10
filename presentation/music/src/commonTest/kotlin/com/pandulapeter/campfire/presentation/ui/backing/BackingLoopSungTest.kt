@@ -19,11 +19,11 @@ class BackingLoopSungTest {
 
     private val styles = arrayOf(
         "{x_campfire_backing: Kick}",
-        "{x_campfire_style: name=\"Kick\"}",
+        "{x_campfire_groove: name=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
-        "{x_campfire_style: name=\"Pad\"}",
+        "{x_campfire_groove: name=\"Pad\"}",
         "{x_campfire_track: pad: ~}",
-        "{x_campfire_style: name=\"Bass\"}",
+        "{x_campfire_groove: name=\"Bass\"}",
         "{x_campfire_track: bass: R . . .}",
     )
 
@@ -33,9 +33,9 @@ class BackingLoopSungTest {
             *styles,
             "{start_of_grid: label=\"Intro\" x_campfire_backing=\"Pad\"}", "| C . . . | G . . . |", "{end_of_grid}", "",
             "{start_of_grid: Outro}", "| F . . . |", "{end_of_grid}", "",
-            "{x_campfire_bars: Intro}", "[C]One", "",
-            "{x_campfire_bars: name=\"Intro\" backing=\"Bass\"}", "[C]Two", "",
-            "{x_campfire_bars: Outro}", "[F]Three",
+            "{x_campfire_over: Intro}", "[C]One", "",
+            "{x_campfire_over: name=\"Intro\" backing=\"Bass\"}", "[C]Two", "",
+            "{x_campfire_over: Outro}", "[F]Three",
         )
         assertEquals(
             listOf(BackingLoopSpan(0, 0, 2, 1), BackingLoopSpan(1, 2, 1, 0), BackingLoopSpan(0, 3, 2, 1, sung = 0), BackingLoopSpan(0, 5, 2, 2, sung = 1), BackingLoopSpan(1, 7, 1, 0, sung = 2)),
@@ -49,7 +49,7 @@ class BackingLoopSungTest {
     fun `a hidden grid plays only where it is sung over`() = runTest {
         val loop = loopOf(
             "{start_of_grid: label=\"Verse\" x_campfire_hidden=\"true\"}", "| C . . . | G . . . |", "{end_of_grid}", "",
-            "{x_campfire_bars: Verse}", "[C]One", "", "{x_campfire_bars: Verse}", "[C]Two",
+            "{x_campfire_over: Verse}", "[C]One", "", "{x_campfire_over: Verse}", "[C]Two",
         )
         assertEquals(listOf(0 to 0, 2 to 1), loop.spans.map { it.firstBar to it.sung })
         assertEquals(listOf(0, 1, 0, 1), loop.barsIntoSection)

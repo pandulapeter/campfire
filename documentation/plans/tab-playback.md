@@ -94,7 +94,7 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 
 ### Where it is stored
 
-- **One `x_` directive inside the tab**, the way `{x_campfire_bars}` lives inside its section:
+- **One `x_` directive inside the tab**, the way `{x_campfire_over}` lives inside its section:
   `{x_campfire_tab: play="true"}` plays the tab at its place in the song; `backing="<name or built-in id>"` names its
   groove. Read as a style line's value is; stored values: the directive name, `play`, `backing`; written only where it
   says something, as the tab's first line. A directive and not an attribute on `{start_of_tab}`: ChordPro's reference
@@ -106,7 +106,7 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 - **Its chip still plays it**: a tab not in the song loops alone from its chip (its bars, its groove, its count-in), a
   learner's loop of the pattern; a tab in the song plays the song from there, as a grid's chip does. Same reader, same
   arranger, one play in the loop instead of the song's.
-- **A lyric section may be sung over a tab**: `{x_campfire_bars: Riff}` finds a grid by that name first, else a tab
+- **A lyric section may be sung over a tab**: `{x_campfire_over: Riff}` finds a grid by that name first, else a tab
   labelled so (step 6); its chords over the lyrics are matched to the tab's named chords, as to a grid's.
 - Nothing of a tab's backing is a preference, but the Tabs row of the mixer.
 
@@ -140,7 +140,7 @@ plan says waits for them applies from the start; Edit backing is now the song ed
   ordinal, which a play needs to be named by.
 - **Plays**: `ChordProPlays.playsOf` and `SongPlay` (`grid: PlayableGrid`, `sung`, `groove`, `times`, `bars`), read by
   `backingLoopOf`, `songGridBackingOf`, the chord lane, `shortBarsOf`, and `ChordProSungBars`; `gridNamed` for
-  `{x_campfire_bars}`.
+  `{x_campfire_over}`.
 - **Arranging**: `arrangeBacking` over `GridPlayedBar`s (`chordSpans`), `BackingLoop` with `grooves` and `spans`
   (`BackingLoopSpan`), `BackingPitch` and `backingPitchOf`, `BackingMixKind`, `BackingSource`.
 - **The song's screen**: `BackingPlace` (`Grids`, `Sung`), `headedBackingPlace`, `GridBacking` and `LocalGridBacking`,
@@ -148,7 +148,7 @@ plan says waits for them applies from the start; Edit backing is now the song ed
   `SongTabBlock`, `TabStaffLines`, `ChordProTabWrapper.wrapLines` (rows of `TabRowLine`, which say nothing of the source
   columns they came from).
 - **Writers**: `ChordProSungSections` (the model for a directive inside a block), `withSectionGroove`, the grid
-  relabel's carrying of `{x_campfire_bars}`; problems in `edit/ChordProProblems` drawn by `FieldProblems`.
+  relabel's carrying of `{x_campfire_over}`; problems in `edit/ChordProProblems` drawn by `FieldProblems`.
 - **Edit backing's chart**: the parts in order with what plays under each (step 9b's chart rows).
 
 ## Steps
@@ -190,7 +190,7 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 
 - `withTabPlayed(environment, isPlayed)` and `withTabGroove(environment, groove)` writing, editing, or removing the
   directive as the tab's first line, every other byte kept; a groove renamed or removed reaches its `backing`; a tab
-  relabelled carries the `{x_campfire_bars}` naming it.
+  relabelled carries the `{x_campfire_over}` naming it.
 - Problems: an unreadable bar (its range, "the notes of this bar fall on no even division of the bar"), a tuning nothing
   settles, a repeat Campfire plays plainly; strings in every language. The highlighter learns `{x_campfire_tab}`.
 - Tests: write twice changes nothing; a tab inside a verse; problem ranges on Poison's last bar.

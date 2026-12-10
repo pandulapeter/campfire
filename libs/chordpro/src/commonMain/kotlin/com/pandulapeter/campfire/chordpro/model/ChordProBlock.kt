@@ -34,7 +34,7 @@ public sealed interface ChordProBlock {
          * label stays what the file wrote.
          */
         val number: Int? = null,
-        /** The grid its `{x_campfire_bars}` says it is sung over, on every piece of it, or null where it names none. */
+        /** The grid its `{x_campfire_over}` says it is sung over, on every piece of it, or null where it names none. */
         val sungOver: SungOver? = null,
     ) : ChordProBlock
 

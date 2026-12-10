@@ -634,7 +634,7 @@ class RenderSectionsTest {
     @Test
     fun `a hidden grid is not drawn - and a section of nothing else goes with its heading`() {
         val text = "{start_of_intro}\n{start_of_grid: x_campfire_hidden=\"true\"}\n| C | G |\n{end_of_grid}\n{end_of_intro}\n\n" +
-            "{start_of_verse}\n{x_campfire_bars: Intro}\n[C]One [G]two\n{end_of_verse}\n\n" +
+            "{start_of_verse}\n{x_campfire_over: Intro}\n[C]One [G]two\n{end_of_verse}\n\n" +
             "{start_of_bridge}\n[Am]Three\n{start_of_grid: x_campfire_hidden=\"true\"}\n| Am |\n{end_of_grid}\n{end_of_bridge}"
         listOf(true, false).forEach { shouldShowChords ->
             assertEquals(listOf("Versszak: lines", "Átkötés: lines"), shape(text, shouldShowChords = shouldShowChords))
@@ -645,7 +645,7 @@ class RenderSectionsTest {
     @Test
     fun `the lines of a section sung over a grid are named by their place in it - through its pieces and in a recall`() {
         val text = "{tempo: 120}\n{start_of_grid: label=\"Intro\"}\n| C | G |\n{end_of_grid}\n\n" +
-            "{start_of_chorus}\n{x_campfire_bars: Intro}\n[C]One\n\n[G]Two\n{tempo: 90}\n[C]Three\n{end_of_chorus}\n\n{chorus}"
+            "{start_of_chorus}\n{x_campfire_over: Intro}\n[C]One\n\n[G]Two\n{tempo: 90}\n[C]Three\n{end_of_chorus}\n\n{chorus}"
         listOf(true, false).forEach { showsTiming ->
             val sung = linesOf(text, showsTiming = showsTiming).map { section ->
                 section.sectionItems.mapNotNull { (it as? SectionItem.Line)?.sung?.line }

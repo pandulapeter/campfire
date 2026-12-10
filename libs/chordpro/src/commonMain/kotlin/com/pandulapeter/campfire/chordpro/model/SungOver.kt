@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.chordpro.model
 
 /**
- * The grid a lyric section is sung over, as its `{x_campfire_bars}` names it: the backing plays that grid's bars again at
+ * The grid a lyric section is sung over, as its `{x_campfire_over}` names it: the backing plays that grid's bars again at
  * the section's place (`grid/`'s `ChordProPlays`). A section holding a grid line of its own has none.
  */
 public data class SungOver(

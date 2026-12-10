@@ -22,7 +22,7 @@ import kotlin.test.assertFalse
 class ChordProParserBackingTest {
 
     private val style = """
-        {x_campfire_style: name="Am groove" time="3/4"}
+        {x_campfire_groove: name="Am groove" time="3/4"}
         {x_campfire_track: kick: x . .}
         {x_campfire_track: bass: R . 5 .}
         {x_campfire_track: pad:  ~}

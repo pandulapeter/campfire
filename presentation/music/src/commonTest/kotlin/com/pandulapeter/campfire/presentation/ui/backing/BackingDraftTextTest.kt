@@ -98,7 +98,7 @@ class BackingDraftTextTest {
     fun `a new groove in place of a section’s groove is in that groove’s meter`() {
         val text = listOf(
             "{time: 4/4}",
-            "{x_campfire_style: name=\"Three\" time=\"3/4\"}",
+            "{x_campfire_groove: name=\"Three\" time=\"3/4\"}",
             "{x_campfire_track: pad: ~}",
             "{start_of_grid}",
             "| C . . . |",
@@ -263,7 +263,7 @@ class BackingDraftTextTest {
 
     @Test
     fun `a lyric section’s groove is a copy written for it alone and taken away with it`() {
-        val text = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n\n{x_campfire_bars: Intro}\n[G]One"
+        val text = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n\n{x_campfire_over: Intro}\n[G]One"
         val picked = BackingDraftText.withSungSectionGroove(text, ordinal = 0, style = pad)
         assertEquals("Pad", BackingDraftReading(picked).lyricSections.single().sungOver?.groove)
         assertTrue(ChordProBacking.styleIn(picked, "Pad") != null)

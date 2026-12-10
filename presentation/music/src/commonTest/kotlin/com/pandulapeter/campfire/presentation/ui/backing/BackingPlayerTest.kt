@@ -46,7 +46,7 @@ class BackingPlayerTest {
         "{tempo: $tempo}",
         "{time: $time}",
         "{x_campfire_backing: Test}",
-        "{x_campfire_style: name=\"Test\" time=\"$time\"}",
+        "{x_campfire_groove: name=\"Test\" time=\"$time\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_track: bass: R . 5 .}",
         "{start_of_grid}",
@@ -257,7 +257,7 @@ class BackingPlayerTest {
     fun `an edit adding a bar to a chart under a longer pattern makes the loop the chart’s length`() = runTest(UnconfinedTestDispatcher()) {
         fun chart(vararg verse: String) = listOf(
             "{x_campfire_backing: Test}",
-            "{x_campfire_style: name=\"Test\"}",
+            "{x_campfire_groove: name=\"Test\"}",
             "{x_campfire_track: kick: x . . . | . x . . | . . x . | . . . x | x . . . | . x . . | . . x . | . . . x}",
             "{start_of_grid}",
             "| C . . . | G . . . |",

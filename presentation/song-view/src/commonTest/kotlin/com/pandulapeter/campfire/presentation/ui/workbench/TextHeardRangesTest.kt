@@ -18,7 +18,7 @@ class TextHeardRangesTest {
 
     private val text = listOf(
         "{x_campfire_backing: Rock}",
-        "{x_campfire_style: name=\"Rock\" time=\"4/4\"}",
+        "{x_campfire_groove: name=\"Rock\" time=\"4/4\"}",
         "{x_campfire_track: kick: x . x . x . x . | X . . . X . . .}",
         "{x_campfire_track: bass: R 5 R 5}",
         "{start_of_grid: label=\"Verse\"}",

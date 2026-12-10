@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.chordpro.grid.GridTextLine
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYLE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 
 /**
@@ -79,7 +79,7 @@ public class ChordProHeardRanges private constructor(
             for (line in ChordProLineScanner.read(text)) {
                 val directive = line.directive ?: continue
                 when (directive.name) {
-                    BACKING_STYLE -> {
+                    GROOVE -> {
                         if (isInStyle) break
                         isInStyle = BackingNormalization.name(BackingStyleLines.read(directive.value).name) == name
                     }
