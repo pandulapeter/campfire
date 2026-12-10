@@ -19,12 +19,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Song details' groove sheet over the song [fileName], whose file held [fileText] as it opened: a [session] of its own
  * over the song's text, a built-in the song or a section names by its id alone read as a copy, as the song editor opens it
  * ([SongBackingText.openedTextOf]), with a history of its own and nothing written while it is open but when the app is
- * paused or left ([start], [close]). It plays through [player] at the song's [playback] (its pitch and per-device tempo,
+ * paused or left, a write the pause or exit awaits ([start], [close]). It plays through [player] at the song's [playback] (its pitch and per-device tempo,
  * [SongBackingPlayback.sourceOf]), looping only the plays of the groove edited ([OnlyGroove]), with a track mix of its own
  * (the player's is put back as it closes, so that what the sheet mutes never reaches the Backing screen's or the editor's
  * grooves of the same name). It opens editing [groove], a groove of the song by its name, the song's where null, or,
@@ -49,6 +51,7 @@ class SongGrooveEditing(
     private var openedText = SongBackingText.openedTextOf(fileText, builtIns, startingChart = emptyList())
     private var heldMix: BackingTrackMixes? = null
     private var stopFlushing: (() -> Unit)? = null
+    private val writing = Mutex()
     private val _naming = MutableStateFlow<String?>(null)
     private var namingStep: Any? = null
 
@@ -157,23 +160,31 @@ class SongGrooveEditing(
 
     /**
      * Stops the sheet's loop, puts the player's track mix back, and writes the grooves edited into the song's file through
-     * [writer], once, and only where they changed ([songGrooveWriteOf]).
+     * [writer], once, and only where they changed ([songGrooveWriteOf]), launched where the write outlives the sheet
+     * ([SongGrooveWriter.launch]) after any write of the app's pause still running.
      */
     fun close(writer: SongGrooveWriter) {
-        stopFlushing?.invoke()
-        stopFlushing = null
         if (player.isPlaying.value) player.stop()
         heldMix?.let { held -> player.updateTrackMix { held } }
-        write(writer)
+        val stop = stopFlushing
+        stopFlushing = null
+        // Registered until the close's write has run: a view model cleared before it starts (its scope cancelled, so the
+        // launched write never runs) still writes it through onCleared's own scope; a second write finds nothing to do.
+        writer.launch {
+            write(writer)
+            stop?.invoke()
+        }
     }
 
     /**
      * Writes the draft as it is now, where it changed since the file was last written; the text written becomes what the
      * next write compares with, so that a write on the app's pause is not taken for a change made underneath at the close.
+     * Writes run one at a time, each edit built after the one before moved that baseline. Never run on [scope], which ends
+     * with the sheet.
      */
-    private fun write(writer: SongGrooveWriter) {
+    private suspend fun write(writer: SongGrooveWriter) = writing.withLock {
         val edit = SongGrooveEdit(fileName, fileText, openedText, draft.current ?: openedText, builtIns, copies)
-        writer.writeEdited(edit) { written ->
+        writer.writeEdited(edit)?.let { written ->
             fileText = written
             openedText = edit.draft
         }

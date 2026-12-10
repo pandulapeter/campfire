@@ -89,8 +89,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   is one undo step naming the groove anew wherever the song names it (`withGrooveRenamed`, refused where
   `isGrooveNameFree` says no, also to a built-in's title a row is shown under, tested), its origin, session mix, and loop
   limit moved with it. Closing stops its loop and writes once (`SongGrooveWriter.writeEdited`, `SongSectionGrooves`,
-  `songGrooveWriteOf`, tested), as the app's pause or exit does meanwhile (`whileOpen`, `PendingWrites.whileOpen`), the
-  text written then the baseline the next write compares with: nothing where the draft is as last written or saves back
+  `songGrooveWriteOf`, tested), as the app's pause or exit does meanwhile (`whileOpen`, `PendingWrites.whileOpen`, which
+  awaits it); writes run one at a time (a `Mutex`), each built on the text the one before wrote, and the close's, launched
+  where it outlives the sheet (`SongGrooveWriter.launch`), stays registered until it has run. The text written is then the
+  baseline the next write compares with (a file already holding it is a write of it, written by nothing): nothing where the draft is as last written or saves back
   as the file was (`savedTextOf`: in full, but the built-ins the file named by id, unchanged, by their id again), nothing and a message (`SongGrooveNotWritten`,
   `songGrooveOutcomeOf`, tested) where the file no longer holds that text or is gone, else the saved text over it.
 

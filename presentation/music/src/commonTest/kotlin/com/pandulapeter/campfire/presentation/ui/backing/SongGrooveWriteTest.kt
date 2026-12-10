@@ -65,6 +65,12 @@ class SongGrooveWriteTest {
     }
 
     @Test
+    fun `a file already holding what the sheet would write is a write of that text`() {
+        val saved = SongBackingText.savedTextOf(edited(), builtIns, copies)
+        assertEquals(SongGrooveWrite.Write(saved), songGrooveWriteOf(file, opened, draft = edited(), file = saved, builtIns, copies))
+    }
+
+    @Test
     fun `a write whose edit never ran because the file is gone is told as not written`() {
         assertIs<SongGrooveOutcome.NotWritten>(songGrooveOutcomeOf(null))
         assertIs<SongGrooveOutcome.NotWritten>(songGrooveOutcomeOf(SongGrooveWrite.FileChanged))

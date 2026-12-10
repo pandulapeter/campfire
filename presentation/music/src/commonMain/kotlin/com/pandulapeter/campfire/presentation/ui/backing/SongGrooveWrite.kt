@@ -29,7 +29,9 @@ sealed interface SongGrooveWrite {
  * opened as [openedText] ([SongBackingText.openedTextOf]) and closing as [draft], the file holding [file] now. Nothing
  * where the draft is as it opened, or is written back as the file was ([SongBackingText.savedTextOf], as the editor
  * saves: every groove in full, but a built-in the file named by its id, [copies], left unchanged and named so again); nothing either where the file changed meanwhile
- * (sync, another write), which the edits are not written over; else the draft as Save would write it.
+ * (sync, another write), which the edits are not written over; else the draft as Save would write it. A file already
+ * holding that text (a write that ran but whose answer was lost, or the same edit synced from another device) is a write of
+ * it, written by nothing, so that the next write of the same sheet compares with it rather than taking it for a change.
  */
 fun songGrooveWriteOf(
     fileText: String,
@@ -43,6 +45,7 @@ fun songGrooveWriteOf(
     val saved = SongBackingText.savedTextOf(draft, builtIns, copies)
     return when {
         saved == fileText -> SongGrooveWrite.Unchanged
+        saved == file -> SongGrooveWrite.Write(saved)
         file != fileText -> SongGrooveWrite.FileChanged
         else -> SongGrooveWrite.Write(saved)
     }
@@ -67,11 +70,17 @@ data class SongGrooveEdit(
 /** What writes song details' groove sheet into its song, [SongSectionGrooves] in the app. */
 interface SongGrooveWriter {
 
-    /** Writes [edit] where it changed anything, handing the text written to [onWritten]; says so where it could not. */
-    fun writeEdited(edit: SongGrooveEdit, onWritten: (String) -> Unit)
+    /**
+     * Writes [edit] where it changed anything: the text written, or null where nothing was (said in a message where it
+     * could not be). Throws nothing but a cancellation.
+     */
+    suspend fun writeEdited(edit: SongGrooveEdit): String?
 
-    /** Has [flush] run whenever the app is paused or left, until the returned call takes it back. */
-    fun whileOpen(flush: () -> Unit): () -> Unit
+    /** Runs [write] where it outlives the sheet, as a change of the library. */
+    fun launch(write: suspend () -> Unit)
+
+    /** Has [flush] run, and awaited, whenever the app is paused or left, until the returned call takes it back. */
+    fun whileOpen(flush: suspend () -> Unit): () -> Unit
 }
 
 /** How a write of the groove sheet ended ([songGrooveOutcomeOf]), and its [breadcrumb]. */

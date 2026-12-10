@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
+import kotlinx.coroutines.CancellationException
 
 /**
  * The grooves of a song's sections picked on song details among those its file holds, each written into the song's file
@@ -52,16 +53,17 @@ class SongSectionGrooves(
     }
 
     /**
-     * Writes the grooves the groove sheet edited into the song [fileName] as it closes ([songGrooveWriteOf]): nothing
-     * where they did not change, and nothing, said in a message, where the file no longer holds [fileText], the text the
-     * sheet opened on, so that a change sync or another write made meanwhile is never written over.
+     * Writes the grooves the groove sheet edited into the song [fileName] ([songGrooveWriteOf]), returning the text written:
+     * nothing where they did not change, and nothing, said in a message, where the file no longer holds [fileText], the
+     * text the sheet opened on, so that a change sync or another write made meanwhile is never written over. A failure is
+     * said as [MessageSink.launchLibraryChange] says it, since the app's pause and exit run this outside it.
      */
-    override fun writeEdited(edit: SongGrooveEdit, onWritten: (String) -> Unit) {
+    override suspend fun writeEdited(edit: SongGrooveEdit): String? {
         if (edit.write(file = edit.fileText) == SongGrooveWrite.Unchanged) {
             println("Song groove sheet written: unchanged")
-            return
+            return null
         }
-        messageSink.launchLibraryChange("write a song's edited grooves") {
+        return try {
             var write: SongGrooveWrite? = null
             songTextStore.editSongText(edit.fileName) { file ->
                 edit.write(file).also { write = it }.let { (it as? SongGrooveWrite.Write)?.text ?: file }
@@ -69,16 +71,26 @@ class SongSectionGrooves(
             val outcome = songGrooveOutcomeOf(write)
             println(outcome.breadcrumb)
             when (outcome) {
-                is SongGrooveOutcome.Written -> onWritten(outcome.text)
-                SongGrooveOutcome.Unchanged -> Unit
-                is SongGrooveOutcome.NotWritten -> messageSink.sendMessage(Message.SongGrooveNotWritten)
+                is SongGrooveOutcome.Written -> outcome.text
+                SongGrooveOutcome.Unchanged -> null
+                is SongGrooveOutcome.NotWritten -> null.also { messageSink.sendMessage(Message.SongGrooveNotWritten) }
             }
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            println("The change could not be written (write a song's edited grooves): ${exception.message}")
+            messageSink.sendFailure(exception, Message.OperationFailed)
+            null
         }
     }
 
+    override fun launch(write: suspend () -> Unit) {
+        messageSink.launchLibraryChange("write a song's edited grooves") { write() }
+    }
+
     /**
-     * Has [flush] (an open groove sheet's write) written whenever the app is paused or left, until the returned call takes
-     * it back.
+     * Has [flush] (an open groove sheet's write) written, and awaited, whenever the app is paused or left, until the
+     * returned call takes it back.
      */
-    override fun whileOpen(flush: () -> Unit): () -> Unit = pendingWrites.whileOpen { flush() }
+    override fun whileOpen(flush: suspend () -> Unit): () -> Unit = pendingWrites.whileOpen(flush)
 }

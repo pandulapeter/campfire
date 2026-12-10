@@ -63,25 +63,42 @@ internal fun AppTestScope.startGrooveFrom(startingPoint: String) {
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun AppTestScope.renameGroove(from: String, to: String) {
-    val chip = hasContentDescription(text(Res.string.song_details_backing_groove, from)) and hasClickAction()
+    openGrooveSheet(from)
+    renameInGrooveSheet(to)
+    tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog()))
+}
+
+/** From the song's screen, the groove sheet of the groove [groove] a section plays, opened through its grooves sheet's pencil. */
+@OptIn(ExperimentalTestApi::class)
+internal fun AppTestScope.openGrooveSheet(groove: String) {
+    val chip = hasContentDescription(text(Res.string.song_details_backing_groove, groove)) and hasClickAction()
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chip).fetchSemanticsNodes().isNotEmpty() }
     onAllNodes(chip)[0].performClick()
     val pencil = hasContentDescription(string(Res.string.edit_groove)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencil).fetchSemanticsNodes().any { it.config.getOrNull(SemanticsProperties.Disabled) == null } }
     tap(pencil)
+}
+
+/** The open groove sheet's rename sheet, opened through its title, its field up. */
+@OptIn(ExperimentalTestApi::class)
+internal fun AppTestScope.openGrooveRenaming() {
     val title = hasContentDescription(string(Res.string.rename_groove)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
     tap(title)
-    val field = hasSetTextAction() and hasAnyAncestor(isDialog())
-    waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
-    onNode(field).performTextReplacement(to)
+    waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+}
+
+/** The groove of the open groove sheet renamed [to] through its title, the sheet left open and alone again. */
+@OptIn(ExperimentalTestApi::class)
+internal fun AppTestScope.renameInGrooveSheet(to: String) {
+    openGrooveRenaming()
+    onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextReplacement(to)
     tap(hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog()))
     // The groove sheet is alone again, titled by the new name, once the name sheet has slid away.
     val close = hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
         onAllNodes(hasText(to) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() && onAllNodes(close).fetchSemanticsNodes().size == 1
     }
-    tap(close)
 }
 
 private const val TIMEOUT_MILLIS = 10_000L

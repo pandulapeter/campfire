@@ -15,6 +15,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onRoot
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.song_groove_not_written
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -43,8 +45,7 @@ import kotlin.test.assertTrue
  * A song's backing on its screen: a grid's play button starts the engine on the song's bars and lights the bar heard;
  * the dock's click offers play under it, its clicks being silent; the Backing tracks switch takes it away; a new groove
  * started from a section's chip, in a song playing none, is written into the file as the song's once its groove sheet
- * closes; and read only mode keeps the play button but not the
- * picking.
+ * closes, once, however it closes; and read only mode keeps the play button but not the picking.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingTest {
@@ -109,6 +110,24 @@ internal class SongBackingTest {
     }
 
     @Test
+    fun `a groove sheet closed by Back while its rename sheet is open writes its edits once`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to RENAMED_SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        openGrooveSheet("Pad")
+        renameInGrooveSheet("Strings")
+        openGrooveRenaming()
+        repeat(MAX_BACKS) { if (onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()) pressBack() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        waitForLibrary { songFile().readText().let { ChordProBacking.styleIn(it, "Strings") != null && ChordProBacking.styleIn(it, "Pad") == null } }
+        waitForIdle()
+        assertTrue(
+            onAllNodes(hasText(string(Res.string.song_groove_not_written))).fetchSemanticsNodes().isEmpty(),
+            "The groove sheet's write was taken for a change made underneath.",
+        )
+    }
+
+    @Test
     fun `read only mode keeps the play button and leaves the groove unpicked`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true)),
@@ -139,6 +158,7 @@ internal class SongBackingTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val MAX_BACKS = 4
         const val TITLE = "Campfire song backing test"
         const val SONG_PATH = "songs/campfire_tests-song_backing.cho"
         const val FOLK = "Folk"
