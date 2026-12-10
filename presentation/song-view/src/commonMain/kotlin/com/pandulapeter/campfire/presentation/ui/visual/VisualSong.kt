@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LaneSection
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
@@ -37,12 +38,12 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * grids as the chord lane's sections ([LaneSection]), any other its head and lines ([VisualLyricPart]), every part
  * dragged by its head's handle or a long press on its name, then Add section ([AddPartButtons]), the section added typed
  * into at once ([editing]: a pending line in it). The bar heard is lit, read by each grid's section ([readLitBar],
- * [readLitPass]) so that a beat recomposes only the section it lights and the one it leaves, and the lyric section sung
- * over a grid, read here ([readLitSung], derived by the host, so only a new section sung recomposes this). Without the
- * backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add bars, no head names a groove, a
- * timing, or what is sung over what, and only the parts at [shownBlocks] are drawn, a grid hidden from the song left out
- * (`shownSectionsOf`); a part dragged over one passes it ([blockOffsetOf]). Typing into a line ends where
- * [linesMovedFromOutside] changes ([OutsideLineMoves]).
+ * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) so that a beat recomposes only the section
+ * it lights and the one it leaves, and the lyric section sung over a grid, read here ([readLitSung], derived by the
+ * host, so only a new section sung recomposes this). Without the backing ([isBackingShown] false) the song alone is
+ * edited: no suggestions, no Add bars, no head names a groove, a timing, or what is sung over what, and only the parts
+ * at [shownBlocks] are drawn, a grid hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it
+ * ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
  */
 @Composable
 internal fun VisualSong(
@@ -54,6 +55,7 @@ internal fun VisualSong(
     sectionDragScroll: SectionDragScroll,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
+    readBeat: () -> MetronomeBeat?,
     readLitSung: () -> LitSung?,
     notation: ChordNotation,
     isBackingShown: Boolean,
@@ -111,6 +113,7 @@ internal fun VisualSong(
                         isBackingShown = isBackingShown,
                         readLitBar = readLitBar,
                         readLitPass = readLitPass,
+                        readBeat = readBeat,
                         headModifier = if (isFirst) head else Modifier,
                         handleModifier = if (isFirst) handle else Modifier,
                         isReorderable = isReorderable && isFirst,

@@ -69,4 +69,15 @@ class LaneBarLayoutTest {
         assertTrue(layout.isWrapping)
         assertEquals(rowWidth, layout.width(), 0.01f)
     }
+
+    @Test
+    fun `a bar’s fill crosses each part while it is heard however wide its name`() {
+        // A bar 100 wide, 10 kept inside either end, its two parts 60 and 20 wide.
+        val fillAt = { fraction: Float -> laneBarFillEndOf(width = 100f, padding = 10f, cellWidths = listOf(60f, 20f), fraction = fraction) }
+        assertEquals(0f, fillAt(0f), 0.01f)
+        assertEquals(35f, fillAt(0.25f), 0.01f)
+        assertEquals(70f, fillAt(0.5f), 0.01f)
+        assertEquals(85f, fillAt(0.75f), 0.01f)
+        assertEquals(100f, fillAt(1f), 0.01f)
+    }
 }

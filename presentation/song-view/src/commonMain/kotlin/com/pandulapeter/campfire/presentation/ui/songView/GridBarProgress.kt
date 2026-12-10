@@ -19,14 +19,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.songLayout.PlacedGridBar
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * The bar of one grid line that the song's backing plays, lit ([light]) and filled from its start like a progress bar as
- * its beats are heard ([fillOf]). Both are read only by the line's drawing, so a frame of the fill redraws the line and
- * recomposes nothing.
+ * The bar of one grid line that the song's backing plays (or of one section of the chord lane, `ui/chart`'s `LaneBar`),
+ * lit ([light]) and filled from its start like a progress bar as its beats are heard ([fillOf]). Both are read only by
+ * the drawing, so a frame of the fill redraws the bar and recomposes nothing.
  */
 @Stable
 internal class GridBarProgress {
@@ -54,15 +56,35 @@ internal class GridBarProgress {
         this.bar = bar
         this.fraction = fraction
     }
+
+    /**
+     * Follows the backing for as long as it runs: lights the bar [litBar] names (null while none of these bars is heard)
+     * and fills it by the beat [heardBeat] names.
+     *
+     * The engine reports beats alone, so the fill glides through each beat by its tempo, one frame at a time, and stops at
+     * the beat's end until the next is heard: a late beat holds it, and a tempo change mid-bar is never glided past, the
+     * next beat setting it right. Nothing waits on a frame between a beat's end and the next beat.
+     */
+    suspend fun follow(litBar: () -> Int?, heardBeat: () -> MetronomeBeat?) = coroutineScope {
+        launch { snapshotFlow { litBar() }.collect { moveTo(it) } }
+        snapshotFlow { litBar()?.let { bar -> heardBeat()?.let { bar to it } } }.collectLatest { heard ->
+            val (bar, beat) = heard ?: return@collectLatest
+            val beatMillis = beatMillisOf(beat.bpm)
+            val heardAt = withFrameMillis { it }
+            var millisSinceBeat = 0L
+            while (true) {
+                fillTo(bar, barFractionOf(beat.beatIndex, beat.timeSignature.beats, millisSinceBeat, beat.bpm))
+                if (millisSinceBeat >= beatMillis) break
+                millisSinceBeat = withFrameMillis { it } - heardAt
+            }
+        }
+    }
 }
 
 /**
  * The [GridBarProgress] of the grid line [line] of the grid [environment], following the song's backing while there is
- * one; null where nothing plays this song's grids ([LocalGridBacking]), so the line draws no light.
- *
- * The engine reports beats alone, so the fill glides through each beat by its tempo, one frame at a time, and stops at
- * the beat's end until the next is heard: a late beat holds it, and a tempo change mid-bar is never glided past, the next
- * beat setting it right. Nothing waits on a frame between a beat's end and the next beat.
+ * one ([GridBarProgress.follow]); null where nothing plays this song's grids ([LocalGridBacking]), so the line draws no
+ * light.
  */
 @Composable
 internal fun rememberGridBarProgress(environment: Int?, line: Int?): GridBarProgress? {
@@ -70,19 +92,10 @@ internal fun rememberGridBarProgress(environment: Int?, line: Int?): GridBarProg
     if (backing == null || environment == null || line == null) return null
     val progress = remember(backing, environment, line) { GridBarProgress() }
     LaunchedEffect(progress) {
-        fun litBar() = backing.litBar()?.takeIf { it.environment == environment && it.line == line }?.bar
-        launch { snapshotFlow { litBar() }.collect { progress.moveTo(it) } }
-        snapshotFlow { litBar()?.let { bar -> backing.heardBeat()?.let { bar to it } } }.collectLatest { heard ->
-            val (bar, beat) = heard ?: return@collectLatest
-            val beatMillis = beatMillisOf(beat.bpm)
-            val heardAt = withFrameMillis { it }
-            var millisSinceBeat = 0L
-            while (true) {
-                progress.fillTo(bar, barFractionOf(beat.beatIndex, beat.timeSignature.beats, millisSinceBeat, beat.bpm))
-                if (millisSinceBeat >= beatMillis) break
-                millisSinceBeat = withFrameMillis { it } - heardAt
-            }
-        }
+        progress.follow(
+            litBar = { backing.litBar()?.takeIf { it.environment == environment && it.line == line }?.bar },
+            heardBeat = backing.heardBeat,
+        )
     }
     return progress
 }

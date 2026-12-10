@@ -56,3 +56,19 @@ internal fun laneBarLayoutOf(textWidths: List<Float>, maxWidth: Float, metrics: 
 internal const val MIN_LANE_TEXT_SCALE = 0.75f
 
 private val LANE_TEXT_SCALES = listOf(1f, 0.95f, 0.9f, 0.85f, 0.8f, MIN_LANE_TEXT_SCALE)
+
+/**
+ * Where the fill of a bar [width] wide ends, [fraction] of the way through it: through its cells ([cellWidths], laid
+ * from [padding] inside its start) by their parts rather than its width, every part of a bar being as long, so the fill
+ * crosses each chord while it is heard however long its name. The first part starts at the bar's edge and the last one
+ * ends at the other, the room kept for repeat signs included.
+ */
+internal fun laneBarFillEndOf(width: Float, padding: Float, cellWidths: List<Float>, fraction: Float): Float {
+    val heard = fraction.coerceIn(0f, 1f)
+    if (cellWidths.isEmpty()) return width * heard
+    val part = heard * cellWidths.size
+    val index = part.toInt().coerceAtMost(cellWidths.lastIndex)
+    val start = if (index == 0) 0f else padding + cellWidths.take(index).sum()
+    val end = if (index == cellWidths.lastIndex) width else padding + cellWidths.take(index + 1).sum()
+    return start + (end - start) * (part - index)
+}

@@ -30,9 +30,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -54,15 +58,22 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
+import com.pandulapeter.campfire.presentation.ui.songView.GridBarProgress
+import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
 import org.jetbrains.compose.resources.painterResource
 
-/** A section's bars, a row per written line, wrapping, and Add bar after the last. */
+/**
+ * A section's bars, a row per written line, wrapping, and Add bar after the last: the bar heard lit and filled as its
+ * beats are heard ([progress], by each bar's index among the lane's), and a bar the loop has played dimmed while the
+ * section has bars still ahead ([isBarDimmed]).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SectionBars(
     section: GridSection,
     firstBar: Int,
-    litBar: Int?,
+    progress: GridBarProgress,
+    isBarDimmed: (Int) -> Boolean,
     notation: ChordNotation,
     onBarClicked: (Int) -> Unit,
     onBarAdded: () -> Unit,
@@ -102,13 +113,14 @@ internal fun SectionBars(
                                 laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics)
                             }
                             LaneBar(
-                                modifier = placement,
+                                modifier = placement.dimmedOncePlayed { isBarDimmed(index) },
                                 number = index + 1,
                                 texts = texts,
                                 layout = layout,
                                 opensRepeat = bar.written.opening.opensRepeat,
                                 closesRepeat = bar.written.closing.closesRepeat,
-                                isLit = index == litBar,
+                                progress = progress,
+                                index = index,
                                 onClick = { onBarClicked(index) },
                             )
                         }
@@ -129,6 +141,11 @@ internal fun SectionBars(
     }
 }
 
+/**
+ * One bar of the lane: while it is heard, lit and filled from its start like a progress bar over a fainter track of the
+ * same colour ([drawLitBar]), as song details fills a grid's bar; read only by the drawing, so a frame of the fill
+ * recomposes nothing. Its names keep their colour over the light, which reads on every theme.
+ */
 @Composable
 private fun LaneBar(
     modifier: Modifier,
@@ -137,10 +154,12 @@ private fun LaneBar(
     layout: LaneBarLayout,
     opensRepeat: Boolean,
     closesRepeat: Boolean,
-    isLit: Boolean,
+    progress: GridBarProgress,
+    index: Int,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val padding = with(LocalDensity.current) { (LANE_BAR_PADDING + REPEAT_SIGN_ROOM).toPx() }
     val name = stringResource(Res.string.backing_bar, number)
     val chords = texts.filter { it.isNotEmpty() && it != HOLD_MARK }.joinToString(" ")
     val density = LocalDensity.current
@@ -148,8 +167,15 @@ private fun LaneBar(
     Row(
         modifier = modifier
             .heightIn(min = LANE_BAR_HEIGHT)
-            .background(color = if (isLit) colors.primary else colors.surfaceContainerHigh, shape = LANE_BAR_SHAPE)
-            .repeatSigns(opens = opensRepeat, closes = closesRepeat, color = if (isLit) colors.onPrimary else colors.onSurfaceVariant)
+            .background(color = colors.surfaceContainerHigh, shape = LANE_BAR_SHAPE)
+            .drawBehind {
+                val alpha = progress.light.alphaOf(index)
+                if (alpha > 0f) {
+                    val end = laneBarFillEndOf(size.width, padding, layout.cellWidths, progress.fillOf(index))
+                    drawLitBar(color = colors.secondaryContainer, alpha = alpha, fillEnd = end)
+                }
+            }
+            .repeatSigns(opens = opensRepeat, closes = closesRepeat, color = colors.onSurfaceVariant)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = name
@@ -164,7 +190,7 @@ private fun LaneBar(
                     modifier = Modifier.clearAndSetSemantics {},
                     text = text,
                     style = style,
-                    color = if (isLit) colors.onPrimary else colors.onSurface,
+                    color = colors.onSurface,
                     textAlign = TextAlign.Center,
                     maxLines = if (layout.isWrapping) Int.MAX_VALUE else 1,
                     softWrap = layout.isWrapping,
@@ -176,13 +202,27 @@ private fun LaneBar(
     }
 }
 
+/**
+ * The light of a bar heard: a faint track while it is not yet filled, and the fill up to [fillEnd], clipped rather than
+ * drawn narrower so that it keeps the bar's corners at its start and a straight edge where it has got to.
+ */
+private fun DrawScope.drawLitBar(color: Color, alpha: Float, fillEnd: Float) {
+    val corner = CornerRadius(LANE_BAR_CORNER.toPx())
+    if (fillEnd < size.width) drawRoundRect(color = color, cornerRadius = corner, alpha = alpha * LIT_TRACK_ALPHA)
+    if (fillEnd > 0f) clipRect(right = fillEnd) { drawRoundRect(color = color, cornerRadius = corner, alpha = alpha) }
+}
+
 /** Four plain bars to a row at 360 dp; a bar whose names need more is wider. */
 private val LANE_BAR_MIN_WIDTH = 72.dp
 private val LANE_BAR_HEIGHT = 48.dp
 private val LANE_BAR_PADDING = 4.dp
 private val LANE_CELL_MIN_WIDTH = 16.dp
 private val LANE_CELL_PADDING = 2.dp
-private val LANE_BAR_SHAPE = RoundedCornerShape(8.dp)
+private val LANE_BAR_CORNER = 8.dp
+private val LANE_BAR_SHAPE = RoundedCornerShape(LANE_BAR_CORNER)
+
+/** How strong the track of a bar heard is against its fill, as song details draws a grid's. */
+private const val LIT_TRACK_ALPHA = 0.4f
 
 /** The room either end of a bar keeps for a repeat sign, so that every bar is laid out alike whether it has one or not. */
 private val REPEAT_SIGN_ROOM = 6.dp

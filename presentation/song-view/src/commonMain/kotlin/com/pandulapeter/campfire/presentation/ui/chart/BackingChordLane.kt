@@ -16,11 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 
 /**
  * The chord lane under the step grid, a chart of the draft's sections: each its name (with the times it plays), its pencil
  * opening its sheet, then its bars a row per written line as a chart prints them, wrapping where the width needs, the bar
- * being heard lit, and Add bar after its last; under them Add section. Its head, the key, is the Backing screen's `BackingChartPart`. A bar is as wide as its names need
+ * being heard lit and filling as its beats are heard ([readBeat]; what the loop has played dimmed, [LaneSection]), and
+ * Add bar after its last; under them Add section. Its head, the key, is the Backing screen's `BackingChartPart`. A bar
+ * is as wide as its names need
  * ([laneBarLayoutOf]), so a name a transposition lengthens widens its bar rather than being cut, and draws the repeat
  * signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
  * step grid's time does, the names, tooltips, and the title in the app's direction. Sections are dragged only where
@@ -34,6 +37,7 @@ fun BackingChordLane(
     sectionDragScroll: SectionDragScroll,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
+    readBeat: () -> MetronomeBeat?,
     notation: ChordNotation,
     onBarClicked: (Int) -> Unit,
     onBarAdded: (section: Int) -> Unit,
@@ -50,6 +54,7 @@ fun BackingChordLane(
             isBackingShown = true,
             readLitBar = readLitBar,
             readLitPass = readLitPass,
+            readBeat = readBeat,
             headModifier = head,
             handleModifier = handle,
             isReorderable = isReorderable,

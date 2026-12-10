@@ -184,6 +184,28 @@ class ChordLaneTest {
     }
 
     @Test
+    fun `what the loop has played is played until it comes round again`() {
+        val lane = chordLaneOf(chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |"))!!
+        assertEquals(listOf(false, true, true, false), (0..3).map { lane.isBarPlayed(0, it) })
+        assertEquals(listOf(false, false, true, false), (0..3).map { lane.isSectionPlayed(0, it) })
+        assertEquals(listOf(false, false, false, false), (0..3).map { lane.isSectionPlayed(1, it) })
+    }
+
+    @Test
+    fun `a bar a later pass plays again is not played until its last pass`() {
+        val lane = chordLaneOf(chartOf("Verse" to "|: C . | G . :| x3", "Chorus" to "| F . |"))!!
+        assertEquals(listOf(false, false, false, false, false, true, true), (0..6).map { lane.isBarPlayed(0, it) })
+        assertEquals(listOf(false, false, false, false, false, false, true), (0..6).map { lane.isSectionPlayed(0, it) })
+    }
+
+    @Test
+    fun `a section’s progress counts its bars heard over every pass and is none while another plays`() {
+        val lane = chordLaneOf(chartOf("Verse" to "|: C . | G . :| x3", "Chorus" to "| F . |"))!!
+        assertEquals(listOf(1, 2, 3, 4, 5, 6).map { it / 6f } + null, (0..6).map { lane.progressOf(0, it) })
+        assertEquals(listOf(null, 1f), listOf(0, 6).map { lane.progressOf(1, it) })
+    }
+
+    @Test
     fun `a bar is added to its own section and a section added holds the chord the lane ends on`() {
         val text = chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |")
         val lane = chordLaneOf(text)!!

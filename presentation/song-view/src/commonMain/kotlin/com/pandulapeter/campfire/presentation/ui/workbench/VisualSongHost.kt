@@ -161,6 +161,7 @@ internal fun VisualSongHost(
             sectionDragScroll = sectionDragScroll,
             readLitBar = readLitBar,
             readLitPass = readLitPass,
+            readBeat = beat,
             readLitSung = readLitSung,
             notation = notation,
             isBackingShown = isBackingShown,

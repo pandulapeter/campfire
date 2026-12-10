@@ -52,16 +52,55 @@ data class ChordLane(
     fun firstBarOf(section: Int): Int = firstBars[section.coerceIn(0, sections.size)]
 
     /**
+     * The index among [bars] of each heard bar: a bar a `%` or a `%%` plays again is the sign's, and one heard while a
+     * lyric section is sung over its grid, which the lane does not show, is none.
+     */
+    private val heardLaneBars: List<Int?> = heard.map { played ->
+        if (played.sung != null) return@map null
+        val section = sections.indexOfFirst { it.environment == played.environment }.takeIf { it >= 0 } ?: return@map null
+        val index = sections[section].bars.indexOfFirst { it.line == played.line && it.bar == played.bar }.takeIf { it >= 0 } ?: return@map null
+        firstBarOf(section) + index
+    }
+
+    /** The place among the heard bars where each of [bars] is heard last, -1 for a bar never heard at its own place. */
+    private val lastHeard: List<Int> = IntArray(bars.size) { -1 }.also { last ->
+        heardLaneBars.forEachIndexed { at, bar -> if (bar != null) last[bar] = at }
+    }.toList()
+
+    /**
      * The index among [bars] of the bar heard at the loop's bar [loopBar]: the arranger plays the heard bars round from
      * the loop's first, and a bar a `%` or a `%%` plays again is the sign's, so the sign's bar is lit. Null where nothing
      * is heard, and while a lyric section is sung over the bar's grid, which the lane does not show.
      */
-    fun litBarOf(loopBar: Int): Int? {
+    fun litBarOf(loopBar: Int): Int? = if (heard.isEmpty()) null else heardLaneBars[loopBar.mod(heard.size)]
+
+    /**
+     * Whether the loop, at its bar [loopBar], has played the bar at [index] for the last time on its way round: a bar a
+     * later pass plays again is not played yet, and one never heard at its own place never is.
+     */
+    fun isBarPlayed(index: Int, loopBar: Int): Boolean {
+        if (heard.isEmpty()) return false
+        return lastHeard.getOrNull(index)?.let { it in 0 until loopBar.mod(heard.size) } == true
+    }
+
+    /** Whether the loop, at its bar [loopBar], has played every bar of the section at [section] that it plays ([isBarPlayed]). */
+    fun isSectionPlayed(section: Int, loopBar: Int): Boolean {
+        val heardBars = (firstBarOf(section) until firstBarOf(section + 1)).filter { lastHeard[it] >= 0 }
+        return heardBars.isNotEmpty() && heardBars.all { isBarPlayed(it, loopBar) }
+    }
+
+    /**
+     * How far the section at [section] has played at the loop's bar [loopBar], from above 0 to 1: its bars heard so far,
+     * the one heard included, over all it plays, every pass counted, so it moves bar by bar as the lit bar does and is
+     * whole on its last. Null while the bar heard is not one of its own (another section, a lyric section sung over it).
+     */
+    fun progressOf(section: Int, loopBar: Int): Float? {
         if (heard.isEmpty()) return null
-        val played = heard[loopBar.mod(heard.size)].takeIf { it.sung == null } ?: return null
-        val section = sections.indexOfFirst { it.environment == played.environment }.takeIf { it >= 0 } ?: return null
-        val index = sections[section].bars.indexOfFirst { it.line == played.line && it.bar == played.bar }.takeIf { it >= 0 } ?: return null
-        return firstBarOf(section) + index
+        val at = loopBar.mod(heard.size)
+        val own = firstBarOf(section) until firstBarOf(section + 1)
+        if (heardLaneBars[at]?.let { it in own } != true) return null
+        val played = (0..at).count { heardLaneBars[it]?.let { bar -> bar in own } == true }
+        return played.toFloat() / heardLaneBars.count { it?.let { bar -> bar in own } == true }
     }
 
     /**

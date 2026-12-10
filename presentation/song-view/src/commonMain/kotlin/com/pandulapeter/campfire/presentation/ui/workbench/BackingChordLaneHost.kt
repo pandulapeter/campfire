@@ -136,6 +136,7 @@ internal fun BackingChordLaneHost(
         sectionDragScroll = sectionDragScroll,
         readLitBar = { litBar.value },
         readLitPass = { litPass.value },
+        readBeat = { beat.value?.takeIf { loop != null } },
         notation = notation,
         onBarClicked = { openedBar = it },
         onBarAdded = { section ->

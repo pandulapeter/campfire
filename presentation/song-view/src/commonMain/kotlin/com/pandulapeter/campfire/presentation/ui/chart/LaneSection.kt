@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -17,18 +20,27 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_unsung
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
+import com.pandulapeter.campfire.presentation.ui.songView.GridBarProgress
+import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
 
 /**
  * A grid's section: its head, then its bars. Without the backing ([isBackingShown] false, a song's grid on the Visual
  * pane) its head names no groove, no tempo or time signature of its own, and nothing of what is sung over it. The bar
  * heard ([readLitBar], among the lane's bars) and its pass ([readLitPass]) are read here, each section deriving whether
  * it holds that bar, so that a beat recomposes only the section it lights and the one it leaves, never the whole lane.
+ *
+ * As song details shows a song's backing, the bar heard fills like a progress bar through its beats ([readBeat]), the
+ * head's name behind it bar by bar through the section ([ChordLane.progressOf]), and what the loop has played on its way
+ * round is dimmed: a bar played for the last time while its section has bars ahead, else the whole section, head and
+ * bars ([ChordLane.isSectionPlayed]). Each is read only by its drawing or its layer, so a beat recomposes nothing more;
+ * stopping fades everything back.
  */
 @Composable
 internal fun LaneSection(
@@ -39,6 +51,7 @@ internal fun LaneSection(
     isBackingShown: Boolean,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
+    readBeat: () -> MetronomeBeat?,
     headModifier: Modifier,
     handleModifier: Modifier,
     isReorderable: Boolean,
@@ -53,32 +66,41 @@ internal fun LaneSection(
     val litBar by remember(lane, index) { derivedStateOf { currentReadLitBar()?.takeIf { lane.sectionOf(it) == index } } }
     val litPass by remember(lane, index) { derivedStateOf { if (litBar == null) null else currentReadLitPass() } }
     val isLit = litBar != null
-    SectionHead(
-        modifier = headModifier,
-        handleModifier = handleModifier,
-        title = sectionTitleOf(section, index),
-        passes = section.passes,
-        groove = section.groove?.takeUnless { it == songGroove || !isBackingShown },
-        timing = sectionTimingOf(lane.timings.getOrNull(section.environment)).takeIf { isBackingShown },
-        litPass = litPass,
-        isLit = isLit,
-        isReorderable = isReorderable,
-        isHidden = section.isHidden,
-        notes = if (section.isHidden) {
-            hiddenNotesOf(isUnsung = isBackingShown && (songParts == null || section.environment !in songParts.sungGrids))
-        } else {
-            emptyList()
-        },
-        onEdit = { onSectionClicked(index) },
-    )
-    SectionBars(
-        section = section,
-        firstBar = lane.firstBarOf(index),
-        litBar = litBar,
-        notation = notation,
-        onBarClicked = onBarClicked,
-        onBarAdded = { onBarAdded(index) },
-    )
+    val currentReadBeat by rememberUpdatedState(readBeat)
+    val loopBar = remember { derivedStateOf { currentReadBeat()?.accompanimentBar } }
+    val progress = remember(lane, index) { derivedStateOf { loopBar.value?.let { lane.progressOf(index, it) } } }
+    val barProgress = remember(lane, index) { GridBarProgress() }
+    LaunchedEffect(barProgress) { barProgress.follow(litBar = { litBar }, heardBeat = { currentReadBeat() }) }
+    val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
+    Column(modifier = Modifier.fillMaxWidth().dimmedOncePlayed(isPlayed)) {
+        SectionHead(
+            modifier = headModifier.sectionPlayProgress(progress),
+            handleModifier = handleModifier,
+            title = sectionTitleOf(section, index),
+            passes = section.passes,
+            groove = section.groove?.takeUnless { it == songGroove || !isBackingShown },
+            timing = sectionTimingOf(lane.timings.getOrNull(section.environment)).takeIf { isBackingShown },
+            litPass = litPass,
+            isLit = isLit,
+            isReorderable = isReorderable,
+            isHidden = section.isHidden,
+            notes = if (section.isHidden) {
+                hiddenNotesOf(isUnsung = isBackingShown && (songParts == null || section.environment !in songParts.sungGrids))
+            } else {
+                emptyList()
+            },
+            onEdit = { onSectionClicked(index) },
+        )
+        SectionBars(
+            section = section,
+            firstBar = lane.firstBarOf(index),
+            progress = barProgress,
+            isBarDimmed = { bar -> loopBar.value?.let { lane.isBarPlayed(bar, it) && !lane.isSectionPlayed(index, it) } == true },
+            notation = notation,
+            onBarClicked = onBarClicked,
+            onBarAdded = { onBarAdded(index) },
+        )
+    }
 }
 
 /** What a hidden grid's head says: that the song does not show it, and where nothing is sung over it ([isUnsung]), that too. */
