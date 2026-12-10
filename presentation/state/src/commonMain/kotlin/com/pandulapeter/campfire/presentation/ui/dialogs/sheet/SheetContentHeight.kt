@@ -24,7 +24,7 @@ import androidx.compose.ui.layout.layout
  * it only ever shrinks the space offered here.
  */
 @Composable
-internal fun Modifier.retainSheetContentHeight(contentPadding: PaddingValues): Modifier {
+fun Modifier.retainSheetContentHeight(contentPadding: PaddingValues): Modifier {
     var tallestContentHeight by remember { mutableIntStateOf(0) }
     return layout { measurable, constraints ->
         // Read the padding in the measure pass, alongside the content that applies it: the navigation bar's share of it

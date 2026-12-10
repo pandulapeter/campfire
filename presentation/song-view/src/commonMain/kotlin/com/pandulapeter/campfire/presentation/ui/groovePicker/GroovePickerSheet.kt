@@ -9,11 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.groovePicker
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
@@ -51,16 +60,22 @@ import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.backing.grooveChoicesMatching
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.HideKeyboardWhenScrolledDown
+import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
-import com.pandulapeter.campfire.presentation.ui.components.SearchField
-import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.ScrollToStartWhenChanged
+import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.only
-import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
+import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
+import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.SheetFooterFrame
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.retainSheetContentHeight
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import org.jetbrains.compose.resources.painterResource
 
@@ -75,7 +90,9 @@ import org.jetbrains.compose.resources.painterResource
  * section's, with its grid's, named by [defaultGrooveTitle]). Opened on a
  * song's screen, the header offers Edit backing there ([onEditBacking]): the whole groove editor, which the song's
  * screen does not hold. The search over the list narrows the open tab by a groove's name or what tells it apart
- * ([grooveChoicesMatching]), and starts empty each time.
+ * ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's field in look and in use: the sheet opens
+ * with the caret in it, keeps the tallest height it has had, so that neither a search nor a shorter tab moves the field,
+ * and the list starts over at its top with every letter and puts the keyboard away when it is scrolled down.
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
@@ -128,13 +145,9 @@ fun GroovePickerSheet(
     // Kept across the tabs, so that a groove not found in one is looked for in the next by a tap on it.
     var query by rememberSaveable { mutableStateOf("") }
     val sheet = this
-    SearchField(
-        query = query,
-        placeholder = stringResource(Res.string.backing_style_search),
-        onQueryChange = { query = it },
-    )
+    GrooveSearchField(query = query, onQueryChange = { query = it })
     SheetFooterFrame(
-        modifier = Modifier.weight(1f, fill = false),
+        modifier = Modifier.weight(1f, fill = false).retainSheetContentHeight(contentPadding),
         isFooterShown = true,
         footer = {
             SegmentedChoice(
@@ -170,6 +183,29 @@ fun GroovePickerSheet(
     }
 }
 
+/**
+ * The search over the list, drawn and behaving as the tag sheet's field: outlined under its label, at that sheet's
+ * margin and text size, taking the caret as the sheet opens.
+ */
+@Composable
+private fun GrooveSearchField(query: String, onQueryChange: (String) -> Unit) {
+    val focusRequester = rememberFirstFieldFocusRequester()
+    val keyboardController = LocalSoftwareKeyboardController.current
+    ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = FIELD_MARGIN).padding(top = 8.dp).focusRequester(focusRequester),
+            value = query,
+            onValueChange = { onQueryChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
+            label = { Text(stringResource(Res.string.backing_style_search)) },
+            trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { onQueryChange("") }),
+            singleLine = true,
+            // A style's name is as often no word of the keyboard's language, and autocorrect would make one of it.
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+        )
+    }
+}
+
 /** The row a section's picker leads every tab with: the song's groove (a lyric section's, its grid's). */
 private class SongsGroove(
     val title: String,
@@ -179,7 +215,9 @@ private class SongsGroove(
 
 /**
  * The open tab's grooves of the grid's meter that the search finds, under the song's groove where a section's picker
- * offers it (shown while the search finds its name too), or the line saying why there are none.
+ * offers it (shown while the search finds its name too), or the line saying why there are none. A row is keyed by its
+ * groove's place in the tab, which a search leaves as it was, so the rows it still finds move together as the tag
+ * sheet's do, their radio buttons in line with the field's edge.
  */
 @Composable
 private fun GroovePickerList(
@@ -194,49 +232,74 @@ private fun GroovePickerList(
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
     close: () -> Unit,
 ) {
-    val scrollState = rememberScrollState()
-    Column(
+    val all = when (tab) {
+        GroovePickerTab.BUILT_IN -> choices?.builtIns
+        GroovePickerTab.YOURS -> choices?.yours
+        GroovePickerTab.FROM_SONGS -> choices?.fromSongs
+    }
+    val fitting = remember(all, timeSignature) { all?.filter { it.style.fits(timeSignature) } }
+    val found = remember(all, fitting, query, normalizeForSearch) {
+        placesIn(all = all.orEmpty(), part = grooveChoicesMatching(fitting.orEmpty(), query, normalizeForSearch))
+    }
+    val listState = rememberLazyListState()
+    HideKeyboardWhenScrolledDown(listState)
+    ScrollToStartWhenChanged(listState = listState, key = tab to query, contents = found)
+    LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
-            .fadingVerticalEdges(scrollState, sheetContainerColor())
-            .bounceVerticalScroll(scrollState)
-            .padding(bottom = 8.dp),
+            .bounceScrollableContent(listState)
+            .padding(top = 8.dp)
+            .fadingVerticalEdges(listState, sheetContainerColor()),
+        contentPadding = PaddingValues(bottom = 8.dp),
+        state = listState,
     ) {
         if (songsGroove != null && normalizeForSearch(query) in normalizeForSearch(songsGroove.title)) {
-            RadioListItem(
-                title = songsGroove.title,
-                isSelected = songsGroove.isPicked,
-                onSelected = {
-                    songsGroove.onPicked()
-                    close()
-                },
-            )
-        }
-        if (choices != null) {
-            val all = when (tab) {
-                GroovePickerTab.BUILT_IN -> choices.builtIns
-                GroovePickerTab.YOURS -> choices.yours
-                GroovePickerTab.FROM_SONGS -> choices.fromSongs
-            }
-            val fitting = remember(all, timeSignature) { all.filter { it.style.fits(timeSignature) } }
-            val found = remember(fitting, query, normalizeForSearch) { grooveChoicesMatching(fitting, query, normalizeForSearch) }
-            when {
-                fitting.isEmpty() -> GroovePickerLine(text = emptyLineOf(tab = tab, isEmpty = all.isEmpty(), timeSignature = timeSignature))
-                found.isEmpty() -> GroovePickerLine(text = stringResource(Res.string.backing_style_no_search_results))
-            }
-            found.forEach { choice ->
+            item(key = SONGS_GROOVE_KEY) {
                 RadioListItem(
-                    title = choice.style.name,
-                    // A groove this version cannot play says so in place of what tells it apart.
-                    description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
-                    isSelected = choice.isPlayed(style, origin),
+                    modifier = listItemAnimation(listState).padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
+                    title = songsGroove.title,
+                    isSelected = songsGroove.isPicked,
                     onSelected = {
-                        onPicked(choice, tab)
+                        songsGroove.onPicked()
                         close()
                     },
                 )
             }
         }
+        if (fitting != null && found.isEmpty()) {
+            item(key = LINE_KEY) {
+                GroovePickerLine(
+                    modifier = listItemAnimation(listState),
+                    text = if (fitting.isEmpty()) {
+                        emptyLineOf(tab = tab, isEmpty = all.isNullOrEmpty(), timeSignature = timeSignature)
+                    } else {
+                        stringResource(Res.string.backing_style_no_search_results)
+                    },
+                )
+            }
+        }
+        items(items = found, key = { "${tab.name}-${it.index}" }) { (_, choice) ->
+            RadioListItem(
+                modifier = listItemAnimation(listState).padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
+                title = choice.style.name,
+                // A groove this version cannot play says so in place of what tells it apart.
+                description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
+                isSelected = choice.isPlayed(style, origin),
+                onSelected = {
+                    onPicked(choice, tab)
+                    close()
+                },
+            )
+        }
+    }
+}
+
+/** The items of [part], which holds some of [all]'s in their order, each with its place in [all]. */
+private fun <T> placesIn(all: List<T>, part: List<T>): List<IndexedValue<T>> {
+    var place = 0
+    return part.map { item ->
+        while (all[place] !== item) place++
+        IndexedValue(place++, item)
     }
 }
 
@@ -257,8 +320,8 @@ private fun emptyLineOf(tab: GroovePickerTab, isEmpty: Boolean, timeSignature: T
 }
 
 @Composable
-private fun GroovePickerLine(text: String) = Text(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = LIST_ITEM_KEYLINE, vertical = 8.dp),
+private fun GroovePickerLine(modifier: Modifier = Modifier, text: String) = Text(
+    modifier = modifier.fillMaxWidth().padding(horizontal = FIELD_MARGIN, vertical = 8.dp),
     text = text,
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -270,3 +333,9 @@ private fun openingTabOf(choices: GrooveChoices?, style: BackingStyle?, origin: 
     origin == null && choices?.fromSongs?.any { it.isPlayed(style, null) } == true -> GroovePickerTab.FROM_SONGS
     else -> GroovePickerTab.BUILT_IN
 }
+
+/** What the tag sheet keeps at either side of its field (`TextFieldBottomSheet`), kept here beside this one's. */
+private val FIELD_MARGIN = 24.dp
+
+private const val SONGS_GROOVE_KEY = "song"
+private const val LINE_KEY = "line"

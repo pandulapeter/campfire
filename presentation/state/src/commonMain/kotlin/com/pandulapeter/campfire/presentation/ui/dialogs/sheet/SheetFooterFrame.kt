@@ -28,10 +28,11 @@ import androidx.compose.ui.unit.Constraints
  * under a bar, so that another page is picked from wherever this one has been scrolled to, and the footer sits where the
  * thumb is. The sheet takes each page's height, its top edge moving as another is picked; the footer stays on its bottom
  * edge meanwhile, over the sheet's own color, so that what the page has not uncovered yet passes under it. Without
- * [isFooterShown] the footer folds away and the content reaches the bottom.
+ * [isFooterShown] the footer folds away and the content reaches the bottom. Given more height than the two take (a
+ * height held across a search, `retainSheetContentHeight`), the footer stays on the bottom edge, under the room left.
  *
  * The content hangs from the sheet's top and is measured at its new height at once, while the sheet's height animates to
- * it, so the footer is placed under the content shifted by what that height still lags behind ([LocalSheetHeightLag]).
+ * it, so the footer is placed at this layout's bottom shifted by what that height still lags behind ([LocalSheetHeightLag]).
  * The shift is applied here rather than by a modifier of the footer: this layout is placed again in the very pass in
  * which a new page changes the lag, as its content's size changed, whereas the footer, the same size as before, is only
  * moved, and a read of its own would only be noticed a frame later. On Android a new page's first frame can take long
@@ -66,7 +67,7 @@ fun SheetFooterFrame(
         val height = (content.height + footer.height).coerceIn(constraints.minHeight, constraints.maxHeight)
         layout(constraints.maxWidth, height) {
             content.placeRelative(0, 0)
-            footer.placeRelative(0, content.height - heightLag())
+            footer.placeRelative(0, height - footer.height - heightLag())
         }
     }
 }

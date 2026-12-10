@@ -25,7 +25,7 @@ private val DIALOG_CONTENT_PADDING = 24.dp
  * 16 dp at its start and the checkbox draws its box 2 dp inside its own bounds, which leaves this much of the dialog's
  * padding for the row to add.
  */
-internal val DIALOG_CHECKLIST_ROW_INSET = DIALOG_CONTENT_PADDING - 18.dp
+val DIALOG_CHECKLIST_ROW_INSET = DIALOG_CONTENT_PADDING - 18.dp
 
 /**
  * A dialog's checklist running out over the dialog's padding to both of its edges, so that a row lights up across the
