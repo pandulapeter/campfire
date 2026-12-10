@@ -138,7 +138,8 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
   after a block's last line (before the next one's `{tempo}`), else before the first block's lead line.
 - Lines added first go right after a start line (all its written lines) or heading, else before a paragraph's first
   line; any other after every written line of the one before. A blank line among them is kept only inside an
-  environment: in a paragraph it would end the block.
+  environment: in a paragraph it would end the block. A line removed goes with every written line of it; a stanza gap
+  with its run of blank lines; a paragraph's or heading's only line with its block.
 
 ## Writing: Chart from chords
 

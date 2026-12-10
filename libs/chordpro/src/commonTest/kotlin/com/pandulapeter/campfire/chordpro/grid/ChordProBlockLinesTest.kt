@@ -110,4 +110,44 @@ class ChordProBlockLinesTest {
         assertNull(added(song, block = 9, at = 0, "Words"))
         assertNull(added(song, block = 0, at = 0, " ", "\n"))
     }
+
+    private fun removed(text: String, block: Int, line: Int) = ChordProBlockLines.withLineRemoved(text, block, line)?.text
+
+    @Test
+    fun `a line removed takes every written line of it and its chords`() {
+        assertEquals(song.replace("[G]One \\\n  more\n", ""), removed(song, block = 0, line = 0))
+        assertEquals(song.replace("[C]Two\n", ""), removed(song, block = 0, line = 2))
+    }
+
+    @Test
+    fun `a stanza gap removed joins the stanzas`() {
+        assertEquals(song.replace("  more\n\n[C]Two", "  more\n[C]Two"), removed(song, block = 0, line = 1))
+        val gaps = text("{start_of_verse}", "One", "", "", "Two", "{end_of_verse}")
+        assertEquals(text("{start_of_verse}", "One", "Two", "{end_of_verse}"), removed(gaps, block = 0, line = 1))
+    }
+
+    @Test
+    fun `a paragraph’s only line removed takes the block with it but an environment’s leaves it empty`() {
+        assertEquals(song.replace("\n\nPlain paragraph\n", "\n"), removed(song, block = 2, line = 0))
+        assertEquals(text("{start_of_verse}", "{end_of_verse}"), removed(text("{start_of_verse}", "One", "{end_of_verse}"), block = 0, line = 0))
+        assertEquals(text("{title: S}", ""), removed(text("{title: S}", "", "Only"), block = 0, line = 0))
+    }
+
+    @Test
+    fun `a heading’s only line removed takes the heading with it`() {
+        assertEquals(song.replace("{comment: Chorus}\n[D]Sing\n\n", ""), removed(song, block = 1, line = 0))
+    }
+
+    @Test
+    fun `a line removed from a file written with CRLF and no final line break keeps its endings`() {
+        val crlf = song.trimEnd().replace("\n", "\r\n")
+        assertEquals(crlf.replace("[C]Two\r\n", ""), removed(crlf, block = 0, line = 2))
+    }
+
+    @Test
+    fun `no line is removed from a recall or out of range`() {
+        assertNull(removed(song, block = 4, line = 0))
+        assertNull(removed(song, block = 0, line = 4))
+        assertNull(removed(song, block = 3, line = 0))
+    }
 }

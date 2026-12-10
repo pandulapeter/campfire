@@ -42,6 +42,27 @@ public object ChordProBlockLines {
         )
     }
 
+    /**
+     * [text] without the line [line] of the block [block]: a lyric line with its chords and every written line of it, or
+     * a blank line between stanzas with the blank lines beside it, joining the stanzas. A paragraph's or a Campfire 3
+     * heading's only line takes the block with it ([ChordProSongBlocks.withBlockRemoved]), unless it is the song's last.
+     */
+    public fun withLineRemoved(text: String, block: Int, line: Int): SongBlockEdit? {
+        val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
+        val removed = target.lines.getOrNull(line) ?: return null
+        if (target.environment == null && target.lines.size == 1) {
+            ChordProSongBlocks.withBlockRemoved(text, block).takeIf { it != text }?.let { return SongBlockEdit(it) }
+        }
+        val written = ChordProLines.splitLines(text)
+        var from = removed.line
+        var to = removed.lastLine
+        if (removed.lyrics == null) {
+            while (from > target.firstLine && written[from - 1].isBlank()) from--
+            while (to < target.lastLine && written[to + 1].isBlank()) to++
+        }
+        return SongBlockEdit(ChordProLines.joinLines(written.subList(0, from) + written.subList(to + 1, written.size), text))
+    }
+
     /** [lines] as lyric lines of a block: split at their breaks, blank ones only between others where [keepsGaps], one for a run. */
     private fun writtenLinesOf(lines: List<String>, isChordPro: Boolean, keepsGaps: Boolean): List<String> {
         val written = mutableListOf<String>()
