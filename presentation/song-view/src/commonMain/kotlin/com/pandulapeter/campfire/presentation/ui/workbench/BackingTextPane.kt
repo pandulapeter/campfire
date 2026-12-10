@@ -52,8 +52,8 @@ import com.pandulapeter.campfire.presentation.ui.components.only
  * itself, sharing the height, under the editor's Shortcuts rows ([EditorToolbar]), with its highlighting, its arrow
  * keys, its pasting of chord sheets, its Find and Find and replace ([EditorSearchSheet]), and its keys: the search's, the
  * formatting's, and undo and redo. The rows act on the whole draft ([BackingWholeDraft]), every write split back into
- * the field it belongs to, the caret following it; the search and the formatting keys on the field that last held the
- * caret ([BackingTextEditing.active]). While the keyboard is up only that field is shown, the other folded to its
+ * the field it belongs to, the caret following it, and so does the search, each field drawing the matches it holds; the
+ * formatting keys act on the field that last held the caret ([BackingTextEditing.active]). While the keyboard is up only that field is shown, the other folded to its
  * heading, which brings the caret back into it: the smallest phone has no room for two fields over the keyboard. The
  * draft is the one history, so Ctrl / Cmd + Z, Shift + Z, and Y step the draft's ([onUndo], [onRedo]) from either field,
  * as the pill's buttons do.
@@ -126,19 +126,22 @@ internal fun BackingTextPane(
                 isCompactTyping = isTypingInShortWindow,
                 problems = problems,
                 playhead = playhead,
+                whole = editing.whole,
                 action = onChartFromSong?.takeIf { area.area == BackingDraftAreas.Area.CHART }?.let { { ChartFromSongButton(onClick = it) } },
                 // Only the field at the bottom runs under the navigation bar and ends at the keyboard.
                 contentPadding = if (area.area == BackingDraftAreas.Area.CHART) contentPadding else contentPadding.only(start = true, end = true),
             )
         }
     }
-    listOf(editing.groove, editing.chart).firstOrNull { it.search.mode != null }?.let { area ->
+    val whole = editing.whole
+    if (whole.search.mode != null) {
         EditorSearchSheet(
-            search = area.search,
-            // The match the search was at is selected in the field by now, and the caret goes back to it, as in the editor.
+            search = whole.search,
+            // The match the search was at is selected in the field holding it by now, and the caret goes back to it, as in
+            // the editor.
             onDismiss = {
-                area.search.close()
-                area.fieldFocus.requestFocus()
+                whole.search.close()
+                editing.areaOf(whole.selectionArea(fallback = editing.activeArea)).fieldFocus.requestFocus()
             },
         )
     }
@@ -160,6 +163,7 @@ private fun BackingTextAreaPart(
     isCompactTyping: Boolean,
     problems: () -> FieldProblems?,
     playhead: TextPlayhead,
+    whole: BackingWholeDraft,
     action: (@Composable () -> Unit)?,
     contentPadding: PaddingValues,
 ) = BackingPart(
@@ -169,7 +173,6 @@ private fun BackingTextAreaPart(
     action = action,
 ) {
     val areaProblems = remember(problems, area) { derivedStateOf { problems()?.let { areaProblemsOf(it, area.area) } } }
-    val search = area.search
     ChordProTextField(
         modifier = if (isFolded) Modifier.height(0.dp) else Modifier.weight(1f).fillMaxWidth(),
         fieldModifier = Modifier.focusRequester(area.fieldFocus).onFocusChanged { if (it.isFocused) onFocused() },
@@ -180,10 +183,10 @@ private fun BackingTextAreaPart(
         scrollState = area.scrollState,
         horizontalScrollState = area.horizontalScrollState,
         contentPadding = contentPadding,
-        searchHighlights = remember(search) { { search.highlights } },
+        searchHighlights = remember(whole, area) { { whole.highlightsIn(area.area) } },
         problems = remember(areaProblems) { { areaProblems.value } },
         heard = remember(playhead, area) { { playhead.highlightsIn(area.area, area.textFieldState.text) } },
-        searchSheetTop = remember(search) { { search.sheetTop } },
+        searchSheetTop = remember(whole) { { whole.search.sheetTop } },
         selectionReveals = area.typingRequest.reveals,
     )
 }

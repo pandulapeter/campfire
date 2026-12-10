@@ -34,8 +34,8 @@
   folded as the editor's are: on a phone at first, and once the keyboard comes up), its Find and Find and replace
   (`ui/chordProSearch`), and its keys while the caret is in a field: Ctrl / Cmd + F and R, F3, B, I, and U, and Undo
   and Redo. The rows act on the whole draft (`BackingWholeDraft`), each write landing in the field it belongs to, the
-  caret following it; the search and the formatting keys on the field that last held the caret (Chart at first,
-  `BackingTextEditing.active`). Left to right in every language, and in standard notation, a file's.
+  caret following it; Find and Find and replace search the whole draft too, each field marking the matches it holds;
+  only the formatting keys act on the field that last held the caret (Chart at first, `BackingTextEditing.active`). Left to right in every language, and in standard notation, a file's.
 - **Not the editor's**: the rows have no Image or Attachment (a draft is no library file, so it has no shelf for one).
   The draft is the one history: each field's own is emptied after every change, and the Undo and Redo keys step the
   draft's from either. While typing the fields are the truth, the draft their join, so a line never moves between them

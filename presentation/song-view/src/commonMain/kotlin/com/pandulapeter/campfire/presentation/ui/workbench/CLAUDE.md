@@ -20,7 +20,8 @@ song editor's field, Shortcuts rows, and search (`ui/chordProField`, `ui/chordPr
 draft's two areas (a `BackingTextArea` each), whose state (`BackingTextEditing`, the active area among it) the workbench
 holds and hands the menu while Text is shown. The rows read and write the whole draft (`BackingWholeDraft`: an unshown
 field of the two joined, with the active field's caret), whatever they write split back into the fields, the caret
-going to the field holding it, so a header line or a groove lands where it belongs.
+going to the field holding it, so a header line or a groove lands where it belongs; one search runs over it too
+(`BackingWholeDraft.search`, its matches drawn in the field holding each, `highlightsIn`).
 
 - **Song details' groove sheet** (`SongGrooveSheet`, its rules in `ui/screens/songDetails/CLAUDE.md`) is built of the
   same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and

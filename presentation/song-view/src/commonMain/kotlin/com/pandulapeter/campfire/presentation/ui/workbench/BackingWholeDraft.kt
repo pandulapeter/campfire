@@ -14,27 +14,58 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
+import com.pandulapeter.campfire.presentation.ui.chordProField.SearchHighlights
 import com.pandulapeter.campfire.presentation.ui.chordProField.TypingRequest
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearch
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.writeChanged
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.writeKeepingSelection
 
 /**
  * The Text view's draft whole, as the song editor's Shortcuts rows read and write a song: an unshown [state] holding the
  * two fields joined ([BackingDraftAreas.join]) with the caret of the field that last held it, so that a header line, a
  * groove, or a groove's name is read from and written where the whole draft has it. Whatever the rows write into it is
  * split back into the fields, the caret going to the field that then holds it ([mirrorWholeDraft]); its [typingRequest]
- * focuses that field, read from the text just written, since the rows ask for it before the split has run.
+ * focuses that field, read from the text just written, since the rows ask for it before the split has run. Find and Find
+ * and replace search it too ([search]), so that both fields are one draft to them: a match selected or replaced is a
+ * change of [state], carried into the field holding it, and each field draws the matches it holds ([highlightsIn]).
  */
 @Stable
 internal class BackingWholeDraft(
     val state: TextFieldState,
     val typingRequest: TypingRequest,
-)
+    val search: EditorSearch,
+    private val areas: State<BackingDraftAreas>,
+) {
+
+    /**
+     * The search's matches that [area] holds, at their places in its field, the current one marked only where it is
+     * there: -1 in the other field, which then neither marks nor scrolls to one.
+     */
+    fun highlightsIn(area: BackingDraftAreas.Area): SearchHighlights? {
+        val all = search.highlights ?: return null
+        val split = areas.value
+        val kept = mutableListOf<Int>()
+        var current = -1
+        all.matchStarts.forEachIndexed { index, start ->
+            val range = split.rangeIn(area, start until start + all.length) ?: return@forEachIndexed
+            if (index == all.currentIndex) current = kept.size
+            kept += range.first
+        }
+        return if (kept.isEmpty()) null else SearchHighlights(matchStarts = kept, length = all.length, currentIndex = current)
+    }
+
+    /** The field that holds the whole draft's selection now, where the caret goes back to as the search closes. */
+    fun selectionArea(fallback: BackingDraftAreas.Area) = areaHolding(areas.value, state.selection.end) { fallback }
+}
 
 /** The whole draft of the fields [groove] and [chart], [activeArea] naming the one that last held the caret. */
 @Composable
@@ -56,8 +87,11 @@ internal fun rememberBackingWholeDraft(
             keyboardController = keyboardController,
         )
     }
+    val text = remember(state) { derivedStateOf { state.text.toString() } }
+    val areas = remember(text) { derivedStateOf { BackingDraftAreas.split(text.value) } }
+    val search = rememberEditorSearch(textFieldState = state, text = text)
     LaunchedEffect(state) { mirrorWholeDraft(state, groove, chart, activeArea) }
-    return remember(state, typingRequest) { BackingWholeDraft(state = state, typingRequest = typingRequest) }
+    return remember(state, typingRequest, search) { BackingWholeDraft(state = state, typingRequest = typingRequest, search = search, areas = areas) }
 }
 
 /** What the whole draft and the fields were seen holding at once. */
@@ -104,8 +138,10 @@ private suspend fun mirrorWholeDraft(
             val mappedStart = seen.wholeSelection.start.let { start -> areas.rangeIn(area, start until start)?.first } ?: mappedEnd
             Snapshot.withMutableSnapshot {
                 listOf(groove to areas.groove, chart to areas.chart).forEach { (field, text) ->
-                    val selection = if (field.area == area) TextRange(mappedStart, mappedEnd) else field.textFieldState.selection
-                    if (field.textFieldState.text.toString() != text || field.area == area) field.textFieldState.writeChanged(text, selection)
+                    when {
+                        field.area == area -> field.textFieldState.writeChanged(text, TextRange(mappedStart, mappedEnd))
+                        field.textFieldState.text.toString() != text -> field.textFieldState.writeKeepingSelection(text)
+                    }
                 }
                 activeArea.value = area
             }

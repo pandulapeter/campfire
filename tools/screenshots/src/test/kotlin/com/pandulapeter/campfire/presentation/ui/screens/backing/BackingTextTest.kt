@@ -48,9 +48,12 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_replacement
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_title
+import com.pandulapeter.campfire.presentation.resources.song_editor_replace_all
 import com.pandulapeter.campfire.presentation.resources.song_editor_show_shortcuts
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -218,6 +221,42 @@ internal class BackingTextTest {
     }
 
     @Test
+    fun `Find searches the chart from the groove’s field`() = runAppTest {
+        openBacking()
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(grooveField()).performTextInputSelection(TextRange(0))
+        waitForIdle()
+        openMenuEntry(Res.string.song_editor_find)
+        val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(query).fetchSemanticsNodes().isNotEmpty() }
+        onNode(query).performTextReplacement(CHART_ONLY)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            val chart = onNode(draftField()).fetchSemanticsNode().config
+            val selection = chart[SemanticsProperties.TextSelectionRange]
+            !selection.collapsed && chart[SemanticsProperties.EditableText].text.substring(selection.min, selection.max) == CHART_ONLY
+        }
+    }
+
+    @Test
+    fun `Replace all reaches both fields`() = runAppTest {
+        openBacking()
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        val groove = BackingDraftReading(storedBackingDraftOrStarting()).style!!.name
+        openMenuEntry(Res.string.song_editor_find_and_replace)
+        val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
+        val replacement = hasSetTextAction() and hasText(string(Res.string.song_editor_find_replacement)) and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(replacement).fetchSemanticsNodes().isNotEmpty() }
+        onNode(query).performTextReplacement(groove)
+        onNode(replacement).performTextReplacement(RENAMED)
+        tap(hasText(string(Res.string.song_editor_replace_all)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitForLibrary {
+            storedBackingDraft()?.let { "label=\"$RENAMED\"" in it && "{x_campfire_groove: $RENAMED}" in it && !it.contains(groove, ignoreCase = true) } == true
+        }
+    }
+
+    @Test
     fun `on a desktop an M typed into a field of Text plays nothing`() = runAppTest(window = TestWindow.DESKTOP, platform = ImpersonatedPlatform.WINDOWS) {
         val backing = string(Res.string.backing)
         tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
@@ -309,5 +348,9 @@ internal class BackingTextTest {
         const val TIMEOUT_MILLIS = 10_000L
         const val CARET_COLUMNS = 4
         const val GROOVE_LINE = "{x_campfire_groove: }"
+        const val RENAMED = "Renamed"
+
+        /** A stretch only the starting grid holds: a bare `C` also matches the groove's directive names, the search ignoring case. */
+        const val CHART_ONLY = "| C ."
     }
 }
