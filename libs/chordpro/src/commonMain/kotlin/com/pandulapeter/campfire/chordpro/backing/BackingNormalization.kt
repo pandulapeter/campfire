@@ -60,18 +60,20 @@ internal object BackingNormalization {
                 BackingPattern.Strum -> pattern
                 is BackingPattern.Steps -> BackingPattern.Steps(pattern.bars.filter { it.isNotEmpty() }.map { bar -> bar.map(::step) })
             },
+            // One line holds them, which a line break would end.
+            attributes = track.attributes?.filterNot { it == '\n' || it == '\r' }?.trim(),
         )
     }
 
     /**
-     * An unknown step as its token reads back: a token that would not read back as one (empty, holding whitespace or `|`)
+     * An unknown step as its token reads back: a token that would not read back as one (empty, holding whitespace, `|`, or `;`)
      * is a rest, which keeps the bar's step count and so its subdivision, and a known token is its step. Every other token is
      * kept, `{` and `}` among them: the reader makes them from a written line, and turning one it made into something
      * else would rewrite an unchanged style. Only code constructs the tokens this changes.
      */
     private fun step(step: BackingStep) = when {
         step !is BackingStep.Unknown -> step
-        step.token.isEmpty() || step.token.any { it.isWhitespace() || it == '|' } -> BackingStep.Rest
+        step.token.isEmpty() || step.token.any { it.isWhitespace() || it == '|' || it == ';' } -> BackingStep.Rest
         else -> BackingTrackLines.stepOf(step.token)
     }
 }

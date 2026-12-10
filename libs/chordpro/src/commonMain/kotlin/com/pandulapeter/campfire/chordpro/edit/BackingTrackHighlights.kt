@@ -33,6 +33,7 @@ internal object BackingTrackHighlights {
         val steps = layout.bars.flatten().map { step -> token(typeOf(step.step), step.range, valueStart) } +
             layout.barLines.map { token(TokenType.ANNOTATION, it..it, valueStart) }
         tokens += steps.sortedBy { it.start }
+        layout.attributes?.let { tokens += token(TokenType.DIRECTIVE_VALUE, it until value.length, valueStart) }
         return tokens
     }
 

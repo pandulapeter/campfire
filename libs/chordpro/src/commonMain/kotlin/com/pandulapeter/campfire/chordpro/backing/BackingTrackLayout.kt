@@ -13,8 +13,9 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 
 /**
  * Where each part of a track directive's value is written, every range an index range of that value: the words of the
- * track's [name], its [instrument], the colon ending its header ([headerEnd]), and either the [strum] word or the
- * [bars] of its steps and the `|` between them ([barLines]). It is read by the rules of [BackingTrackLines.read], so that
+ * track's [name], its [instrument], the colon ending its header ([headerEnd]), either the [strum] word or the
+ * [bars] of its steps and the `|` between them ([barLines]), and the `;` opening the track's attributes ([attributes]),
+ * after which nothing is a step. It is read by the rules of [BackingTrackLines.read], so that
  * the highlighter and the problems mark exactly the steps the player hears.
  */
 internal class BackingTrackLayout(
@@ -24,6 +25,7 @@ internal class BackingTrackLayout(
     val strum: IntRange?,
     val bars: List<List<Step>>,
     val barLines: List<Int>,
+    val attributes: Int?,
 ) {
 
     /** One step as written: its [range] in the value and what it is. */
@@ -35,6 +37,7 @@ internal class BackingTrackLayout(
         private const val BAR = '|'
         private const val STRUM = "strum"
         private const val COMMENT = '#'
+        private const val ATTRIBUTES = ';'
 
         /** The layout of the track directive [value], or null where it writes no track. */
         fun of(value: String): BackingTrackLayout? {
@@ -42,7 +45,9 @@ internal class BackingTrackLayout(
             val headerEnd = value.indexOf(HEADER_END).takeIf { it >= 0 } ?: return null
             val header = ChordProTokens.words(value.substring(0, headerEnd))
             val instrument = header.lastOrNull() ?: return null
-            val stepsText = value.substring(headerEnd + 1)
+            val attributes = value.indexOf(ATTRIBUTES, headerEnd + 1).takeIf { it >= 0 }
+            val stepsEnd = attributes ?: value.length
+            val stepsText = value.substring(headerEnd + 1, stepsEnd)
             val stepsStart = headerEnd + 1 + stepsText.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)
             val isStrum = stepsText.trim().equals(STRUM, ignoreCase = true)
             val bars = mutableListOf<List<Step>>()
@@ -50,7 +55,7 @@ internal class BackingTrackLayout(
             if (!isStrum) {
                 var bar = mutableListOf<Step>()
                 var index = headerEnd + 1
-                while (index < value.length) {
+                while (index < stepsEnd) {
                     val character = value[index]
                     when {
                         character == BAR -> {
@@ -62,7 +67,7 @@ internal class BackingTrackLayout(
                         character.isWhitespace() -> index++
                         else -> {
                             val start = index
-                            while (index < value.length && value[index] != BAR && !value[index].isWhitespace()) index++
+                            while (index < stepsEnd && value[index] != BAR && !value[index].isWhitespace()) index++
                             bar += Step(start until index, BackingTrackLines.stepOf(value.substring(start, index)))
                         }
                     }
@@ -76,6 +81,7 @@ internal class BackingTrackLayout(
                 strum = if (isStrum) stepsStart until stepsStart + STRUM.length else null,
                 bars = bars,
                 barLines = barLines,
+                attributes = attributes,
             )
         }
     }

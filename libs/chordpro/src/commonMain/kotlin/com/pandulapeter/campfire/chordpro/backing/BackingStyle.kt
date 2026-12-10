@@ -122,8 +122,12 @@ public data class BackingStyle(
 /**
  * One line of a [BackingStyle]: the [instrument] it is played on, as written, and the [name] that tells it apart from
  * another track on the same instrument (`rhythm guitar:`), null where the line names the instrument alone.
+ *
+ * @param attributes The track's own settings, everything after a ` ;` on its line (`bass: R . 5 . ; octave="-1"`), in
+ *   ChordPro's `key="value"` form: room for a later version, which this one keeps verbatim and ignores; null where the
+ *   line has no `;`. They are never steps, so they add none and change no bar's subdivision.
  */
-public data class BackingTrack(val name: String?, val instrument: String, val pattern: BackingPattern) {
+public data class BackingTrack(val name: String?, val instrument: String, val pattern: BackingPattern, val attributes: String? = null) {
 
     /**
      * Whether the line is a fill (`kick fill:`, `rhythm guitar fill:`): a header whose last word is `fill`, the words
@@ -139,9 +143,9 @@ public data class BackingTrack(val name: String?, val instrument: String, val pa
     /** The instrument Campfire plays the track on, or null for one it does not know, whose track is muted. */
     val kind: BackingInstrument? get() = BackingInstrument.of(playedInstrument)
 
-    /** Whether this version reads every part of the track: an instrument it plays and steps it reads. */
+    /** Whether this version reads every part of the track: an instrument it plays, steps it reads, and no [attributes]. */
     val isFullyRead: Boolean
-        get() = kind != null && (pattern as? BackingPattern.Steps)?.bars.orEmpty().none { bar -> bar.any { it is BackingStep.Unknown } }
+        get() = attributes == null && kind != null && (pattern as? BackingPattern.Steps)?.bars.orEmpty().none { bar -> bar.any { it is BackingStep.Unknown } }
 
     /** Whether this is a fill ([isFill]) of [track]: its header's words before `fill` are [track]'s whole header. */
     public fun fills(track: BackingTrack): Boolean =

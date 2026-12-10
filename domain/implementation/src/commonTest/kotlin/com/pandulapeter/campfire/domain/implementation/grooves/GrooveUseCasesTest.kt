@@ -82,7 +82,7 @@ class GrooveUseCasesTest {
     fun `a step edit saved over a groove keeps every line and attribute this version cannot read`() = runTest {
         val text = "{x_campfire_groove: name=\"Later\" time=\"4/4\" humanize=\"0.2\"}\n" +
             "{x_campfire_track: kick:  x . Q .}\n" +
-            "{x_campfire_track: sitar: R . 5 .}\n" +
+            "{x_campfire_track: sitar: R . 5 . ; tone=\"drone\"}\n" +
             "{x_campfire_future: 1}\n"
         repository.files["later.groove"] = text
         val style = ChordProBacking.stylesIn(text).single()

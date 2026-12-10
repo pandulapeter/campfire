@@ -21,7 +21,7 @@ class BackingUnreadContentTest {
         {x_campfire_groove: name="Later" time="4/4" humanize="0.2"}
         {x_campfire_track: kick:   x . Q . x . x .}
         {x_campfire_track: bass:   R . . . 5 . . .}
-        {x_campfire_track: sitar:  R . 5 . R . 5 .}
+        {x_campfire_track: sitar:  R . 5 . R . 5 . ; tone="drone"}
     """.trimIndent()
 
     private val style = ChordProBacking.stylesIn(groove).single()
@@ -31,6 +31,7 @@ class BackingUnreadContentTest {
         assertEquals(listOf("humanize=\"0.2\""), read.attributes)
         assertTrue(read.tracks.any { track -> (track.pattern as BackingPattern.Steps).bars.flatten().contains(BackingStep.Unknown("Q")) })
         assertEquals("sitar", read.tracks.last().instrument)
+        assertEquals("tone=\"drone\"", read.tracks.last().attributes)
         assertTrue("humanize=\"0.2\"" in text.lines().first { "x_campfire_groove" in it })
     }
 
@@ -68,6 +69,7 @@ class BackingUnreadContentTest {
         assertFalse(style.isFullyRead)
         assertFalse(style.copy(attributes = emptyList(), tracks = style.tracks.take(2)).isFullyRead)
         assertFalse(style.copy(tracks = style.tracks.drop(1).take(1)).isFullyRead)
+        assertFalse(style.copy(attributes = emptyList(), tracks = style.tracks.drop(1).take(1).map { it.copy(attributes = "") }).isFullyRead)
         assertTrue(style.copy(attributes = emptyList(), tracks = style.tracks.drop(1).take(1)).isFullyRead)
     }
 

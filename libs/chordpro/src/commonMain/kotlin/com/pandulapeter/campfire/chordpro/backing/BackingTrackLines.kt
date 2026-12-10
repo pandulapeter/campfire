@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRAC
 
 /**
  * One track of a backing style, the value `<instrument>: <steps>` or `<name> <instrument>: <steps>` of an
- * `{x_campfire_track}` line, read and written. Reading is total, as the parser is: a token it cannot read is kept as [BackingStep.Unknown], and
+ * `{x_campfire_track}` line, read and written, with the track's attributes after a `;` ([BackingTrack.attributes]). Reading is total, as the parser is: a token it cannot read is kept as [BackingStep.Unknown], and
  * only a value opening with `#` or with no header before a colon is no track.
  */
 internal object BackingTrackLines {
@@ -24,6 +24,7 @@ internal object BackingTrackLines {
     private const val STRUM = "strum"
     private const val LINE_START = "{$BACKING_TRACK: "
     private const val LINE_END = "}"
+    private const val ATTRIBUTES = ';'
 
     private val stepTokens = mapOf(
         "." to BackingStep.Rest,
@@ -51,6 +52,7 @@ internal object BackingTrackLines {
             name = layout.name.joinToString(" ") { value.substring(it) }.takeIf { it.isNotEmpty() },
             instrument = value.substring(layout.instrument),
             pattern = if (layout.strum != null) BackingPattern.Strum else BackingPattern.Steps(layout.bars.map { bar -> bar.map { it.step } }),
+            attributes = layout.attributes?.let { value.substring(it + 1).trim() },
         )
     }
 
@@ -76,7 +78,8 @@ internal object BackingTrackLines {
     /** [track] as a line whose steps start at [column], or a space after the header where that does not fit. */
     fun write(track: BackingTrack, column: Int): String {
         val start = LINE_START + header(track)
-        return ((if (start.length < column) start.padEnd(column) else "$start ") + stepsText(track.pattern)).trimEnd() + LINE_END
+        val attributes = track.attributes?.let { " $ATTRIBUTES $it" }.orEmpty()
+        return ((if (start.length < column) start.padEnd(column) else "$start ") + stepsText(track.pattern) + attributes).trimEnd() + LINE_END
     }
 
     private fun header(track: BackingTrack) = listOfNotNull(track.name, track.instrument).joinToString(" ") + HEADER_END
