@@ -53,7 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 
 /**
  * Song details' groove sheet: the groove a song's [editing] edits, over the song's own grids, and nothing else of the
- * song, titled by the groove's name alone (a song's groove is no preset's, so there is no `*`; the automatic style, which
+ * song, titled by the groove's name alone (a song's groove has no saved version to differ from, so there is no `*`; the automatic style, which
  * has none, is the song's groove), which a press renames wherever the song names it ([GrooveNameSheet],
  * [SongGrooveEditing.rename]), the song named under it ([subtitle]), Remove in its header taking the groove out of the song
  * ([BackingSession.remove], one undo step; not offered for the automatic style). Pinned under its header, the workbench's transport
@@ -195,7 +195,7 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
             grooves = grooves,
             timeSignature = editing.target.timeSignature,
             subtitle = subtitle,
-            onPicked = { choice, tab -> editing.create(GrooveStart.Preset(choice, tab)) },
+            onPicked = { choice, tab -> editing.create(GrooveStart.StartingPoint(choice, tab)) },
             onBlank = { name -> editing.create(GrooveStart.Blank(name)) },
             onDismiss = { isNewGroovePicked = false },
         )
@@ -221,7 +221,7 @@ private fun StartingPointControls(
             grooves = grooves,
             timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: editing.target.timeSignature,
             subtitle = subtitle,
-            onPicked = { choice, tab -> editing.session.pour(GrooveStart.Preset(choice, tab)) },
+            onPicked = { choice, tab -> editing.session.pour(GrooveStart.StartingPoint(choice, tab)) },
             onBlank = { name -> editing.session.pour(GrooveStart.Blank(name)) },
             onDismiss = { isPickerOpen = false },
         )

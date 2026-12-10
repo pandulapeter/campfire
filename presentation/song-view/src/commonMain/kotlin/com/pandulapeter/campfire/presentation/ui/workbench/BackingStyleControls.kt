@@ -57,7 +57,7 @@ internal fun BackingStyleControls(
         grooveTimeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: timeSignature,
         normalizeForSearch = grooves.normalizeForSearch,
         onGroovePicked = if (isSongs) {
-            { choice, tab -> session.pour(GrooveStart.Preset(choice, tab)) }
+            { choice, tab -> session.pour(GrooveStart.StartingPoint(choice, tab)) }
         } else {
             { choice, tab -> session.pick(choice, tab) }
         },

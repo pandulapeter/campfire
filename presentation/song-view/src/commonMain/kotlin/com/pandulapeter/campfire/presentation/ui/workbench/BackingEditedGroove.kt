@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
  * [BackingStyleControls], or the groove sheet's own), the chart's grooves to pick the one edited from ([BackingGrooveChips],
  * always shown and ending in New groove where [onNewGroove] is given), the step grid, and the sheet of a track whose
  * head is selected ([BackingTrackSheetHost]). A song's own grooves ([isSongs]: the song editor's, the groove sheet's)
- * carry no `*`, being no preset's.
+ * carry no `*`, having no saved version to differ from.
  */
 @Composable
 internal fun BackingEditedGroove(

@@ -69,7 +69,7 @@ import org.jetbrains.compose.resources.painterResource
  * The chart's grooves as one line of chips scrolling sideways, a radio group, shown only where sections play more than
  * one: the song's first, then each groove a section plays, the one picked being the groove the step grid edits and the
  * saves act on ([BackingSession.edit]). Each carries its own name and `*` while it differs from the version it was picked
- * or saved as (none for a song's own grooves, [isSongs], no preset's), and the one heard is marked while
+ * or saved as (none for a song's own grooves, [isSongs], which have no saved version), and the one heard is marked while
  * the loop plays. A chip coming or going slides in or out of the row. Where [onNewGroove] is given (song details' groove
  * sheet) the row is always shown, even with one groove, and ends in a New groove chip.
  */

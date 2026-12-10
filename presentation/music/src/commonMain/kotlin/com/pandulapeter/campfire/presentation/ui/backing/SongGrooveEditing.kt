@@ -93,7 +93,7 @@ class SongGrooveEditing(
         stopFlushing = writer.whileOpen { write(writer) }
     }
     /**
-     * New groove, one undo step with the name it is given next ([named]): a copy of [start] (a preset picked, or a blank
+     * New groove, one undo step with the name it is given next ([named]): a copy of [start] (a starting point picked, or a blank
      * groove), the song's own, made the groove of [target], or the song's groove where the song has none and the section
      * plays the automatic style; the groove edited becomes the new one. It is named for its section ([sectionGrooveName],
      * "Chorus groove"), or where the section has no label or the groove becomes the song's, as its starting point (a blank
@@ -104,19 +104,19 @@ class SongGrooveEditing(
         val text = draft.current ?: return
         val reading = draft.readingOf(text)
         val taken = reading.heldGrooves.map { it.name } + reading.referencedGrooves
-        val tab = (start as? GrooveStart.Preset)?.tab
+        val tab = (start as? GrooveStart.StartingPoint)?.tab
         println("Song groove created: ${tab?.name?.lowercase() ?: "blank"}")
         val isSongs = reading.style == null && target.isAutomatic && reading.timeSignature == target.timeSignature
         val startName = when (start) {
             is GrooveStart.Blank -> start.name
-            is GrooveStart.Preset -> start.choice.style.normalized().name
+            is GrooveStart.StartingPoint -> start.choice.style.normalized().name
         }
         val name = numberedGrooveName(sectionGrooveName?.takeUnless { isSongs } ?: startName, taken)
         val style = when (start) {
             is GrooveStart.Blank -> BackingStyle(name = name, tracks = emptyList(), beats = target.timeSignature.beats, unit = target.timeSignature.unit)
-            is GrooveStart.Preset -> start.choice.style.normalized().copy(name = name)
+            is GrooveStart.StartingPoint -> start.choice.style.normalized().copy(name = name)
         }
-        val choice = GrooveChoice(style = style, origin = (start as? GrooveStart.Preset)?.choice?.origin, description = null)
+        val choice = GrooveChoice(style = style, origin = (start as? GrooveStart.StartingPoint)?.choice?.origin, description = null)
         val step = Any()
         when {
             isSongs -> {
@@ -191,10 +191,10 @@ data class SongGrooveTarget(val environments: List<Int>, val sung: Int?, val tim
     val over get() = GrooveOver(environments = environments, sung = sung)
 }
 
-/** What a new groove of a song starts from: a blank one named [Blank.name], or a copy of a preset picked. */
+/** What a new groove of a song starts from: a blank one named [Blank.name], or a copy of a starting point picked. */
 sealed interface GrooveStart {
 
     data class Blank(val name: String) : GrooveStart
 
-    data class Preset(val choice: GrooveChoice, val tab: GroovePickerTab) : GrooveStart
+    data class StartingPoint(val choice: GrooveChoice, val tab: GroovePickerTab) : GrooveStart
 }

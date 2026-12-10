@@ -179,13 +179,13 @@ class BackingSession(
         val reading = draft.readingOf(text)
         val startName = when (start) {
             is GrooveStart.Blank -> start.name
-            is GrooveStart.Preset -> start.choice.style.name
+            is GrooveStart.StartingPoint -> start.choice.style.name
         }
-        println("Backing starting point poured: ${(start as? GrooveStart.Preset)?.tab?.name?.lowercase() ?: "blank"}")
+        println("Backing starting point poured: ${(start as? GrooveStart.StartingPoint)?.tab?.name?.lowercase() ?: "blank"}")
         val name = editedStyle()?.name ?: numberedGrooveName(startName, reading.grooves.map { it.name } + reading.referencedGrooves)
         when (start) {
             is GrooveStart.Blank -> newGroove(name)
-            is GrooveStart.Preset -> pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)
+            is GrooveStart.StartingPoint -> pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)
         }
     }
 

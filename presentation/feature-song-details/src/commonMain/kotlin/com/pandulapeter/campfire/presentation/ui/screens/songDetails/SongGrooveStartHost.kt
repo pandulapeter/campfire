@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 
 /**
  * What a section's new groove starts from ([SongBackingControls.startFrom], its grooves sheet's New groove): a blank
- * groove or a copy of a preset of its meter, which the groove sheet then opens on, made the section's groove there
+ * groove or a copy of a starting point of its meter, which the groove sheet then opens on, made the section's groove there
  * ([SongGrooveOpening.start]), so nothing is written before the sheet closes and its Undo takes it back.
  */
 @Composable
@@ -26,7 +26,7 @@ internal fun SongGrooveStartHost(controls: SongBackingControls?, grooves: Backin
         grooves = grooves,
         timeSignature = pick.timeSignature,
         subtitle = subtitle,
-        onPicked = { choice, tab -> controls.openGrooveSheet(SongGrooveOpening(pick, groove = null, start = GrooveStart.Preset(choice, tab))) },
+        onPicked = { choice, tab -> controls.openGrooveSheet(SongGrooveOpening(pick, groove = null, start = GrooveStart.StartingPoint(choice, tab))) },
         onBlank = { name -> controls.openGrooveSheet(SongGrooveOpening(pick, groove = null, start = GrooveStart.Blank(name))) },
         onDismiss = { controls.startFrom = null },
     )

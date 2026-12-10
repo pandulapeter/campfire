@@ -33,14 +33,14 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.tap
 
 /**
- * From a section's open grooves sheet, a new groove started from the preset [preset] (New groove, then the start-from
- * picker), the name it is offered kept, and its groove sheet closed once it is up, which writes it into the song as the
- * section's.
+ * From a section's open grooves sheet, a new groove started from the starting point [startingPoint] (New groove, then
+ * the start-from picker), the name it is offered kept, and its groove sheet closed once it is up, which writes it into
+ * the song as the section's.
  */
 @OptIn(ExperimentalTestApi::class)
-internal fun AppTestScope.startGrooveFrom(preset: String) {
+internal fun AppTestScope.startGrooveFrom(startingPoint: String) {
     tap(hasText(string(Res.string.backing_new_groove)) and hasClickAction() and hasAnyAncestor(isDialog()))
-    val row = hasText(preset) and hasClickAction() and hasAnyAncestor(isDialog())
+    val row = hasText(startingPoint) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
     onNode(row).performScrollTo()
     tap(row)

@@ -65,7 +65,7 @@ class SongGroovesTest {
     }
 
     @Test
-    fun `a new groove takes its preset’s name unless the song holds one of it and else the first number free`() {
+    fun `a new groove takes its starting point’s name unless the song holds one of it and else the first number free`() {
         assertEquals("Folk", numberedGrooveName("Folk", listOf("Rock")))
         assertEquals("Folk 2", numberedGrooveName("Folk", listOf("Folk")))
         assertEquals("Folk 4", numberedGrooveName("Folk", listOf("Folk", "Folk 2", "Folk 3")))

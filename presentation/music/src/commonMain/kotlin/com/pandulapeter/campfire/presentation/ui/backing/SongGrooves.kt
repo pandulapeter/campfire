@@ -51,7 +51,7 @@ fun songsGrooveOf(text: String, builtIns: List<Pair<String, BackingStyle>>): Son
 
 /**
  * [name], or where a groove of the song is named so already ([taken]), the first of "[name] 2", "[name] 3", … that is
- * not: a groove started from a preset the song holds a copy of already is a groove of its own, never the same one.
+ * not: a groove started from a starting point the song holds a copy of already is a groove of its own, never the same one.
  */
 fun numberedGrooveName(name: String, taken: Collection<String>): String {
     if (name !in taken) return name
