@@ -15,14 +15,18 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_groove_and_tempo_hide
 import com.pandulapeter.campfire.presentation.resources.backing_groove_and_tempo_show
+import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
@@ -59,9 +63,19 @@ internal class EditorGrooveFoldTest {
         assertNone(hasContentDescription(string(Res.string.metronome_tempo_slider)), "The tempo was unfolded from the start.")
         assertEquals(1, onAllNodes(hasContentDescription(string(Res.string.song_editor_transpose_text_up))).fetchSemanticsNodes().size, "The key was shown twice.")
 
+        onNode(hasText(string(Res.string.backing_groove_automatic)) and unfoldsGrooveAndTempo())
+            .assertExists("The folded row does not name the song's automatic groove.")
+
         unfoldGrooveAndTempo()
         onNode(hasContentDescription(string(Res.string.metronome_tempo_slider))).assertExists("Unfolding showed no tempo.")
         assertNone(unfoldsGrooveAndTempo(), "The folded row stayed beside the parts.")
+        val startingPoint = string(Res.string.groove_starting_point)
+        val groovePill = hasText(string(Res.string.backing_groove_automatic)) and
+            SemanticsMatcher("opens the starting points") { it.config.getOrNull(SemanticsActions.OnClick)?.label == startingPoint }
+        tap(groovePill)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(startingPoint) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
 
         tap(foldsGrooveAndTempo())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.metronome_tempo_slider))).fetchSemanticsNodes().isEmpty() }

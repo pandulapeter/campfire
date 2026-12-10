@@ -23,9 +23,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove_and_tempo_hide
 import com.pandulapeter.campfire.presentation.resources.backing_groove_and_tempo_show
+import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.songs_filters_show_less
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
@@ -65,7 +65,7 @@ internal fun GrooveFoldRow(
             val show = stringResource(Res.string.backing_groove_and_tempo_show)
             PickerChip(
                 modifier = placement,
-                text = grooveName ?: stringResource(Res.string.backing_groove),
+                text = grooveName ?: stringResource(Res.string.backing_groove_automatic),
                 onClickLabel = show,
                 onClick = { onFoldChanged(false) },
             )

@@ -21,7 +21,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,6 +48,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove_choose
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
@@ -55,6 +58,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.backing.withStopPreviewed
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * What stands after a grid's heading, or a lyric section's sung over a grid, on song details ([LocalGridBacking]): play
@@ -166,17 +170,28 @@ private fun GrooveChip(
         border = if (groove.isOwn) null else BorderStroke(1.dp, colors.outlineVariant),
         contentColor = if (groove.isOwn) colors.onSurface else colors.onSurfaceVariant,
     ) {
-        AnimatedContent(
-            targetState = name,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-        ) { shown ->
-            Text(
-                modifier = Modifier.padding(horizontal = GROOVE_HORIZONTAL_PADDING, vertical = BACKING_CHIP_VERTICAL_PADDING),
-                text = shown,
-                style = style,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+        Row(
+            modifier = Modifier.padding(horizontal = GROOVE_HORIZONTAL_PADDING, vertical = BACKING_CHIP_VERTICAL_PADDING),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // No taller than the line, so that the chip and what the song measures stay as they were; still, as the
+            // icon carries no state of the player. Only the name crossfades when the groove changes.
+            Icon(
+                modifier = Modifier.padding(end = 4.dp).size(lineHeightOf(style) * 0.8f),
+                painter = painterResource(Res.drawable.ic_backing),
+                contentDescription = null,
             )
+            AnimatedContent(
+                targetState = name,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+            ) { shown ->
+                Text(
+                    text = shown,
+                    style = style,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

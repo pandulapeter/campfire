@@ -28,7 +28,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   the groove part with its track sheet (`BackingEditedGroove`, whose slots the sheet fills: no heading, the Starting point
   pill beside the swing pouring a starting point in in place of `BackingStyleControls`, the chips always shown and ending
   in New groove), over a session of its own, its title renaming the groove. A song's grooves (`isSongs`: the sheet's, the
-  song editor's) carry no `*` and mark no row of the picker, which the song editor's style pill calls Starting point; a
+  song editor's) carry no `*` and mark no row of the picker, which the song editor's style pill calls Starting point
+  (the pill itself naming the groove, a song's automatic one "Automatic"); a
   pick there pours into the groove, keeping its name, and From scratch empties it (`BackingSession.pour`), as song
   details' sheet does, the pill still naming the groove. A song keeps every groove it holds (`LaneEdits.keepsGrooves`), so
   its chips list the grooves nothing plays too. Space plays and stops it (the sheet's `keyShortcut`); its
@@ -36,7 +37,7 @@ going to the field holding it, so a header line or a groove lands where it belon
 
 - **The song editor folds the groove and tempo** (`GrooveFold`, held by the editor so it lasts while the editor is open,
   starting folded; the Backing screen passes none and is drawn whole): one wrapping row of `PickerChip`s under the
-  transport (`GrooveFoldRow`) naming the groove edited (else "Groove"), the meter, and the tempo, each heard as "Show
+  transport (`GrooveFoldRow`) naming the groove edited (a song's automatic one "Automatic"), the meter, and the tempo, each heard as "Show
   the groove and tempo", so the song's words come first. A press puts today's Groove and Tempo parts under it,
   unchanged, the row then one Show fewer pill in the same spot that folds them again. Not animated beyond the parts'
   own. Breadcrumbs: `Backing groove and tempo shown` / `hidden`.

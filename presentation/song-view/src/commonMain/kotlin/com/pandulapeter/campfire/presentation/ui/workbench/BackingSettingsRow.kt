@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
@@ -98,7 +99,7 @@ internal fun BackingSettingsRow(
         val title = stringResource(if (isSongs) Res.string.groove_starting_point else Res.string.backing_groove)
         PickerChip(
             modifier = Modifier.weight(1f, fill = false),
-            text = style?.name ?: title,
+            text = style?.name ?: if (isSongs) stringResource(Res.string.backing_groove_automatic) else title,
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )
