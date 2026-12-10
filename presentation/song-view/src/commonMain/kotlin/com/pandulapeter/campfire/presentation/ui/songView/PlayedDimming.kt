@@ -32,7 +32,10 @@ import kotlinx.coroutines.flow.collectLatest
 @Stable
 internal class SectionPlays(private val order: SongPlayOrder, private val backing: GridBacking, private val section: Int) {
 
-    /** Whether every line of the section the backing plays has been played: the chunk is dimmed then, not each line. */
+    /**
+     * Whether every line of the section the backing plays has been played, or the backing has skipped a section it
+     * plays nothing of: the chunk is dimmed then, not each line.
+     */
     fun isSectionPlayed(): Boolean {
         val at = heardIndex() ?: return false
         return order.isSectionPlayed(section, at, backing.heardSung())

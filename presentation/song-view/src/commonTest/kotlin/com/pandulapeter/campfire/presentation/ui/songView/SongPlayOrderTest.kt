@@ -80,8 +80,28 @@ class SongPlayOrderTest {
     }
 
     @Test
-    fun `what the backing never plays is never played`() {
-        assertFalse(order.isSectionPlayed(section = 2, at = heard.lastIndex, sung = null))
+    fun `a section the backing skips is played once the section before it is`() {
+        val lastOfFirstChorus = SungHeard(sung = 0, occurrence = 0, line = 2, chord = 0)
+        assertFalse(order.isSectionPlayed(section = 2, at = recallStart - 1, sung = lastOfFirstChorus))
+        val recalled = SungHeard(sung = 0, occurrence = 1, line = 0, chord = 0)
+        assertTrue(order.isSectionPlayed(section = 2, at = recallStart, sung = recalled))
+    }
+
+    @Test
+    fun `a skipped section before everything played is played from the first bar`() {
+        val leadingText = listOf(
+            "{start_of_verse}", "Not sung over anything", "{end_of_verse}", "",
+            "{start_of_grid: label=\"Intro\"}", "| C | G | C |", "{end_of_grid}",
+        ).joinToString("\n")
+        val leadingSong = ChordProParser.parse(leadingText)
+        val leadingHeard = songGridBackingOf(leadingSong, leadingText, builtIns = null)!!.heard
+        val leading = SongPlayOrder(prepareSongLyrics(leadingSong, shouldShowChords = true, labels = labels).sections, leadingHeard)
+        assertTrue(leading.isSectionPlayed(section = 0, at = 0, sung = null))
+        assertFalse(leading.isSectionPlayed(section = 1, at = 0, sung = null))
+    }
+
+    @Test
+    fun `the bar heard is counted round the loop`() {
         assertEquals(0, order.indexOf(heard.size))
         assertEquals(null, order.indexOf(null))
     }

@@ -20,7 +20,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
  * again later (a grid a section repeats, a chorus recalled and sung again) is not played while it is still ahead. A grid
  * line is heard only at its first place ([gridLinePlacesOf]), and a line sung over a grid at the place of its play
  * ([sungLinePlacesOf], the n-th place its n-th play); what the backing plays nowhere (plain lyrics, tabs, a recalled
- * grid) is never played.
+ * grid) is never played by itself, but a section of nothing else is skipped, and so played with the section before it
+ * ([isSectionPlayed]).
  */
 internal class SongPlayOrder(sections: List<RenderSection>, heard: List<SongHeardBar>) {
     private val loopLength = heard.size
@@ -59,13 +60,21 @@ internal class SongPlayOrder(sections: List<RenderSection>, heard: List<SongHear
         }
     }
 
-    /** Whether every line of [section] the backing plays has been played, a section of none never being played. */
-    fun isSectionPlayed(section: Int, at: Int, sung: SungHeard?): Boolean = sectionLines[section]?.all { line ->
-        when (line) {
-            is PlayedLine.Grid -> isGridLinePlayed(section, line.key, at)
-            is PlayedLine.Sung -> isSungLinePlayed(section, line.line, at, sung)
+    /**
+     * Whether every line of [section] the backing plays has been played. A section of none is skipped by the backing, so
+     * it is played the moment the loop passes it: once the nearest section before it that the backing plays is, and from
+     * the first bar heard where there is none.
+     */
+    fun isSectionPlayed(section: Int, at: Int, sung: SungHeard?): Boolean {
+        val lines = sectionLines[section]
+            ?: return (section - 1 downTo 0).firstOrNull { it in sectionLines }?.let { isSectionPlayed(it, at, sung) } != false
+        return lines.all { line ->
+            when (line) {
+                is PlayedLine.Grid -> isGridLinePlayed(section, line.key, at)
+                is PlayedLine.Sung -> isSungLinePlayed(section, line.line, at, sung)
+            }
         }
-    } == true
+    }
 
     /** The occurrence of [line]'s section the place in [section] draws, and the bars that play of it heard over. */
     private fun playOf(line: SungLine, section: Int): Pair<Int, IntRange>? {
