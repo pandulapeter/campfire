@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -51,6 +52,52 @@ class ChordProTypedWordsTest {
             val typed = ChordProLyricWords.withWordsEdited(song, line = 2, start = 6, end = 12, words = words)
             assertEquals(listOf("Hello $words"), sung(typed), words)
             assertEquals(emptyList(), ChordProParser.parseLyrics(typed.lines()[2]).formatting, words)
+        }
+    }
+
+    /** [raw], a lyric line, with its words from [start] until [end] replaced by [words], as written. */
+    private fun typed(raw: String, start: Int, end: Int, words: String) = ChordProLyricWords.withWordsEdited("$raw\n", line = 0, start, end, words).removeSuffix("\n")
+
+    @Test
+    fun `an ampersand or a less-than sign that starts nothing is written as itself`() {
+        assertEquals("Rock & Roll", typed("", start = 0, end = 0, words = "Rock & Roll"))
+        assertEquals("a < b", typed("", start = 0, end = 0, words = "a < b"))
+        assertEquals("x > y &; &#; <3 </", typed("", start = 0, end = 0, words = "x > y &; &#; <3 </"))
+    }
+
+    @Test
+    fun `an ampersand or a less-than sign that would start a reference or a tag is written as a reference`() {
+        assertEquals("&lt;b>bold&lt;/b>", typed("", start = 0, end = 0, words = "<b>bold</b>"))
+        assertEquals("&amp;amp;", typed("", start = 0, end = 0, words = "&amp;"))
+        assertEquals("&amp;", ChordProParser.parseLyrics(typed("", start = 0, end = 0, words = "&amp;")).text)
+    }
+
+    @Test
+    fun `a character typed before or after the line’s own text never makes a reference or a tag of the two`() {
+        assertEquals("x &amp;amp; y", typed("x amp; y", start = 2, end = 2, words = "&"))
+        assertEquals("x &lt;b> y", typed("x b> y", start = 2, end = 2, words = "<"))
+        assertEquals("Rock &amp;amp;", typed("Rock &", start = 6, end = 6, words = "amp;"))
+        assertEquals("a &lt;b>", typed("a <b", start = 4, end = 4, words = ">"))
+        assertEquals("&amp;amp;", typed("&xamp;", start = 1, end = 2, words = ""))
+        assertEquals("a & b &amp;amp;", typed("a & b &", start = 7, end = 7, words = "amp;"))
+    }
+
+    @Test
+    fun `words typed in any order read back exactly as typed`() {
+        val alphabet = "a &<>;#b"
+        val random = Random(seed = 42)
+        repeat(300) { round ->
+            var raw = ""
+            var expected = ""
+            repeat(12) {
+                val start = random.nextInt(expected.length + 1)
+                val end = if (random.nextInt(4) == 0) random.nextInt(start, expected.length + 1) else start
+                val words = (0 until random.nextInt(1, 5)).map { alphabet[random.nextInt(alphabet.length)] }.joinToString("")
+                raw = typed(raw, start, end, words)
+                expected = expected.replaceRange(start, end, words)
+                assertEquals(expected, ChordProParser.parseLyrics(raw).text, "round $round: $raw")
+                assertEquals(emptyList(), ChordProParser.parseLyrics(raw).formatting, "round $round: $raw")
+            }
         }
     }
 

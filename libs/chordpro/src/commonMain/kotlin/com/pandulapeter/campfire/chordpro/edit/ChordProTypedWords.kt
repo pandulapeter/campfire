@@ -10,32 +10,88 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
+import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
+import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
 
 /**
  * Words typed into a lyric line, written so that the line reads back as the same words and stays a lyric line: a typed
- * bracket is left out (it would write a chord), a `<` and a `&` are written as the character references the parser reads
- * as themselves (`&lt;`, `&amp;`), and so is a `>` that would close a tag a `<` written before it opened. A line written
- * by an edit that would start with `#` (a source comment) or `{` (a directive, a recall), or end in a backslash (going on
- * in the next line), has that character written as a reference too. ChordPro reads lyrics as Pango markup, so a
- * reference is the one way it writes these characters.
+ * bracket is left out (it would write a chord), and a `&` or a `<` is written as itself unless the parser would read a
+ * character reference or a markup tag starting there once the edit is made, where it is written as the reference the
+ * parser reads as itself (`&amp;`, `&lt;`). A `&` or a `<` already standing as itself in the line is written that way too
+ * where the edit would make it start one (a bare `&` before typed `amp;`), so "Rock & Roll" stays as typed for every
+ * program that does not read markup. A line written by an edit that would start with `#` (a source comment) or `{` (a
+ * directive, a recall), or end in a backslash (going on in the next line), has that character written as a reference
+ * too. ChordPro reads lyrics as Pango markup, so a reference is the one way it writes these characters.
  */
 internal object ChordProTypedWords {
 
-    /** [words] (line breaks kept) as they are written after [before], the text of the line standing before them. */
-    fun escaped(words: String, before: String): String {
-        var isTagOpen = before.lastIndexOf('<') > before.lastIndexOf('>')
-        val result = StringBuilder(words.length)
-        words.forEach { character ->
-            when (character) {
-                '[', ']' -> Unit
-                '<' -> result.append("&lt;")
-                '&' -> result.append("&amp;")
-                '>' -> result.append(if (isTagOpen) "&gt;" else ">").also { isTagOpen = false }
-                '\n' -> result.append(character).also { isTagOpen = false }
-                else -> result.append(character)
+    /**
+     * [words] typed at [at] of [line] (a lyric line, its brackets taken out), the characters marked in [isTaken] going:
+     * the [words] as they are written (line breaks kept) and the indices of [line] whose `&` or `<` has to be written as
+     * a reference ([referenceOf]) for the line to read back as before around the words.
+     */
+    fun written(line: String, isTaken: BooleanArray, at: Int, words: String): Written {
+        val typed = words.filterNot { it == '[' || it == ']' }
+        val wasRead = readAsItself(line)
+        val escapedTyped = BooleanArray(typed.length)
+        val escapedLine = mutableSetOf<Int>()
+        val segment = StringBuilder()
+        // An index of the line, or -1 - the index of a typed character, for every character of the segment.
+        val origins = mutableListOf<Int>()
+        fun checkSegment() {
+            val text = segment.toString()
+            var index = 0
+            while (index < text.length) {
+                val origin = origins[index]
+                val isItself = if (origin < 0) true else wasRead[origin]
+                val length = when (text[index]) {
+                    '&' -> MarkupSymbols.entityAt(text, index)?.second
+                    '<' -> ChordProMarkup.tagAt(text, index)?.length
+                    else -> null
+                }
+                if (length != null && isItself) {
+                    if (origin < 0) escapedTyped[-1 - origin] = true else escapedLine += origin
+                    index++
+                } else {
+                    index += length ?: 1
+                }
             }
+            segment.clear()
+            origins.clear()
         }
-        return result.toString()
+        fun add(character: Char, origin: Int) {
+            segment.append(character)
+            origins += origin
+        }
+        for (index in 0 until at) if (!isTaken[index]) add(line[index], index)
+        typed.forEachIndexed { index, character -> if (character == '\n') checkSegment() else add(character, -1 - index) }
+        for (index in at until line.length) if (!isTaken[index]) add(line[index], index)
+        checkSegment()
+        val result = StringBuilder(typed.length)
+        typed.forEachIndexed { index, character -> if (escapedTyped[index]) result.append(referenceOf(character)) else result.append(character) }
+        return Written(words = result.toString(), escaped = escapedLine)
+    }
+
+    /** [words] (line breaks kept) written as a line of their own. */
+    fun escaped(words: String): String = written(line = "", isTaken = BooleanArray(0), at = 0, words = words).words
+
+    /** What [written] writes. */
+    class Written(val words: String, val escaped: Set<Int>)
+
+    /** Which characters of [line] the parser reads as themselves: none inside a reference or a tag. */
+    private fun readAsItself(line: String): BooleanArray {
+        val result = BooleanArray(line.length)
+        var index = 0
+        while (index < line.length) {
+            val length = when (line[index]) {
+                '&' -> MarkupSymbols.entityAt(line, index)?.second
+                '<' -> ChordProMarkup.tagAt(line, index)?.length
+                else -> null
+            }
+            if (length == null) result[index] = true
+            index += length ?: 1
+        }
+        return result
     }
 
     /** [line], written by an edit of lyrics, with what would make it a line of another kind written as a reference. */
@@ -47,5 +103,10 @@ internal object ChordProTypedWords {
         return result
     }
 
-    private fun referenceOf(character: Char) = "&#${character.code};"
+    /** [character] written as the reference the parser reads as it: by name where it has a short one. */
+    fun referenceOf(character: Char) = when (character) {
+        '&' -> "&amp;"
+        '<' -> "&lt;"
+        else -> "&#${character.code};"
+    }
 }

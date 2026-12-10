@@ -138,12 +138,15 @@ public object ChordProLyricWords {
             firstAfter >= 0 -> firstAfter
             else -> written.length
         }
+        val typed = ChordProTypedWords.written(written, isTaken, at, words)
         val result = StringBuilder()
         var next = 0
         for (place in 0..written.length) {
-            if (place == at) result.append(ChordProTypedWords.escaped(words, before = written.substring(0, at)))
+            if (place == at) result.append(typed.words)
             while (next < brackets.size && brackets[next].first == place) result.append(brackets[next++].second)
-            if (place < written.length && !isTaken[place]) result.append(written[place])
+            if (place < written.length && !isTaken[place]) {
+                if (place in typed.escaped) result.append(ChordProTypedWords.referenceOf(written[place])) else result.append(written[place])
+            }
         }
         return result.toString()
     }

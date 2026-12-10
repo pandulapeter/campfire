@@ -71,7 +71,7 @@ public object ChordProLyricChords {
         val lines = ChordProLines.splitLines(text)
         if (after !in lines.indices) return text
         val typed = words.map { if (it == '\n' || it == '\r') ' ' else it }.joinToString("").trimEnd()
-        val line = ChordProTypedWords.keptLyric(ChordProTypedWords.escaped(typed, before = ""))
+        val line = ChordProTypedWords.keptLyric(ChordProTypedWords.escaped(typed))
         if (line.isBlank()) return text
         return ChordProLines.joinLines(lines.subList(0, after + 1) + line + lines.subList(after + 1, lines.size), text)
     }

@@ -85,7 +85,7 @@ class ChordProBlockLinesTest {
     @Test
     fun `ChordPro lines keep their chords and plain words are written as typed`() {
         assertEquals("[Am]Words [G]here", added(song, block = 0, at = 3, "[Am]Words [G]here", isChordPro = true)!!.text.lines()[7])
-        assertEquals("Am Words here &amp; &lt;b>", added(song, block = 0, at = 3, "[Am] Words here & <b>")!!.text.lines()[7])
+        assertEquals("Am Words here & &lt;b>", added(song, block = 0, at = 3, "[Am] Words here & <b>")!!.text.lines()[7])
         assertEquals("&#123;chorus}", added(song, block = 0, at = 3, "{chorus}", isChordPro = true)!!.text.lines()[7])
         assertEquals("&#35; not a comment", added(song, block = 0, at = 3, "# not a comment")!!.text.lines()[7])
     }

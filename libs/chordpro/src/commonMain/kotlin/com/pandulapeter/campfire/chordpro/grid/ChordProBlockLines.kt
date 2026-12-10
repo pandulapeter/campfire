@@ -71,7 +71,7 @@ public object ChordProBlockLines {
             if (trimmed.isBlank()) {
                 if (keepsGaps && written.lastOrNull()?.isNotEmpty() == true) written += ""
             } else {
-                written += ChordProTypedWords.keptLyric(if (isChordPro) trimmed else ChordProTypedWords.escaped(trimmed, before = ""))
+                written += ChordProTypedWords.keptLyric(if (isChordPro) trimmed else ChordProTypedWords.escaped(trimmed))
             }
         }
         return written.dropLastWhile { it.isEmpty() }
