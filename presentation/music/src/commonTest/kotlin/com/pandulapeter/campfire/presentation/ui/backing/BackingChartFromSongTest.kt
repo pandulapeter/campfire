@@ -51,6 +51,8 @@ class BackingChartFromSongTest {
         val waltz = "{time: 3/4}\n\n{start_of_grid}\n| G . . |\n{end_of_grid}\n"
         val songs = chartSongsOf(listOf(song("b.cho", "Beta", chart), song("a.cho", "Alpha", waltz), song("c.cho", "Gamma", null)), String::lowercase)
         assertEquals(listOf("Alpha", "Beta"), songs.map { it.title })
+        assertEquals(listOf(1, 1), songs.map { it.sectionCount })
+        assertEquals(listOf(3), chartSongsOf(listOf(song("t.cho", "Three", threeParts)), String::lowercase).map { it.sectionCount })
         assertTrue(songs[1].fits(TimeSignature.COMMON_TIME))
         assertFalse(songs[0].fits(TimeSignature.COMMON_TIME))
         assertTrue(songs[0].fits(TimeSignature(3, 4)))
@@ -75,6 +77,35 @@ class BackingChartFromSongTest {
         assertEquals(emptyList(), inSixEight.fitting)
         assertEquals(listOf("Four"), inSixEight.others.map { it.title })
     }
+
+    @Test
+    fun `a chart keeps only the sections picked each at the tempo it played`() {
+        assertEquals(threeParts, chartWithSectionsOf(threeParts, setOf(0, 1, 2)))
+        val outer = chartWithSectionsOf(threeParts, setOf(0, 2))
+        assertEquals(listOf("Intro", "Chorus"), ChordProGridSections.sectionsOf(outer).map { it.label })
+        assertEquals(ChordProGridSections.sectionsOf(threeParts)[2].bars.map { it.cells }, ChordProGridSections.sectionsOf(outer)[1].bars.map { it.cells })
+        assertEquals(listOf(90, 120), listOf(0, 1).map { BackingDraftReading(outer).tempoOf(it) })
+        val verse = chartWithSectionsOf(threeParts, setOf(1))
+        assertEquals(listOf("Verse"), ChordProGridSections.sectionsOf(verse).map { it.label })
+        assertEquals(120, BackingDraftReading(verse).tempo)
+    }
+
+    @Test
+    fun `of two sections of one label the one picked is kept`() {
+        val twice = "{key: D}\n{tempo: 90}\n{time: 4/4}\n\n{start_of_grid: Chorus}\n| D . . . |\n{end_of_grid}\n\n{start_of_grid: Chorus}\n| G . . . |\n{end_of_grid}\n"
+        val kept = ChordProGridSections.sectionsOf(chartWithSectionsOf(twice, setOf(1))).single()
+        assertEquals(listOf("G"), kept.bars.flatMap { it.cells }.flatten())
+    }
+
+    @Test
+    fun `the sections picked replace the draft’s chart and the song’s groove stays`() {
+        val taken = BackingDraftText.withChart(BackingDraftText.of(bpm = 120, style = folk), chartWithSectionsOf(threeParts, setOf(0, 2)))
+        assertEquals("Folk", BackingDraftReading(taken).style?.name)
+        assertEquals(listOf("Intro", "Chorus"), ChordProGridSections.sectionsOf(taken).map { it.label })
+    }
+
+    private val threeParts = "{key: D}\n{tempo: 90}\n{time: 4/4}\n\n{start_of_grid: Intro}\n| D . . . | A . . . |\n{end_of_grid}\n\n{tempo: 120}\n" +
+        "{start_of_grid: Verse}\n| G . . . | D . . . |\n{end_of_grid}\n\n{start_of_grid: Chorus}\n| A . . . | Bm . . . |\n{end_of_grid}\n"
 
     private fun song(fileName: String, title: String, chart: String?) = Song(
         fileName = fileName, title = title, artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),

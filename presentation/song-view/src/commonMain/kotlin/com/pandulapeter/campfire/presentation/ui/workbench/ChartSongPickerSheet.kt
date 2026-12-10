@@ -25,7 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -58,17 +61,22 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveSearchField
 /**
  * From a song…'s sheet: the library's songs holding a chord grid ([ChartSong], read by the scan) whose every grid is in
  * the meter of the groove edited ([timeSignature]), by title, under the groove picker's search field and in its list's
- * look ([GrooveSearchField], [GroovePickerLine]), the search finding a title or an artist. A song picked closes the sheet
- * and is taken ([onPicked]); a list with none says why in a line. Breadcrumb: a sheet closed without a pick.
+ * look ([GrooveSearchField], [GroovePickerLine]), the search finding a title or an artist. A song of one section picked
+ * closes the sheet and is taken ([onPicked]); one of several opens [ChartSectionPickerSheet] over the list first, as its
+ * local state (the song held as picked, so a sync changing it meanwhile changes nothing taken), whose back returns here
+ * with the search kept and whose Take closes both. A list with none says why in a line. Breadcrumb: a sheet closed
+ * without a pick.
  *
  * @param songs Null until they are worked out, so that a line saying none fits never flashes.
+ * @param notation The reader's notation, which the checklist's chords are shown in.
  */
 @Composable
 internal fun ChartSongPickerSheet(
     songs: List<ChartSong>?,
     timeSignature: TimeSignature,
+    notation: ChordNotation,
     normalizeForSearch: (String) -> String,
-    onPicked: (ChartSong) -> Unit,
+    onPicked: (song: ChartSong, sections: Set<Int>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     // A plain holder: nothing is drawn of it, the dismissal only reads it.
@@ -83,6 +91,14 @@ internal fun ChartSongPickerSheet(
         CountAsOverlay()
         var query by rememberSaveable { mutableStateOf("") }
         val sheet = this
+        var checking by remember { mutableStateOf<ChartSong?>(null) }
+        val keyboard = LocalSoftwareKeyboardController.current
+        val focusManager = LocalFocusManager.current
+        val take = { song: ChartSong, sections: Set<Int> ->
+            isPicked[0] = true
+            onPicked(song, sections)
+            sheet.close()
+        }
         GrooveSearchField(query = query, label = stringResource(Res.string.songs_search), isFocused = true, onQueryChange = { query = it })
         ChartSongList(
             modifier = Modifier.weight(1f, fill = false).retainSheetContentHeight(contentPadding),
@@ -92,11 +108,25 @@ internal fun ChartSongPickerSheet(
             normalizeForSearch = normalizeForSearch,
             contentPadding = contentPadding,
             onPicked = { song ->
-                isPicked[0] = true
-                onPicked(song)
-                sheet.close()
+                if (song.sectionCount < 2) {
+                    take(song, setOf(0))
+                } else {
+                    // The checklist is a window of its own on Android, so focus moving into it would leave the
+                    // search's keyboard up and the checklist padded above it.
+                    keyboard?.hide()
+                    focusManager.clearFocus()
+                    checking = song
+                }
             },
         )
+        checking?.let { song ->
+            ChartSectionPickerSheet(
+                song = song,
+                notation = notation,
+                onTaken = { sections -> take(song, sections) },
+                onDismiss = { checking = null },
+            )
+        }
     }
 }
 

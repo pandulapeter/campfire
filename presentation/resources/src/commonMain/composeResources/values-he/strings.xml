@@ -1954,6 +1954,7 @@
     <string name="backing_chart_songs_none_for_meter">אקורדים של אף שיר לא כתובים במשקל %1$s. שנה את המשקל כדי לקחת אחד מאלה.</string>
     <string name="backing_chart_songs_none_for_meter_only">אקורדים של אף שיר לא כתובים במשקל %1$s.</string>
     <string name="backing_chart_song_other_meter">במשקל %1$s</string>
+    <string name="backing_chart_take">קח</string>
     <string name="backing_save_as_new">שמירה כחדש…</string>
     <string name="backing_save_as_song">שמירה כשיר…</string>
     <string name="backing_start_over">התחלה מחדש</string>

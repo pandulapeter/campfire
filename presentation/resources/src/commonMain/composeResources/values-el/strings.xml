@@ -1894,6 +1894,7 @@
     <string name="backing_chart_songs_none_for_meter">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s. Άλλαξε την ένδειξη μέτρου για να πάρεις ένα από αυτά.</string>
     <string name="backing_chart_songs_none_for_meter_only">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s.</string>
     <string name="backing_chart_song_other_meter">Σε %1$s</string>
+    <string name="backing_chart_take">Λήψη</string>
     <string name="backing_save_as_new">Αποθήκευση ως νέου…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>

@@ -9,18 +9,21 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
  * A song the Backing screen's From a song… offers: its title and artist, its chart as the scan read it
- * ([Song.backingChart]), and the meters its grids play in ([meters]).
+ * ([Song.backingChart]), how many sections (grids) the chart holds ([sectionCount]), and the meters its grids play in
+ * ([meters]).
  */
 class ChartSong(
     val fileName: String,
     val title: String,
     val artist: String,
     val chart: String,
+    val sectionCount: Int,
     val meters: Set<TimeSignature>,
 ) {
 
@@ -40,6 +43,7 @@ fun chartSongsOf(songs: Collection<Song>, normalize: (String) -> String): List<C
             title = song.title,
             artist = song.artist,
             chart = chart,
+            sectionCount = reading.sectionTimings.size,
             meters = reading.sectionTimings.indices.mapTo(mutableSetOf()) { reading.timeSignatureOf(it) },
         )
     }
@@ -73,3 +77,14 @@ fun chartSongRowsOf(songs: List<ChartSong>, timeSignature: TimeSignature, query:
         hasFitting = fitting.isNotEmpty(),
     )
 }
+
+/**
+ * [chart] with only the [sections] (grid environments, as [ChordProGridSections.sectionsOf] lists them) it holds, in its
+ * order: every other one taken out with the chord lane's own Remove ([ChordProGridSections.withSectionRemoved]), from the
+ * last back, so that the environments still to go keep their numbers. Each kept section plays in the tempo and meter it
+ * did (a section left opening the chart brings its own into the header). [sections] naming them all gives [chart] as it
+ * is; one naming none keeps the first, as Remove never takes the last grid (the picker never passes none).
+ */
+fun chartWithSectionsOf(chart: String, sections: Set<Int>): String =
+    ChordProGridSections.sectionsOf(chart).indices.reversed().filter { it !in sections }
+        .fold(chart) { text, environment -> ChordProGridSections.withSectionRemoved(text, environment) }

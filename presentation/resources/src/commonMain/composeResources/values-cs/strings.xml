@@ -1950,6 +1950,7 @@
     <string name="backing_chart_songs_none_for_meter">Žádné akordy písně nejsou napsané v taktu %1$s. Změň takt, abys mohl vzít jednu z těchto.</string>
     <string name="backing_chart_songs_none_for_meter_only">Žádné akordy písně nejsou napsané v taktu %1$s.</string>
     <string name="backing_chart_song_other_meter">V taktu %1$s</string>
+    <string name="backing_chart_take">Převzít</string>
     <string name="backing_save_as_new">Uložit jako nový…</string>
     <string name="backing_save_as_song">Uložit jako píseň…</string>
     <string name="backing_start_over">Začít znovu</string>

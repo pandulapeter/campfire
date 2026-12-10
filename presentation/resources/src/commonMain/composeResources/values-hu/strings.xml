@@ -1893,6 +1893,7 @@
     <string name="backing_chart_songs_none_for_meter">Egyik dal akkordjai sem %1$s ütemben íródtak. Változtasd meg az ütemmutatót, hogy átvehesd valamelyiket.</string>
     <string name="backing_chart_songs_none_for_meter_only">Egyik dal akkordjai sem %1$s ütemben íródtak.</string>
     <string name="backing_chart_song_other_meter">%1$s ütemben</string>
+    <string name="backing_chart_take">Átvétel</string>
     <string name="backing_save_as_new">Mentés újként…</string>
     <string name="backing_save_as_song">Mentés dalként…</string>
     <string name="backing_start_over">Újrakezdés</string>

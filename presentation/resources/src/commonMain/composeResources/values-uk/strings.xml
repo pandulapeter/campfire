@@ -1957,6 +1957,7 @@
     <string name="backing_chart_songs_none_for_meter">Жодні акорди пісні не написані в розмірі %1$s. Зміни розмір, щоб узяти одну з них.</string>
     <string name="backing_chart_songs_none_for_meter_only">Жодні акорди пісні не написані в розмірі %1$s.</string>
     <string name="backing_chart_song_other_meter">У розмірі %1$s</string>
+    <string name="backing_chart_take">Узяти</string>
     <string name="backing_save_as_new">Зберегти як новий…</string>
     <string name="backing_save_as_song">Зберегти як пісню…</string>
     <string name="backing_start_over">Почати спочатку</string>

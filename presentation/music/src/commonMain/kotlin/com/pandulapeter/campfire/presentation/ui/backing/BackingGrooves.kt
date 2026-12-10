@@ -77,12 +77,14 @@ class BackingGrooves(
     val chartSongs: StateFlow<List<ChartSong>?> = songs.map { chartSongsOf(it.values, normalizeForSearch) }.flowOn(Dispatchers.Default).asState(scope, null)
 
     /**
-     * From a song…'s pick: [song]'s chart in place of the draft's, as a copy ([BackingDraftText.withChart]), one undo step,
-     * heard from the next beat. A section's groove edited that the chart took away leaves the song's edited.
+     * From a song…'s pick: the [sections] of [song]'s chart ([chartWithSectionsOf], all of them where it has one) in place
+     * of the draft's, as a copy ([BackingDraftText.withChart]), one undo step, heard from the next beat. A section's groove
+     * edited that the chart took away leaves the song's edited.
      */
-    fun takeChart(song: ChartSong) {
-        val written = draft.update { BackingDraftText.withChart(it, song.chart) } ?: return
-        println("Backing chart taken from a song")
+    fun takeChart(song: ChartSong, sections: Set<Int>) {
+        val chart = chartWithSectionsOf(song.chart, sections)
+        val written = draft.update { BackingDraftText.withChart(it, chart) } ?: return
+        println("Backing chart taken from a song: ${sections.size} of ${song.sectionCount} sections")
         session.heard(written)
         session.editedGroove.value?.let { edited -> if (edited !in draft.readingOf(written).referencedGrooves) session.edit(null) }
     }

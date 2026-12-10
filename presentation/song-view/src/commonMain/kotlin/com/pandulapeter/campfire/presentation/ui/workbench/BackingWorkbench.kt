@@ -30,8 +30,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
@@ -170,17 +172,19 @@ fun BackingWorkbench(
     if (isChartSongPickerShown) ChartSongPickerHost(
         grooves = grooves,
         timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature,
+        notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
         onDismiss = { isChartSongPickerShown = false },
     )
 }
 
 /** [ChartSongPickerSheet] over the library's songs holding a chart, a pick taken into the groovebox's draft. */
 @Composable
-private fun ChartSongPickerHost(grooves: BackingGrooves, timeSignature: TimeSignature, onDismiss: () -> Unit) {
+private fun ChartSongPickerHost(grooves: BackingGrooves, timeSignature: TimeSignature, notation: ChordNotation, onDismiss: () -> Unit) {
     val songs by grooves.chartSongs.collectAsStateWithLifecycle()
     ChartSongPickerSheet(
         songs = songs,
         timeSignature = timeSignature,
+        notation = notation,
         normalizeForSearch = grooves.normalizeForSearch,
         onPicked = grooves::takeChart,
         onDismiss = onDismiss,

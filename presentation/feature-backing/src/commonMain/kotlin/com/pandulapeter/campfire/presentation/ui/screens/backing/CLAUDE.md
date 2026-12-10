@@ -49,10 +49,14 @@
   read by the scan), by title, a search finding a title or an artist; the other meters' songs listed after them,
   disabled, each naming its meter (a song mixing meters never, as nothing makes it fit: `chartSongRowsOf`, tested); a
   line says where none is, or says to change the time signature where none fits.
-  A pick replaces the draft's chart with the song's as a copy (`BackingDraftText.withChart`, tested: its key, else the
+  A pick of a song of one section, or Take after a checklist of its sections (`ChartSectionPickerSheet`, stacked over
+  the list as its local state, all checked, each named as the lane names it with its bars and first chords; back returns
+  to the list with its search; Take closes both), replaces the draft's chart with those sections as a copy
+  (`chartWithSectionsOf`, the lane's Remove; `BackingDraftText.withChart`, tested: its key, else the
   one inferred, tempo, meter, and grids as written, every grid shown and on the draft's groove; no lyric or groove of
   the song's), one undo step, never confirmed, heard from the next beat; the song's groove stays, a groove only the
-  replaced sections played goes. Breadcrumbs: the picker opened, closed without a pick, a chart taken.
+  replaced sections played goes. Breadcrumbs: the picker opened, closed without a pick, the checklist closed without
+  taking, a chart taken (sections taken of how many).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`), fading only beside a tab
   without one; play and stop is the New button part, as the Metronome's.
 - **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): on Text first Find, Find and
