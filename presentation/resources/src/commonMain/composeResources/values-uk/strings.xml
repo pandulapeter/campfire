@@ -1998,6 +1998,7 @@
     <string name="backing_groove_automatic">Автоматичний</string>
     <string name="song_details_backing_play">Відтворити акомпанемент</string>
     <string name="song_details_backing_stop">Зупинити акомпанемент</string>
+    <string name="song_details_backing_heard_part">Звучить: %1$s</string>
     <string name="song_details_backing_groove">Стиль: %1$s</string>
     <string name="song_details_backing_groove_choose">Вибрати стиль цієї частини</string>
     <string name="backing_groove_heard">Звучить</string>

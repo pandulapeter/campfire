@@ -14,33 +14,73 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_groove_heard
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
- * A song's backing sounding on song details (playing, counting in, or being arranged), which the dock's click button
- * stops while it does ([DockMetronomeButton]): what its mark shows ([state]) and its press ([stop]).
+ * A song's backing sounding on song details (playing, counting in, or being arranged), which the dock's pinned play
+ * control stops while it does ([DockMetronomeButton], [DockBackingChip]): what its mark shows ([state]), its press
+ * ([stop]), and the part heard ([heardPart], null during the count-in or for a part with no name), which a screen reader
+ * hears as its state. That state is announced as the backing starts, politely, but not again as the backing moves on to
+ * another part ([isAnnounced]): a song plays through its parts, and a reader would hear one every few seconds.
  */
 @Immutable
-internal data class DockBackingStop(val state: BackingPlayState, val stop: () -> Unit)
+internal data class DockBackingStop(val state: BackingPlayState, val heardPart: String?, val isAnnounced: Boolean, val stop: () -> Unit)
 
-/** The [DockBackingStop] of [controls]' backing while one sounds, else null; recomposing only as its mark changes. */
+/** The [DockBackingStop] of [controls]' backing while one sounds, else null; recomposing only as its mark or its part changes. */
 @Composable
 internal fun rememberDockBackingStop(controls: SongBackingControls?): DockBackingStop? {
     controls ?: return null
     val song by controls.playback.song.collectAsStateWithLifecycle()
     val isPlaying = controls.player.isPlaying.collectAsStateWithLifecycle()
     val heardBeat = controls.player.heardBeat.collectAsStateWithLifecycle()
-    // Derived, so that a beat recomposes the button only while it changes the mark (the count-in).
+    // Derived, so that a beat recomposes the button only while it changes the mark (the count-in) or the part.
     val state by remember { derivedStateOf { backingPlayStateOf(isPlaying.value, heardBeat.value) } }
     val playing = song ?: return null
-    return remember(playing, state) {
+    val heardPart by remember(controls, playing) { derivedStateOf { controls.heardParts[playing]?.invoke() } }
+    // The first part heard since this backing started, the one the announcement names; remembered only while it plays,
+    // so a backing started again is announced again.
+    val firstPart = remember(controls, playing) { FirstHeardPart() }
+    val part = heardPart
+    if (firstPart.name == null) firstPart.name = part
+    val isAnnounced = part == null || part == firstPart.name
+    return remember(playing, state, part, isAnnounced) {
         // Until the player is under way the song is still being arranged: Stop is offered from the press on.
-        DockBackingStop(state = state.takeIf { it.isStoppable } ?: BackingPlayState.Starting) {
+        DockBackingStop(state = state.takeIf { it.isStoppable } ?: BackingPlayState.Starting, heardPart = part, isAnnounced = isAnnounced) {
             println("Dock: backing stopped")
             controls.playback.stop(playing)
         }
     }
 }
+
+/**
+ * What a screen reader hears of [stop] besides its label: "Playing: Verse 1", the part heard, as the button's state, in a
+ * polite live region while [DockBackingStop.isAnnounced]. Nothing during the count-in, so the announcement waits for
+ * the part it names.
+ */
+@Composable
+internal fun dockBackingStopSemantics(stop: DockBackingStop): SemanticsPropertyReceiver.() -> Unit {
+    val description = when {
+        stop.state != BackingPlayState.Playing -> null
+        stop.heardPart != null -> textResource(Res.string.song_details_backing_heard_part, stop.heardPart)
+        else -> stringResource(Res.string.backing_groove_heard)
+    }
+    return {
+        if (description != null) stateDescription = description
+        if (stop.isAnnounced) liveRegion = LiveRegionMode.Polite
+    }
+}
+
+/** The first part a backing was heard in, see [rememberDockBackingStop]. Not a state: it is written and read in the same composition. */
+private class FirstHeardPart(var name: String? = null)

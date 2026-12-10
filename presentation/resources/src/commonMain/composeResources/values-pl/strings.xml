@@ -1985,6 +1985,7 @@
     <string name="backing_groove_automatic">Automatyczny</string>
     <string name="song_details_backing_play">Odtwórz podkład</string>
     <string name="song_details_backing_stop">Zatrzymaj podkład</string>
+    <string name="song_details_backing_heard_part">Gra: %1$s</string>
     <string name="song_details_backing_groove">Styl: %1$s</string>
     <string name="song_details_backing_groove_choose">Wybierz styl tej części</string>
     <string name="backing_groove_heard">Gra</string>

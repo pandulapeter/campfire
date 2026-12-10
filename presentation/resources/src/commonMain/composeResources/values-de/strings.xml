@@ -1934,6 +1934,7 @@
     <string name="backing_groove_automatic">Automatisch</string>
     <string name="song_details_backing_play">Begleitung abspielen</string>
     <string name="song_details_backing_stop">Begleitung stoppen</string>
+    <string name="song_details_backing_heard_part">Läuft: %1$s</string>
     <string name="song_details_backing_groove">Stil: %1$s</string>
     <string name="song_details_backing_groove_choose">Stil dieses Abschnitts wählen</string>
     <string name="backing_groove_heard">Läuft</string>

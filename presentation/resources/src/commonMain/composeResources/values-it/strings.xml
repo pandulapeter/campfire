@@ -1934,6 +1934,7 @@
     <string name="backing_groove_automatic">Automatico</string>
     <string name="song_details_backing_play">Riproduci l’accompagnamento</string>
     <string name="song_details_backing_stop">Ferma l’accompagnamento</string>
+    <string name="song_details_backing_heard_part">In riproduzione: %1$s</string>
     <string name="song_details_backing_groove">Stile: %1$s</string>
     <string name="song_details_backing_groove_choose">Scegli lo stile di questa sezione</string>
     <string name="backing_groove_heard">In riproduzione</string>

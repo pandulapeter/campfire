@@ -1935,6 +1935,7 @@
     <string name="backing_groove_automatic">Automático</string>
     <string name="song_details_backing_play">Tocar o acompanhamento</string>
     <string name="song_details_backing_stop">Parar o acompanhamento</string>
+    <string name="song_details_backing_heard_part">Tocando: %1$s</string>
     <string name="song_details_backing_groove">Estilo: %1$s</string>
     <string name="song_details_backing_groove_choose">Escolher o estilo desta secção</string>
     <string name="backing_groove_heard">Tocando</string>

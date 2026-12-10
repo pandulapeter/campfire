@@ -71,4 +71,13 @@ internal class DockPartsTest {
             dockPartsOf(cardAndTempo, dockLayoutOf(cardAndTempo, 1000.dp, isOneRow = false, metronomePanelFitsBesideCard = false)),
         )
     }
+
+    @Test
+    fun `the backing’s play and stop stands where the tempo chip would`() {
+        val backingRows = everyRow.copy(hasTempo = false, hasBackingButton = true)
+        assertTrue(DockPart.DIAGRAM_ROW_TEMPO in partsOf(backingRows))
+        assertTrue(DockPart.CHIP_ROW_TEMPO in partsOf(backingRows, isOneRow = true))
+        val withoutDiagrams = backingRows.copy(hasChordRow = false, hasScaleRow = false)
+        assertEquals(setOf(DockPart.CHIP_ROW, DockPart.CHIP_ROW_TEMPO), partsOf(withoutDiagrams))
+    }
 }

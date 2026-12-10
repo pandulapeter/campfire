@@ -1995,6 +1995,7 @@
     <string name="backing_groove_automatic">Automatický</string>
     <string name="song_details_backing_play">Prehrať sprievod</string>
     <string name="song_details_backing_stop">Zastaviť sprievod</string>
+    <string name="song_details_backing_heard_part">Hrá: %1$s</string>
     <string name="song_details_backing_groove">Štýl: %1$s</string>
     <string name="song_details_backing_groove_choose">Vybrať štýl tejto časti</string>
     <string name="backing_groove_heard">Hrá</string>

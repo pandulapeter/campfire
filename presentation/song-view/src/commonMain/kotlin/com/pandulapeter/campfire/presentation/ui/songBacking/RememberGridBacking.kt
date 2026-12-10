@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
+import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import kotlinx.coroutines.flow.drop
@@ -71,6 +72,16 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     DisposableEffect(controls, page.fileName, startFromTop) {
         if (startFromTop != null) controls.starts[page.fileName] = startFromTop
         onDispose { if (controls.starts[page.fileName] === startFromTop) controls.starts.remove(page.fileName) }
+    }
+    val heardPart = remember(controls, grids, page.fileName) {
+        HeardPartName(
+            heardBar = { heardBeat.value?.takeIf { playingSong.value == page.fileName }?.accompanimentBar?.let(grids::heardAt) },
+            text = { currentPage.text },
+        )
+    }
+    DisposableEffect(controls, page.fileName, heardPart) {
+        controls.heardParts[page.fileName] = heardPart
+        onDispose { if (controls.heardParts[page.fileName] === heardPart) controls.heardParts.remove(page.fileName) }
     }
     return remember(controls, grids, page.fileName) {
         fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value.takeIf { playingSong.value == page.fileName }
@@ -143,4 +154,20 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
 private fun backingSectionOf(grids: SongGridBacking, place: BackingPlace): SongBackingSection? = when (place) {
     is BackingPlace.Grids -> grids.firstBarOf(place.environments)?.let { SongBackingSection(place.environments, it) }
     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)?.let { SongBackingSection(emptyList(), it, sung = place.ordinal) }
+}
+
+/**
+ * The label of the part [heardBar] is in, of the song [text]: the lyric section played over a grid, else the grid's
+ * section. Read on every beat, so the label is worked out (the text parsed) only when the part or the text changes.
+ */
+private class HeardPartName(private val heardBar: () -> SongHeardBar?, private val text: () -> String) : () -> String? {
+    private var named: Triple<BackingPlace, String, String?>? = null
+
+    override fun invoke(): String? {
+        val bar = heardBar() ?: return null
+        val place = bar.sung?.let(BackingPlace::Sung) ?: BackingPlace.Grids(listOf(bar.environment))
+        val text = text()
+        named?.takeIf { it.first == place && it.second === text }?.let { return it.third }
+        return sectionLabelOf(text, place).also { named = Triple(place, text, it) }
+    }
 }

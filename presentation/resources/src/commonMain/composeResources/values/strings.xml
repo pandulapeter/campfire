@@ -1943,6 +1943,7 @@
     <string name="backing_groove_automatic">Automatic</string>
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_stop">Stop the backing</string>
+    <string name="song_details_backing_heard_part">Playing: %1$s</string>
     <string name="song_details_backing_groove">Groove: %1$s</string>
     <string name="song_details_backing_groove_choose">Choose this section’s groove</string>
     <string name="backing_groove_heard">Playing</string>

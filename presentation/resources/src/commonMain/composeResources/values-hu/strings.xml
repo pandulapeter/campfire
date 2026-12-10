@@ -1933,6 +1933,7 @@
     <string name="backing_groove_automatic">Automatikus</string>
     <string name="song_details_backing_play">Kíséret lejátszása</string>
     <string name="song_details_backing_stop">Kíséret leállítása</string>
+    <string name="song_details_backing_heard_part">Szól: %1$s</string>
     <string name="song_details_backing_groove">Stílus: %1$s</string>
     <string name="song_details_backing_groove_choose">A szakasz stílusának kiválasztása</string>
     <string name="backing_groove_heard">Szól</string>

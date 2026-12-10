@@ -1991,6 +1991,7 @@
     <string name="backing_groove_automatic">Automatický</string>
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>
+    <string name="song_details_backing_heard_part">Hraje: %1$s</string>
     <string name="song_details_backing_groove">Styl: %1$s</string>
     <string name="song_details_backing_groove_choose">Vybrat styl této části</string>
     <string name="backing_groove_heard">Hraje</string>

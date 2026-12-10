@@ -71,6 +71,13 @@ class SongBackingControls(
     /** What plays each composed page's backing from the loop's first bar, by its song's file name: what Space starts. */
     val starts = mutableStateMapOf<String, () -> Unit>()
 
+    /**
+     * The name of the part each composed page's backing is heard in (its section's label), by its song's file name: what
+     * the dock's Stop tells a screen reader. Read on every beat, it works the name out only as the part changes; null
+     * while no part is heard (the count-in) or the part has no name.
+     */
+    val heardParts = mutableStateMapOf<String, () -> String?>()
+
     /** Whether Space plays and stops the song scrolling by itself rather than its backing, written by the screen. */
     var isAutoScrollTaking: () -> Boolean = { false }
 }

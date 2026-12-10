@@ -87,15 +87,25 @@ internal class DockLayoutTest {
 
     @Test
     fun `a song with nothing for a row lays the dock out as that row’s switch turned off would`() {
-        assertEquals(everyRow.copy(hasScaleRow = false), everyRow.forSong(hasChords = true, hasScales = false))
-        assertEquals(everyRow.copy(hasChordRow = false, hasInstrumentChip = true), everyRow.forSong(hasChords = false, hasScales = true))
-        assertTrue(everyRow.forSong(hasChords = false, hasScales = false).isMetronomeOnly)
-        assertNull(dockLayoutOf(everyRow.copy(hasChordRow = false, hasTempo = false).forSong(hasChords = false, hasScales = false), 1000.dp, isOneRow = false))
-        assertEquals(everyRow.copy(hasChordRow = false), everyRow.copy(hasChordRow = false).forSong(hasChords = true, hasScales = true))
+        assertEquals(everyRow.copy(hasScaleRow = false), everyRow.forSong(hasChords = true, hasScales = false, hasBacking = true))
+        assertEquals(everyRow.copy(hasChordRow = false, hasInstrumentChip = true), everyRow.forSong(hasChords = false, hasScales = true, hasBacking = true))
+        assertTrue(everyRow.forSong(hasChords = false, hasScales = false, hasBacking = true).isMetronomeOnly)
+        assertNull(dockLayoutOf(everyRow.copy(hasChordRow = false, hasTempo = false).forSong(hasChords = false, hasScales = false, hasBacking = true), 1000.dp, isOneRow = false))
+        assertEquals(everyRow.copy(hasChordRow = false), everyRow.copy(hasChordRow = false).forSong(hasChords = true, hasScales = true, hasBacking = true))
     }
 
     @Test
     fun `no row is no dock`() = assertNull(dockLayoutOf(NO_ROW, 1000.dp, isOneRow = false))
+
+    @Test
+    fun `with the metronome off a song with a backing keeps its play and stop in the tempo chip’s place`() {
+        val backingOnly = NO_ROW.copy(hasBackingButton = true)
+        assertTrue(backingOnly.hasEndControl)
+        assertFalse(backingOnly.isMetronomeOnly)
+        assertEquals(DockTier.CHORD_CHIPS, dockLayoutOf(backingOnly, 1000.dp, isOneRow = false)?.tier)
+        assertEquals(backingOnly, backingOnly.forSong(hasChords = false, hasScales = false, hasBacking = true))
+        assertNull(dockLayoutOf(backingOnly.forSong(hasChords = true, hasScales = true, hasBacking = false), 1000.dp, isOneRow = false))
+    }
 
     @Test
     fun `an instrument without shapes keeps its card in one row under the song even with nothing else to show`() {
@@ -108,10 +118,10 @@ internal class DockLayoutTest {
 
     @Test
     fun `a song without chords keeps the instrument card in one row`() {
-        val withoutShapes = NO_ROW.copy(hasInstrumentChip = true).forSong(hasChords = false, hasScales = false)
+        val withoutShapes = NO_ROW.copy(hasInstrumentChip = true).forSong(hasChords = false, hasScales = false, hasBacking = true)
         assertTrue(withoutShapes.hasInstrumentCard)
         assertEquals(DockTier.CHORD_CHIPS, dockLayoutOf(withoutShapes, 1000.dp, isOneRow = false)?.tier)
-        val withShapes = NO_ROW.copy(hasChordRow = true).forSong(hasChords = false, hasScales = false)
+        val withShapes = NO_ROW.copy(hasChordRow = true).forSong(hasChords = false, hasScales = false, hasBacking = true)
         assertFalse(withShapes.hasChordRow)
         assertTrue(withShapes.hasInstrumentCard)
         assertEquals(DockTier.CHORD_CHIPS, dockLayoutOf(withShapes, 1000.dp, isOneRow = false)?.tier)

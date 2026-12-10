@@ -1940,6 +1940,7 @@
     <string name="backing_groove_automatic">Automatique</string>
     <string name="song_details_backing_play">Lire l’accompagnement</string>
     <string name="song_details_backing_stop">Arrêter l’accompagnement</string>
+    <string name="song_details_backing_heard_part">En cours : %1$s</string>
     <string name="song_details_backing_groove">Style : %1$s</string>
     <string name="song_details_backing_groove_choose">Choisir le style de cette section</string>
     <string name="backing_groove_heard">En cours</string>

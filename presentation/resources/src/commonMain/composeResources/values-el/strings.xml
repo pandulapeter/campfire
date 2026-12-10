@@ -1934,6 +1934,7 @@
     <string name="backing_groove_automatic">Αυτόματος</string>
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
+    <string name="song_details_backing_heard_part">Παίζει: %1$s</string>
     <string name="song_details_backing_groove">Στιλ: %1$s</string>
     <string name="song_details_backing_groove_choose">Επιλογή στιλ για αυτό το μέρος</string>
     <string name="backing_groove_heard">Παίζει</string>

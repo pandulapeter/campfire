@@ -117,6 +117,7 @@ private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: Doc
                 horizontalPadding = horizontalPadding,
                 isBesidePanel = dock.isSidePanel,
                 snaps = dock.snaps,
+                songKey = dock.songKey,
             )
         }
     }
@@ -149,6 +150,7 @@ private fun DockRowsOf(
     horizontalPadding: PaddingValues,
     isBesidePanel: Boolean,
     snaps: Boolean,
+    songKey: String?,
 ) = Box(modifier = Modifier.fillMaxSize()) {
     // The chip row's in either layout, so that the scale chips keep their place as the rows switch between one row and
     // two (the side panel coming or going).
@@ -166,6 +168,7 @@ private fun DockRowsOf(
     ScrollWithDockOrder(order = order.groupOrder to order.cells, scrollState = rowScroll, target = if (hasDiagramRow || !rows.hasChordRow) scaleRowTarget else ({ 0 }))
     ScrollWithDockOrder(order = order.cells, scrollState = stripScroll, target = { 0 })
     val tempo = rememberLastOf(content?.tempo)?.takeIf { rows.hasTempo }
+    val end = dockEndControlOf(rows = rows, tempo = tempo, backing = metronome.backing, fileName = songKey)
     val chordDiagrams = rememberLastOf(content?.chordDiagrams)?.takeIf { rows.hasInstrumentCard }
     val panelPart = parts.firstOrNull { it == DockPart.METRONOME_PANEL || it == DockPart.METRONOME_PANEL_WITH_CARD }
     if (panelPart != null) {
@@ -190,7 +193,7 @@ private fun DockRowsOf(
             modifier = Modifier.align(Alignment.BottomStart),
             content = content,
             order = order,
-            tempo = tempo,
+            end = end,
             chordDiagrams = chordDiagrams,
             metronome = metronome,
             tuner = tuner,
@@ -206,7 +209,7 @@ private fun DockRowsOf(
     if (DockPart.CONTROLS_ROW in parts) {
         DockControlsRow(
             modifier = Modifier.align(Alignment.BottomStart),
-            tempo = tempo,
+            end = end,
             chordDiagrams = chordDiagrams,
             metronome = metronome,
             tuner = tuner,
@@ -221,7 +224,7 @@ private fun DockRowsOf(
             modifier = Modifier.align(Alignment.BottomStart),
             content = content,
             order = order,
-            tempo = tempo,
+            end = end,
             chordDiagrams = chordDiagrams,
             metronome = metronome,
             tuner = tuner,

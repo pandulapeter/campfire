@@ -47,6 +47,7 @@ internal fun DockMetronomeButton(
             shortcut = KeyShortcut.PLAY,
             isActive = true,
             onClick = backingStop.stop,
+            stateSemantics = dockBackingStopSemantics(backingStop),
         ) {
             BackingPlayMark(state = backingStop.state, size = DOCK_END_MARK_SIZE)
         }
@@ -87,6 +88,7 @@ internal fun DockRoundMetronomeButton(
             size = size,
             isActive = true,
             onClick = backingStop.stop,
+            stateSemantics = dockBackingStopSemantics(backingStop),
         ) {
             BackingPlayMark(state = backingStop.state, size = dockRoundMarkSize(size))
         }

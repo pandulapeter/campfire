@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 @Composable
 internal fun DockControlsRow(
     modifier: Modifier,
-    tempo: DockTempo?,
+    end: DockEndControl?,
     chordDiagrams: ChordDiagrams?,
     metronome: DockMetronome,
     tuner: DockTuner?,
@@ -52,9 +52,9 @@ internal fun DockControlsRow(
     },
     middle = {},
     end = {
-        if (tempo != null && DockPart.CONTROLS_ROW_TEMPO in parts) {
+        if (end != null && DockPart.CONTROLS_ROW_TEMPO in parts) {
             DockRowEnd(isShown = DockPart.CONTROLS_ROW_TEMPO in visible, expandFrom = Alignment.End) {
-                DockTempoChip(tempo = tempo, metronome = metronome, height = layout.rowHeight)
+                DockEndControlChip(control = end, metronome = metronome, height = layout.rowHeight)
             }
         }
     },

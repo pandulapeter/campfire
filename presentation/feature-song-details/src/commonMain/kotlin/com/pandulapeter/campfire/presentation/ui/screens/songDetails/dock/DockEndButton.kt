@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -31,7 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 
 /**
  * A mark at the end of one of the dock's chip-high controls (play and stop after the tempo chip's divider, the tuner after
- * the instrument pill's), taking the press over the row's whole height, [label] as what it says and [shortcut] as its key.
+ * the instrument pill's), taking the press over the row's whole height, [label] as what it says, [shortcut] as its key (none
+ * where it has none), and [stateSemantics] as what a screen reader hears of its state.
  * Its mark is in the primary color while what it starts is going ([isActive]: the click sounding, the tuner's sheet
  * open), as the round [DockRoundButton]'s fill is, else in the control's own.
  */
@@ -40,16 +42,20 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 internal fun DockEndButton(
     modifier: Modifier = Modifier,
     label: String,
-    shortcut: KeyShortcut,
+    shortcut: KeyShortcut?,
     isActive: Boolean,
     onClick: () -> Unit,
+    stateSemantics: SemanticsPropertyReceiver.() -> Unit = {},
     mark: @Composable () -> Unit,
 ) = CampfireTooltip(modifier = modifier, label = label, shortcut = shortcut) {
     Box(
         modifier = Modifier
             .fillMaxHeight()
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label }
+            .semantics {
+                contentDescription = label
+                stateSemantics()
+            }
             .padding(horizontal = END_BUTTON_PADDING),
         contentAlignment = Alignment.Center,
     ) {

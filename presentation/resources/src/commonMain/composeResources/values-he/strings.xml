@@ -1995,6 +1995,7 @@
     <string name="backing_groove_automatic">אוטומטי</string>
     <string name="song_details_backing_play">הפעלת הליווי</string>
     <string name="song_details_backing_stop">עצירת הליווי</string>
+    <string name="song_details_backing_heard_part">מתנגן: %1$s</string>
     <string name="song_details_backing_groove">סגנון: %1$s</string>
     <string name="song_details_backing_groove_choose">בחירת הסגנון של החלק הזה</string>
     <string name="backing_groove_heard">מתנגן</string>

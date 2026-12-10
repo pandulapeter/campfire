@@ -35,7 +35,7 @@ internal fun DockPagerBarCard(dock: SongDockState, targetPage: Int) {
 }
 
 /**
- * The dock's tempo chip at the end of the setlist's pager bar, around whose controls it and the instrument card fit
+ * The dock's tempo chip (or the backing's play and stop in its place, [DockEndControl]) at the end of the setlist's pager bar, around whose controls it and the instrument card fit
  * ([DockControlsPlace.PAGER_BAR]): chip-high, as in the one row, fading and growing in and out as the dock stages the
  * change ([DockPart.PAGER_BAR_TEMPO]). For the page the pager is on or heading for ([targetPage]); the click is the
  * screen's ([metronome]).
@@ -43,11 +43,12 @@ internal fun DockPagerBarCard(dock: SongDockState, targetPage: Int) {
 @Composable
 internal fun DockPagerBarTempo(dock: SongDockState, metronome: DockMetronome, targetPage: Int) {
     val tempo = rememberLastOf(dock.contents[targetPage]?.tempo)
+    val end = rememberLastOf(dockEndControlOf(rows = dock.rowsUnder, tempo = tempo, backing = metronome.backing, fileName = dock.songKey))
     val layout = dock.layout
-    if (DockPart.PAGER_BAR_TEMPO !in dock.parts || tempo == null || layout == null) return
+    if (DockPart.PAGER_BAR_TEMPO !in dock.parts || end == null || layout == null) return
     DockRowEnd(isShown = DockPart.PAGER_BAR_TEMPO in dock.visibleParts, expandFrom = Alignment.End) {
         Box(modifier = Modifier.padding(end = PAGER_BAR_END_PADDING)) {
-            DockTempoChip(tempo = tempo, metronome = metronome, height = layout.rowHeight)
+            DockEndControlChip(control = end, metronome = metronome, height = layout.rowHeight)
         }
     }
 }

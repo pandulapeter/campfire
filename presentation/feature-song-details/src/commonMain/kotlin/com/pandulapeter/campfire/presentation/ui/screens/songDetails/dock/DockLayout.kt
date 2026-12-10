@@ -39,8 +39,10 @@ internal enum class DockControlsPlace { ROW, OWN_ROW, PAGER_BAR }
  * The rows the dock has: the song's chords ([hasChordRow]: chord diagrams on, on an instrument with shapes), its scale
  * suggestions ([hasScaleRow]), the click's tempo chip ([hasTempo]: the metronome on, never in an import preview), and
  * on an instrument without shapes, which has no diagrams, the one-line instrument card alone ([hasInstrumentChip]: the
- * diagrams on), the way back to an instrument with them, starting the one row. The screen's switches decide them first,
- * then the song ([forSong]). The key chip is the app bar's, so nothing else is the dock's.
+ * diagrams on), the way back to an instrument with them, starting the one row. Without the tempo chip, the song's backing
+ * has its play and stop in the chip's place ([hasBackingButton]: the backing on and the metronome off), so that the
+ * screen keeps one pinned control stopping whatever plays. The screen's switches decide them first, then the song
+ * ([forSong]). The key chip is the app bar's, so nothing else is the dock's.
  */
 @Immutable
 internal data class DockRows(
@@ -48,7 +50,11 @@ internal data class DockRows(
     val hasScaleRow: Boolean,
     val hasTempo: Boolean,
     val hasInstrumentChip: Boolean = false,
+    val hasBackingButton: Boolean = false,
 ) {
+    /** Whether the dock's bottom end corner holds a control: the tempo chip, or in its place the backing's play and stop. */
+    val hasEndControl get() = hasTempo || hasBackingButton
+
     /** Whether the dock shows its instrument card, which holds the tuner where the Dock's Tuner switch puts it there. */
     val hasInstrumentCard get() = hasChordRow || hasInstrumentChip
 
@@ -59,20 +65,22 @@ internal data class DockRows(
     val isMetronomeOnly get() = hasTempo && !hasChordRow && !hasScaleRow
 
     /** No row at all: no dock. */
-    val isEmpty get() = !hasChordRow && !hasScaleRow && !hasTempo && !hasInstrumentChip
+    val isEmpty get() = !hasChordRow && !hasScaleRow && !hasEndControl && !hasInstrumentChip
 
     /**
-     * These rows for a song with or without a diagram to draw ([hasChords]) and a scale to suggest ([hasScales]): a row
+     * These rows for a song with or without a diagram to draw ([hasChords]), a scale to suggest ([hasScales]), and a
+     * backing to play ([hasBacking]): a row
      * the song has nothing for goes as its switch turned off would take it, rather than saying the song has none, so a
      * song without scales falls back to the diagrams alone or the scale strip to the metronome panel, and one with
      * nothing for any row has no dock. Decided per song, never per screen of it, so stepping through a song never
      * changes the dock. The instrument card stays with a song without chords, one line as on an instrument without
      * shapes: the instrument and its tuning are the player's, not the song's, and the card is where the tuner is.
      */
-    fun forSong(hasChords: Boolean, hasScales: Boolean) = copy(
+    fun forSong(hasChords: Boolean, hasScales: Boolean, hasBacking: Boolean) = copy(
         hasChordRow = hasChordRow && hasChords,
         hasScaleRow = hasScaleRow && hasScales,
         hasInstrumentChip = hasInstrumentChip || (hasChordRow && !hasChords),
+        hasBackingButton = hasBackingButton && hasBacking,
     )
 }
 
@@ -145,7 +153,7 @@ internal fun dockLayoutOf(
     val padding = DOCK_VERTICAL_PADDING + bottomPadding
     val oneRow = DockLayout(DockTier.CHORD_CHIPS, height = padding + rowHeight, rowHeight = rowHeight, bottomPadding = bottomPadding)
     if (!rows.hasChordRow) {
-        val hasControls = rows.hasInstrumentCard || rows.hasTempo
+        val hasControls = rows.hasInstrumentCard || rows.hasEndControl
         val isScaleRowApart = rows.hasScaleRow && hasControls && !scalesFitBesideControls && !isOneRow
         val isPanelApart = rows.isMetronomeOnly && rows.hasInstrumentCard && !metronomePanelFitsBesideCard
         return when {

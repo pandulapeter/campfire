@@ -162,7 +162,12 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   tuner's too); the metronome panel's is the chip-high one. **Except while the song's backing sounds** (playing, counting
   in, or being arranged), when it is the backing's stop (`DockBackingStop`: the section chips' stop mark, primary, "Stop
   the backing", Space), the screen's one pinned control stopping whatever plays; the click is then the Tempo sheet's
-  round play / stop and M, and sounds with the backing as before. The mark is drawn
+  round play / stop and M, and sounds with the backing as before. A screen reader hears the part heard as its state
+  ("Playing: Chorus", `SongBackingControls.heardParts`), in a polite live region only until the backing moves on to
+  another part, so it is announced once as it starts, never per beat or per part. **With the metronome off** the
+  tempo chip's place holds the backing's own play / stop (`DockBackingChip`, `DockRows.hasBackingButton`, the same pill
+  and buttons) for every song with a backing, playing or not, so nothing pops in as it starts; it plays from the loop's
+  first bar, as Space does, and lays the dock out wherever the tempo chip would stand (`DockEndControl`). The mark is drawn
   only there, never again before the number. The click is the screen's (`DockMetronome`), not a page's. It opens the
   Tempo sheet (`DialogType.Tempo`): stepper with Tap, and the song's accents with a round play / stop; not the time
   signature, which is the file's (Song defaults); last, for a song with chords and no chart, the offer of a backing made

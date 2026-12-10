@@ -99,7 +99,10 @@ internal fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
 )
 
 /** The label the section [pick] names shows, which a new groove made for it is named after, or null where it has none. */
-internal fun sectionLabelOf(pick: SongGroovePick): String? = when (val place = pick.place) {
-    is BackingPlace.Grids -> ChordProGridSections.sectionsOf(pick.text).firstOrNull { it.environment == place.environments.firstOrNull() }?.label
-    is BackingPlace.Sung -> ChordProSungSections.sectionsOf(pick.text).firstOrNull { it.sungOver?.ordinal == place.ordinal }?.let { it.sungOver?.name ?: it.label }
+internal fun sectionLabelOf(pick: SongGroovePick): String? = sectionLabelOf(pick.text, pick.place)
+
+/** The label the section at [place] of the song [text] shows, or null where it has none. */
+internal fun sectionLabelOf(text: String, place: BackingPlace): String? = when (place) {
+    is BackingPlace.Grids -> ChordProGridSections.sectionsOf(text).firstOrNull { it.environment == place.environments.firstOrNull() }?.label
+    is BackingPlace.Sung -> ChordProSungSections.sectionsOf(text).firstOrNull { it.sungOver?.ordinal == place.ordinal }?.let { it.sungOver?.name ?: it.label }
 }?.takeIf { it.isNotBlank() }

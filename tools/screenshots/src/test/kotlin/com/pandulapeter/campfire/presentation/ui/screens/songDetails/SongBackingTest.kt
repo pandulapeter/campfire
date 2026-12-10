@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
@@ -31,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_groove_not_written
@@ -47,7 +51,8 @@ import kotlin.test.assertTrue
 
 /**
  * A song's backing on its screen: a grid's play button starts the engine on the song's bars and lights the bar heard;
- * the dock's click offers play under it, its clicks being silent; the Backing tracks switch takes it away; a new groove
+ * the dock's click offers play under it, its clicks being silent, and is its Stop while it sounds, naming the part heard
+ * to a screen reader, or with the metronome off its own play and stop; the Backing tracks switch takes it away; a new groove
  * started from a section's chip, in a song playing none, is written into the file as the song's once its groove sheet
  * closes, once, however it closes; and read only mode keeps the play button but not the picking.
  */
@@ -75,6 +80,46 @@ internal class SongBackingTest {
         onAllNodes(stop).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
         onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The dock's button did not go back to the click.")
+    }
+
+    @Test
+    fun `the dock’s Stop tells a screen reader the part heard, announced once as it starts`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        tap(playButton())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        val heard = text(Res.string.song_details_backing_heard_part, "Chorus")
+        // The dock's, drawn after the page.
+        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).onLast().fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == heard }
+        assertEquals(
+            LiveRegionMode.Polite,
+            onAllNodes(stop).onLast().fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion),
+            "The part heard is not announced as the backing starts.",
+        )
+        onAllNodes(stop).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    @Test
+    fun `with the metronome off the dock holds the backing’s play and stop from the start`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        extraPreferences = mapOf("isMetronomeEnabled" to JsonPrimitive(false)),
+    ) {
+        openSong()
+        // The section's chip and the dock's, there before anything plays rather than popping in as it starts.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size == 2 }
+        onAllNodes(playButton()).onLast().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 2 }
+        onAllNodes(stop).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size == 2 }
     }
 
     @Test
