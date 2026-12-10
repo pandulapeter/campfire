@@ -910,6 +910,8 @@
     <string name="chart_from_chords_shared">Gezongen over de maten van %1$s</string>
     <string name="chart_from_chords_suggestion">Van de akkoorden van het lied kunnen maten voor de begeleiding worden gemaakt.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Stapwaarde voor %1$s</string>
+    <string name="backing_step_set">Instellen op %1$s</string>
     <string name="backing_step_rest">Rust</string>
     <string name="backing_step_hit">Slag</string>
     <string name="backing_step_accent">Accent</string>

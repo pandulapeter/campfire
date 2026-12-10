@@ -150,9 +150,6 @@ internal fun stepChoiceOf(step: BackingStep, instrument: BackingInstrument?): Ba
     return choice.takeIf { it in stepChoicesOf(instrument) }
 }
 
-/** What a tap makes of a drum's [step]: a rest where it strikes, else a hit, the common edit in one tap. */
-internal fun drumStepTapped(step: BackingStep): BackingStep = if (step is BackingStep.Hit) BackingStep.Rest else BackingStep.Hit(isAccent = false)
-
 private val DRUM_CHOICES = listOf(BackingStep.Rest, BackingStep.Hit(isAccent = false), BackingStep.Hit(isAccent = true))
 
 private val MELODIC_CHOICES = listOf(BackingStep.Rest) + BackingRole.entries.map { BackingStep.Note(it) } +
@@ -167,9 +164,8 @@ private val STRUMMED = setOf(BackingInstrument.GUITAR, BackingInstrument.UKULELE
 
 /**
  * [style] with the cell [step] of the grid's bar [bar] of track [track] made what [change] makes of the step it holds
- * (a drum's tap toggling it, a dropdown's choice whatever it held), so that two quick taps on one cell read each other's
- * edit: that track written again at
- * [grid]'s resolution, its own number of bars kept, every other track as it was, so that its line is kept as written.
+ * (a tap stamping the track's current value, a list's choice whatever it held), so that two quick taps on one cell read
+ * each other's edit: that track written again at [grid]'s resolution, its own number of bars kept, every other track as it was, so that its line is kept as written.
  * Unchanged where the track is not editable.
  */
 internal fun BackingStyle.withCell(grid: StepGrid, track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep): BackingStyle {

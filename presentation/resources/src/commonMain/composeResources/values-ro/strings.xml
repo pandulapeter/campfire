@@ -955,6 +955,8 @@
     <string name="chart_from_chords_shared">Cântată peste măsurile din %1$s</string>
     <string name="chart_from_chords_suggestion">Din acordurile cântecului se pot face măsuri pentru acompaniament.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Valoarea pasului pentru %1$s</string>
+    <string name="backing_step_set">Setează la %1$s</string>
     <string name="backing_step_rest">Pauză</string>
     <string name="backing_step_hit">Lovitură</string>
     <string name="backing_step_accent">Accent</string>

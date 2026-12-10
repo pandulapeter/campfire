@@ -71,6 +71,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_rest
+import com.pandulapeter.campfire.presentation.resources.backing_step_root
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_groove_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_track_level
@@ -179,15 +180,14 @@ internal class BackingFlowTest {
     }
 
     @Test
-    fun `a melodic cell picks its role from a dropdown and a drum cell toggles a hit with its accent a long press away`() = runAppTest {
+    fun `a melodic cell takes the strip’s value and a drum cell toggles a hit with its accent a long press away`() = runAppTest {
         openBacking()
         // The first built-in, Boom-chuck: a bass row, then a guitar row; a kick added is the third.
         val bass = step(string(Res.string.instrument_bass), 1)
         val kick = step(string(Res.string.backing_kick), 1)
         fun stateOf(step: SemanticsMatcher) = onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        tap(hasContentDescription(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
         onNode(bass).performTouchInput { click() }
-        val third = string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")
-        tap(hasText(third) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_step_third) }
 
         tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
@@ -202,7 +202,7 @@ internal class BackingFlowTest {
     }
 
     @Test
-    fun `Shift F10 opens a focused drum cell’s dropdown and a screen reader offers its choices as actions`() = runAppTest(
+    fun `Shift F10 opens a focused drum or bass cell’s dropdown and a screen reader offers its choices as actions`() = runAppTest(
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
@@ -223,6 +223,19 @@ internal class BackingFlowTest {
         val actions = onNode(kick).fetchSemanticsNode().config[SemanticsActions.CustomActions]
         runOnUiThread { actions.single { it.label == rest }.action() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == rest }
+
+        // A melodic cell's list too, its pick that step's alone: the strip keeps the bass's root, which Enter then writes.
+        val bass = { number: Int -> step(string(Res.string.instrument_bass), number) }
+        val third = string(Res.string.backing_step_third)
+        val root = string(Res.string.backing_step_root)
+        onNode(bass(1)).apply { performScrollTo() }.requestFocus()
+        onNode(bass(1)).performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.F10) } }
+        tap(hasText(string(Res.string.backing_step_choice, third, "3")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass(1)) == third }
+        onNode(hasContentDescription(string(Res.string.backing_step_choice, root, "R")) and isSelected()).assertExists("A pick from the list changed the strip's value.")
+        onNode(bass(2)).requestFocus()
+        onNode(bass(2)).performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass(2)) == root }
     }
 
     @Test
@@ -301,7 +314,9 @@ internal class BackingFlowTest {
     ) {
         openBacking()
         scrollToPart(Res.string.backing_chart)
-        repeat(3) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()) }
+        val up = hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()
+        onNode(up).performScrollTo()
+        repeat(3) { tap(up) }
         waitForLibrary { storedBackingDraft()?.contains("{key: C}") == false }
         waitForIdle()
         val window = onRoot().fetchSemanticsNode().boundsInRoot
@@ -431,7 +446,9 @@ internal class BackingFlowTest {
         val bass = step(string(Res.string.instrument_bass), 1)
         val third = string(Res.string.backing_step_third)
         fun stateOfFirstRow() = onNode(bass).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
-        onNode(bass).performTouchInput { click() }
+        // No long press on a desktop: the cell's list opens on Shift + F10.
+        onNode(bass).apply { performScrollTo() }.requestFocus()
+        onNode(bass).performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.F10) } }
         tap(hasText(string(Res.string.backing_step_choice, third, "3")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfFirstRow() == third }
         tap(stylePill(BOOM_CHUCK))
@@ -454,7 +471,9 @@ internal class BackingFlowTest {
         val bass = step(string(Res.string.instrument_bass), 1)
         val third = string(Res.string.backing_step_third)
         fun stateOfFirstRow() = onNode(bass).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
-        onNode(bass).performTouchInput { click() }
+        // No long press on a desktop: the cell's list opens on Shift + F10.
+        onNode(bass).apply { performScrollTo() }.requestFocus()
+        onNode(bass).performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.F10) } }
         tap(hasText(string(Res.string.backing_step_choice, third, "3")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfFirstRow() == third }
 
@@ -554,7 +573,7 @@ internal class BackingFlowTest {
         waitForIdle()
         assertTrue(step(1).getBoundsInRoot().left < first.left, "The rows did not scroll forward from bar 1.")
 
-        step(2).performTouchInput { click() }
+        step(2).performTouchInput { longClick() }
         val third = string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(third)).fetchSemanticsNodes().isNotEmpty() }
         // The choice's radio button leads it, on its right in Hebrew, so its words end short of the item's right edge.

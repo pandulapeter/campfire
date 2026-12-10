@@ -47,6 +47,7 @@ internal fun BackingEditedGroove(
     contentPadding: PaddingValues,
 ) {
     var openedTrack by remember { mutableStateOf<Int?>(null) }
+    val stamps = rememberStepStamps(style?.name)
     val opened = openedTrack
     if (style != null && grid != null && opened != null) {
         BackingTrackSheetHost(
@@ -85,6 +86,7 @@ internal fun BackingEditedGroove(
         grid = grid,
         player = session.player,
         edits = edits,
+        stamps = stamps,
         onTrackHeadClicked = { openedTrack = it },
         contentPadding = contentPadding,
     )

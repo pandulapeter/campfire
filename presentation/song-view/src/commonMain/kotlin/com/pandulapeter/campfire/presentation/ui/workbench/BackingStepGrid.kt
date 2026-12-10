@@ -60,6 +60,7 @@ internal fun BackingStepGrid(
     loop: BackingLoop?,
     groove: String?,
     trackMix: BackingTrackMix,
+    stamps: StepStamps,
     onCellChanged: (track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     onTrackHeadClicked: (track: Int) -> Unit,
     onTrackAdded: (BackingInstrument) -> Unit,
@@ -88,23 +89,33 @@ internal fun BackingStepGrid(
                 top = 8.dp,
             ),
         ) {
+            val selected = stamps.selectedIn(grid)
+            StepValueStripHost(selected = selected, stamps = stamps)
             grid.tracks.forEach { track ->
-                // The callbacks capture the track's index rather than the track, new whenever its cells change, so that
-                // the cells of the row an edit changed keep their callbacks and all but the changed one skip.
+                // The callbacks capture the track's index and key rather than the track, new whenever its cells change,
+                // so that the cells of the row an edit changed keep their callbacks and all but the changed one skip.
                 val index = track.index
+                val key = track.key
                 StepGridRow(
                     track = track,
                     bars = grid.bars,
                     beats = grid.beats,
                     headWidth = headWidth,
                     stepWidth = stepWidth,
+                    stamp = stamps.stampOf(track),
+                    isSelected = index == selected?.index,
                     litStep = litStep,
                     level = trackMix.of(track.index),
                     isHeard = trackMix.isHeard(track.index),
                     horizontalScrollState = horizontalScrollState,
                     appDirection = layoutDirection,
                     onHeadClicked = { onTrackHeadClicked(index) },
-                    onCellChanged = { bar, step, change -> onCellChanged(index, bar, step, change) },
+                    // A tap, a list's pick, and a screen reader's action alike make the strip the track's, none of them
+                    // changing its current value.
+                    onCellChanged = { bar, step, change ->
+                        stamps.touch(key)
+                        onCellChanged(index, bar, step, change)
+                    },
                 )
             }
             StepGridFooter(
@@ -130,6 +141,8 @@ private fun StepGridRow(
     beats: Int,
     headWidth: Dp,
     stepWidth: Dp,
+    stamp: BackingStep,
+    isSelected: Boolean,
     litStep: State<LitStep?>,
     level: BackingTrackLevel,
     isHeard: Boolean,
@@ -140,7 +153,7 @@ private fun StepGridRow(
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
-            StepTrackHead(track = track, width = headWidth, level = level, isHeard = isHeard, onClick = onHeadClicked)
+            StepTrackHead(track = track, width = headWidth, isSelected = isSelected, level = level, isHeard = isHeard, onClick = onHeadClicked)
         }
         val row = remember(track, bars) { track.rowOf(bars) }
         StepTrackCells(
@@ -152,6 +165,7 @@ private fun StepGridRow(
             bars = row,
             beats = beats,
             stepWidth = stepWidth,
+            stamp = stamp,
             litStep = litStep,
             appDirection = appDirection,
             onCellChanged = onCellChanged,

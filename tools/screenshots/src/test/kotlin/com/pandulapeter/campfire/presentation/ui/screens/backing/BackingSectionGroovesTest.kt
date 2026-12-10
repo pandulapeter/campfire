@@ -9,13 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -90,7 +90,7 @@ internal class BackingSectionGroovesTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(text(Res.string.backing_groove_titled, PAD))).fetchSemanticsNodes().isNotEmpty() }
         val firstBassStep = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "1")) and hasClickAction()
         onNode(firstBassStep).performScrollTo()
-        onNode(firstBassStep).performTouchInput { click() }
+        onNode(firstBassStep).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
         waitForLibrary { storedBackingDraft()?.let { BackingDraftReading(it).grooveNamed(PAD) } != before.grooveNamed(PAD) }
         val after = BackingDraftReading(storedBackingDraft()!!)

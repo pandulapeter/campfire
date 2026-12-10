@@ -910,6 +910,8 @@
     <string name="chart_from_chords_shared">%1$s ütemei kísérik</string>
     <string name="chart_from_chords_suggestion">A dal akkordjaiból ütemek készülhetnek a kísérethez.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Lépésérték: %1$s</string>
+    <string name="backing_step_set">Beállítás erre: %1$s</string>
     <string name="backing_step_rest">Szünet</string>
     <string name="backing_step_hit">Ütés</string>
     <string name="backing_step_accent">Hangsúly</string>

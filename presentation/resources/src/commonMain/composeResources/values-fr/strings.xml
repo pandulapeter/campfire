@@ -913,6 +913,8 @@
     <string name="chart_from_chords_shared">Chantée sur les mesures de %1$s</string>
     <string name="chart_from_chords_suggestion">Les accords de la chanson peuvent donner une grille de mesures pour l’accompagnement.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Valeur de pas pour %1$s</string>
+    <string name="backing_step_set">Définir sur %1$s</string>
     <string name="backing_step_rest">Silence</string>
     <string name="backing_step_hit">Frappe</string>
     <string name="backing_step_accent">Accent</string>

@@ -954,6 +954,8 @@
     <string name="chart_from_chords_shared">מושר על התיבות של %1$s</string>
     <string name="chart_from_chords_suggestion">מהאקורדים של השיר אפשר ליצור תיבות לליווי.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">ערך צעד עבור %1$s</string>
+    <string name="backing_step_set">הגדרה ל־%1$s</string>
     <string name="backing_step_rest">הפסקה</string>
     <string name="backing_step_hit">מכה</string>
     <string name="backing_step_accent">הדגשה</string>

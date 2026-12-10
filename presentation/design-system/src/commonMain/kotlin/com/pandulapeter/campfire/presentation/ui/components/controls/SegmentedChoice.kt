@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
+import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -52,6 +57,10 @@ import androidx.compose.ui.unit.dp
  *   narrower gap from them than from the edges of a screen, a selected segment has no check mark - its fill
  *   already marks it, and the mark's 26dp is most of what a label has there on a phone - and the labels are padded
  *   less at their sides ([INLINE_CONTENT_PADDING]).
+ * @param describe Where given, the words for an option whose label alone says too little (a token of one glyph): its
+ *   segment's tooltip and what a screen reader hears in place of the label.
+ * @param labelSidePadding Where given, the padding at either side of each label in place of the row's own, for labels
+ *   of one glyph that need every dp of a narrow segment; the vertical padding stays Material's.
  */
 @Composable
 fun <T> SegmentedChoice(
@@ -61,6 +70,8 @@ fun <T> SegmentedChoice(
     shouldApplyPadding: Boolean = true,
     isEnabled: Boolean = true,
     isInline: Boolean = false,
+    describe: (@Composable (T) -> String)? = null,
+    labelSidePadding: Dp? = null,
     onSelected: (T) -> Unit,
 ) {
     val rowModifier = modifier.fillMaxWidth().padding(horizontal = if (shouldApplyPadding) if (isInline) 8.dp else 16.dp else 0.dp)
@@ -70,8 +81,9 @@ fun <T> SegmentedChoice(
             options = options,
             selected = selected,
             isEnabled = isEnabled,
-            contentPadding = INLINE_CONTENT_PADDING,
+            contentPadding = labelSidePadding?.let(::sidePaddingOf) ?: INLINE_CONTENT_PADDING,
             showsCheckMarks = false,
+            describe = describe,
             onSelected = onSelected,
         )
     } else {
@@ -86,7 +98,7 @@ fun <T> SegmentedChoice(
             val labelWidths = remember(labels, style, density) {
                 labels.map { textMeasurer.measure(text = it, style = style, maxLines = 1).size.width.toFloat() }
             }
-            val contentPadding = SegmentedButtonDefaults.ContentPadding
+            val contentPadding = labelSidePadding?.let(::sidePaddingOf) ?: SegmentedButtonDefaults.ContentPadding
             val showsCheckMarks = with(density) {
                 hasRoomForCheckMarks(
                     labelWidths = labelWidths,
@@ -103,6 +115,7 @@ fun <T> SegmentedChoice(
                 isEnabled = isEnabled,
                 contentPadding = contentPadding,
                 showsCheckMarks = showsCheckMarks,
+                describe = describe,
                 onSelected = onSelected,
             )
         }
@@ -117,32 +130,61 @@ private fun <T> SegmentedRow(
     isEnabled: Boolean,
     contentPadding: PaddingValues,
     showsCheckMarks: Boolean,
+    describe: (@Composable (T) -> String)?,
     onSelected: (T) -> Unit,
 ) = SingleChoiceSegmentedButtonRow(modifier = modifier) {
+    val row = this
     options.forEachIndexed { index, (value, label) ->
-        SegmentedButton(
-            selected = value == selected,
-            onClick = { onSelected(value) },
-            enabled = isEnabled,
-            shape = segmentShape(index = index, count = options.size),
-            icon = if (showsCheckMarks) ({ SegmentedButtonDefaults.Icon(value == selected) }) else ({}),
-            contentPadding = contentPadding,
-            label = {
-                val fontSize = LocalTextStyle.current.fontSize
-                Text(
-                    // Material measures the label at the whole width of the segment and then places it after the check
-                    // mark of a selected one, so a label as wide as the segment ran on under its shape instead of being
-                    // ellipsized. The check mark's room is taken off the width the label is offered.
-                    modifier = if (value == selected && showsCheckMarks) Modifier.withoutCheckMarkWidth() else Modifier,
-                    text = label,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = ShrinkToFit(minFontSize = fontSize * MIN_LABEL_SCALE, maxFontSize = fontSize),
+        val segment = @Composable { buttonModifier: Modifier, labelModifier: Modifier ->
+            with(row) {
+                SegmentedButton(
+                    modifier = buttonModifier,
+                    selected = value == selected,
+                    onClick = { onSelected(value) },
+                    enabled = isEnabled,
+                    shape = segmentShape(index = index, count = options.size),
+                    icon = if (showsCheckMarks) ({ SegmentedButtonDefaults.Icon(value == selected) }) else ({}),
+                    contentPadding = contentPadding,
+                    label = {
+                        val fontSize = LocalTextStyle.current.fontSize
+                        Text(
+                            // Material measures the label at the whole width of the segment and then places it after the
+                            // check mark of a selected one, so a label as wide as the segment ran on under its shape
+                            // instead of being ellipsized. The check mark's room is taken off the width the label is offered.
+                            modifier = labelModifier.then(if (value == selected && showsCheckMarks) Modifier.withoutCheckMarkWidth() else Modifier),
+                            text = label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            autoSize = ShrinkToFit(minFontSize = fontSize * MIN_LABEL_SCALE, maxFontSize = fontSize),
+                        )
+                    },
                 )
-            },
-        )
+            }
+        }
+        if (describe == null) {
+            segment(Modifier, Modifier)
+        } else {
+            val description = describe(value)
+            // The tooltip's box takes the segment's share of the row, and the segment fills it. Material raises the
+            // selected segment so that its border is drawn over its neighbours'; inside a box of its own that orders it
+            // among nothing, so the box is raised instead.
+            CampfireTooltip(
+                modifier = Modifier.weight(1f).zIndex(if (value == selected) 1f else 0f),
+                label = description,
+            ) {
+                segment(Modifier.fillMaxWidth().semantics { contentDescription = description }, Modifier.clearAndSetSemantics {})
+            }
+        }
     }
 }
+
+/** The padding of a label [side] wide at either side, Material's vertical padding kept, so that the row keeps its height. */
+private fun sidePaddingOf(side: Dp) = PaddingValues(
+    start = side,
+    top = SegmentedButtonDefaults.ContentPadding.calculateTopPadding(),
+    end = side,
+    bottom = SegmentedButtonDefaults.ContentPadding.calculateBottomPadding(),
+)
 
 /**
  * The narrowest an inline [SegmentedChoice] of [labels] can be with every label whole, shrunk as far as it may be: the

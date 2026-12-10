@@ -910,6 +910,8 @@
     <string name="chart_from_chords_shared">Cantada sobre los compases de %1$s</string>
     <string name="chart_from_chords_suggestion">Con los acordes de la canción se pueden hacer compases para el acompañamiento.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Valor de paso para %1$s</string>
+    <string name="backing_step_set">Poner en %1$s</string>
     <string name="backing_step_rest">Silencio</string>
     <string name="backing_step_hit">Golpe</string>
     <string name="backing_step_accent">Acento</string>

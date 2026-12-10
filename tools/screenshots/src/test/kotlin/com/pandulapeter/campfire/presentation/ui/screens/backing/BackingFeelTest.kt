@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -109,17 +110,21 @@ internal class BackingFeelTest {
     }
 
     @Test
-    fun `a strummed track’s cell picks an upstroke from its dropdown`() = runAppTest(
+    fun `a strummed track’s cell picks an upstroke from its dropdown, for that step alone`() = runAppTest(
         preferenceFiles = mapOf(BACKING_DRAFT_FILE to DRAFT),
     ) {
         openBacking()
         val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_guitar), "2")) and hasClickAction()
         onNode(step).performScrollTo()
-        onNode(step).performTouchInput { click() }
+        onNode(step).performTouchInput { longClick() }
         val upstroke = string(Res.string.backing_step_upstroke)
         tapScrolledTo(hasText(string(Res.string.backing_step_choice, upstroke, "u")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == upstroke }
         waitForLibrary { storedBackingDraft()?.contains("guitar: x u x . x . x .") == true }
+        // The list's pick was that step's alone: a tap writes the guitar's own current value, the whole chord.
+        val fourth = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_guitar), "4")) and hasClickAction()
+        onNode(fourth).performTouchInput { click() }
+        waitForLibrary { storedBackingDraft()?.contains("guitar: x u x x x . x .") == true }
     }
 
     @Test

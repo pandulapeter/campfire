@@ -951,6 +951,8 @@
     <string name="chart_from_chords_shared">Zpívá se na takty části %1$s</string>
     <string name="chart_from_chords_suggestion">Z akordů písně lze udělat takty pro doprovod.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Hodnota kroku: %1$s</string>
+    <string name="backing_step_set">Nastavit na: %1$s</string>
     <string name="backing_step_rest">Pauza</string>
     <string name="backing_step_hit">Úder</string>
     <string name="backing_step_accent">Akcent</string>

@@ -955,6 +955,8 @@
     <string name="chart_from_chords_shared">Співається на такти частини %1$s</string>
     <string name="chart_from_chords_suggestion">З акордів пісні можна зробити такти для супроводу.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Значення кроку: %1$s</string>
+    <string name="backing_step_set">Встановити: %1$s</string>
     <string name="backing_step_rest">Пауза</string>
     <string name="backing_step_hit">Удар</string>
     <string name="backing_step_accent">Акцент</string>

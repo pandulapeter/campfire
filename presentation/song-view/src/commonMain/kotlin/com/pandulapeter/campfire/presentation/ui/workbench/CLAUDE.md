@@ -46,7 +46,7 @@ going to the field holding it, so a header line or a groove lands where it belon
 
 - **A sequencer in every language**: the rows, heads included, and the chord lane's bars run from the left even in
   Hebrew (`LayoutDirection.Ltr` around each row and the lane's `FlowRow`), as the playhead, the chord names, and the
-  file read; the heads' names, the cells' dropdowns, the locked line, Add bar's tooltip, the footer, menus, and sheets
+  file read; the value strip, the heads' names, the cells' dropdowns, the locked line, Add bar's tooltip, the footer, menus, and sheets
   keep the app's direction.
 - **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head
   pinned; a cell is at least 33 dp (a bar of eight whole beside the head at 360 dp at the default text size), the rows scrolling sideways together, never paged and with no overscroll (which would pull one row out of
@@ -65,11 +65,17 @@ going to the field holding it, so a header line or a groove lands where it belon
 - **A track the grid cannot edit says so** ("not editable here") and plays as written: one on the strum row, one of an
   instrument Campfire does not play, one whose steps do not divide into the resolution, or one holding a step this
   version cannot read. Pattern bars leaves such a track as written.
-- **A cell opens a dropdown** (`stepChoicesOf`, an `OverflowMenu`, the current choice marked): a rest, `R 3 5 7 8`, the
-  whole chord, the held chord, and a hold, each a word and its token; a strummed track's (guitar, ukulele, mandolin,
-  banjo) an upstroke and a muted stroke after the whole chord, so a strum's direction is written in steps. A drum's tap toggles a hit and a rest instead, its
-  long press, right click, or Shift + F10 opening the dropdown (a rest, a hit, an accent), which a screen reader also
-  offers as actions.
+- **A tap writes the track's current value**, and a tap on a cell already holding it rests it (`stampedStep`), so a run
+  of steps is a tap each. The value strip (`StepValueStrip`, a `SegmentedChoice` over the rows, segments at most 48 dp,
+  each naming itself in words on hover and to a screen reader) shows the tokens of the track last touched (the first
+  editable track's at first, its head tinted) and sets each track's current value (`StepStamps`: per track by its key,
+  so a fill inserted shifts nothing, and per groove; never written, the defaults a hit, a bass's root, and the whole
+  chord). A long press, right click, or Shift + F10 opens the dropdown on every track (`stepChoicesOf`, an
+  `OverflowMenu`, the cell's choice marked): a rest, `R 3 5 7 8`, the whole chord, the held chord, and a hold, each a
+  word and its token, a strummed track's (guitar, ukulele, mandolin, banjo) with an upstroke and a muted stroke after
+  the whole chord, a drum's a rest, a hit, and an accent. A pick there writes that step alone and selects its track,
+  the current value staying the strip's, so a value used once never turns later taps into it. A screen reader hears
+  "Set to …" as the click label and has every choice as an action.
 - **The playhead** is worked out from the last beat heard and the tempo (`rememberHeardStep`), woken a step at a time
   and idle on the beat's last step (a frame loop never lets a UI test idle); nothing per step from the audio thread,
   none in the count-in. The grid lights the pattern's bar the loop plays (`BackingLoop.barsIntoSection`) round the
@@ -120,8 +126,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   stepper at the slider's width. The step grid's rows and the chord lane keep the whole width.
 - Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, the groovebox's tempo (once a run of
   steps, `BackingDraft.continues`), a key move, a track added (its instrument), removed, re-instrumented, muted, or
-  soloed, a fill added or removed, the swing set (its value), the steps per beat, and the pattern's length, never what a
-  cell holds; no volume.
+  soloed, a fill added or removed, the swing set (its value), the steps per beat, the pattern's length, `Backing step
+  value picked` (the strip), and `Backing step picked from the list`, never what a cell holds; no volume.
 
 ## The chord lane
 

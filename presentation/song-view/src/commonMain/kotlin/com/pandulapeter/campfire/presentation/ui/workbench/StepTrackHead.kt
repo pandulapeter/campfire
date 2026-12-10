@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absolutePadding
@@ -25,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -42,7 +45,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 
 /**
- * A track's pinned head, [width] wide ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only
+ * A track's pinned head, tinted while the value strip serves its track ([isSelected]), [width] wide ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only
  * between words, cut short after the second (or on one line, where a word is wider than the head), a row growing taller
  * rather than cutting the first at a large text size, opening the track's sheet (its mute, solo, volume, and
  * instrument). A track the mix silences, muted or left out of a solo, is drawn faded, so what is heard can be read off
@@ -54,10 +57,20 @@ internal fun StepTrackHead(
     modifier: Modifier = Modifier,
     track: StepGridTrack,
     width: Dp,
+    isSelected: Boolean,
     level: BackingTrackLevel,
     isHeard: Boolean,
     onClick: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val background by animateColorAsState(
+        targetValue = if (isSelected) colors.secondaryContainer else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
     val name = trackNameOf(track)
     val style = MaterialTheme.typography.labelMedium
     // A line break inside a word ("Gitar/re") reads worse than a name cut short, so a name whose longest word is wider
@@ -83,6 +96,7 @@ internal fun StepTrackHead(
             .heightIn(min = CELL_HEIGHT)
             .absolutePadding(right = 4.dp)
             .clip(MaterialTheme.shapes.small)
+            .background(background)
             .clickable(onClickLabel = stringResource(Res.string.backing_track_settings), role = Role.Button, onClick = onClick)
             .semantics { if (state != null) stateDescription = state }
             .padding(horizontal = 4.dp),
@@ -92,6 +106,7 @@ internal fun StepTrackHead(
             modifier = Modifier.alpha(alpha),
             text = name,
             style = style,
+            color = textColor,
             maxLines = if (isOneLine) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )

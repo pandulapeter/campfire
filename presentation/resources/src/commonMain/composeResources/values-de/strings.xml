@@ -910,6 +910,8 @@
     <string name="chart_from_chords_shared">Gesungen über die Takte von %1$s</string>
     <string name="chart_from_chords_suggestion">Aus den Akkorden des Lieds lassen sich Takte für die Begleitung machen.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Schrittwert für %1$s</string>
+    <string name="backing_step_set">Auf %1$s setzen</string>
     <string name="backing_step_rest">Pause</string>
     <string name="backing_step_hit">Schlag</string>
     <string name="backing_step_accent">Akzent</string>

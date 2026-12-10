@@ -911,6 +911,8 @@
     <string name="chart_from_chords_shared">Cantada sobre os compassos de %1$s</string>
     <string name="chart_from_chords_suggestion">Os acordes da música podem virar compassos para o acompanhamento.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Valor do passo para %1$s</string>
+    <string name="backing_step_set">Definir como %1$s</string>
     <string name="backing_step_rest">Pausa</string>
     <string name="backing_step_hit">Batida</string>
     <string name="backing_step_accent">Acento</string>

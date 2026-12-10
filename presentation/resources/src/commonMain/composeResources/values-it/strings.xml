@@ -910,6 +910,8 @@
     <string name="chart_from_chords_shared">Cantata sulle battute di %1$s</string>
     <string name="chart_from_chords_suggestion">Dagli accordi della canzone si possono ricavare le battute per l’accompagnamento.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Valore del passo per %1$s</string>
+    <string name="backing_step_set">Imposta su %1$s</string>
     <string name="backing_step_rest">Pausa</string>
     <string name="backing_step_hit">Colpo</string>
     <string name="backing_step_accent">Accento</string>

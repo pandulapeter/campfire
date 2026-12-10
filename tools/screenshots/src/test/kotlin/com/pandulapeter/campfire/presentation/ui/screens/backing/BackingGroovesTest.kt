@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -19,6 +18,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
@@ -92,7 +92,7 @@ internal class BackingGroovesTest {
         waitForLibrary { File(dataDirectory, "preferences/backing-draft-origin.json").takeIf { it.exists() }?.readText()?.contains(".groove") == true }
 
         val saved = storedBackingDraft()
-        onNode(step(string(Res.string.instrument_bass), 2)).performTouchInput { click() }
+        onNode(step(string(Res.string.instrument_bass), 2)).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
         assertTitled(MY_GROOVE, isEdited = true)
         waitForLibrary { storedBackingDraft() != saved }
@@ -256,7 +256,7 @@ internal class BackingGroovesTest {
     }
 
     private fun AppTestScope.editFirstBassStep() {
-        onNode(step(string(Res.string.instrument_bass), 1)).performTouchInput { click() }
+        onNode(step(string(Res.string.instrument_bass), 1)).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
     }
 

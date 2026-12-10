@@ -946,6 +946,8 @@
     <string name="chart_from_chords_shared">Śpiewana na taktach części %1$s</string>
     <string name="chart_from_chords_suggestion">Z akordów piosenki można zrobić takty do akompaniamentu.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Wartość kroku: %1$s</string>
+    <string name="backing_step_set">Ustaw: %1$s</string>
     <string name="backing_step_rest">Pauza</string>
     <string name="backing_step_hit">Uderzenie</string>
     <string name="backing_step_accent">Akcent</string>

@@ -89,11 +89,7 @@ class StepGridTest {
     }
 
     @Test
-    fun `a drum’s tap toggles a hit and a rest and its dropdown adds the accent`() {
-        assertEquals(hit, drumStepTapped(rest))
-        assertEquals(rest, drumStepTapped(hit))
-        assertEquals(rest, drumStepTapped(BackingStep.Hit(isAccent = true)))
-        assertEquals(hit, drumStepTapped(hold))
+    fun `a drum’s list offers a rest a hit and an accent`() {
         assertEquals(listOf(rest, hit, BackingStep.Hit(isAccent = true)), stepChoicesOf(BackingInstrument.KICK))
         assertEquals(BackingStep.Hit(isAccent = true), stepChoiceOf(BackingStep.Hit(isAccent = true), BackingInstrument.SNARE))
         assertNull(stepChoiceOf(hold, BackingInstrument.SNARE))
@@ -166,8 +162,8 @@ class StepGridTest {
     @Test
     fun `two taps on a drum cell each toggle the step the other left`() {
         val original = style("kick: x . . .")
-        val once = original.withCell(stepGridOf(original), track = 0, bar = 0, step = 1, change = ::drumStepTapped)
-        val twice = once.withCell(stepGridOf(once), track = 0, bar = 0, step = 1, change = ::drumStepTapped)
+        val once = original.withCell(stepGridOf(original), track = 0, bar = 0, step = 1, change = { stampedStep(it, hit, BackingInstrument.KICK) })
+        val twice = once.withCell(stepGridOf(once), track = 0, bar = 0, step = 1, change = { stampedStep(it, hit, BackingInstrument.KICK) })
         assertEquals(hit, (once.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
         assertEquals(rest, (twice.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
     }

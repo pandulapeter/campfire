@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_step_set
 import com.pandulapeter.campfire.presentation.resources.backing_track_locked
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
@@ -58,8 +59,10 @@ import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 
 /**
  * A track's cells, every bar of the pattern one after another with a bar line between each two, and every beat's first
- * a shade apart so the beats can be counted. A cell opens a dropdown of what it can hold ([stepChoicesOf]), but a drum's
- * tap toggles a hit and a rest, the edit made most, its long press or right click opening the dropdown. A track the grid
+ * a shade apart so the beats can be counted. A tap writes the track's current value, the value strip's [stamp], and a tap
+ * on a cell holding it already rests it ([stampedStep]), so that a run of steps is a tap each; a long press, a right
+ * click, or Shift + F10 opens a list of what the cell can hold ([stepChoicesOf]), a pick there writing that step alone,
+ * the current value left as it was. A screen reader hears what a tap sets and has every choice as an action. A track the grid
  * cannot edit ([bars] null) says so in place of its cells, and plays as written. Laid out left to right by its row, the
  * cells' dropdowns and the locked line take [appDirection] back.
  */
@@ -70,6 +73,7 @@ internal fun StepTrackCells(
     bars: List<List<BackingStep>>?,
     beats: Int,
     stepWidth: Dp,
+    stamp: BackingStep,
     litStep: State<LitStep?>,
     appDirection: LayoutDirection,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
@@ -88,7 +92,7 @@ internal fun StepTrackCells(
     }
     val isDrum = track.instrument?.isDrum == true
     val trackName = trackNameOf(track)
-    val drumChoices = rememberDrumChoices(if (isDrum) stepChoicesOf(track.instrument) else emptyList())
+    val choices = rememberStepChoices(stepChoicesOf(track.instrument), isDrum)
     Row(modifier = modifier) {
         bars.forEachIndexed { bar, cells ->
             if (bar > 0) BarLine()
@@ -103,7 +107,8 @@ internal fun StepTrackCells(
                         isLit = { litStep.value?.lights(track, bar, index) == true },
                         isDrum = isDrum,
                         instrument = track.instrument,
-                        drumChoices = drumChoices,
+                        stamp = stamp,
+                        choices = choices,
                         onChanged = { change -> onCellChanged(bar, index, change) },
                     )
                 }
@@ -113,13 +118,13 @@ internal fun StepTrackCells(
 }
 
 /**
- * A drum's dropdown choices beside the words a screen reader hears for them, offered as its cells' actions: the long
- * press that opens the dropdown is absent on the desktop and the web, and a gesture announces itself to nobody. Read
- * once per row and remembered on the words, so that the cells keep skipping.
+ * A track's list of choices beside the words a screen reader hears for them, offered as its cells' actions: the long
+ * press that opens the list is absent on the desktop and the web, and a gesture announces itself to nobody. Read once
+ * per row and remembered on the words, so that the cells keep skipping.
  */
 @Composable
-private fun rememberDrumChoices(choices: List<BackingStep>): List<Pair<BackingStep, String>> {
-    val words = choices.map { stepDescriptionOf(it, isDrum = true) }
+private fun rememberStepChoices(choices: List<BackingStep>, isDrum: Boolean): List<Pair<BackingStep, String>> {
+    val words = choices.map { stepDescriptionOf(it, isDrum) }
     return remember(words) { choices.zip(words) }
 }
 
@@ -140,34 +145,33 @@ private fun StepCell(
     isLit: () -> Boolean,
     isDrum: Boolean,
     instrument: BackingInstrument?,
-    drumChoices: List<Pair<BackingStep, String>>,
+    stamp: BackingStep,
+    choices: List<Pair<BackingStep, String>>,
     onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
 ) = OverflowMenu(
     button = { open ->
+        val tapLabel = stringResource(Res.string.backing_step_set, stepDescriptionOf(stampedStep(step, stamp, instrument), isDrum))
         CellMark(
             modifier = Modifier
                 .size(width = width, height = CELL_HEIGHT)
                 .padding(2.dp)
-                .then(if (isDrum) Modifier.onContextClick(open) else Modifier)
+                .onContextClick(open)
                 .combinedClickable(
                     role = Role.Button,
-                    onClick = if (isDrum) ({ onChanged(::drumStepTapped) }) else open,
-                    onLongClick = open.takeIf { isDrum && !isDesktopPlatform },
+                    onClickLabel = tapLabel,
+                    // A function of the step it lands on, so that two quick taps read each other's edit; a tap that would
+                    // change nothing (a rest stamped on a rest) writes nothing and leaves no undo step.
+                    onClick = { if (stampedStep(step, stamp, instrument) != step) onChanged { old -> stampedStep(old, stamp, instrument) } },
+                    onLongClick = open.takeIf { !isDesktopPlatform },
                 )
-                .then(
-                    if (drumChoices.isEmpty()) {
-                        Modifier
-                    } else {
-                        Modifier.semantics {
-                            customActions = drumChoices.map { (choice, word) ->
-                                CustomAccessibilityAction(word) {
-                                    onChanged { choice }
-                                    true
-                                }
-                            }
+                .semantics {
+                    customActions = choices.map { (choice, word) ->
+                        CustomAccessibilityAction(word) {
+                            onChanged { choice }
+                            true
                         }
-                    },
-                ),
+                    }
+                },
             step = step,
             name = name,
             isDrum = isDrum,
@@ -182,7 +186,14 @@ private fun StepCell(
             modifier = Modifier.width(STEP_MENU_WIDTH),
             title = stepChoiceNameOf(choice, isDrum),
             isSelected = choice == current,
-            onSelected = { select { if (choice != current) onChanged { choice } } },
+            onSelected = {
+                select {
+                    if (choice != current) {
+                        println("Backing step picked from the list")
+                        onChanged { choice }
+                    }
+                }
+            },
         )
     }
 }

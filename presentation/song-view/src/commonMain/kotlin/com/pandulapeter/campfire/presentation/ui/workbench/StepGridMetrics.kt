@@ -44,3 +44,6 @@ internal fun trackHeadWidthOf(fontScale: Float): Dp = (TRACK_HEAD_WIDTH * fontSc
 
 /** The height of a row of cells, a touch target's. */
 internal val CELL_HEIGHT = 48.dp
+
+/** The widest a segment of the value strip grows: a drum's three stay at the start edge rather than filling the row. */
+internal val STRIP_SEGMENT_MAX_WIDTH = 48.dp

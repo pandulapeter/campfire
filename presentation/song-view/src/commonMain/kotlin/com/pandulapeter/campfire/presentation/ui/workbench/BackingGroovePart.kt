@@ -46,6 +46,7 @@ internal fun BackingGroovePart(
     grid: StepGrid?,
     player: BackingPlayer,
     edits: BackingEdits,
+    stamps: StepStamps,
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
 ) = BackingPart(
@@ -71,6 +72,7 @@ internal fun BackingGroovePart(
             groove = groove,
             player = player,
             edits = edits,
+            stamps = stamps,
             onTrackHeadClicked = onTrackHeadClicked,
             contentPadding = contentPadding,
         )
@@ -87,6 +89,7 @@ private fun BackingGrooveGrid(
     groove: String?,
     player: BackingPlayer,
     edits: BackingEdits,
+    stamps: StepStamps,
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -98,6 +101,7 @@ private fun BackingGrooveGrid(
         loop = loop,
         groove = groove,
         trackMix = trackMix.of(groove),
+        stamps = stamps,
         onCellChanged = { track, bar, step, change ->
             println("Backing step edited")
             edits.changeStyle { current, currentGrid -> current.withCell(currentGrid, track = track, bar = bar, step = step, change = change) }

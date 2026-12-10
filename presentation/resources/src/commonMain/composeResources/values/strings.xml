@@ -918,6 +918,8 @@
     <string name="chart_from_chords_suggestion">A chart of bars for the backing can be made from this song’s chords.</string>
     <!-- What a step of the Backing screen's grid can hold, as its dropdown lists it: a name, then the style's token. -->
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Step value for %1$s</string>
+    <string name="backing_step_set">Set to %1$s</string>
     <string name="backing_step_rest">Rest</string>
     <string name="backing_step_hit">Hit</string>
     <string name="backing_step_accent">Accent</string>

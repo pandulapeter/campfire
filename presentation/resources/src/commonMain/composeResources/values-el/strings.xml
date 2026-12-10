@@ -910,6 +910,8 @@
     <string name="chart_from_chords_shared">Τραγουδιέται πάνω στα μέτρα του %1$s</string>
     <string name="chart_from_chords_suggestion">Από τις συγχορδίες του τραγουδιού μπορούν να γίνουν μέτρα για τη συνοδεία.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_strip">Τιμή βήματος για %1$s</string>
+    <string name="backing_step_set">Ορισμός σε %1$s</string>
     <string name="backing_step_rest">Παύση</string>
     <string name="backing_step_hit">Χτύπημα</string>
     <string name="backing_step_accent">Τονισμός</string>
