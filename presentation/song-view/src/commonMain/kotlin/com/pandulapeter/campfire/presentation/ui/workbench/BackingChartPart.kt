@@ -36,8 +36,9 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * The chart, the page's last part: the draft's key, the editor's text transposition stepper, which moves every section's
  * chords as the editor moves a file, never the style, over the draft's sections ([BackingChordLaneHost]). On a song
- * ([isSong]) the key is only shown, its text moved nowhere, and the sections keep their order; without the backing
- * ([isBackingShown]) nothing is lit, nothing playing. The [lead] heads the sections: the song editor's offer of Chart
+ * ([isSong]) there is no key pill, the song editor's own stepper above the page being the song's key, and the sections
+ * keep their order; without the backing ([isBackingShown]) nothing is lit, nothing playing, and no heading: the page is
+ * the song alone, with nothing of a chart beside it to tell apart. The [lead] heads the sections: the song editor's offer of Chart
  * from chords.
  */
 @Composable
@@ -56,7 +57,7 @@ internal fun BackingChartPart(
     lead: @Composable () -> Unit,
 ) = BackingPart(
     modifier = modifier,
-    title = stringResource(Res.string.backing_chart),
+    title = if (isBackingShown) stringResource(Res.string.backing_chart) else null,
     contentPadding = contentPadding,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -68,10 +69,10 @@ internal fun BackingChartPart(
         ),
     ) {
         lead()
-        TextTranspositionControls(
+        if (!isSong) TextTranspositionControls(
             modifier = Modifier.padding(top = 8.dp),
             key = reading.key,
-            isEnabled = !isSong,
+            isEnabled = true,
             widestValues = WIDEST_KEYS,
             onTransposed = { semitones ->
                 println("Backing key moved")

@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -48,8 +49,8 @@ import kotlin.test.assertTrue
 
 /**
  * With the Backing tracks switched off the editor still offers Visual, the song edited as it is drawn, but nothing of the
- * backing: no transport, groove, or tempo, no Add section, no grid hidden from the song, and a section's sheet holds no
- * backing; a part moved over the hidden grid passes it.
+ * backing: no transport, groove, or tempo, no Chart heading or second key, no Add section, no grid hidden from the song,
+ * and a section's sheet holds no backing; a part moved over the hidden grid passes it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualWithoutBackingTest {
@@ -77,7 +78,9 @@ internal class EditorVisualWithoutBackingTest {
         assertNoneShown(hasContentDescription(string(Res.string.metronome_tempo_slider)), "The tempo was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_start)), "Play was offered.")
         assertNoneShown(hasText(string(Res.string.backing_add_section)), "Add section was offered.")
-        onNode(hasText(string(Res.string.backing_chart))).assertExists("The chart was not shown.")
+        assertNoneShown(hasText(string(Res.string.backing_chart)), "The Chart heading stood over the song alone.")
+        val keySteps = onAllNodes(hasContentDescription(string(Res.string.song_editor_transpose_text_up))).fetchSemanticsNodes()
+        assertEquals(1, keySteps.size, "The key was shown twice.")
 
         // A section's sheet keeps its own editing and offers nothing of what plays under it.
         openSectionSheet(VERSE)

@@ -97,7 +97,8 @@ key leaves numbers nothing to count from.
   edits (the tempo's slider) is one undo step. A built-in groove is written by its name alone, never expanded into the song.
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
   next beat and stops when the page is left. Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a
-  groove, the song untouched), New groove, and Preferences; the key shown, the sections unmoved. Opened on Visual by the
+  groove, the song untouched), New groove, and Preferences; the sections unmoved, and no key pill of the chart's, the
+  control row's stepper being the song's key, never shown twice. Opened on Visual by the
   groove picker's Edit backing (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last
   picked.
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
@@ -111,7 +112,7 @@ key leaves numbers nothing to count from.
   from the groove picker, the offer shown (once per editor), the sheet opened, its Show switch, bars per chord, a
   section kept or left out, and a chord's bars stepped, then created (shown or hidden, with counts) or skipped.
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no transport,
-  menu, groove, or tempo, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),
+  menu, groove, tempo, or Chart heading, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),
   and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same whichever way the switch
   stands.
 

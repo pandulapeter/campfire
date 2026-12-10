@@ -22,18 +22,18 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
- * One of the Visual side's two parts, the groove or the chart, both on its one page: its [title] over its [content].
- * Neither scrolls by itself: the page scrolls them both.
+ * One of the Visual side's parts, the groove, the tempo, or the chart, all on its one page: its [title] over its
+ * [content], or the content alone where it has none. None scrolls by itself: the page scrolls them all.
  */
 @Composable
 internal fun BackingPart(
     modifier: Modifier = Modifier,
-    title: String,
+    title: String?,
     contentPadding: PaddingValues,
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth()) {
     val layoutDirection = LocalLayoutDirection.current
-    SettingsSectionTitle(
+    if (title != null) SettingsSectionTitle(
         text = title,
         contentPadding = PaddingValues(
             start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
