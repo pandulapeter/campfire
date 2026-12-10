@@ -110,6 +110,12 @@ class ChordProCaretWritesTest {
     }
 
     @Test
+    fun `the last line’s groove taken off takes the whole line break before it in a file of CRLF lines`() {
+        assertEquals("{title: T}¦", grooveRemoved("{title: T}\r\n{x_campfire_groove: fo¦lk}"))
+        assertEquals("{title: T}\r\n¦[G]Words", grooveRemoved("{title: T}\r\n{x_campfire_groove: fo¦lk}\r\n[G]Words"))
+    }
+
+    @Test
     fun `an attribute the line does not write is not taken off`() {
         assertNull(removed("{x_campfire_over: Intro¦}", "times"))
     }

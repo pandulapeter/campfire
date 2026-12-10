@@ -119,7 +119,12 @@ public object ChordProCaretWrites {
     public fun grooveRemoved(text: String, caret: Int): Written? {
         val directive = ChordProCaretDirectives.at(text, caret)?.takeIf { it.kind == Kind.GROOVE } ?: return null
         val end = if (directive.lineEnd < text.length) directive.lineEnd + 1 else directive.lineEnd
-        val start = if (end == directive.lineEnd && directive.lineStart > 0) directive.lineStart - 1 else directive.lineStart
+        // On the last line the break before it goes instead, a CRLF one whole.
+        val start = if (end == directive.lineEnd && directive.lineStart > 0) {
+            directive.lineStart - if (text.getOrNull(directive.lineStart - 2) == '\r') 2 else 1
+        } else {
+            directive.lineStart
+        }
         return Written(text.removeRange(start, end), start)
     }
 
