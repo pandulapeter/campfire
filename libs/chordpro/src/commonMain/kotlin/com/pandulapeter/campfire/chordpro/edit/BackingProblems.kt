@@ -25,8 +25,11 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
  */
 internal class BackingProblems(private val problems: MutableList<ChordProProblem>) {
 
-    /** A track as written: its layout and where its value starts in the text. */
-    private class WrittenTrack(val layout: BackingTrackLayout, val valueStart: Int)
+    /**
+     * A track as written: its layout, where its value starts in the text, and whether the step grid edits it (an
+     * instrument Campfire plays, every step one it can write), which alone decides the style's resolution.
+     */
+    private class WrittenTrack(val layout: BackingTrackLayout, val valueStart: Int, val isEditable: Boolean)
 
     private var isStyleOpen = false
     private var beats = BackingStyle.DEFAULT_BEATS
@@ -67,14 +70,16 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
             }
             return
         }
-        if (BackingTrackLines.read(value, isFill = false)?.kind == null) problems += problemAt(Kind.UNKNOWN_INSTRUMENT, layout.instrument, valueStart)
+        val isPlayed = BackingTrackLines.read(value, isFill = false)?.kind != null
+        if (!isPlayed) problems += problemAt(Kind.UNKNOWN_INSTRUMENT, layout.instrument, valueStart)
         layout.bars.forEach { bar -> bar.forEach { if (it.step is BackingStep.Unknown) problems += problemAt(Kind.UNREADABLE_STEP, it.range, valueStart) } }
-        tracks += WrittenTrack(layout, valueStart)
+        tracks += WrittenTrack(layout, valueStart, isEditable = isPlayed && layout.bars.all { bar -> bar.all { it.step.isEditable } })
     }
 
     /**
      * Closes the style open, if any: a meter it names that none of its tracks divides into is marked once, else every bar
-     * that does not divide into the style's resolution.
+     * of a track the step grid edits that does not divide into the style's resolution, decided by those tracks as the
+     * groovebox decides it (`BackingResolution.of`).
      */
     fun end() {
         if (!isStyleOpen) return
@@ -84,9 +89,10 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
         val meter = meter
         if (meter != null && counts.isNotEmpty() && BackingResolution.resolutionsOf(beats, unit).none { steps -> counts.any { BackingResolution.fits(it, steps) } }) {
             problems += ChordProProblem(Kind.METER_NOT_FILLED, meter)
-        } else if (counts.isNotEmpty()) {
-            val resolution = BackingResolution.of(counts, beats, unit)
-            stepTracks.forEach { track ->
+        } else if (stepTracks.any { it.isEditable }) {
+            val editable = stepTracks.filter { it.isEditable }
+            val resolution = BackingResolution.of(editable.map { track -> track.layout.bars.map { it.size } }, beats, unit)
+            editable.forEach { track ->
                 track.layout.bars.filter { resolution % it.size != 0 }.forEach { bar ->
                     problems += ChordProProblem(Kind.BAR_OFF_RESOLUTION, track.valueStart + bar.first().range.first..track.valueStart + bar.last().range.last)
                 }

@@ -57,6 +57,12 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `the resolution bars are checked against is decided by the tracks the step grid edits only`() {
+        val unknown = Array(3) { "theremin: x . x . x . x ." }
+        assertEquals(List(3) { Kind.UNKNOWN_INSTRUMENT to "theremin" }, problems(style("4/4", "kick: x . x .", "hat: x x x x x x", *unknown)))
+    }
+
+    @Test
     fun `a meter none of the tracks divides into is marked once at its attribute`() {
         assertEquals(listOf(Kind.METER_NOT_FILLED to "time=\"3/4\""), problems(style("3/4", "kick: x . x . x . x .", "hat: x x x x x")))
     }
