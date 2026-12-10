@@ -16,6 +16,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Generated archives and deflate streams: written ones read back as they were written, and damaged ones are read,
@@ -24,7 +25,7 @@ import kotlin.test.fail
 internal class ZipFuzzTest {
 
     @Test
-    fun `generated entries read back as they were written`() = runTest {
+    fun `generated entries read back as they were written`() = runTest(timeout = ROUND_TRIPS_TIMEOUT) {
         repeat(ROUND_TRIPS) { seed ->
             val random = Random(seed)
             val isMany = seed % 10 == 0
@@ -179,6 +180,9 @@ internal class ZipFuzzTest {
 
     private companion object {
         const val ROUND_TRIPS = 60
+
+        /** The archives' round trips take most of the default minute in an iOS debug test binary on a busy CI runner. */
+        val ROUND_TRIPS_TIMEOUT = 5.minutes
         const val MUTATIONS = 3_000
         val NAME_CHARACTERS = listOf("a", "Z", "0", " ", "-", "_", ".", "é", "ő", "Ü", "ß", "日本", "😀", "א", "#", "&", "'")
     }
