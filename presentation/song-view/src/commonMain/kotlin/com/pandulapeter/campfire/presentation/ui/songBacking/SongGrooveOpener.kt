@@ -21,8 +21,14 @@ interface SongGrooveOpener {
     /** The song's grooves for the section at [place]: its groove picked among them, edited, or a new one started. */
     fun openGrooves(place: BackingPlace)
 
-    /** The groove sheet on the song's own groove, which a song playing the automatic style is given one in. */
-    fun openSongGroove()
+    /**
+     * The groove sheet on the song's groove named [groove], or on the song's own groove where null, which a song playing
+     * the automatic style is given one in.
+     */
+    fun openSongGroove(groove: String?)
+
+    /** The start-from picker of a new groove of the song's, made for no section, then its groove sheet. */
+    fun startSongGroove()
 
     /**
      * Edits the grooves in place of their sheets through [editor] ([SongBackingControls.inPlace]), or in their sheets

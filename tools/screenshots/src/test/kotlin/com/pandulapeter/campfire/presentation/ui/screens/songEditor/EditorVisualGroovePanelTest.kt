@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -25,6 +26,8 @@ import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
+import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -38,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
@@ -47,6 +51,7 @@ import kotlin.test.assertTrue
  * In a desktop's window the editor's Visual pane edits the song's grooves in its side panel, never in a groove sheet: a
  * part's groove chip shows its groove there (and opens its grooves' sheet), a row's pencil shows the one it names and
  * closes the sheet, the panel says which parts play the groove, and a step edited there is written into the song's text.
+ * On a phone the page's head lists the song's grooves instead, each opening its groove sheet.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualGroovePanelTest {
@@ -80,6 +85,25 @@ internal class EditorVisualGroovePanelTest {
         waitForIdle()
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().any { it.startsWith("{x_campfire_track: bass:") && it != BASS_LINE } }
+    }
+
+    @Test
+    fun `on a phone the page’s head lists the song’s grooves, each opening its groove sheet, and offers a new one`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.PHONE,
+        platform = ImpersonatedPlatform.ANDROID,
+    ) {
+        openVisualPane()
+        // The song plays the automatic style and holds one groove of its own: a pill for each.
+        val pill = { name: String -> hasText(name) and hasClickLabel(string(Res.string.edit_groove)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pill(BASS_GROOVE)).fetchSemanticsNodes().isNotEmpty() }
+        onNode(pill(string(Res.string.backing_groove_automatic))).assertExists("The song's own groove has no pill.")
+        onNode(hasContentDescription(string(Res.string.backing_new_groove)) and hasClickAction()).assertExists("No new groove is offered.")
+        tap(pill(BASS_GROOVE))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(string(Res.string.groove_starting_point)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNode(hasText(BASS_GROOVE) and isSelected() and hasAnyAncestor(isDialog())).assertExists("The groove sheet is not on the pill's groove.")
     }
 
     private fun AppTestScope.openVisualPane() {

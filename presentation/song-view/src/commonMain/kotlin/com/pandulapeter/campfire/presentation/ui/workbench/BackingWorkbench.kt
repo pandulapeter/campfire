@@ -155,7 +155,7 @@ fun BackingWorkbench(
             transport = { transport {} },
             head = { padding, isPanel ->
                 SongPageHead(reading = reading, isBackingShown = isBackingShown, songInfo = songInfo, contentPadding = padding) {
-                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else SongGroovePart(reading = reading, contentPadding = padding)
+                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else SongGroovePart(reading, grooves, padding)
                 }
             },
             page = visualPage,

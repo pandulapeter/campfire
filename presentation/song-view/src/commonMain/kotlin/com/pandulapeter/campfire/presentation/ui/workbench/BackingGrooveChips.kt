@@ -134,9 +134,12 @@ internal fun BackingGrooveChips(
     }
 }
 
-/** The chip ending the row on song details' groove sheet: New groove, from the start-from picker. */
+/**
+ * The chip ending a row of a song's grooves (song details' groove sheet, the Visual page's head): New groove, from the
+ * start-from picker.
+ */
 @Composable
-private fun NewGrooveChip(modifier: Modifier, onClick: () -> Unit) {
+internal fun NewGrooveChip(modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(Res.string.backing_new_groove)
     CampfireTooltip(modifier = modifier, label = label) {
         SelectableChip(isSelected = false, role = Role.Button, onClick = onClick) { contentColor ->
@@ -188,4 +191,4 @@ internal fun grooveChipsOf(
 }
 
 /** The New groove chip's key, which no groove's name can be: a name never holds a control character. */
-private const val NEW_GROOVE_KEY = "\u0000new"
+internal const val NEW_GROOVE_KEY = "\u0000new"

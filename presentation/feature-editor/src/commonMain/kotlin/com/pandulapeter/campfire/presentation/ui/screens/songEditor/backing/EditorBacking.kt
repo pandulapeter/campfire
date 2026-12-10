@@ -116,11 +116,20 @@ internal class EditorBacking(
         songControls.inPlace = editor
     }
 
-    override fun openSongGroove() {
+    override fun openSongGroove(groove: String?) {
+        songControls.openGrooveSheet(SongGrooveOpening(songPick(), groove = groove, start = null))
+    }
+
+    override fun startSongGroove() {
+        songControls.startFrom = songPick()
+    }
+
+    /** The song itself as the sheets' section: a groove made for it is the song's, or held by the song alone. */
+    private fun songPick(): SongGroovePick {
         val text = grooveWrites.fileText()
         // The song's groove as the pane names it: a built-in the file names by its id alone is a copy in the draft.
         val style = session.draft.current?.let(session.draft::readingOf)?.style
-        val pick = SongGroovePick(
+        return SongGroovePick(
             fileName = fileName,
             text = text,
             place = BackingPlace.Grids(emptyList()),
@@ -129,7 +138,6 @@ internal class EditorBacking(
             playback = playbackOf(text),
             gridGroove = null,
         )
-        songControls.openGrooveSheet(SongGrooveOpening(pick, groove = null, start = null))
     }
 
     /** Notes the first time this editor offers Chart from chords, so that the offer is counted once, not per pane shown. */
