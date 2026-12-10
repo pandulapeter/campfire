@@ -72,6 +72,8 @@ internal open class AccompanimentRenderer(
                 yield()
             }
         }
+        // The last sound's yield may have run a newer change: assembling then would trim the cache to this plan's sounds.
+        if (!isCurrent()) return null
         return assemble(plan)
     }
 

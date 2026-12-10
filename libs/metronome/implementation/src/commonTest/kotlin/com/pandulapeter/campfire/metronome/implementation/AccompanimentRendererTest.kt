@@ -98,6 +98,16 @@ class AccompanimentRendererTest {
     }
 
     @Test
+    fun `a render abandoned after its last sound leaves the cache of the loop before it`() = runTest {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = Accompaniment(chordTracks(), bars = 1))
+        val before = renderer.loopOf(pattern)!!.sounds.map { it.id }.toSet()
+        var checks = 0
+        val other = MetronomePattern(bpm = 120, accompaniment = Accompaniment(listOf(track(InstrumentVoice.PAD, listOf(48), 1_500)), bars = 1))
+        assertNull(renderer.loopOfInSteps(other, isCurrent = { ++checks == 1 }))
+        assertEquals(before, renderer.loopOf(pattern)!!.sounds.map { it.id }.toSet())
+    }
+
+    @Test
     fun `a rendered sound keeps the synthesizer’s samples in 16 bits`() {
         val sound = loopOf(track(InstrumentVoice.GUITAR, listOf(64), 250)).sounds.single()
         // Held a whole second, the hit's duration rounded up.
