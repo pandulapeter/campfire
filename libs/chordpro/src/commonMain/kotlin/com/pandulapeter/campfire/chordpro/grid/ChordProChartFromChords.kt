@@ -85,7 +85,8 @@ public object ChordProChartFromChords {
     public fun sectionAt(text: String, offset: Int): SectionAt? {
         val lines = ChordProLines.splitLines(text)
         if (lines.isEmpty()) return null
-        val caretLine = text.substring(0, offset.coerceIn(0, text.length)).count { it == '\n' }.coerceAtMost(lines.lastIndex)
+        val starts = ChordProLines.lineStartOffsets(text)
+        val caretLine = (starts.indexOfLast { it <= offset.coerceIn(0, text.length) }).coerceIn(0, lines.lastIndex)
         val span = spanAt(lines, caretLine) ?: return null
         val sung = sungSectionsOf(ChordProParser.parse(lines.subList(span.first, span.last + 1).joinToString("\n")))
         val first = sung.firstOrNull() ?: return null

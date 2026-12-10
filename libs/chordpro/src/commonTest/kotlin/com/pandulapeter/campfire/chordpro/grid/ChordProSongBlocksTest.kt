@@ -230,4 +230,15 @@ class ChordProSongBlocksTest {
         assertEquals(listOf(1 to 2, 3 to 3), line.map { it.line to it.lastLine })
         assertEquals("One two three four", line[0].lyrics?.text)
     }
+
+    @Test
+    fun `a start line written over several lines is renamed whole`() {
+        val continued = text("{start_of_verse: Verse \\", "  one}", "Words", "{end_of_verse}", "", "{chorus: Last \\", "  time}")
+        val renamed = ChordProSongBlocks.withBlockRenamed(continued, block = 0, environment = "bridge", label = "Middle")
+        assertEquals(text("{start_of_bridge: Middle}", "Words", "{end_of_bridge}", "", "{chorus: Last \\", "  time}"), renamed)
+        assertEquals(listOf("Middle", "recall"), names(renamed))
+        assertEquals("Last time", ChordProSongBlocks.blocksOf(renamed)[1].label)
+        val recall = ChordProSongBlocks.withBlockRenamed(continued, block = 1, environment = "chorus", label = "Again")
+        assertEquals(text("{start_of_verse: Verse \\", "  one}", "Words", "{end_of_verse}", "", "{chorus: Again}"), recall)
+    }
 }

@@ -120,4 +120,11 @@ class ChordProChartFromChordsTest {
         assertNull(ChordProChartFromChords.sectionAt(text, text.indexOf("No chords")))
         assertNull(ChordProChartFromChords.sectionAt(text, text.indexOf("\n\n") + 1))
     }
+
+    @Test
+    fun `the section at the caret is found in a file written with bare carriage returns`() {
+        val text = listOf("{title: Song}", "", "{start_of_chorus}", "[Em]Sing [D]it", "{end_of_chorus}", "", "[G]A [C]paragraph").joinToString("\r")
+        assertEquals(listOf(listOf("G", "C")), ChordProChartFromChords.sectionAt(text, text.indexOf("paragraph"))?.section?.lines)
+        assertEquals(listOf(listOf("Em", "D")), ChordProChartFromChords.sectionAt(text, text.indexOf("Sing"))?.section?.lines)
+    }
 }

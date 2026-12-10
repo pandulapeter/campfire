@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -133,21 +134,23 @@ public object ChordProSongBlocks {
         val name = environment.trim().lowercase().filter { !it.isWhitespace() && it != '{' && it != '}' && it != ':' }.ifEmpty { return text }
         val value = label?.let(::labelValueOf)
         val lines = ChordProLines.splitLines(text).toMutableList()
-        if (renamed.section == null) {
-            lines[renamed.firstLine] = if (value == null) CHORUS else "{chorus: $value}"
+        if (renamed.recall != null) {
+            lines.writeOver(renamed.firstLine, renamed.lastLine - renamed.firstLine + 1, if (value == null) CHORUS else "{chorus: $value}")
             return ChordProLines.joinLines(lines, text)
         }
         val start = if (value == null) "{start_of_$name}" else "{start_of_$name: $value}"
         val end = "{end_of_$name}"
         val startLine = startLineOf(text, renamed)
+        // A start line written over several (`{start_of_verse: Verse \` and `  one}`) is written again as one.
+        val startLineCount = if (ChordProContinuations.opensDirective(lines[startLine])) ChordProContinuations.lineCountAt(lines, startLine) else 1
         when {
             renamed.environment != null -> {
-                lines[startLine] = start
                 if (isEndLine(lines[renamed.lastLine])) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
+                lines.writeOver(startLine, startLineCount, start)
             }
             isHeading(text, renamed) -> {
-                lines[startLine] = start
                 lines.add(renamed.lastLine + 1, end)
+                lines.writeOver(startLine, startLineCount, start)
             }
             else -> {
                 lines.add(renamed.lastLine + 1, end)
@@ -155,6 +158,12 @@ public object ChordProSongBlocks {
             }
         }
         return ChordProLines.joinLines(lines, text)
+    }
+
+    /** The [count] lines from [at] written over by [line] alone. */
+    private fun MutableList<String>.writeOver(at: Int, count: Int, line: String) {
+        repeat(count - 1) { removeAt(at + 1) }
+        set(at, line)
     }
 
     private fun withNeighbourSwapped(text: String, block: Int, step: Int): String {
