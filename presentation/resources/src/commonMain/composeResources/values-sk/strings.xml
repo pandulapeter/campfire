@@ -130,9 +130,9 @@
         <item quantity="other">%1$d setlistov importovaných</item>
     </plurals>
     <plurals name="import_result_grooves">
-        <item quantity="one">%1$d groove importovaný</item>
-        <item quantity="few">%1$d groovy importované</item>
-        <item quantity="other">%1$d groovov importovaných</item>
+        <item quantity="one">%1$d štýl importovaný</item>
+        <item quantity="few">%1$d štýly importované</item>
+        <item quantity="other">%1$d štýlov importovaných</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">Doplnený %1$d chýbajúci súbor</item>
@@ -256,9 +256,9 @@
         <item quantity="other">%1$d setlistov</item>
     </plurals>
     <plurals name="import_review_grooves">
-        <item quantity="one">%1$d groove</item>
-        <item quantity="few">%1$d groovy</item>
-        <item quantity="other">%1$d groovov</item>
+        <item quantity="one">%1$d štýl</item>
+        <item quantity="few">%1$d štýly</item>
+        <item quantity="other">%1$d štýlov</item>
     </plurals>
     <string name="import_review_will_be_numbered">Dostane číslo vedľa tej, ktorú už máš</string>
     <string name="import_review_will_replace">Nahradí tú, ktorú už máš: %1$s</string>
@@ -513,7 +513,7 @@
     <string name="settings">Nastavenia</string>
     <string name="settings_library">Knižnica</string>
     <string name="settings_library_summary">Piesne: %1$d · Setlisty: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Piesne: %1$d · Setlisty: %2$d · Groovy: %3$d</string>
+    <string name="settings_library_summary_with_grooves">Piesne: %1$d · Setlisty: %2$d · Štýly: %3$d</string>
     <string name="settings_library_size">%1$s na disku</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s kB</string>
@@ -522,7 +522,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Piesne %1$s</string>
     <string name="settings_library_size_setlists">Setlisty %1$s</string>
-    <string name="settings_library_size_grooves">Groovy %1$s</string>
+    <string name="settings_library_size_grooves">Štýly %1$s</string>
     <string name="settings_library_size_pictures">Obrázky %1$s</string>
     <string name="settings_library_size_attachments">Prílohy %1$s</string>
     <string name="settings_library_cover_art_cache">Vyrovnávacia pamäť obalov</string>
@@ -530,7 +530,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Obaly uložené v tomto zariadení sa odstránia. Každý sa znova stiahne, keď sa nabudúce zobrazí.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vymazať</string>
     <string name="settings_library_delete">Odstrániť knižnicu</string>
-    <string name="settings_library_delete_confirmation">Všetky piesne, setlisty a groovy v tomto zariadení sa odstránia. Túto akciu nie je možné vrátiť späť.</string>
+    <string name="settings_library_delete_confirmation">Všetky piesne, setlisty a štýly v tomto zariadení sa odstránia. Túto akciu nie je možné vrátiť späť.</string>
     <string name="settings_library_delete_confirmation_shared">Všetky zdieľané odkazy prestanú fungovať.</string>
     <string name="settings_library_delete_confirmation_sync">Synchronizácia s Dropboxom sa spustí hneď po ich odstránení a odstráni ich aj z tvojho priečinka v Dropboxe a zo všetkých zariadení, ktoré sú s ním synchronizované.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Synchronizácia s Diskom Google sa spustí hneď po ich odstránení a odstráni ich aj z tvojho priečinka na Disku Google a zo všetkých zariadení, ktoré sú s ním synchronizované.</string>
@@ -811,7 +811,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Brnkacie nástroje</string>
     <string name="backing">Sprievod</string>
-    <string name="backing_groove_none_for_meter">Žiadny vstavaný rytmus nie je napísaný v takte %1$s.</string>
+    <string name="backing_groove_none_for_meter">Žiadny vstavaný štýl nie je napísaný v takte %1$s.</string>
     <string name="backing_kick">Kopák</string>
     <string name="backing_snare">Malý bubon</string>
     <string name="backing_open_hat">Otvorený hi-hat</string>
@@ -828,10 +828,10 @@
     <string name="backing_click_silence">Stlmiť metronóm</string>
     <string name="backing_hold">držané</string>
     <string name="backing_track_locked">tu sa nedá upraviť</string>
-    <string name="backing_groove">Rytmus</string>
+    <string name="backing_groove">Štýl</string>
     <string name="backing_chart">Akordy</string>
-    <string name="backing_groove_and_tempo_show">Zobraziť rytmus a tempo</string>
-    <string name="backing_groove_and_tempo_hide">Skryť rytmus a tempo</string>
+    <string name="backing_groove_and_tempo_show">Zobraziť štýl a tempo</string>
+    <string name="backing_groove_and_tempo_hide">Skryť štýl a tempo</string>
     <string name="backing_view_visual">Vizuálne</string>
     <string name="backing_view_text">Text</string>
     <string name="backing_count_in">Odpočítavanie</string>
@@ -899,7 +899,7 @@
     <string name="backing_no_backing">Bez sprievodu</string>
     <string name="backing_sung_over_title">Spieva sa na</string>
     <string name="backing_sung_matching">Má akordy tejto časti</string>
-    <string name="backing_grids_groove">Rytmus mriežky</string>
+    <string name="backing_grids_groove">Štýl mriežky</string>
     <string name="backing_own_bars">Vlastné takty</string>
     <string name="backing_own_bars_description">Mriežka z akordov tejto časti, v piesni nezobrazená, na ktorú sa spieva táto časť aj každá ďalšia s rovnakými akordmi a bez sprievodu.</string>
     <string name="backing_hidden">V piesni sa nezobrazuje</string>
@@ -1319,12 +1319,12 @@
     <string name="field_problem_notation">Notácia: %1$s</string>
     <string name="field_problem_unknown_instrument">Tento nástroj Campfire nepozná, a tak táto stopa zostane potichu.</string>
     <string name="field_problem_unreadable_step">Tento krok sa nedá prečítať, a tak zaznie ako pauza.</string>
-    <string name="field_problem_needs_newer_version">Tento rytmus potrebuje novšiu verziu Campfire, a tak namiesto neho hrá automatický.</string>
-    <string name="field_problem_bar_off_resolution">Kroky tohto taktu nesedia do mriežky rytmu: zaznie tak, ako je zapísaný, ale v mriežke krokov sa upraviť nedá.</string>
+    <string name="field_problem_needs_newer_version">Tento štýl potrebuje novšiu verziu Campfire, a tak namiesto neho hrá automatický.</string>
+    <string name="field_problem_bar_off_resolution">Kroky tohto taktu nesedia do mriežky štýlu: zaznie tak, ako je zapísaný, ale v mriežke krokov sa upraviť nedá.</string>
     <string name="field_problem_meter_not_filled">Takty žiadnej stopy nezodpovedajú tomuto taktovému označeniu.</string>
-    <string name="field_problem_unreadable_meter">Toto nie je taktové označenie, a tak rytmus zaznie tak, ako je zapísaný pre 4/4.</string>
+    <string name="field_problem_unreadable_meter">Toto nie je taktové označenie, a tak štýl zaznie tak, ako je zapísaný pre 4/4.</string>
     <string name="field_problem_unreadable_track">Tento riadok pred dvojbodkou neuvádza žiadny nástroj, a tak z neho nič nezaznie.</string>
-    <string name="field_problem_line_outside_groove">Tento riadok stojí mimo rytmu, a tak z neho nič nezaznie.</string>
+    <string name="field_problem_line_outside_groove">Tento riadok stojí mimo štýlu, a tak z neho nič nezaznie.</string>
     <string name="field_problem_unreadable_cell">Toto nie je akord ani úder, a tak tu zaznie ticho.</string>
     <string name="field_problem_repeat_left_open">Toto |: nikde neuzatvára :|, a tak takty po ňom zaznejú raz.</string>
     <string name="field_problem_repeat_without_start">Pred týmto :| nie je žiadne |:, a tak opakuje od začiatku mriežky alebo od predchádzajúceho opakovania.</string>
@@ -1337,8 +1337,8 @@
     <string name="field_problem_reserved_grid_label">„none“ znamená bez sprievodu, a tak sa cez takto pomenovanú mriežku nikdy nespieva žiadna časť. Premenujte ju.</string>
     <string name="field_problem_unknown_grid">Žiadna mriežka nemá tento názov, a tak sprievod túto časť preskočí.</string>
     <string name="field_problem_shadowed_grid">Na tento názov už odpovedá mriežka vyššie, a tak časti spievané cez neho hrajú tú. Jednu z nich premenujte.</string>
-    <string name="field_problem_unknown_groove">Žiadny rytmus nemá tento názov, a tak namiesto neho hrá automatický.</string>
-    <string name="field_problem_shadowed_groove">Tento názov už má rytmus vyššie, a tak tento nikdy nehrá. Premenujte ho.</string>
+    <string name="field_problem_unknown_groove">Žiadny štýl nemá tento názov, a tak namiesto neho hrá automatický.</string>
+    <string name="field_problem_shadowed_groove">Tento názov už má štýl vyššie, a tak tento nikdy nehrá. Premenujte ho.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Predchádzajúca pieseň</string>
@@ -1929,12 +1929,12 @@
     <string name="backing_groove_built_in">Vstavané</string>
     <string name="backing_groove_yours">Vaše</string>
     <string name="backing_groove_from_songs">Z piesní</string>
-    <string name="backing_groove_yours_empty">Zatiaľ nemáte uložený žiadny rytmus. Rytmy uložené na obrazovke Sprievod nájdete tu.</string>
-    <string name="backing_groove_yours_none_for_meter">Žiadny z vašich rytmov nie je napísaný v takte %1$s.</string>
-    <string name="backing_groove_songs_empty">Žiadna pieseň v knižnici nemá vlastný rytmus.</string>
-    <string name="backing_groove_songs_none_for_meter">Žiadny rytmus piesne nie je napísaný v takte %1$s.</string>
-    <string name="backing_groove_search">Nájsť rytmus</string>
-    <string name="backing_groove_no_search_results">Tomuto hľadaniu nezodpovedá žiadny rytmus.</string>
+    <string name="backing_groove_yours_empty">Zatiaľ nemáte uložený žiadny štýl. Štýly uložené na obrazovke Sprievod nájdete tu.</string>
+    <string name="backing_groove_yours_none_for_meter">Žiadny z vašich štýlov nie je napísaný v takte %1$s.</string>
+    <string name="backing_groove_songs_empty">Žiadna pieseň v knižnici nemá vlastný štýl.</string>
+    <string name="backing_groove_songs_none_for_meter">Žiadny štýl piesne nie je napísaný v takte %1$s.</string>
+    <string name="backing_groove_search">Nájsť štýl</string>
+    <string name="backing_groove_no_search_results">Tomuto hľadaniu nezodpovedá žiadny štýl.</string>
     <string name="backing_chart_from_song">Z piesne…</string>
     <string name="backing_chart_from_song_title">Akordy z piesne</string>
     <string name="backing_chart_songs_empty">Žiadna pieseň v knižnici nemá akordovú mriežku.</string>
@@ -1942,34 +1942,34 @@
     <string name="backing_save_as_new">Uložiť ako nový…</string>
     <string name="backing_save_as_song">Uložiť ako pieseň…</string>
     <string name="backing_start_over">Začať znova</string>
-    <string name="backing_new_groove">Nový rytmus</string>
-    <string name="backing_save_as_new_title">Uložiť ako nový rytmus</string>
+    <string name="backing_new_groove">Nový štýl</string>
+    <string name="backing_save_as_new_title">Uložiť ako nový štýl</string>
     <string name="backing_save_as_song_title">Uložiť ako pieseň</string>
     <string name="backing_groove_name">Názov</string>
     <string name="backing_groove_name_taken_title">„%1$s“ už existuje</string>
-    <string name="backing_groove_name_taken">Vaša knižnica už má rytmus s týmto názvom. Nahraďte ho alebo zvoľte iný názov.</string>
+    <string name="backing_groove_name_taken">Vaša knižnica už má štýl s týmto názvom. Nahraďte ho alebo zvoľte iný názov.</string>
     <string name="backing_groove_another_name">Iný názov</string>
-    <string name="backing_groove_changed_title">Rytmus sa zmenil</string>
+    <string name="backing_groove_changed_title">Štýl sa zmenil</string>
     <string name="backing_groove_changed">„%1$s“ sa od vášho výberu zmenil synchronizáciou z iného zariadenia. Uložte cez neho, alebo si nechajte oba a uložte ten svoj ako nový.</string>
     <string name="backing_groove_save_over">Uložiť cez neho</string>
-    <string name="backing_groove_saved">Rytmus uložený</string>
-    <string name="edit_groove">Upraviť rytmus</string>
+    <string name="backing_groove_saved">Štýl uložený</string>
+    <string name="edit_groove">Upraviť štýl</string>
     <string name="groove_starting_point">Východiskový bod</string>
     <string name="groove_from_scratch">Od nuly</string>
-    <string name="groove_of_section">Rytmus – %1$s</string>
-    <string name="rename_groove">Premenovať rytmus</string>
-    <string name="song_groove_not_written">Pieseň sa počas úprav rytmu zmenila, takže tvoje zmeny neboli uložené.</string>
-    <string name="backing_groove_titled">Rytmus · %1$s</string>
-    <string name="backing_groove_edited">Rytmus · %1$s *</string>
+    <string name="groove_of_section">Štýl – %1$s</string>
+    <string name="rename_groove">Premenovať štýl</string>
+    <string name="song_groove_not_written">Pieseň sa počas úprav štýlu zmenila, takže tvoje zmeny neboli uložené.</string>
+    <string name="backing_groove_titled">Štýl · %1$s</string>
+    <string name="backing_groove_edited">Štýl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Rytmus piesne</string>
+    <string name="backing_songs_groove">Štýl piesne</string>
     <string name="backing_groove_automatic">Automatický</string>
     <string name="song_details_backing_play">Prehrať sprievod</string>
     <string name="song_details_backing_stop">Zastaviť sprievod</string>
-    <string name="song_details_backing_groove">Rytmus: %1$s</string>
-    <string name="song_details_backing_groove_choose">Vybrať rytmus tejto časti</string>
+    <string name="song_details_backing_groove">Štýl: %1$s</string>
+    <string name="song_details_backing_groove_choose">Vybrať štýl tejto časti</string>
     <string name="backing_groove_heard">Hrá</string>
-    <string name="shortcut_backing_save">Uložiť rytmus</string>
-    <string name="shortcut_backing_save_as_new">Uložiť rytmus ako nový</string>
-    <string name="backing_actions">Akcie rytmu</string>
+    <string name="shortcut_backing_save">Uložiť štýl</string>
+    <string name="shortcut_backing_save_as_new">Uložiť štýl ako nový</string>
+    <string name="backing_actions">Akcie štýlu</string>
 </resources>

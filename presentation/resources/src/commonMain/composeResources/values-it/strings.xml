@@ -117,8 +117,8 @@
         <item quantity="other">%1$d scalette importate</item>
     </plurals>
     <plurals name="import_result_grooves">
-        <item quantity="one">%1$d groove importato</item>
-        <item quantity="other">%1$d groove importati</item>
+        <item quantity="one">%1$d stile importato</item>
+        <item quantity="other">%1$d stili importati</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d file mancante aggiunto</item>
@@ -228,8 +228,8 @@
         <item quantity="other">%1$d scalette</item>
     </plurals>
     <plurals name="import_review_grooves">
-        <item quantity="one">%1$d groove</item>
-        <item quantity="other">%1$d groove</item>
+        <item quantity="one">%1$d stile</item>
+        <item quantity="other">%1$d stili</item>
     </plurals>
     <string name="import_review_will_be_numbered">Verrà numerata accanto a quella che hai</string>
     <string name="import_review_will_replace">Sostituirà quella che hai: %1$s</string>
@@ -474,7 +474,7 @@
     <string name="settings">Impostazioni</string>
     <string name="settings_library">Libreria</string>
     <string name="settings_library_summary">Canzoni: %1$d · Scalette: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Canzoni: %1$d · Scalette: %2$d · Groove: %3$d</string>
+    <string name="settings_library_summary_with_grooves">Canzoni: %1$d · Scalette: %2$d · Stili: %3$d</string>
     <string name="settings_library_size">%1$s su disco</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -483,7 +483,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Canzoni %1$s</string>
     <string name="settings_library_size_setlists">Scalette %1$s</string>
-    <string name="settings_library_size_grooves">Groove %1$s</string>
+    <string name="settings_library_size_grooves">Stili %1$s</string>
     <string name="settings_library_size_pictures">Immagini %1$s</string>
     <string name="settings_library_size_attachments">Allegati %1$s</string>
     <string name="settings_library_cover_art_cache">Cache delle copertine</string>
@@ -491,7 +491,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Le copertine salvate su questo dispositivo verranno eliminate. Ognuna verrà scaricata di nuovo la prossima volta che viene mostrata.</string>
     <string name="settings_library_cover_art_cache_clear_action">Svuota</string>
     <string name="settings_library_delete">Elimina libreria</string>
-    <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e i groove su questo dispositivo verranno eliminati. L\'operazione non può essere annullata.</string>
+    <string name="settings_library_delete_confirmation">Tutte le canzoni, le scalette e gli stili su questo dispositivo verranno eliminati. L\'operazione non può essere annullata.</string>
     <string name="settings_library_delete_confirmation_shared">Tutti i link condivisi smetteranno di funzionare.</string>
     <string name="settings_library_delete_confirmation_sync">La sincronizzazione con Dropbox parte non appena vengono eliminate, e le elimina anche dalla tua cartella Dropbox e da tutti i dispositivi sincronizzati con essa.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">La sincronizzazione con Google Drive parte non appena vengono eliminate, e le elimina anche dalla tua cartella Google Drive e da tutti i dispositivi sincronizzati con essa.</string>
@@ -772,7 +772,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Corde pizzicate</string>
     <string name="backing">Basi</string>
-    <string name="backing_groove_none_for_meter">Nessun ritmo incluso è scritto in %1$s.</string>
+    <string name="backing_groove_none_for_meter">Nessuno stile incluso è scritto in %1$s.</string>
     <string name="backing_kick">Cassa</string>
     <string name="backing_snare">Rullante</string>
     <string name="backing_open_hat">Charleston aperto</string>
@@ -789,10 +789,10 @@
     <string name="backing_click_silence">Silenzia il clic</string>
     <string name="backing_hold">tenuto</string>
     <string name="backing_track_locked">non modificabile qui</string>
-    <string name="backing_groove">Ritmo</string>
+    <string name="backing_groove">Stile</string>
     <string name="backing_chart">Accordi</string>
-    <string name="backing_groove_and_tempo_show">Mostra ritmo e tempo</string>
-    <string name="backing_groove_and_tempo_hide">Nascondi ritmo e tempo</string>
+    <string name="backing_groove_and_tempo_show">Mostra stile e tempo</string>
+    <string name="backing_groove_and_tempo_hide">Nascondi stile e tempo</string>
     <string name="backing_view_visual">Visivo</string>
     <string name="backing_view_text">Testo</string>
     <string name="backing_count_in">Conteggio iniziale</string>
@@ -858,7 +858,7 @@
     <string name="backing_no_backing">Nessuna base</string>
     <string name="backing_sung_over_title">Cantata su</string>
     <string name="backing_sung_matching">Ha gli accordi di questa parte</string>
-    <string name="backing_grids_groove">Ritmo della griglia</string>
+    <string name="backing_grids_groove">Stile della griglia</string>
     <string name="backing_own_bars">Battute proprie</string>
     <string name="backing_own_bars_description">Una griglia con gli accordi di questa parte, non mostrata nella canzone, su cui si cantano questa parte e ogni altra con gli stessi accordi e senza base.</string>
     <string name="backing_hidden">Non mostrata nella canzone</string>
@@ -1274,12 +1274,12 @@
     <string name="field_problem_notation">Notazione: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire non conosce questo strumento, quindi questa traccia resta muta.</string>
     <string name="field_problem_unreadable_step">Questo passo non si può leggere, quindi suona come una pausa.</string>
-    <string name="field_problem_needs_newer_version">Questo ritmo richiede una versione più recente di Campfire, quindi al suo posto suona quello automatico.</string>
-    <string name="field_problem_bar_off_resolution">I passi di questa battuta non rientrano nella griglia del ritmo: suona come è scritta, ma non si può modificare nella griglia dei passi.</string>
+    <string name="field_problem_needs_newer_version">Questo stile richiede una versione più recente di Campfire, quindi al suo posto suona quello automatico.</string>
+    <string name="field_problem_bar_off_resolution">I passi di questa battuta non rientrano nella griglia dello stile: suona come è scritta, ma non si può modificare nella griglia dei passi.</string>
     <string name="field_problem_meter_not_filled">Le battute di nessuna traccia corrispondono a questa indicazione di tempo.</string>
-    <string name="field_problem_unreadable_meter">Questa non è un’indicazione di tempo, quindi il ritmo suona come è scritto per 4/4.</string>
+    <string name="field_problem_unreadable_meter">Questa non è un’indicazione di tempo, quindi lo stile suona come è scritto per 4/4.</string>
     <string name="field_problem_unreadable_track">Questa riga non nomina alcuno strumento prima dei due punti, quindi non ne suona nulla.</string>
-    <string name="field_problem_line_outside_groove">Questa riga è fuori da ogni ritmo, quindi non ne suona nulla.</string>
+    <string name="field_problem_line_outside_groove">Questa riga è fuori da ogni stile, quindi non ne suona nulla.</string>
     <string name="field_problem_unreadable_cell">Questo non è né un accordo né una pennata, quindi suona silenzio.</string>
     <string name="field_problem_repeat_left_open">Questo |: non viene mai chiuso da :|, quindi le battute che lo seguono suonano una volta.</string>
     <string name="field_problem_repeat_without_start">Questo :| non ha un |: prima, quindi ripete dall’inizio della griglia o dalla ripetizione precedente.</string>
@@ -1292,8 +1292,8 @@
     <string name="field_problem_reserved_grid_label">«none» significa nessuna base, quindi nessuna parte viene cantata su una griglia con questo nome. Rinominala.</string>
     <string name="field_problem_unknown_grid">Nessuna griglia ha questo nome, quindi la base salta questa parte.</string>
     <string name="field_problem_shadowed_grid">Una griglia più in alto risponde già a questo nome, quindi le parti cantate su di esso suonano quella. Rinominane una.</string>
-    <string name="field_problem_unknown_groove">Nessun ritmo ha questo nome, quindi al suo posto suona quello automatico.</string>
-    <string name="field_problem_shadowed_groove">Un ritmo più in alto ha già questo nome, quindi questo non suona mai. Rinominalo.</string>
+    <string name="field_problem_unknown_groove">Nessuno stile ha questo nome, quindi al suo posto suona quello automatico.</string>
+    <string name="field_problem_shadowed_groove">Uno stile più in alto ha già questo nome, quindi questo non suona mai. Rinominalo.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canzone precedente</string>
@@ -1869,12 +1869,12 @@
     <string name="backing_groove_built_in">Inclusi</string>
     <string name="backing_groove_yours">Tuoi</string>
     <string name="backing_groove_from_songs">Dalle canzoni</string>
-    <string name="backing_groove_yours_empty">Nessun ritmo salvato finora. I ritmi salvati nella schermata Basi si trovano qui.</string>
-    <string name="backing_groove_yours_none_for_meter">Nessuno dei tuoi ritmi è scritto in %1$s.</string>
-    <string name="backing_groove_songs_empty">Nessuna canzone della libreria ha un ritmo proprio.</string>
-    <string name="backing_groove_songs_none_for_meter">Nessun ritmo delle canzoni è scritto in %1$s.</string>
-    <string name="backing_groove_search">Trova un ritmo</string>
-    <string name="backing_groove_no_search_results">Nessun ritmo corrisponde a questa ricerca.</string>
+    <string name="backing_groove_yours_empty">Nessuno stile salvato finora. Gli stili salvati nella schermata Basi si trovano qui.</string>
+    <string name="backing_groove_yours_none_for_meter">Nessuno dei tuoi stili è scritto in %1$s.</string>
+    <string name="backing_groove_songs_empty">Nessuna canzone della libreria ha uno stile proprio.</string>
+    <string name="backing_groove_songs_none_for_meter">Nessuno stile delle canzoni è scritto in %1$s.</string>
+    <string name="backing_groove_search">Trova uno stile</string>
+    <string name="backing_groove_no_search_results">Nessuno stile corrisponde a questa ricerca.</string>
     <string name="backing_chart_from_song">Da una canzone…</string>
     <string name="backing_chart_from_song_title">Accordi da una canzone</string>
     <string name="backing_chart_songs_empty">Nessuna canzone della libreria ha una griglia di accordi.</string>
@@ -1882,34 +1882,34 @@
     <string name="backing_save_as_new">Salva come nuovo…</string>
     <string name="backing_save_as_song">Salva come canzone…</string>
     <string name="backing_start_over">Ricomincia</string>
-    <string name="backing_new_groove">Nuovo ritmo</string>
-    <string name="backing_save_as_new_title">Salva come nuovo ritmo</string>
+    <string name="backing_new_groove">Nuovo stile</string>
+    <string name="backing_save_as_new_title">Salva come nuovo stile</string>
     <string name="backing_save_as_song_title">Salva come canzone</string>
     <string name="backing_groove_name">Nome</string>
     <string name="backing_groove_name_taken_title">«%1$s» esiste già</string>
-    <string name="backing_groove_name_taken">La tua libreria ha già un ritmo con questo nome. Sostituiscilo o scegli un altro nome.</string>
+    <string name="backing_groove_name_taken">La tua libreria ha già uno stile con questo nome. Sostituiscilo o scegli un altro nome.</string>
     <string name="backing_groove_another_name">Altro nome</string>
-    <string name="backing_groove_changed_title">Il ritmo è cambiato</string>
+    <string name="backing_groove_changed_title">Lo stile è cambiato</string>
     <string name="backing_groove_changed">«%1$s» è cambiato da quando l\'hai scelto, per la sincronizzazione da un altro dispositivo. Sovrascrivilo, o tienili entrambi salvando il tuo come nuovo.</string>
     <string name="backing_groove_save_over">Sovrascrivi</string>
-    <string name="backing_groove_saved">Ritmo salvato</string>
-    <string name="edit_groove">Modifica ritmo</string>
+    <string name="backing_groove_saved">Stile salvato</string>
+    <string name="edit_groove">Modifica stile</string>
     <string name="groove_starting_point">Punto di partenza</string>
     <string name="groove_from_scratch">Da zero</string>
-    <string name="groove_of_section">Ritmo – %1$s</string>
-    <string name="rename_groove">Rinomina ritmo</string>
-    <string name="song_groove_not_written">Il brano è cambiato mentre ne modificavi il ritmo, quindi le tue modifiche non sono state salvate.</string>
-    <string name="backing_groove_titled">Ritmo · %1$s</string>
-    <string name="backing_groove_edited">Ritmo · %1$s *</string>
+    <string name="groove_of_section">Stile – %1$s</string>
+    <string name="rename_groove">Rinomina stile</string>
+    <string name="song_groove_not_written">Il brano è cambiato mentre ne modificavi lo stile, quindi le tue modifiche non sono state salvate.</string>
+    <string name="backing_groove_titled">Stile · %1$s</string>
+    <string name="backing_groove_edited">Stile · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Ritmo della canzone</string>
+    <string name="backing_songs_groove">Stile della canzone</string>
     <string name="backing_groove_automatic">Automatico</string>
     <string name="song_details_backing_play">Riproduci l’accompagnamento</string>
     <string name="song_details_backing_stop">Ferma l’accompagnamento</string>
-    <string name="song_details_backing_groove">Ritmo: %1$s</string>
-    <string name="song_details_backing_groove_choose">Scegli il ritmo di questa sezione</string>
+    <string name="song_details_backing_groove">Stile: %1$s</string>
+    <string name="song_details_backing_groove_choose">Scegli lo stile di questa sezione</string>
     <string name="backing_groove_heard">In riproduzione</string>
-    <string name="shortcut_backing_save">Salva il ritmo</string>
-    <string name="shortcut_backing_save_as_new">Salva il ritmo come nuovo</string>
-    <string name="backing_actions">Azioni del ritmo</string>
+    <string name="shortcut_backing_save">Salva lo stile</string>
+    <string name="shortcut_backing_save_as_new">Salva lo stile come nuovo</string>
+    <string name="backing_actions">Azioni dello stile</string>
 </resources>

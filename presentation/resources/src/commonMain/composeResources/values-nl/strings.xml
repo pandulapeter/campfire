@@ -117,8 +117,8 @@
         <item quantity="other">%1$d setlists geïmporteerd</item>
     </plurals>
     <plurals name="import_result_grooves">
-        <item quantity="one">%1$d groove geïmporteerd</item>
-        <item quantity="other">%1$d grooves geïmporteerd</item>
+        <item quantity="one">%1$d stijl geïmporteerd</item>
+        <item quantity="other">%1$d stijlen geïmporteerd</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d ontbrekend bestand toegevoegd</item>
@@ -228,8 +228,8 @@
         <item quantity="other">%1$d setlists</item>
     </plurals>
     <plurals name="import_review_grooves">
-        <item quantity="one">%1$d groove</item>
-        <item quantity="other">%1$d grooves</item>
+        <item quantity="one">%1$d stijl</item>
+        <item quantity="other">%1$d stijlen</item>
     </plurals>
     <string name="import_review_will_be_numbered">Wordt genummerd naast je bestaande versie</string>
     <string name="import_review_will_replace">Vervangt je bestaande versie: %1$s</string>
@@ -474,7 +474,7 @@
     <string name="settings">Instellingen</string>
     <string name="settings_library">Bibliotheek</string>
     <string name="settings_library_summary">Nummers: %1$d · Setlists: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Nummers: %1$d · Setlists: %2$d · Grooves: %3$d</string>
+    <string name="settings_library_summary_with_grooves">Nummers: %1$d · Setlists: %2$d · Stijlen: %3$d</string>
     <string name="settings_library_size">%1$s op schijf</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -483,7 +483,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Nummers %1$s</string>
     <string name="settings_library_size_setlists">Setlists %1$s</string>
-    <string name="settings_library_size_grooves">Grooves %1$s</string>
+    <string name="settings_library_size_grooves">Stijlen %1$s</string>
     <string name="settings_library_size_pictures">Afbeeldingen %1$s</string>
     <string name="settings_library_size_attachments">Bijlagen %1$s</string>
     <string name="settings_library_cover_art_cache">Cache van albumhoezen</string>
@@ -491,7 +491,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">De albumhoezen die op dit apparaat zijn bewaard, worden verwijderd. Elke hoes wordt opnieuw gedownload zodra hij weer wordt getoond.</string>
     <string name="settings_library_cover_art_cache_clear_action">Wissen</string>
     <string name="settings_library_delete">Bibliotheek verwijderen</string>
-    <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke groove op dit apparaat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="settings_library_delete_confirmation">Elk nummer, elke setlist en elke stijl op dit apparaat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="settings_library_delete_confirmation_shared">Alle gedeelde links werken niet meer.</string>
     <string name="settings_library_delete_confirmation_sync">De Dropbox-synchronisatie start zodra ze zijn verwijderd, en verwijdert ze ook uit je Dropbox-map en van elk apparaat dat ermee synchroniseert.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">De Google Drive-synchronisatie start zodra ze zijn verwijderd, en verwijdert ze ook uit je Google Drive-map en van elk apparaat dat ermee synchroniseert.</string>
@@ -772,7 +772,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Tokkelinstrumenten</string>
     <string name="backing">Begeleiding</string>
-    <string name="backing_groove_none_for_meter">Geen ingebouwd ritme is in %1$s geschreven.</string>
+    <string name="backing_groove_none_for_meter">Geen ingebouwde stijl is in %1$s geschreven.</string>
     <string name="backing_kick">Basdrum</string>
     <string name="backing_snare">Snaredrum</string>
     <string name="backing_open_hat">Open hihat</string>
@@ -789,10 +789,10 @@
     <string name="backing_click_silence">Klik dempen</string>
     <string name="backing_hold">aangehouden</string>
     <string name="backing_track_locked">hier niet te bewerken</string>
-    <string name="backing_groove">Ritme</string>
+    <string name="backing_groove">Stijl</string>
     <string name="backing_chart">Akkoorden</string>
-    <string name="backing_groove_and_tempo_show">Ritme en tempo tonen</string>
-    <string name="backing_groove_and_tempo_hide">Ritme en tempo verbergen</string>
+    <string name="backing_groove_and_tempo_show">Stijl en tempo tonen</string>
+    <string name="backing_groove_and_tempo_hide">Stijl en tempo verbergen</string>
     <string name="backing_view_visual">Visueel</string>
     <string name="backing_view_text">Tekst</string>
     <string name="backing_count_in">Aftellen</string>
@@ -858,7 +858,7 @@
     <string name="backing_no_backing">Geen begeleiding</string>
     <string name="backing_sung_over_title">Gezongen over</string>
     <string name="backing_sung_matching">Heeft de akkoorden van dit deel</string>
-    <string name="backing_grids_groove">Ritme van het raster</string>
+    <string name="backing_grids_groove">Stijl van het raster</string>
     <string name="backing_own_bars">Eigen maten</string>
     <string name="backing_own_bars_description">Een raster van de akkoorden van dit deel, niet getoond in het lied, waarover dit deel en elk ander deel met dezelfde akkoorden en zonder begeleiding worden gezongen.</string>
     <string name="backing_hidden">Niet getoond in het lied</string>
@@ -1274,12 +1274,12 @@
     <string name="field_problem_notation">Notatie: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire kent dit instrument niet, dus dit spoor blijft stil.</string>
     <string name="field_problem_unreadable_step">Deze stap is niet te lezen en klinkt daarom als een rust.</string>
-    <string name="field_problem_needs_newer_version">Dit ritme heeft een nieuwere versie van Campfire nodig, dus in plaats daarvan speelt het automatische.</string>
-    <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet in het raster van het ritme: hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
+    <string name="field_problem_needs_newer_version">Deze stijl heeft een nieuwere versie van Campfire nodig, dus in plaats daarvan speelt de automatische.</string>
+    <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet in het raster van de stijl: hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
     <string name="field_problem_meter_not_filled">De maten van geen enkel spoor passen bij deze maatsoort.</string>
-    <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus het ritme klinkt zoals het voor 4/4 geschreven is.</string>
+    <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus de stijl klinkt zoals hij voor 4/4 geschreven is.</string>
     <string name="field_problem_unreadable_track">Deze regel noemt geen instrument vóór een dubbele punt, dus er klinkt niets van.</string>
-    <string name="field_problem_line_outside_groove">Deze regel staat buiten elk ritme, dus er klinkt niets van.</string>
+    <string name="field_problem_line_outside_groove">Deze regel staat buiten elke stijl, dus er klinkt niets van.</string>
     <string name="field_problem_unreadable_cell">Dit is geen akkoord en geen aanslag, dus hier klinkt stilte.</string>
     <string name="field_problem_repeat_left_open">Deze |: wordt nooit gesloten met :|, dus de maten erna klinken één keer.</string>
     <string name="field_problem_repeat_without_start">Vóór deze :| staat geen |:, dus hij herhaalt vanaf het begin van het raster of vanaf de herhaling ervoor.</string>
@@ -1292,8 +1292,8 @@
     <string name="field_problem_reserved_grid_label">“none” betekent geen begeleiding, dus geen enkel deel wordt gezongen over een raster met die naam. Geef het een andere naam.</string>
     <string name="field_problem_unknown_grid">Geen enkel raster heeft deze naam, dus de begeleiding slaat dit deel over.</string>
     <string name="field_problem_shadowed_grid">Een raster hierboven luistert al naar deze naam, dus delen die erover gezongen worden spelen dat raster. Geef een van beide een andere naam.</string>
-    <string name="field_problem_unknown_groove">Geen enkel ritme heeft deze naam, dus in plaats daarvan speelt het automatische.</string>
-    <string name="field_problem_shadowed_groove">Een ritme hierboven heeft deze naam al, dus dit ritme speelt nooit. Geef het een andere naam.</string>
+    <string name="field_problem_unknown_groove">Geen enkele stijl heeft deze naam, dus in plaats daarvan speelt de automatische.</string>
+    <string name="field_problem_shadowed_groove">Een stijl hierboven heeft deze naam al, dus deze stijl speelt nooit. Geef hem een andere naam.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorig nummer</string>
@@ -1869,12 +1869,12 @@
     <string name="backing_groove_built_in">Ingebouwd</string>
     <string name="backing_groove_yours">Van jou</string>
     <string name="backing_groove_from_songs">Uit liedjes</string>
-    <string name="backing_groove_yours_empty">Nog geen ritmes opgeslagen. Ritmes die op het scherm Begeleiding zijn opgeslagen, vind je hier.</string>
-    <string name="backing_groove_yours_none_for_meter">Geen van je ritmes is in %1$s geschreven.</string>
-    <string name="backing_groove_songs_empty">Geen liedje in de bibliotheek heeft een eigen ritme.</string>
-    <string name="backing_groove_songs_none_for_meter">Geen ritme van een liedje is in %1$s geschreven.</string>
-    <string name="backing_groove_search">Een ritme zoeken</string>
-    <string name="backing_groove_no_search_results">Geen ritme past bij deze zoekopdracht.</string>
+    <string name="backing_groove_yours_empty">Nog geen stijlen opgeslagen. Stijlen die op het scherm Begeleiding zijn opgeslagen, vind je hier.</string>
+    <string name="backing_groove_yours_none_for_meter">Geen van je stijlen is in %1$s geschreven.</string>
+    <string name="backing_groove_songs_empty">Geen liedje in de bibliotheek heeft een eigen stijl.</string>
+    <string name="backing_groove_songs_none_for_meter">Geen stijl van een liedje is in %1$s geschreven.</string>
+    <string name="backing_groove_search">Een stijl zoeken</string>
+    <string name="backing_groove_no_search_results">Geen stijl past bij deze zoekopdracht.</string>
     <string name="backing_chart_from_song">Uit een liedje…</string>
     <string name="backing_chart_from_song_title">Akkoorden uit een liedje</string>
     <string name="backing_chart_songs_empty">Geen liedje in de bibliotheek heeft een akkoordenschema.</string>
@@ -1882,34 +1882,34 @@
     <string name="backing_save_as_new">Opslaan als nieuw…</string>
     <string name="backing_save_as_song">Opslaan als liedje…</string>
     <string name="backing_start_over">Opnieuw beginnen</string>
-    <string name="backing_new_groove">Nieuw ritme</string>
-    <string name="backing_save_as_new_title">Opslaan als nieuw ritme</string>
+    <string name="backing_new_groove">Nieuwe stijl</string>
+    <string name="backing_save_as_new_title">Opslaan als nieuwe stijl</string>
     <string name="backing_save_as_song_title">Opslaan als liedje</string>
     <string name="backing_groove_name">Naam</string>
     <string name="backing_groove_name_taken_title">‘%1$s’ bestaat al</string>
-    <string name="backing_groove_name_taken">Je bibliotheek heeft al een ritme met deze naam. Vervang het of kies een andere naam.</string>
+    <string name="backing_groove_name_taken">Je bibliotheek heeft al een stijl met deze naam. Vervang hem of kies een andere naam.</string>
     <string name="backing_groove_another_name">Andere naam</string>
-    <string name="backing_groove_changed_title">Het ritme is gewijzigd</string>
+    <string name="backing_groove_changed_title">De stijl is gewijzigd</string>
     <string name="backing_groove_changed">‘%1$s’ is gewijzigd sinds je het koos, door synchronisatie vanaf een ander apparaat. Overschrijf het, of houd beide door het jouwe als nieuw op te slaan.</string>
     <string name="backing_groove_save_over">Overschrijven</string>
-    <string name="backing_groove_saved">Ritme opgeslagen</string>
-    <string name="edit_groove">Ritme bewerken</string>
+    <string name="backing_groove_saved">Stijl opgeslagen</string>
+    <string name="edit_groove">Stijl bewerken</string>
     <string name="groove_starting_point">Startpunt</string>
     <string name="groove_from_scratch">Vanaf nul</string>
-    <string name="groove_of_section">Ritme – %1$s</string>
-    <string name="rename_groove">Ritme hernoemen</string>
-    <string name="song_groove_not_written">Het nummer is veranderd terwijl het ritme werd bewerkt, dus je wijzigingen zijn niet opgeslagen.</string>
-    <string name="backing_groove_titled">Ritme · %1$s</string>
-    <string name="backing_groove_edited">Ritme · %1$s *</string>
+    <string name="groove_of_section">Stijl – %1$s</string>
+    <string name="rename_groove">Stijl hernoemen</string>
+    <string name="song_groove_not_written">Het nummer is veranderd terwijl de stijl werd bewerkt, dus je wijzigingen zijn niet opgeslagen.</string>
+    <string name="backing_groove_titled">Stijl · %1$s</string>
+    <string name="backing_groove_edited">Stijl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Ritme van het liedje</string>
+    <string name="backing_songs_groove">Stijl van het liedje</string>
     <string name="backing_groove_automatic">Automatisch</string>
     <string name="song_details_backing_play">Begeleiding afspelen</string>
     <string name="song_details_backing_stop">Begeleiding stoppen</string>
-    <string name="song_details_backing_groove">Ritme: %1$s</string>
-    <string name="song_details_backing_groove_choose">Ritme van dit deel kiezen</string>
+    <string name="song_details_backing_groove">Stijl: %1$s</string>
+    <string name="song_details_backing_groove_choose">Stijl van dit deel kiezen</string>
     <string name="backing_groove_heard">Speelt</string>
-    <string name="shortcut_backing_save">Het ritme opslaan</string>
-    <string name="shortcut_backing_save_as_new">Het ritme opslaan als nieuw</string>
-    <string name="backing_actions">Ritmeacties</string>
+    <string name="shortcut_backing_save">De stijl opslaan</string>
+    <string name="shortcut_backing_save_as_new">De stijl opslaan als nieuw</string>
+    <string name="backing_actions">Stijlacties</string>
 </resources>

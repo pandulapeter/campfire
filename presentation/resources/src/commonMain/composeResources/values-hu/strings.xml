@@ -117,8 +117,8 @@
         <item quantity="other">%1$d lista importálva</item>
     </plurals>
     <plurals name="import_result_grooves">
-        <item quantity="one">%1$d groove importálva</item>
-        <item quantity="other">%1$d groove importálva</item>
+        <item quantity="one">%1$d stílus importálva</item>
+        <item quantity="other">%1$d stílus importálva</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d hiányzó fájl pótolva</item>
@@ -228,8 +228,8 @@
         <item quantity="other">%1$d lista</item>
     </plurals>
     <plurals name="import_review_grooves">
-        <item quantity="one">%1$d groove</item>
-        <item quantity="other">%1$d groove</item>
+        <item quantity="one">%1$d stílus</item>
+        <item quantity="other">%1$d stílus</item>
     </plurals>
     <string name="import_review_will_be_numbered">Számozva kerül a meglévő mellé</string>
     <string name="import_review_will_replace">Felülírja a meglévőt: %1$s</string>
@@ -474,7 +474,7 @@
     <string name="settings">Beállítások</string>
     <string name="settings_library">Könyvtár</string>
     <string name="settings_library_summary">Dalok: %1$d · Listák: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Dalok: %1$d · Listák: %2$d · Groove-ok: %3$d</string>
+    <string name="settings_library_summary_with_grooves">Dalok: %1$d · Listák: %2$d · Stílusok: %3$d</string>
     <string name="settings_library_size">%1$s a tárhelyen</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s kB</string>
@@ -483,7 +483,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Dalok %1$s</string>
     <string name="settings_library_size_setlists">Listák %1$s</string>
-    <string name="settings_library_size_grooves">Groove-ok %1$s</string>
+    <string name="settings_library_size_grooves">Stílusok %1$s</string>
     <string name="settings_library_size_pictures">Képek %1$s</string>
     <string name="settings_library_size_attachments">Csatolmányok %1$s</string>
     <string name="settings_library_cover_art_cache">Borítóképek gyorsítótára</string>
@@ -491,7 +491,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Az eszközön tárolt borítóképek törlődnek. Mindegyiket újra letölti az alkalmazás, amikor legközelebb megjelenik.</string>
     <string name="settings_library_cover_art_cache_clear_action">Törlés</string>
     <string name="settings_library_delete">Könyvtár törlése</string>
-    <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal, lista és groove törlődik. Ez nem vonható vissza.</string>
+    <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal, lista és stílus törlődik. Ez nem vonható vissza.</string>
     <string name="settings_library_delete_confirmation_shared">Egyik megosztott link sem működik többé.</string>
     <string name="settings_library_delete_confirmation_sync">A Dropbox-szinkronizálás a törlés után azonnal elindul, és a Dropbox-mappádból, valamint minden vele szinkronizált eszközről is törli őket.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">A Google Drive-szinkronizálás a törlés után azonnal elindul, és a Google Drive-mappádból, valamint minden vele szinkronizált eszközről is törli őket.</string>
@@ -772,7 +772,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Pengetős hangszerek</string>
     <string name="backing">Kíséret</string>
-    <string name="backing_groove_none_for_meter">Nincs %1$s ütemű beépített ritmus.</string>
+    <string name="backing_groove_none_for_meter">Nincs %1$s ütemű beépített stílus.</string>
     <string name="backing_kick">Lábdob</string>
     <string name="backing_snare">Pergő</string>
     <string name="backing_open_hat">Nyitott lábcin</string>
@@ -789,10 +789,10 @@
     <string name="backing_click_silence">Kattogás némítása</string>
     <string name="backing_hold">kitartva</string>
     <string name="backing_track_locked">itt nem szerkeszthető</string>
-    <string name="backing_groove">Ritmus</string>
+    <string name="backing_groove">Stílus</string>
     <string name="backing_chart">Akkordok</string>
-    <string name="backing_groove_and_tempo_show">Ritmus és tempó megjelenítése</string>
-    <string name="backing_groove_and_tempo_hide">Ritmus és tempó elrejtése</string>
+    <string name="backing_groove_and_tempo_show">Stílus és tempó megjelenítése</string>
+    <string name="backing_groove_and_tempo_hide">Stílus és tempó elrejtése</string>
     <string name="backing_view_visual">Vizuális</string>
     <string name="backing_view_text">Szöveg</string>
     <string name="backing_count_in">Beszámolás</string>
@@ -858,7 +858,7 @@
     <string name="backing_no_backing">Nincs kíséret</string>
     <string name="backing_sung_over_title">Kíséret</string>
     <string name="backing_sung_matching">Ennek a résznek az akkordjai</string>
-    <string name="backing_grids_groove">A rács ritmusa</string>
+    <string name="backing_grids_groove">A rács stílusa</string>
     <string name="backing_own_bars">Saját ütemek</string>
     <string name="backing_own_bars_description">Egy rács ennek a résznek az akkordjaiból, ami nem látszik a dalban, és ezt a részt kíséri, meg minden más kíséret nélküli részt ugyanezekkel az akkordokkal.</string>
     <string name="backing_hidden">Nem látszik a dalban</string>
@@ -1273,12 +1273,12 @@
     <string name="field_problem_notation">Kotta: %1$s</string>
     <string name="field_problem_unknown_instrument">Ezt a hangszert a Campfire nem ismeri, ezért ez a sáv néma marad.</string>
     <string name="field_problem_unreadable_step">Ez a lépés nem olvasható, ezért szünetként szól.</string>
-    <string name="field_problem_needs_newer_version">Ehhez a ritmushoz a Campfire újabb verziója kell, ezért helyette az automatikus szól.</string>
-    <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek a ritmus rácsába: úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
+    <string name="field_problem_needs_newer_version">Ehhez a stílushoz a Campfire újabb verziója kell, ezért helyette az automatikus szól.</string>
+    <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek a stílus rácsába: úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
     <string name="field_problem_meter_not_filled">Egyik sáv ütemei sem illenek ehhez az ütemmutatóhoz.</string>
-    <string name="field_problem_unreadable_meter">Ez nem ütemmutató, ezért a ritmus úgy szól, ahogy 4/4-re írták.</string>
+    <string name="field_problem_unreadable_meter">Ez nem ütemmutató, ezért a stílus úgy szól, ahogy 4/4-re írták.</string>
     <string name="field_problem_unreadable_track">Ez a sor nem nevez meg hangszert kettőspont előtt, ezért semmi sem szól belőle.</string>
-    <string name="field_problem_line_outside_groove">Ez a sor kívül esik minden ritmuson, ezért semmi sem szól belőle.</string>
+    <string name="field_problem_line_outside_groove">Ez a sor kívül esik minden stíluson, ezért semmi sem szól belőle.</string>
     <string name="field_problem_unreadable_cell">Ez se nem akkord, se nem pengetés, ezért csend szól helyette.</string>
     <string name="field_problem_repeat_left_open">Ezt a |: jelet semmilyen :| nem zárja le, ezért az utána jövő ütemek egyszer szólnak.</string>
     <string name="field_problem_repeat_without_start">Ez előtt a :| előtt nincs |:, ezért a rács elejétől vagy az előző ismétléstől ismétel.</string>
@@ -1291,8 +1291,8 @@
     <string name="field_problem_reserved_grid_label">A „none” azt jelenti, hogy nincs kíséret, ezért egy így nevezett rácsra egyetlen részt sem énekelnek. Nevezd át.</string>
     <string name="field_problem_unknown_grid">Nincs ilyen nevű rács, ezért a kíséret kihagyja ezt a részt.</string>
     <string name="field_problem_shadowed_grid">Erre a névre már egy fentebbi rács is hallgat, ezért a rá énekelt részek azt játsszák. Nevezd át az egyiket.</string>
-    <string name="field_problem_unknown_groove">Nincs ilyen nevű ritmus, ezért helyette az automatikus szól.</string>
-    <string name="field_problem_shadowed_groove">Egy fentebbi ritmusnak már ez a neve, ezért ez soha nem szól. Nevezd át.</string>
+    <string name="field_problem_unknown_groove">Nincs ilyen nevű stílus, ezért helyette az automatikus szól.</string>
+    <string name="field_problem_shadowed_groove">Egy fentebbi stílusnak már ez a neve, ezért ez soha nem szól. Nevezd át.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Előző dal</string>
@@ -1868,12 +1868,12 @@
     <string name="backing_groove_built_in">Beépített</string>
     <string name="backing_groove_yours">Saját</string>
     <string name="backing_groove_from_songs">Dalokból</string>
-    <string name="backing_groove_yours_empty">Még nincs mentett ritmusod. A Kíséret képernyőn mentett ritmusokat itt találod.</string>
-    <string name="backing_groove_yours_none_for_meter">Egyik saját ritmusod sem %1$s ütemű.</string>
-    <string name="backing_groove_songs_empty">A könyvtár egyik dalának sincs saját ritmusa.</string>
-    <string name="backing_groove_songs_none_for_meter">Egyik dal ritmusa sem %1$s ütemű.</string>
-    <string name="backing_groove_search">Ritmus keresése</string>
-    <string name="backing_groove_no_search_results">Egy ritmus sem felel meg a keresésnek.</string>
+    <string name="backing_groove_yours_empty">Még nincs mentett stílusod. A Kíséret képernyőn mentett stílusokat itt találod.</string>
+    <string name="backing_groove_yours_none_for_meter">Egyik saját stílusod sem %1$s ütemű.</string>
+    <string name="backing_groove_songs_empty">A könyvtár egyik dalának sincs saját stílusa.</string>
+    <string name="backing_groove_songs_none_for_meter">Egyik dal stílusa sem %1$s ütemű.</string>
+    <string name="backing_groove_search">Stílus keresése</string>
+    <string name="backing_groove_no_search_results">Egy stílus sem felel meg a keresésnek.</string>
     <string name="backing_chart_from_song">Dalból…</string>
     <string name="backing_chart_from_song_title">Akkordok dalból</string>
     <string name="backing_chart_songs_empty">A könyvtár egyik dalában sincs akkordtáblázat.</string>
@@ -1881,34 +1881,34 @@
     <string name="backing_save_as_new">Mentés újként…</string>
     <string name="backing_save_as_song">Mentés dalként…</string>
     <string name="backing_start_over">Újrakezdés</string>
-    <string name="backing_new_groove">Új ritmus</string>
-    <string name="backing_save_as_new_title">Mentés új ritmusként</string>
+    <string name="backing_new_groove">Új stílus</string>
+    <string name="backing_save_as_new_title">Mentés új stílusként</string>
     <string name="backing_save_as_song_title">Mentés dalként</string>
     <string name="backing_groove_name">Név</string>
     <string name="backing_groove_name_taken_title">„%1$s” már létezik</string>
-    <string name="backing_groove_name_taken">A könyvtáradban már van ilyen nevű ritmus. Cseréld le, vagy válassz másik nevet.</string>
+    <string name="backing_groove_name_taken">A könyvtáradban már van ilyen nevű stílus. Cseréld le, vagy válassz másik nevet.</string>
     <string name="backing_groove_another_name">Másik név</string>
-    <string name="backing_groove_changed_title">A ritmus megváltozott</string>
+    <string name="backing_groove_changed_title">A stílus megváltozott</string>
     <string name="backing_groove_changed">„%1$s” megváltozott, mióta kiválasztottad: a szinkronizálás egy másik eszközről hozta. Mentsd rá, vagy tartsd meg mindkettőt úgy, hogy a sajátodat újként mented.</string>
     <string name="backing_groove_save_over">Mentés rá</string>
-    <string name="backing_groove_saved">Ritmus mentve</string>
-    <string name="edit_groove">Ritmus szerkesztése</string>
+    <string name="backing_groove_saved">Stílus mentve</string>
+    <string name="edit_groove">Stílus szerkesztése</string>
     <string name="groove_starting_point">Kiindulópont</string>
     <string name="groove_from_scratch">Nulláról</string>
-    <string name="groove_of_section">%1$s ritmusa</string>
-    <string name="rename_groove">Ritmus átnevezése</string>
-    <string name="song_groove_not_written">A dal megváltozott, miközben a ritmusát szerkesztetted, ezért a módosításaid nem lettek mentve.</string>
-    <string name="backing_groove_titled">Ritmus · %1$s</string>
-    <string name="backing_groove_edited">Ritmus · %1$s *</string>
+    <string name="groove_of_section">%1$s stílusa</string>
+    <string name="rename_groove">Stílus átnevezése</string>
+    <string name="song_groove_not_written">A dal megváltozott, miközben a stílusát szerkesztetted, ezért a módosításaid nem lettek mentve.</string>
+    <string name="backing_groove_titled">Stílus · %1$s</string>
+    <string name="backing_groove_edited">Stílus · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">A dal ritmusa</string>
+    <string name="backing_songs_groove">A dal stílusa</string>
     <string name="backing_groove_automatic">Automatikus</string>
     <string name="song_details_backing_play">Kíséret lejátszása</string>
     <string name="song_details_backing_stop">Kíséret leállítása</string>
-    <string name="song_details_backing_groove">Ritmus: %1$s</string>
-    <string name="song_details_backing_groove_choose">A szakasz ritmusának kiválasztása</string>
+    <string name="song_details_backing_groove">Stílus: %1$s</string>
+    <string name="song_details_backing_groove_choose">A szakasz stílusának kiválasztása</string>
     <string name="backing_groove_heard">Szól</string>
-    <string name="shortcut_backing_save">A ritmus mentése</string>
-    <string name="shortcut_backing_save_as_new">A ritmus mentése újként</string>
-    <string name="backing_actions">Ritmusműveletek</string>
+    <string name="shortcut_backing_save">A stílus mentése</string>
+    <string name="shortcut_backing_save_as_new">A stílus mentése újként</string>
+    <string name="backing_actions">Stílusműveletek</string>
 </resources>

@@ -130,9 +130,9 @@
         <item quantity="other">%1$d סט־ליסטים יובאו</item>
     </plurals>
     <plurals name="import_result_grooves">
-        <item quantity="one">גרוב אחד יובא</item>
-        <item quantity="two">שני גרובים יובאו</item>
-        <item quantity="other">%1$d גרובים יובאו</item>
+        <item quantity="one">סגנון אחד יובא</item>
+        <item quantity="two">שני סגנונות יובאו</item>
+        <item quantity="other">%1$d סגנונות יובאו</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">קובץ חסר אחד נוסף</item>
@@ -257,9 +257,9 @@
         <item quantity="other">%1$d סט־ליסטים</item>
     </plurals>
     <plurals name="import_review_grooves">
-        <item quantity="one">גרוב אחד</item>
-        <item quantity="two">שני גרובים</item>
-        <item quantity="other">%1$d גרובים</item>
+        <item quantity="one">סגנון אחד</item>
+        <item quantity="two">שני סגנונות</item>
+        <item quantity="other">%1$d סגנונות</item>
     </plurals>
     <string name="import_review_will_be_numbered">יקבל מספר לצד הקיים</string>
     <string name="import_review_will_replace">יחליף את הקיים: %1$s</string>
@@ -515,7 +515,7 @@
     <string name="settings">הגדרות</string>
     <string name="settings_library">ספרייה</string>
     <string name="settings_library_summary">שירים: %1$d · סט־ליסטים: %2$d</string>
-    <string name="settings_library_summary_with_grooves">שירים: %1$d · סט־ליסטים: %2$d · גרובים: %3$d</string>
+    <string name="settings_library_summary_with_grooves">שירים: %1$d · סט־ליסטים: %2$d · סגנונות: %3$d</string>
     <string name="settings_library_size">%1$s בדיסק</string>
     <string name="settings_library_size_bytes">&#x2066;%1$s B&#x2069;</string>
     <string name="settings_library_size_kilobytes">&#x2066;%1$s KB&#x2069;</string>
@@ -524,7 +524,7 @@
     <string name="settings_library_size_decimal_separator">.</string>
     <string name="settings_library_size_songs">שירים %1$s</string>
     <string name="settings_library_size_setlists">סט־ליסטים %1$s</string>
-    <string name="settings_library_size_grooves">גרובים %1$s</string>
+    <string name="settings_library_size_grooves">סגנונות %1$s</string>
     <string name="settings_library_size_pictures">תמונות %1$s</string>
     <string name="settings_library_size_attachments">קבצים מצורפים %1$s</string>
     <string name="settings_library_cover_art_cache">מטמון תמונות העטיפה</string>
@@ -532,7 +532,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">תמונות העטיפה שנשמרו במכשיר הזה יימחקו. כל אחת תורד מחדש בפעם הבאה שהיא מוצגת.</string>
     <string name="settings_library_cover_art_cache_clear_action">ניקוי</string>
     <string name="settings_library_delete">מחיקת הספרייה</string>
-    <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והגרובים במכשיר הזה יימחקו. אי אפשר לבטל את הפעולה.</string>
+    <string name="settings_library_delete_confirmation">כל השירים, הסט־ליסטים והסגנונות במכשיר הזה יימחקו. אי אפשר לבטל את הפעולה.</string>
     <string name="settings_library_delete_confirmation_shared">כל קישורי השיתוף יפסיקו לעבוד.</string>
     <string name="settings_library_delete_confirmation_sync">הסנכרון עם Dropbox יתחיל מיד אחרי המחיקה, וימחק אותם גם מתיקיית ה־Dropbox וגם מכל מכשיר שמסונכרן איתה.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">הסנכרון עם Google Drive יתחיל מיד אחרי המחיקה, וימחק אותם גם מתיקיית ה־Google Drive וגם מכל מכשיר שמסונכרן איתה.</string>
@@ -813,7 +813,7 @@
     <string name="backing_marimba">מרימבה</string>
     <string name="backing_plucked_strings">כלי פריטה</string>
     <string name="backing">ליווי</string>
-    <string name="backing_groove_none_for_meter">אין קצב מובנה שנכתב במשקל %1$s.</string>
+    <string name="backing_groove_none_for_meter">אין סגנון מובנה שנכתב במשקל %1$s.</string>
     <string name="backing_kick">תוף בס</string>
     <string name="backing_snare">תוף סנר</string>
     <string name="backing_open_hat">הייהט פתוח</string>
@@ -830,10 +830,10 @@
     <string name="backing_click_silence">השתקת המטרונום</string>
     <string name="backing_hold">מוחזק</string>
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
-    <string name="backing_groove">קצב</string>
+    <string name="backing_groove">סגנון</string>
     <string name="backing_chart">אקורדים</string>
-    <string name="backing_groove_and_tempo_show">הצגת הקצב והטמפו</string>
-    <string name="backing_groove_and_tempo_hide">הסתרת הקצב והטמפו</string>
+    <string name="backing_groove_and_tempo_show">הצגת הסגנון והטמפו</string>
+    <string name="backing_groove_and_tempo_hide">הסתרת הסגנון והטמפו</string>
     <string name="backing_view_visual">חזותי</string>
     <string name="backing_view_text">טקסט</string>
     <string name="backing_count_in">ספירת כניסה</string>
@@ -901,7 +901,7 @@
     <string name="backing_no_backing">ללא ליווי</string>
     <string name="backing_sung_over_title">מושר על</string>
     <string name="backing_sung_matching">יש בו את האקורדים של חלק זה</string>
-    <string name="backing_grids_groove">קצב הגריד</string>
+    <string name="backing_grids_groove">סגנון הגריד</string>
     <string name="backing_own_bars">תיבות משלו</string>
     <string name="backing_own_bars_description">גריד מהאקורדים של חלק זה, שאינו מוצג בשיר, שעליו מושרים חלק זה וכל חלק אחר עם אותם אקורדים וללא ליווי.</string>
     <string name="backing_hidden">לא מוצג בשיר</string>
@@ -1320,12 +1320,12 @@
     <string name="field_problem_notation">תווים: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire לא מכיר את הכלי הזה, ולכן הערוץ הזה נשאר שקט.</string>
     <string name="field_problem_unreadable_step">אי אפשר לקרוא את הצעד הזה, ולכן הוא מתנגן כהפסקה.</string>
-    <string name="field_problem_needs_newer_version">הקצב הזה דורש גרסה חדשה יותר של Campfire, ולכן במקומו מתנגן הקצב האוטומטי.</string>
-    <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים לרשת של הקצב: היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה ברשת הצעדים.</string>
+    <string name="field_problem_needs_newer_version">הסגנון הזה דורש גרסה חדשה יותר של Campfire, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
+    <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים לרשת של הסגנון: היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה ברשת הצעדים.</string>
     <string name="field_problem_meter_not_filled">התיבות של אף ערוץ לא מתאימות למשקל הזה.</string>
-    <string name="field_problem_unreadable_meter">זה לא משקל, ולכן הקצב מתנגן כפי שנכתב ל־4/4.</string>
+    <string name="field_problem_unreadable_meter">זה לא משקל, ולכן הסגנון מתנגן כפי שנכתב ל־4/4.</string>
     <string name="field_problem_unreadable_track">השורה הזו לא מציינת כלי לפני נקודתיים, ולכן שום דבר ממנה לא מתנגן.</string>
-    <string name="field_problem_line_outside_groove">השורה הזו נמצאת מחוץ לכל קצב, ולכן שום דבר ממנה לא מתנגן.</string>
+    <string name="field_problem_line_outside_groove">השורה הזו נמצאת מחוץ לכל סגנון, ולכן שום דבר ממנה לא מתנגן.</string>
     <string name="field_problem_unreadable_cell">זה לא אקורד ולא פריטה, ולכן מתנגנת כאן שתיקה.</string>
     <string name="field_problem_repeat_left_open">ה־|: הזה לא נסגר אף פעם ב־:|, ולכן התיבות שאחריו מתנגנות פעם אחת.</string>
     <string name="field_problem_repeat_without_start">ל־:| הזה אין |: לפניו, ולכן הוא חוזר מתחילת הרשת או מהחזרה שלפניו.</string>
@@ -1338,8 +1338,8 @@
     <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא מושר על רשת בשם הזה. שנו את שמה.</string>
     <string name="field_problem_unknown_grid">אין רשת בשם הזה, ולכן הליווי מדלג על החלק הזה.</string>
     <string name="field_problem_shadowed_grid">רשת שמופיעה מעל כבר עונה לשם הזה, ולכן חלקים שמושרים עליו מנגנים אותה. שנו את שמה של אחת מהן.</string>
-    <string name="field_problem_unknown_groove">אין קצב בשם הזה, ולכן במקומו מתנגן הקצב האוטומטי.</string>
-    <string name="field_problem_shadowed_groove">לקצב שמופיע מעל כבר יש את השם הזה, ולכן הקצב הזה לעולם לא מתנגן. שנו את שמו.</string>
+    <string name="field_problem_unknown_groove">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
+    <string name="field_problem_shadowed_groove">לסגנון שמופיע מעל כבר יש את השם הזה, ולכן הסגנון הזה לעולם לא מתנגן. שנו את שמו.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">השיר הקודם</string>
@@ -1929,12 +1929,12 @@
     <string name="backing_groove_built_in">מובנים</string>
     <string name="backing_groove_yours">שלך</string>
     <string name="backing_groove_from_songs">משירים</string>
-    <string name="backing_groove_yours_empty">עדיין לא נשמרו קצבים. קצבים שנשמרו במסך הליווי מופיעים כאן.</string>
-    <string name="backing_groove_yours_none_for_meter">אף אחד מהקצבים שלך לא כתוב במשקל %1$s.</string>
-    <string name="backing_groove_songs_empty">לאף שיר בספרייה אין קצב משלו.</string>
-    <string name="backing_groove_songs_none_for_meter">אף קצב של שיר לא כתוב במשקל %1$s.</string>
-    <string name="backing_groove_search">חיפוש קצב</string>
-    <string name="backing_groove_no_search_results">אף קצב לא תואם לחיפוש הזה.</string>
+    <string name="backing_groove_yours_empty">עדיין לא נשמרו סגנונות. סגנונות שנשמרו במסך הליווי מופיעים כאן.</string>
+    <string name="backing_groove_yours_none_for_meter">אף אחד מהסגנונות שלך לא כתוב במשקל %1$s.</string>
+    <string name="backing_groove_songs_empty">לאף שיר בספרייה אין סגנון משלו.</string>
+    <string name="backing_groove_songs_none_for_meter">אף סגנון של שיר לא כתוב במשקל %1$s.</string>
+    <string name="backing_groove_search">חיפוש סגנון</string>
+    <string name="backing_groove_no_search_results">אף סגנון לא תואם לחיפוש הזה.</string>
     <string name="backing_chart_from_song">משיר…</string>
     <string name="backing_chart_from_song_title">אקורדים משיר</string>
     <string name="backing_chart_songs_empty">לאף שיר בספרייה אין טבלת אקורדים.</string>
@@ -1942,34 +1942,34 @@
     <string name="backing_save_as_new">שמירה כחדש…</string>
     <string name="backing_save_as_song">שמירה כשיר…</string>
     <string name="backing_start_over">התחלה מחדש</string>
-    <string name="backing_new_groove">קצב חדש</string>
-    <string name="backing_save_as_new_title">שמירה כקצב חדש</string>
+    <string name="backing_new_groove">סגנון חדש</string>
+    <string name="backing_save_as_new_title">שמירה כסגנון חדש</string>
     <string name="backing_save_as_song_title">שמירה כשיר</string>
     <string name="backing_groove_name">שם</string>
     <string name="backing_groove_name_taken_title">“%1$s” כבר קיים</string>
-    <string name="backing_groove_name_taken">בספרייה שלך כבר יש קצב בשם הזה. אפשר להחליף אותו או לבחור שם אחר.</string>
+    <string name="backing_groove_name_taken">בספרייה שלך כבר יש סגנון בשם הזה. אפשר להחליף אותו או לבחור שם אחר.</string>
     <string name="backing_groove_another_name">שם אחר</string>
-    <string name="backing_groove_changed_title">הקצב השתנה</string>
+    <string name="backing_groove_changed_title">הסגנון השתנה</string>
     <string name="backing_groove_changed">“%1$s” השתנה מאז שבחרת בו, בסנכרון ממכשיר אחר. אפשר לשמור מעליו, או לשמור את שלך כחדש ולהשאיר את שניהם.</string>
     <string name="backing_groove_save_over">שמירה מעליו</string>
-    <string name="backing_groove_saved">הקצב נשמר</string>
-    <string name="edit_groove">עריכת קצב</string>
+    <string name="backing_groove_saved">הסגנון נשמר</string>
+    <string name="edit_groove">עריכת סגנון</string>
     <string name="groove_starting_point">נקודת התחלה</string>
     <string name="groove_from_scratch">מאפס</string>
-    <string name="groove_of_section">קצב – %1$s</string>
-    <string name="rename_groove">שינוי שם הקצב</string>
-    <string name="song_groove_not_written">השיר השתנה בזמן שהקצב שלו נערך, ולכן השינויים שלך לא נשמרו.</string>
-    <string name="backing_groove_titled">קצב · %1$s</string>
-    <string name="backing_groove_edited">קצב · %1$s *</string>
+    <string name="groove_of_section">סגנון – %1$s</string>
+    <string name="rename_groove">שינוי שם הסגנון</string>
+    <string name="song_groove_not_written">השיר השתנה בזמן שהסגנון שלו נערך, ולכן השינויים שלך לא נשמרו.</string>
+    <string name="backing_groove_titled">סגנון · %1$s</string>
+    <string name="backing_groove_edited">סגנון · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">קצב השיר</string>
+    <string name="backing_songs_groove">סגנון השיר</string>
     <string name="backing_groove_automatic">אוטומטי</string>
     <string name="song_details_backing_play">הפעלת הליווי</string>
     <string name="song_details_backing_stop">עצירת הליווי</string>
-    <string name="song_details_backing_groove">קצב: %1$s</string>
-    <string name="song_details_backing_groove_choose">בחירת הקצב של החלק הזה</string>
+    <string name="song_details_backing_groove">סגנון: %1$s</string>
+    <string name="song_details_backing_groove_choose">בחירת הסגנון של החלק הזה</string>
     <string name="backing_groove_heard">מתנגן</string>
-    <string name="shortcut_backing_save">שמירת הקצב</string>
-    <string name="shortcut_backing_save_as_new">שמירת הקצב כחדש</string>
-    <string name="backing_actions">פעולות קצב</string>
+    <string name="shortcut_backing_save">שמירת הסגנון</string>
+    <string name="shortcut_backing_save_as_new">שמירת הסגנון כחדש</string>
+    <string name="backing_actions">פעולות סגנון</string>
 </resources>

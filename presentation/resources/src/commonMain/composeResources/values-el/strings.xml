@@ -117,8 +117,8 @@
         <item quantity="other">%1$d setlist προστέθηκαν</item>
     </plurals>
     <plurals name="import_result_grooves">
-        <item quantity="one">%1$d groove προστέθηκε</item>
-        <item quantity="other">%1$d groove προστέθηκαν</item>
+        <item quantity="one">%1$d στιλ προστέθηκε</item>
+        <item quantity="other">%1$d στιλ προστέθηκαν</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d αρχείο που έλειπε προστέθηκε</item>
@@ -228,8 +228,8 @@
         <item quantity="other">%1$d setlist</item>
     </plurals>
     <plurals name="import_review_grooves">
-        <item quantity="one">%1$d groove</item>
-        <item quantity="other">%1$d groove</item>
+        <item quantity="one">%1$d στιλ</item>
+        <item quantity="other">%1$d στιλ</item>
     </plurals>
     <string name="import_review_will_be_numbered">Θα αριθμηθεί δίπλα σε αυτό που έχεις</string>
     <string name="import_review_will_replace">Θα αντικαταστήσει αυτό που έχεις: %1$s</string>
@@ -474,7 +474,7 @@
     <string name="settings">Ρυθμίσεις</string>
     <string name="settings_library">Βιβλιοθήκη</string>
     <string name="settings_library_summary">Τραγούδια: %1$d · Setlist: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Τραγούδια: %1$d · Setlist: %2$d · Groove: %3$d</string>
+    <string name="settings_library_summary_with_grooves">Τραγούδια: %1$d · Setlist: %2$d · Στιλ: %3$d</string>
     <string name="settings_library_size">%1$s στη συσκευή</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -483,7 +483,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Τραγούδια %1$s</string>
     <string name="settings_library_size_setlists">Setlist %1$s</string>
-    <string name="settings_library_size_grooves">Groove %1$s</string>
+    <string name="settings_library_size_grooves">Στιλ %1$s</string>
     <string name="settings_library_size_pictures">Εικόνες %1$s</string>
     <string name="settings_library_size_attachments">Συνημμένα %1$s</string>
     <string name="settings_library_cover_art_cache">Προσωρινή μνήμη εξωφύλλων</string>
@@ -491,7 +491,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Τα εξώφυλλα που είναι αποθηκευμένα σε αυτή τη συσκευή θα διαγραφούν. Καθένα κατεβαίνει ξανά την επόμενη φορά που θα εμφανιστεί.</string>
     <string name="settings_library_cover_art_cache_clear_action">Εκκαθάριση</string>
     <string name="settings_library_delete">Διαγραφή βιβλιοθήκης</string>
-    <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα groove σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
+    <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα στιλ σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
     <string name="settings_library_delete_confirmation_shared">Όλοι οι κοινόχρηστοι σύνδεσμοι παύουν να λειτουργούν.</string>
     <string name="settings_library_delete_confirmation_sync">Ο συγχρονισμός με το Dropbox ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Dropbox και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Ο συγχρονισμός με το Google Drive ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Google Drive και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>
@@ -772,7 +772,7 @@
     <string name="backing_marimba">Μαρίμπα</string>
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing">Συνοδεία</string>
-    <string name="backing_groove_none_for_meter">Κανένας ενσωματωμένος ρυθμός δεν είναι γραμμένος σε %1$s.</string>
+    <string name="backing_groove_none_for_meter">Κανένα ενσωματωμένο στιλ δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_kick">Μπότα</string>
     <string name="backing_snare">Ταμπούρο</string>
     <string name="backing_open_hat">Ανοιχτό hi-hat</string>
@@ -789,10 +789,10 @@
     <string name="backing_click_silence">Σίγαση κλικ</string>
     <string name="backing_hold">κρατημένο</string>
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
-    <string name="backing_groove">Ρυθμός</string>
+    <string name="backing_groove">Στιλ</string>
     <string name="backing_chart">Συγχορδίες</string>
-    <string name="backing_groove_and_tempo_show">Εμφάνιση ρυθμού και τέμπο</string>
-    <string name="backing_groove_and_tempo_hide">Απόκρυψη ρυθμού και τέμπο</string>
+    <string name="backing_groove_and_tempo_show">Εμφάνιση στιλ και τέμπο</string>
+    <string name="backing_groove_and_tempo_hide">Απόκρυψη στιλ και τέμπο</string>
     <string name="backing_view_visual">Οπτικά</string>
     <string name="backing_view_text">Κείμενο</string>
     <string name="backing_count_in">Μέτρημα εισόδου</string>
@@ -858,7 +858,7 @@
     <string name="backing_no_backing">Χωρίς συνοδεία</string>
     <string name="backing_sung_over_title">Τραγουδιέται πάνω σε</string>
     <string name="backing_sung_matching">Έχει τις συγχορδίες αυτού του μέρους</string>
-    <string name="backing_grids_groove">Ρυθμός του πλέγματος</string>
+    <string name="backing_grids_groove">Στιλ του πλέγματος</string>
     <string name="backing_own_bars">Δικά του μέτρα</string>
     <string name="backing_own_bars_description">Ένα πλέγμα από τις συγχορδίες αυτού του μέρους, που δεν εμφανίζεται στο τραγούδι, πάνω στο οποίο τραγουδιέται αυτό το μέρος και κάθε άλλο με τις ίδιες συγχορδίες και χωρίς συνοδεία.</string>
     <string name="backing_hidden">Δεν εμφανίζεται στο τραγούδι</string>
@@ -1274,12 +1274,12 @@
     <string name="field_problem_notation">Σημειογραφία: %1$s</string>
     <string name="field_problem_unknown_instrument">Το Campfire δεν γνωρίζει αυτό το όργανο, οπότε αυτό το κανάλι μένει σιωπηλό.</string>
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
-    <string name="field_problem_needs_newer_version">Αυτός ο ρυθμός χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει ο αυτόματος.</string>
-    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν στο πλέγμα του ρυθμού: ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
+    <string name="field_problem_needs_newer_version">Αυτό το στιλ χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει το αυτόματο.</string>
+    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν στο πλέγμα του στιλ: ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
     <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτόν τον ρυθμικό οπλισμό.</string>
-    <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε ο ρυθμός ακούγεται όπως είναι γραμμένος για 4/4.</string>
+    <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε το στιλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
     <string name="field_problem_unreadable_track">Αυτή η γραμμή δεν ονομάζει όργανο πριν από άνω και κάτω τελεία, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
-    <string name="field_problem_line_outside_groove">Αυτή η γραμμή βρίσκεται έξω από κάθε ρυθμό, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
+    <string name="field_problem_line_outside_groove">Αυτή η γραμμή βρίσκεται έξω από κάθε στιλ, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
     <string name="field_problem_unreadable_cell">Αυτό δεν είναι ούτε συγχορδία ούτε χτύπημα, οπότε εδώ ακούγεται σιωπή.</string>
     <string name="field_problem_repeat_left_open">Αυτό το |: δεν κλείνει ποτέ με :|, οπότε τα μέτρα μετά από αυτό ακούγονται μία φορά.</string>
     <string name="field_problem_repeat_without_start">Αυτό το :| δεν έχει |: πριν από αυτό, οπότε επαναλαμβάνει από την αρχή του πλέγματος ή από την προηγούμενη επανάληψη.</string>
@@ -1292,8 +1292,8 @@
     <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν τραγουδιέται πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
     <string name="field_problem_unknown_grid">Κανένα πλέγμα δεν έχει αυτό το όνομα, οπότε η συνοδεία παραλείπει αυτό το μέρος.</string>
     <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω απαντά ήδη σε αυτό το όνομα, οπότε τα μέρη που τραγουδιούνται πάνω του παίζουν εκείνο. Μετονομάστε ένα από τα δύο.</string>
-    <string name="field_problem_unknown_groove">Κανένας ρυθμός δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει ο αυτόματος.</string>
-    <string name="field_problem_shadowed_groove">Ένας ρυθμός πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτός δεν παίζει ποτέ. Μετονομάστε τον.</string>
+    <string name="field_problem_unknown_groove">Κανένα στιλ δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει το αυτόματο.</string>
+    <string name="field_problem_shadowed_groove">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονομάστε το.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>
@@ -1869,12 +1869,12 @@
     <string name="backing_groove_built_in">Ενσωματωμένα</string>
     <string name="backing_groove_yours">Δικά σας</string>
     <string name="backing_groove_from_songs">Από τραγούδια</string>
-    <string name="backing_groove_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένοι ρυθμοί. Οι ρυθμοί που αποθηκεύονται στην οθόνη Συνοδεία εμφανίζονται εδώ.</string>
-    <string name="backing_groove_yours_none_for_meter">Κανένας από τους ρυθμούς σας δεν είναι γραμμένος σε %1$s.</string>
-    <string name="backing_groove_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του ρυθμό.</string>
-    <string name="backing_groove_songs_none_for_meter">Κανένας ρυθμός τραγουδιού δεν είναι γραμμένος σε %1$s.</string>
-    <string name="backing_groove_search">Εύρεση ρυθμού</string>
-    <string name="backing_groove_no_search_results">Κανένας ρυθμός δεν ταιριάζει με αυτή την αναζήτηση.</string>
+    <string name="backing_groove_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένα στιλ. Τα στιλ που αποθηκεύονται στην οθόνη Συνοδεία εμφανίζονται εδώ.</string>
+    <string name="backing_groove_yours_none_for_meter">Κανένα από τα στιλ σας δεν είναι γραμμένο σε %1$s.</string>
+    <string name="backing_groove_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του στιλ.</string>
+    <string name="backing_groove_songs_none_for_meter">Κανένα στιλ τραγουδιού δεν είναι γραμμένο σε %1$s.</string>
+    <string name="backing_groove_search">Εύρεση στιλ</string>
+    <string name="backing_groove_no_search_results">Κανένα στιλ δεν ταιριάζει με αυτή την αναζήτηση.</string>
     <string name="backing_chart_from_song">Από τραγούδι…</string>
     <string name="backing_chart_from_song_title">Συγχορδίες από τραγούδι</string>
     <string name="backing_chart_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει πλέγμα συγχορδιών.</string>
@@ -1882,34 +1882,34 @@
     <string name="backing_save_as_new">Αποθήκευση ως νέου…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>
-    <string name="backing_new_groove">Νέος ρυθμός</string>
-    <string name="backing_save_as_new_title">Αποθήκευση ως νέου ρυθμού</string>
+    <string name="backing_new_groove">Νέο στιλ</string>
+    <string name="backing_save_as_new_title">Αποθήκευση ως νέου στιλ</string>
     <string name="backing_save_as_song_title">Αποθήκευση ως τραγουδιού</string>
     <string name="backing_groove_name">Όνομα</string>
     <string name="backing_groove_name_taken_title">Το «%1$s» υπάρχει ήδη</string>
-    <string name="backing_groove_name_taken">Η βιβλιοθήκη σας έχει ήδη ρυθμό με αυτό το όνομα. Αντικαταστήστε τον ή επιλέξτε άλλο όνομα.</string>
+    <string name="backing_groove_name_taken">Η βιβλιοθήκη σας έχει ήδη στιλ με αυτό το όνομα. Αντικαταστήστε το ή επιλέξτε άλλο όνομα.</string>
     <string name="backing_groove_another_name">Άλλο όνομα</string>
-    <string name="backing_groove_changed_title">Ο ρυθμός άλλαξε</string>
+    <string name="backing_groove_changed_title">Το στιλ άλλαξε</string>
     <string name="backing_groove_changed">Το «%1$s» άλλαξε από τότε που το επιλέξατε, μέσω συγχρονισμού από άλλη συσκευή. Αποθηκεύστε από πάνω ή κρατήστε και τα δύο αποθηκεύοντας το δικό σας ως νέο.</string>
     <string name="backing_groove_save_over">Αποθήκευση από πάνω</string>
-    <string name="backing_groove_saved">Ο ρυθμός αποθηκεύτηκε</string>
-    <string name="edit_groove">Επεξεργασία ρυθμού</string>
+    <string name="backing_groove_saved">Το στιλ αποθηκεύτηκε</string>
+    <string name="edit_groove">Επεξεργασία στιλ</string>
     <string name="groove_starting_point">Σημείο εκκίνησης</string>
     <string name="groove_from_scratch">Από το μηδέν</string>
-    <string name="groove_of_section">Ρυθμός – %1$s</string>
-    <string name="rename_groove">Μετονομασία ρυθμού</string>
-    <string name="song_groove_not_written">Το τραγούδι άλλαξε όσο επεξεργαζόσουν τον ρυθμό του, οπότε οι αλλαγές σου δεν αποθηκεύτηκαν.</string>
-    <string name="backing_groove_titled">Ρυθμός · %1$s</string>
-    <string name="backing_groove_edited">Ρυθμός · %1$s *</string>
+    <string name="groove_of_section">Στιλ – %1$s</string>
+    <string name="rename_groove">Μετονομασία στιλ</string>
+    <string name="song_groove_not_written">Το τραγούδι άλλαξε όσο επεξεργαζόσουν το στιλ του, οπότε οι αλλαγές σου δεν αποθηκεύτηκαν.</string>
+    <string name="backing_groove_titled">Στιλ · %1$s</string>
+    <string name="backing_groove_edited">Στιλ · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Ρυθμός του τραγουδιού</string>
+    <string name="backing_songs_groove">Στιλ του τραγουδιού</string>
     <string name="backing_groove_automatic">Αυτόματος</string>
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
-    <string name="song_details_backing_groove">Ρυθμός: %1$s</string>
-    <string name="song_details_backing_groove_choose">Επιλογή ρυθμού για αυτό το μέρος</string>
+    <string name="song_details_backing_groove">Στιλ: %1$s</string>
+    <string name="song_details_backing_groove_choose">Επιλογή στιλ για αυτό το μέρος</string>
     <string name="backing_groove_heard">Παίζει</string>
-    <string name="shortcut_backing_save">Αποθήκευση του ρυθμού</string>
-    <string name="shortcut_backing_save_as_new">Αποθήκευση του ρυθμού ως νέου</string>
-    <string name="backing_actions">Ενέργειες ρυθμού</string>
+    <string name="shortcut_backing_save">Αποθήκευση του στιλ</string>
+    <string name="shortcut_backing_save_as_new">Αποθήκευση του στιλ ως νέου</string>
+    <string name="backing_actions">Ενέργειες στιλ</string>
 </resources>
