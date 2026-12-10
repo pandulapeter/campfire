@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
@@ -115,7 +116,7 @@ internal fun VisualLyricLine(
                         Modifier
                     } else {
                         val onEditWords = { editing.start(line.line, 0) }.takeIf { areWordsEditable }
-                        Modifier.lyricLineSemantics(drawn, shown, line.line, placement, onEditWords, onChordClicked, onChordMoved, onChordRemoved)
+                        Modifier.lyricLineSemantics(drawn, shown, line.line, styles.lyrics.textDirection == TextDirection.Rtl, onEditWords, onChordClicked, onChordMoved, onChordRemoved)
                     },
                 )
                 .then(

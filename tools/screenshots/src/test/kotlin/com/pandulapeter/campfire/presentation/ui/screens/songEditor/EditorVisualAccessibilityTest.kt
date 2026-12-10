@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_attachment_
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_chord_move_left
 import com.pandulapeter.campfire.presentation.resources.visual_chord_move_right
 import com.pandulapeter.campfire.presentation.resources.visual_edit_words
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -53,7 +54,7 @@ import kotlin.test.assertTrue
 
 /**
  * The Visual pane's lines for a screen reader and a keyboard: a line's press types into its words and its actions move
- * and remove its chords a word at a time; Up and Down at a line's edge go on typing in the line above or below, across
+ * and remove its chords a word at a time, left and right as a right-to-left line is drawn; Up and Down at a line's edge go on typing in the line above or below, across
  * parts; and a part's pencil is a full touch target.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -77,6 +78,13 @@ internal class EditorVisualAccessibilityTest {
         customAction("Paper [G]boat on the river", text(Res.string.song_details_attachment_remove, "G"))
         save()
         assertTrue("\nPaper boat on the river\n" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
+    fun `a chord in a right to left line moves a word on to the left as soon as the line is drawn`() = runAccessibilityTest(HEBREW_SONG) {
+        customAction(HEBREW_LINE, text(Res.string.visual_chord_move_left, "G"))
+        save()
+        assertTrue("\nשלום [G]עולם\n" in songFile().readText(), songFile().readText())
     }
 
     @Test
@@ -137,8 +145,8 @@ internal class EditorVisualAccessibilityTest {
 
     private fun AppTestScope.songFile() = File(library, SONG_PATH)
 
-    private fun runAccessibilityTest(block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runAccessibilityTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
@@ -162,5 +170,7 @@ internal class EditorVisualAccessibilityTest {
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n{end_of_verse}\n\n" +
             "{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n"
+        const val HEBREW_LINE = "[G]שלום עולם"
+        val HEBREW_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$HEBREW_LINE\n{end_of_verse}\n"
     }
 }

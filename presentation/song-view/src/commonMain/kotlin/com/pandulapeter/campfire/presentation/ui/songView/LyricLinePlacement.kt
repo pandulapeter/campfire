@@ -17,7 +17,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * Where a drawn lyric line put its words and chords, for the gestures of the editor's Visual pane: filled in as the line
- * is laid out and drawn, read only by a gesture, never in composition, so a line drawn again recomposes nothing.
+ * is laid out and drawn, read only by a gesture or a drawing, never in composition (which runs before it is filled, and
+ * which nothing would run again once it is), so a line drawn again recomposes nothing.
  *
  * The words may be padded under a chord wider than they are ([SongLineWithChords]), so a place in the drawing is mapped
  * back to the line's own text by its chords: each chord's place in the padded text against its place in the written one,
