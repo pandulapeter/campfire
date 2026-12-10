@@ -30,6 +30,18 @@
 `documentation/BACKING_FORMAT.md`,
 `tools/screenshots/src/test/kotlin/com/pandulapeter/campfire/presentation/ui/screens/backing/BackingValueStripTest.kt`
 
+**Challenged:** amended — checked against `main` after lanes F and S: `BackingRole`, `stepTokens`, `roleNoteOf`,
+`stepMarkOf`, `stepWordOf`, `MELODIC_CHOICES`, the fixture's bass line, and the 15 languages' interval names all as
+quoted; the only exhaustive `when`s over `BackingRole` are `roleNoteOf`'s and `StepGridLabels`' two; every worked note
+checked against `placed` and `BASS_LOWEST`. Changed: (1) the strip at 360 dp: plan 47 counts each segment's 1 dp
+border, and so counted a strummed track's 14 segments leave `m` 23.4 − 4 − 1 = 18.4 dp, under its 18.7 dp at 200 %:
+it would ellipsize, so the strip's `labelSidePadding` goes from 2 dp to 1 dp (20.4 dp); (2) the arranger tests keep
+today's `roles` helper and its expectations (index-based checks like `roles("G/F")[3]` and the `C5`/`Csus4` rows would
+all shift) and add a `degrees` helper for the eight steps; (3) the specification is placed as lane F left it: after
+plan 16's **Holds across bar lines** paragraph, as a bold run-in paragraph like it, not a subsection; (4) plan 16's
+ties carry any role (`BackingSound.Strike.Role`), so a held `4` tied over another chord strikes that chord's fourth on
+the bar line: one test pins it.
+
 Runs in lane W after plans 47 and 48: 47's value strip (`StepValueStrip`) and long-press list, 48's track sheet, and
 the Text view's track-line row (`trackLineInsertions`) all list `stepChoicesOf`, so they take the new values with no
 change of their own, but 47's widths and its UI test are counted on today's nine and eleven values and are updated
@@ -172,11 +184,14 @@ Unchanged and stated in the docs: a bass's first sound on a chord change plays t
 - **How each picker gets them:** plan 47's strip lists `stepChoicesOf(track.instrument)` and its long-press list the
   same; plan 48's track sheet stamps the strip's current value; the Text view's track-line row
   (`trackLineInsertions`, `CaretContextInsertions.kt`) lists `stepChoicesOf` with `stepWordOf`. None needs a change.
-- **The strip's width at 360 × 640 dp** (plan 47: 328 dp of room, segments at most 48 dp, 2 dp side padding): melodic
-  328 / 12 = 27.3 dp a segment (was 36.4), strummed 328 / 14 = 23.4 dp (was 29.8). A token is one glyph: at 200 % text
-  `m`, the widest, is 18.7 dp after `SegmentedChoice`'s 75 % shrink, and 23.4 − 4 = 19.4 dp holds it; a digit is
-  narrower. So one row still fits without an ellipsis; check it in a render at 200 % (the UI test below asserts one
-  row). The segments are narrower than the grid's 33 dp cells; Material's touch-bounds expansion gives a touch between
+- **The strip's width at 360 × 640 dp** (plan 47: 328 dp of room, segments at most 48 dp, 2 dp side padding, each
+  segment's 1 dp border taken off its label's room): melodic 328 / 12 = 27.3 dp a segment (was 36.4), strummed
+  328 / 14 = 23.4 dp (was 29.8). A token is one glyph: at 200 % text `m`, the widest, is 18.7 dp after
+  `SegmentedChoice`'s 75 % shrink, and 23.4 − 4 − 1 = 18.4 dp does **not** hold it. So the strip's
+  `labelSidePadding` (plan 47's `SegmentedChoice` parameter, passed by `StepValueStrip`) goes from 2 dp to 1 dp:
+  23.4 − 2 − 1 = 20.4 dp holds `m`, and the melodic 27.3 dp segments keep 24.3. Update plan 47's sentence on the
+  padding in `ui/workbench/CLAUDE.md` / `controls/CLAUDE.md` where it names 2 dp. Check it in a render at 200 % on a
+  360 dp window, the guitar's strip (the UI test below asserts one row and no cut label). The segments are narrower than the grid's 33 dp cells; Material's touch-bounds expansion gives a touch between
   two segments to the nearer. Accepted: splitting the strip into two rows would cost 48 dp over the grid on every track.
 - The long-press list grows to 12 (14) rows: it scrolls, as it does today; it is the way to a value used once.
 
@@ -208,9 +223,10 @@ No other string changes (`backing_step_choice` formats "Second (2)").
 
 - The step table's row becomes:
 
-  > | `R` (`r`) `2` `3` `4` `5` `6` `7` `8` | one note of the chord: its root, second, third, fourth, fifth, sixth, seventh, or its root an octave up (see "Which note a step plays") |
+  > | `R` (`r`) `2` `3` `4` `5` `6` `7` `8` | one note of the chord: its root, second, third, fourth, fifth, sixth, seventh, or its root an octave up (see **Which note a step plays**) |
 
-- A new subsection after the step table and its paragraph, **"Which note a step plays"**:
+- A new paragraph after the step table's **Holds across bar lines** paragraph (plan 16's) and before the modifiers
+  paragraph ("A step token is one of these heads…"), a bold run-in as that one is, **Which note a step plays.**:
 
   > `R` is the chord's lowest note: a slash chord's bass. Every other step is counted from the chord's own root, upward
   > within the octave above it, so `R 2 3 4 5 6 7 8` rises; `8` is that root an octave up. The reader chooses the
@@ -251,12 +267,18 @@ No other string changes (`backing_step_choice` formats "Second (2)").
   `version 1 song reads as the format says` asserts `steps(style, 3)[0]` is `R 2 3 4 5 6 7 .` as `Note`s and a rest
   (its existing `steps(style, 3)[1][2]` still `ROOT`). Allowed now because no release has frozen the fixture; it is the
   release that freezes it with these tokens in it.
-- `BackingArrangerTest` (`roles` helper becomes `arrange(bars("| $chord |"), "bass: R 2 3 4 5 6 7 8")`, its existing
-  expectations gaining the three notes, bass from E1 so C is 36):
-  - `each role plays its note on a major chord`: C → `[36, 38, 40, 41, 43, 45, 48, 48]` (no seventh, so `7` is the
+- `BackingArrangerTest`: the `roles` helper (`bass: R 3 5 7 8`) and every test using it stay as they are (several
+  index into it, `roles("G/F")[3]`, and `C5` / `Csus4` list its five); a new helper beside it,
+  `private fun degrees(chord: String) = arrange(bars("| $chord |"), "bass: R 2 3 4 5 6 7 8").hits.map { it.hit.notes.single() }`
+  (bass from E1, so C is 36), for new tests:
+  - `every degree plays its note on a major chord`: C → `[36, 38, 40, 41, 43, 45, 48, 48]` (no seventh, so `7` is the
     octave).
   - minor: Am (A1 = 33) → `[33, 35, 36, 38, 40, 41, 45, 45]` (F the minor sixth).
   - seventh: G7 (G1 = 31) → `[31, 33, 35, 36, 38, 40, 41, 43]`.
+  - new `a fourth held over the bar line strikes the next chord’s fourth`: a guitar step track, which plan 16's
+    `tiedOverBarLines` ties, `guitar: 4 - - - | - . . .` over `| C | F |`: the tied piece struck on F's bar line is F's
+    fourth (B♭2, 46), not C's fourth held on and not F's root; a bass is left out (its first note on a change is the
+    root).
   - new `a diminished chord’s second and sixth are the minor ones`: Bdim (B1 = 35) → `2` 36, `6` 43.
   - new `a chord’s own second, fourth, and sixth win`: C9 `2` 38, Csus4 `4` 41 and `3` 36 (no third: the root),
     Dm6 (D2 = 38) `6` 47 (B), Cmaj7#11 `4` 42 and a chord with a minor sixth beside its fifth `6` 44 (use

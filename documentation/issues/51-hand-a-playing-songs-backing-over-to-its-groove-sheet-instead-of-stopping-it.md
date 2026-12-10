@@ -24,6 +24,20 @@
 `presentation/music/src/commonTest/kotlin/com/pandulapeter/campfire/presentation/ui/backing/SongGrooveEditingTest.kt`,
 `tools/screenshots/src/test/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songDetails/SongBackingTest.kt`
 
+**Challenged:** amended — checked against `main` after lanes F and S (every quoted snippet still matches). Three holes
+closed: (1) only a backing **on the engine** is handed over (`isOnEngine`, not `isPlaying`): one still being arranged
+under the song's playing click would have joined that click again in `apply` (`hasJoinedClick = true`) with
+`stopSound()` skipped, so the sheet's Stop left the click playing behind the sheet, `a9ddeddd9`'s case; nothing was
+heard yet, so it is stopped as before. (2) `isMovedAtBarLine` is cleared by **every** `apply` that hands the engine a
+loop (a start from silence too), else the first edit after such a start jumped the loop back to bar zero at the next
+bar line. (3) The heard beat is held at null from `takeOver` until the sheet's loop is heard: meanwhile the beats are
+the song's (bar 23 of the song read against the sheet's four-bar loop), which lit an arbitrary step, chord, and groove
+chip on the sheet; null shows the play mark's wait instead. The test note on `RecordingMetronome` was wrong (it counts
+`stops`). Traced and sound: Stop and close during the wait (`hasJoinedClick` false, `isTrackMixed` true: the engine
+stops), the screen left (`stopSound`, independent of `_song`), the app paused (unchanged), the sheet's track-mix swap
+in `start` (a from-the-next-beat update, which the engine makes wait with a pending bar-line change), and a song that
+ends by itself before the handover reaches the engine (`end()`, the sheet then shows Play).
+
 Runs in lane W after lane S has landed: plan 01 rewrites `SongGrooveEditing.start` / `close` (the serialized writes) and
 plan 07 adds `onNothingToPlay` to `BackingPlayer`'s constructor and to every test builder of it
 (`BackingPlayerTest`, `SongGrooveEditingTest.player()`, `SongBackingPlaybackTest.player()`, `BackingSessionTest`). Find
@@ -101,24 +115,45 @@ as a section's move does, which waits for its bar line.
    /**
     * Makes the backing that plays (or is being arranged) the groove editor's that takes it over (a song's groove sheet
     * opened over the song's backing): the next source it is handed plays from the next bar line at its first bar, looped,
-    * its [trackMix] heard, with no count-in, the clicks then its own layer, which its Stop stops. Nothing while none plays.
+    * its [trackMix] heard, with no count-in, the clicks then its own layer, which its Stop stops; [heardBeat] is null
+    * until that loop is heard. Nothing while none is on the engine.
     */
    fun takeOver() {
-       if (!_isPlaying.value) return
+       if (!isOnEngine) return
        println("Backing taken over")
        startBar = 0
        isPlayedOnce = false
        isTrackMixed = true
        hasJoinedClick = false
        isMovedAtBarLine = true
+       isAwaitingTakeOver = true
+       _heardBeat.value = null
    }
    ```
 
    `private var isMovedAtBarLine = false`, KDoc "Whether the next loop handed the engine comes in at the next bar line
-   rather than the next beat ([takeOver]); cleared once it does.". In `apply`, the on-engine branch becomes
-   `metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = isMovedAtBarLine)` followed
-   by `isMovedAtBarLine = false`; a start still being arranged (not on the engine) needs nothing: it starts from
-   silence at `startBar` 0 as any start does. `end()` resets `isMovedAtBarLine = false`.
+   rather than the next beat ([takeOver]); cleared by the first loop handed it.". In `apply`, the on-engine branch becomes
+   `metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = isMovedAtBarLine)`, and
+   `isMovedAtBarLine = false` is set in **both** branches once the engine has been handed the loop (the start branch
+   too: `takeOver` only runs on the engine, but the start path must never leave the flag for a later edit, which would
+   then jump the loop to bar zero at the next bar line). `end()` resets `isMovedAtBarLine` and `isAwaitingTakeOver`.
+
+   `private var isAwaitingTakeOver = false`, KDoc "Whether the beats heard are still the loop [takeOver] took over, not
+   the one handed the engine from the next bar line: until then they name bars of another loop, so [heardBeat] stays
+   null.". In `startFollowingBeats`, before setting `_heardBeat`:
+
+   ```kotlin
+   if (isAwaitingTakeOver) {
+       // The beats are the song's until the sheet's loop, waiting for its bar line, is heard.
+       if (isMovedAtBarLine || (metronome.playback.value as? MetronomePlayback.Playing)?.pendingPattern != null) return@collect
+       isAwaitingTakeOver = false
+   }
+   ```
+
+   The engine sets `pattern` (and clears `pendingPattern`) before it emits that bar line's first beat, and an edit
+   made meanwhile replaces the pending pattern without un-pending it (`MetronomeEngine.updatePlaying`), so the gate
+   opens on the sheet loop's first bar. While `heardBeat` is null and the player plays, the sheet's play mark shows its
+   wait, as before a start's first beat.
    - `hasJoinedClick = false`: a song's backing that joined the song's playing click would otherwise leave that click
      playing after the sheet's Stop, with the dock covered and nothing to stop it, the case `a9ddeddd9` closed. Under
      the sheet the clicks are the backing's layer, toggled by its click button, stopped by its Stop.
@@ -131,11 +166,12 @@ as a section's move does, which waits for its bar line.
    ```kotlin
    /**
     * Lets go of the backing of [fileName] without stopping it, for the groove sheet that takes it over
-    * ([BackingPlayer.takeOver]): the page lights nothing of it any more. Answers whether it played; nothing where
-    * another song's does.
+    * ([BackingPlayer.takeOver]): the page lights nothing of it any more. Answers whether it was handed over: only one
+    * the engine plays, heard or counting in; one still being arranged has nothing to go on from, and another song's is
+    * not this one's.
     */
    fun handOver(fileName: String): Boolean {
-       if (_song.value != fileName || !player.isPlaying.value) return false
+       if (_song.value != fileName || !player.isOnEngine) return false
        println("Song backing handed to the groove sheet")
        _song.value = null
        _pending.value = null
@@ -162,9 +198,9 @@ as a section's move does, which waits for its bar line.
    }
    ```
 
-   KDoc: "Opens the groove sheet as [opening] says. A backing its song plays is handed over to the sheet, whose loop
-   plays on from the next bar line ([SongBackingPlayback.handOver]); otherwise the song's click, which the sheet covers
-   the dock of and has no control to stop, is stopped."
+   KDoc: "Opens the groove sheet as [opening] says. A backing its song plays on the engine is handed over to the sheet,
+   whose loop plays on from the next bar line ([SongBackingPlayback.handOver]); otherwise that backing (one still being
+   arranged) and the song's click, which the sheet covers the dock of and has no control to stop, are stopped."
 
 4. **`SongGrooveEditing.start`**: where the player plays as the sheet opens (only a handed-over backing can, since
    `openGrooveSheet` stopped anything else), hear the sheet's draft once it is read, before a starting point is made:
@@ -217,15 +253,21 @@ Unit (`./gradlew :presentation:music:desktopTest --tests "*BackingPlayerTest*" -
   `player.start(BackingSource(text = draft("C . . . | G . . . | F . . .")), startBar = 2, isPlayedOnce = true,
   isTrackMixed = false)`, `player.takeOver()`, `player.update(BackingSource(text = draft("Am . . .")))`: the last of
   `metronome.updates` has `fromNextBar == true`, `accompaniment.startBar == 0`, `accompaniment.isPlayedOnce == false`;
-  `metronome.starts.size == 1`; a further `update` is `fromNextBar == false`. A `takeOver()` with nothing playing does
-  nothing (no update, `isPlaying` false).
+  `metronome.starts.size == 1`; a further `update` is `fromNextBar == false`. A `takeOver()` with nothing playing, or
+  with a start still being arranged (an arranger that suspends, as the existing pending-start tests hold one), does
+  nothing: no update, and the start once arranged is a plain one whose next `update` is `fromNextBar == false`.
+- `BackingPlayerTest`, `a taken over backing’s heard beat waits for its own loop`: started and a beat emitted
+  (`heardBeat` set), `takeOver()`: `heardBeat` null; a beat emitted before the next `update` leaves it null; with
+  `metronome.playback` set to a `Playing` whose `pendingPattern` is the pattern just handed, a beat leaves it null;
+  set back to `Playing(pattern)` (no pending), the next beat is the heard beat.
 - `BackingPlayerTest`, `a taken over backing that joined a click stops the engine with its stop`: the metronome playing
   a click first (as the existing join tests set it), `start` joins (`hasJoinedClick`), `takeOver()`, `update(…)`,
   `stop()`: the metronome is stopped, not updated back to the click pattern.
 - `SongBackingPlaybackTest`, `handing the song’s backing over lets go of the song and keeps it playing`: `play("song.cho",
   text, playback, chorus)`, then `handOver("song.cho")` is true, `song.value` and `pending.value` are null,
-  `player.isPlaying.value` is true and `metronome.playback.value` still `Playing` (`RecordingMetronome` records no stops; its playback turns `Stopped` on one); `handOver("other.cho")` on a playing song is false and changes
-  nothing; `handOver` with nothing playing is false.
+  `player.isPlaying.value` is true, `metronome.stops == 0`, and `metronome.playback.value` still `Playing`;
+  `handOver("other.cho")` on a playing song is false and changes nothing; `handOver` with nothing playing is false, and
+  so is one while the song's backing is still being arranged (`isOnEngine` false).
 - `SongGrooveEditingTest`, `a sheet opened over the song’s backing playing takes it over from the next bar line`: a
   `player()` started with `player.start(SongBackingPlayback.sourceOf(text, playback), startBar = 2, isPlayedOnce = true,
   isTrackMixed = false)` (the helper's playback), then `editing(groove = "Pad", player = player)`: `metronome.starts.size

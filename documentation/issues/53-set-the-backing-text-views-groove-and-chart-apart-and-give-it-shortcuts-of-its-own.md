@@ -12,6 +12,7 @@
 **Kind:** ux  ·  **Severity:** medium  ·  **Platforms:** all
 **Files:**
 `presentation/song-view/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/workbench/BackingTextPane.kt`,
+`presentation/song-view/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/workbench/BackingTextEditing.kt`,
 `presentation/song-view/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/chordProField/ChordProTextField.kt`,
 `presentation/song-view/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/chordProToolbar/EditorShortcuts.kt` (new),
 `presentation/song-view/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/chordProToolbar/EditorToolbar.kt`,
@@ -22,6 +23,18 @@
 `presentation/feature-editor/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songEditor/LoadedSongEditor.kt`,
 `presentation/feature-backing/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/backing/CLAUDE.md`,
 `tools/screenshots/src/test/kotlin/com/pandulapeter/campfire/presentation/ui/screens/backing/BackingTextTest.kt`
+
+**Challenged:** amended — checked against `main` after lane S: `BackingTextPane` already hands the rows
+`editing.whole.state` and `editing.whole.typingRequest` (04), and the rows, their groups, and the Backing menu are as
+the tables list them. Changed: (1) the Key change probe is settled by reading the code: `backingLoopOf` reads the
+draft through `ChordProTransposer.transpose` (`BackingLoop.kt`), which moves each part by the `{transpose}` in force
+there (`isModulated`, `rewriteBy(semitones + offset)`), so a key change is heard and **Key change stays**; (2) with the
+formatting keys gone, `BackingTextEditing.active` has no other reader and goes, with the sentences that name it
+(`BackingTextPane`'s and `BackingTextEditing`'s KDoc, `ui/screens/backing/CLAUDE.md`'s "B, I, and U" and "only the
+formatting keys act on the field that last held the caret"); (3) `BackingTextTest`'s `showShortcuts()` helper, which
+other tests call, waits for Title, which the backing's set drops: it waits for Tempo. The band adds no height (the
+360 × 640 dp budget is unchanged), the chart still runs under the navigation bar, and `SettingsSectionTitle` draws no
+background of its own, so the groove's heading sits on the band.
 
 **Runs after lane S's plans 04, 05, and 06**, which change this code first: 04 points the rows at `BackingWholeDraft`
 (`EditorToolbar(textFieldState = whole.state, typingRequest = whole.typingRequest, …)`) and starts `activeArea` on Chart,
@@ -110,7 +123,7 @@ What the Text view shows today, and what it keeps:
 | More details (subtitle, composer, lyricist, arranger, album, year, copyright, duration, cover) | drop | the same |
 | Key | keep | the chart's key, which From a song… copies and the chord suggestions read |
 | Capo | drop | the Backing screen plays the draft at its written pitch (`BackingSource`'s default pitch): a `{capo}` there moves nothing |
-| Key change (`{transpose}`) | keep, if played | a modulation in the chart; check first with a throwaway probe (`backingLoopOf` of a two-grid draft with `{transpose: 2}` between them): `BackingLoop` transposes by `source.pitch` only, so if the second grid's chords sound unmoved the backing ignores it, and Key change is dropped like Capo |
+| Key change (`{transpose}`) | keep | a modulation in the chart, which the backing plays: `backingLoopOf` reads the draft through `ChordProTransposer.transpose`, which moves each part by the `{transpose}` in force there |
 | Tempo | keep | the backing's tempo, and a tempo change at the caret's grid |
 | Time signature | keep | the chart's meter, and a meter change |
 | Tag, Language, Link | drop | a draft is no library song to tag, translate, or link |
@@ -132,12 +145,16 @@ What the Text view shows today, and what it keeps:
 | Bold, Italic, Underline | drop | no lyrics to format |
 | Intro … Outro, Repeat chorus, Named section | drop | lyric sections; a chart's sections are its grids, named by the grid's own Section name |
 
-So `BACKING` shows, first row: `Key · Key change · Tempo · Time signature | Grid ▾ · Backing ▾` (Key change only if the
-probe keeps it); second row on a plain
+So `BACKING` shows, first row: `Key · Key change · Tempo · Time signature | Grid ▾ · Backing ▾`; second row on a plain
 line: `Chord · Chord shape ▾`. Both rows stay (the second is where every caret context appears).
 
 The formatting keys go with their buttons: in `BackingTextPane` drop `.editorFormattingShortcuts(…)` from the column's
 modifier (Ctrl / Cmd + B, I, U then do nothing there, as no button offers them). The search and the undo keys stay.
+`BackingTextEditing.active` was read only by those keys: remove it (keep `activeArea`, which the folding and the
+search's fallback read), and the sentences naming it: `BackingTextPane`'s KDoc ("and its keys: the search's, the
+formatting's, and undo and redo" loses the formatting's; "the formatting keys act on the field that last held the
+caret ([BackingTextEditing.active])" goes), `BackingTextEditing`'s class KDoc (which field "is the [active] one"
+becomes which area last held the caret, `activeArea`), and `ui/screens/backing/CLAUDE.md` (below).
 
 `EditorToolbar`'s class KDoc gains a paragraph for `shortcuts`; the `@param` list names it. No string is added or
 removed.
@@ -147,7 +164,9 @@ removed.
 - `ui/screens/backing/CLAUDE.md`, the Text bullet: "Groove over Chart, each headed by its name (`BackingPart`)" gains
   ", the groove's part on a tinted band (`surfaceContainerLow`, edge to edge, the field's fades into it), the chart's on
   the page", and "its Shortcuts rows over them" gains "(the backing's set, `EditorShortcuts.BACKING`: Key, Key change,
-  Tempo, Time signature, Grid, Backing; Chord and Chord shape on a plain line; every caret context; no formatting keys)".
+  Tempo, Time signature, Grid, Backing; Chord and Chord shape on a plain line; every caret context; no formatting keys)";
+  its keys' list "Ctrl / Cmd + F and R, F3, B, I, and U, and Undo and Redo" loses "B, I, and U", and "only the
+  formatting keys act on the field that last held the caret (Chart at first, `BackingTextEditing.active`)" goes.
 - `ui/chordProToolbar/CLAUDE.md`, "The Shortcuts rows": a bullet "Two sets (`EditorShortcuts`): the song editor's, every
   directive; the Backing Text view's, only what a groove and a chart are written with (the list in `EditorShortcuts`'
   KDoc or `EditorToolbar`'s); the caret contexts are the same in both."
@@ -160,7 +179,9 @@ UI, `BackingTextTest` (`./gradlew :tools:screenshots:test --tests "*BackingTextT
   (plan 04 already rewrote its middle to assert where Title and Tempo land): rename it to "Text has the backing's
   Shortcuts rows and its search and a Shortcuts button writes into the draft"; its fold check waits for Tempo
   (`song_editor_insert_tempo`) instead of Title; press Key and Tempo where plan 04 pressed Title and Tempo, asserting
-  one `{key:` and one `{tempo:` in the Chart field.
+  one `{key:` and one `{tempo:` in the Chart field (and none in the Groove field, as plan 04's assertion has it for
+  Title and Tempo). The private `showShortcuts()` helper, which the other tests of the file call, likewise waits for
+  Tempo (`song_editor_insert_tempo`, outside a popup) instead of Title.
 - New `the backing's Shortcuts leave out what a draft never uses`: Shortcuts shown, none of Title, Artist, Capo, Tag,
   the Tab menu (`song_editor_section_tab`), Bold (`song_editor_format_bold`), or Verse (`song_editor_section_verse`)
   exists; Key, Grid (`song_editor_section_grid`), Backing (`Res.string.backing`), and Chord exist. The song editor's

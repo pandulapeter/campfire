@@ -174,6 +174,9 @@ Dropped: none. Plan 16 was written from the owner's report during the challenge 
 across the loop's wrap; the engine needs no change, and no shipped groove or fixture opens a bar on a hold).
  Plan 49 (the owner's request, written and challenged the same way): amended (the picked song is held as picked, so a
 sync cannot empty the checklist; the two sheets' closes on Take; rows keep the chart's numbering).
+Plans 51, 52, and 53 (the owner's reports during execution) were challenged after lanes F and S landed: all three
+amended (51 hands over only a backing on the engine; 52 narrows the value strip's label padding; 53 keeps Key change
+and drops `BackingTextEditing.active`).
 
 ## Checked and found solid
 
