@@ -30,7 +30,7 @@ Then `START=$(git rev-parse HEAD)`.
 | E | `START` | 23, 24, 25 |
 | F | `START` | 10, 11, 12, 14, 37, 13, 16, 15 |
 | S | `START` | 01, 02, 07, 03, 35, 04, 05, 06 |
-| W | `main` once E, F, and S have landed | 20, 21, 22, 36, 39, 41, 42, 44, 47, 48, 50, 38, 40, 43, 45, 49, 46 |
+| W | `main` once E, F, and S have landed | 20, 21, 22, 36, 39, 41, 42, 44, 47, 48, 52, 50, 51, 38, 40, 43, 45, 49, 46, 53 |
 
 `git worktree add .claude/worktrees/lane-<x> -b lane-<x> <cut>`; E, F, and S are spawned in one message, one
 `general-purpose` subagent each on the most capable model; W when the three have landed. At most two Gradle builds run

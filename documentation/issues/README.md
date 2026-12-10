@@ -95,6 +95,9 @@ faster way to fill the step grid than a list opened on every cell (plans 47 and 
 | 48 | Put a track's current value on every step or beat, or clear it, from its sheet | low | W |
 | 49 | Pick which sections of a song's chart From a song… takes | medium | W |
 | 50 | Hide the Backing screen's library writes in read only mode | low | W |
+| 51 | Hand a song's playing backing over to its groove sheet instead of stopping it | medium | W |
+| 52 | Add the second, fourth, and sixth as groove steps (`2` `4` `6`) | medium | W |
+| 53 | Set the Backing Text view's Groove and Chart apart, and give it Shortcuts of its own | medium | W |
 
 ## Lanes
 
@@ -103,15 +106,17 @@ faster way to fill the step grid than a list opened on every cell (plans 47 and 
 | E | the engine | 23 → 24 → 25 | `libs/metronome/**` |
 | F | the format | 10 → 11 → 12 → 14 → 37 → 13 → 16 → 15 | `libs/chordpro/**`, `documentation/BACKING_FORMAT.md`, in `presentation/music/.../ui/backing`: `BackingFeel.kt`, `BackingSounds.kt`, `BackingHeldChords.kt`, `BackingTiedBars.kt` (new), `BackingArranger.kt`, `BackingLoopGrooves.kt`, `SongGrooves.kt`; for 15 alone `GrooveNameSheet.kt`, `GrooveSavingHost.kt`, `SongGrooveSheet.kt` (workbench) and `chordProField/FieldProblemReason.kt` |
 | S | state and hosts | 01 → 02 → 07 → 03 → 35 → 04 → 05 → 06 | the rest of `presentation/music/.../ui/backing`, `MetronomeController.kt`, `presentation/state/**`, `presentation/feature-editor/**`, `presentation/feature-song-details/**`, `presentation/feature-backing/**` (the Text view), `chordProField/TypingRequest.kt`, `chordProToolbar/**` |
-| W | the workbench | 20 → 21 → 22 → 36 → 39 → 41 → 42 → 44 → 47 → 48 → 50 → 38 → 40 → 43 → 45 → 49 → 46 | `presentation/song-view/.../ui/workbench`, `ui/chart`, `ui/groovePicker`, `ui/visual`, `presentation/design-system/**`, and what its plans name elsewhere |
+| W | the workbench | 20 → 21 → 22 → 36 → 39 → 41 → 42 → 44 → 47 → 48 → 52 → 50 → 51 → 38 → 40 → 43 → 45 → 49 → 46 → 53 | `presentation/song-view/.../ui/workbench`, `ui/chart`, `ui/groovePicker`, `ui/visual`, `presentation/design-system/**`, and what its plans name elsewhere |
 
 E, F, and S run in parallel from the same start. **W is cut from `main` after F and S have landed**: 36 calls 15's
 `isReservedName`, 21 reads the arranger after 13 and 16, 46 and 50 edit `EditorBackingPage.kt` and
-`BackingScreen.kt` after 03 and 35, and 40 relies on 37.
+`BackingScreen.kt` after 03 and 35, 40 relies on 37, 51 builds on 01's `SongGrooveEditing` and 07's `BackingPlayer`, 52
+on lane F's format files, and 53 on 04, 05, and 06's Text view. Within W, 52 follows 47 and 48 (their strip, list, and
+sheet list the new steps), and 53 comes last.
 
 **Merge order: E, F, S, W.** E touches nothing the others do; F is what S and W build on; W touches the most shared UI.
 
-**Shared files:** the 15 `strings.xml` (F: 15; S: 07, 35; W: 36, 38, 45, 47, 48), each lane adding its keys inside the
+**Shared files:** the 15 `strings.xml` (F: 15; S: 07, 35; W: 36, 38, 45, 47, 48, 52), each lane adding its keys inside the
 backing group and never reordering; `presentation/music/.../ui/backing/CLAUDE.md` (F and S, different paragraphs); a
 conflict is merged keeping every key and sentence of both sides. File size budgets to keep: `MetronomeEngine.kt` is at
 500 lines (23 moves the renderer's keeping to `RendererKeeper.kt`), `WebAudioOutput.kt` must stay within 500 after 24
@@ -146,6 +151,8 @@ recommended (UI and internal choices), as are the two rows without a plan.
 | 36 | Managing library grooves | a menu on the picker's Yours rows |
 | 47 | Filling the step grid faster | a strip of the track's values; a tap stamps the current one |
 | 50 | The Backing screen in read only mode | hide its saves and the rows' Rename and Delete |
+| 51 | Where a song's backing handed to its groove sheet picks up | the next bar line, at the sheet loop's first bar (taken as recommended, a UI choice) |
+| 52 | Which pitch `2` `4` `6` play | the chord's own, else a default by its quality, never the key; a minor chord's sixth the minor one (the owner, 2026-12-10) |
 | — | Desktop output latency (about 100 ms on the JVM's mixer) | accept and document; no plan |
 | — | Linking the website's help pages from the app | not in this sweep; the owner's call |
 | 43 | The development note inside the hint card loses its warning look while the hint shows | as planned, unless the owner minds |
