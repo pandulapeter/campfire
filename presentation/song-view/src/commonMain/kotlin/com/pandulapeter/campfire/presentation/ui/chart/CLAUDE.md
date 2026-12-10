@@ -19,7 +19,8 @@ them to its draft and player); they live here so that an interactive editor of a
   bar per cell, wrapping, then Add bar after its last (holding the chord the section ends on; a fifth bar starts a row,
   as a chart prints). Repeat signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the
   reader's notation, written in the standard one.
-- **A section's head** (its label, else "Section 2"; the times it plays, the pass heard while it plays; under them a
+- **A section's head** (in the raised pill song details heads a section by: its label, else "Section 2"; the times it
+  plays, the pass heard while it plays; under the pill a
   groove it plays other than the song's, and its own tempo and time signature, "90 BPM · 3/4") is no button: its
   pencil, at the same place on every card, opens its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
   the kind's name written as the label in the reader's language, since a label is the player's words, and Other, the

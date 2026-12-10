@@ -61,7 +61,8 @@ internal fun SectionHeaderPill(
     }
 }
 
-private val HEADER_ELEVATION = 2.dp
+/** How far a header pill is raised off its page. */
+internal val HEADER_ELEVATION = 2.dp
 
 /** Inside a header pill around its name, which is also how far the pill reaches out of its column to the left. */
 internal val HEADER_HORIZONTAL_PADDING = 12.dp

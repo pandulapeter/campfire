@@ -24,6 +24,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,7 +59,10 @@ import com.pandulapeter.campfire.presentation.resources.ic_edit
 import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.DragHandle
+import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
+import com.pandulapeter.campfire.presentation.ui.songView.HEADER_ELEVATION
+import com.pandulapeter.campfire.presentation.ui.songView.HEADER_HORIZONTAL_PADDING
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -89,8 +94,9 @@ internal fun DraggedSection(
 }
 
 /**
- * A section's name over its bars: the times it plays beside it where it plays more than once (the pass heard, while it
- * plays), an eye crossed out before it where it is hidden ([isHidden]), under it its [notes], the [groove] it plays
+ * A section's name over its bars, in the pill song details heads a section by: the times it plays beside it where it
+ * plays more than once (the pass heard, while it plays), an eye crossed out before it where it is hidden ([isHidden]),
+ * how far it has played filling the pill ([progress], null where nothing plays it), under the pill its [notes], the [groove] it plays
  * where that is not the song's, and its [timing] where it has a tempo or a time signature of its own, the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
  * that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars. Lit while
  * one of its bars is heard. At most [maxWidth] wide, so that in a wide window the pencil stays by the name.
@@ -108,6 +114,7 @@ internal fun SectionHead(
     isReorderable: Boolean,
     isHidden: Boolean,
     notes: List<String>,
+    progress: State<Float?>?,
     onEdit: () -> Unit,
     maxWidth: Dp = Dp.Unspecified,
 ) = Row(
@@ -136,6 +143,7 @@ internal fun SectionHead(
         isLit = isLit,
         isHidden = isHidden,
         notes = notes,
+        progress = progress,
     )
     CampfireIconButton(
         // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil is the
@@ -150,8 +158,9 @@ internal fun SectionHead(
 }
 
 /**
- * The name and the times it plays, then the [notes], the groove, and the [timing] (a tempo and a time signature of its
- * own) under them, read as one heading. It is no button: in a
+ * The name and the times it plays in a raised pill, as song details heads a section, filled as far as the section has
+ * played ([progress]), then the [notes], the groove, and the [timing] (a tempo and a time signature of its own) under
+ * it, read as one heading. It is no button: in a
  * section's head its long press lifts the section (the caller's [modifier]), and the pencil after it opens the sheet. A
  * row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
@@ -166,6 +175,7 @@ internal fun SectionName(
     isHidden: Boolean = false,
     notes: List<String> = emptyList(),
     timing: String? = null,
+    progress: State<Float?>? = null,
     isMerged: Boolean = true,
 ) = Column(
     modifier = modifier
@@ -175,40 +185,19 @@ internal fun SectionName(
     verticalArrangement = Arrangement.Center,
 ) {
     val colors = MaterialTheme.colorScheme
-    val color by animateColorAsState(if (isLit) colors.primary else colors.onSurface, MaterialTheme.motionScheme.defaultEffectsSpec())
-    val timesPlayed = stringResource(Res.string.backing_section_times)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Surface(
+        // Room for the pill's shadow, and between the pill and the lines under it.
+        modifier = Modifier.padding(vertical = 4.dp),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surfaceContainerHigh,
+        shadowElevation = HEADER_ELEVATION,
     ) {
-        if (isHidden) {
-            Icon(
-                modifier = Modifier.size(18.dp),
-                painter = painterResource(Res.drawable.ic_visibility_off),
-                contentDescription = null,
-                tint = colors.onSurfaceVariant,
-            )
-        }
-        Text(
-            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-            text = title,
-            style = nameStyle(title, MaterialTheme.typography.titleSmall),
-            color = color,
-        )
-        if (passes != null && passes > 1) {
-            Text(
-                modifier = Modifier.semantics {
-                    contentDescription = timesPlayed
-                    stateDescription = passes.toString()
-                },
-                text = if (litPass != null) {
-                    stringResource(Res.string.backing_section_pass, litPass, passes)
-                } else {
-                    stringResource(Res.string.backing_section_passes, passes)
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = color,
-            )
+        Row(
+            modifier = Modifier.sectionPlayProgress(progress).padding(horizontal = HEADER_HORIZONTAL_PADDING, vertical = HEADER_VERTICAL_PADDING),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden)
         }
     }
     notes.forEach { note ->
@@ -216,6 +205,49 @@ internal fun SectionName(
     }
     FoldingLine(text = groove)
     FoldingLine(text = timing)
+}
+
+/** What a section's pill holds: the eye crossed out of a hidden one, its name, and the times it plays, lit while heard. */
+@Composable
+private fun RowScope.SectionPillContent(
+    title: String,
+    passes: Int?,
+    litPass: Int?,
+    isLit: Boolean,
+    isHidden: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val color by animateColorAsState(if (isLit) colors.primary else colors.onSurface, MaterialTheme.motionScheme.defaultEffectsSpec())
+    val timesPlayed = stringResource(Res.string.backing_section_times)
+    if (isHidden) {
+        Icon(
+            modifier = Modifier.size(18.dp),
+            painter = painterResource(Res.drawable.ic_visibility_off),
+            contentDescription = null,
+            tint = colors.onSurfaceVariant,
+        )
+    }
+    Text(
+        modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+        text = title,
+        style = nameStyle(title, MaterialTheme.typography.titleSmall),
+        color = color,
+    )
+    if (passes != null && passes > 1) {
+        Text(
+            modifier = Modifier.semantics {
+                contentDescription = timesPlayed
+                stateDescription = passes.toString()
+            },
+            text = if (litPass != null) {
+                stringResource(Res.string.backing_section_pass, litPass, passes)
+            } else {
+                stringResource(Res.string.backing_section_passes, passes)
+            },
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
+        )
+    }
 }
 
 /** A line of a head under its name, folding in and out with [text], which it keeps while it folds away. */

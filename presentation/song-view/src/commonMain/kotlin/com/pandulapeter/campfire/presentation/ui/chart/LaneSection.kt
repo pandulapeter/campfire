@@ -76,7 +76,7 @@ internal fun LaneSection(
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
     Column(modifier = Modifier.fillMaxWidth().dimmedOncePlayed(isPlayed)) {
         SectionHead(
-            modifier = headModifier.sectionPlayProgress(progress),
+            modifier = headModifier,
             handleModifier = handleModifier,
             title = sectionTitleOf(section, index),
             passes = section.passes,
@@ -91,6 +91,7 @@ internal fun LaneSection(
             } else {
                 emptyList()
             },
+            progress = progress,
             onEdit = { onSectionClicked(index) },
         )
         SectionBars(

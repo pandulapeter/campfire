@@ -95,6 +95,7 @@ internal fun VisualLyricPart(
             gridTitle == null -> listOf(stringResource(Res.string.backing_no_backing))
             else -> listOf(textResource(Res.string.backing_sung_over, gridTitle))
         },
+        progress = null,
         onEdit = { actions.onPartClicked(part.block) },
         maxWidth = PART_HEAD_MAX_WIDTH,
     )
