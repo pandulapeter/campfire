@@ -18,7 +18,9 @@ import com.pandulapeter.campfire.chordpro.backing.BackingTrackLayout
 import com.pandulapeter.campfire.chordpro.backing.BackingTrackLines
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretDirectives.Kind
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.Written
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
@@ -104,10 +106,9 @@ public object ChordProCaretTracks {
      */
     public fun grooveLineFor(text: String, caret: Int): Int? {
         val blocks = blocksOf(text)
-        val line = text.substring(0, caret.coerceIn(0, text.length)).count { it == '\n' }
+        val line = lineOf(text, caret.coerceIn(0, text.length))
         val block = blocks.lastOrNull { line >= it.grooveLine && line <= it.lastLine } ?: blocks.firstOrNull() ?: return null
-        val start = lineStartOf(text, block.grooveLine)
-        return text.indexOf('\n', start).takeIf { it >= 0 } ?: text.length
+        return ChordProLineOffsets.lineEndOf(text, ChordProLineOffsets.lineStartOf(text, block.grooveLine))
     }
 
     private fun trackAdded(text: String, block: Block, instrument: String): Written {
@@ -129,7 +130,7 @@ public object ChordProCaretTracks {
         val track = trackOf(directive) ?: return null
         val fill = blocksOf(text).firstOrNull { block -> block.tracks.any { it.index == directive.line } }?.tracks?.firstOrNull { it.track.fills(track) }
         if (fill != null) {
-            val lineStart = lineStartOf(text, fill.index)
+            val lineStart = ChordProLineOffsets.lineStartOf(text, fill.index)
             val steps = ChordProCaretDirectives.onLine(text, lineStart)?.part(null)
             return Written(text, steps?.start ?: lineStart)
         }
@@ -151,29 +152,32 @@ public object ChordProCaretTracks {
     private fun lineAdded(text: String, columnOf: Int, at: Int, track: BackingTrack): Written {
         val column = BackingTrackLines.stepsColumn(lineAt(text, columnOf)) ?: 0
         val line = BackingTrackLines.write(track, column)
-        val offset = lineStartOf(text, at)
-        val isAppended = offset >= text.length && text.isNotEmpty() && !text.endsWith('\n')
-        val written = if (isAppended) "\n$line" else "$line\n"
-        val lineStart = if (isAppended) offset + 1 else offset
+        val offset = ChordProLineOffsets.lineStartOf(text, at)
+        val separator = ChordProLines.lineSeparatorOf(text)
+        val isAppended = offset >= text.length && text.isNotEmpty() && !ChordProLines.endsWithLineBreak(text)
+        val written = if (isAppended) "$separator$line" else "$line$separator"
+        val lineStart = if (isAppended) offset + separator.length else offset
         val edited = text.replaceRange(offset, offset, written)
         val steps = ChordProCaretDirectives.onLine(edited, lineStart)?.part(null)
         return Written(edited, steps?.start ?: lineStart)
     }
 
     private fun lineAt(text: String, line: Int): String {
-        val start = lineStartOf(text, line)
-        return text.substring(start, text.indexOf('\n', start).takeIf { it >= 0 } ?: text.length)
+        val start = ChordProLineOffsets.lineStartOf(text, line)
+        return text.substring(start, ChordProLineOffsets.lineEndOf(text, start))
     }
 
-    /** Where the written line [line] starts, the text's end past its last. */
-    private fun lineStartOf(text: String, line: Int): Int {
-        var offset = 0
-        repeat(line) {
-            val next = text.indexOf('\n', offset)
-            if (next < 0) return text.length
-            offset = next + 1
+    /** The written line [offset] stands on: the number of line breaks that end before it. */
+    private fun lineOf(text: String, offset: Int): Int {
+        var line = 0
+        var end = ChordProLineOffsets.lineEndOf(text, 0)
+        while (end < text.length) {
+            val next = end + ChordProLineOffsets.lineBreakLengthAt(text, end)
+            if (next > offset) break
+            line++
+            end = ChordProLineOffsets.lineEndOf(text, next)
         }
-        return offset
+        return line
     }
 
     /**

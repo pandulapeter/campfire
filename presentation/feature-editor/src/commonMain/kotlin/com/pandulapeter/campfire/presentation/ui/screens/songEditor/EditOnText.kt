@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 
 /**
@@ -19,28 +20,10 @@ import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
  * history, and the field typed into once shown. Gives back the panes to show.
  */
 internal fun EditorFocus.editOnText(textFieldState: TextFieldState, line: Int): EditorPanes {
-    val offset = lineStartOf(textFieldState.text, line)
+    val offset = ChordProLineOffsets.lineStartOf(textFieldState.text, line)
     textFieldState.edit { selection = TextRange(offset) }
     typesWhenFieldShown = true
     return EditorPanes.EDIT
-}
-
-/**
- * The offset the written line [line] of [text] starts at, every line break (`\n`, `\r\n`, a lone `\r`) ending one, as
- * the song's lines are counted; the text's end where it has fewer lines.
- */
-internal fun lineStartOf(text: CharSequence, line: Int): Int {
-    var offset = 0
-    var counted = 0
-    while (counted < line) {
-        if (offset >= text.length) return text.length
-        when (text[offset]) {
-            '\n' -> counted++
-            '\r' -> if (text.getOrNull(offset + 1) != '\n') counted++
-        }
-        offset++
-    }
-    return offset
 }
 
 /**
@@ -51,5 +34,16 @@ internal fun lineStartOf(text: CharSequence, line: Int): Int {
  */
 internal fun fieldLineOf(draft: CharSequence, field: CharSequence, line: Int) = (line - (lineCountOf(draft) - lineCountOf(field))).coerceAtLeast(0)
 
-/** How many lines [text] has, counted as [lineStartOf] counts them. */
-private fun lineCountOf(text: CharSequence) = text.indices.count { text[it] == '\n' || text[it] == '\r' && text.getOrNull(it + 1) != '\n' } + 1
+/**
+ * How many lines [text] has, every line break ending one as [ChordProLineOffsets] counts them, and one more after the last
+ * break even where nothing follows it: [fieldLineOf] subtracts two counts, which only needs both made one way.
+ */
+private fun lineCountOf(text: CharSequence): Int {
+    var count = 1
+    var offset = ChordProLineOffsets.lineEndOf(text, 0)
+    while (offset < text.length) {
+        count++
+        offset = ChordProLineOffsets.lineEndOf(text, offset + ChordProLineOffsets.lineBreakLengthAt(text, offset))
+    }
+    return count
+}

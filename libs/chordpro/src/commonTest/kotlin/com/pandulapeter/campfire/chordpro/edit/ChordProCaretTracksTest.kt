@@ -79,6 +79,33 @@ class ChordProCaretTracksTest {
     }
 
     @Test
+    fun `a groove written with CRLF breaks gets its tracks and fills written with them`() {
+        val marked = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x . | x x}¦\n{x_campfire_track: hat: x x x x x x x x}\n" +
+            "{x_campfire_end_of_groove}\n"
+        val written = { marked: String, write: (String, Int) -> Written? -> caretIn(marked).let { (text, caret) -> marked(write(text, caret)) } }
+        val crlf = { text: String -> text.replace("\n", "\r\n") }
+        listOf<(String, Int) -> Written?>(
+            { text, caret -> ChordProCaretTracks.trackAdded(text, caret, "bass") },
+            { text, caret -> ChordProCaretTracks.fillOf(text, caret) },
+            { text, _ -> ChordProCaretTracks.trackAdded(text, text.indexOf("}"), "bass") },
+        ).forEach { write ->
+            val result = written(crlf(marked), write)!!
+            assertEquals(crlf(written(marked, write)!!), result)
+            assertNull(Regex("(?<!\r)\n").find(result))
+        }
+    }
+
+    @Test
+    fun `the backing menu finds the groove the caret is in whatever breaks its lines`() {
+        val text = "{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x .}\n\nWords\n{x_campfire_start_of_groove: B}\n{x_campfire_track: hat: x x x x}"
+        listOf("\r\n", "\r").forEach { separator ->
+            val written = text.replace("\n", separator)
+            assertEquals(written.indexOf("$separator{x_campfire_track: hat"), ChordProCaretTracks.grooveLineFor(written, written.length))
+            assertEquals(written.indexOf("$separator{x_campfire_track: kick"), ChordProCaretTracks.grooveLineFor(written, written.indexOf("Words")))
+        }
+    }
+
+    @Test
     fun `a bar line is inserted and never types over a step`() {
         assertEquals("{x_campfire_track: kick: x . |¦ x .}", step("{x_campfire_track: kick: x . ¦x .}", "|"))
     }

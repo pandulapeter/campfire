@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,10 +24,10 @@ class EditOnTextTest {
     @Test
     fun `a line starts after as many line breaks of any kind`() {
         val text = "{title: A}\r\n[G]One\rTwo\nThree"
-        assertEquals(0, lineStartOf(text, 0))
-        assertEquals(12, lineStartOf(text, 1))
-        assertEquals(19, lineStartOf(text, 2))
-        assertEquals(23, lineStartOf(text, 3))
+        assertEquals(0, ChordProLineOffsets.lineStartOf(text, 0))
+        assertEquals(12, ChordProLineOffsets.lineStartOf(text, 1))
+        assertEquals(19, ChordProLineOffsets.lineStartOf(text, 2))
+        assertEquals(23, ChordProLineOffsets.lineStartOf(text, 3))
     }
 
     @Test
@@ -45,6 +46,6 @@ class EditOnTextTest {
 
     @Test
     fun `a line past the text is its end`() {
-        assertEquals(7, lineStartOf("One\nTwo", 5))
+        assertEquals(7, ChordProLineOffsets.lineStartOf("One\nTwo", 5))
     }
 }
