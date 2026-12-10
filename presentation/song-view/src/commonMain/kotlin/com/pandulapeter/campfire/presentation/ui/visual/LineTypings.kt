@@ -15,8 +15,8 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
  * What a written line of the Visual pane, [line] at [place] among its part's lines, does with what is typed into it: the
  * words written; every word of a line with no chord taken removing it, typing going on in a pending line at its place
  * ([VisualLineEditing.lineEmptied]); Enter at the end of its words starting a pending line after it, at their start
- * (where there are any) one before it, anywhere else splitting it; and Backspace at the start joining it to [joinedTo]
- * ([joinedLineOf]). [words] are the words as typed, which the draft may not hold yet.
+ * (where there are any) one before it, anywhere else splitting it; several lines pasted going after it, typing ending;
+ * and Backspace at the start joining it to [joinedTo] ([joinedLineOf]). [words] are the words as typed, which the draft may not hold yet.
  */
 internal class WrittenLineTyping(
     private val editing: VisualLineEditing,
@@ -46,6 +46,11 @@ internal class WrittenLineTyping(
         }
     }
 
+    override fun pasted(text: String) {
+        endTyping()
+        actions.onLyricsPasted(place.copy(at = place.at + 1), text)
+    }
+
     override fun joined() {
         val above = joinedTo ?: return
         actions.onLineJoined(line.line)
@@ -55,7 +60,8 @@ internal class WrittenLineTyping(
 
 /**
  * What a pending line of the Visual pane at [place] does with what is typed into it ([VisualLineEditing.pendingTyped]): its
- * first words written as a line, typing going on in it; Enter with nothing typed ending typing; and Backspace at the start
+ * first words written as a line, typing going on in it; Enter with nothing typed ending typing; several lines pasted
+ * going in its place, typing ending; and Backspace at the start
  * going to [lineAbove] ([lineAboveOf]), else ending typing. [words] are the words typed so far.
  */
 internal class PendingLineTyping(
@@ -74,6 +80,11 @@ internal class PendingLineTyping(
     override fun broken(edit: TypedEdit) {
         val typed = words().replaceRange(edit.start, edit.end, edit.words)
         if (typed.isBlank()) endTyping() else write(typed, run = null)
+    }
+
+    override fun pasted(text: String) {
+        endTyping()
+        actions.onLyricsPasted(place, text)
     }
 
     override fun joined() {

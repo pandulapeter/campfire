@@ -44,7 +44,8 @@ import org.jetbrains.compose.resources.painterResource
  * its pencil opening its sheet), then its lines drawn and edited in place ([VisualLyricLine]), a line not yet written
  * where [editing] has one pending in it ([PendingLyricLine]), then Add line, which starts one at its end, where it is a
  * lyric section of its own (never a recall or another program's block, `SongBlock.isLyricSection`). A part with no line
- * yet shows where its first will stand instead ([EmptyPartLine]).
+ * yet shows where its first will stand instead ([EmptyPartLine]), and Paste lyrics where the song has none at all
+ * ([isPasteOffered], [PasteLyricsButton]).
  *
  * @param backing What plays under it, with the name of the grid it is sung over ([gridTitle]); null where the song has
  *   no grid to sing over, which leaves it no note.
@@ -66,6 +67,7 @@ internal fun VisualLyricPart(
     styles: VisualLineStyles,
     editing: VisualLineEditing,
     actions: VisualSongActions,
+    isPasteOffered: Boolean,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
     val isSungOver = backing != null && gridTitle != null
     SectionHead(
@@ -120,6 +122,7 @@ internal fun VisualLyricPart(
         pending?.at == lines.size -> pendingLine()
         isTypedInto && lines.isEmpty() -> EmptyPartLine(styles = styles, onStart = { editing.startPending(PendingLine(part.block, 0)) })
     }
+    if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, 0), text) })
     if (isTypedInto && lines.isNotEmpty()) {
         TextButton(modifier = Modifier.padding(top = 4.dp), onClick = { editing.startPending(PendingLine(part.block, lines.size)) }) {
             Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)

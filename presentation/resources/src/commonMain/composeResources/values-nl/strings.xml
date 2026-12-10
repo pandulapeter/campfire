@@ -880,6 +880,7 @@
     <string name="visual_add_chord">Akkoord toevoegen</string>
     <string name="visual_new_section_here">Nieuwe sectie vanaf hier</string>
     <string name="visual_delete_line">Regel verwijderen</string>
+    <string name="visual_paste_lyrics">Songtekst plakken</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>

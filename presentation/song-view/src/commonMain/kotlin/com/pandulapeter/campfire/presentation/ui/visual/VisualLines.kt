@@ -93,3 +93,12 @@ internal fun typedAfterDeletionOf(lines: List<SongBlockLine>, index: Int): Pair<
     }
     return below?.let { it.line - (deleted.lastLine - deleted.line + 1) to 0 }
 }
+
+/**
+ * The part Paste lyrics stands under: the first lyric section of its own with no line, where no part of [parts] has a
+ * lyric line at all (a new song's), else null.
+ */
+internal fun pasteTargetOf(parts: List<SongPart>): Int? = parts
+    .takeIf { all -> all.none { part -> part.songBlock.lines.any { it.lyrics != null } } }
+    ?.firstOrNull { it.songBlock.isLyricSection && it.songBlock.recall == null && it.songBlock.lines.isEmpty() }
+    ?.block

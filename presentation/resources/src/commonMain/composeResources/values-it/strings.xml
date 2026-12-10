@@ -880,6 +880,7 @@
     <string name="visual_add_chord">Aggiungi accordo</string>
     <string name="visual_new_section_here">Nuova sezione da qui</string>
     <string name="visual_delete_line">Elimina riga</string>
+    <string name="visual_paste_lyrics">Incolla il testo</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte ha gli accordi di %2$s</item>
         <item quantity="other">%1$d parti hanno gli accordi di %2$s</item>

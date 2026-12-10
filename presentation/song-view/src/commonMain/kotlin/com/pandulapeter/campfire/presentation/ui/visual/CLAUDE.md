@@ -51,6 +51,10 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`) so its keys are heard. The field
   draws the line as typed until the draft catches up; a change from elsewhere is followed, and one that moves the
   text's lines ends the typing, since a line is named by its index (`OutsideLineMoves`).
+- **Lines pasted** into a line (two with words or more; fewer are typed) are read as Text reads a paste, one undo step,
+  typing ending (`workbench/PastedLyrics.kt`): a chord sheet's own sections go after the part, an empty part going;
+  else the stanzas, the first after the line, each further one a verse after the part. A song with no line at all offers
+  **Paste lyrics** under its first empty part (`pasteTargetOf`), the clipboard read at the press.
 - **A line's gestures are one detector** (`lyricLineGestures`): a tap and a drag never both take a press, and a press
   moved more up or down than sideways is the page's scroll. Where they landed is read from the drawing
   (`LyricLinePlacement`, never in composition), mapped back to the written words (`writtenPositionOf`).
@@ -72,4 +76,5 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /
   `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line added`, `Visual line edited` (once per
-  line typed into) / `split`, `Visual line removed` (`: emptied` by typing), `Visual section split`, `Visual lines joined`.
+  line typed into) / `split`, `Visual line removed` (`: emptied` by typing), `Visual section split`, `Visual lines joined`, `Visual lyrics pasted`
+  (`: converted`) / `not pasted: nothing to paste` / `refused`.

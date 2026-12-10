@@ -48,6 +48,12 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
     private val unread = mutableListOf<String>()
     private var isEdited = false
 
+    /**
+     * Whether lines were pasted into the field: handed over once, since the paste ends the typing, and a text input
+     * may hand the field the same commit again before the field is gone.
+     */
+    private var isPasted = false
+
     /** Follows the draft's line ([written]): the line as typed where its words are those typed, else as written there. */
     fun follow(written: ChordProLine.Lyrics) {
         when {
@@ -103,7 +109,15 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
         }
         if ('\n' in typed) {
             buffer.revertAllChanges()
-            typing.broken(TypedEdit(edit.start, edit.end, typed))
+            // Lines pasted are read as the Text pane reads a paste, a song's worth of them going into sections; a line
+            // break typed, or one line pasted with one, is a line break.
+            when {
+                typed.lineSequence().count { it.isNotBlank() } < 2 -> typing.broken(TypedEdit(edit.start, edit.end, typed))
+                !isPasted -> {
+                    isPasted = true
+                    typing.pasted(typed)
+                }
+            }
             return
         }
         if (!isEdited) {
@@ -153,8 +167,11 @@ internal interface LineTyping {
     /** Every word of a line with no chord taken, the last of them as part of [run]. */
     fun emptied(run: TypingRun)
 
-    /** A line break typed (Enter, or several lines pasted): [TypedEdit.words] holds it, the field's words left as they were. */
+    /** A line break typed (Enter, or one line pasted with one): [TypedEdit.words] holds it, the field's words left as they were. */
     fun broken(edit: TypedEdit)
+
+    /** Several lines pasted ([text]), the field's words left as they were. */
+    fun pasted(text: String)
 
     /** Backspace at the start of the words. */
     fun joined()

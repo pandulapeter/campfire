@@ -925,6 +925,7 @@
     <string name="visual_add_chord">Adaugă un acord</string>
     <string name="visual_new_section_here">Secțiune nouă de aici</string>
     <string name="visual_delete_line">Șterge rândul</string>
+    <string name="visual_paste_lyrics">Lipește versurile</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte are acordurile din %2$s</item>
         <item quantity="few">%1$d părți au acordurile din %2$s</item>

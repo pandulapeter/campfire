@@ -921,6 +921,7 @@
     <string name="visual_add_chord">Přidat akord</string>
     <string name="visual_new_section_here">Nová část odsud</string>
     <string name="visual_delete_line">Smazat řádek</string>
+    <string name="visual_paste_lyrics">Vložit text písně</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d část má akordy mřížky %2$s</item>
         <item quantity="few">%1$d části mají akordy mřížky %2$s</item>

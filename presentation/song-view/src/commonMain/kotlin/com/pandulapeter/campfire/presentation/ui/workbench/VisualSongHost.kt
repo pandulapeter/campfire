@@ -209,6 +209,7 @@ private fun rememberVisualSongActions(
                 onChordAdded = sheets::chordOpenedWhileTyping,
                 onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
                 onLineDeleted = edits::lineDeleted,
+                onLyricsPasted = edits::lyricsPasted,
             ),
             onBarClicked = { currentOnBarOpened(it) },
             onBarAdded = edits::barAdded,

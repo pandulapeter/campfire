@@ -924,6 +924,7 @@
     <string name="visual_add_chord">הוספת אקורד</string>
     <string name="visual_new_section_here">קטע חדש מכאן</string>
     <string name="visual_delete_line">מחיקת שורה</string>
+    <string name="visual_paste_lyrics">הדבקת מילים</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">לחלק %1$d יש את האקורדים של %2$s</item>
         <item quantity="two">ל־%1$d חלקים יש את האקורדים של %2$s</item>

@@ -93,6 +93,16 @@ class VisualLineFieldStateTest {
     }
 
     @Test
+    fun `several lines pasted are handed over as a paste and one line pasted with a break as a break`() {
+        val field = fieldOf("Paper boat", caret = 6)
+        field.type { insert(selection.start, "One\r\n\r\nTwo") }
+        field.type { insert(selection.start, "Three\n") }
+        assertEquals(listOf("One\n\nTwo"), field.pastes)
+        assertEquals(listOf(TypedEdit(6, 6, "Three\n")), field.breaks)
+        assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
+    }
+
+    @Test
     fun `a line break typed is handed over and the words left as they were`() {
         val field = fieldOf("Paper boat", caret = 6)
         field.type { insert(selection.start, "\n") }
@@ -131,6 +141,7 @@ class VisualLineFieldStateTest {
         val written = mutableListOf<Written>()
         val runs = mutableListOf<TypingRun>()
         val breaks = mutableListOf<TypedEdit>()
+        val pastes = mutableListOf<String>()
         var emptied = 0
         var joins = 0
 
@@ -151,6 +162,10 @@ class VisualLineFieldStateTest {
 
                     override fun broken(edit: TypedEdit) {
                         breaks += edit
+                    }
+
+                    override fun pasted(text: String) {
+                        pastes += text
                     }
 
                     override fun joined() {

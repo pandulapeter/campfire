@@ -880,6 +880,7 @@
     <string name="visual_add_chord">Akkord hozzáadása</string>
     <string name="visual_new_section_here">Új rész innen</string>
     <string name="visual_delete_line">Sor törlése</string>
+    <string name="visual_paste_lyrics">Dalszöveg beillesztése</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>
