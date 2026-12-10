@@ -448,7 +448,7 @@ internal class BackingFlowTest {
         val slider = hasContentDescription(string(Res.string.metronome_tempo_slider))
         onNode(slider).performScrollTo()
         listOf(100f, 140f, 170f).forEach { bpm ->
-            onNode(slider).performSemanticsAction(SemanticsActions.SetProgress) { it(bpm) }
+            onNode(slider).performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(bpm) }
         }
         waitForLibrary { storedBackingDraft()?.contains("{tempo: 170}") == true }
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())

@@ -58,7 +58,7 @@ internal class FastScrollerFlowTest {
         waitForIdle()
         // The thumb held against the bottom of the track has the list at its end, which a scroll cannot take further.
         val end = hintTop(hint)
-        onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, list.height) }
+        onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, list.height) }
         waitForIdle()
         assertEquals(end, hintTop(hint), "The thumb at the bottom of the track left the list short of its end.")
     }

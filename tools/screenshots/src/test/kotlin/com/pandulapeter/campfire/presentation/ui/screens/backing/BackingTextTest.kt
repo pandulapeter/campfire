@@ -139,7 +139,7 @@ internal class BackingTextTest {
     private fun AppTestScope.fieldPixels() = onNode(draftField()).captureToImage().toPixelMap()
 
     private fun AppTestScope.characterWidth() = mutableListOf<TextLayoutResult>()
-        .also { onNode(draftField()).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }
+        .also { val _ = onNode(draftField()).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }
         .single().getBoundingBox(0).width
 
     /**

@@ -28,7 +28,7 @@ internal fun AppTestScope.textLayout(matcher: SemanticsMatcher) = onNode(matcher
 
 /** The layout of this node's text, as its `Text` reports it. */
 internal val SemanticsNode.textLayout: TextLayoutResult
-    get() = mutableListOf<TextLayoutResult>().also { config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
+    get() = mutableListOf<TextLayoutResult>().also { val _ = config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
 
 /**
  * Whether the whole text is shown: no line dropped past the maximum (where an ellipsis would cut the last one shown),

@@ -106,7 +106,7 @@ internal class EditorDirectionTest {
     private fun AppTestScope.fieldLayout(): Pair<String, TextLayoutResult> {
         val config = onNode(hasSetTextAction()).fetchSemanticsNode().config
         val layouts = mutableListOf<TextLayoutResult>()
-        config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         return config[SemanticsProperties.EditableText].text to layouts.single()
     }
 }

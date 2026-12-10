@@ -283,7 +283,7 @@ private class Reader(private val test: AppTestScope, private val case: String) {
         // A scroll asked of the semantics can stop short of where it was asked to go.
         repeat(MAX_SCROLL_ATTEMPTS) {
             if (node.scroll() == target) return node
-            test.onNode(SemanticsMatcher("is the song") { it.id == node.id }).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, target - node.scroll()) }
+            test.onNode(SemanticsMatcher("is the song") { it.id == node.id }).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, target - node.scroll()) }
             test.waitForIdle()
             node = checkNotNull(test.songViewport())
         }

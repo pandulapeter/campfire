@@ -126,7 +126,7 @@ internal class TunerInstrumentPillTest {
      */
     private fun AppTestScope.assertWhole(text: String) {
         val node = onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
-        val layout = mutableListOf<TextLayoutResult>().also { node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
+        val layout = mutableListOf<TextLayoutResult>().also { val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
         val naturalWidth = ceil(layout.multiParagraph.intrinsics.maxIntrinsicWidth).toInt()
         assertTrue(!layout.multiParagraph.didExceedMaxLines && naturalWidth <= layout.size.width, "\"$text\" is cut short.")
     }

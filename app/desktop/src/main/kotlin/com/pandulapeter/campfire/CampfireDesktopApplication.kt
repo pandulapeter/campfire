@@ -350,7 +350,7 @@ private fun ComposeWindow.bringForward() {
  */
 private fun setLinuxWindowClassName() {
     if (!System.getProperty("os.name").orEmpty().lowercase().contains("linux")) return
-    runCatching {
+    val _ = runCatching {
         val toolkit = Toolkit.getDefaultToolkit()
         toolkit.javaClass.getDeclaredField("awtAppClassName").apply {
             isAccessible = true

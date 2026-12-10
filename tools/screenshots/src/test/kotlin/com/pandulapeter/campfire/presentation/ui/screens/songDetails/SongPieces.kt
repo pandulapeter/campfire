@@ -79,7 +79,7 @@ internal fun songPieces(viewport: SemanticsNode, songTop: Float): List<Piece> {
     fun visit(node: SemanticsNode) {
         val bounds = node.unclippedBounds().translate(0f, -songTop)
         val layout = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.let { action ->
-            mutableListOf<TextLayoutResult>().also { action(it) }.firstOrNull()
+            mutableListOf<TextLayoutResult>().also { val _ = action(it) }.firstOrNull()
         }
         when {
             layout != null -> {

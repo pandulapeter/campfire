@@ -109,7 +109,7 @@ internal class SongDirectionTest {
     /** The layout of the one text on screen that is exactly [text]. */
     private fun AppTestScope.textLayoutOf(text: String): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
-        onNode(hasText(text), useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = onNode(hasText(text), useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         return layouts.single()
     }
 }

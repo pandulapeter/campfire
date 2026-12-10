@@ -57,7 +57,7 @@ internal class SongCardFadesTest {
     @Test
     fun `a card scrolled under the list's top fades into the screen's background`() = SCHEMES.forEach { scheme ->
         runAppTest(appearance = scheme.appearance, extraPreferences = scheme.preferences, songs = SONGS) {
-            onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, SCROLL_PX) }
+            onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, SCROLL_PX) }
             waitForIdle()
             val cards = onAllNodes(hasClickAction() and hasText(CARD_ARTIST, substring = true)).fetchSemanticsNodes().map { it.boundsInRoot }
             val covered = assertNotNull(cards.firstOrNull { it.contains(Offset(PROBE_X, PROBE_Y)) }, "${scheme.name}: no card under the list's top.")

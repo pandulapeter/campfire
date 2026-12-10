@@ -64,7 +64,7 @@ internal fun renderInParallel(options: Map<String, String>, output: File, shard:
         exitCode != 0
     }
     // Refused once the run is being stopped, when the hook has already done its work.
-    runCatching { Runtime.getRuntime().removeShutdownHook(stopParts) }
+    val _ = runCatching { Runtime.getRuntime().removeShutdownHook(stopParts) }
     println(if (failed == 0) "Every part of the run finished." else "$failed of $processes parts of the run had a failed screenshot.")
     return if (failed == 0) 0 else 1
 }

@@ -59,7 +59,7 @@ internal class ScaleSheetTitleTest {
         // The cell is named "title: notes"; the prefix keeps a longer name starting with the same words from matching.
         tap(hasContentDescription(text(Res.string.scales_diagram, title, ""), substring = true))
         val heading = onNode(hasText(title) and isHeading()).fetchSemanticsNode()
-        val layout = mutableListOf<TextLayoutResult>().also { heading.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
+        val layout = mutableListOf<TextLayoutResult>().also { val _ = heading.config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
         assertTrue(layout.isWhole, "The sheet cuts \"$title\" short.")
         onNode(hasContentDescription(string(Res.string.scales_labels_show_notes))).assertExists()
     }
