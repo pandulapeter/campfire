@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.source.remote.implementation.isSyncRedirect
+import com.pandulapeter.campfire.presentation.ui.navigation.AppLinks
 import com.pandulapeter.campfire.presentation.ui.platform.archiveReceiver
 import com.pandulapeter.campfire.presentation.ui.platform.fileSizeAt
 import com.pandulapeter.campfire.presentation.ui.platform.receiveUrl
@@ -79,7 +80,8 @@ fun openUrl(url: NSURL) {
         ShareLinks.parse(address)?.let { link -> inboxScope.launch { pendingShareLinks.send(link) } }
         return
     }
-    if (url.scheme.equals(APP_LINK_SCHEME, ignoreCase = true)) return openAppLink(address)
+    // Either build's scheme: the debug app is handed `campfire-debug://` addresses, which AppLinks reads too.
+    if (AppLinks.pathOf(address) != null) return openAppLink(address)
     // Only a file is read as one: NSData would download any other address, on the queue every later import waits on,
     // and from outside the one module that may go online.
     if (!url.fileURL) return
@@ -181,5 +183,3 @@ private fun inboxPath() = NSFileManager.defaultManager
     ?.URLByAppendingPathComponent("Inbox")
     ?.URLByResolvingSymlinksInPath
     ?.path
-
-private const val APP_LINK_SCHEME = "campfire"

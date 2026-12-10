@@ -56,7 +56,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - **Quick actions** (`IosQuickActions.kt`): `shortcutItems` set from the composition's list (`ui/shortcuts`), each
   item's `userInfo` holding its app link. `QuickActions.swift`'s scene delegate (from a `UIApplicationDelegateAdaptor`)
   takes one from the connection options at launch and `performActionFor` while running, and hands it to `openUrl`, which
-  queues any other `campfire://` link as an app link. A launch argument (`-CampfireOpenLink <url>`) is handed to
+  queues any other `campfire://` link as an app link (a `campfire-debug://` one too, which `simctl openurl` hands the
+  debug app: `AppLinks`). A launch argument (`-CampfireOpenLink <url>`) is handed to
   `openUrl` too: CI's start of the release build opens its links so (`.github/scripts/start_ios_release_build.sh`),
   as the simulator's `simctl openurl` waits on an "Open in" confirmation. `-CampfireScreenTour YES` has
   `CampfireViewController` return the screen tour's controller instead (`ScreenTourStart.kt`, `ScreenTour`), which ends

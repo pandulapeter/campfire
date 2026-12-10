@@ -23,10 +23,16 @@ class AppLinksTest {
     }
 
     @Test
+    fun `a link on the debug build’s scheme opens the same address`() {
+        assertEquals("settings", AppLinks.pathOf("campfire-debug://settings"))
+        assertEquals("settings/sync", AppLinks.pathOf("Campfire-Debug://settings/sync/"))
+    }
+
+    @Test
     fun `a query or a fragment is no part of the address`() = assertEquals("metronome", AppLinks.pathOf("campfire://metronome?from=widget#top"))
 
     @Test
-    fun `a link of another scheme is none of the app’s`() = listOf("https://campfire-songbook.com/app/setlists", "campfire:setlists", "setlists").forEach {
+    fun `a link of another scheme is none of the app’s`() = listOf("https://campfire-songbook.com/app/setlists", "campfire:setlists", "setlists", "campfire-debugger://setlists").forEach {
         assertNull(AppLinks.pathOf(it), it)
     }
 
