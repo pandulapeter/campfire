@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.Written
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ChordProCaretWritesTest {
 
@@ -86,5 +88,36 @@ class ChordProCaretWritesTest {
     fun `nothing is written off a directive`() {
         assertNull(value("Just words¦", "funk"))
         assertNull(attribute("{x_campfire_track: kick: x}¦", "time"))
+    }
+
+    private fun removed(marked: String, name: String) = caretIn(marked).let { (text, caret) -> marked(ChordProCaretWrites.attributeRemoved(text, caret, name)) }
+
+    @Test
+    fun `a sung over line’s times taken off leaves the plain name where nothing else is left`() {
+        assertEquals("{x_campfire_over: Intro¦}", removed("{x_campfire_over: name=\"Intro\" times=\"¦2\"}", "times"))
+    }
+
+    @Test
+    fun `a sung over line’s groove taken off keeps its other attributes`() {
+        assertEquals(
+            "{x_campfire_over: name=\"Intro\" times=\"2\"¦}",
+            removed("{x_campfire_over: name=\"Intro\" backing=\"Fo¦lk\" times=\"2\"}", "backing"),
+        )
+    }
+
+    @Test
+    fun `a grid’s groove taken off keeps its label`() {
+        assertEquals("{start_of_grid: label=\"Intro\"¦}\n| G |", removed("{start_of_grid: label=\"Intro\" x_campfire_backing=\"¦Folk\"}\n| G |", "x_campfire_backing"))
+    }
+
+    @Test
+    fun `an attribute the line does not write is not taken off`() {
+        assertNull(removed("{x_campfire_over: Intro¦}", "times"))
+    }
+
+    @Test
+    fun `no backing is written as the reserved name the readers read as none`() {
+        assertEquals("{x_campfire_over: none}¦", value("{x_campfire_over: In¦tro}", ChordProCaretWrites.NO_BACKING))
+        assertTrue(ChordProSungSections.isReservedName(ChordProCaretWrites.NO_BACKING))
     }
 }

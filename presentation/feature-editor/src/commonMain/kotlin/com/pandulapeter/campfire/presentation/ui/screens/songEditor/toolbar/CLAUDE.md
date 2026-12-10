@@ -78,9 +78,12 @@ The editor's Shortcuts rows and its control row.
   order) and selected, the keyboard brought up. Every write is the stretch that changed (`ChangedStretch`), one undo step.
   Worked out off the main thread (`rememberCaretContext`); the row crossfades only when the kind changes, a label
   (not a button) naming it, and the content row keeps its scroll.
-- Values: a groove's name (the song's grooves, then Built-in: those of the meter, shown by name, written as id), a
-  sung-over line's grid (the song's grid names), its times (1, 2, 3, 4, 6, 8), a meter (`{time}`'s or a groove's: 2/4,
-  3/4, 4/4, 6/8, 12/8), and a chord in brackets on a lyric line (the Visual pane's suggestions, in the field's notation).
+- Values: a groove's name (the song's grooves, then Built-in: those of the meter, shown by name, written as id; in an
+  attribute first a button taking it off, named for the fallback: Song's groove on a grid, Grid's groove on a sung part),
+  a sung-over line's grid (the song's grid names, never the reserved `none`, then No backing writing it), its times
+  (Automatic taking `times` off, the plain `{x_campfire_over: Name}` where only a name is left, then 1, 2, 3, 4, 6, 8), a
+  meter (`{time}`'s or a groove's: 2/4, 3/4, 4/4, 6/8, 12/8), and a chord in brackets on a lyric line (the Visual pane's
+  suggestions, in the field's notation).
 - Lines: a track (its instrument's steps as the groovebox's dropdown offers them, typed over the step at the caret, then
   Bar line, Add track, and Fill), a groove (Name, Time signature, Swing, Add track), a grid's start (Name, Groove, Times
   played by repeat signs unless its bars write them, and the hiding toggle named for what it does), a sung-over line

@@ -14,17 +14,22 @@ import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretTracks
+import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites
 import com.pandulapeter.campfire.chordpro.edit.ChordProGridRows
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
+import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_hidden
+import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over_title
 import com.pandulapeter.campfire.presentation.resources.backing_swing_title
@@ -63,7 +68,8 @@ internal fun caretContextLabel(context: EditorCaretContext): String? = when (con
 
 /**
  * The second row's buttons where the caret stands in [context] ([EditorCaretContext]): a value context's values, a backing
- * line's parts, a grid row's cells ([gridRowInsertions], written by [onCell]), else the content row
+ * line's parts (a value that can fall back to a default first: Automatic for a count, the groove it falls back to for a
+ * groove, and No backing last for a grid's name), a grid row's cells ([gridRowInsertions], written by [onCell]), else the content row
  * ([contentInsertions]). A groove's name offers the song's own grooves, then the [builtIns] (by id) of its meter in a
  * menu, shown by name and written as the id.
  */
@@ -81,13 +87,26 @@ internal fun caretContextInsertions(
         val meter = context.meter?.let { (beats, unit) -> TimeSignature(beats, unit) } ?: TimeSignature.COMMON_TIME
         val fitting = builtIns.filter { (_, style) -> style.fits(meter) }.map { (id, style) -> EditorInsertion.action(style.name) { actions.onValue(id) } }
         // A menu with no entries would draw as a button of its own; the built-ins are left out until they are read.
-        listOf(
+        val fallback = context.attribute?.let { attribute ->
+            // Named for what the line then plays: a grid's groove falls back to the song's, a sung part's to its grid's.
+            val label = stringResource(if (attribute == GRID_GROOVE) Res.string.backing_songs_groove else Res.string.backing_grids_groove)
+            EditorInsertion.action(label) { actions.onAttributeRemoved(attribute) }
+        }
+        listOfNotNull(
+            fallback?.let(::listOf),
             context.grooves.map { EditorInsertion.action(it) { actions.onValue(it) } } +
                 listOfNotNull(fitting.takeIf { it.isNotEmpty() }?.let { EditorInsertion.menu(label = stringResource(Res.string.backing_style_built_in), choices = it) }),
         )
     }
-    is EditorCaretContext.GridName -> listOf(context.names.map { EditorInsertion.action(it) { actions.onValue(it) } })
-    EditorCaretContext.Times -> listOf(TIMES.map { EditorInsertion.action(it.toString()) { actions.onValue(it.toString()) } })
+    is EditorCaretContext.GridName -> listOf(
+        context.names.map { EditorInsertion.action(it) { actions.onValue(it) } },
+        listOf(EditorInsertion.action(stringResource(Res.string.backing_no_backing)) { actions.onValue(ChordProCaretWrites.NO_BACKING) }),
+    )
+    // Automatic takes the count off: a sung part with none plays as many passes as its chords take.
+    EditorCaretContext.Times -> listOf(
+        listOf(EditorInsertion.action(stringResource(Res.string.backing_groove_automatic)) { actions.onAttributeRemoved(TIMES_ATTRIBUTE) }),
+        TIMES.map { EditorInsertion.action(it.toString()) { actions.onValue(it.toString()) } },
+    )
     EditorCaretContext.Meter -> listOf(METERS.map { EditorInsertion.action(it) { actions.onValue(it) } })
     is EditorCaretContext.Chord -> listOf(context.suggestions.map { EditorInsertion.action(it) { actions.onChord(it) } })
     is EditorCaretContext.TrackLine -> trackLineInsertions(context, actions)

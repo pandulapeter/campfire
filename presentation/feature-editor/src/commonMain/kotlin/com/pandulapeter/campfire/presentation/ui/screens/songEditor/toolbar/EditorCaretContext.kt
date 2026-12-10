@@ -41,11 +41,13 @@ internal sealed interface EditorCaretContext {
 
     /**
      * The name of a groove ([com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.valueWritten]): the song's own
-     * [grooves] by name, then the built-ins of [meter] (beats and unit; the song's where null).
+     * [grooves] by name, then the built-ins of [meter] (beats and unit; the song's where null). [attribute] is the attribute
+     * the name is the value of, which can be taken off for what it falls back to (a grid's to the song's groove, a sung
+     * part's to its grid's); null in the song's `{x_campfire_backing}`, which nothing stands in for.
      */
-    data class GrooveName(val grooves: List<String>, val meter: Pair<Int, Int>?) : EditorCaretContext
+    data class GrooveName(val grooves: List<String>, val meter: Pair<Int, Int>?, val attribute: String? = null) : EditorCaretContext
 
-    /** The grid a sung-over line names: the [names] the song's grids are found by. */
+    /** The grid a sung-over line names: the [names] the song's grids are found by, never the reserved one. */
     data class GridName(val names: List<String>) : EditorCaretContext
 
     /** How many passes of its grid a sung-over line plays. */
@@ -94,20 +96,23 @@ internal fun editorCaretContextOf(text: String, caret: Int, isBackingShown: Bool
 }
 
 private fun backingContextOf(text: String, caret: Int, directive: ChordProCaretDirectives.Directive, part: String?, isInPart: Boolean): EditorCaretContext? {
-    fun grooveName() = EditorCaretContext.GrooveName(ChordProBacking.stylesIn(text).map { it.name }.distinct(), ChordProCaretSections.meterAt(text, caret))
+    fun grooveName(attribute: String? = null) =
+        EditorCaretContext.GrooveName(ChordProBacking.stylesIn(text).map { it.name }.distinct(), ChordProCaretSections.meterAt(text, caret), attribute)
     return when (directive.kind) {
         Kind.BACKING -> grooveName()
         Kind.GRID_START -> if (isInPart && part == GROOVE_ATTRIBUTE) {
-            grooveName()
+            grooveName(GROOVE_ATTRIBUTE)
         } else {
             val grid = ChordProCaretSections.gridAt(text, caret)
             EditorCaretContext.GridStart(isHidden = grid?.isHidden == true, passes = grid?.passes)
         }
         Kind.SUNG_OVER -> when {
             !isInPart -> EditorCaretContext.SungOverLine
-            part == BACKING_ATTRIBUTE -> grooveName()
+            part == BACKING_ATTRIBUTE -> grooveName(BACKING_ATTRIBUTE)
             part == TIMES_ATTRIBUTE -> EditorCaretContext.Times
-            part == null || part == NAME_ATTRIBUTE -> EditorCaretContext.GridName(ChordProSungSections.gridNamesOf(text).toSortedMap().values.distinct())
+            part == null || part == NAME_ATTRIBUTE -> EditorCaretContext.GridName(
+                ChordProSungSections.gridNamesOf(text).toSortedMap().values.filterNot(ChordProSungSections::isReservedName).distinct(),
+            )
             else -> EditorCaretContext.SungOverLine
         }
         Kind.GROOVE -> if (isInPart && part == TIME_ATTRIBUTE) EditorCaretContext.Meter else EditorCaretContext.GrooveLine

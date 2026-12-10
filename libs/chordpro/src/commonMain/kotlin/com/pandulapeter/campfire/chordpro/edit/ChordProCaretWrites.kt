@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProCaretDirectives.Kind
 import com.pandulapeter.campfire.chordpro.grid.GridSectionGrooves
 import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
 import com.pandulapeter.campfire.chordpro.grid.GridSectionLabels
+import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
  * The editor's Shortcuts' writes into the backing directive at a caret ([ChordProCaretDirectives]): a value picked for the
@@ -96,9 +98,46 @@ public object ChordProCaretWrites {
         return Written(edited, caret.coerceAtMost(directive.lineStart + indent.length + line.length))
     }
 
+    /**
+     * [text] with the attribute [name] taken off the directive at [caret], so that what it set falls back to its default: a
+     * grid's groove to the song's ([GridSectionGrooves.withAttribute]), a sung-over line's groove to its grid's and its
+     * `times` to as many passes as the section's chords take, the line then written as [SungOverDirectives.lineOf] writes
+     * it (the plain `{x_campfire_over: Name}` where only a name is left). The caret goes after the directive's value, before
+     * its closing brace. Null where the directive at [caret] is no grid's start or sung-over line, or does not write [name].
+     */
+    public fun attributeRemoved(text: String, caret: Int, name: String): Written? {
+        val directive = ChordProCaretDirectives.at(text, caret) ?: return null
+        if (directive.part(name) == null) return null
+        val line = when (directive.kind) {
+            Kind.GRID_START -> GridSectionGrooves.withAttribute(directive.writtenName, directive.value.trim(), name, wanted = null)
+            Kind.SUNG_OVER -> {
+                val value = SungOverDirectives.read(directive.value) ?: return null
+                SungOverDirectives.lineOf(
+                    name = value.name,
+                    groove = value.groove.takeUnless { name == BACKING },
+                    times = value.times.takeUnless { name == TIMES },
+                    value = directive.value,
+                )
+            }
+            else -> return null
+        }
+        val raw = text.substring(directive.lineStart, directive.lineEnd)
+        val indent = raw.takeWhile { it.isWhitespace() }
+        val edited = text.replaceRange(directive.lineStart, directive.lineEnd, indent + line + raw.takeLastWhile { it == '\r' })
+        return Written(edited, directive.lineStart + indent.length + line.trimEnd().length - 1)
+    }
+
+    /**
+     * The name a sung-over line gives to sing its section over nothing ("No backing"), which no grid answers to, so a hidden
+     * grid's label does not bind the section either.
+     */
+    public const val NO_BACKING: String = SungOverDirectives.NONE
+
     /** [value] as an attribute's quoted value, in whichever quote it does not hold. */
     private fun quoted(value: String) = GridSectionLabels.quoted(value)
 
     private const val NAME = "name"
     private const val LABEL = "label"
+    private const val BACKING = ChordProVocabulary.OVER_BACKING
+    private const val TIMES = ChordProVocabulary.OVER_TIMES
 }

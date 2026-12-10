@@ -103,4 +103,19 @@ class EditorCaretContextTest {
         assertTrue("H" in context.suggestions, context.suggestions.toString())
         assertTrue("B" !in context.suggestions, context.suggestions.toString())
     }
+
+    @Test
+    fun `a groove named by an attribute can be taken off — the song’s own cannot`() {
+        val grid = contextOf("{start_of_grid: label=\"Intro\" x_campfire_backing=\"Fo¦\"}\n| G |\n{end_of_grid}\n$groove")
+        assertEquals("x_campfire_backing", (grid as EditorCaretContext.GrooveName).attribute)
+        val sung = contextOf("{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: name=\"Intro\" backing=\"F¦\"}\nWords\n{end_of_verse}")
+        assertEquals("backing", (sung as EditorCaretContext.GrooveName).attribute)
+        assertEquals(null, (contextOf("{x_campfire_backing: F¦}\n$groove") as EditorCaretContext.GrooveName).attribute)
+    }
+
+    @Test
+    fun `the grid names offered never include the reserved one`() {
+        val song = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_grid: label=\"None\"}\n| C |\n{end_of_grid}\n{start_of_verse}\n"
+        assertEquals(EditorCaretContext.GridName(listOf("Intro")), contextOf("$song{x_campfire_over: In¦}\nWords\n{end_of_verse}"))
+    }
 }

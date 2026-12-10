@@ -37,6 +37,13 @@ internal class CaretActions(private val textFieldState: TextFieldState, private 
         println("Editor: shortcut value picked")
     }
 
+    /** The attribute [name] taken off the line at the caret, for what it sets to fall back to its default ([ChordProCaretWrites.attributeRemoved]). */
+    fun onAttributeRemoved(name: String) {
+        val written = ChordProCaretWrites.attributeRemoved(text, caret, name) ?: return println("Editor: shortcut removal found no attribute")
+        textFieldState.writeChanged(written)
+        println("Editor: shortcut attribute removed: $name")
+    }
+
     fun onChord(name: String) {
         val chord = ChordProCaretChords.at(text, caret) ?: return println("Editor: shortcut chord found no chord at the caret")
         textFieldState.writeChanged(ChordProCaretChords.chordWritten(text, chord, name))
