@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -100,6 +101,7 @@ fun SongGrooveSheet(
                 name = created,
                 confirmLabel = stringResource(Res.string.done),
                 isNameFree = { editing.canRename(created, it) },
+                isNameReserved = ChordProBacking::isReservedName,
                 onNamed = editing::named,
                 onDismiss = { editing.named(null) },
             )
@@ -111,6 +113,7 @@ fun SongGrooveSheet(
                 name = from,
                 confirmLabel = stringResource(Res.string.done),
                 isNameFree = { editing.canRename(from, it) },
+                isNameReserved = ChordProBacking::isReservedName,
                 onNamed = { named ->
                     renamed = null
                     editing.rename(from = from, name = named)

@@ -28,7 +28,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   force where it is heard (`SongPlay.tempo`; 120 and 4/4 where none), reaching the engine as a span at its first bar
   where either changes (`BackingSectionTiming`, `Accompaniment.spans`), in the style the song's groove line names (the
   text's own before a built-in of that id; else the automatic one, as for a groove of the text's own that
-  `needsNewerVersion`, which never falls to a built-in). A sung play takes its section's groove line, else its
+  `needsNewerVersion`, which never falls to a built-in; `none` names silence, no groove, the bars still passing). A sung play takes its section's groove line, else its
   grid's; a grid its own, else the song's, each only where it fits the play's meter, else the automatic
   one of it (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
   them for the standard guitar. A source limited to one groove (`BackingSource.onlyGroove`, `OnlyGroove`: a groove's

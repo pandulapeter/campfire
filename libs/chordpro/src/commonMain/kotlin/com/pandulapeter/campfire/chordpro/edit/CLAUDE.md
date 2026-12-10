@@ -95,7 +95,8 @@ second definition of a name is marked where it stands (`SHADOWED_GROOVE` at the 
 line), the first being the one played. A groove is the text's own, defined anywhere in it, or one of the caller's
 `knownGrooves` (the built-in ids, which this module does not know). Grids may share a name, as a chart's sections do
 (Duplicate keeps the label): a later one is marked only where a section is sung over that name, by a directive or by a
-hidden grid's label. `none`, a directive naming nothing, and a section bound by no label are no problem.
+hidden grid's label. `none` (an over line's or a groove line's), a directive naming nothing, and a section bound by no label are no
+problem; a groove's start line labelled `none` is (`RESERVED_GROOVE_LABEL`).
 
 `ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
 playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's

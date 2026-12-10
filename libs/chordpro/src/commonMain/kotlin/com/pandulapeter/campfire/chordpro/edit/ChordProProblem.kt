@@ -131,5 +131,11 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          * edited by that name, never this one.
          */
         SHADOWED_GROOVE,
+
+        /**
+         * A groove's start line labelling it `none` (`ChordProBacking.isReservedName`), which a groove line names no
+         * groove by: the groove is never played by that name.
+         */
+        RESERVED_GROOVE_LABEL,
     }
 }

@@ -54,9 +54,18 @@ internal class GrooveResolver(
 ) {
     private val resolved = mutableMapOf<String, ResolvedGroove?>()
 
-    /** The groove [name] names, or null where it names nothing there or nothing of [timeSignature]'s meter. */
+    /**
+     * The groove [name] names, or null where it names nothing there or nothing of [timeSignature]'s meter; `none`
+     * ([ChordProBacking.isReservedName]) names silence.
+     */
     suspend fun resolve(name: String?, timeSignature: TimeSignature): ResolvedGroove? {
         val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (ChordProBacking.isReservedName(trimmed)) {
+            // `none` names no groove: silence in the play's meter, never a groove of the file or a built-in. Custom, as it is
+            // what the text names; with no track nothing is mixed or lit.
+            val silence = BackingStyle(name = trimmed, tracks = emptyList(), beats = timeSignature.beats, unit = timeSignature.unit)
+            return ResolvedGroove(name = trimmed, style = silence, kind = BackingStyleKind.CUSTOM)
+        }
         val groove = if (trimmed in resolved) {
             resolved[trimmed]
         } else {

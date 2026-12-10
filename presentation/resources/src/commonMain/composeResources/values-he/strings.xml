@@ -1336,6 +1336,7 @@
     <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הרשת, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
     <string name="field_problem_sung_chords_unmatched">האקורדים של חלק זה אינם אלה של התיבות שעליהן הוא מושר, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
     <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא מושר על רשת בשם הזה. שנו את שמה.</string>
+    <string name="field_problem_reserved_groove_label">המילה “none” פירושה ללא סגנון, ולכן אף סגנון לא מתנגן בשם הזה. שנו את שמו.</string>
     <string name="field_problem_unknown_grid">אין רשת בשם הזה, ולכן הליווי מדלג על החלק הזה.</string>
     <string name="field_problem_shadowed_grid">רשת שמופיעה מעל כבר עונה לשם הזה, ולכן חלקים שמושרים עליו מנגנים אותה. שנו את שמה של אחת מהן.</string>
     <string name="field_problem_unknown_groove">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>

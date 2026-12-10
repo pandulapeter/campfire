@@ -10,12 +10,13 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
  * The problems of the names a text's grooves are defined and referenced by: a groove line repeating an earlier one's name
- * ([Kind.SHADOWED_GROOVE]), and a reference to a groove that is neither the text's own nor one of the known ones
+ * ([Kind.SHADOWED_GROOVE]), a groove labelled `none` ([Kind.RESERVED_GROOVE_LABEL]), and a reference to a groove that is neither the text's own nor one of the known ones
  * ([Kind.UNKNOWN_GROOVE]). A name is where [GrooveNameHighlights] finds one, so what the editor underlines is what is
  * checked, and names are compared as a writer writes one ([BackingNormalization.name]), as the backing reader compares
  * them. A groove may be defined anywhere, after the lines naming it too, so the definitions are gathered first.
@@ -38,9 +39,13 @@ internal object GrooveReferenceProblems {
         }
         val defined = mutableSetOf<String>()
         names.filter { it.directive == ChordProVocabulary.GROOVE_START }.forEach {
-            if (!defined.add(it.name)) problems += ChordProProblem(Kind.SHADOWED_GROOVE, it.range)
+            when {
+                ChordProBacking.isReservedName(it.name) -> problems += ChordProProblem(Kind.RESERVED_GROOVE_LABEL, it.range)
+                !defined.add(it.name) -> problems += ChordProProblem(Kind.SHADOWED_GROOVE, it.range)
+            }
         }
-        names.filter { it.directive != ChordProVocabulary.GROOVE_START && it.name !in defined && it.name !in knownGrooves }.forEach {
+        // A groove line naming `none` names no groove, which is no problem.
+        names.filter { it.directive != ChordProVocabulary.GROOVE_START && it.name !in defined && it.name !in knownGrooves && !ChordProBacking.isReservedName(it.name) }.forEach {
             problems += ChordProProblem(Kind.UNKNOWN_GROOVE, it.range)
         }
     }

@@ -222,16 +222,18 @@ sides: they light while heard, and play nothing. Two leniencies keep a part writ
 
 ## How a groove name resolves
 
-A name (in a `{x_campfire_groove}` line) is first found by where the line stands: a lyric section's own, else the
-grid's it is sung over, else the song's (see `{x_campfire_groove}`). It is compared trimmed,
+A play's groove is named, in this order, by a lyric section's own groove line, the groove line of the grid it is sung
+over (or of the grid at its own place), and the song's (see `{x_campfire_groove}`). A name is compared trimmed,
 without `[` `]`, and, where it holds both quote kinds, without its double quotes. It names:
 
-1. the file's own groove of that name, the first one where several share it; else
-2. a built-in groove of that id; else
-3. nothing: the automatic groove of the meter plays.
+1. `none` (any case, spaces, hyphens, and underscores ignored): no groove; the play's bars pass in silence; else
+2. the file's own groove of that name, the first one where several share it; else
+3. a built-in groove of that id.
 
-The automatic groove also plays where the named groove is written for another meter than the grid's, or `requires` a
-feature the reader does not know. A built-in groove never changes once released: an improved one ships under a new id.
+A name that finds none of these, or a groove written for another meter than the play's grid, or one that `requires`
+a feature the reader does not know, is passed over for the next name in that order; where none is left, the
+automatic groove of the meter plays. A built-in groove never changes once released: an improved one ships under a
+new id, and none is ever called `none`.
 
 ## Reserved characters and words
 
@@ -241,8 +243,9 @@ feature the reader does not know. A built-in groove never changes once released:
 - An instrument is one word.
 - A selector (`{x_campfire_track-guitar: …}`, `{x_campfire_groove-piano: …}`) is inert: such a line is not part of the
   format, and neither is a `#` comment line holding a directive.
-- `none` (any case, spaces, hyphens, and underscores ignored) is never a grid's name: `{x_campfire_over: none}` means
-  no grid. Writers never label a grid or a section so.
+- `none` (any case, spaces, hyphens, and underscores ignored) is never a grid's name nor a groove's:
+  `{x_campfire_over: none}` means no grid, `{x_campfire_groove: none}` no groove. Writers never label a grid, a
+  section, or a groove so.
 
 ## Where custom data goes
 
@@ -268,7 +271,8 @@ and nothing else does: renaming the groove rewrites every such line, and removin
   travels with the block. Only the lines an edit changes are rewritten.
 - **A change must degrade to "plays less".** A reader that does not know a new feature plays the groove with fewer
   sounds, never wrong ones. A change that cannot degrade so names a `requires` feature, which makes an older reader keep
-  the groove exactly as written, read only, and play the automatic groove in its place; or it takes a new directive name,
+  the groove exactly as written, read only, and pass its name over as one that finds nothing (see "How a groove name
+  resolves"); or it takes a new directive name,
   which an older reader ignores.
 - **Write a groove line where its readers look for it**: the song's in the header, before any `{x_campfire_over}`
   there; a grid's as the first line after its start line; a lyric section's directly after its `{x_campfire_over}`,

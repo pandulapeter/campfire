@@ -1291,6 +1291,7 @@
     <string name="field_problem_uneven_bar">As células deste compasso não dividem os seus tempos por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
     <string name="field_problem_sung_chords_unmatched">Os acordes desta parte não são os dos compassos sobre os quais é cantada, por isso nenhum se acende enquanto toca.</string>
     <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma parte é cantada sobre uma grelha com este nome. Mude-lhe o nome.</string>
+    <string name="field_problem_reserved_groove_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Mude-lhe o nome.</string>
     <string name="field_problem_unknown_grid">Nenhuma grelha tem este nome, por isso a base salta esta parte.</string>
     <string name="field_problem_shadowed_grid">Uma grelha mais acima já responde a este nome, por isso as partes cantadas sobre ele tocam essa. Mude o nome a uma delas.</string>
     <string name="field_problem_unknown_groove">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>

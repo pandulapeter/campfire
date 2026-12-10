@@ -27,9 +27,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
+import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name_taken_title
+import com.pandulapeter.campfire.presentation.resources.backing_section_name_reserved
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -39,8 +41,9 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFiel
 /**
  * A name asked for the groove (Save as new…), for the song the draft becomes (Save as song…), or for a song's groove
  * renamed in song details' groove sheet: one field, its caret in it, the [name] offered selected so that a key typed
- * replaces it, and [confirmLabel] in the header, disabled while the name is blank or not free ([isNameFree]: another
- * groove's of the song), the field then in its error state, saying under it that the name is taken. The name is handed over only once the sheet has slid away
+ * replaces it, and [confirmLabel] in the header, disabled while the name is blank, reserved ([isNameReserved]: `none`,
+ * which names no groove), or not free ([isNameFree]: another groove's of the song), the field then in its error state,
+ * saying under it why. The name is handed over only once the sheet has slid away
  * ([onNamed]), so that a question it leads to (a name taken) never stands over a sheet still closing; closed otherwise, it
  * is [onDismiss].
  */
@@ -51,14 +54,16 @@ internal fun GrooveNameSheet(
     name: String,
     confirmLabel: String,
     isNameFree: (String) -> Boolean,
+    isNameReserved: (String) -> Boolean,
     onNamed: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var value by remember { mutableStateOf(TextFieldValue(text = name, selection = TextRange(0, name.length))) }
     var confirmed by remember { mutableStateOf<String?>(null) }
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = true)
-    val isTaken = value.text.isNotBlank() && !isNameFree(value.text.trim())
-    val isNamed = value.text.isNotBlank() && !isTaken
+    val isReserved = value.text.isNotBlank() && isNameReserved(value.text.trim())
+    val isTaken = value.text.isNotBlank() && !isReserved && !isNameFree(value.text.trim())
+    val isNamed = value.text.isNotBlank() && !isReserved && !isTaken
     CountAsOverlay()
     TextFieldBottomSheet(
         onDismissRequest = { confirmed?.let(onNamed) ?: onDismiss() },
@@ -72,12 +77,16 @@ internal fun GrooveNameSheet(
                 label = { Text(label) },
                 trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                 singleLine = true,
-                isError = isTaken,
-                // A blank name only keeps Done off, which says enough; a taken one says why the name is refused.
-                supportingText = if (isTaken) {
-                    { Text(textResource(Res.string.backing_groove_name_taken_title, value.text.trim())) }
-                } else {
-                    null
+                isError = isReserved || isTaken,
+                // A blank name only keeps Done off, which says enough; a reserved or a taken one says why it is refused.
+                supportingText = when {
+                    isReserved -> {
+                        { Text(stringResource(Res.string.backing_section_name_reserved)) }
+                    }
+                    isTaken -> {
+                        { Text(textResource(Res.string.backing_groove_name_taken_title, value.text.trim())) }
+                    }
+                    else -> null
                 },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = {

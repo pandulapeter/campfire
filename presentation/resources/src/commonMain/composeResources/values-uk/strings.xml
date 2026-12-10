@@ -1338,6 +1338,7 @@
     <string name="field_problem_uneven_bar">Клітинки цього такту ділять його долі нерівномірно, на відміну від решти сітки, тож його акорди потрапляють повз долю.</string>
     <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, під які її співають, тож жоден із них не підсвічується, поки вона звучить.</string>
     <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодну частину не співають під сітку з такою назвою. Перейменуйте її.</string>
+    <string name="field_problem_reserved_groove_label">«none» означає без стилю, тож жоден стиль ніколи не грає під такою назвою. Перейменуйте його.</string>
     <string name="field_problem_unknown_grid">Жодна сітка не має такої назви, тож акомпанемент пропускає цю частину.</string>
     <string name="field_problem_shadowed_grid">На цю назву вже відгукується сітка вище, тож частини, які співають під неї, грають ту. Перейменуйте одну з них.</string>
     <string name="field_problem_unknown_groove">Жоден стиль не має такої назви, тож замість нього грає автоматичний.</string>

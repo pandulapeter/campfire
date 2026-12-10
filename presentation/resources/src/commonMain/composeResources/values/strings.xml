@@ -1298,6 +1298,7 @@
     <string name="field_problem_uneven_bar">This bar’s cells don’t divide its beats evenly, unlike the rest of its grid, so its chords fall off the beat.</string>
     <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s sung over, so none of them is lit while it plays.</string>
     <string name="field_problem_reserved_grid_label">“none” means no backing, so no part is ever sung over a grid named so. Rename it.</string>
+    <string name="field_problem_reserved_groove_label">“none” means no groove, so no groove is ever played by that name. Rename it.</string>
     <string name="field_problem_unknown_grid">No grid has this name, so the backing skips this part.</string>
     <string name="field_problem_shadowed_grid">A grid above already answers to this name, so parts sung over it play that one. Rename one of them.</string>
     <string name="field_problem_unknown_groove">No groove has this name, so the automatic one plays in its place.</string>

@@ -45,8 +45,8 @@ public data class BackingStyle(
     /**
      * Whether its `requires` attribute names a feature this version does not know ([KNOWN_FEATURES]): such a style is kept
      * exactly as written and read only. The step grid cannot edit it, a refit and a regrid leave it alone, every copy
-     * writes its [writtenLines], it is never replaced by a built-in's id, and it plays as the automatic style of its
-     * meter: it plays less, never wrong.
+     * writes its [writtenLines], it is never replaced by a built-in's id, and a name naming it is passed over by the
+     * player, as one that finds nothing: it plays less, never wrong.
      */
     val needsNewerVersion: Boolean get() = requiredFeatures.any { it !in KNOWN_FEATURES }
 

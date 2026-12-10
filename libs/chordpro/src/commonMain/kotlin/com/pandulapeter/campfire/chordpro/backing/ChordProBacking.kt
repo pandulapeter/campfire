@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
@@ -53,6 +54,12 @@ public object ChordProBacking {
      * (`documentation/BACKING_FORMAT.md`). A groove none of them names is one nothing plays.
      */
     public fun grooveReferencesIn(text: String): Set<String> = GrooveLines.referencesIn(text)
+
+    /**
+     * Whether [name] is `none` (any case, trimmed, spaces, hyphens, and underscores ignored, as a grid's name is reserved),
+     * which names no groove: a part naming it plays none, and no groove is ever named so.
+     */
+    public fun isReservedName(name: String?): Boolean = SungOverDirectives.isReserved(name)
 
     /** Every style of [text], in the order written, a style with no track or no name among them. */
     public fun stylesIn(text: String): List<BackingStyle> = blocksIn(text).map { it.style }
@@ -205,15 +212,15 @@ public object ChordProBacking {
      * the `label` of every style line of that name rewritten where it stands, every other attribute and every other line
      * kept as written, and every groove line naming that style, the song's and the sections', renamed with them. Every line of
      * the name is renamed, not the first alone, since a later one would otherwise take the old name's place. [text]
-     * itself where no style has that name, or the new one is empty or already a style's (its own included), so that a
-     * rename never hides one style behind another.
+     * itself where no style has that name, or the new one is empty, reserved ([isReservedName]), or already a style's (its
+     * own included), so that a rename never hides one style behind another.
      */
     public fun withStyleRenamed(text: String, name: String, newName: String): String {
         val typed = BackingNormalization.name(newName)
         val normalized = BackingNormalization.name(name)
         val blocks = blocksIn(text)
         val renamedBlocks = blocks.filter { it.name == normalized }
-        if (renamedBlocks.isEmpty() || typed.isEmpty() || blocks.any { it.name == typed }) return text
+        if (renamedBlocks.isEmpty() || typed.isEmpty() || isReservedName(typed) || blocks.any { it.name == typed }) return text
         val edit = BackingEdit()
         renamedBlocks.forEach { block -> edit.replace(block.styleLine, BackingStyleLines.renamed(block.styleLine.directive?.value, typed)) }
         return GrooveLines.withRenamed(edit.applyTo(text), normalized, typed)

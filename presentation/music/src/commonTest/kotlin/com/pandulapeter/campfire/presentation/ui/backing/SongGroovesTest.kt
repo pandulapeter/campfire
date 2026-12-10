@@ -70,6 +70,7 @@ class SongGroovesTest {
         assertEquals("Folk 2", numberedGrooveName("Folk", listOf("Folk")))
         assertEquals("Folk 4", numberedGrooveName("Folk", listOf("Folk", "Folk 2", "Folk 3")))
         assertEquals("Folk 2", numberedGrooveName("Folk", listOf("Folk", "Folk 3")))
+        assertEquals("None 2", numberedGrooveName("None", emptyList()))
     }
 
     @Test
@@ -106,6 +107,7 @@ class SongGroovesTest {
             "{end_of_grid}",
         ).joinToString("\n")
         assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = " ", builtIns = builtIns))
+        assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "none", builtIns = emptyList()))
         assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "Kick", builtIns = builtIns))
         assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "folk", builtIns = builtIns))
         assertTrue(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "Pad", builtIns = builtIns))

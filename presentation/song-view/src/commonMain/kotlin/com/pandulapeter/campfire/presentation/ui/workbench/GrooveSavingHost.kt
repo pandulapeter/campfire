@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -54,6 +55,8 @@ fun GrooveSavingHost(grooves: BackingGrooves) {
                 confirmLabel = stringResource(if (question.isSong) Res.string.create else Res.string.save),
                 // A name the library holds is asked about once given (NameTaken), not refused here.
                 isNameFree = { true },
+                // A song may be called None; a groove never is, as `none` names no groove.
+                isNameReserved = { !question.isSong && ChordProBacking.isReservedName(it) },
                 onNamed = grooves::named,
                 onDismiss = { grooves.dismiss(question) },
             )

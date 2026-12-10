@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class BackingSectionGroovesTest {
 
@@ -68,6 +69,16 @@ class BackingSectionGroovesTest {
         assertEquals("Pad", loop.grooveAt(3)?.name)
         assertEquals("Kick", loop.grooveAt(5)?.name, "The loop's bar past its end is not counted round.")
         assertEquals(listOf(0, 1, 0, 1, 0), loop.barsIntoSection)
+    }
+
+    @Test
+    fun `a part naming none plays silence where the song plays a groove`() = runTest {
+        val loop = loopOf(*songStyle, *section("Verse", null), *section("Chorus", "none"))
+        val chorus = loop.grooves[loop.spans[1].groove]
+        assertEquals("none" to 0, chorus.name to chorus.trackCount)
+        assertEquals(setOf(0, 1), loop.accompaniment.tracks.first().barsWithHits())
+        val silent = loopOf(*songStyle.map { it.replace("{x_campfire_groove: Kick}", "{x_campfire_groove: none}") }.toTypedArray(), *section("Verse", null))
+        assertTrue(silent.accompaniment.tracks.all { it.hits.isEmpty() })
     }
 
     @Test

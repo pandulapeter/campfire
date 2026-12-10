@@ -52,21 +52,22 @@ fun songsGrooveOf(text: String, builtIns: List<Pair<String, BackingStyle>>): Son
 /**
  * [name], or where a groove of the song is named so already ([taken]), the first of "[name] 2", "[name] 3", … that is
  * not: a groove started from a starting point the song holds a copy of already is a groove of its own, never the same one.
+ * A reserved name (`none`, [ChordProBacking.isReservedName]) is never given.
  */
 fun numberedGrooveName(name: String, taken: Collection<String>): String {
-    if (name !in taken) return name
-    return generateSequence(2) { it + 1 }.map { "$name $it" }.first { it !in taken }
+    if (name !in taken && !ChordProBacking.isReservedName(name)) return name
+    return generateSequence(2) { it + 1 }.map { "$name $it" }.first { it !in taken && !ChordProBacking.isReservedName(it) }
 }
 
 /**
  * Whether a groove of the song read as [reading] named [from] may be named [name]: never a blank name, nor one another
  * groove of the song holds already (a block of its own, or a name a line of it plays, a built-in's id among them), nor the
  * name a built-in it names by id is shown under ([builtIns]), compared as the file compares groove names, so that a rename
- * never makes two grooves one or two rows of one name. Its own name is free.
+ * never makes two grooves one or two rows of one name. Its own name is free; `none` never is.
  */
 fun isGrooveNameFree(reading: BackingDraftReading, from: String, name: String, builtIns: List<Pair<String, BackingStyle>>): Boolean {
     val typed = BackingStyle(name = name, tracks = emptyList()).normalized().name
-    if (typed.isEmpty()) return false
+    if (typed.isEmpty() || ChordProBacking.isReservedName(typed)) return false
     val references = reading.referencedGrooves
     val titles = builtIns.filter { (id, _) -> id in references && id != from }.map { it.second.normalized().name }
     val taken = ChordProBacking.stylesIn(reading.text).map { it.normalized().name } + references + titles

@@ -1289,6 +1289,7 @@
     <string name="field_problem_uneven_bar">Ennek az ütemnek a cellái nem osztják egyenletesen az ütéseit, a rács többi részétől eltérően, ezért az akkordjai mellé esnek az ütésnek.</string>
     <string name="field_problem_sung_chords_unmatched">Ennek a résznek az akkordjai nem azoknak az ütemeknek az akkordjai, amelyekre éneklik, ezért egyik sem világít, amíg szól.</string>
     <string name="field_problem_reserved_grid_label">A „none” azt jelenti, hogy nincs kíséret, ezért egy így nevezett rácsra egyetlen részt sem énekelnek. Nevezd át.</string>
+    <string name="field_problem_reserved_groove_label">A „none” azt jelenti, hogy nincs stílus, ezért ezen a néven egyetlen stílus sem szól. Nevezd át.</string>
     <string name="field_problem_unknown_grid">Nincs ilyen nevű rács, ezért a kíséret kihagyja ezt a részt.</string>
     <string name="field_problem_shadowed_grid">Erre a névre már egy fentebbi rács is hallgat, ezért a rá énekelt részek azt játsszák. Nevezd át az egyiket.</string>
     <string name="field_problem_unknown_groove">Nincs ilyen nevű stílus, ezért helyette az automatikus szól.</string>

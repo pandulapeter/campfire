@@ -94,6 +94,13 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `a groove line naming none is no problem and a groove labelled none is`() {
+        assertEquals(emptyList(), problems("{x_campfire_groove: none}\n\n{start_of_grid}\n| G |\n{end_of_grid}"))
+        val labelled = "{x_campfire_start_of_groove: label=\"None\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_end_of_groove}"
+        assertEquals(listOf(Kind.RESERVED_GROOVE_LABEL to "None"), problems(labelled))
+    }
+
+    @Test
     fun `a track line of the next song is outside a groove left open`() {
         val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{new_song}\n{x_campfire_track: snare: x . x .}"
         assertEquals(listOf(Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_track: snare: x . x .}"), problems(text))

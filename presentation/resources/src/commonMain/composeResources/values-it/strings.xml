@@ -1290,6 +1290,7 @@
     <string name="field_problem_uneven_bar">Le celle di questa battuta non dividono i suoi movimenti in modo uniforme, a differenza del resto della griglia, quindi i suoi accordi cadono fuori tempo.</string>
     <string name="field_problem_sung_chords_unmatched">Gli accordi di questa parte non sono quelli delle battute su cui è cantata, quindi nessuno si illumina mentre suona.</string>
     <string name="field_problem_reserved_grid_label">«none» significa nessuna base, quindi nessuna parte viene cantata su una griglia con questo nome. Rinominala.</string>
+    <string name="field_problem_reserved_groove_label">«none» significa nessuno stile, quindi nessuno stile suona mai con questo nome. Rinominalo.</string>
     <string name="field_problem_unknown_grid">Nessuna griglia ha questo nome, quindi la base salta questa parte.</string>
     <string name="field_problem_shadowed_grid">Una griglia più in alto risponde già a questo nome, quindi le parti cantate su di esso suonano quella. Rinominane una.</string>
     <string name="field_problem_unknown_groove">Nessuno stile ha questo nome, quindi al suo posto suona quello automatico.</string>

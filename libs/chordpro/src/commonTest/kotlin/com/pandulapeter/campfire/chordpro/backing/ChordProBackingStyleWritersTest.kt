@@ -168,4 +168,13 @@ class ChordProBackingStyleWritersTest {
         }
         assertEquals(crlf.replace("Rock", "Pop"), ChordProBacking.withStyleRenamed(crlf, "Rock", "Pop"))
     }
+
+    @Test
+    fun `a groove is never renamed to none`() {
+        val text = "{x_campfire_groove: A}\n{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_end_of_groove}"
+        assertEquals(text, ChordProBacking.withStyleRenamed(text, "A", "None"))
+        assertEquals(text, ChordProBacking.withStyleRenamed(text, "A", "no-ne"))
+        assertEquals(true, ChordProBacking.isReservedName(" NONE "))
+        assertEquals(false, ChordProBacking.isReservedName("nothing"))
+    }
 }

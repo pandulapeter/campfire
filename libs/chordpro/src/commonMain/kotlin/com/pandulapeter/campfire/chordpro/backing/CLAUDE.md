@@ -29,7 +29,9 @@ body's start, and it splits no section wherever it stands.
   style of the song's own with that name wins over a built-in with that id (resolving built-ins is the player's).
   Names are compared as `normalized` writes one, so a line typed by hand is found too. `withStyleName` rewrites the
   song's first line, takes out its others, or writes one at the header's end. A grid's line is written first after its
-  start line (`GridSectionGrooves`), a lyric section's after its over line (`ChordProSungSections`).
+  start line (`GridSectionGrooves`), a lyric section's after its over line (`ChordProSungSections`). `none`
+  (`isReservedName`, the grid's rule) names no groove: a part naming it plays silence; renames refuse it, and a block
+  labelled so is marked.
 - **Every groove line anywhere is a reference, and nothing else is** (`grooveReferencesIn`, `GrooveLines.withRenamed`),
   so a later version's (in a tab, a tune) counts as playing its groove and follows its rename and removal; a
   selector's line and a `#` line are none. Several style blocks may stand in one file.
@@ -120,7 +122,7 @@ The first release reads every file a version after it writes, so **an app never 
 - A style line's `requires="<feature>[,…]"` naming a feature this version does not know (`BackingStyle.KNOWN_FEATURES`,
   none in the first release) makes the groove read only (`needsNewerVersion`): its lines are kept as `writtenLines`
   (with an end line where the block was left open), which every copy writes, `withStyle` never rewrites its block, a refit and a regrid leave it alone, and the player
-  plays the automatic style in its place.
+  passes its name over, as a name that finds nothing (`GrooveResolver`).
 - A change that a reader of the first release could not degrade to "plays less, loses nothing" names a `requires`
   feature or takes a new directive name, which that reader ignores; there is no version number. Fills, the strum
   strokes, and swing were added so (`ChordProBackingFeelTest`).
