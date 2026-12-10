@@ -67,6 +67,7 @@ internal class WebAudioOutput : AudioOutput {
     private var job: Job? = null
     private var sampleRate = 0
     private var startTime = 0.0
+    private var isClockStarted = false
 
     override fun start(isPreview: Boolean, createStream: (sampleRate: Int) -> ClickStream, listener: AudioOutputListener): AudioOutputStart {
         stop()
@@ -159,16 +160,24 @@ internal class WebAudioOutput : AudioOutput {
                 return ceil((silentAt - startTime) * sampleRate).toLong()
             }
         }
-        // The clock starts once the first loop is rendered and copied, which takes a while for a long one, and a little
-        // later than now, so that the first click is not scheduled in the past by the time it reaches the audio thread.
+        // The clock starts at the first schedule, after the first loop is rendered and copied (which takes a while for a
+        // long one) and after whatever the page runs before the job's first turn (the frame reacting to the start), and a
+        // little later than that, so that the first click is not scheduled in the past by the time it reaches the audio
+        // thread.
+        isClockStarted = false
         stream.prepare(sink)
-        startTime = contextTime() + START_DELAY_SECONDS
         var isRunning = isContextRunning()
         var isLost = false
         job = scope.launch {
             while (isActive) {
                 stream.schedule(
-                    clock = { AudioClock.framesSince(contextTime(), startTime, sampleRate) },
+                    clock = {
+                        if (!isClockStarted) {
+                            startTime = contextTime() + START_DELAY_SECONDS
+                            isClockStarted = true
+                        }
+                        AudioClock.framesSince(contextTime(), startTime, sampleRate)
+                    },
                     aheadFrames = aheadFrames,
                     hitLeadFrames = hitLeadFrames,
                     sink = sink,
@@ -194,11 +203,12 @@ internal class WebAudioOutput : AudioOutput {
         return AudioOutputStart.Started(if (isRunning) null else MetronomeAudioIssue.WAITING_FOR_GESTURE)
     }
 
-    override fun heardFrame() = if (job == null) -1L else AudioClock.framesSince(contextTime() - contextOutputLatency(), startTime, sampleRate)
+    override fun heardFrame() = if (job == null || !isClockStarted) -1L else AudioClock.framesSince(contextTime() - contextOutputLatency(), startTime, sampleRate)
 
     override fun stop() {
         job?.cancel() ?: return
         job = null
+        isClockStarted = false
         closeContext()
     }
 

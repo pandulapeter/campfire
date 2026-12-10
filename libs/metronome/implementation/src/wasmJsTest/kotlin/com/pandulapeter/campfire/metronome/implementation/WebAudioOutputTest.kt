@@ -63,6 +63,28 @@ class WebAudioOutputTest {
     }
 
     @Test
+    fun `the web clock starts at the first schedule however long the page takes to give it a turn`() = runTest {
+        withMetronomeFieldsRestored {
+            installFakeTimer()
+            val output = WebAudioOutput()
+            var sampleRate = 0
+            try {
+                output.start(isPreview = false, createStream = { rate -> ClickStream(rate, PATTERN).also { sampleRate = rate } }, listener = IgnoringListener)
+                assertEquals(-1L, output.heardFrame(), "A frame was heard before the first beats were scheduled")
+                // The page busy for a long first frame after the start: the context's own time may not move within one
+                // task, so the wait is measured by the page's clock.
+                holdThePage(millis = 100.0)
+                withContext(Dispatchers.Default) { delay(1) }
+                val heard = output.heardFrame()
+                assertTrue(heard <= sampleRate * HEARD_AFTER_FIRST_SCHEDULE_MILLIS / 1_000, "$heard frames were heard by the first schedule")
+            } finally {
+                output.stop()
+                closeCurrentContext()
+            }
+        }
+    }
+
+    @Test
     fun `a web context suspended under a playing click stops it as interrupted`() = runTest {
         withMetronomeFieldsRestored {
             installFakeTimer()
@@ -162,6 +184,7 @@ class WebAudioOutputTest {
         const val SOUND_SAMPLES = 350_000
         const val LOOP_SAMPLES = 7_000_000
         const val WAIT_MILLIS = 1500L
+        const val HEARD_AFTER_FIRST_SCHEDULE_MILLIS = 5
 
         /** Two bars a second, each struck with a guitar chord damped long before the bar ends. */
         val PATTERN = MetronomePattern(
@@ -199,6 +222,8 @@ private fun installFakeTimer(): Unit = js(
 )
 
 private fun suspendCurrentContext(): Unit = js("{ window.__campfireMetronome.context.suspend(); }")
+
+private fun holdThePage(millis: Double): Unit = js("{ var end = performance.now() + millis; while (performance.now() < end) {} }")
 
 private fun currentContextTime(): Double = js("window.__campfireMetronome.context.currentTime")
 
