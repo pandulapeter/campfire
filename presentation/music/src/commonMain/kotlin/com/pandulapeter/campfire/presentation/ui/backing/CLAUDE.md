@@ -94,7 +94,9 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   where it outlives the sheet (`SongGrooveWriter.launch`), stays registered until it has run. The text written is then the
   baseline the next write compares with (a file already holding it is a write of it, written by nothing): nothing where the draft is as last written or saves back
   as the file was (`savedTextOf`: in full, but the built-ins the file named by id, unchanged, by their id again), nothing and a message (`SongGrooveNotWritten`,
-  `songGrooveOutcomeOf`, tested) where the file no longer holds that text or is gone, else the saved text over it.
+  `songGrooveOutcomeOf`, tested) where the file changed meanwhile in or next to a line the sheet changed (`linesMerged`,
+  tested), or so that the merge would name a groove it does not hold or hold one twice (`isMergeSound`), or is gone; a
+  change elsewhere is kept, the sheet's written over it.
 
 ## The draft
 

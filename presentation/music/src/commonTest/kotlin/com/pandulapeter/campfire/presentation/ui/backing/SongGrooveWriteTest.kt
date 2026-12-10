@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class SongGrooveWriteTest {
 
@@ -60,20 +61,29 @@ class SongGrooveWriteTest {
     }
 
     @Test
-    fun `an edited groove over a file that changed meanwhile writes nothing`() {
-        assertEquals(SongGrooveWrite.FileChanged, songGrooveWriteOf(file, opened, draft = edited(), file = "$file\n{comment: synced}", builtIns, copies))
+    fun `an edited groove over a file changed elsewhere is written with that change`() {
+        val write = assertIs<SongGrooveWrite.Write>(songGrooveWriteOf(file, opened, draft = edited(), file = "$file\n{comment: synced}", builtIns, copies))
+        assertTrue(write.isMerged)
+        assertTrue(write.text.endsWith("\n{comment: synced}"))
+        assertEquals(60, BackingDraftReading(write.text).style?.swing)
+    }
+
+    @Test
+    fun `an edited groove over a file that changed the same groove writes nothing`() {
+        val changed = file.replace("{x_campfire_groove: folk}", "{x_campfire_groove: rock}")
+        assertEquals(SongGrooveWrite.FileChanged, songGrooveWriteOf(file, opened, draft = edited(), file = changed, builtIns, copies))
     }
 
     @Test
     fun `a file already holding what the sheet would write is a write of that text`() {
         val saved = SongBackingText.savedTextOf(edited(), builtIns, copies)
-        assertEquals(SongGrooveWrite.Write(saved), songGrooveWriteOf(file, opened, draft = edited(), file = saved, builtIns, copies))
+        assertEquals(SongGrooveWrite.Write(saved, isMerged = false), songGrooveWriteOf(file, opened, draft = edited(), file = saved, builtIns, copies))
     }
 
     @Test
     fun `a write whose edit never ran because the file is gone is told as not written`() {
         assertIs<SongGrooveOutcome.NotWritten>(songGrooveOutcomeOf(null))
         assertIs<SongGrooveOutcome.NotWritten>(songGrooveOutcomeOf(SongGrooveWrite.FileChanged))
-        assertEquals(SongGrooveOutcome.Written("text"), songGrooveOutcomeOf(SongGrooveWrite.Write("text")))
+        assertEquals(SongGrooveOutcome.Written("text", isMerged = false), songGrooveOutcomeOf(SongGrooveWrite.Write("text", isMerged = false)))
     }
 }

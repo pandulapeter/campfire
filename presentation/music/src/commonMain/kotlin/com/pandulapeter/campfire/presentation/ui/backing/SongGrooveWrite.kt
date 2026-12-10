@@ -17,19 +17,24 @@ sealed interface SongGrooveWrite {
     /** Nothing: the grooves were left as the file holds them. */
     data object Unchanged : SongGrooveWrite
 
-    /** Nothing, though the grooves were edited: the file no longer holds the text the sheet opened on. */
+    /**
+     * Nothing, though the grooves were edited: the file changed meanwhile in a line the sheet changed, or next to one, or so
+     * that the two together would name a groove neither holds, or hold one twice.
+     */
     data object FileChanged : SongGrooveWrite
 
-    /** [text], over the text the sheet opened on. */
-    data class Write(val text: String) : SongGrooveWrite
+    /** [text], over the text the sheet opened on, or merged with a change made meanwhile elsewhere in the file where [isMerged]. */
+    data class Write(val text: String, val isMerged: Boolean) : SongGrooveWrite
 }
 
 /**
  * What closing the groove sheet writes into a song's file, which held [fileText] as it opened, the sheet's draft having
  * opened as [openedText] ([SongBackingText.openedTextOf]) and closing as [draft], the file holding [file] now. Nothing
  * where the draft is as it opened, or is written back as the file was ([SongBackingText.savedTextOf], as the editor
- * saves: every groove in full, but a built-in the file named by its id, [copies], left unchanged and named so again); nothing either where the file changed meanwhile
- * (sync, another write), which the edits are not written over; else the draft as Save would write it. A file already
+ * saves: every groove in full, but a built-in the file named by its id, [copies], left unchanged and named so again). Where
+ * the file changed meanwhile (sync, another write), the draft's changes are merged into it line by line ([linesMerged]) where
+ * they touch other lines than that change did and the grooves still add up ([isMergeSound]), else nothing is written, so a
+ * change made meanwhile is never written over; else the draft as Save would write it. A file already
  * holding that text (a write that ran but whose answer was lost, or the same edit synced from another device) is a write of
  * it, written by nothing, so that the next write of the same sheet compares with it rather than taking it for a change.
  */
@@ -45,9 +50,13 @@ fun songGrooveWriteOf(
     val saved = SongBackingText.savedTextOf(draft, builtIns, copies)
     return when {
         saved == fileText -> SongGrooveWrite.Unchanged
-        saved == file -> SongGrooveWrite.Write(saved)
-        file != fileText -> SongGrooveWrite.FileChanged
-        else -> SongGrooveWrite.Write(saved)
+        saved == file -> SongGrooveWrite.Write(saved, isMerged = false)
+        file != fileText -> linesMerged(base = fileText, ours = saved, theirs = file)
+            ?.takeIf { isMergeSound(it, ours = saved, theirs = file) }
+            ?.let { SongGrooveWrite.Write(it, isMerged = true) }
+            ?: SongGrooveWrite.FileChanged
+
+        else -> SongGrooveWrite.Write(saved, isMerged = false)
     }
 }
 
@@ -86,7 +95,10 @@ interface SongGrooveWriter {
 /** How a write of the groove sheet ended ([songGrooveOutcomeOf]), and its [breadcrumb]. */
 sealed class SongGrooveOutcome(val breadcrumb: String) {
 
-    data class Written(val text: String) : SongGrooveOutcome("Song groove sheet written")
+    /** [text] written, merged with a change made meanwhile where [isMerged]. */
+    data class Written(val text: String, val isMerged: Boolean) : SongGrooveOutcome(
+        if (isMerged) "Song groove sheet written over a change made meanwhile" else "Song groove sheet written",
+    )
 
     data object Unchanged : SongGrooveOutcome("Song groove sheet written: unchanged")
 
@@ -102,5 +114,5 @@ fun songGrooveOutcomeOf(write: SongGrooveWrite?) = when (write) {
     null -> SongGrooveOutcome.NotWritten("the song's file is gone")
     SongGrooveWrite.FileChanged -> SongGrooveOutcome.NotWritten("the file changed meanwhile")
     SongGrooveWrite.Unchanged -> SongGrooveOutcome.Unchanged
-    is SongGrooveWrite.Write -> SongGrooveOutcome.Written(write.text)
+    is SongGrooveWrite.Write -> SongGrooveOutcome.Written(write.text, write.isMerged)
 }

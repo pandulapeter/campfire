@@ -54,8 +54,8 @@ class SongSectionGrooves(
 
     /**
      * Writes the grooves the groove sheet edited into the song [fileName] ([songGrooveWriteOf]), returning the text written:
-     * nothing where they did not change, and nothing, said in a message, where the file no longer holds [fileText], the
-     * text the sheet opened on, so that a change sync or another write made meanwhile is never written over. A failure is
+     * nothing where they did not change; merged with a change sync or another write made meanwhile where the two touched
+     * different lines; and nothing, said in a message, where they did not, so that such a change is never written over. A failure is
      * said as [MessageSink.launchLibraryChange] says it, since the app's pause and exit run this outside it.
      */
     override suspend fun writeEdited(edit: SongGrooveEdit): String? {
