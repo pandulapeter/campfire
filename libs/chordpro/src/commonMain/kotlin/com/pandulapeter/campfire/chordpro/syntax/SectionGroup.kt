@@ -117,12 +117,16 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
                 sing(group) { SungOver(name = directive.name, groove = group.groove, ordinal = it, times = directive.times) }
             }
             if (hiddenLabels.isEmpty()) return result
+            // The first label of each key, as the label a section binds by is the first hidden grid's that matches it.
+            val hiddenByKey = buildMap {
+                hiddenLabels.forEach { label -> SungOverDirectives.labelKeyOf(label).takeIf { it.isNotEmpty() }?.let { if (it !in this) put(it, label) } }
+            }
             groups.forEach { group ->
                 if (group.directiveLines.isNotEmpty()) return@forEach
                 val first = group.blocks.firstOrNull()?.let { result[it] as ChordProBlock.Section } ?: return@forEach
                 if (group.blocks.none { index -> (result[index] as ChordProBlock.Section).lines.any { it is ChordProLine.Lyrics } }) return@forEach
                 val name = first.label ?: ChordProPlays.kindNameOf(first.type) ?: return@forEach
-                val label = hiddenLabels.firstOrNull { SungOverDirectives.bindsByLabel(name, it) } ?: return@forEach
+                val label = hiddenByKey[SungOverDirectives.labelKeyOf(name)] ?: return@forEach
                 sing(group) { SungOver(name = label, groove = group.groove, ordinal = it, isImplicit = true) }
             }
             return result

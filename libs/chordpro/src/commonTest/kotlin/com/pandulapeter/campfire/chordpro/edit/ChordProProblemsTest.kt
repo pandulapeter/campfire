@@ -82,6 +82,18 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `a text naming sung-over grids and hidden ones is read in time proportional to its length`() {
+        fun text(size: Int) = (0 until size).joinToString("\n") { i ->
+            "{start_of_grid: G$i}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n{start_of_verse: ${if (i % 2 == 0) "G$i" else "V$i"}}\n" +
+                "${if (i % 2 == 0) "" else "{x_campfire_over: G$i}\n"}[G]a [C]b\n{end_of_verse}\n"
+        }
+        assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::text) { ChordProProblems.of(it) }
+        assertEquals(emptyList(), ChordProProblems.of(text(64)))
+        val missing = text(3) + "{start_of_verse}\n{x_campfire_over: Missing}\n[G]a\n{end_of_verse}"
+        assertEquals(listOf(Kind.UNKNOWN_GRID), ChordProProblems.of(missing).map { it.kind })
+    }
+
+    @Test
     fun `a track line of the next song is outside a groove left open`() {
         val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{new_song}\n{x_campfire_track: snare: x . x .}"
         assertEquals(listOf(Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_track: snare: x . x .}"), problems(text))

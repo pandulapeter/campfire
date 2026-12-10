@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.Written
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.grid.GridFinder
 import com.pandulapeter.campfire.chordpro.grid.GridEnvironmentSpan
 import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
@@ -165,7 +166,7 @@ public object ChordProCaretSections {
         val reading = ChordProParser.readAsWritten(text)
         val gridLine = spans.firstOrNull { span -> span.directives.any { it.index == directive.line } }?.start ?: reading.groups
             .firstOrNull { directive.line in it.grooveLines }?.sungOver
-            ?.let { sungOver -> ChordProPlays.environmentOf(reading.song, sungOver) }
+            ?.let { sungOver -> GridFinder(reading.song).of(sungOver)?.environment }
             ?.let { spans.getOrNull(it)?.start }
         return when {
             gridLine != null -> meterInForceAt(text, gridLine)

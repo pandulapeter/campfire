@@ -36,33 +36,28 @@ public object ChordProSungSections {
      * Every lyric section of [text] in the order it is sung ([LyricSection]): each section holding lyrics and no grid
      * line, and each recall of such a chorus where the recall stands.
      */
-    public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(Reading(text))
+    public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(Reading(text), withMatchingGrids = true)
 
     /** What is wrong with the grids the sections of [text] are sung over ([SungProblems]), from one parse of it. */
     internal fun problemsOf(text: String): SungProblems {
         val reading = Reading(text)
-        val song = reading.song
-        val unmatched = sectionsOf(reading).filter { it.grid != null && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
+        val finder = reading.finder
+        val unmatched = sectionsOf(reading, withMatchingGrids = false).filter { it.grid != null && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
             .map { section -> reading.groups[section.section].let { it.directiveLine ?: it.startLine } }
-        val grids = ChordProGrids.gridsOf(song)
-        val names = ChordProPlays.gridNamesOf(song)
         val shadowed = mutableSetOf<Int>()
-        song.blocks.filterIsInstance<ChordProBlock.Section>().mapNotNull { it.sungOver }.distinctBy { it.ordinal }.forEach { sungOver ->
-            val played = ChordProPlays.environmentOf(song, sungOver) ?: return@forEach
-            grids.filter { grid ->
-                grid.environment != played && if (sungOver.isImplicit) {
-                    grid.isHidden && SungOverDirectives.bindsByLabel(sungOver.name, grid.label)
-                } else {
-                    SungOverDirectives.matches(sungOver.name, names[grid.environment])
-                }
-            }.mapTo(shadowed) { it.environment }
+        reading.song.blocks.filterIsInstance<ChordProBlock.Section>().mapNotNull { it.sungOver }.distinctBy { it.ordinal }.forEach { sungOver ->
+            finder.playedBy(sungOver).drop(1).mapTo(shadowed) { it.environment }
         }
-        return SungProblems(unmatchedLines = unmatched.toSet(), shadowedGrids = shadowed, findsGrid = { ChordProPlays.environmentNamed(song, it) != null })
+        return SungProblems(unmatchedLines = unmatched.toSet(), shadowedGrids = shadowed, findsGrid = { finder.named(it) != null })
     }
 
-    private fun sectionsOf(reading: Reading): List<LyricSection> {
+    /**
+     * The lyric sections of [reading]; [withMatchingGrids] works out [LyricSection.matchingGrids] (every grid tried
+     * against every section, only for the choices a sheet offers), left empty otherwise.
+     */
+    private fun sectionsOf(reading: Reading, withMatchingGrids: Boolean): List<LyricSection> {
         val song = reading.song
-        val grids = ChordProGrids.gridsOf(song)
+        val finder = reading.finder
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
         val seenGrids = mutableSetOf<Int>()
         val sections = mutableListOf<LyricSection>()
@@ -70,10 +65,14 @@ public object ChordProSungSections {
             val lines = pieces.flatMap { it.lines }
             if (lines.none { it is ChordProLine.Lyrics } || lines.any { it is ChordProLine.Grid }) return
             val sungOver = pieces.first().sungOver
-            val grid = sungOver?.let { ChordProPlays.environmentOf(song, it) }
-            val matchingGrids = grids.mapNotNull { grid -> ChordProPlays.matchingTimesOf(grid, lines)?.let { MatchingGrid(grid.environment, it) } }
-            val times = sungOver?.times ?: matchingGrids.firstOrNull { it.environment == grid }?.times ?: 1
-            val played = grids.firstOrNull { it.environment == grid }
+            val played = sungOver?.let(finder::of)
+            val grid = played?.environment
+            val matchingGrids = if (withMatchingGrids) {
+                finder.grids.mapNotNull { grid -> ChordProPlays.matchingTimesOf(grid, lines)?.let { MatchingGrid(grid.environment, it) } }
+            } else {
+                emptyList()
+            }
+            val times = sungOver?.times ?: played?.let { ChordProPlays.matchingTimesOf(it, lines) } ?: 1
             sections += LyricSection(
                 section = index,
                 type = if (isRecall) SectionType.Chorus else pieces.first().type,
@@ -224,13 +223,13 @@ public object ChordProSungSections {
     }
 
     /**
-     * The name each grid of [text] is found by ([ChordProPlays.gridNamesOf]), by its environment: only a grid that name
+     * The name each grid of [text] is found by ([GridFinder.names]), by its environment: only a grid that name
      * finds, so that a directive naming it plays it; an unnamed grid, and one a grid before it shares a name with, have none.
      */
     public fun gridNamesOf(text: String): Map<Int, String> {
-        val song = Reading(text).song
-        return ChordProPlays.gridNamesOf(song).mapNotNull { (environment, name) ->
-            name?.takeIf { ChordProPlays.environmentNamed(song, it) == environment }?.let { environment to it }
+        val finder = Reading(text).finder
+        return finder.names.mapNotNull { (environment, name) ->
+            name?.takeIf { finder.named(it)?.environment == environment }?.let { environment to it }
         }.toMap()
     }
 
@@ -256,12 +255,12 @@ public object ChordProSungSections {
         val before = Reading(text)
         val following = before.groups.indices.filter { index ->
             // A section bound by a label writes no directive to follow the grid with: its binding ends with the label.
-            before.groups[index].sungOver?.takeUnless { it.isImplicit }?.let { ChordProPlays.environmentNamed(before.song, it.name) } == environment
+            before.groups[index].sungOver?.takeUnless { it.isImplicit }?.let { before.finder.named(it.name)?.environment } == environment
         }
         if (following.isEmpty()) return edited
         if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, groove = null, times = null) }
-        val name = ChordProPlays.gridNamesOf(Reading(edited).song)[environment] ?: return edited
         val after = Reading(edited)
+        val name = after.finder.names[environment] ?: return edited
         return following.fold(edited) { written, index ->
             val sungOver = after.groups.getOrNull(index)?.sungOver ?: return@fold written
             if (SungOverDirectives.matches(sungOver.name, name)) written else withSungOver(written, index, name, sungOver.groove, sungOver.times)
@@ -272,6 +271,7 @@ public object ChordProSungSections {
     private class Reading(text: String) {
         val song: ChordProSong
         val groups: List<SectionGroup>
+        val finder by lazy { GridFinder(song) }
 
         init {
             val (written, groups) = ChordProParser.readAsWritten(text)

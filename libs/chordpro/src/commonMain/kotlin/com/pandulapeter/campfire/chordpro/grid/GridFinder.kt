@@ -1,0 +1,73 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.SungOver
+
+/**
+ * The grids of [song] and every way a section finds one, built once per reading: each lookup by name is a map's, keyed as
+ * [SungOverDirectives] compares names, so that a song of many sections sung over many grids is still read in linear time.
+ */
+internal class GridFinder(song: ChordProSong) {
+
+    /** Every grid of the song, in the order [ChordProGrids.gridsOf] gives them. */
+    val grids = ChordProGrids.gridsOf(song)
+
+    val byEnvironment = grids.associateBy { it.environment }
+
+    /**
+     * The name each grid is found by: its label, else, for an unlabelled one, the label of the section it stands in, else
+     * that section's kind (`{start_of_intro}` is `intro`); null for an unlabelled one in an unnamed paragraph, and for one
+     * whose name is reserved ([SungOverDirectives.isReserved]), which no directive finds.
+     */
+    val names: Map<Int, String?> = sectionNamesOf(song).let { sectionNames ->
+        grids.associate { grid -> grid.environment to (grid.label ?: sectionNames[grid.environment])?.takeUnless(SungOverDirectives::isReserved) }
+    }
+
+    /** The grids of each name ([names]) by [SungOverDirectives.nameKeyOf], in the order the file writes them. */
+    private val byName = grids.filter { names[it.environment] != null }.groupBy { SungOverDirectives.nameKeyOf(names.getValue(it.environment)!!) }
+
+    /** The hidden grids of each label by [SungOverDirectives.labelKeyOf], reserved and empty keys left out, in order. */
+    private val hiddenByLabel = grids
+        .filter { it.isHidden && it.label != null && !SungOverDirectives.isReserved(it.label) }
+        .groupBy { SungOverDirectives.labelKeyOf(it.label.orEmpty()) }
+        .filterKeys { it.isNotEmpty() }
+
+    /** The first grid, in the order the file writes them, whose name ([names]) is [name], in any case, trimmed. */
+    fun named(name: String): PlayableGrid? = byName[SungOverDirectives.nameKeyOf(name)]?.first()
+
+    /**
+     * The grid [sungOver] plays: the one its directive's name answers to ([named]), or, bound by a label with no directive
+     * ([SungOver.isImplicit]), the first hidden grid of that label, so a grid shown at its own place is never played again
+     * unasked.
+     */
+    fun of(sungOver: SungOver): PlayableGrid? = playedBy(sungOver).firstOrNull()
+
+    /** Every grid [sungOver] finds as [of] does, the one it plays first: the others are shadowed by it. */
+    fun playedBy(sungOver: SungOver): List<PlayableGrid> = if (sungOver.isImplicit) {
+        hiddenByLabel[SungOverDirectives.labelKeyOf(sungOver.name)]
+    } else {
+        byName[SungOverDirectives.nameKeyOf(sungOver.name)]
+    }.orEmpty()
+
+    /** The name of the section each grid's first line stands in, by its environment. */
+    private fun sectionNamesOf(song: ChordProSong): Map<Int, String?> {
+        val names = mutableMapOf<Int, String?>()
+        song.blocks.filterIsInstance<ChordProBlock.Section>().forEach { section ->
+            section.lines.forEach { line ->
+                if (line is ChordProLine.Grid && line.environment !in names) names[line.environment] = section.label ?: ChordProPlays.kindNameOf(section.type)
+            }
+        }
+        return names
+    }
+}

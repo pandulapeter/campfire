@@ -96,5 +96,12 @@ internal object SungOverDirectives {
     fun bindsByLabel(name: String, label: String?) =
         label != null && !isReserved(label) && labelKeyOf(name).let { it.isNotEmpty() && it == labelKeyOf(label) }
 
-    private fun labelKeyOf(name: String) = name.filterNot { it.isWhitespace() || it == '-' || it == '_' }.lowercase()
+    /** [name] as [bindsByLabel] compares it: spaces, hyphens, and underscores dropped, lowercased. */
+    fun labelKeyOf(name: String) = name.filterNot { it.isWhitespace() || it == '-' || it == '_' }.lowercase()
+
+    /**
+     * [name] as [matches] compares it, trimmed and folded as `equals(ignoreCase = true)` folds each character, so that two
+     * names match exactly where their keys are equal and a lookup by name can be a map's.
+     */
+    fun nameKeyOf(name: String) = buildString { name.trim().forEach { append(it.uppercaseChar().lowercaseChar()) } }
 }

@@ -52,21 +52,19 @@ public object ChordProPlays {
      * Every play of [song] in the order of its blocks: each grid that is not hidden at the place of its first line (as
      * [ChordProGrids.gridsOf] orders them), and each section sung over a grid ([ChordProBlock.Section.sungOver]) that grid
      * again at the section's place, a recalled chorus sung over one playing it once more. A name no grid answers to
-     * ([gridOf]) plays nothing. Each grid keeps the tempo and the time in force at its own first line; a sung section
+     * ([GridFinder.of]) plays nothing. Each grid keeps the tempo and the time in force at its own first line; a sung section
      * plays at the tempo in force at its own place ([SongPlay.tempo]).
      */
     public fun playsOf(song: ChordProSong): List<SongPlay> {
-        val grids = ChordProGrids.gridsOf(song)
-        if (grids.isEmpty()) return emptyList()
-        val byEnvironment = grids.associateBy { it.environment }
-        val names = sectionNamesOf(song)
+        val finder = GridFinder(song)
+        if (finder.grids.isEmpty()) return emptyList()
         val sungLines = sungLinesOf(song)
         val plays = mutableListOf<SongPlay>()
         val seen = mutableSetOf<Int>()
         var tempo = song.metadata.tempo
         fun sung(section: ChordProBlock.Section?) {
             val sungOver = section?.sungOver ?: return
-            gridOf(grids, names, sungOver)?.let {
+            finder.of(sungOver)?.let {
                 val times = timesOf(sungOver, it, sungLines[sungOver.ordinal].orEmpty())
                 plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove, times = times, tempo = tempo)
             }
@@ -78,7 +76,7 @@ public object ChordProPlays {
                     if (!block.isContinuation) sung(block)
                     block.lines.forEach { line ->
                         if (line is ChordProLine.Grid && seen.add(line.environment)) {
-                            byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(grid = it, sung = null, groove = null) }
+                            finder.byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(grid = it, sung = null, groove = null) }
                         }
                     }
                 }
@@ -106,54 +104,6 @@ public object ChordProPlays {
         .mapNotNull { section -> section.sungOver?.let { it.ordinal to section.lines } }
         .groupBy({ it.first }, { it.second })
         .mapValues { it.value.flatten() }
-
-    /**
-     * The environment of the grid of [song] the name [name] answers to ([gridNamed]), or null where none does: what the
-     * text edits of a section's directive follow a grid by.
-     */
-    internal fun environmentNamed(song: ChordProSong, name: String): Int? =
-        gridNamed(ChordProGrids.gridsOf(song), sectionNamesOf(song), name)?.environment
-
-    /** The environment of the grid of [song] a section sung over as [sungOver] plays ([gridOf]), or null. */
-    internal fun environmentOf(song: ChordProSong, sungOver: SungOver): Int? = gridOf(ChordProGrids.gridsOf(song), sectionNamesOf(song), sungOver)?.environment
-
-    /**
-     * The grid [sungOver] plays: the one its directive's name answers to ([gridNamed]), or, bound by a label with no
-     * directive ([SungOver.isImplicit]), the first hidden grid of that label, so a grid shown at its own place is never
-     * played again unasked.
-     */
-    private fun gridOf(grids: List<PlayableGrid>, sectionNames: Map<Int, String?>, sungOver: SungOver) = if (sungOver.isImplicit) {
-        grids.firstOrNull { it.isHidden && SungOverDirectives.bindsByLabel(sungOver.name, it.label) }
-    } else {
-        gridNamed(grids, sectionNames, sungOver.name)
-    }
-
-    /**
-     * The name each grid of [song] is found by: its label, else, for an unlabelled one, the label of the section it stands
-     * in, else that section's kind (`{start_of_intro}` is `intro`); null for an unlabelled one in an unnamed paragraph, and
-     * for one whose name is reserved ([SungOverDirectives.isReserved]), which no directive finds.
-     */
-    internal fun gridNamesOf(song: ChordProSong): Map<Int, String?> {
-        val sectionNames = sectionNamesOf(song)
-        return ChordProGrids.gridsOf(song).associate { grid ->
-            grid.environment to (grid.label ?: sectionNames[grid.environment])?.takeUnless(SungOverDirectives::isReserved)
-        }
-    }
-
-    /** The first grid, in the order the file writes them, whose name ([gridNamesOf]) is [name], in any case, trimmed. */
-    private fun gridNamed(grids: List<PlayableGrid>, sectionNames: Map<Int, String?>, name: String) =
-        grids.firstOrNull { SungOverDirectives.matches(name, it.label ?: sectionNames[it.environment]) }
-
-    /** The name of the section each grid's first line stands in, by its environment. */
-    private fun sectionNamesOf(song: ChordProSong): Map<Int, String?> {
-        val names = mutableMapOf<Int, String?>()
-        song.blocks.filterIsInstance<ChordProBlock.Section>().forEach { section ->
-            section.lines.forEach { line ->
-                if (line is ChordProLine.Grid && line.environment !in names) names[line.environment] = section.label ?: kindNameOf(section.type)
-            }
-        }
-        return names
-    }
 
     /** The name of a section of [type] by its kind (`{start_of_intro}` is `intro`), or null for an unnamed paragraph. */
     internal fun kindNameOf(type: SectionType) = when (type) {

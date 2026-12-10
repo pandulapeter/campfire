@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.model.SungOver
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import kotlin.random.Random
@@ -466,6 +467,17 @@ class ChordProParserTest {
 
         assertEquals(20, recalls.size)
         recalls.forEach { recall -> assertEquals(40, recall.blocks.sumOf { (it as ChordProBlock.Section).lines.size }) }
+    }
+
+    @Test
+    fun `hidden grids bound by label do not slow the parse down`() {
+        fun text(size: Int) = (0 until size).joinToString("\n") { "{start_of_grid: G$it}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n{start_of_verse: V$it}\n[G]a [C]b\n{end_of_verse}\n" }
+        assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::text) { ChordProParser.parse(it) }
+
+        val bound = ChordProParser.parse(text(2).replace("start_of_verse: V", "start_of_verse: G")).blocks
+            .filterIsInstance<ChordProBlock.Section>()
+            .mapNotNull { it.sungOver }
+        assertEquals((0..1).map { SungOver("G$it", groove = null, ordinal = it, isImplicit = true) }, bound)
     }
 
     @Test

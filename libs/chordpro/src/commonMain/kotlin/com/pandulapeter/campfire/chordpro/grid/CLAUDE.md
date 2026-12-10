@@ -93,7 +93,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
   unnamed paragraph's first line, a groove line after it. Relabelling a grid renames the directives finding it;
-  removing it removes them. `gridNamesOf` names only a grid its name finds.
+  removing it removes them. `gridNamesOf` names only a grid its name finds (`GridFinder`, built once per reading:
+  every lookup by name is a map's).
 - `ChordProOwnGrids` writes hidden grids, each uniquely named, before its first section's `SectionGroup.firstLine`:
   directives first, then grids bottom up, as a grid inserted is a section and shifts the indices after it.
   `ChordProSungSuggestions` offers each section with no backing (never a recall) the first grid it matches.
