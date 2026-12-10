@@ -882,6 +882,13 @@
     <string name="visual_new_section_here">Nova parte a partir daqui</string>
     <string name="visual_delete_line">Excluir linha</string>
     <string name="visual_paste_lyrics">Colar letra</string>
+    <string name="visual_part_repeated">%1$s (repetição)</string>
+    <string name="visual_part_text_block">Bloco de texto</string>
+    <string name="visual_content_grid">Grelha de acordes</string>
+    <string name="visual_content_other">Outras linhas</string>
+    <string name="visual_edit_on_text">Editar em Texto</string>
+    <string name="visual_note">Nota</string>
+    <string name="visual_note_edit">Editar a nota</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte tem os acordes de %2$s</item>
         <item quantity="other">%1$d partes têm os acordes de %2$s</item>

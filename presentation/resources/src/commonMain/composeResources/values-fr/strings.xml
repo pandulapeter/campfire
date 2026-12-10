@@ -884,6 +884,13 @@
     <string name="visual_new_section_here">Nouvelle section à partir d\'ici</string>
     <string name="visual_delete_line">Supprimer la ligne</string>
     <string name="visual_paste_lyrics">Coller les paroles</string>
+    <string name="visual_part_repeated">%1$s (reprise)</string>
+    <string name="visual_part_text_block">Bloc de texte</string>
+    <string name="visual_content_grid">Grille d’accords</string>
+    <string name="visual_content_other">Autres lignes</string>
+    <string name="visual_edit_on_text">Modifier dans Texte</string>
+    <string name="visual_note">Note</string>
+    <string name="visual_note_edit">Modifier la note</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d partie a les accords de %2$s</item>
         <item quantity="other">%1$d parties ont les accords de %2$s</item>

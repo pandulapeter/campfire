@@ -105,7 +105,8 @@ key leaves numbers nothing to count from.
   stepper being the song's key, never shown twice. Opened on Visual by the groove picker's Edit backing
   (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last picked.
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
-  grids as the chord lane's. A song with chords and no grid is offered **Chart from chords** at the head of its chart, a
+  grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named,
+  typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Chart from chords** at the head of its chart, a
   line and a button (`SuggestionRow`, `chartFromChordsSectionsOf`), never a sheet opened by itself: the player came to
   edit the song. The offer stays until the song has a grid. The button opens `ChartFromChordsSheet`: Show the chart in
   the song (off), its sung sections, recalls included, each a switch, each line's chords with a bars stepper (1 to 8)

@@ -888,6 +888,13 @@
     <string name="visual_new_section_here">New section from here</string>
     <string name="visual_delete_line">Delete line</string>
     <string name="visual_paste_lyrics">Paste lyrics</string>
+    <string name="visual_part_repeated">%1$s (repeated)</string>
+    <string name="visual_part_text_block">Text block</string>
+    <string name="visual_content_grid">Chord grid</string>
+    <string name="visual_content_other">Other lines</string>
+    <string name="visual_edit_on_text">Edit on Text</string>
+    <string name="visual_note">Note</string>
+    <string name="visual_note_edit">Edit the note</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d part has %2$s’s chords</item>
         <item quantity="other">%1$d parts have %2$s’s chords</item>

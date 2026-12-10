@@ -923,6 +923,13 @@
     <string name="visual_new_section_here">Nová časť odtiaľto</string>
     <string name="visual_delete_line">Odstrániť riadok</string>
     <string name="visual_paste_lyrics">Vložiť text piesne</string>
+    <string name="visual_part_repeated">%1$s (opakovanie)</string>
+    <string name="visual_part_text_block">Blok textu</string>
+    <string name="visual_content_grid">Akordová mriežka</string>
+    <string name="visual_content_other">Ďalšie riadky</string>
+    <string name="visual_edit_on_text">Upraviť v Texte</string>
+    <string name="visual_note">Poznámka</string>
+    <string name="visual_note_edit">Upraviť poznámku</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d časť má akordy mriežky %2$s</item>
         <item quantity="few">%1$d časti majú akordy mriežky %2$s</item>

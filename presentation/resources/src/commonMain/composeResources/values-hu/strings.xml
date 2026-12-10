@@ -881,6 +881,13 @@
     <string name="visual_new_section_here">Új rész innen</string>
     <string name="visual_delete_line">Sor törlése</string>
     <string name="visual_paste_lyrics">Dalszöveg beillesztése</string>
+    <string name="visual_part_repeated">%1$s (ismétlés)</string>
+    <string name="visual_part_text_block">Szövegblokk</string>
+    <string name="visual_content_grid">Akkordrács</string>
+    <string name="visual_content_other">Egyéb sorok</string>
+    <string name="visual_edit_on_text">Szerkesztés a Szövegben</string>
+    <string name="visual_note">Megjegyzés</string>
+    <string name="visual_note_edit">Megjegyzés szerkesztése</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>

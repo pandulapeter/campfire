@@ -22,16 +22,18 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_call_split
 import com.pandulapeter.campfire.presentation.resources.ic_chords
 import com.pandulapeter.campfire.presentation.resources.ic_delete
+import com.pandulapeter.campfire.presentation.resources.ic_edit
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
 import com.pandulapeter.campfire.presentation.resources.visual_delete_line
 import com.pandulapeter.campfire.presentation.resources.visual_new_section_here
+import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.ui.chart.SectionAction
 
 /**
  * The actions of the line typed into on the Visual pane, drawn right under it, where the eyes and the thumb already are:
- * Chord, a chord at the caret ([onChord]); Delete line, its words and chords ([onDeleted]); and New section from here,
+ * Chord, a chord at the caret ([onChord]); Note, a comment after the line ([onNote]); Delete line, its words and chords ([onDeleted]); and New section from here,
  * the popup of kinds and the part cut before this line ([onSectionSplit], null on a part's first line). The part sheet's
- * pills, each named in words, wrapping onto another row where a narrow window has no room for all three; the longest
+ * pills, each named in words, wrapping onto another row where a narrow window has no room for all of them; the longest
  * last, so the smallest phone needs two rows rather than three.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -39,6 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SectionAction
 internal fun TypedLineActions(
     modifier: Modifier = Modifier,
     onChord: () -> Unit,
+    onNote: () -> Unit,
     onSectionSplit: ((environment: String, label: String?) -> Unit)?,
     onDeleted: () -> Unit,
 ) = FlowRow(
@@ -50,6 +53,7 @@ internal fun TypedLineActions(
     // the action works at and the touch keyboard, which would otherwise close under the row on every press.
     val unfocused = Modifier.focusProperties { canFocus = false }
     SectionAction(modifier = unfocused, icon = Res.drawable.ic_chords, label = Res.string.song_editor_insert_chord, onClick = onChord)
+    SectionAction(modifier = unfocused, icon = Res.drawable.ic_edit, label = Res.string.visual_note, onClick = onNote)
     SectionAction(modifier = unfocused, icon = Res.drawable.ic_delete, label = Res.string.visual_delete_line, onClick = onDeleted)
     if (onSectionSplit != null) {
         LyricSectionKindMenu(

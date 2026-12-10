@@ -881,6 +881,13 @@
     <string name="visual_new_section_here">Nieuwe sectie vanaf hier</string>
     <string name="visual_delete_line">Regel verwijderen</string>
     <string name="visual_paste_lyrics">Songtekst plakken</string>
+    <string name="visual_part_repeated">%1$s (herhaling)</string>
+    <string name="visual_part_text_block">Tekstblok</string>
+    <string name="visual_content_grid">Akkoordenraster</string>
+    <string name="visual_content_other">Andere regels</string>
+    <string name="visual_edit_on_text">Bewerken in Tekst</string>
+    <string name="visual_note">Notitie</string>
+    <string name="visual_note_edit">Notitie bewerken</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>

@@ -24,14 +24,15 @@ import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
 
 /**
- * The sheets of the Visual pane that name what they edit by its place in the text: a part's ([part], its block) and a
- * lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
+ * The sheets of the Visual pane that name what they edit by its place in the text: a part's ([part], its block), a
+ * note's ([note]), and a lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
  * open on to stay above it ([pickedPlace]), and how much of the window's bottom it covers ([chordSheetCovered], in
  * pixels, 0 while it is closed), which the pane makes room for under its content.
  */
 @Stable
 internal class OpenedLyricSheets {
     var part by mutableStateOf<Int?>(null)
+    var note by mutableStateOf<OpenedNote?>(null)
     var chord by mutableStateOf<LyricChordPlace?>(null)
         private set
     var chordSheetTop by mutableStateOf<Float?>(null)
@@ -69,6 +70,7 @@ internal class OpenedLyricSheets {
 
     fun close() {
         part = null
+        note = null
         typedAt = null
         chordOpened(null)
     }

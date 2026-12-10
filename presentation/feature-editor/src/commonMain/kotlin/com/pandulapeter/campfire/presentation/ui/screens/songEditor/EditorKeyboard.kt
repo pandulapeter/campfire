@@ -13,14 +13,19 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
+import kotlinx.coroutines.flow.first
 
 /**
  * What the keyboard leaves the editor, read through states derived from its inset so that it sliding in recomposes the
@@ -77,3 +82,19 @@ private val SMALL_SCREEN_SIZE = 600.dp
  * about 340dp upright and so keeps the row, and about 112dp on its side and so loses it.
  */
 private val MIN_ROOM_FOR_CONTROL_ROW = 240.dp
+
+/**
+ * Folds the toolbar once when the keyboard appears ([onFold]). The user can reopen the shortcuts while typing, and
+ * closing the keyboard leaves their current choice intact.
+ */
+@Composable
+internal fun FoldToolbarWithKeyboard(keyboard: EditorKeyboard, isKeyboardVisible: Boolean, onFold: () -> Unit) {
+    val latestOnFold by rememberUpdatedState(onFold)
+    LaunchedEffect(isKeyboardVisible) {
+        if (!isKeyboardVisible) return@LaunchedEffect
+        // The keyboard's inset is animated, so its first frame is only a few pixels and a large window is not short
+        // yet: the rows are folded once the keyboard has grown far enough to make it so, if it ever does.
+        if (!keyboard.isSmallScreen) snapshotFlow { keyboard.isTypingInShortWindowState.value }.first { it }
+        latestOnFold()
+    }
+}

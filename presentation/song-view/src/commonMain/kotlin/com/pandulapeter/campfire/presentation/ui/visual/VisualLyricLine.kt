@@ -157,6 +157,7 @@ internal fun VisualLyricLine(
             TypedLineActions(
                 modifier = row.modifier,
                 onChord = { edits.onChord(fieldState.caret) },
+                onNote = edits.onNote,
                 onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(fieldState.caret, environment, label) } },
                 onDeleted = edits.onDeleted,
             )

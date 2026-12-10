@@ -41,6 +41,12 @@ internal class EditorFocus(
      */
     var hasFieldFocus = false
 
+    /**
+     * Whether the field shown next is to be typed into at its selection (the Visual pane's Edit on Text), read and
+     * cleared as the panes change, outside the snapshot system as [hasFieldFocus] is.
+     */
+    var typesWhenFieldShown = false
+
     /** Whether the focus is anywhere in the editor, kept outside the snapshot system as [hasFieldFocus] is. */
     private var hasFocusWithin = false
 
@@ -74,8 +80,11 @@ internal fun rememberEditorFocus(panes: EditorPanes, textFieldState: TextFieldSt
     val wasFieldFocused = remember(panes) { focus.hasFieldFocus }
     var hasOpened by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(panes) {
+        val typesNow = focus.typesWhenFieldShown && panes.isFieldShown
+        focus.typesWhenFieldShown = false
         when {
             !panes.isFieldShown -> focus.editor.requestFocus()
+            typesNow -> typingRequest.request()
             !hasOpened && !textFieldState.selection.collapsed -> typingRequest.request()
             wasFieldFocused -> fieldFocusRequester.requestFocus()
             else -> focus.editor.requestFocus()

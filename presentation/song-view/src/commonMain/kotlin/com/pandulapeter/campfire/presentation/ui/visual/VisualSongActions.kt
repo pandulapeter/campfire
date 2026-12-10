@@ -10,10 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Stable
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 
 /**
  * What the Visual pane's song asks of its host ([VisualSong]): a part's sheet opened ([onPartClicked], by its block) or
- * the part dragged ([onPartDragged]); its lines' edits ([lines]); a lyric section added after a block ([onSectionAdded], null
+ * the part dragged ([onPartDragged]); a note's sheet opened on a comment ([onNoteClicked]); its lines' edits ([lines]); a lyric section added after a block ([onSectionAdded], null
  * for before the first, answering where the section added stands among the blocks) or a `{chorus}` ([onChorusRepeated]);
  * and the grids' own, as the chord lane asks them, Add bars among them ([onBarsAdded]).
  */
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Stable
 internal class VisualSongActions(
     val onPartClicked: (block: Int) -> Unit,
     val onPartDragged: (block: Int, offset: Int) -> Unit,
+    val onNoteClicked: (SongBlockContent.Comment) -> Unit,
     val lines: VisualLineActions,
     val onBarClicked: (Int) -> Unit,
     val onBarAdded: (section: Int) -> Unit,
@@ -39,7 +41,8 @@ internal class VisualSongActions(
  * of the last line written, null where none was); a line emptied by typing taken out ([onLineRemoved], answering
  * whether its part is kept); and the line typed into's own actions: a chord added at its caret ([onChordAdded], typing
  * going on there once the chord's sheet closes), its part cut before it into a section of its own ([onSectionSplit],
- * answering the line's index in the text written, null where nothing was cut), and the line deleted ([onLineDeleted]); and lines pasted at a place among a part's lines ([onLyricsPasted]).
+ * answering the line's index in the text written, null where nothing was cut), a note after it ([onNoteAdded], its sheet
+ * opened), and the line deleted ([onLineDeleted]); and lines pasted at a place among a part's lines ([onLyricsPasted]).
  */
 @Stable
 internal class VisualLineActions(
@@ -52,5 +55,6 @@ internal class VisualLineActions(
     val onChordAdded: (LyricChordPlace) -> Unit,
     val onSectionSplit: (place: PendingLine, environment: String, label: String?) -> Int?,
     val onLineDeleted: (place: PendingLine) -> Unit,
+    val onNoteAdded: (after: PendingLine) -> Unit,
     val onLyricsPasted: (place: PendingLine, text: String) -> Unit,
 )

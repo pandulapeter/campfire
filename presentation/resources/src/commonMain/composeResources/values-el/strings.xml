@@ -881,6 +881,13 @@
     <string name="visual_new_section_here">Νέα ενότητα από εδώ</string>
     <string name="visual_delete_line">Διαγραφή γραμμής</string>
     <string name="visual_paste_lyrics">Επικόλληση στίχων</string>
+    <string name="visual_part_repeated">%1$s (επανάληψη)</string>
+    <string name="visual_part_text_block">Μπλοκ κειμένου</string>
+    <string name="visual_content_grid">Πλέγμα συγχορδιών</string>
+    <string name="visual_content_other">Άλλες γραμμές</string>
+    <string name="visual_edit_on_text">Επεξεργασία στο Κείμενο</string>
+    <string name="visual_note">Σημείωση</string>
+    <string name="visual_note_edit">Επεξεργασία σημείωσης</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d μέρος έχει τις συγχορδίες του %2$s</item>
         <item quantity="other">%1$d μέρη έχουν τις συγχορδίες του %2$s</item>

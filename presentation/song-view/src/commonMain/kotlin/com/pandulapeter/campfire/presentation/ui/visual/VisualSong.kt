@@ -114,7 +114,8 @@ internal fun VisualSong(
                 }
             }
             is SongPart.Lyrics -> {
-                val backing = lane?.takeIf { isBackingShown }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
+                // A block handed to another program is sung over nothing the pane can show.
+                val backing = lane?.takeIf { isBackingShown && part.songBlock.isLyricSection }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
                 val isLit = litSung != null && litSung.ordinal == backing?.ordinal
                 VisualLyricPart(
                     part = part,

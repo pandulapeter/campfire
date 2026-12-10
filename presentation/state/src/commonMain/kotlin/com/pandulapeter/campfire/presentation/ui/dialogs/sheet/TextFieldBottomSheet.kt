@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
  *   closes the sheet through its scope's `close`, as the confirm button does.
  * @param confirmButton Handed the sheet's `close`, which a confirmation calls once it has written the draft, so that the
  *   sheet slides away rather than being gone in one frame.
+ * @param startButton Before the confirm button in the header, handed the sheet's `close` too, for an action that ends the
+ *   form another way (a Remove).
  * @param retainHeight Keeps a list editor at its largest measured height while it is open, so filtering or removing
  *   rows does not move the header and search field. The navigation bar's padding is not retained, and the keyboard
  *   pads the sheet outside it, so the sheet returns to its content's height when the keyboard closes. Small lists still
@@ -41,12 +43,12 @@ fun TextFieldBottomSheet(
     retainHeight: Boolean = false,
     text: @Composable BottomSheetContentScope.(contentPadding: PaddingValues) -> Unit,
     confirmButton: @Composable (close: () -> Unit) -> Unit,
-    startButton: (@Composable () -> Unit)? = null,
+    startButton: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) = CampfireBottomSheet(
     title = title,
     subtitle = subtitle,
     actions = { close ->
-        startButton?.invoke()
+        startButton?.invoke(close)
         confirmButton(close)
     },
     onDismiss = onDismissRequest,

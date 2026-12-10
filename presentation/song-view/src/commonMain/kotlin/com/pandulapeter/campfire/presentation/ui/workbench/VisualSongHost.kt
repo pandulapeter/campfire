@@ -55,7 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
 /**
  * The song of the editor's Visual pane ([VisualSong]) and every sheet it opens: a grid's bar and section sheets, as the
  * chord lane's ([BarSheetHost], [SectionSheetHost], a section moving with the part holding it), a part's
- * ([VisualSectionSheetHost]), and a chord's ([LyricChordSheetHost]). Every edit is written
+ * ([VisualSectionSheetHost]), a note's ([VisualNoteSheetHost]), and a chord's ([LyricChordSheetHost]). Every edit is written
  * into the draft's text as it is when it runs ([edits], one undo step), a part found by its place among the song's
  * blocks (`ChordProSongBlocks`) and a chord by its line and bracket (`ChordProLyricChords`). The chord heard over a
  * sung syllable is lit as on song details, through a backing that only lights ([visualGridBackingOf]). Without the
@@ -135,6 +135,7 @@ internal fun VisualSongHost(
         onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
         onTopMoved = { sheets.chordSheetTop = it },
     )
+    VisualNoteSheetHost(opened = sheets.note, edits = edits, onDismiss = { sheets.note = null })
     val gridBacking = rememberGridBacking(reading, beat)
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text) { session.moves.value }
@@ -199,6 +200,7 @@ private fun rememberVisualSongActions(
                 session.edit(lyric?.sungOver?.groove?.takeUnless { it == currentReading.style?.name })
             },
             onPartDragged = edits::partDragged,
+            onNoteClicked = { sheets.note = OpenedNote.Written(it) },
             lines = VisualLineActions(
                 onChordClicked = sheets::chordOpened,
                 onChordMoved = edits::chordMoved,
@@ -209,6 +211,7 @@ private fun rememberVisualSongActions(
                 onChordAdded = sheets::chordOpenedWhileTyping,
                 onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
                 onLineDeleted = edits::lineDeleted,
+                onNoteAdded = { sheets.note = OpenedNote.New(it) },
                 onLyricsPasted = edits::lyricsPasted,
             ),
             onBarClicked = { currentOnBarOpened(it) },

@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChords
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 
@@ -83,4 +85,22 @@ private fun LaneEdits.blocksAdded(breadcrumb: String, edit: (String) -> SongBloc
     }
     if (added != null) println(breadcrumb)
     return added
+}
+
+/** The comment [comment] saying [words] instead, its directive and style kept, one undo step. */
+internal fun LaneEdits.noteWritten(comment: SongBlockContent.Comment, words: String) {
+    println("Visual note edited")
+    changeText { current -> ChordProBlockComments.withCommentWritten(current, comment, words) ?: current }
+}
+
+/** The comment [comment] taken out, one undo step. */
+internal fun LaneEdits.noteRemoved(comment: SongBlockContent.Comment) {
+    println("Visual note removed")
+    changeText { current -> ChordProBlockComments.withCommentRemoved(current, comment) ?: current }
+}
+
+/** A comment saying [words] after the line at [after], one undo step. */
+internal fun LaneEdits.noteAdded(after: PendingLine, words: String) {
+    println("Visual note added")
+    changeText { current -> ChordProBlockComments.withCommentAdded(current, after.block, after.at, words)?.text ?: current }
 }

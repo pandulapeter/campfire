@@ -34,7 +34,8 @@ import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
 /**
  * The sheet of the part at [opened] of the Visual pane's song ([VisualSectionSheet]), a part that is no grid: every edit
  * written through `ChordProSongBlocks` into the draft's text as it is when it runs ([edits]), the part found again by
- * its place. A lyric section's own actions ([LyricSectionActions]) close the sheet once done; a section added below is
+ * its place. A recall and a block handed to another program offer Duplicate, Move up, Move down, and Remove alone. A
+ * lyric section's own actions ([LyricSectionActions]) close the sheet once done; a section added below is
  * typed into once the sheet has slid out ([onTypingStarted]), so the field's focus is not the closing sheet's. The sheet follows a moved part, and one given bars of its own, which then stands a place further on
  * ([onOpened]); what plays under it only with the backing ([isBackingShown]). It moves among the parts drawn
  * ([shownBlocks]), passing any that are not. Once Remove is pressed it shows the part as it was until it has slid out, every control inert.
@@ -65,13 +66,15 @@ internal fun VisualSectionSheetHost(
         }
     }
     val lyric = part.lyric?.takeUnless { it.isRecall }
+    // A recall, and a block handed to another program, are only moved, copied, and removed here; Text edits them.
+    val isOwnLyrics = block.isLyricSection && block.recall == null
     VisualSectionSheet(
         title = visualPartTitleOf(parts, part),
         canMoveUp = blockOffsetOf(shownBlocks, part.block, -1) != null,
         canMoveDown = blockOffsetOf(shownBlocks, part.block, 1) != null,
         canRemove = isRemoved || parts.parts.size > 1,
         onDuplicate = { edit("duplicated") { ChordProSongBlocks.withBlockDuplicated(it, part.block) } },
-        onRepeat = if (block.type == SectionType.Chorus && block.recall == null) {
+        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus) {
             { edit("repeated") { ChordProSongBlocks.withChorusRecalled(it, part.block) } }
         } else {
             null
@@ -92,7 +95,7 @@ internal fun VisualSectionSheetHost(
             typedAfterClose?.let(onTypingStarted)
             typedAfterClose = null
         },
-        names = if (block.isLyricSection && block.recall == null) {
+        names = if (isOwnLyrics) {
             {
                 VisualSectionNames(block = block) { environment, label ->
                     edit("renamed") { ChordProSongBlocks.withBlockRenamed(it, part.block, environment, label) }
@@ -101,7 +104,7 @@ internal fun VisualSectionSheetHost(
         } else {
             null
         },
-        lyricActions = if (isRemoved) {
+        lyricActions = if (isRemoved || !isOwnLyrics) {
             null
         } else {
             @Composable { close ->
@@ -134,7 +137,7 @@ internal fun VisualSectionSheetHost(
                 )
             }
         },
-        backing = if (lyric != null && lane != null && isBackingShown) {
+        backing = if (isOwnLyrics && lyric != null && lane != null && isBackingShown) {
             {
                 SungSectionBacking(
                     lane = lane,

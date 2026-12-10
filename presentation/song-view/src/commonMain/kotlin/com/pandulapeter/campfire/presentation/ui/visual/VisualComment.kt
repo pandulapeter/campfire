@@ -1,0 +1,52 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.visual_note_edit
+import com.pandulapeter.campfire.presentation.ui.songView.SongComment
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+
+/**
+ * A comment among a part's lines on the Visual pane ([comment]), drawn where it stands as the song view draws its style
+ * (plain, italic, or boxed), its markup as formatting; a press opens its sheet ([onClick]) to change its words or take
+ * it out.
+ */
+@Composable
+internal fun VisualComment(
+    modifier: Modifier = Modifier,
+    comment: SongBlockContent.Comment,
+    notation: ChordNotation,
+    onClick: () -> Unit,
+) = Box(
+    modifier = modifier
+        .fillMaxWidth()
+        .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.visual_note_edit), onClick = onClick)
+        .padding(vertical = 8.dp),
+) {
+    val shown = remember(comment.text, comment.style) {
+        val stripped = ChordProMarkup.strip(comment.text)
+        RenderSection.Comment(text = stripped.text, style = comment.style, formatting = stripped.formatting)
+    }
+    SongComment(comment = shown, notation = notation, fontScale = 1f)
+}

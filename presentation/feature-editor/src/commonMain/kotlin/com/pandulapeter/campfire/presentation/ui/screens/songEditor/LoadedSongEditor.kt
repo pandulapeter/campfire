@@ -41,7 +41,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -75,7 +74,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.songInfo.rememberSongInfoEditing
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
-import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
@@ -173,15 +171,7 @@ internal fun LoadedSongEditor(
     var isToolbarExpanded by rememberSaveable { mutableStateOf(!isSmallScreen) }
     // Nothing below can act on a preview, so the insertions leave with the field they write into.
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
-    // Collapse once when the keyboard appears. The user can reopen the shortcuts while typing, and closing
-    // the keyboard leaves their current choice intact.
-    LaunchedEffect(isKeyboardVisible) {
-        if (!isKeyboardVisible) return@LaunchedEffect
-        // The keyboard's inset is animated, so its first frame is only a few pixels and a large window is not short
-        // yet: the rows are folded once the keyboard has grown far enough to make it so, if it ever does.
-        if (!isSmallScreen) snapshotFlow { keyboard.isTypingInShortWindowState.value }.first { it }
-        isToolbarExpanded = false
-    }
+    FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
     val focus = rememberEditorFocus(panes, textFieldState)
 
     val layoutDirection = LocalLayoutDirection.current
@@ -330,6 +320,7 @@ internal fun LoadedSongEditor(
                     dialogHost = dialogHost,
                     contentPadding = contentPadding,
                     isBackingShown = isBackingShown,
+                    onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },
                 )
             }
         }

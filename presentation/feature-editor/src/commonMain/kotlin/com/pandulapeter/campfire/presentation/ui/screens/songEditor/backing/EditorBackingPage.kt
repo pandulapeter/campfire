@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingEdits
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
@@ -57,7 +58,8 @@ import kotlinx.coroutines.flow.StateFlow
  * holds Save as new… (the groove edited kept as a library groove), New groove, and the Preferences; the song itself is
  * saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it through the controller while it is shown,
  * and the backing stops as it is left. A line typed into hands the focus back to the editor's
- * ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again.
+ * ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
+ * the pane cannot edit offers Edit on Text ([onEditOnText], a written line).
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no transport, groove, tempo,
  * or menu, nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
@@ -74,6 +76,7 @@ internal fun EditorBackingPage(
     dialogHost: DialogHost,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
+    onEditOnText: (line: Int) -> Unit,
 ) {
     val session = backing.session
     // Followed while composing, not after, so that the page's first frame draws what was typed on the Text page.
@@ -83,7 +86,7 @@ internal fun EditorBackingPage(
     }
     if (isBackingShown) BackingHosts(backing = backing, grooves = grooves, controller = controller, userPreferences = userPreferences)
     val edits = remember(session) { BackingEdits(session) }
-    CompositionLocalProvider(LocalTypingEndFocus provides backing.typingEndFocus) {
+    CompositionLocalProvider(LocalTypingEndFocus provides backing.typingEndFocus, LocalEditOnText provides onEditOnText) {
         BackingWorkbench(
             modifier = modifier,
             session = session,
