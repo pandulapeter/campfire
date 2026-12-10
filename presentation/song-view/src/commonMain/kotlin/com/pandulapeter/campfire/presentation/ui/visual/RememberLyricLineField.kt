@@ -118,6 +118,13 @@ internal fun rememberLyricLineField(
                 if (keyEvent.type == KeyEventType.KeyDown && isPlainArrow(keyEvent) && currentOnArrow?.invoke(keyEvent.key == Key.DirectionUp) == true) {
                     return@onPreviewKeyEvent true
                 }
+                // A field with no words draws nothing, the character before them left out, so the field finds nothing to
+                // take for a Backspace key: one from a hardware keyboard, or from a touch keyboard, which sends the key
+                // rather than a change where it sees no text.
+                if (keyEvent.key == Key.Backspace && state.isEmptyAtStart) {
+                    if (keyEvent.type == KeyEventType.KeyDown) currentTyping.joined()
+                    return@onPreviewKeyEvent true
+                }
                 // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
                 // which would leave the editor rather than the line.
                 if (keyEvent.key != Key.Escape) return@onPreviewKeyEvent false

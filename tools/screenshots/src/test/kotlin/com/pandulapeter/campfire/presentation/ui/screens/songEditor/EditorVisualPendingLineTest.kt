@@ -79,6 +79,18 @@ internal class EditorVisualPendingLineTest {
     }
 
     @Test
+    fun `Backspace on a new line goes on typing at the end of the line above`() = runPendingLineTest(SONG) {
+        startTyping(PLAIN_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + PLAIN_LINE.length))
+        typedLine().performKeyInput { pressKey(Key.Enter) }
+        typedLine().performKeyInput { pressKey(Key.Backspace) }
+        typedLine().performTextInput("!")
+        assertDrawn(hasContentDescription("$PLAIN_LINE!"))
+        save()
+        assertEquals(listOf(VERSE_LINE, SECOND_LINE, "$PLAIN_LINE!"), verseOf(songFile().readText()))
+    }
+
+    @Test
     fun `a line emptied and left leaves no blank line in the text`() = runPendingLineTest(SONG) {
         startTyping(PLAIN_LINE)
         typedLine().performTextReplacement("")

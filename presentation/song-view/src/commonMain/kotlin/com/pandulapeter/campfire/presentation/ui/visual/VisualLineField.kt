@@ -42,6 +42,9 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
     /** Where the caret stands in the words as typed: the start of the selection, [WORDS_START] left out. */
     val caret get() = (text.selection.start - WORDS_START.length).coerceIn(0, lyrics.text.length)
 
+    /** Whether the field holds no words and its caret stands after [WORDS_START], where Backspace joins the line. */
+    val isEmptyAtStart get() = lyrics.text.isEmpty() && text.selection == TextRange(WORDS_START.length)
+
     /** Whether the field has had the focus, so that the first report of none, as it is placed, ends nothing. */
     var hasBeenFocused = false
 

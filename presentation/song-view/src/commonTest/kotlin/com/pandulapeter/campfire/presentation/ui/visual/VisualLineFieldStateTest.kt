@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState.Companion.WORDS_START
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class VisualLineFieldStateTest {
@@ -48,6 +49,15 @@ class VisualLineFieldStateTest {
         assertEquals("Boat", field.state.lyrics.text)
         assertEquals(WORDS_START + "Boat", field.state.text.text.toString())
         assertEquals(TextRange(WORDS_START.length + 4), field.state.text.selection)
+    }
+
+    @Test
+    fun `a field with no words is at their start until a letter is typed`() {
+        val field = fieldOf("", caret = 0)
+        assertTrue(field.state.isEmptyAtStart)
+        field.type { insert(selection.start, "A") }
+        assertFalse(field.state.isEmptyAtStart)
+        assertFalse(fieldOf("Paper boat", caret = 0).state.isEmptyAtStart)
     }
 
     @Test
