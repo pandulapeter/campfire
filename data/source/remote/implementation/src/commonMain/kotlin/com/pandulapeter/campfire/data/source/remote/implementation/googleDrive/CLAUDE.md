@@ -22,7 +22,8 @@ platform's keys are complete
   read; their files move into the oldest (a collection folder left in a duplicate library too, and one the user moved
   out of the library, which a device without its id finds by its mark, is moved back), and a duplicate a
   listing showed empty is trashed only once that listing saw a file made a day after it (Drive's times, never the
-  device's clock) and nothing is live in it just before, so a device still writing into it is never lost.
+  device's clock) and nothing is live in it just before, so a device still writing into it is never lost. An accepted
+  gap: in a library where nothing new is created after that, the emptied duplicate "Campfire Sync" folder stays.
 - **A library the user trashed and restored** is the oldest folder, so it is written into and its songs keep their names
   (the current versions numbered beside them), but its folder documents give way: while there are several libraries, a
   document made since the newest library folder was made stands over an older one (`DriveListing`), so preferences

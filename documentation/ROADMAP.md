@@ -42,6 +42,14 @@ What's planned for Campfire, grouped by area.
   per hundred or so, each entry keeping its own add-or-update revision, so conflicts stay per file) would remove most of
   that. It adds a batch upload to the provider contract and records a file in the index only once its batch commits, so
   it comes after 6.0.0, measured again first, since the back-off is now shared by all requests.
+- **Google Drive: a library folder restored from the trash repaired faster and visibly**: measured after the fixes, each
+  device took 80–275 s and 775–2,472 requests to repair about 1,300 restored deleted songs, showed no progress during
+  the listing, and every connected device made the same repair at once. Progress during the listing's repairs, trash
+  calls through Drive's `/batch` endpoint, and no repeating of a repair another device is making.
+- **A device following another device's large upload runs once, not per file**: while 1,000 files were uploaded
+  elsewhere, a follower started about 540 full runs, each with a listing, one per change-feed event. A burst of file
+  events should settle as deletions already do (`SyncRemoteWatcher.awaitQuietFeed`), with a threshold so that a single
+  song edited elsewhere still arrives in seconds.
 
 ## Long-term
 
