@@ -88,7 +88,7 @@ internal class EditorVisualChordDragTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
-        
+
         /** Over the verse's second word, well inside its words at any font. */
         const val ADDED_AT = 60f
         const val DRAG_DISTANCE = 40f
