@@ -110,6 +110,44 @@ class BackingArrangerTest {
         assertEquals(48, roles("C/E")[3])
     }
 
+    /** The notes `R 2 3 4 5 6 7 8` play on [chord], a bass's, from E1 (C is 36). */
+    private fun degrees(chord: String) = arrange(bars("| $chord |"), "bass: R 2 3 4 5 6 7 8").hits.map { it.hit.notes.single() }
+
+    @Test
+    fun `every degree plays its note on a major chord`() = assertEquals(listOf(36, 38, 40, 41, 43, 45, 48, 48), degrees("C"))
+
+    @Test
+    fun `every degree plays its note on a minor chord with the minor sixth`() = assertEquals(listOf(33, 35, 36, 38, 40, 41, 45, 45), degrees("Am"))
+
+    @Test
+    fun `every degree plays its note on a seventh chord`() = assertEquals(listOf(31, 33, 35, 36, 38, 40, 41, 43), degrees("G7"))
+
+    @Test
+    fun `a diminished chord’s second and sixth are the minor ones`() {
+        assertEquals(36, degrees("Bdim")[1])
+        assertEquals(43, degrees("Bdim")[5])
+    }
+
+    @Test
+    fun `a chord’s own second fourth and sixth win`() {
+        assertEquals(38, degrees("C9")[1])
+        assertEquals(41, degrees("Csus4")[3])
+        assertEquals(36, degrees("Csus4")[2])
+        assertEquals(47, degrees("Dm6")[5])
+        assertEquals(42, degrees("Cmaj7#11")[3])
+        assertEquals(44, degrees("Cm(b6)")[5])
+    }
+
+    @Test
+    fun `a slash chord counts its second from its own root`() {
+        assertEquals(28, degrees("C/E")[0])
+        assertEquals(38, degrees("C/E")[1])
+    }
+
+    @Test
+    fun `a fourth held over the bar line strikes the next chord’s fourth`() =
+        assertEquals(listOf(listOf(53), listOf(46)), arrange(bars("| C | F |"), "guitar: 4 - - - | - . . .").hits.placed(0, 1920))
+
     @Test
     fun `a role the chord lacks plays the root and a missing seventh the octave`() {
         assertEquals(listOf(36, 36, 43, 48, 48), roles("C5"))

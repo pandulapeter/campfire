@@ -916,8 +916,11 @@
     <string name="backing_step_hit">Golpe</string>
     <string name="backing_step_accent">Acento</string>
     <string name="backing_step_root">Fundamental</string>
+    <string name="backing_step_second">Segunda</string>
     <string name="backing_step_third">Tercera</string>
+    <string name="backing_step_fourth">Cuarta</string>
     <string name="backing_step_fifth">Quinta</string>
+    <string name="backing_step_sixth">Sexta</string>
     <string name="backing_step_seventh">Séptima</string>
     <string name="backing_step_octave">Octava</string>
     <string name="backing_step_chord">Acorde completo</string>

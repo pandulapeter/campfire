@@ -30,7 +30,7 @@ public sealed interface BackingStep {
     /** A drum's hit, or the whole chord struck on any other instrument (`x`), [isAccent] for a louder one (`X`). */
     public data class Hit(val isAccent: Boolean) : BackingStep
 
-    /** One note of the chord the grid names (`R`, `3`, `5`, `7`, `8`). */
+    /** One note of the chord the grid names (`R`, `2`, `3`, `4`, `5`, `6`, `7`, `8`). */
     public data class Note(val role: BackingRole) : BackingStep
 
     /**
@@ -68,5 +68,8 @@ public sealed interface BackingStep {
     public data class Unknown(val token: String) : BackingStep
 }
 
-/** Which note of a chord a [BackingStep.Note] plays: its root, third, fifth, seventh, or the root an octave up. */
-public enum class BackingRole { ROOT, THIRD, FIFTH, SEVENTH, OCTAVE }
+/**
+ * Which note of a chord a [BackingStep.Note] plays: its root, second, third, fourth, fifth, sixth, seventh, or the root
+ * an octave up, in the order of a scale from the root.
+ */
+public enum class BackingRole { ROOT, SECOND, THIRD, FOURTH, FIFTH, SIXTH, SEVENTH, OCTAVE }

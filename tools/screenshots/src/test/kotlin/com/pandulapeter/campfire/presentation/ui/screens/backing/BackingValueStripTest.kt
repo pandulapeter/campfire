@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_chord
 import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
+import com.pandulapeter.campfire.presentation.resources.backing_step_fourth
 import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
 import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_hold
@@ -38,8 +39,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_muted_strok
 import com.pandulapeter.campfire.presentation.resources.backing_step_octave
 import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_root
+import com.pandulapeter.campfire.presentation.resources.backing_step_second
 import com.pandulapeter.campfire.presentation.resources.backing_step_set
 import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
+import com.pandulapeter.campfire.presentation.resources.backing_step_sixth
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_step_upstroke
 import com.pandulapeter.campfire.presentation.resources.backing_steps_eighths
@@ -75,7 +78,7 @@ internal class BackingValueStripTest {
         openBacking()
         val bass = { number: Int -> step(string(Res.string.instrument_bass), number) }
         onNode(segment(Res.string.backing_step_root, "R") and isSelected()).assertExists("The strip does not start on the bass's root.")
-        assertEquals(9, onAllNodes(isSegmentOf(MELODIC)).fetchSemanticsNodes().size)
+        assertEquals(12, onAllNodes(isSegmentOf(MELODIC)).fetchSemanticsNodes().size)
 
         onNode(bass(3)).performTouchInput { click() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass(3)) == string(Res.string.backing_step_root) }
@@ -95,12 +98,22 @@ internal class BackingValueStripTest {
     }
 
     @Test
+    fun `a sixth picked on the strip is written into a bass step and the draft`() = runAppTest {
+        openBacking()
+        val bass = step(string(Res.string.instrument_bass), 3)
+        tap(segment(Res.string.backing_step_sixth, "6"))
+        onNode(bass).performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_step_sixth) }
+        waitForLibrary { storedBackingDraft()?.lines()?.any { it.startsWith("{x_campfire_track: bass:") && " 6 " in it } == true }
+    }
+
+    @Test
     fun `a tap on another track writes its own value and the strip follows it`() = runAppTest {
         openBacking()
         val guitar = step(string(Res.string.instrument_guitar), 1)
         onNode(guitar).performTouchInput { click() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(guitar) == string(Res.string.backing_step_chord) }
-        assertEquals(11, onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().size)
+        assertEquals(14, onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().size)
         onNode(segment(Res.string.backing_step_upstroke, "u")).assertExists()
         onNode(segment(Res.string.backing_step_chord, "x") and isSelected()).assertExists("The strip does not serve the guitar.")
     }
@@ -111,7 +124,7 @@ internal class BackingValueStripTest {
         val guitar = step(string(Res.string.instrument_guitar), 1)
         onNode(guitar).performScrollTo()
         onNode(guitar).performTouchInput { click() }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().size == 11 }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().size == 14 }
         onNode(segment(Res.string.backing_step_rest, "·")).performScrollTo()
         val window = onRoot().getBoundsInRoot()
         val segments = onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().map { it.boundsInRoot }
@@ -205,8 +218,11 @@ private const val TIMEOUT_MILLIS = 10_000L
 private val MELODIC = listOf(
     Res.string.backing_step_rest to "·",
     Res.string.backing_step_root to "R",
+    Res.string.backing_step_second to "2",
     Res.string.backing_step_third to "3",
+    Res.string.backing_step_fourth to "4",
     Res.string.backing_step_fifth to "5",
+    Res.string.backing_step_sixth to "6",
     Res.string.backing_step_seventh to "7",
     Res.string.backing_step_octave to "8",
     Res.string.backing_step_chord to "x",
@@ -214,4 +230,4 @@ private val MELODIC = listOf(
     Res.string.backing_step_hold to "-",
 )
 
-private val STRUMMED = MELODIC.take(7) + listOf(Res.string.backing_step_upstroke to "u", Res.string.backing_step_muted_stroke to "m") + MELODIC.drop(7)
+private val STRUMMED = MELODIC.take(10) + listOf(Res.string.backing_step_upstroke to "u", Res.string.backing_step_muted_stroke to "m") + MELODIC.drop(10)

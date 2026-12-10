@@ -63,8 +63,8 @@ internal fun StepValueStripHost(
 /**
  * The tokens [track] can hold ([stepChoicesOf]), the cells' own ([stepMarkOf]), with [stamp], what a tap on its cells
  * writes, selected: so that a run of steps takes a tap each, and the strip teaches the tokens a cell shows. A token is
- * one glyph, so its segments, at most [STRIP_SEGMENT_MAX_WIDTH] each, are padded 2 dp at their sides: a strummed
- * track's eleven share 328 dp on a phone. Each names itself in words, on hover and to a screen reader.
+ * one glyph, so its segments, at most [STRIP_SEGMENT_MAX_WIDTH] each, are padded 1 dp at their sides: a strummed
+ * track's fourteen share 328 dp on a phone, 23.4 dp each, which holds `m` at the largest text. Each names itself in words, on hover and to a screen reader.
  */
 @Composable
 private fun StepValueStrip(
@@ -85,7 +85,7 @@ private fun StepValueStrip(
         shouldApplyPadding = false,
         isInline = true,
         describe = { stepChoiceNameOf(it, isDrum) },
-        labelSidePadding = 2.dp,
+        labelSidePadding = 1.dp,
         onSelected = onPicked,
     )
 }

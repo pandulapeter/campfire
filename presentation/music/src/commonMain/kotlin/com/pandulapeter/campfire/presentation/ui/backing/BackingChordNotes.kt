@@ -40,7 +40,9 @@ internal fun soundingChordOf(name: String, capo: Int, guitarVoicingOf: (String) 
  * root an octave above the one the others are counted from, so a slash chord's root is heard over its bass. A role the
  * chord lacks plays the root, and a missing seventh the octave, so a style never plays a wrong note or nothing on a chord
  * it was not written for; except over a slash bass that is none of the chord's tones (G/F, C/Bb), which is the seventh
- * heard and keeps its own octave.
+ * heard and keeps its own octave. A second, a fourth, or a sixth is the chord's own where it has one, else the one its
+ * quality makes likeliest (the specification's table): never the root, since a plain triad has none of them. The song's
+ * key is not consulted, so that a groove plays the same notes on the same chord in every song.
  */
 internal fun roleNoteOf(chord: Chord, role: BackingRole, lowest: Int): Int {
     val bass = placed(chord.bass ?: chord.root, lowest)
@@ -50,8 +52,12 @@ internal fun roleNoteOf(chord: Chord, role: BackingRole, lowest: Int): Int {
     val missingSeventh = if ((bass - root).mod(OCTAVE) in intervals) root + OCTAVE else bass + OCTAVE
     return when (role) {
         BackingRole.ROOT -> bass
+        BackingRole.SECOND -> first(MAJOR_SECOND, MINOR_SECOND) ?: (root + if (isDiminished(intervals)) MINOR_SECOND else MAJOR_SECOND)
         BackingRole.THIRD -> first(MAJOR_THIRD, MINOR_THIRD) ?: bass
+        BackingRole.FOURTH -> first(FOURTH) ?: AUGMENTED_FOURTH.takeIf { it in intervals && FIFTH in intervals }?.let { root + it } ?: (root + FOURTH)
         BackingRole.FIFTH -> first(FIFTH, DIMINISHED_FIFTH, AUGMENTED_FIFTH) ?: bass
+        BackingRole.SIXTH -> first(MAJOR_SIXTH) ?: MINOR_SIXTH.takeIf { it in intervals && FIFTH in intervals }?.let { root + it }
+            ?: (root + if (MINOR_THIRD in intervals && MAJOR_THIRD !in intervals) MINOR_SIXTH else MAJOR_SIXTH)
         BackingRole.SEVENTH -> first(MINOR_SEVENTH, MAJOR_SEVENTH) ?: seventhOfDiminished(intervals)?.let { root + it } ?: missingSeventh
         BackingRole.OCTAVE -> root + OCTAVE
     }
@@ -102,14 +108,23 @@ private fun chordOfNotes(notes: List<Int>): Chord {
 }
 
 /** A diminished seventh's seventh, a double-flat seventh that is the sixth's interval: only beside a diminished fifth. */
+/** Whether [intervals] are a diminished chord's: a minor third and a diminished fifth, and no perfect fifth. */
+private fun isDiminished(intervals: List<Int>) = MINOR_THIRD in intervals && DIMINISHED_FIFTH in intervals && FIFTH !in intervals
+
 private fun seventhOfDiminished(intervals: List<Int>) = DIMINISHED_SEVENTH.takeIf { it in intervals && DIMINISHED_FIFTH in intervals && FIFTH !in intervals }
 
 private const val OCTAVE = 12
+private const val MINOR_SECOND = 1
+private const val MAJOR_SECOND = 2
 private const val MINOR_THIRD = 3
 private const val MAJOR_THIRD = 4
+private const val FOURTH = 5
+private const val AUGMENTED_FOURTH = 6
 private const val DIMINISHED_FIFTH = 6
 private const val FIFTH = 7
 private const val AUGMENTED_FIFTH = 8
+private const val MINOR_SIXTH = 8
+private const val MAJOR_SIXTH = 9
 private const val DIMINISHED_SEVENTH = 9
 private const val MINOR_SEVENTH = 10
 private const val MAJOR_SEVENTH = 11

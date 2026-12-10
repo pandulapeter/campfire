@@ -101,6 +101,11 @@ class StepGridTest {
             listOf(rest) + BackingRole.entries.map { BackingStep.Note(it) } + listOf(hit, BackingStep.Sustain, hold),
             stepChoicesOf(BackingInstrument.BASS),
         )
+        assertEquals(
+            listOf("R", "2", "3", "4", "5", "6", "7", "8"),
+            stepChoicesOf(BackingInstrument.BASS).filterIsInstance<BackingStep.Note>().map(::stepMarkOf),
+        )
+        assertEquals(12, stepChoicesOf(BackingInstrument.BASS).size)
         assertEquals(hit, stepChoiceOf(BackingStep.Hit(isAccent = true), BackingInstrument.PAD))
         assertEquals(root, stepChoiceOf(root, BackingInstrument.PAD))
     }
@@ -112,6 +117,7 @@ class StepGridTest {
         listOf(BackingInstrument.GUITAR, BackingInstrument.UKULELE, BackingInstrument.MANDOLIN, BackingInstrument.BANJO).forEach {
             assertEquals(strummed, stepChoicesOf(it))
         }
+        assertEquals(14, stepChoicesOf(BackingInstrument.GUITAR).size)
         assertEquals(BackingStep.Upstroke, stepChoiceOf(BackingStep.Upstroke, BackingInstrument.GUITAR))
         assertNull(stepChoiceOf(BackingStep.Upstroke, BackingInstrument.KEYS))
     }

@@ -192,7 +192,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 - **Roles**: `R` is the chord's lowest note, a slash chord's bass; `3 5 7` are the chord's own, over its root; `8` is
   the chord's root an octave above the one `3 5 7` are counted from, which over a slash chord is not `R`. A role the
   chord lacks is `R`, a missing seventh `8`, but over a slash bass that is none of the chord's tones (`G/F`) that bass's
-  octave, the seventh heard. A bass plays one note, so its whole chord (`x`, `~`, `strum`) is `R`. Registers: a bass's
+  octave, the seventh heard. `2 4 6` are the chord's own where it has one (a `9`'s ninth, a `sus4`'s fourth, a `6`'s
+  sixth), else a default by its quality (`roleNoteOf`, tested, the specification's table): the major second, the
+  perfect fourth, and the major sixth, but a minor chord's sixth is the minor one and a diminished chord's second and
+  sixth the minor ones; never the root, and never the song's key. A bass plays one note, so its whole chord (`x`, `~`, `strum`) is `R`. Registers: a bass's
   root from E1, a guitar's roles from E2, a banjo's from D3, a mandolin's from G3, a ukulele's from C4, a pad's, the
   keys', an organ's, a vibraphone's, and a marimba's from C3.
 - **Voice leading**: a pad's, the keys', an organ's, a vibraphone's, a marimba's, a ukulele's, a mandolin's, and a

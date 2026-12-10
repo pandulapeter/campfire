@@ -27,7 +27,7 @@ internal object BackingFormatV1 {
 {x_campfire_track: kick:          x . . . X . . . | x . x . X . . .}
 {x_campfire_fill: kick:           x x X X x x X X}
 {x_campfire_track: hat:           x - x - x - x -}
-{x_campfire_track: bass:          R . 3 . 5 . 7 . | 8 . r . R - - .}
+{x_campfire_track: bass:          R 2 3 4 5 6 7 . | 8 . r . R - - .}
 {x_campfire_track: rhythm guitar: . . X . u m X .}
 {x_campfire_track: guitar:        strum}
 {x_campfire_track: pad:           ~}

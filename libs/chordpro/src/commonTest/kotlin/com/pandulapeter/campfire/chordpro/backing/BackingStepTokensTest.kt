@@ -65,4 +65,17 @@ class BackingStepTokensTest {
         assertEquals(listOf(listOf(Hit(false), Unknown("(x x"))), (track.pattern as BackingPattern.Steps).bars)
         assertEquals("tone=\"dry\"", track.attributes)
     }
+
+    @Test
+    fun `the second the fourth and the sixth are steps and other degrees stay unknown`() {
+        assertEquals(Note(BackingRole.SECOND), BackingTrackLines.stepOf("2"))
+        assertEquals(Note(BackingRole.FOURTH), BackingTrackLines.stepOf("4"))
+        assertEquals(Note(BackingRole.SIXTH), BackingTrackLines.stepOf("6"))
+        assertEquals(Modified(Note(BackingRole.SIXTH), "6'"), BackingTrackLines.stepOf("6'"))
+        listOf("9", "b3", "#4", "26").forEach { assertEquals(Unknown(it), BackingTrackLines.stepOf(it)) }
+        val scale = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n{x_campfire_track: bass: R 2 3 4 5 6 7 8}\n{x_campfire_end_of_groove}"
+        val read = ChordProBacking.stylesIn(scale).single()
+        assertEquals(scale, ChordProBacking.withStyle(scale, read))
+        assertTrue(read.isFullyRead)
+    }
 }

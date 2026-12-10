@@ -924,8 +924,11 @@
     <string name="backing_step_hit">Hit</string>
     <string name="backing_step_accent">Accent</string>
     <string name="backing_step_root">Root</string>
+    <string name="backing_step_second">Second</string>
     <string name="backing_step_third">Third</string>
+    <string name="backing_step_fourth">Fourth</string>
     <string name="backing_step_fifth">Fifth</string>
+    <string name="backing_step_sixth">Sixth</string>
     <string name="backing_step_seventh">Seventh</string>
     <string name="backing_step_octave">Octave</string>
     <string name="backing_step_chord">Whole chord</string>

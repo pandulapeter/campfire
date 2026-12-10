@@ -133,7 +133,7 @@ One track of the groove: a header ending in a colon, then its steps, then, after
 |---|---|
 | `.` | a rest |
 | `x` / `X` | a hit / an accented hit: a drum's hit, or the whole chord struck |
-| `R` (`r`) `3` `5` `7` `8` | the chord's root, third, fifth, seventh, or the root an octave up |
+| `R` (`r`) `2` `3` `4` `5` `6` `7` `8` | one note of the chord: its root, second, third, fourth, fifth, sixth, seventh, or its root an octave up (see **Which note a step plays**) |
 | `-` | the sound before lasts through this step too, from the bar before where a bar opens on it (see **Holds across bar lines**); after a rest, a rest |
 | `~` | the whole chord, held until the next step that sounds or the bar's end, and on through the next bar's opening `-` |
 | `u` | an upstroke: the whole chord struck upward, softer |
@@ -156,6 +156,24 @@ whole bar carries the sound on into the next bar the same way. Lengths are the o
 reader may strike a held sound again on a bar line where it cannot hold it that long (Campfire does so for a pad
 and an organ held across more than one bar line or for more than 16 seconds), but never sounds a chord over
 another. A modified hold (`-@60`) is a hold.
+
+**Which note a step plays.** `R` is the chord's lowest note: a slash chord's bass. Every other step is counted from the
+chord's own root, upward within the octave above it, so `R 2 3 4 5 6 7 8` rises; `8` is that root an octave up. The
+reader chooses the octave the root is played in for each instrument. A step plays the chord's own note of that degree
+(a ninth is its second, an eleventh its fourth, a thirteenth its sixth); where the chord has none:
+
+- `3` and `5` play what `R` plays, and `7` plays the root an octave up (over a slash bass that is none of the chord's
+  notes, that bass an octave up);
+- `2`, `4`, and `6` play the note the chord's quality makes likeliest, never the root. `2` is the chord's major second,
+  else its minor second; with neither, the minor second on a diminished chord (a minor third and a diminished fifth,
+  no perfect fifth), else the major second. `4` is the chord's perfect fourth, else its augmented fourth where it has
+  one beside a perfect fifth; with neither, the perfect fourth. `6` is the chord's major sixth (a diminished seventh
+  chord's seventh included), else its minor sixth where it has one beside a perfect fifth; with neither, the minor
+  sixth on a chord with a minor third and no major third, else the major sixth. So on C `2` `4` `6` play D, F, and A;
+  on Am B, D, and F; on G7 A, C, and E; on Bdim C, E, and G; on Csus4 D, F, and A; on C9 its ninth, D.
+
+A step never consults the song's key: a groove plays the same notes on the same chord in every song. A bass's first
+note on a chord change is that chord's root, whatever its step names.
 
 A step token is one of these heads, optionally followed by **modifiers**, each opening with one of `'` `^` `!` `?` `@`
 `>`: `x@60`, `X?`, `R'`. Version 1 plays the head and keeps the whole token. **A group** in parentheses, `(x x x)`, is

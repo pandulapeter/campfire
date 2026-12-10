@@ -960,8 +960,11 @@
     <string name="backing_step_hit">מכה</string>
     <string name="backing_step_accent">הדגשה</string>
     <string name="backing_step_root">צליל יסוד</string>
+    <string name="backing_step_second">סקונדה</string>
     <string name="backing_step_third">טרצה</string>
+    <string name="backing_step_fourth">קווארטה</string>
     <string name="backing_step_fifth">קווינטה</string>
+    <string name="backing_step_sixth">סקסטה</string>
     <string name="backing_step_seventh">ספטימה</string>
     <string name="backing_step_octave">אוקטבה</string>
     <string name="backing_step_chord">אקורד שלם</string>

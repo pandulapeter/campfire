@@ -958,8 +958,11 @@
     <string name="backing_step_hit">Úder</string>
     <string name="backing_step_accent">Akcent</string>
     <string name="backing_step_root">Základný tón</string>
+    <string name="backing_step_second">Sekunda</string>
     <string name="backing_step_third">Tercia</string>
+    <string name="backing_step_fourth">Kvarta</string>
     <string name="backing_step_fifth">Kvinta</string>
+    <string name="backing_step_sixth">Sexta</string>
     <string name="backing_step_seventh">Septima</string>
     <string name="backing_step_octave">Oktáva</string>
     <string name="backing_step_chord">Celý akord</string>

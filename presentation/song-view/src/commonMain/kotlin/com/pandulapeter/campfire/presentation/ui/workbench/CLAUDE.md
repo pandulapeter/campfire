@@ -66,12 +66,12 @@ going to the field holding it, so a header line or a groove lands where it belon
   instrument Campfire does not play, one whose steps do not divide into the resolution, or one holding a step this
   version cannot read. Pattern bars leaves such a track as written.
 - **A tap writes the track's current value**, and a tap on a cell already holding it rests it (`stampedStep`), so a run
-  of steps is a tap each. The value strip (`StepValueStrip`, a `SegmentedChoice` over the rows, segments at most 48 dp,
+  of steps is a tap each. The value strip (`StepValueStrip`, a `SegmentedChoice` over the rows, segments at most 48 dp and padded 1 dp,
   each naming itself in words on hover and to a screen reader) shows the tokens of the track last touched (the first
   editable track's at first, its head tinted) and sets each track's current value (`StepStamps`: per track by its key,
   so a fill inserted shifts nothing, and per groove; never written, the defaults a hit, a bass's root, and the whole
   chord). A long press, right click, or Shift + F10 opens the dropdown on every track (`stepChoicesOf`, an
-  `OverflowMenu`, the cell's choice marked): a rest, `R 3 5 7 8`, the whole chord, the held chord, and a hold, each a
+  `OverflowMenu`, the cell's choice marked): a rest, `R 2 3 4 5 6 7 8`, the whole chord, the held chord, and a hold, each a
   word and its token, a strummed track's (guitar, ukulele, mandolin, banjo) with an upstroke and a muted stroke after
   the whole chord, a drum's a rest, a hit, and an accent. A pick there writes that step alone and selects its track,
   the current value staying the strip's, so a value used once never turns later taps into it. A screen reader hears

@@ -130,8 +130,8 @@ internal fun spreadBars(bars: List<List<BackingStep>>, steps: Int, isDrum: Boole
 }
 
 /**
- * What a cell's dropdown offers on [instrument]: on a drum a rest, a hit, and an accent; on another instrument a rest, the
- * chord's roles from the root to the octave, the whole chord struck, the chord held, and the sound before held on, a
+ * What a cell's dropdown and the value strip offer on [instrument]: on a drum a rest, a hit, and an accent; on another
+ * instrument a rest, the chord's roles from the root to the octave in a scale's order (`R 2 3 4 5 6 7 8`), the whole chord struck, the chord held, and the sound before held on, a
  * strummed one ([STRUMMED]) with an upstroke and a muted stroke after the chord struck, so that a strum's direction is
  * written in steps (D-DU-UDU).
  */

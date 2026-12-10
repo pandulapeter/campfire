@@ -44,6 +44,11 @@ class BackingFormatTest {
         assertEquals("rhythm", style.tracks[4].name)
         assertEquals(BackingPattern.Strum, style.tracks[5].pattern)
         assertEquals(listOf(BackingStep.Sustain), steps(style, 6).single())
+        assertEquals(
+            listOf(BackingRole.ROOT, BackingRole.SECOND, BackingRole.THIRD, BackingRole.FOURTH, BackingRole.FIFTH, BackingRole.SIXTH, BackingRole.SEVENTH)
+                .map { BackingStep.Note(it) } + BackingStep.Rest,
+            steps(style, 3)[0],
+        )
         assertEquals(BackingStep.Note(BackingRole.ROOT), steps(style, 3)[1][2])
         assertEquals(listOf(BackingStep.Upstroke, BackingStep.MutedStroke), steps(style, 4).single().subList(4, 6))
         assertTrue(style.isFullyRead && waltz.isFullyRead)

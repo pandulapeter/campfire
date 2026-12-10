@@ -916,8 +916,11 @@
     <string name="backing_step_hit">Schlag</string>
     <string name="backing_step_accent">Akzent</string>
     <string name="backing_step_root">Grundton</string>
+    <string name="backing_step_second">Sekunde</string>
     <string name="backing_step_third">Terz</string>
+    <string name="backing_step_fourth">Quarte</string>
     <string name="backing_step_fifth">Quinte</string>
+    <string name="backing_step_sixth">Sexte</string>
     <string name="backing_step_seventh">Septime</string>
     <string name="backing_step_octave">Oktave</string>
     <string name="backing_step_chord">Ganzer Akkord</string>

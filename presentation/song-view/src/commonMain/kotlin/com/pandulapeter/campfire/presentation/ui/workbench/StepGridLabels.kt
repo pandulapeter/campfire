@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_chord
 import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
+import com.pandulapeter.campfire.presentation.resources.backing_step_fourth
 import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
 import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_hold
@@ -42,7 +43,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_muted_strok
 import com.pandulapeter.campfire.presentation.resources.backing_step_octave
 import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_root
+import com.pandulapeter.campfire.presentation.resources.backing_step_second
 import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
+import com.pandulapeter.campfire.presentation.resources.backing_step_sixth
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_step_upstroke
 import com.pandulapeter.campfire.presentation.resources.backing_tambourine
@@ -68,8 +71,11 @@ fun stepMarkOf(step: BackingStep): String = when (step) {
     is BackingStep.Hit -> if (step.isAccent) "X" else "x"
     is BackingStep.Note -> when (step.role) {
         BackingRole.ROOT -> "R"
+        BackingRole.SECOND -> "2"
         BackingRole.THIRD -> "3"
+        BackingRole.FOURTH -> "4"
         BackingRole.FIFTH -> "5"
+        BackingRole.SIXTH -> "6"
         BackingRole.SEVENTH -> "7"
         BackingRole.OCTAVE -> "8"
     }
@@ -106,8 +112,11 @@ fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step)
     }
     is BackingStep.Note -> when (step.role) {
         BackingRole.ROOT -> Res.string.backing_step_root
+        BackingRole.SECOND -> Res.string.backing_step_second
         BackingRole.THIRD -> Res.string.backing_step_third
+        BackingRole.FOURTH -> Res.string.backing_step_fourth
         BackingRole.FIFTH -> Res.string.backing_step_fifth
+        BackingRole.SIXTH -> Res.string.backing_step_sixth
         BackingRole.SEVENTH -> Res.string.backing_step_seventh
         BackingRole.OCTAVE -> Res.string.backing_step_octave
     }

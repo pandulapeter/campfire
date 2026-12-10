@@ -961,8 +961,11 @@
     <string name="backing_step_hit">Lovitură</string>
     <string name="backing_step_accent">Accent</string>
     <string name="backing_step_root">Fundamentală</string>
+    <string name="backing_step_second">Secundă</string>
     <string name="backing_step_third">Terță</string>
+    <string name="backing_step_fourth">Cvartă</string>
     <string name="backing_step_fifth">Cvintă</string>
+    <string name="backing_step_sixth">Sextă</string>
     <string name="backing_step_seventh">Septimă</string>
     <string name="backing_step_octave">Octavă</string>
     <string name="backing_step_chord">Acord întreg</string>

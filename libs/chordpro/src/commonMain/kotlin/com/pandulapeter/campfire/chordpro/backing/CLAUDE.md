@@ -63,6 +63,9 @@ body's start, and it splits no section wherever it stands.
   Its first bar plays in a section's last bar in place of that track's (the arranger's rules, `ui/backing`). Fill lines
   are matched, kept, and moved among the track lines as tracks are, and share their steps column (the shorter directive
   name padded).
+- The pitched steps are `R` (`r`) `2 3 4 5 6 7 8` (`BackingRole`, in a scale's order); `9` `11` `13` and flat or sharp
+  forms are no tokens: an octave is a later modifier's, and a step names a role of the chord, whose own third or seventh
+  it plays.
 - `u` and `m` are lowercase only: `U` and `M` stay unknown, room for a later version. A reader before them kept them as
   steps it cannot read, which is how a later token reaches this one.
 - A known head followed by modifiers, each opening with one of `'` `^` `!` `?` `@` `>` (`x@60`, `X?`, `R'`), is

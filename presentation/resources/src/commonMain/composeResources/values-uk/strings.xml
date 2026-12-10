@@ -961,8 +961,11 @@
     <string name="backing_step_hit">Удар</string>
     <string name="backing_step_accent">Акцент</string>
     <string name="backing_step_root">Основний тон</string>
+    <string name="backing_step_second">Секунда</string>
     <string name="backing_step_third">Терція</string>
+    <string name="backing_step_fourth">Кварта</string>
     <string name="backing_step_fifth">Квінта</string>
+    <string name="backing_step_sixth">Секста</string>
     <string name="backing_step_seventh">Септима</string>
     <string name="backing_step_octave">Октава</string>
     <string name="backing_step_chord">Повний акорд</string>

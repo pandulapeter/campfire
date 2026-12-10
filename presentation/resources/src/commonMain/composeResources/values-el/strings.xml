@@ -916,8 +916,11 @@
     <string name="backing_step_hit">Χτύπημα</string>
     <string name="backing_step_accent">Τονισμός</string>
     <string name="backing_step_root">Θεμέλιος</string>
+    <string name="backing_step_second">Δεύτερη</string>
     <string name="backing_step_third">Τρίτη</string>
+    <string name="backing_step_fourth">Τέταρτη</string>
     <string name="backing_step_fifth">Πέμπτη</string>
+    <string name="backing_step_sixth">Έκτη</string>
     <string name="backing_step_seventh">Έβδομη</string>
     <string name="backing_step_octave">Οκτάβα</string>
     <string name="backing_step_chord">Ολόκληρη συγχορδία</string>

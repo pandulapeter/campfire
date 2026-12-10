@@ -14,7 +14,7 @@
 - `SegmentedChoice` gives a selected label only the width its check mark leaves and drops the mark where labels
   wouldn't fit beside it (judged at full size); a label shrinks to 75% before it is cut. "Keyboard", "Sharps (#)", and
   "Előnézet" must be whole at 360dp. A row whose labels are tokens of one glyph (the step grid's value strip) names each by
-  `describe` (its segment's tooltip and screen reader text) and pads them by `labelSidePadding` (2 dp) rather than the
+  `describe` (its segment's tooltip and screen reader text) and pads them by `labelSidePadding` (1 dp) rather than the
   row's own.
 - **Every segmented button takes `segmentShape`**, never Material's `itemShape`: a border keeps its outline until its
   shape changes and hears of no new layout direction, so a language switch to or from right to left would round the end

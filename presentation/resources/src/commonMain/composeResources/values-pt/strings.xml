@@ -917,8 +917,11 @@
     <string name="backing_step_hit">Batida</string>
     <string name="backing_step_accent">Acento</string>
     <string name="backing_step_root">Fundamental</string>
+    <string name="backing_step_second">Segunda</string>
     <string name="backing_step_third">Terça</string>
+    <string name="backing_step_fourth">Quarta</string>
     <string name="backing_step_fifth">Quinta</string>
+    <string name="backing_step_sixth">Sexta</string>
     <string name="backing_step_seventh">Sétima</string>
     <string name="backing_step_octave">Oitava</string>
     <string name="backing_step_chord">Acorde inteiro</string>

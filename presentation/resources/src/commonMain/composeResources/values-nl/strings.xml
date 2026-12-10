@@ -916,8 +916,11 @@
     <string name="backing_step_hit">Slag</string>
     <string name="backing_step_accent">Accent</string>
     <string name="backing_step_root">Grondtoon</string>
+    <string name="backing_step_second">Secunde</string>
     <string name="backing_step_third">Terts</string>
+    <string name="backing_step_fourth">Kwart</string>
     <string name="backing_step_fifth">Kwint</string>
+    <string name="backing_step_sixth">Sext</string>
     <string name="backing_step_seventh">Septiem</string>
     <string name="backing_step_octave">Octaaf</string>
     <string name="backing_step_chord">Heel akkoord</string>

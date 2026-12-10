@@ -919,8 +919,11 @@
     <string name="backing_step_hit">Frappe</string>
     <string name="backing_step_accent">Accent</string>
     <string name="backing_step_root">Fondamentale</string>
+    <string name="backing_step_second">Seconde</string>
     <string name="backing_step_third">Tierce</string>
+    <string name="backing_step_fourth">Quarte</string>
     <string name="backing_step_fifth">Quinte</string>
+    <string name="backing_step_sixth">Sixte</string>
     <string name="backing_step_seventh">Septième</string>
     <string name="backing_step_octave">Octave</string>
     <string name="backing_step_chord">Accord entier</string>
