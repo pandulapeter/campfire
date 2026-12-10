@@ -25,8 +25,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipState
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.SpanStyle
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.hint
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -84,33 +86,62 @@ fun CampfireTooltip(
     isShownOnLongPress: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    // The state stays out of the armed branch: Material's box, composed a frame after a show, finds the state already
-    // visible and animates the bubble in from hidden, as it would have had it been there all along.
-    val state = rememberTooltipState()
-    var isArmed by remember { mutableStateOf(false) }
-    val arm = remember { { isArmed = true } }
+    // One remembered object, and no Material state until a gesture asks for a tooltip: a long song's every heading and
+    // part has an anchor, and most are never hovered.
+    val anchor = remember { TooltipAnchor() }
     val hint = shortcut?.hint()
     Box(
         modifier = when {
             !isEnabled || !LocalAreTooltipsEnabled.current || (label == null && hint == null) -> modifier
-            isShownOnLongPress -> modifier.showsOnLongPress(state, arm).showsOnHover(state, arm)
-            else -> modifier.showsOnHover(state, arm)
+            else -> modifier.showsTooltip(anchor, isShownOnLongPress)
         },
     ) {
         content()
         // A screen full of icon buttons is composed on every return to a list, so Material's box (its anchor tracking,
         // transition, and position provider) is composed only once a tooltip is first asked for, and kept from then on.
         // It is a sibling over the content rather than its parent, so arming it never composes the control afresh.
-        if (isArmed) {
+        if (anchor.isArmed) {
             Box(modifier = Modifier.matchParentSize()) {
                 TooltipBox(
                     positionProvider = rememberTooltipPositionProvider(),
                     tooltip = { TooltipBubble(label = label, hint = hint) },
-                    state = state,
+                    state = anchor.state,
                     enableUserInput = false,
                 ) { Spacer(Modifier.fillMaxSize()) }
             }
         }
+    }
+}
+
+/**
+ * What a [CampfireTooltip] keeps between compositions: whether Material's box is composed yet, and the tooltip's state,
+ * made by the first gesture that asks for it. The state is made before the box is armed and stays out of it: Material's
+ * box, composed a frame after a show, finds the state already visible and animates the bubble in from hidden, as it
+ * would have had it been there all along.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Stable
+private class TooltipAnchor {
+
+    var isArmed by mutableStateOf(false)
+        private set
+
+    val state by lazy { TooltipState(isPersistent = false) }
+
+    /** Arms the box and returns the state to show, from a gesture's handler. */
+    fun arm(): TooltipState {
+        isArmed = true
+        return state
+    }
+}
+
+/** The gestures that show [anchor]'s tooltip: hovering, and a long press too where [isShownOnLongPress]. */
+private fun Modifier.showsTooltip(anchor: TooltipAnchor, isShownOnLongPress: Boolean) = pointerInput(anchor, isShownOnLongPress) {
+    // Compose starts this block with the first pointer event, which reaches only the handlers already waiting, so both
+    // start at once rather than when the dispatcher gets to them: the hover's Enter would otherwise be missed.
+    coroutineScope {
+        launch(start = CoroutineStart.UNDISPATCHED) { showOnHover(anchor) }
+        if (isShownOnLongPress) launch(start = CoroutineStart.UNDISPATCHED) { showOnLongPress(anchor) }
     }
 }
 
@@ -152,14 +183,15 @@ internal fun TooltipBubble(label: String?, hint: String?, shape: Shape = CircleS
  * pass and never consumed, so the control under it hovers and clicks as it would without a tooltip.
  */
 @OptIn(ExperimentalMaterial3Api::class)
-private fun Modifier.showsOnHover(state: TooltipState, arm: () -> Unit) = pointerInput(state) {
+private suspend fun PointerInputScope.showOnHover(anchor: TooltipAnchor) {
     coroutineScope {
         var pending: Job? = null
         fun hide() {
             pending?.cancel()
             pending = null
-            if (state.isVisible) launch { TooltipWarmth.coolDown() }
-            state.dismiss()
+            if (!anchor.isArmed) return
+            if (anchor.state.isVisible) launch { TooltipWarmth.coolDown() }
+            anchor.state.dismiss()
         }
         awaitPointerEventScope {
             while (true) {
@@ -170,8 +202,7 @@ private fun Modifier.showsOnHover(state: TooltipState, arm: () -> Unit) = pointe
                         pending?.cancel()
                         pending = launch {
                             if (!TooltipWarmth.isWarm) delay(HOVER_DELAY_MILLIS)
-                            arm()
-                            state.show(MutatePriority.UserInput)
+                            anchor.arm().show(MutatePriority.UserInput)
                         }
                     }
                     PointerEventType.Exit, PointerEventType.Press -> hide()
@@ -186,7 +217,7 @@ private fun Modifier.showsOnHover(state: TooltipState, arm: () -> Unit) = pointe
  * release, which is consumed on the initial pass so that the control under it is not pressed as well.
  */
 @OptIn(ExperimentalMaterial3Api::class)
-private fun Modifier.showsOnLongPress(state: TooltipState, arm: () -> Unit) = pointerInput(state) {
+private suspend fun PointerInputScope.showOnLongPress(anchor: TooltipAnchor) {
     coroutineScope {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -194,7 +225,7 @@ private fun Modifier.showsOnLongPress(state: TooltipState, arm: () -> Unit) = po
             try {
                 withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
             } catch (_: PointerEventTimeoutCancellationException) {
-                arm()
+                val state = anchor.arm()
                 val showing = launch { state.show(MutatePriority.UserInput) }
                 waitForUpOrCancellation(PointerEventPass.Initial)?.consume()
                 launch {
