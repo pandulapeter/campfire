@@ -72,7 +72,8 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
      * Takes a change typed into the field ([buffer]): the words typed written ([onEdited], a run of typing merging into one
      * undo step), a line break typed splitting the line ([onSplit], how many lines on the caret lands and where in that
      * one), and Backspace at the start joining the line to the one above ([onJoined], null where it cannot). Brackets
-     * typed are left out, since they would write a chord.
+     * typed are left out, since they would write a chord, and so is [WORDS_START], which would be written into the file
+     * unseen; a no-break space is written as a space, as the field's words are wrapped and padded at spaces.
      */
     fun change(
         buffer: TextFieldBuffer,
@@ -85,8 +86,11 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         val words = if (start < 0) content else content.removeRange(start, start + WORDS_START.length)
         val old = lyrics.text
         if (start < 0 && words == old) {
+            // Only Backspace from a caret right after it takes that character alone; a forward Delete from before it
+            // (the caret moved there by Home or an arrow) takes it too, but joins nothing.
+            val isBackspace = buffer.originalSelection == TextRange(WORDS_START.length) && buffer.selection == TextRange(0)
             buffer.revertAllChanges()
-            onJoined?.invoke()
+            if (isBackspace) onJoined?.invoke() else buffer.selection = fieldSelectionOf(TextRange(0), old.length)
             return
         }
         val wordsOffsetOf = { offset: Int -> if (start in 0 until offset) offset - WORDS_START.length else offset }
@@ -96,7 +100,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
             return
         }
         val edit = typedEditOf(old, words, selection.end.coerceIn(0, words.length))
-        val typed = edit.words.replace("\r\n", "\n").replace('\r', '\n').filter { it != '[' && it != ']' }
+        val typed = edit.words.replace("\r\n", "\n").replace('\r', '\n').replace(NO_BREAK_SPACE, ' ').filter { it !in LEFT_OUT }
         if (typed.isEmpty() && edit.start == edit.end) {
             buffer.revertAllChanges()
             return
@@ -131,6 +135,11 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
 
         /** What stands before the words in the field: a zero width space, which takes no room in any script. */
         const val WORDS_START = "​"
+
+        /** What typing never writes: the brackets that would make a chord, and [WORDS_START]. */
+        private val LEFT_OUT = setOf('[', ']', WORDS_START.single())
+
+        private const val NO_BREAK_SPACE = '\u00A0'
 
         /** The field's selection of [selection] in words [length] long, never before [WORDS_START]. */
         private fun fieldSelectionOf(selection: TextRange, length: Int) = TextRange(
