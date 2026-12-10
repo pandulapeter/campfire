@@ -38,6 +38,9 @@ data class SongChartParts(
 
     /** The place of the lyric section [section] among [parts], counted from 1, which names one the song names nothing. */
     fun numberOf(section: Int) = parts.indexOfFirst { it is SongPart.Lyrics && it.lyric?.section == section && !it.lyric.isRecall } + 1
+
+    /** Where the lyric section [section] is written among the song's blocks (not where it is recalled), if it is. */
+    fun blockOf(section: Int) = parts.firstOrNull { it is SongPart.Lyrics && it.lyric?.section == section && !it.lyric.isRecall }?.block
 }
 
 /** The parts of a song of [blocks] and [lyrics] on [lane], named as [song]'s sections are named with [labels]. */

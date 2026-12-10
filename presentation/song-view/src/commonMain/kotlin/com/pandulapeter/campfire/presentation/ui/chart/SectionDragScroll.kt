@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -19,10 +21,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.songView.pedalStepMillisOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.DragGestureDetector
+import kotlin.math.roundToInt
 
 /**
  * Scrolls the Backing page ([scrollState]) while a lifted section of the chord lane is held near the top or the bottom of
@@ -47,6 +51,16 @@ class SectionDragScroll(private val scrollState: ScrollState) {
 
     /** The pixels at the viewport's bottom the page scrolls under (the navigation bar), no place to hold a section. */
     var bottomInset = 0f
+
+    /**
+     * Moves the page as a pedal's step moves a song (`pedalStepMillisOf`) until what stands at [y] in the window is at the
+     * viewport's top, or as near as the page goes; a scroll of the reader's own takes over from it.
+     */
+    suspend fun stepTo(y: Float) {
+        val target = (scrollState.value + (y - viewport.top).roundToInt()).coerceIn(0, scrollState.maxValue)
+        val millis = pedalStepMillisOf(target - scrollState.value, scrollState.viewportSize)
+        scrollState.animateScrollTo(target, tween(durationMillis = millis, easing = FastOutSlowInEasing))
+    }
 
     /**
      * A detector for a handle whose coordinates [handle] returns, pressed ([isLongPress] false) or long-pressed, as the

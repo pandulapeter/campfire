@@ -36,7 +36,12 @@ workbench's `VisualSongHost`.
   `SectionHead` lays it out; Add section stands a section's gap below the last part.
 - **Which parts share a grid's bars is said in words, never by color**: a part played over a grid names it ("Played
   over the bars of Verse"), and a hidden grid names the parts played over it ("Played under Verse 1, Verse 2",
-  `SongChartParts.sungOver`, joined by `joinIsolated`). Plain text, not links.
+  `SongChartParts.sungOver`, joined by `joinIsolated`). **Each name is a link to that part** (`ui/chart`'s `HeadNote`,
+  `HeadNoteText`, `PartJumps`): primary and underlined, a button of its own the name's shape, keyboard-focusable, read
+  as "Go to Verse 1"; it moves the page as a pedal's step does (`pedalStepMillisOf`) until the part's head is at the
+  top, which the backing follow takes as the reader's own scroll. No highlight on arrival. A hidden grid is drawn
+  whenever a link to it is (both need the backing), so a link never has to reveal one. Breadcrumbs: `Visual link
+  followed: grid` / `part`, `Visual link not followed: <kind> not on the page`.
 - **Every part the backing plays has song details' controls after its pencil** (`ui/chart`'s `SectionHeadControls`
   over `GridBackingControls`, with the backing; a grid, a lyric section played over one): the play button, playing the
   song from its first bar on the pane's transport (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or

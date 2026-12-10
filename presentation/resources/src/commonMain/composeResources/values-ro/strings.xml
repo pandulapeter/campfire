@@ -910,6 +910,7 @@
     <string name="backing_hidden_note">Măsuri ascunse, se aud doar sub părțile acompaniate de ele</string>
     <string name="backing_hidden_unsung">Încă nicio parte nu e acompaniată de ele</string>
     <string name="backing_played_under">Se aude sub %1$s</string>
+    <string name="backing_go_to_part">Mergi la %1$s</string>
     <string name="groove_plays_in">Se aude în %1$s</string>
     <string name="groove_songs_plays_in">Stilul cântecului · se aude în %1$s</string>
     <string name="groove_plays_nowhere">Nicio secțiune nu îl cântă</string>

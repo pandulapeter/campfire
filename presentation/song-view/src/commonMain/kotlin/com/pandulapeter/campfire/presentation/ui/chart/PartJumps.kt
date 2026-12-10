@@ -1,0 +1,86 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.chart
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInWindow
+
+/** A part of the Visual pane's song a head's note links to ([HeadNote]). */
+@Immutable
+internal sealed interface PartJump {
+
+    /** The grid section at [section] among the lane's. */
+    data class Grid(val section: Int) : PartJump
+
+    /** The lyric part at [block] among the song's blocks. */
+    data class Lyrics(val block: Int) : PartJump
+}
+
+/**
+ * Takes the editor's Visual pane to a part a head's note names ([PartJump]): the page ([scroll]) moves as a pedal's step
+ * does until the part's head stands at its top, or as near as the page goes. Each part places itself ([jumpTarget]) as
+ * it is laid out, and is measured only when a jump asks for it, so that a scroll recomposes and remeasures nothing.
+ * The jump is the reader's own scroll to the page's backing follow ([VisualBackingFollow]), which it suspends.
+ */
+@Stable
+internal class PartJumps(private val scroll: SectionDragScroll) {
+    private val parts = mutableMapOf<PartJump, PlacedPart>()
+
+    /**
+     * Makes [placed] where a jump to [target] goes. [forget] takes it away only while it is still that one, so that a part
+     * a move or a removal brings to the place keeps it, whichever of the two runs its effects first.
+     */
+    fun register(target: PartJump, placed: PlacedPart) {
+        parts[target] = placed
+    }
+
+    fun forget(target: PartJump, placed: PlacedPart) {
+        if (parts[target] === placed) parts.remove(target)
+    }
+
+    suspend fun jumpTo(target: PartJump) {
+        val kind = if (target is PartJump.Grid) "grid" else "part"
+        val coordinates = parts[target]?.coordinates?.takeIf { it.isAttached }
+        if (coordinates == null) {
+            println("Visual link not followed: $kind not on the page")
+            return
+        }
+        println("Visual link followed: $kind")
+        scroll.stepTo(coordinates.positionInWindow().y)
+    }
+}
+
+/** The [PartJumps] of the Visual pane's song, provided by `VisualSongHost`; none elsewhere, where a note links nowhere. */
+internal val LocalPartJumps = staticCompositionLocalOf<PartJumps?> { null }
+
+/** Where the pane's [PartJumps] take the page for the [target]: this part's top. */
+@Composable
+internal fun Modifier.jumpTarget(target: PartJump): Modifier {
+    val jumps = LocalPartJumps.current ?: return this
+    val placed = remember { PlacedPart() }
+    DisposableEffect(jumps, target, placed) {
+        jumps.register(target, placed)
+        onDispose { jumps.forget(target, placed) }
+    }
+    return onPlaced { placed.coordinates = it }
+}
+
+/** Where a part a jump may go to was last laid out; read only by a jump, never in composition. */
+internal class PlacedPart {
+    var coordinates: LayoutCoordinates? = null
+}

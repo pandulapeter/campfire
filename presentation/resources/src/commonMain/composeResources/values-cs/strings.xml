@@ -906,6 +906,7 @@
     <string name="backing_hidden_note">Skryté takty, zní jen pod částmi, které se na ně hrají</string>
     <string name="backing_hidden_unsung">Zatím se na ně nehraje žádná část</string>
     <string name="backing_played_under">Zní pod částmi: %1$s</string>
+    <string name="backing_go_to_part">Přejít na: %1$s</string>
     <string name="groove_plays_in">Zní v částech: %1$s</string>
     <string name="groove_songs_plays_in">Styl písně · zní v částech: %1$s</string>
     <string name="groove_plays_nowhere">Žádná část ho nehraje</string>

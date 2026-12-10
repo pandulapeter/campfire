@@ -910,6 +910,7 @@
     <string name="backing_hidden_note">Приховані такти, звучать лише під частинами, що на них граються</string>
     <string name="backing_hidden_unsung">Поки на них не грається жодна частина</string>
     <string name="backing_played_under">Звучить під частинами: %1$s</string>
+    <string name="backing_go_to_part">Перейти до: %1$s</string>
     <string name="groove_plays_in">Звучить у частинах: %1$s</string>
     <string name="groove_songs_plays_in">Стиль пісні · звучить у частинах: %1$s</string>
     <string name="groove_plays_nowhere">Жодна частина його не грає</string>

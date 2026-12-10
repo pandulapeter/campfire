@@ -866,6 +866,7 @@
     <string name="backing_hidden_note">Battute nascoste, suonate solo sotto le parti suonate su di esse</string>
     <string name="backing_hidden_unsung">Ancora nessuna parte vi è suonata sopra</string>
     <string name="backing_played_under">Suonata sotto %1$s</string>
+    <string name="backing_go_to_part">Vai a %1$s</string>
     <string name="groove_plays_in">Suona in %1$s</string>
     <string name="groove_songs_plays_in">Stile della canzone · suona in %1$s</string>
     <string name="groove_plays_nowhere">Nessuna sezione lo suona</string>

@@ -909,6 +909,7 @@
     <string name="backing_hidden_note">תיבות מוסתרות, נשמעות רק מתחת לחלקים המנוגנים עליהן</string>
     <string name="backing_hidden_unsung">עדיין אף חלק לא מנוגן עליהן</string>
     <string name="backing_played_under">נשמעות מתחת לחלקים: %1$s</string>
+    <string name="backing_go_to_part">מעבר אל %1$s</string>
     <string name="groove_plays_in">נשמע בחלקים: %1$s</string>
     <string name="groove_songs_plays_in">סגנון השיר · נשמע בחלקים: %1$s</string>
     <string name="groove_plays_nowhere">אף חלק לא מנגן אותו</string>

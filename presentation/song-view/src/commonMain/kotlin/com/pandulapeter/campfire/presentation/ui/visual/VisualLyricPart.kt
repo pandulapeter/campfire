@@ -43,7 +43,11 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
 import com.pandulapeter.campfire.presentation.ui.chart.followedWhileHeard
+import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
+import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
+import com.pandulapeter.campfire.presentation.ui.chart.headNoteOf
+import com.pandulapeter.campfire.presentation.ui.chart.jumpTarget
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
@@ -59,7 +63,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * A part of a song that is no grid on the Visual pane: its head, as a grid section's (its title, and for a lyric section
- * on a song with grids what plays under it, "Sung over Intro" or "No backing", its times and groove, lit while heard,
+ * on a song with grids what plays under it, "Played over the bars of Intro" (the grid's name a link to it) or "No
+ * backing", its times and groove, lit while heard,
  * its pencil opening its sheet), then its lines drawn and edited in place ([VisualLyricLine]), a line not yet written
  * where [editing] has one pending in it ([PartRow.Line.isPending]), then Add line, which starts one at its end, where it is a
  * lyric section of its own (never a recall or another program's block, `SongBlock.isLyricSection`). A part with no line
@@ -99,7 +104,7 @@ internal fun VisualLyricPart(
     }
     val dimming = remember(plays) { plays?.sectionDimming() }
     CompositionLocalProvider(LocalSectionPlays provides plays) {
-        Column(modifier = Modifier.fillMaxWidth().then(if (dimming == null) Modifier else Modifier.dimmedBy(dimming))) {
+        Column(modifier = Modifier.fillMaxWidth().jumpTarget(PartJump.Lyrics(part.block)).then(if (dimming == null) Modifier else Modifier.dimmedBy(dimming))) {
             VisualLyricPartContent(
                 part = part,
                 title = title,
@@ -158,8 +163,8 @@ private fun VisualLyricPartContent(
         isHidden = false,
         notes = when {
             backing == null || part.lyric == null -> emptyList()
-            gridTitle == null -> listOf(stringResource(Res.string.backing_no_backing))
-            else -> listOf(textResource(Res.string.backing_sung_over, gridTitle))
+            gridTitle == null -> listOf(HeadNote(stringResource(Res.string.backing_no_backing)))
+            else -> listOf(headNoteOf(textResource(Res.string.backing_sung_over, gridTitle), listOfNotNull(backing.grid?.let { gridTitle to PartJump.Grid(it) })))
         },
         progress = rememberSectionFill(place),
         place = place,

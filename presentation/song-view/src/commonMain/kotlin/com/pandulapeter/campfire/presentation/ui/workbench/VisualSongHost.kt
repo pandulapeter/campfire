@@ -32,7 +32,9 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
+import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.LocalVisualBackingFollow
+import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.VisualBackingFollow
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
@@ -67,7 +69,8 @@ import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
  * into the draft's text as it is when it runs ([edits], one undo step), a part found by its place among the song's
  * blocks (`ChordProSongBlocks`) and a chord by its line and bracket (`ChordProLyricChords`). The chord heard over a
  * sung syllable is lit, the part heard filled, and what was played dimmed as on song details, the page following the
- * backing once ([BackingFollower], over [visualGridBackingOf]). Without the
+ * backing once ([BackingFollower], over [visualGridBackingOf]); a part's name in another's head takes the page to it
+ * ([PartJumps]). Without the
  * backing ([isBackingShown] false) only the song's own editing is offered: no suggestions, Add section, grooves, or
  * timings, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
  */
@@ -163,10 +166,12 @@ internal fun VisualSongHost(
     // The page itself follows what plays too, as song details' does, but never under a line typed into.
     val pageFollow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.line != null || editing.pending != null } }.takeIf { gridBacking != null }
     if (pageFollow != null) LaunchedEffect(pageFollow) { pageFollow.watchReader() }
+    val jumps = remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
         LocalBackingFollower provides follower,
         LocalVisualBackingFollow provides pageFollow,
+        LocalPartJumps provides jumps,
         LocalPickedChordPlace provides pickedPlace,
         LocalIsPageScrolling provides isPageScrolling,
     ) {

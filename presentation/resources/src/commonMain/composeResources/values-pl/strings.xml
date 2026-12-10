@@ -901,6 +901,7 @@
     <string name="backing_hidden_note">Ukryte takty, słychać je tylko pod częściami na nich granymi</string>
     <string name="backing_hidden_unsung">Na razie żadna część nie jest na nich grana</string>
     <string name="backing_played_under">Grane pod częściami: %1$s</string>
+    <string name="backing_go_to_part">Przejdź do: %1$s</string>
     <string name="groove_plays_in">Grany w częściach: %1$s</string>
     <string name="groove_songs_plays_in">Styl piosenki · grany w częściach: %1$s</string>
     <string name="groove_plays_nowhere">Żadna część go nie gra</string>

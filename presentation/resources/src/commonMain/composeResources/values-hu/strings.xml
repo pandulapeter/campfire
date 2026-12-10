@@ -866,6 +866,7 @@
     <string name="backing_hidden_note">Rejtett ütemek, csak az általuk kísért részek alatt szólnak</string>
     <string name="backing_hidden_unsung">Még egy részt sem kísérnek</string>
     <string name="backing_played_under">Ezeket kíséri: %1$s</string>
+    <string name="backing_go_to_part">Ugrás ide: %1$s</string>
     <string name="groove_plays_in">Ezekben szól: %1$s</string>
     <string name="groove_songs_plays_in">A dal stílusa · ezekben szól: %1$s</string>
     <string name="groove_plays_nowhere">Egyik rész sem játssza</string>

@@ -866,6 +866,7 @@
     <string name="backing_hidden_note">Verborgen maten, alleen te horen onder de delen die erover worden gespeeld</string>
     <string name="backing_hidden_unsung">Er wordt nog geen deel over gespeeld</string>
     <string name="backing_played_under">Gespeeld onder %1$s</string>
+    <string name="backing_go_to_part">Ga naar %1$s</string>
     <string name="groove_plays_in">Speelt in %1$s</string>
     <string name="groove_songs_plays_in">Stijl van het liedje · speelt in %1$s</string>
     <string name="groove_plays_nowhere">Geen deel speelt hem</string>

@@ -867,6 +867,7 @@
     <string name="backing_hidden_note">Compassos ocultos, tocados só sob as partes tocadas sobre eles</string>
     <string name="backing_hidden_unsung">Nenhuma parte é tocada sobre eles ainda</string>
     <string name="backing_played_under">Tocada sob %1$s</string>
+    <string name="backing_go_to_part">Ir para %1$s</string>
     <string name="groove_plays_in">Toca em %1$s</string>
     <string name="groove_songs_plays_in">Estilo da música · toca em %1$s</string>
     <string name="groove_plays_nowhere">Nenhuma secção o toca</string>

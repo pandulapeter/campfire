@@ -869,6 +869,7 @@
     <string name="backing_hidden_note">Mesures masquées, jouées seulement sous les parties jouées dessus</string>
     <string name="backing_hidden_unsung">Aucune partie n’est encore jouée dessus</string>
     <string name="backing_played_under">Jouée sous %1$s</string>
+    <string name="backing_go_to_part">Aller à %1$s</string>
     <string name="groove_plays_in">Joué dans %1$s</string>
     <string name="groove_songs_plays_in">Style de la chanson · joué dans %1$s</string>
     <string name="groove_plays_nowhere">Aucune section ne le joue</string>

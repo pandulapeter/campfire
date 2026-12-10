@@ -119,7 +119,7 @@ internal fun SectionHead(
     isLit: Boolean,
     isReorderable: Boolean,
     isHidden: Boolean,
-    notes: List<String>,
+    notes: List<HeadNote>,
     progress: State<Float?>?,
     onEdit: () -> Unit,
     place: BackingPlace? = null,
@@ -179,8 +179,9 @@ internal fun SectionHead(
 
 /**
  * The name and the times it plays in a raised pill, as song details heads a section, filled as far as the section has
- * played ([progress]), then under it the [controls] where they have a line of their own, the [notes], the groove, and the
- * [timing] (a tempo and a time signature of its own), read as one heading. It is no button: in a section's head its long
+ * played ([progress]), then under it the [controls] where they have a line of their own, the [notes] (the names of
+ * parts in them links to the parts, [HeadNoteText]), the groove, and the [timing] (a tempo and a time signature of its
+ * own), read as one heading. It is no button: in a section's head its long
  * press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a button of its own, opens
  * the sheet. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
@@ -193,7 +194,7 @@ internal fun SectionName(
     litPass: Int?,
     isLit: Boolean,
     isHidden: Boolean = false,
-    notes: List<String> = emptyList(),
+    notes: List<HeadNote> = emptyList(),
     timing: String? = null,
     progress: State<Float?>? = null,
     isMerged: Boolean = true,
@@ -224,9 +225,7 @@ internal fun SectionName(
         if (pencil != null) Box(modifier = Modifier.align(Alignment.Top)) { pencil() }
     }
     controls?.invoke()
-    notes.forEach { note ->
-        Text(text = note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-    }
+    notes.forEach { HeadNoteText(note = it) }
     FoldingLine(text = groove)
     FoldingLine(text = timing)
 }

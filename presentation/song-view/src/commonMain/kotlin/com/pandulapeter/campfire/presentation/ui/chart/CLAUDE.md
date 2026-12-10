@@ -60,7 +60,8 @@ them to its draft and player); they live here so that an interactive editor of a
   unlabelled grid there only, `gridTitlesOf`; a draft's grids have none), else "Section N": on its head, its sheet, the
   suggestion, the "Played over the bars of" note, and the sung-over sheet's rows (`SungChoice.title`; `name` is written) alike.
 - **A hidden grid's head** has an eye crossed out, "Hidden bars, heard only under the parts played over them"
-  (`backing_hidden_note`; `backing_hidden` stays Text's action), and "No part is played over them yet" where nothing is;
+  (`backing_hidden_note`; `backing_hidden` stays Text's action), the parts played over it, each a link to the part
+  (`HeadNote`, `ui/visual`), and "No part is played over them yet" where nothing is;
   its sheet's Show in the song (a song only, `isShown`) says when off that it is heard only under the parts played over it.
   Its play chip plays the song from the first bar it is heard under a part played over it; one heard nowhere has none.
   While a part played over it is heard, it shows the part played through its bars as at a place of its own: the bar

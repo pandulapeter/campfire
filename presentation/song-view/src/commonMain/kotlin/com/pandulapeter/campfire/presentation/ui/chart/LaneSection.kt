@@ -79,7 +79,8 @@ internal fun LaneSection(
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
     val sungOver = songParts?.sungOver?.get(section.environment).orEmpty()
     val isUnsung = sungOver.isEmpty()
-    Column(modifier = Modifier.fillMaxWidth().followedWhileHeard(part = LanePart(index), isHeard = { litBar != null }).dimmedOncePlayed(isPlayed)) {
+    val column = Modifier.fillMaxWidth().jumpTarget(PartJump.Grid(index)).followedWhileHeard(part = LanePart(index), isHeard = { litBar != null })
+    Column(modifier = column.dimmedOncePlayed(isPlayed)) {
         SectionHead(
             modifier = headModifier,
             handleModifier = handleModifier,
@@ -92,7 +93,13 @@ internal fun LaneSection(
             isReorderable = isReorderable,
             isHidden = section.isHidden,
             notes = if (section.isHidden) {
-                hiddenNotesOf(playedUnder = if (isBackingShown) songParts?.let { parts -> sungOver.map { sungPartTitleOf(parts, it) } }.orEmpty() else null)
+                hiddenNotesOf(
+                    playedUnder = if (isBackingShown) {
+                        songParts?.let { parts -> sungOver.map { sungPartTitleOf(parts, it) to parts.blockOf(it)?.let(PartJump::Lyrics) } }.orEmpty()
+                    } else {
+                        null
+                    },
+                )
             } else {
                 emptyList()
             },
@@ -115,15 +122,19 @@ internal fun LaneSection(
 
 /**
  * What a hidden grid's head says: that the song does not show it, and the parts played over it by their titles
- * ([playedUnder]), or that there are none yet; neither where the backing is not shown ([playedUnder] null).
+ * ([playedUnder]), each a link to the part where it is found, or that there are none yet; neither where the backing is
+ * not shown ([playedUnder] null).
  */
 @Composable
-private fun hiddenNotesOf(playedUnder: List<String>?) = listOfNotNull(
-    stringResource(Res.string.backing_hidden_note),
+private fun hiddenNotesOf(playedUnder: List<Pair<String, PartJump?>>?) = listOfNotNull(
+    HeadNote(stringResource(Res.string.backing_hidden_note)),
     when {
         playedUnder == null -> null
-        playedUnder.isEmpty() -> stringResource(Res.string.backing_hidden_unsung)
-        else -> textResource(Res.string.backing_played_under, playedUnder.joinIsolated(", "))
+        playedUnder.isEmpty() -> HeadNote(stringResource(Res.string.backing_hidden_unsung))
+        else -> headNoteOf(
+            text = textResource(Res.string.backing_played_under, playedUnder.map { it.first }.joinIsolated(", ")),
+            named = playedUnder.mapNotNull { (name, target) -> target?.let { name to it } },
+        )
     },
 )
 
