@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -36,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
@@ -78,6 +81,24 @@ internal class EditorBackingSungTest {
         val saved = songFile().readText()
         val sections = ChordProSungSections.sectionsOf(saved)
         assertEquals(List(VERSES) { 0 } + null, sections.map { it.grid }, saved)
+    }
+
+    @Test
+    fun `an unlabelled grid is titled after the section holding it on its head its sheet and the suggestion`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.replace("{start_of_grid: label=\"$INTRO\"}", "{start_of_intro: $OPENING}\n{start_of_grid}")
+            .replace("{end_of_grid}\n", "{end_of_grid}\n{end_of_intro}\n").encodeToByteArray()),
+    ) {
+        openSong()
+        openEditBacking()
+        val suggestion = hasText("parts have", substring = true) and !inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(suggestion).fetchSemanticsNodes().isNotEmpty() }
+        val text = onNode(suggestion).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
+        assertTrue(OPENING in text, "The suggestion names the grid otherwise than its section: $text")
+        val pencil = hasContentDescription(text(Res.string.backing_section_edit, OPENING)) and hasClickAction() and !inSheet
+        onAllNodes(pencil).onFirst().performScrollTo()
+        onAllNodes(pencil).onFirst().performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(OPENING) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_section_untitled, 1)) and inSheet).fetchSemanticsNodes().isEmpty(), "The grid's sheet is numbered.")
     }
 
     @Test
@@ -218,6 +239,7 @@ internal class EditorBackingSungTest {
         const val SONG_PATH = "songs/campfire_tests-editor_backing_sung.cho"
         const val CHORUS = "Ember chorus"
         const val INTRO = "Intro"
+        const val OPENING = "Opening"
         const val BOOM_CHUCK = "Boom-chuck"
         const val VERSES = 3
         val SONG = """

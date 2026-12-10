@@ -80,7 +80,7 @@ internal fun VisualSong(
             val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
             SungSuggestionRow(
                 count = suggestion.sections.size,
-                gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index) } ?: suggestion.name,
+                gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index, parts.gridTitles) } ?: suggestion.name,
                 onTake = { actions.onSuggestionTaken(suggestion.environment) },
             )
         }
@@ -133,7 +133,7 @@ internal fun VisualSong(
                     part = part,
                     title = visualPartTitleOf(parts, part),
                     backing = backing,
-                    gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid) } },
+                    gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } },
                     sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
                     litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
                     isLit = isLit,

@@ -90,7 +90,7 @@ private fun SungOverChoices(
     val matching = stringResource(Res.string.backing_sung_matching)
     choices.forEach { choice ->
         RadioListItem(
-            title = choice.name,
+            title = choice.title,
             description = matching.takeIf { choice.matchingTimes != null },
             isSelected = grid == choice.environment,
             onSelected = { if (grid != choice.environment) onSungOver(choice) },

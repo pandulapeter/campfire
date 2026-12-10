@@ -22,13 +22,15 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
 /**
  * The editor's Visual pane's song: its [parts] in order ([songPartsOf]), what names each lyric section ([titles], by
- * [LyricSection.section]), the grids some section is sung over ([sungGrids], by environment), which a hidden grid's head
- * reads, and the one-press [suggestions] above the parts.
+ * [LyricSection.section]), what names each unlabelled grid where the song section holding it is named ([gridTitles], by
+ * environment, [gridTitlesOf]), the grids some section is sung over ([sungGrids], by environment), which a hidden grid's
+ * head reads, and the one-press [suggestions] above the parts.
  */
 @Immutable
 data class SongChartParts(
     val parts: List<SongPart>,
     val titles: Map<Int, SungPartTitle>,
+    val gridTitles: Map<Int, String>,
     val sungGrids: Set<Int>,
     val suggestions: List<SungSuggestion>,
 ) {
@@ -48,6 +50,7 @@ fun songChartPartsOf(
 ) = SongChartParts(
     parts = songPartsOf(blocks, lane, lyrics),
     titles = sungPartTitlesOf(song, lyrics, labels),
+    gridTitles = gridTitlesOf(song, labels),
     sungGrids = lyrics.mapNotNull { it.grid }.toSet(),
     suggestions = suggestions,
 )

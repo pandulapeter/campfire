@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.UNNAMED_SECTION_HEADER
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
@@ -40,4 +41,27 @@ fun sungPartTitlesOf(song: ChordProSong, lyrics: List<LyricSection>, labels: Def
         val firstLyric = section.lines.firstNotNullOfOrNull { line -> (line as? ChordProLine.Lyrics)?.text?.trim()?.takeIf { it.isNotEmpty() } }
         lyric.section to SungPartTitle(name = name, firstLyric = firstLyric?.let(::shortenedForDescription))
     }.toMap()
+}
+
+/**
+ * The name of each grid of [song] (by environment) that writes no label of its own but stands in a song section the song
+ * view heads with a name ([labels], numbered as [sungPartTitlesOf] numbers): an unlabelled `{start_of_grid}` inside
+ * `{start_of_intro}` is "Intro" there as it is in song details. Only the first unlabelled grid of a section takes its
+ * name, as only that one is found by it (`ChordProSungSections.gridNamesOf`), so one name never heads two grids; a grid
+ * in a paragraph, which song details heads by no name or as a grid, gets none and stays numbered.
+ */
+fun gridTitlesOf(song: ChordProSong, labels: DefaultSectionLabels): Map<Int, String> {
+    val titles = mutableMapOf<Int, String>()
+    // A section a comment cut in two is one section: a grid in its rest is its second, not a first of its own.
+    var hasNamedOne = false
+    song.blocks.withNumberedSections(labels.copy(shouldNumberSections = true)).forEach { block ->
+        val section = block as? ChordProBlock.Section ?: return@forEach
+        if (!section.isContinuation) hasNamedOne = false
+        if (hasNamedOne || section.type == SectionType.Paragraph) return@forEach
+        val grid = section.lines.firstNotNullOfOrNull { line -> (line as? ChordProLine.Grid)?.takeIf { it.label == null } } ?: return@forEach
+        val name = section.header(labels).takeUnless { it == UNNAMED_SECTION_HEADER } ?: return@forEach
+        if (grid.environment !in titles) titles[grid.environment] = name
+        hasNamedOne = true
+    }
+    return titles
 }

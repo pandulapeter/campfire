@@ -55,6 +55,9 @@ them to its draft and player); they live here so that an interactive editor of a
   quiet line and its button): a grid's chords some lyric parts have (`SungSuggestionRow`), Chart from chords.
 - **Words**: here, in the Visual pane, and in their sheets a chart is made of bars, and a part is "sung over the bars of"
   one; "grid" is left to Text's Shortcuts, the reader, and the format.
+- **A grid's title** (`sectionTitleOf`) is its label, else the song section holding it as the song names it (the first
+  unlabelled grid there only, `gridTitlesOf`; a draft's grids have none), else "Section N": on its head, its sheet, the
+  suggestion, the "Sung over the bars of" note, and the sung-over sheet's rows (`SungChoice.title`; `name` is written) alike.
 - **A hidden grid's head** has an eye crossed out, "Hidden bars, played only under the parts sung over them"
   (`backing_hidden_note`; `backing_hidden` stays Text's action), and "No part is sung over them yet" where nothing is; its sheet's Show in the song (a song only, `isShown`) says when off that it plays only under the parts sung over it.
 - Removing a section's last bar removes the section (never the lane's last bar).

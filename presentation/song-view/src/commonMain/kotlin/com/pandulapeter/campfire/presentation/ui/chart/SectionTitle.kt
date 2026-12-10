@@ -15,6 +15,11 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 
-/** What a section is called on screen: its label, or its number among the sections where it has none. */
+/**
+ * What a section is called on screen: its label, else the name of the song section holding it ([gridTitles], by
+ * environment, [gridTitlesOf]; empty for a draft, whose grids stand in no song section), else its number among the
+ * sections.
+ */
 @Composable
-fun sectionTitleOf(section: GridSection, index: Int) = section.label ?: stringResource(Res.string.backing_section_untitled, index + 1)
+fun sectionTitleOf(section: GridSection, index: Int, gridTitles: Map<Int, String>) =
+    section.label ?: gridTitles[section.environment] ?: stringResource(Res.string.backing_section_untitled, index + 1)

@@ -64,7 +64,7 @@ internal fun SungSectionBacking(
     }
     val label = sungPartLabelOf(songParts, lyric.section)
     SungSectionContent(
-        choices = remember(lyric, lane, reading) { sungChoicesOf(lyric, lane, reading.gridNames) },
+        choices = remember(lyric, lane, reading, songParts) { sungChoicesOf(lyric, lane, reading.gridNames, songParts.gridTitles) },
         grid = backing.grid?.let { lane.sections[it].environment },
         times = backing.times,
         writtenTimes = backing.writtenTimes,

@@ -78,7 +78,7 @@ internal fun LaneSection(
         SectionHead(
             modifier = headModifier,
             handleModifier = handleModifier,
-            title = sectionTitleOf(section, index),
+            title = sectionTitleOf(section, index, songParts?.gridTitles.orEmpty()),
             passes = section.passes,
             groove = section.groove?.takeUnless { it == songGroove || !isBackingShown },
             timing = sectionTimingOf(lane.timings.getOrNull(section.environment)).takeIf { isBackingShown },

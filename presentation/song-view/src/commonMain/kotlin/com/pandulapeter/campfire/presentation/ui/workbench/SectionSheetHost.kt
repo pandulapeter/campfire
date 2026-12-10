@@ -29,13 +29,15 @@ import com.pandulapeter.campfire.presentation.ui.backing.fits
  * sheet follow it) as far as [canMove] lets it, and its
  * groove picker ([SectionGroovePicker]); its timing, groove, and Show in the song only with the backing
  * ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
- * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none.
+ * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
+ * as the section's head is ([sectionTitleOf] with [gridTitles]).
  */
 @Composable
 internal fun SectionSheetHost(
     lane: ChordLane,
     reading: BackingDraftReading,
     openedSection: Int?,
+    gridTitles: Map<Int, String>,
     grooves: BackingGrooves,
     session: BackingSession,
     change: (merge: Any?, edit: ChordLane.(String) -> String) -> Unit,
@@ -63,7 +65,7 @@ internal fun SectionSheetHost(
     val editMerged = { merge: Any?, action: ChordLane.(String) -> String -> if (!isRemoved) change(merge, action) }
     val edit = { action: ChordLane.(String) -> String -> editMerged(null, action) }
     BackingSectionSheet(
-        title = sectionTitleOf(section, index),
+        title = sectionTitleOf(section, index, gridTitles),
         label = section.label,
         groove = section.groove?.takeUnless { it == reading.style?.name },
         isSongGrooveHeard = reading.style?.fits(reading.timeSignatureOf(section.environment)) != false,

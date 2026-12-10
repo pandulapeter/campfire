@@ -93,12 +93,33 @@ class SongPartTest {
 
     @Test
     fun `the grids a row offers are the matching ones first and each by the name a directive finds it by`() {
-        val choices = sungChoicesOf(lyrics[1], lane, ChordProSungSections.gridNamesOf(song))
+        val choices = sungChoicesOf(lyrics[1], lane, ChordProSungSections.gridNamesOf(song), emptyMap())
         assertEquals(listOf("Intro", "Solo"), choices.map { it.name })
         assertEquals(listOf(1, null), choices.map { it.matchingTimes })
-        val paragraph = sungChoicesOf(lyrics[2], lane, ChordProSungSections.gridNamesOf(song))
+        val paragraph = sungChoicesOf(lyrics[2], lane, ChordProSungSections.gridNamesOf(song), emptyMap())
         assertEquals(listOf("Solo", "Intro"), paragraph.map { it.name })
         assertEquals(listOf(1, 0), paragraph.map { it.section })
+    }
+
+    @Test
+    fun `an unlabelled grid is named after the first song section holding it and nothing else is`() {
+        val text = listOf(
+            "{start_of_intro: Intro}", "{start_of_grid}", "| G |", "{end_of_grid}", "{start_of_grid}", "| C |", "{end_of_grid}", "{end_of_intro}", "",
+            "{start_of_solo}", "{start_of_grid}", "| D |", "{end_of_grid}", "{end_of_solo}", "",
+            "{start_of_verse}", "{start_of_grid: Riff}", "| E |", "{end_of_grid}", "{end_of_verse}", "",
+            "{start_of_grid}", "| A |", "{end_of_grid}",
+        ).joinToString("\n")
+        assertEquals(mapOf(0 to "Intro", 2 to "Solo"), gridTitlesOf(ChordProParser.parse(text), labels))
+    }
+
+    @Test
+    fun `a grid offered to sing over is titled as its head while its name stays the one a directive finds it by`() {
+        val text = "{start_of_intro}\n{start_of_grid}\n| G | C |\n{end_of_grid}\n{end_of_intro}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}"
+        val names = ChordProSungSections.gridNamesOf(text)
+        val titles = gridTitlesOf(ChordProParser.parse(text), labels.copy(intro = "Bevezető"))
+        val choice = sungChoicesOf(ChordProSungSections.sectionsOf(text).single(), chordLaneOf(text)!!, names, titles).single()
+        assertEquals("intro", choice.name)
+        assertEquals("Bevezető", choice.title)
     }
 
     @Test

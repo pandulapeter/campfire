@@ -120,6 +120,7 @@ internal fun BackingChordLaneHost(
         lane = lane,
         reading = reading,
         openedSection = openedSection,
+        gridTitles = emptyMap(),
         grooves = grooves,
         session = session,
         change = lanes::changeMerged,

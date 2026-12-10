@@ -274,6 +274,7 @@ private fun GridSheetHosts(
         lane = lane,
         reading = reading,
         openedSection = openedSection,
+        gridTitles = parts.gridTitles,
         grooves = grooves,
         session = session,
         change = edits::changeMerged,
