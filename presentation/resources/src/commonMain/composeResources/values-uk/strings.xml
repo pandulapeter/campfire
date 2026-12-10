@@ -416,11 +416,6 @@
         <item quantity="few">%1$d пісні</item>
         <item quantity="other">%1$d пісень</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">Оновлено %1$d пісню</item>
-        <item quantity="few">Оновлено %1$d пісні</item>
-        <item quantity="other">Оновлено %1$d пісень</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">Не вдалося оновити %1$d пісню</item>
         <item quantity="few">Не вдалося оновити %1$d пісні</item>

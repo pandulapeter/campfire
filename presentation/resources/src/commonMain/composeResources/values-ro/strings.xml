@@ -416,11 +416,6 @@
         <item quantity="few">%1$d cântece</item>
         <item quantity="other">%1$d de cântece</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">%1$d cântec actualizat</item>
-        <item quantity="few">%1$d cântece actualizate</item>
-        <item quantity="other">%1$d de cântece actualizate</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">%1$d cântec nu a putut fi actualizat</item>
         <item quantity="few">%1$d cântece nu au putut fi actualizate</item>

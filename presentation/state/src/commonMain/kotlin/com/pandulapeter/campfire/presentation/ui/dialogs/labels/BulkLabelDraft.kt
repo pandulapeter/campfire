@@ -17,8 +17,8 @@ import androidx.compose.ui.state.ToggleableState
  * as the files are compared by it (a tag folded by case, a language by its code).
  *
  * A row starts on where every song carries the label, off where none does, and half ticked where only some do. A row
- * that started half ticked goes on, off and back to half ticked as it is tapped, the last of which leaves it alone in
- * every file; the others only ever go on and off. For one song no row is ever half ticked, so the sheet reads as it
+ * that started half ticked goes on, off and back to half ticked as it is tapped, the last of which puts every file
+ * back as it was when the sheet opened ([BulkRowWrite]); the others only ever go on and off. For one song no row is ever half ticked, so the sheet reads as it
  * always did.
  */
 internal data class BulkLabelDraft(
@@ -39,14 +39,8 @@ internal data class BulkLabelDraft(
     /** The row for [key] on, which is what a label typed into the field and entered asks for. */
     fun checked(key: String) = copy(current = current + (key to ToggleableState.On))
 
-    /** The labels that are now on every song and were not when the sheet opened. */
-    val added: Set<String> get() = current.filter { (key, state) -> state == ToggleableState.On && initial[key] != ToggleableState.On }.keys
-
-    /** The labels that are now on no song and were on some or all of them when the sheet opened. */
-    val removed: Set<String>
-        get() = current.filter { (key, state) -> state == ToggleableState.Off && (initial[key] ?: ToggleableState.Off) != ToggleableState.Off }.keys
-
-    val hasChanges get() = added.isNotEmpty() || removed.isNotEmpty()
+    /** Every row the songs carried as the sheet opened or that has been tapped since: what a whole-set write may take off. */
+    val keys: Set<String> get() = initial.keys + current.keys
 
     /** The rows with a tick of any kind, which lead the list the way the ticked ones of a checklist do. */
     val checkedKeys: Set<String> get() = current.filterValues { it != ToggleableState.Off }.keys
@@ -65,7 +59,7 @@ internal data class BulkLabelDraft(
             )
         }
 
-        /** Keeps a draft across a recreated Activity, since Save writes whatever is ticked at that moment. */
+        /** Keeps a draft across a recreated Activity, since what is ticked there has already been written. */
         val saver = Saver<BulkLabelDraft, List<String>>(
             save = { draft ->
                 (draft.initial.keys + draft.current.keys).flatMap { key ->

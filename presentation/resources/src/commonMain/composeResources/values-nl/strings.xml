@@ -377,10 +377,6 @@
         <item quantity="one">%1$d nummer</item>
         <item quantity="other">%1$d nummers</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">%1$d nummer bijgewerkt</item>
-        <item quantity="other">%1$d nummers bijgewerkt</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">%1$d nummer kon niet worden bijgewerkt</item>
         <item quantity="other">%1$d nummers konden niet worden bijgewerkt</item>

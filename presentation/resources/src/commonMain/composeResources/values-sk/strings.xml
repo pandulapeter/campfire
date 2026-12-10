@@ -414,11 +414,6 @@
         <item quantity="few">%1$d piesne</item>
         <item quantity="other">%1$d piesní</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">%1$d pieseň aktualizovaná</item>
-        <item quantity="few">%1$d piesne aktualizované</item>
-        <item quantity="other">%1$d piesní aktualizovaných</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">%1$d pieseň sa nepodarilo aktualizovať</item>
         <item quantity="few">%1$d piesne sa nepodarilo aktualizovať</item>

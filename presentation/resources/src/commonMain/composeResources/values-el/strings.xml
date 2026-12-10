@@ -377,10 +377,6 @@
         <item quantity="one">%1$d τραγούδι</item>
         <item quantity="other">%1$d τραγούδια</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">Ενημερώθηκε %1$d τραγούδι</item>
-        <item quantity="other">Ενημερώθηκαν %1$d τραγούδια</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">Δεν ενημερώθηκε %1$d τραγούδι</item>
         <item quantity="other">Δεν ενημερώθηκαν %1$d τραγούδια</item>

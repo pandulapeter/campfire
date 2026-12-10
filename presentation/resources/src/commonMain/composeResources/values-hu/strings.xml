@@ -377,10 +377,6 @@
         <item quantity="one">%1$d dal</item>
         <item quantity="other">%1$d dal</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">%1$d dal frissítve</item>
-        <item quantity="other">%1$d dal frissítve</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">%1$d dalt nem sikerült frissíteni</item>
         <item quantity="other">%1$d dalt nem sikerült frissíteni</item>

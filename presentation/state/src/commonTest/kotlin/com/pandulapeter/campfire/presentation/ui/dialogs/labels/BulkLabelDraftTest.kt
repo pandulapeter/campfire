@@ -13,8 +13,6 @@ import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.state.ToggleableState
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class BulkLabelDraftTest {
 
@@ -25,7 +23,6 @@ class BulkLabelDraftTest {
         assertEquals(ToggleableState.On, draft.stateOf("rock"))
         assertEquals(ToggleableState.Indeterminate, draft.stateOf("live"))
         assertEquals(ToggleableState.Off, draft.stateOf("jazz"))
-        assertFalse(draft.hasChanges)
     }
 
     @Test
@@ -34,9 +31,6 @@ class BulkLabelDraftTest {
         val off = on.toggled("live")
         val back = off.toggled("live")
         assertEquals(listOf(ToggleableState.On, ToggleableState.Off, ToggleableState.Indeterminate), listOf(on, off, back).map { it.stateOf("live") })
-        assertEquals(setOf("live"), on.added)
-        assertEquals(setOf("live"), off.removed)
-        assertFalse(back.hasChanges)
     }
 
     @Test
@@ -45,19 +39,14 @@ class BulkLabelDraftTest {
         assertEquals(ToggleableState.On, draft.toggled("rock").toggled("rock").stateOf("rock"))
         assertEquals(ToggleableState.On, draft.toggled("jazz").stateOf("jazz"))
         assertEquals(ToggleableState.Off, draft.toggled("jazz").toggled("jazz").stateOf("jazz"))
-        assertFalse(draft.toggled("jazz").toggled("jazz").hasChanges)
     }
 
     @Test
-    fun `added and removed name only what changed`() {
-        val changed = draft.toggled("rock").toggled("jazz")
-        assertEquals(setOf("jazz"), changed.added)
-        assertEquals(setOf("rock"), changed.removed)
-        assertTrue(changed.hasChanges)
-    }
+    fun `the keys are every row the songs carried or that was tapped since`() =
+        assertEquals(setOf("rock", "live", "folk", "jazz"), draft.toggled("jazz").toggled("jazz").keys)
 
     @Test
-    fun `an entered label is on`() = assertEquals(setOf("new"), draft.checked("new").added)
+    fun `an entered label is on`() = assertEquals(ToggleableState.On, draft.checked("new").stateOf("new"))
 
     @Test
     fun `the ticked rows lead - half ticked ones included`() {

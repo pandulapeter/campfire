@@ -10,14 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.SheetHeader
 import androidx.compose.runtime.Composable
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.done
-import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -44,9 +39,8 @@ fun SongTagsDialog(
     tagsPerSong = listOf(dialog.song.tags),
     sheetKey = dialog.song.fileName,
     subtitle = songLabel(dialog.song),
-    confirmLabel = stringResource(if (dialog.target is SongEditTarget.EditorDraft) Res.string.done else Res.string.save),
     onDismiss = onDismiss,
-    onSave = { draft, spellings ->
+    onChange = { draft, _, spellings ->
         songMetadataEditing.setSongTags(
             target = dialog.target,
             tags = draft.onKeys.mapNotNull(spellings::get),

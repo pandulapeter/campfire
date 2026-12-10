@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.asSingleLine
@@ -74,8 +73,9 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Every tag of one song or of several, managed in one place: the library's tags as a checklist with the songs' own
  * ticked and at the top, and a field that narrows the list and creates a tag the library does not have yet. As with the
- * languages ([LanguagesSheet]), the whole set is written when the sheet is confirmed, so a file the user owns is
- * rewritten once rather than once per checkbox. The checked tags lead the list as a selected group ([ChecklistOrder]),
+ * languages ([LanguagesSheet]), every tap is written as it happens, with no Save to forget: a tag is undone by tapping it
+ * again, and what is typed into the field is only a search until it is entered, so letters left there write nothing.
+ * The checked tags lead the list as a selected group ([ChecklistOrder]),
  * which a tag checked later joins as a copy while the row itself stays where it was tapped. Each row ends in the tag's
  * mark, which gives it a color ([TagColorButton]), a tag typed but not yet saved included.
  *
@@ -89,8 +89,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param tagsPerSong The tags each song the sheet is about carries, one list per song.
  * @param sheetKey What the draft is kept under across a recreated Activity: the sheet it belongs to.
- * @param onSave Called with the draft, any tag still typed into the field entered, and the spelling each folded tag was
- *   offered under, which is how a tag is written.
+ * @param onChange Called after every tap with the draft, the row it changed, and the spelling each folded tag is offered
+ *   under, which is how a tag is written.
  */
 @Composable
 internal fun TagsSheet(
@@ -100,24 +100,26 @@ internal fun TagsSheet(
     tagsPerSong: List<List<String>>,
     sheetKey: String,
     subtitle: String,
-    confirmLabel: String,
     onDismiss: () -> Unit,
-    onSave: (draft: BulkLabelDraft, spellings: Map<String, String>) -> Unit,
+    onChange: (draft: BulkLabelDraft, key: String, spellings: Map<String, String>) -> Unit,
 ) {
     val libraryTags by libraryTagsFlow.collectAsStateWithLifecycle()
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val sortingMode = userPreferences?.tagSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE
     val tagColors = userPreferences?.tagColors.orEmpty()
     var query by rememberSaveable { mutableStateOf("") }
-    // Saved, since the sheet outlives a recreated Activity and Save writes whatever is ticked at that moment.
+    // Saved, since the sheet outlives a recreated Activity and a row's next tap is written relative to it.
     var draft by rememberSaveable(sheetKey, stateSaver = BulkLabelDraft.saver) {
         mutableStateOf(BulkLabelDraft.of(tagsPerSong.map { tags -> tags.map { it.lowercase() } }))
     }
     var createdTags by rememberSaveable(sheetKey, stateSaver = stringListSaver) { mutableStateOf(emptyList()) }
     // Keep the library's sorting order, using the songs' spelling where the same tag differs only by case.
-    val offeredTags = remember(tagsPerSong, createdTags, libraryTags, sortingMode) {
+    val libraryOrderedTags = remember(tagsPerSong, createdTags, libraryTags, sortingMode) {
         offeredTagsOf(libraryTags = libraryTags, sortingMode = sortingMode, ownTags = tagsPerSong.flatten() + createdTags)
     }
+    val heldOrder = remember(sortingMode) { libraryOrderedTags }
+    val offeredTags = remember(libraryOrderedTags, heldOrder) { libraryOrderedTags.inHeldOrder(heldOrder) { it.lowercase() } }
+    val spellings = remember(offeredTags) { offeredTags.associateBy { it.lowercase() } }
     val searchableTags = remember(offeredTags) { offeredTags.map { it to songRenderer.normalizeForSearch(it) } }
     val matches = remember(searchableTags, query) {
         val normalizedQuery = songRenderer.normalizeForSearch(query)
@@ -127,7 +129,10 @@ internal fun TagsSheet(
     val tagLayout = remember(matches, tagOrder) { tagOrder.layout(matches) { it.lowercase() } }
     val typedTag = query.trim()
     val spelledTag = spelledTagOf(typedTag, offeredTags)
-    val (draftToSave, spellings) = tagsToSave(draft = draft, offeredTags = offeredTags, typedTag = typedTag)
+    val change = { newDraft: BulkLabelDraft, key: String, newSpellings: Map<String, String> ->
+        draft = newDraft
+        onChange(newDraft, key, newSpellings)
+    }
     val focusRequester = rememberFirstFieldFocusRequester()
     val keyboardController = LocalSoftwareKeyboardController.current
     // The keyboard is put away two frames after Done rather than straight from it: the web build focuses its text input
@@ -142,8 +147,9 @@ internal fun TagsSheet(
     }
     val enterTypedTag = {
         if (typedTag.isNotEmpty()) {
+            val key = typedTag.lowercase()
             if (spelledTag == null) createdTags = createdTags + typedTag
-            draft = draft.checked(typedTag.lowercase())
+            change(draft.checked(key), key, if (spelledTag == null) spellings + (key to typedTag) else spellings)
         }
         query = ""
     }
@@ -220,22 +226,14 @@ internal fun TagsSheet(
                                         onColorSelected = { preferencesController.setTagColor(tag, it?.id) },
                                     )
                                 },
-                                onClick = { draft = draft.toggled(tag.lowercase()) },
+                                onClick = { tag.lowercase().let { key -> change(draft.toggled(key), key, spellings) } },
                             )
                         }
                     }
                 }
             }
         },
-        confirmButton = { close ->
-            BottomSheetConfirmButton(
-                enabled = draftToSave.hasChanges,
-                onClick = {
-                    onSave(draftToSave, spellings)
-                    close()
-                },
-            ) { Text(confirmLabel) }
-        },
+        confirmButton = {},
     )
 }
 

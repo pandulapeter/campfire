@@ -25,7 +25,8 @@ import kotlinx.coroutines.flow.update
 
 /**
  * The tags and the languages of the songs ticked in the selection mode, written into all of them at once through
- * [EditSongsUseCase], which announces the change to the library once rather than once per file. Each file is edited as
+ * [EditSongsUseCase], which announces the change to the library once rather than once per file. The sheets write a
+ * tap at a time, so only a failure is reported: the ticks themselves say what was written. Each file is edited as
  * it is on disk, by the rules the one-song sheets follow: a tag is compared without regard to case, a row the sheet
  * left half ticked is left alone in every file, and a label nobody offered - one another device synced in meanwhile -
  * stays where it is.
@@ -62,19 +63,17 @@ class SelectionEditing(
         if (edited == codes) text else ChordProLanguages.setLanguages(text, edited)
     }
 
-    private fun edit(fileNames: List<String>, edit: (String) -> String) = messageSink.launchLibraryChange("edit the selected songs") {
+    private fun edit(fileNames: List<String>, edit: (String) -> String) {
+        if (fileNames.isNotEmpty()) launchEdit(fileNames, edit)
+    }
+
+    private fun launchEdit(fileNames: List<String>, edit: (String) -> String) = messageSink.launchLibraryChange("edit the selected songs") {
         runningEdits.update { it + 1 }
         try {
             // The edit finishes once started (EditSongsUseCase): the view model going away with the Android activity is no
             // reason to leave a tag on half of the songs it was saved onto.
             val result = editSongs(fileNames = fileNames, edit = edit)
-            messageSink.sendMessage(
-                if (result.failedFileNames.isEmpty()) {
-                    Message.SongsUpdated(fileNames.size)
-                } else {
-                    Message.SongsNotUpdated(result.failedFileNames.size)
-                },
-            )
+            if (result.failedFileNames.isNotEmpty()) messageSink.sendMessage(Message.SongsNotUpdated(result.failedFileNames.size))
         } finally {
             runningEdits.update { it - 1 }
         }

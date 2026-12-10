@@ -380,10 +380,6 @@
         <item quantity="one">%1$d chanson</item>
         <item quantity="other">%1$d chansons</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">%1$d chanson mise à jour</item>
-        <item quantity="other">%1$d chansons mises à jour</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">%1$d chanson n\'a pas pu être mise à jour</item>
         <item quantity="other">%1$d chansons n\'ont pas pu être mises à jour</item>

@@ -169,9 +169,6 @@ sealed interface Message {
     /** A write refused because the device has no room left, said instead of the failure it would otherwise be. */
     data object StorageFull : Message
 
-    /** The tags or the languages of the selection, written into [count] songs. */
-    data class SongsUpdated(val count: Int) : Message
-
     /** The tags or the languages of the selection, which [count] of its songs could not be read or written for. */
     data class SongsNotUpdated(val count: Int) : Message
 

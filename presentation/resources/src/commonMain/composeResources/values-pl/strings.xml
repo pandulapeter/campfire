@@ -410,11 +410,6 @@
         <item quantity="few">%1$d piosenki</item>
         <item quantity="other">%1$d piosenek</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">Zaktualizowano %1$d piosenkę</item>
-        <item quantity="few">Zaktualizowano %1$d piosenki</item>
-        <item quantity="other">Zaktualizowano %1$d piosenek</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">Nie udało się zaktualizować %1$d piosenki</item>
         <item quantity="other">Nie udało się zaktualizować %1$d piosenek</item>

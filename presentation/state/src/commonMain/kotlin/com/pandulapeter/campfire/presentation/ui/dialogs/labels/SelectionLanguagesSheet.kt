@@ -15,17 +15,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
-import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_selection_count
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
- * The languages of the songs ticked in the selection mode ([LanguagesSheet]), saved the way [SelectionTagsSheet] saves
- * their tags: each song keeps its own languages, less the ones turned off and with the ones turned on after them.
+ * The languages of the songs ticked in the selection mode ([LanguagesSheet]), written the way [SelectionTagsSheet] writes
+ * their tags, a tap at a time: each song keeps its own languages, less the one turned off or with the one turned on
+ * after them.
  */
 @Composable
 fun SelectionLanguagesSheet(
@@ -38,6 +37,7 @@ fun SelectionLanguagesSheet(
 ) {
     val songsByFileName by libraryState.songsByFileName.collectAsStateWithLifecycle()
     val songs = remember(dialog) { dialog.songFileNames.mapNotNull { songsByFileName[it] } }
+    val originalCodes = remember(songs) { songs.associate { it.fileName to it.languages.toSet() } }
     LanguagesSheet(
         libraryLanguagesFlow = libraryState.languages,
         preferencesController = preferencesController,
@@ -45,8 +45,11 @@ fun SelectionLanguagesSheet(
         songs = songs,
         sheetKey = dialog.songFileNames.joinToString(),
         subtitle = pluralTextResource(Res.plurals.songs_selection_count, dialog.songFileNames.size, dialog.songFileNames.size.toString()),
-        confirmLabel = stringResource(Res.string.save),
         onDismiss = onDismiss,
-        onSave = { draft -> setSelectionLanguages(dialog.songFileNames, draft.added, draft.removed) },
+        onChange = { draft, code ->
+            val write = BulkRowWrite.of(state = draft.stateOf(code), key = code, fileNames = dialog.songFileNames, originalKeys = originalCodes)
+            setSelectionLanguages(write.addTo, setOf(code), emptySet())
+            setSelectionLanguages(write.removeFrom, emptySet(), setOf(code))
+        },
     )
 }

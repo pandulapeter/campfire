@@ -15,18 +15,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
-import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_selection_count
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
- * The tags of the songs ticked in the selection mode ([TagsSheet]), subtitled with how many there are. Save puts the
- * tags turned on onto every one of them and takes the ones turned off off every one of them; a row left half ticked
- * is left alone in every file. A song that left the library while the sheet was open is skipped.
+ * The tags of the songs ticked in the selection mode ([TagsSheet]), subtitled with how many there are. Each tap is
+ * written into all of them at once ([BulkRowWrite]): a tag turned on goes onto every one of them, one turned off comes
+ * off every one of them, and a row tapped back to half ticked puts each song back as it was. A song that left the
+ * library while the sheet was open is skipped.
  */
 @Composable
 fun SelectionTagsSheet(
@@ -38,18 +37,20 @@ fun SelectionTagsSheet(
     dialog: DialogType.SelectionTags,
 ) {
     val songsByFileName by libraryState.songsByFileName.collectAsStateWithLifecycle()
-    val tagsPerSong = remember(dialog) { dialog.songFileNames.mapNotNull { songsByFileName[it]?.tags } }
+    val tagsByFileName = remember(dialog) { dialog.songFileNames.mapNotNull { fileName -> songsByFileName[fileName]?.let { fileName to it.tags } }.toMap() }
+    val originalKeys = remember(tagsByFileName) { tagsByFileName.mapValues { (_, tags) -> tags.mapTo(hashSetOf()) { it.lowercase() } } }
     TagsSheet(
         libraryTagsFlow = libraryState.tags,
         preferencesController = preferencesController,
         songRenderer = songRenderer,
-        tagsPerSong = tagsPerSong,
+        tagsPerSong = tagsByFileName.values.toList(),
         sheetKey = dialog.songFileNames.joinToString(),
         subtitle = pluralTextResource(Res.plurals.songs_selection_count, dialog.songFileNames.size, dialog.songFileNames.size.toString()),
-        confirmLabel = stringResource(Res.string.save),
         onDismiss = onDismiss,
-        onSave = { draft, spellings ->
-            setSelectionTags(dialog.songFileNames, draft.added.mapNotNull(spellings::get), draft.removed)
+        onChange = { draft, key, spellings ->
+            val write = BulkRowWrite.of(state = draft.stateOf(key), key = key, fileNames = dialog.songFileNames, originalKeys = originalKeys)
+            spellings[key]?.let { tag -> setSelectionTags(write.addTo, listOf(tag), emptySet()) }
+            setSelectionTags(write.removeFrom, emptyList(), setOf(key))
         },
     )
 }

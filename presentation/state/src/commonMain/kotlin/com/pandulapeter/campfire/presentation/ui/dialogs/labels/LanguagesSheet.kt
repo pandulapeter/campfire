@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.followSheetGrowth
@@ -67,9 +66,9 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 
 /**
- * The languages of one song or of several, asked about all at once: the whole set is written when the sheet is
- * confirmed, so a file the user owns is rewritten once rather than once per checkbox. Over several songs a language
- * only some of them are sung in is half ticked, and stays so in every file unless it is tapped ([BulkLabelDraft]).
+ * The languages of one song or of several, each tap written as it happens, with no Save to forget: a language is undone
+ * by tapping it again. Over several songs a language only some of them are sung in is half ticked, and stays so in
+ * every file unless it is tapped ([BulkLabelDraft]).
  *
  * The list is ordered by the name the platform gives each language in the language the app is set to (see
  * [languageName]), under a selected group of the checked ones ([ChecklistOrder]), which a language checked later joins
@@ -84,6 +83,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableCont
  * knows about it.
  *
  * @param sheetKey What the draft is kept under across a recreated Activity: the sheet it belongs to.
+ * @param onChange Called after every tap with the draft and the code of the row it changed.
  */
 @Composable
 internal fun LanguagesSheet(
@@ -93,20 +93,20 @@ internal fun LanguagesSheet(
     songs: List<Song>,
     sheetKey: String,
     subtitle: String,
-    confirmLabel: String,
     onDismiss: () -> Unit,
-    onSave: (BulkLabelDraft) -> Unit,
+    onChange: (draft: BulkLabelDraft, code: String) -> Unit,
 ) {
     val appLanguageCode = currentLanguage.value.code
     val libraryLanguages by libraryLanguagesFlow.collectAsStateWithLifecycle()
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val sortingMode = userPreferences?.languageSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE
     var query by rememberSaveable { mutableStateOf("") }
-    // Saved, since the sheet outlives a recreated Activity and Save writes whatever is ticked at that moment.
+    // Saved, since the sheet outlives a recreated Activity and a row's next tap is written relative to it.
     var draft by rememberSaveable(sheetKey, stateSaver = BulkLabelDraft.saver) { mutableStateOf(BulkLabelDraft.of(songs.map { it.languages })) }
-    val languages = remember(songs, libraryLanguages, appLanguageCode, sortingMode) {
+    val heldLibraryCodes = remember(sortingMode) { libraryLanguages.map { it.code } }
+    val languages = remember(songs, libraryLanguages, heldLibraryCodes, appLanguageCode, sortingMode) {
         val declared = songs.flatMap { it.languages }.distinct()
-        val libraryCodes = libraryLanguages.map { it.code }.filterNot { it == SongLanguage.UNKNOWN }
+        val libraryCodes = libraryLanguages.map { it.code }.filterNot { it == SongLanguage.UNKNOWN }.inHeldOrder(heldLibraryCodes)
         val pickable = pickableLanguages(appLanguageCode = appLanguageCode, alsoOffer = declared + libraryCodes, normalize = songRenderer::normalize)
         val leading = when (sortingMode) {
             UserPreferences.LabelSortingMode.BY_USAGE -> libraryCodes.distinct()
@@ -186,21 +186,16 @@ internal fun LanguagesSheet(
                                 description = language.name?.let { language.code.uppercase() },
                                 state = draft.stateOf(language.code),
                                 horizontalInset = DIALOG_CHECKLIST_ROW_INSET,
-                                onClick = { draft = draft.toggled(language.code) },
+                                onClick = {
+                                    draft = draft.toggled(language.code)
+                                    onChange(draft, language.code)
+                                },
                             )
                         }
                     }
                 }
             }
         },
-        confirmButton = { close ->
-            BottomSheetConfirmButton(
-                enabled = draft.hasChanges,
-                onClick = {
-                    onSave(draft)
-                    close()
-                },
-            ) { Text(confirmLabel) }
-        },
+        confirmButton = {},
     )
 }

@@ -11,9 +11,14 @@
 
 # :presentation — ui/dialogs/labels
 
-- Manage tags / languages run on `BulkLabelDraft`: a half-ticked row cycles on → off → half; Save writes only rows
-  turned on or off, on the file as on disk, `NonCancellable`, ending in one snackbar.
-- `ImportTagsSheet`'s Done writes nothing; the import does.
-- A tag's color is written at once, not on Save, and survives cancelling: it belongs to the tag library-wide.
-- Language search matches names and codes (`HUN`, `hu-HU`); the song's own languages stay at the top while open, since
-  a row reordering under the finger that ticked it is worse than scrolling.
+- **No Save**: Manage tags / languages write every tap as it happens, on the file as on disk (into the editor's text
+  when opened from the editor), and a tap again undoes it; closing just closes. What is typed into the tag field is
+  only a search until entered (Done or the create row), so letters left there write nothing. No success snackbar:
+  the ticks say it; a failure still has one.
+- They run on `BulkLabelDraft`: a half-ticked row cycles on → off → half, and half puts each song back as it was when
+  the sheet opened (`BulkRowWrite`), `NonCancellable` once started.
+- `ImportTagsSheet`'s taps change the review's choice; the import writes them.
+- A tag's color is written at once too: it belongs to the tag library-wide.
+- Rows hold their order while open (`inHeldOrder`, until the sort is changed): a tap's write moves its label up the
+  library's usage order, and a row reordering under the finger that ticked it is worse than a stale order. Language
+  search matches names and codes (`HUN`, `hu-HU`).

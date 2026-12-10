@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
@@ -84,7 +85,8 @@ internal class SheetKeyboardBudgetTest {
                     waitForIdle()
                     val room = TestWindow.PHONE.height.value - KEYBOARD_HEIGHT.value
                     val action = if (case.action == Res.string.close) {
-                        onNode(hasContentDescription(string(Res.string.close)) and hasAnyAncestor(isDialog()))
+                        // The sheet opened last is the one on top, over the About the song sheet a Tags or Languages is opened from.
+                        onAllNodes(hasContentDescription(string(Res.string.close)) and hasAnyAncestor(isDialog())).onLast()
                     } else {
                         onNode(hasText(string(case.action)) and hasClickAction() and hasAnyAncestor(isDialog()))
                     }
@@ -125,8 +127,9 @@ internal class SheetKeyboardBudgetTest {
             tap(hasText(string(Res.string.setlists_create_setlist)) and hasClickAction())
         },
         SheetCase(name = "Links", action = Res.string.save) { openAboutTheSongTile(Res.string.song_details_links_edit) },
-        SheetCase(name = "Tags", action = Res.string.save) { openAboutTheSongTile(Res.string.song_details_tags_manage) },
-        SheetCase(name = "Languages", action = Res.string.save) { openAboutTheSongTile(Res.string.song_details_languages_edit) },
+        // Every tap is written as it happens, so the header's close is what has to stay.
+        SheetCase(name = "Tags", action = Res.string.close) { openAboutTheSongTile(Res.string.song_details_tags_manage) },
+        SheetCase(name = "Languages", action = Res.string.close) { openAboutTheSongTile(Res.string.song_details_languages_edit) },
         SheetCase(name = "Song defaults", action = Res.string.save) { openAboutTheSongTile(Res.string.song_details_playing_edit) },
         // The search is read while it is typed, so there is nothing to finish and the header's close is what has to stay.
         SheetCase(name = "Find and replace", action = Res.string.close) {

@@ -415,11 +415,6 @@
         <item quantity="two">שני שירים</item>
         <item quantity="other">%1$d שירים</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">שיר אחד עודכן</item>
-        <item quantity="two">שני שירים עודכנו</item>
-        <item quantity="other">%1$d שירים עודכנו</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">לא ניתן היה לעדכן שיר אחד</item>
         <item quantity="two">לא ניתן היה לעדכן שני שירים</item>

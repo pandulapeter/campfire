@@ -377,10 +377,6 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">%1$d song updated</item>
-        <item quantity="other">%1$d songs updated</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">%1$d song could not be updated</item>
         <item quantity="other">%1$d songs could not be updated</item>

@@ -63,7 +63,7 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
   first heading sits as far from it as from a row. A part that comes or goes folds with its gap.
 - **The summary card never changes height with a tick**: a line the ticks move is there at zero too wherever the review
   has something it counts, so a box ticked never moves.
-- **Tags**: one set for the whole batch, picked in the ordinary tag sheet (Done, not Save), starting empty on every
+- **Tags**: one set for the whole batch, picked in the ordinary tag sheet (each tap kept at once, no button), starting empty on every
   import and gone with it. Only added to each song's text as it is written, never removing one; a song already in the
   library is not written, so it keeps its own.
 - **Finished**: a clean reviewed import closes into a snackbar with **Details**; one that left anything out (the user's

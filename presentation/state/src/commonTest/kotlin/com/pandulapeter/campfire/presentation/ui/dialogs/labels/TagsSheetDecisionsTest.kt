@@ -13,9 +13,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences.LabelSor
 import com.pandulapeter.campfire.data.model.song.Tag
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class TagsSheetDecisionsTest {
 
@@ -44,27 +42,7 @@ class TagsSheetDecisionsTest {
     }
 
     @Test
-    fun `save commits a tag still typed - in the offered spelling where there is one`() {
-        val draft = BulkLabelDraft.of(listOf(listOf("rock")))
-        val (toSave, spellings) = tagsToSave(draft = draft, offeredTags = listOf("Rock", "Blues"), typedTag = "BLUES")
-        assertEquals(setOf("rock", "blues"), toSave.onKeys)
-        assertEquals("Blues", spellings["blues"])
-        assertEquals(mapOf("rock" to "Rock", "blues" to "Blues"), spellings)
-    }
-
-    @Test
-    fun `save writes a new typed tag as it was typed`() {
-        val (toSave, spellings) = tagsToSave(draft = BulkLabelDraft.of(listOf(emptyList())), offeredTags = listOf("Rock"), typedTag = "Jazz Fusion")
-        assertTrue(toSave.hasChanges)
-        assertEquals(setOf("jazz fusion"), toSave.added)
-        assertEquals("Jazz Fusion", spellings["jazz fusion"])
-    }
-
-    @Test
-    fun `an empty field leaves the draft as it is`() {
-        val draft = BulkLabelDraft.of(listOf(listOf("rock")))
-        val (toSave, spellings) = tagsToSave(draft = draft, offeredTags = listOf("Rock"), typedTag = "")
-        assertFalse(toSave.hasChanges)
-        assertEquals(mapOf("rock" to "Rock"), spellings)
+    fun `a held order keeps the rows where they were and puts new ones after them`() {
+        assertEquals(listOf("Blues", "rock", "Folk"), listOf("rock", "Folk", "Blues").inHeldOrder(listOf("blues", "Rock")) { it.lowercase() })
     }
 }

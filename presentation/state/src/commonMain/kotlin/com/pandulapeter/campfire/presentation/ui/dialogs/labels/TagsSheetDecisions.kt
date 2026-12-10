@@ -28,15 +28,3 @@ internal fun offeredTagsOf(libraryTags: List<Tag>, sortingMode: UserPreferences.
 
 /** The offered tag [typedTag] spells whatever its case, null where it would be a new one. */
 internal fun spelledTagOf(typedTag: String, offeredTags: List<String>) = offeredTags.firstOrNull { it.equals(typedTag, ignoreCase = true) }
-
-/**
- * What [TagsSheet]'s Save writes: the [draft] with a tag still typed into the field ticked, since Save commits it too,
- * and the spelling each folded tag is written in - the one it was offered under, or a new tag's as it was typed.
- */
-internal fun tagsToSave(draft: BulkLabelDraft, offeredTags: List<String>, typedTag: String): Pair<BulkLabelDraft, Map<String, String>> {
-    val draftToSave = if (typedTag.isEmpty()) draft else draft.checked(typedTag.lowercase())
-    val spellings = offeredTags.associateBy { it.lowercase() }.let { offered ->
-        if (typedTag.isEmpty() || spelledTagOf(typedTag, offeredTags) != null) offered else offered + (typedTag.lowercase() to typedTag)
-    }
-    return draftToSave to spellings
-}

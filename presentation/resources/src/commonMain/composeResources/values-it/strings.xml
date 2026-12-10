@@ -377,10 +377,6 @@
         <item quantity="one">%1$d canzone</item>
         <item quantity="other">%1$d canzoni</item>
     </plurals>
-    <plurals name="songs_selection_updated">
-        <item quantity="one">%1$d canzone aggiornata</item>
-        <item quantity="other">%1$d canzoni aggiornate</item>
-    </plurals>
     <plurals name="songs_selection_failed">
         <item quantity="one">Impossibile aggiornare %1$d canzone</item>
         <item quantity="other">Impossibile aggiornare %1$d canzoni</item>

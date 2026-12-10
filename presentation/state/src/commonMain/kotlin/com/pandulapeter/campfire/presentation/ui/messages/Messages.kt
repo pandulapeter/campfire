@@ -108,7 +108,6 @@ import com.pandulapeter.campfire.presentation.resources.songs_paste_notation_wit
 import com.pandulapeter.campfire.presentation.resources.song_editor_save_failed
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song_partly
 import com.pandulapeter.campfire.presentation.resources.songs_selection_failed
-import com.pandulapeter.campfire.presentation.resources.songs_selection_updated
 import com.pandulapeter.campfire.presentation.resources.songs_update_file_name_partly
 import com.pandulapeter.campfire.presentation.resources.settings_sync_move_note_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_failed
@@ -234,7 +233,6 @@ private fun messageText(current: Message?): String? =
         Message.PictureLinkMissing -> stringResource(Res.string.picture_link_missing)
         Message.PictureLinkNotPicture -> stringResource(Res.string.picture_link_not_picture)
         Message.PictureLinkUnreachable -> stringResource(Res.string.picture_link_unreachable)
-        is Message.SongsUpdated -> pluralTextResource(Res.plurals.songs_selection_updated, current.count, current.count.toString())
         is Message.SongsNotUpdated -> pluralTextResource(Res.plurals.songs_selection_failed, current.count, current.count.toString())
         Message.SongFileRenamedPartly -> stringResource(Res.string.songs_update_file_name_partly)
         Message.SongDeletedPartly -> stringResource(Res.string.songs_delete_song_partly)
