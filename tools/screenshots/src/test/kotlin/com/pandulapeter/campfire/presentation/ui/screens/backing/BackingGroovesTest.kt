@@ -143,7 +143,8 @@ internal class BackingGroovesTest {
         val draft = storedBackingDraft()
         openMenuEntry(string(Res.string.backing_save_as_song))
         name(SONG_TITLE, confirm = string(Res.string.create))
-        waitForLibrary { File(library, "songs").listFiles().orEmpty().any { it.readText().contains("{title: $SONG_TITLE}") } }
+        // Only the songs: the temporary file a save is written through is listed too, and gone before it can be read.
+        waitForLibrary { File(library, "songs").listFiles().orEmpty().any { it.extension == "cho" && it.readText().contains("{title: $SONG_TITLE}") } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { songViewport() != null }
         waitForIdle()
         val pieces = songPieces(songViewport()!!, 0f).map { it.text }

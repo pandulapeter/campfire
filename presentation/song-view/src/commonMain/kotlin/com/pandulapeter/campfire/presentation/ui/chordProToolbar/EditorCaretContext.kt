@@ -111,7 +111,7 @@ private fun backingContextOf(text: String, caret: Int, directive: ChordProCaretD
             part == BACKING_ATTRIBUTE -> grooveName(BACKING_ATTRIBUTE)
             part == TIMES_ATTRIBUTE -> EditorCaretContext.Times
             part == null || part == NAME_ATTRIBUTE -> EditorCaretContext.GridName(
-                ChordProSungSections.gridNamesOf(text).toSortedMap().values.filterNot(ChordProSungSections::isReservedName).distinct(),
+                ChordProSungSections.gridNamesOf(text).entries.sortedBy { it.key }.map { it.value }.filterNot(ChordProSungSections::isReservedName).distinct(),
             )
             else -> EditorCaretContext.SungOverLine
         }

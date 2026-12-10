@@ -24,7 +24,7 @@ import java.nio.file.StandardCopyOption
  * for tests that write thousands of small libraries and test no power loss: the flush is most of what such a write
  * costs. Still atomic, through a temporary file of the name [JvmFileStorage] hides from its listings.
  */
-internal class UnflushedFileStorage(root: File, private val delegate: FileStorage = JvmFileStorage(root)) : FileStorage by delegate {
+internal class UnflushedFileStorage(root: File, private val delegate: JvmFileStorage = JvmFileStorage(root)) : FileStorage by delegate {
 
     override suspend fun writeBytes(directory: StorageDirectory, name: String, bytes: ByteArray) = write(directory, name) { Files.write(it, bytes) }
 
@@ -37,7 +37,8 @@ internal class UnflushedFileStorage(root: File, private val delegate: FileStorag
         val temporary = Files.createTempFile(target.parent, TEMPORARY_FILE_PREFIX, TEMPORARY_FILE_SUFFIX)
         try {
             write(temporary)
-            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            // Windows refuses the move while an anti-virus scanner holds the file it has just seen appear.
+            delegate.retryingWhileDenied { Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) }
         } finally {
             Files.deleteIfExists(temporary)
         }
