@@ -62,14 +62,14 @@ internal class TypedTempoTest {
     }
 
     @Test
-    fun `a typed number outside the range sets nothing and leaving the field puts the tempo back`() = runAppTest {
+    fun `a typed number below the range sets nothing while typed and is the range’s lowest end once the typing ends`() = runAppTest {
         openSongTempo()
         typeTempo("1")
         assertEquals(FILE_TEMPO, tempo())
         tempoField().performKeyInput { pressKey(Key.Enter) }
         waitForIdle()
-        assertEquals(FILE_TEMPO, tempo())
-        tempoField().assertTextEquals(FILE_TEMPO)
+        assertEquals("30", tempo())
+        tempoField().assertTextEquals("30")
     }
 
     @Test
