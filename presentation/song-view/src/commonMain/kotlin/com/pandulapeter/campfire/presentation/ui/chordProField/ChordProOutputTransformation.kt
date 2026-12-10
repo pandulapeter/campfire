@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import com.pandulapeter.campfire.chordpro.edit.ChordProHighlighter
 import com.pandulapeter.campfire.chordpro.edit.ChordProHighlighting
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
@@ -45,6 +46,7 @@ internal class ChordProOutputTransformation(
     private val chord: SpanStyle,
     private val annotation: SpanStyle,
     private val comment: SpanStyle,
+    private val grooveName: SpanStyle,
     private val invalid: SpanStyle,
     private val searchMatch: SpanStyle,
     private val currentSearchMatch: SpanStyle,
@@ -61,6 +63,7 @@ internal class ChordProOutputTransformation(
                     ChordProHighlighter.TokenType.CHORD -> chord
                     ChordProHighlighter.TokenType.ANNOTATION -> annotation
                     ChordProHighlighter.TokenType.COMMENT -> comment
+                    ChordProHighlighter.TokenType.GROOVE_NAME -> grooveName
                     ChordProHighlighter.TokenType.INVALID,
                     ChordProHighlighter.TokenType.DUPLICATE -> invalid
                 },
@@ -85,7 +88,8 @@ internal class ChordProOutputTransformation(
         /**
          * The same colours the viewer uses, so that the editor and the preview next to it agree, and the error colour
          * for a line whose value cannot be read, which the song then comes out without, and for a second line of what
-         * a song can only say once, and for what a check found ([FieldProblems]).
+         * a song can only say once, and for what a check found ([FieldProblems]). A groove's name is a value underlined,
+         * the one look the viewer has no counterpart for, so that it is not taken for a section's or a grid's name.
          */
         fun of(
             tokenCache: ChordProTokenCache,
@@ -106,6 +110,7 @@ internal class ChordProOutputTransformation(
             chord = SpanStyle(color = chordColor, fontWeight = FontWeight.Bold),
             annotation = SpanStyle(fontStyle = FontStyle.Italic),
             comment = SpanStyle(color = outlineColor, fontStyle = FontStyle.Italic),
+            grooveName = SpanStyle(color = secondaryColor, textDecoration = TextDecoration.Underline),
             invalid = SpanStyle(color = errorColor),
             searchMatch = SpanStyle(background = searchMatchColor),
             currentSearchMatch = SpanStyle(color = onCurrentSearchMatchColor, background = currentSearchMatchColor),

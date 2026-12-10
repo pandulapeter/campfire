@@ -336,6 +336,33 @@ class ChordProHighlighterTest {
     }
 
     @Test
+    fun `a groove’s name is told apart wherever a line names one`() {
+        fun grooveNames(text: String) = spans(text).filter { it.first == TokenType.GROOVE_NAME }.map { it.second }
+        assertEquals(
+            listOf(TokenType.DIRECTIVE_NAME to "{x_campfire_backing:", TokenType.DIRECTIVE_VALUE to " ", TokenType.GROOVE_NAME to "Riff", TokenType.DIRECTIVE_NAME to "}"),
+            spans("{x_campfire_backing: Riff}"),
+        )
+        assertEquals(listOf("Driving rock"), grooveNames("{meta: x_campfire_backing Driving rock}"))
+        assertEquals(listOf("Riff"), grooveNames("{x_campfire_groove: name=\"Riff\" time=\"4/4\"}"))
+        assertEquals(listOf("Riff"), grooveNames("{x_campfire_groove: time=\"4/4\" name=Riff}"))
+        assertEquals(listOf("6=8 feel"), grooveNames("{x_campfire_groove: 6=8 feel}"))
+        assertEquals(listOf("Funk"), grooveNames("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"))
+        assertEquals(listOf("folk"), grooveNames("{x_campfire_over: name=\"Chorus\" backing=\"folk\" times=\"2\"}"))
+    }
+
+    @Test
+    fun `the name of a section or a grid is never a groove’s`() {
+        listOf(
+            "{x_campfire_over: Riff}",
+            "{x_campfire_over: name=\"Riff\"}",
+            "{start_of_grid: Riff}",
+            "{start_of_verse: backing=\"Riff\"}",
+            "{x_campfire_backing}",
+            "{meta: composer Riff}",
+        ).forEach { text -> assertFalse(spans(text).any { it.first == TokenType.GROOVE_NAME }, text) }
+    }
+
+    @Test
     fun `a backing track is read as its name and instrument and steps`() {
         assertEquals(
             listOf(

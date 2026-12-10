@@ -32,6 +32,8 @@ here so that every screen typing ChordPro shares it.
   lines and grids only, never chords over lyrics), each a range and its reason. Both are read after typing rests, off
   the main thread (`FieldProblems.readChordPro`, `rememberChordProProblems`), and carried over to newer text by
   `problemsIn`.
+- **A groove's name is underlined** (`GROOVE_NAME`), in the value's colour: a groove and a grid may share a name, and
+  `{x_campfire_backing: Riff}` names the first where `{x_campfire_over: Riff}` names the second.
 - **A problem's reason shows where a mouse rests on it** (`ProblemHover.kt`, design-system's `HoverTooltip`), musicians'
   wording in every language, the engine's own words after "Notation:". Followed on the main pass, never consumed, so
   the caret and selection work as before; no touch equivalent (the editor shows ABC's nowhere else either).

@@ -72,6 +72,10 @@ Grids and backing tracks are read in the kinds there are, so the editor's colour
 beats, `%`, `/`, `~`, a count the playback reads, rests, holds, and a track's `|` are `ANNOTATION`; a track's
 instrument and colon are `DIRECTIVE_NAME`. A track is laid out by `BackingTrackLayout`, the reader's own walk.
 
+A groove's name is `GROOVE_NAME` wherever a line names one (`GrooveNameHighlights`: the `{x_campfire_backing}` line, a
+groove line's name, and the attributes the backing reader counts as references), found by where it is written, whether
+or not a groove answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
+
 ### `ChordProProblems`
 
 What the backing and grid readers pass over or play otherwise than written, and what ChordPro rejects where Campfire
