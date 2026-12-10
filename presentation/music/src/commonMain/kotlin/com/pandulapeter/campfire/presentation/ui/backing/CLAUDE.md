@@ -60,7 +60,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   its bar line replaces it. The section pressed is `pending` until its first bar is heard. `songGridBackingOf` names
   each grid's and sung section's groove (`grooveOfSung`) and finds the loop's bar among the drawn ones (`SongHeardBar.sung`:
   a grid lights only where `sung` is null; `firstBarOf` counts a grid's own place, `firstBarOfSung` a sung section's);
-  a section's groove picked there is written at once (`SongSectionGrooves`, `withSectionGroove`, `withSungGroove`). A
+  a section's groove picked there, among the song's own (`songGroovesOf`, `songsGrooveOf`), is named on it and written
+  at once, nothing copied (`SongSectionGrooves`, `withSectionGroove`, `withSungGroove`, tested). A
   chip names a grid's `environments` or a sung section (`SongBackingSection.sung`, `songSectionPlayStateOf`), and its
   pill how far it has played (`songSectionProgressOf`: a grid section's bars at their own places, a sung section's of the
   play heard, `SongHeardBar.occurrence`). What is heard in a sung section (`SongSungLines.heardAt`: its line, its chord
@@ -75,7 +76,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   stored), opened editing the groove of the section it was opened for. The session builds its sources (`sourceOf`): the
   song's pitch and per-device tempo (`SongBackingPlayback.sourceOf`), looping, track mix heard, limited to the groove
   edited (`OnlyGroove`, by the name `grooveNamed` gives it), so `BackingSession.edit` moves a playing loop to another
-  groove's plays from the next beat, and a pick renames the groove edited before the text is heard. Closing stops its
+  groove's plays from the next beat, and a pick renames the groove edited before the text is heard. A groove created
+  there (`create`, from a `GrooveStart`) is a copy named apart (`numberedGrooveName`, tested), given the section it was
+  opened for (`SongGrooveTarget`), or the song where it plays the automatic style; a preset poured in (`pour`) keeps
+  the groove's name. Closing stops its
   loop and writes once (`SongSectionGrooves.writeEdited`, `songGrooveWriteOf`, tested): nothing where the draft is as
   it opened or saves back as the file was (`savedTextOf`), nothing and a message (`SongGrooveNotWritten`) where the
   file no longer holds the text it opened on, else the saved text over it.

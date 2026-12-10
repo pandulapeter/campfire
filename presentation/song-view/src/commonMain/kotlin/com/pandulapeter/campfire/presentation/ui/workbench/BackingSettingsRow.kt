@@ -46,8 +46,9 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
  * the songs' own styles of the meter of the groove edited, [grooveTimeSignature]; a style picked is a copy loaded onto the
  * draft, never a link); the song's time signature, on a pill opening the shared picker in a sheet, every pick of one
  * opening passed with it
- * ([TimeSignatureSheetOpening]), none where [onTimeSignatureChanged] is null (song details' groove sheet); and the style's swing ([SwingStepper]), only where its resolution can swing
- * ([canSwing]), folding away where it cannot. The style pill gives up its width first. The tempo and the key are the song's
+ * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
+ * ([canSwing]), folding away where it cannot. The style pill gives up its width first. A song's own grooves
+ * ([isPickedMarked] false, the song editor's) mark no row of the picker: a pick is a copy that is the song's. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
@@ -62,16 +63,17 @@ internal fun BackingSettingsRow(
     normalizeForSearch: (String) -> String,
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onNewGroove: () -> Unit,
-    onTimeSignatureChanged: ((picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit)?,
+    onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
     onSwingChanged: (Int) -> Unit,
+    isPickedMarked: Boolean,
 ) {
     var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
     var isPickerOpen by remember { mutableStateOf(false) }
     if (isPickerOpen) {
         GroovePickerSheet(
             choices = choices,
-            style = style,
-            origin = origin,
+            style = style.takeIf { isPickedMarked },
+            origin = origin.takeIf { isPickedMarked },
             timeSignature = grooveTimeSignature,
             normalizeForSearch = normalizeForSearch,
             onPicked = onGroovePicked,
@@ -82,7 +84,7 @@ internal fun BackingSettingsRow(
     sheetOpening?.let { opening ->
         BackingTimeSignatureSheet(
             timeSignature = timeSignature,
-            onChange = { picked -> onTimeSignatureChanged?.invoke(picked, opening) },
+            onChange = { picked -> onTimeSignatureChanged(picked, opening) },
             onDismiss = { sheetOpening = null },
         )
     }
@@ -97,14 +99,12 @@ internal fun BackingSettingsRow(
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )
-        if (onTimeSignatureChanged != null) {
-            Spacer(modifier = Modifier.width(8.dp))
-            PickerChip(
-                text = timeSignature.toString(),
-                onClickLabel = stringResource(Res.string.metronome_time_signature),
-                onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
-            )
-        }
+        Spacer(modifier = Modifier.width(8.dp))
+        PickerChip(
+            text = timeSignature.toString(),
+            onClickLabel = stringResource(Res.string.metronome_time_signature),
+            onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
+        )
         AnimatedVisibility(
             visible = style != null && canSwing(style),
             enter = fadeIn() + expandHorizontally(),

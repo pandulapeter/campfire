@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,22 +49,28 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_heard
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name_edited
+import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
+import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.isGrooveEdited
+import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * The chart's grooves as one line of chips scrolling sideways, a radio group, shown only where sections play more than
  * one: the song's first, then each groove a section plays, the one picked being the groove the step grid edits and the
  * saves act on ([BackingSession.edit]). Each carries its own name and `*` while it differs from the version it was picked
- * or saved as, and the one heard is marked while the loop plays. A chip coming or going slides in or out of the row.
+ * or saved as (none where not [isEditedMarked]: a song's own grooves are no preset's), and the one heard is marked while
+ * the loop plays. A chip coming or going slides in or out of the row. Where [onNewGroove] is given (song details' groove
+ * sheet) the row is always shown, even with one groove, and ends in a New groove chip.
  */
 @Composable
 internal fun BackingGrooveChips(
@@ -75,6 +82,8 @@ internal fun BackingGrooveChips(
     session: BackingSession,
     startPadding: Dp,
     endPadding: Dp,
+    isEditedMarked: Boolean,
+    onNewGroove: (() -> Unit)?,
 ) {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val chips = remember(reading, songOrigin, grooveOrigins, builtIns) { grooveChipsOf(reading, songOrigin, grooveOrigins, builtIns) }
@@ -84,9 +93,10 @@ internal fun BackingGrooveChips(
     }.collectAsStateWithLifecycle(null)
     // The chips are kept while the row slides away, so that it leaves with what it showed.
     val shown = remember { ShownChips() }
-    if (chips.size > 1) shown.chips = chips
+    val isShown = chips.size > 1 || onNewGroove != null
+    if (isShown) shown.chips = chips
     AnimatedVisibility(
-        visible = chips.size > 1,
+        visible = isShown,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
@@ -110,12 +120,26 @@ internal fun BackingGrooveChips(
                 ) { contentColor ->
                     HeardMark(isHeard = isHeard, color = contentColor)
                     Text(
-                        text = if (chip.isEdited) textResource(Res.string.backing_groove_name_edited, name) else name,
+                        text = if (chip.isEdited && isEditedMarked) textResource(Res.string.backing_groove_name_edited, name) else name,
                         style = nameStyle(name, MaterialTheme.typography.labelLarge),
                         color = contentColor,
                     )
                 }
             }
+            if (onNewGroove != null) {
+                item(key = NEW_GROOVE_KEY) { NewGrooveChip(modifier = Modifier.animateItem(), onClick = onNewGroove) }
+            }
+        }
+    }
+}
+
+/** The chip ending the row on song details' groove sheet: New groove, from the start-from picker. */
+@Composable
+private fun NewGrooveChip(modifier: Modifier, onClick: () -> Unit) {
+    val label = stringResource(Res.string.backing_new_groove)
+    CampfireTooltip(modifier = modifier, label = label) {
+        SelectableChip(isSelected = false, role = Role.Button, onClick = onClick) { contentColor ->
+            Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = label, tint = contentColor)
         }
     }
 }
@@ -158,3 +182,6 @@ internal fun grooveChipsOf(
         GrooveChip(name = groove.name, isEdited = isGrooveEdited(style = groove, origin = origin, builtIns = builtIns))
     }
 }
+
+/** The New groove chip's key, which no groove's name can be: a name never holds a control character. */
+private const val NEW_GROOVE_KEY = "\u0000new"

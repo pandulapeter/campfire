@@ -18,14 +18,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
+import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveTarget
 import com.pandulapeter.campfire.presentation.ui.backing.SongSectionGrooves
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.presentation.ui.workbench.SongGrooveSheet
 
 /**
- * The groove sheet of the section its picker's Edit groove was pressed for ([SongBackingControls.grooveSheet]): a
- * [SongGrooveEditing] over the text the song's file holds as it opens, gone with the sheet. However the sheet goes (its
+ * The groove sheet ([SongBackingControls.grooveSheet]), opened on a groove of the song or on one new for the section it
+ * was opened for ([songGrooveTargetOf]): a [SongGrooveEditing] over the text the song's file holds as it opens, gone with the sheet. However the sheet goes (its
  * close button, a swipe, Escape, back, or the screen leaving with it), its loop stops and the grooves edited are written
  * once ([SongGrooveEditing.close]); the song's screen then draws the file as after a groove picked.
  */
@@ -41,19 +43,21 @@ internal fun SongGrooveSheetHost(
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val editing = remember(opening, builtIns != null) {
-        val text = songTextStore.songTexts.value[opening.fileName]
+        val text = songTextStore.songTexts.value[opening.pick.fileName]
         val read = builtIns
         if (text == null || read == null) {
             null
         } else {
             SongGrooveEditing(
                 scope = scope,
-                fileName = opening.fileName,
+                fileName = opening.pick.fileName,
                 fileText = text,
-                playback = opening.playback,
+                playback = opening.pick.playback,
                 builtIns = read,
                 player = controller.backingPlayer,
-                groove = opening.groove.name,
+                groove = opening.groove,
+                target = songGrooveTargetOf(opening.pick),
+                start = opening.start,
             )
         }
     }
@@ -67,9 +71,17 @@ internal fun SongGrooveSheetHost(
     }
     DisposableEffect(editing) { onDispose { editing.close(sectionGrooves) } }
     SongGrooveSheet(
-        session = editing.session,
+        editing = editing,
         grooves = grooves,
         controller = controller,
         onDismiss = { controls.grooveSheet = null },
     )
 }
+
+/** The section [pick] names, which a groove created on its groove sheet is given. */
+private fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
+    environments = (pick.place as? BackingPlace.Grids)?.environments.orEmpty(),
+    sung = (pick.place as? BackingPlace.Sung)?.ordinal,
+    timeSignature = pick.timeSignature,
+    isAutomatic = !pick.groove.isOwn && pick.groove.name == null,
+)

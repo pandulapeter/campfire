@@ -57,7 +57,7 @@ internal class SongDetailsToolsTest {
     }
 
     @Test
-    fun `Edit backing is offered with backing tracks on and never over an import preview`() {
+    fun `a song’s backing is offered with backing tracks on and never over an import preview`() {
         assertFalse(songDetailsToolsOf(testPreferences().copy(areBackingTracksEnabled = false), isImportPreview = false).isBackingEnabled)
         assertFalse(songDetailsToolsOf(testPreferences(), isImportPreview = true).isBackingEnabled)
     }

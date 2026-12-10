@@ -94,9 +94,12 @@ class BackingSession(
      * origin the choice's, one undo step; the groove edited becomes the one picked. Breadcrumb: the [tab], or that the
      * section's groove was cleared.
      */
-    fun pickForSection(environment: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
-        println(if (choice == null) "Backing section's groove cleared" else "Backing section's groove picked: ${tab?.name?.lowercase()}")
-        pickFor(choice) { text -> BackingDraftText.withSectionGroove(text, environment, choice?.style) }
+    fun pickForSection(environment: Int, choice: GrooveChoice?, tab: GroovePickerTab?) = pickForSections(listOf(environment), choice, tab)
+
+    /** [pickForSection] for every grid of [environments] at once (a section's lone rows), one undo step. */
+    fun pickForSections(environments: List<Int>, choice: GrooveChoice?, tab: GroovePickerTab?) {
+        println(if (choice == null) "Backing section's groove cleared" else "Backing section's groove picked: ${tab?.name?.lowercase() ?: "blank"}")
+        pickFor(choice) { text -> environments.fold(text) { written, environment -> BackingDraftText.withSectionGroove(written, environment, choice?.style) } }
     }
 
     /**
@@ -104,7 +107,7 @@ class BackingSession(
      * is null, as [pickForSection] gives a grid's section one. Breadcrumb: the [tab], or that its groove was cleared.
      */
     fun pickForSung(ordinal: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
-        println(if (choice == null) "Backing part's groove cleared" else "Backing part's groove picked: ${tab?.name?.lowercase()}")
+        println(if (choice == null) "Backing part's groove cleared" else "Backing part's groove picked: ${tab?.name?.lowercase() ?: "blank"}")
         pickFor(choice) { text -> BackingDraftText.withSungSectionGroove(text, ordinal, choice?.style) }
     }
 

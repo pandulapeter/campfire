@@ -51,9 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newe
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
-import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.ic_add
-import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
@@ -87,9 +85,8 @@ import org.jetbrains.compose.resources.painterResource
  * draft came from; a groove is marked only while the draft plays it as picked from there, unchanged
  * ([GrooveChoice.isPlayed]). New groove, in the header across from the close button, is there whichever tab is open.
  * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]; a lyric
- * section's, with its grid's, named by [defaultGrooveTitle]). Opened on a
- * song's screen, the header offers Edit groove there ([onEditGroove]): the groove editor, which the picker does not
- * hold, in a sheet of the song's screen. The search over the list narrows the open tab by a groove's name or what tells
+ * section's, with its grid's, named by [defaultGrooveTitle]). On a song's screen it is where a new groove starts from
+ * ([GrooveStartSheet]), marking nothing. The search over the list narrows the open tab by a groove's name or what tells
  * it apart ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's field in look and in use: the
  * sheet opens with the caret in it, keeps the tallest height it has had, so that neither a search nor a shorter tab moves
  * the field, and the list starts over at its top with every letter and puts the keyboard away when it is scrolled down.
@@ -108,34 +105,19 @@ fun GroovePickerSheet(
     isSongsGroovePicked: Boolean = false,
     onSongsGroovePicked: (() -> Unit)? = null,
     defaultGrooveTitle: String? = null,
-    onEditGroove: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
     title = stringResource(Res.string.backing_style),
-    actions = if (onNewGroove == null && onEditGroove == null) {
-        null
-    } else {
+    actions = onNewGroove?.let { newGroove ->
         { close ->
-            onEditGroove?.let { editGroove ->
-                CampfireIconButton(
-                    icon = painterResource(Res.drawable.ic_backing),
-                    label = stringResource(Res.string.edit_groove),
-                    onClick = {
-                        close()
-                        editGroove()
-                    },
-                )
-            }
-            onNewGroove?.let { newGroove ->
-                CampfireIconButton(
-                    icon = painterResource(Res.drawable.ic_add),
-                    label = stringResource(Res.string.backing_new_groove),
-                    onClick = {
-                        newGroove()
-                        close()
-                    },
-                )
-            }
+            CampfireIconButton(
+                icon = painterResource(Res.drawable.ic_add),
+                label = stringResource(Res.string.backing_new_groove),
+                onClick = {
+                    newGroove()
+                    close()
+                },
+            )
         }
     },
     onDismiss = onDismiss,

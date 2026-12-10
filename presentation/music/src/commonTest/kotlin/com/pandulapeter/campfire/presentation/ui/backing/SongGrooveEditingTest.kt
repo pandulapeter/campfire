@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
@@ -66,7 +69,37 @@ class SongGrooveEditingTest {
         assertEquals(null, editing(groove = "Kick").session.editedGroove.value)
     }
 
-    private fun TestScope.editing(groove: String?) = SongGrooveEditing(
+    @Test
+    fun `a new groove from a preset the song holds is a numbered copy given to the section and undone in one step`() = runTest(UnconfinedTestDispatcher()) {
+        val preset = ChordProBacking.styleIn(text, "Pad")!!
+        val editing = editing(groove = null, start = GrooveStart.Preset(GrooveChoice(preset, origin = null, description = null), GroovePickerTab.FROM_SONGS))
+        val created = editing.session.draft.current!!
+        assertEquals(listOf(null, "Pad 2"), ChordProGridSections.groovesOf(created))
+        assertEquals("Pad 2", editing.session.editedGroove.value)
+        assertEquals(true, editing.session.undo())
+        assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
+    }
+
+    @Test
+    fun `a new groove of a song playing the automatic style becomes the song’s`() = runTest(UnconfinedTestDispatcher()) {
+        val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
+        val editing = editing(groove = null, text = plain, start = GrooveStart.Blank("New groove"), isAutomatic = true)
+        val reading = BackingDraftReading(editing.session.draft.current!!)
+        assertEquals("New groove", reading.style?.name)
+        assertEquals(listOf(null), ChordProGridSections.groovesOf(reading.text))
+    }
+
+    @Test
+    fun `a preset poured into the groove edited keeps its name`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(groove = "Pad")
+        val kick = ChordProBacking.styleIn(text, "Kick")!!
+        editing.pour(GrooveChoice(kick, origin = null, description = null), GroovePickerTab.BUILT_IN)
+        val reading = BackingDraftReading(editing.session.draft.current!!)
+        assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(reading.text))
+        assertEquals(kick.tracks, reading.grooveNamed("Pad")?.tracks)
+    }
+
+    private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false) = SongGrooveEditing(
         scope = backgroundScope,
         fileName = "song.cho",
         fileText = text,
@@ -88,5 +121,7 @@ class SongGrooveEditingTest {
             arrange = ::backingLoopOf,
         ),
         groove = groove,
+        target = SongGrooveTarget(environments = listOf(1), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = isAutomatic),
+        start = start,
     )
 }

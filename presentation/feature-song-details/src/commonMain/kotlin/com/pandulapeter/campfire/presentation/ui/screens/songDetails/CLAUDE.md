@@ -145,8 +145,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 ## A song's backing
 
 With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each page's grids, and its lyric sections
-sung over one, play the song's backing and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. The groove
-picker (`SongGroovePickerHost`) offers Edit groove, the groove sheet below; read only mode only plays.
+sung over one, play the song's backing and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. A
+section's groove chip opens the song's grooves, below; read only mode only plays.
 
 - **A section's play chip plays the song from there** (`SongBackingSection`, its first bar `firstBarOf`/`firstBarOfSung`):
   the count-in, then that section and the rest of the song, played once: after its last bar the backing stops by itself,
@@ -167,16 +167,32 @@ picker (`SongGroovePickerHost`) offers Edit groove, the groove sheet below; read
   Breadcrumbs: `Backing follow: suspended by the reader`, `… resumed in another section`.
 - **No scrolling by itself while a backing plays** (`autoScroll/`): following is the backing's.
 
+### The song's grooves
+
+The song's file is where its grooves live, a preset only a starting point, and the sheets say so by what they offer, not
+by a line of text.
+
+- **A groove chip opens this song's grooves** (`SongGroovesHost`, rows by `songGrooveRowsOf`, tested): "Song's groove"
+  first (what it plays beneath; a lyric section's is its grid's), which takes the section's own away, then the file's
+  other grooves of the section's meter by name (`songGroovesOf`), the one played marked. A row picked is named on the
+  section, written at once (`SongSectionGrooves.pick` / `pickSung`), nothing copied. Each row's Edit groove (none for the
+  automatic style) opens the groove sheet on it, and New groove, always last, the start-from picker
+  (`SongGrooveStartHost`, `GrooveStartSheet`: a blank groove in its header, then the presets, none marked); a start
+  picked opens the groove sheet on a copy that is the song's own (below). Both wait for the built-ins to be read. Opening
+  the groove sheet stops a backing the song plays. Breadcrumbs: `Song groove sheet opened` (`… on a new groove`).
+
 ### The groove sheet
 
-- **Edit groove**, the groove picker's header button (offered once the built-in grooves are read), closes the picker,
-  stops a backing the song plays, and opens the groove sheet (`SongGrooveSheetHost`, `ui/workbench`'s
-  `SongGrooveSheet`, counted as an overlay) on the groove of the section it was opened for, the song's where the section
-  has none of its own. Breadcrumb: `Song groove sheet opened`.
-- **Only the song's groove(s), over its own grids**: pinned, the workbench's transport (play and stop with the wait and
-  the count-in, the click, Undo, and Redo of a history of its own); scrolling, the groove part alone (style pill and New
-  groove, swing, the chips of the grooves the song plays, the step grid, a track's sheet). No meter, tempo, key, chart,
-  or saves to the library: those are the song editor's and the Backing screen's.
+- **Only the song's groove(s), over its own grids**, titled by the groove's name alone (no `*`, no preset named):
+  pinned, the workbench's transport (play and stop with the wait and the count-in, the click, Undo, and Redo of a history
+  of its own); scrolling, the groove part alone: Style (pouring a preset into the groove, its name kept,
+  `SongGrooveEditing.pour`) beside the swing, the chips of the song's grooves (always shown) ending in New groove, the
+  step grid, a track's sheet. No meter, tempo, key, chart, or saves to the library: those are the song editor's and the
+  Backing screen's.
+- **A new groove is made in the sheet's draft** (`SongGrooveEditing.create`, tested), as its history's first step: a
+  copy of the start, named apart from the song's grooves (`numberedGrooveName`: "Folk 2"), made the groove of the
+  section it was started for, or the song's where the song plays the automatic style and the section with it; Undo takes
+  it back, and only the close writes it.
 - **It loops only the plays of the groove edited** (`SongGrooveEditing`, `ui/backing`), in song order, at the song's
   pitch and per-device tempo, the session's track mix heard; another groove picked on its chips moves the loop there
   from the next beat, and every edit is heard from the next beat. The page behind lights nothing (it lights only for

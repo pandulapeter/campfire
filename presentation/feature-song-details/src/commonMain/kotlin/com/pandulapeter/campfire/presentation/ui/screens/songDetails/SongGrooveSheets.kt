@@ -11,9 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.runtime.Composable
 
-/** The sheets of a section's groove: its picker ([SongGroovePickerHost]) and the groove sheet it opens ([SongGrooveSheetHost]). */
+/**
+ * The sheets of a section's groove: the song's grooves ([SongGroovesHost]), the start-from picker of a new one
+ * ([SongGrooveStartHost]), and the groove sheet either opens ([SongGrooveSheetHost]).
+ */
 @Composable
 internal fun SongGrooveSheets(controls: SongBackingControls?, holders: SongDetailsHolders) {
-    SongGroovePickerHost(controls, holders.backingGrooves, holders.songSectionGrooves)
+    SongGroovesHost(controls, holders.songSectionGrooves)
+    SongGrooveStartHost(controls, holders.backingGrooves)
     SongGrooveSheetHost(controls, holders.backingGrooves, holders.songSectionGrooves, holders.songTextStore, holders.metronomeController)
 }

@@ -205,6 +205,7 @@ private fun BackingVisualPage(
             grid = grid,
             reading = reading,
             edits = edits,
+            isSong = isSong,
             tempoPart = tempoPart,
             contentPadding = contentPadding,
         )
@@ -233,6 +234,7 @@ private fun BackingGrooveAndTempo(
     grid: StepGrid?,
     reading: BackingDraftReading,
     edits: BackingEdits,
+    isSong: Boolean,
     tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -243,7 +245,8 @@ private fun BackingGrooveAndTempo(
         style = style,
         grid = grid,
         edits = edits,
-        isTimeSignatureShown = true,
+        isSongsOwn = isSong,
+        songEditing = null,
         contentPadding = contentPadding.only(start = true, end = true),
     )
     tempoPart(reading, contentPadding.only(start = true, end = true))

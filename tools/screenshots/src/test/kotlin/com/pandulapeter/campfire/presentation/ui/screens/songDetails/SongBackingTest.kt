@@ -12,13 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -42,8 +39,9 @@ import kotlin.test.assertTrue
 
 /**
  * A song's backing on its screen: a grid's play button starts the engine on the song's bars and lights the bar heard;
- * the dock's click offers play under it, its clicks being silent; the Backing tracks switch takes it away; a section's
- * groove picked from its chip is written into the file at once; and read only mode keeps the play button but not the
+ * the dock's click offers play under it, its clicks being silent; the Backing tracks switch takes it away; a new groove
+ * started from a section's chip, in a song playing none, is written into the file as the song's once its groove sheet
+ * closes; and read only mode keeps the play button but not the
  * picking.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -79,13 +77,11 @@ internal class SongBackingTest {
     }
 
     @Test
-    fun `a section’s groove picked from its chip is written into the song’s file`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
+    fun `a new groove started from a section’s chip becomes the song’s where the song has none`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
         openSong()
         tap(grooveChip())
-        val folk = hasText(FOLK) and hasClickAction() and hasAnyAncestor(isDialog())
-        onNode(folk).performScrollTo()
-        tap(folk)
-        waitForLibrary { ChordProGridSections.groovesOf(songFile().readText()) == listOf(FOLK_ID) }
+        startGrooveFrom(FOLK)
+        waitForLibrary { songFile().readText().let { "{x_campfire_backing: $FOLK_ID}" in it && ChordProGridSections.groovesOf(it) == listOf(null) } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasContentDescription(text(Res.string.song_details_backing_groove, FOLK))).fetchSemanticsNodes().isNotEmpty()
         }

@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.GrooveStart
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
@@ -51,7 +52,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
  * How song details plays its songs' backings (`ui/backing`'s [SongBackingPlayback], one song at a time) and picks their
- * sections' grooves ([pick], the sheet [SongGroovePickerHost] opens) or edits them ([grooveSheet]). None with the Backing tracks feature off, nor over
+ * sections' grooves among the song's ([pick], the sheet [SongGroovesHost] opens), starts new ones ([startFrom]), or edits
+ * them ([grooveSheet]). None with the Backing tracks feature off, nor over
  * an import preview, which has no metronome; in read only mode the grooves are not picked ([canPickGrooves]).
  */
 @Stable
@@ -61,11 +63,21 @@ internal class SongBackingControls(
     val builtIns: StateFlow<List<Pair<String, BackingStyle>>?>,
     val canPickGrooves: Boolean,
 ) {
-    /** The section whose groove picker is open, or null while none is. */
+    /** The section whose sheet of the song's grooves is open ([SongGroovesHost]), or null while none is. */
     var pick by mutableStateOf<SongGroovePick?>(null)
 
-    /** The section whose groove sheet is open ([SongGrooveSheetHost]), opened from its picker's Edit groove, or null. */
-    var grooveSheet by mutableStateOf<SongGroovePick?>(null)
+    /** The section a new groove is being started for ([SongGrooveStartHost]), from its New groove, or null. */
+    var startFrom by mutableStateOf<SongGroovePick?>(null)
+
+    /** The groove sheet open ([SongGrooveSheetHost]), from a row's Edit groove or a new groove started, or null. */
+    var grooveSheet by mutableStateOf<SongGrooveOpening?>(null)
+
+    /** Opens the groove sheet as [opening] says, stopping a backing its song plays, which the sheet's loop would cut. */
+    fun openGrooveSheet(opening: SongGrooveOpening) {
+        println(if (opening.start == null) "Song groove sheet opened" else "Song groove sheet opened on a new groove")
+        playback.stop(opening.pick.fileName)
+        grooveSheet = opening
+    }
 
     /** What plays each composed page's backing from the loop's first bar, by its song's file name: what Space starts. */
     val starts = mutableStateMapOf<String, () -> Unit>()
@@ -75,18 +87,26 @@ internal class SongBackingControls(
 }
 
 /**
- * The groove picker of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, or a lyric
- * section sung over a grid), which plays [groove] in [timeSignature], the song being played as [playback] (what its
- * groove sheet plays it at).
+ * The grooves sheet of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, or a lyric
+ * section sung over a grid), which plays [groove] in [timeSignature], the song's [text] being played as [playback] (what
+ * its groove sheet plays it at).
  */
 @Immutable
 internal data class SongGroovePick(
     val fileName: String,
+    val text: String,
     val place: BackingPlace,
     val groove: SongGridGroove,
     val timeSignature: TimeSignature,
     val playback: SongPlayback,
 )
+
+/**
+ * The groove sheet of [pick]'s section, editing the song's groove named [groove] (the song's own where null), or a new
+ * groove made for the section from [start].
+ */
+@Immutable
+internal data class SongGrooveOpening(val pick: SongGroovePick, val groove: String?, val start: GrooveStart?)
 
 /** The [SongBackingControls] of the screen, provided around its pages. */
 internal val LocalSongBackingControls = staticCompositionLocalOf<SongBackingControls?> { null }
@@ -224,7 +244,7 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
                 }
             },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, place, it, timeSignatureOf(place), currentPage.playback) } }
+                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, currentPage.text, place, it, timeSignatureOf(place), currentPage.playback) } }
             } else {
                 null
             },

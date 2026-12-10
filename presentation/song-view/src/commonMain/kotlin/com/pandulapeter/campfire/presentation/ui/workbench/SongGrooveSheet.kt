@@ -24,7 +24,8 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
@@ -36,46 +37,61 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 
 /**
- * Song details' groove sheet: the groove a song's [session] edits, over the song's own grids, and nothing else of the
- * song. Pinned under its header, the workbench's transport ([BackingTopControls]: Undo, Redo, the click, and play and
- * stop) in one row, with no menu and no Visual / Text choice; scrolling under it, the groove part alone
- * ([BackingEditedGroove]): no time signature (the chart's, edited in the song editor), tempo, key, or chart. Space plays
- * and stops the loop, as on the song's screen. What the session writes stays in it until the sheet closes, which its
- * host writes ([onDismiss]).
+ * Song details' groove sheet: the groove a song's [editing] edits, over the song's own grids, and nothing else of the
+ * song, titled by the groove's name alone (a song's groove is no preset's, so there is no `*`). Pinned under its header,
+ * the workbench's transport ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and
+ * no Visual / Text choice; scrolling under it, the groove part alone ([BackingEditedGroove]): the song's grooves as chips
+ * ending in New groove, the swing beside a button pouring a preset in, and the step grid; no time signature (the chart's,
+ * edited in the song editor), tempo, key, or chart. Space plays and stops the loop, as on the song's screen. What the
+ * session writes stays in it until the sheet closes, which its host writes ([onDismiss]).
  */
 @Composable
 fun SongGrooveSheet(
-    session: BackingSession,
+    editing: SongGrooveEditing,
     grooves: BackingGrooves,
     controller: MetronomeController,
     onDismiss: () -> Unit,
-) = CampfireBottomSheet(
-    title = stringResource(Res.string.edit_groove),
-    keyShortcut = KeyShortcut.PLAY to session::toggle,
-    onDismiss = onDismiss,
-) { contentPadding ->
-    CountAsOverlay()
-    SongGrooveSheetContent(session = session, grooves = grooves, controller = controller, contentPadding = contentPadding)
+) {
+    val session = editing.session
+    val settledText by session.draft.settled.collectAsStateWithLifecycle()
+    val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
+    val reading = remember(session, settledText) { settledText?.let(session.draft::readingOf) }
+    CampfireBottomSheet(
+        title = reading?.grooveNamed(editedGroove)?.name ?: stringResource(Res.string.edit_groove),
+        keyShortcut = KeyShortcut.PLAY to session::toggle,
+        onDismiss = onDismiss,
+    ) { contentPadding ->
+        CountAsOverlay()
+        // The song's text is read as the sheet opens, which shows only its header for that moment.
+        if (reading != null) {
+            SongGrooveSheetContent(
+                editing = editing,
+                reading = reading,
+                editedGroove = editedGroove,
+                grooves = grooves,
+                controller = controller,
+                contentPadding = contentPadding,
+            )
+        }
+    }
 }
 
-/** The transport pinned and the groove scrolling under it, once the session's text is read. */
+/** The transport pinned and the groove scrolling under it. */
 @Composable
 private fun BottomSheetContentScope.SongGrooveSheetContent(
-    session: BackingSession,
+    editing: SongGrooveEditing,
+    reading: BackingDraftReading,
+    editedGroove: String?,
     grooves: BackingGrooves,
     controller: MetronomeController,
     contentPadding: PaddingValues,
 ) {
+    val session = editing.session
     val player = session.player
-    val settledText by session.draft.settled.collectAsStateWithLifecycle()
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
     val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
     val edits = remember(session) { BackingEdits(session) }
-    val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
-    // The song's text is read as the sheet opens, which shows only its header for that moment.
-    val settled = settledText ?: return
-    val reading = remember(session, settled) { session.draft.readingOf(settled) }
     val style = reading.grooveNamed(editedGroove)
     val grid = remember(style) { style?.let(::stepGridOf) }
     BackingTopControls(
@@ -105,7 +121,8 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
             style = style,
             grid = grid,
             edits = edits,
-            isTimeSignatureShown = false,
+            isSongsOwn = true,
+            songEditing = editing,
             contentPadding = PaddingValues(),
         )
     }
