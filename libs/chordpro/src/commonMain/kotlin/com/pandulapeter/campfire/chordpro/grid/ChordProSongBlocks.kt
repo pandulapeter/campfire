@@ -30,7 +30,11 @@ public object ChordProSongBlocks {
 
     private const val CHORUS = "{chorus}"
 
-    /** Every section of [text] the file writes once and every `{chorus}` recall standing between sections, in order. */
+    /**
+     * Every section of [text] the file writes once, every explicit lyric environment holding no line (a block of none,
+     * [SongBlock.section] null, which the parser reads no section of), and every `{chorus}` recall standing between them,
+     * in order.
+     */
     public fun blocksOf(text: String): List<SongBlock> {
         val (song, groups) = ChordProParser.readAsWritten(text)
         val scanned = ChordProLineScanner.read(text).toList()
@@ -55,11 +59,27 @@ public object ChordProSongBlocks {
                 isLyricSection = environment !in ChordProEnvironments.delegateEnvironments,
             )
         }
+        val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
+            SongBlock(
+                section = null,
+                recall = null,
+                pieces = emptyList(),
+                leadLine = leadLineOf(lines, span.start, bodyStart),
+                firstLine = span.start,
+                lastLine = span.lastLine,
+                type = ChordProParser.sectionType(span.environment),
+                label = ChordProEnvironments.label(span.value),
+                environment = span.environment,
+                grids = emptyList(),
+                lines = emptyList(),
+            )
+        }
+        val written = (sections + empty).sortedBy { it.firstLine }
         val recallBlocks = song.blocks.indices.filter { song.blocks[it] is ChordProBlock.ChorusRecall }
         val recallLines = scanned.filter { !it.isSourceComment && !it.isDelegated && it.directive?.name == "chorus" }
         val recalls = recallLines.zip(recallBlocks).mapNotNull { (line, block) ->
-            val before = sections.binarySearchBy(line.index) { it.firstLine }.let { if (it >= 0) it else -it - 2 }
-            if (sections.getOrNull(before)?.let { line.index <= it.lastLine } == true) return@mapNotNull null
+            val before = written.binarySearchBy(line.index) { it.firstLine }.let { if (it >= 0) it else -it - 2 }
+            if (written.getOrNull(before)?.let { line.index <= it.lastLine } == true) return@mapNotNull null
             SongBlock(
                 section = null,
                 recall = block,
@@ -75,7 +95,7 @@ public object ChordProSongBlocks {
                 isLyricSection = false,
             )
         }
-        return (sections + recalls).sortedBy { it.firstLine }
+        return (written + recalls).sortedBy { it.firstLine }
     }
 
     /** [text] with the block [block] moved [offset] places (-1 before the one before it, 2 after the two after it). */

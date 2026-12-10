@@ -399,7 +399,7 @@ public object ChordProParser {
         return if (firstWord.isEmpty()) null else legacyHeadings[firstWord.lowercase()]
     }
 
-    private fun sectionType(environment: String) = when (val name = environment.lowercase()) {
+    internal fun sectionType(environment: String) = when (val name = environment.lowercase()) {
         VERSE -> SectionType.Verse
         CHORUS -> SectionType.Chorus
         BRIDGE -> SectionType.Bridge

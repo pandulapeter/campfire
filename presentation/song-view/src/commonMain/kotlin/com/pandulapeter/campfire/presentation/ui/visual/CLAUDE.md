@@ -14,7 +14,7 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
 
 - **The parts are the song's blocks in the order the text writes them** (`:libs:chordpro`'s `ChordProSongBlocks`,
   `ui/chart`'s `SongPart`): a block of grids is drawn as the chord lane's sections (bars, sheets, lights, as `ui/chart`
-  says), any other as a head like a grid's (its title; on a song with grids "Sung over Intro" or "No backing", its times
+  says), any other (an empty lyric environment too, a new song's verse) as a head like a grid's (its title; on a song with grids "Sung over Intro" or "No backing", its times
   and groove) over its lines. A block holding a grid and lyrics is drawn as its grids, its words left to Text.
 - **Every part moves whole**: dragged by its head's handle or a long press on its name (the lane's drag, haptics
   included), or Move up / Move down in its sheet; a grid's Move moves the part holding it. The `{tempo}` and `{time}`

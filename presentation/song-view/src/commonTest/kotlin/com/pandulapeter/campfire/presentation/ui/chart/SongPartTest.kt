@@ -47,6 +47,23 @@ class SongPartTest {
     }
 
     @Test
+    fun `an empty section is a part of nothing sung and the sections after it keep their own`() {
+        val withEmpty = song.replace("{start_of_verse}\n[G]Three", "{start_of_bridge}\n\n{end_of_bridge}\n\n{start_of_verse}\n[G]Three")
+        val parts = songPartsOf(ChordProSongBlocks.blocksOf(withEmpty), chordLaneOf(withEmpty), ChordProSungSections.sectionsOf(withEmpty))
+        assertEquals(
+            listOf("grid 0", "sung 1", "empty", "sung 2", "grid 1", "sung 4", "sung 5", "recall"),
+            parts.map { part ->
+                when {
+                    part is SongPart.Grids -> "grid ${part.sections.single()}"
+                    part.songBlock.pieces.isEmpty() -> "empty"
+                    (part as SongPart.Lyrics).lyric?.isRecall == true -> "recall"
+                    else -> "sung ${part.lyric?.section}"
+                }
+            },
+        )
+    }
+
+    @Test
     fun `a song with no grid is its lyric sections alone`() {
         val parts = songPartsOf(ChordProSongBlocks.blocksOf(song), null, lyrics)
         assertEquals(listOf(null, 1, 2, null, 4, 5, 5), parts.map { (it as SongPart.Lyrics).lyric?.section })
