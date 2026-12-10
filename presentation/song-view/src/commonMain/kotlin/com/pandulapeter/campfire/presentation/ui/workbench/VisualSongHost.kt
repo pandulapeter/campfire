@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
+import com.pandulapeter.campfire.presentation.ui.visual.VisualTypedLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
@@ -210,10 +211,13 @@ private fun rememberVisualSongActions(
                 onLineJoined = edits::lineJoined,
                 onLinesAdded = edits::linesAdded,
                 onLineRemoved = edits::lineEmptied,
-                onChordAdded = sheets::chordOpenedWhileTyping,
-                onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
-                onLineDeleted = edits::lineDeleted,
-                onNoteAdded = { sheets.note = OpenedNote.New(it) },
+                typed = VisualTypedLineActions(
+                    onChordAdded = sheets::chordOpenedWhileTyping,
+                    onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
+                    onNoteAdded = { sheets.note = OpenedNote.New(it) },
+                    onLineDeleted = edits::lineDeleted,
+                    onLineMoved = edits::lineMoved,
+                ),
                 onLyricsPasted = edits::lyricsPasted,
             ),
             onBarClicked = { currentOnBarOpened(it) },

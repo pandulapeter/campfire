@@ -81,6 +81,19 @@ enum class KeyShortcut(
      */
     ADD_CHORD(KeyChord.command(Key.K, "K", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR),
 
+    /**
+     * Moves the line typed into on the editor's Visual pane up or down, into the part beside it at its part's edge: the
+     * keys code editors move a line by where Alt, which no chord takes ([KeyChord]), is not used.
+     */
+    MOVE_LINE_UP(KeyChord.command(Key.DirectionUp, "↑", shift = KeyChord.Shift.REQUIRED), ShortcutScope.EDITOR),
+    MOVE_LINE_DOWN(KeyChord.command(Key.DirectionDown, "↓", shift = KeyChord.Shift.REQUIRED), ShortcutScope.EDITOR),
+
+    /**
+     * Cuts the part of the line typed into on the Visual pane before that line, the rest a section of the part's own
+     * kind, as its New section from here does with the kind picked: Enter, which splits the line, held with Ctrl / Cmd.
+     */
+    NEW_SECTION_HERE(KeyChord.command(Key.Enter, label = null, shift = KeyChord.Shift.ABSENT, alternates = setOf(Key.NumPadEnter)), ShortcutScope.EDITOR),
+
     /** The New song and New setlist entries of the list screens' New menu. */
     NEW(KeyChord.command(Key.N, "N", shift = KeyChord.Shift.ABSENT), ShortcutScope.LISTS, ShortcutPlatforms.NOT_WEB),
 

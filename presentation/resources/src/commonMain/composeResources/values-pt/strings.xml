@@ -1860,6 +1860,8 @@
     <string name="shortcut_zoom">Aumentar ou diminuir o texto</string>
     <string name="shortcut_zoom_reset">Texto no tamanho normal</string>
     <string name="shortcut_transpose">Transpor um semitom para cima ou para baixo</string>
+    <string name="shortcut_move_line">Mover a linha para cima ou para baixo</string>
+    <string name="shortcut_new_section_here">Nova parte do mesmo tipo a partir daqui</string>
     <string name="shortcut_play">Iniciar ou parar a rolagem automática da música</string>
     <string name="shortcut_play_or_backing">Iniciar ou parar a rolagem automática da música ou a sua base</string>
     <string name="shortcut_song_step_page">Página anterior ou próxima</string>

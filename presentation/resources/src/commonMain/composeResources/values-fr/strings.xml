@@ -1865,6 +1865,8 @@
     <string name="shortcut_zoom">Texte plus grand ou plus petit</string>
     <string name="shortcut_zoom_reset">Texte à sa taille habituelle</string>
     <string name="shortcut_transpose">Transposer d\'un demi-ton vers le haut ou le bas</string>
+    <string name="shortcut_move_line">Déplacer la ligne vers le haut ou le bas</string>
+    <string name="shortcut_new_section_here">Nouvelle section du même type à partir d\'ici</string>
     <string name="shortcut_play">Lancer ou arrêter le défilement automatique de la chanson</string>
     <string name="shortcut_play_or_backing">Lancer ou arrêter le défilement automatique de la chanson ou son accompagnement</string>
     <string name="shortcut_song_step_page">Page précédente ou suivante</string>

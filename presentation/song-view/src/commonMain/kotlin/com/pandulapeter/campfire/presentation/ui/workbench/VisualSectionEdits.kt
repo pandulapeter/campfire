@@ -49,6 +49,21 @@ internal fun LaneEdits.lineDeleted(place: PendingLine) {
     changeText { current -> ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text ?: current }
 }
 
+/**
+ * The line at [place] moved one place up ([isUp]) or down ([ChordProBlockLines.withLineMoved]), one undo step: the index
+ * in the text written of its first written line where it moved, null where it could not.
+ */
+internal fun LaneEdits.lineMoved(place: PendingLine, isUp: Boolean): Int? {
+    var moved: Int? = null
+    changeText { current ->
+        val edit = ChordProBlockLines.withLineMoved(current, place.block, place.at, isUp)
+        moved = edit?.lines?.firstOrNull()
+        edit?.text ?: current
+    }
+    println(if (moved == null) "Visual line not moved: nowhere to go" else "Visual line moved")
+    return moved
+}
+
 /** The block [block] merged into the one above it. */
 internal fun LaneEdits.sectionMerged(block: Int) {
     println("Visual section merged")

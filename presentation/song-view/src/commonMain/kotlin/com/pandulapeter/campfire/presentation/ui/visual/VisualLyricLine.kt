@@ -87,7 +87,7 @@ internal fun VisualLyricLine(
             editing = editing,
             typing = typing { state.lyrics.text },
             row = row.takeIf { edits != null },
-            onChordShortcut = edits?.let { { it.onChord(state.caret) } },
+            onShortcut = edits?.let { { shortcut -> it.onShortcut(shortcut, state.caret) } },
             onArrow = edits?.let { { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && it.onArrow(isUp, state.caret) } },
         )
     }
@@ -187,6 +187,9 @@ private fun TypedLineActionsAtCaret(fieldState: VisualLineFieldState, row: Typed
     onNote = edits.onNote,
     onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(fieldState.caret, environment, label) } },
     onDeleted = edits.onDeleted,
+    canMoveUp = edits.canMoveUp,
+    canMoveDown = edits.canMoveDown,
+    onMoved = { isUp -> edits.onMoved(isUp, fieldState.caret) },
 )
 
 /**

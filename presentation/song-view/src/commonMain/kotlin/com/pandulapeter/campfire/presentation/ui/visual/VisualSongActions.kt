@@ -39,10 +39,8 @@ internal class VisualSongActions(
  * `end` replaced, a line break splitting it, one undo step with the edit before it where both name `merge`) or the line
  * joined to the one above it ([onLineJoined]); a pending line's first words written ([onLinesAdded], answering the index
  * of the last line written, null where none was); a line emptied by typing taken out ([onLineRemoved], answering
- * whether its part is kept); and the line typed into's own actions: a chord added at its caret ([onChordAdded], typing
- * going on there once the chord's sheet closes), its part cut before it into a section of its own ([onSectionSplit],
- * answering the line's index in the text written, null where nothing was cut), a note after it ([onNoteAdded], its sheet
- * opened), and the line deleted ([onLineDeleted]); and lines pasted at a place among a part's lines ([onLyricsPasted]).
+ * whether its part is kept); the line typed into's own actions ([typed]); and lines pasted at a place among a part's
+ * lines ([onLyricsPasted]).
  */
 @Stable
 internal class VisualLineActions(
@@ -53,9 +51,6 @@ internal class VisualLineActions(
     val onLineJoined: (line: Int) -> Unit,
     val onLinesAdded: (place: PendingLine, lines: List<String>, merge: Any?) -> Int?,
     val onLineRemoved: (place: PendingLine, merge: Any?) -> Boolean,
-    val onChordAdded: (LyricChordPlace) -> Unit,
-    val onSectionSplit: (place: PendingLine, environment: String, label: String?) -> Int?,
-    val onLineDeleted: (place: PendingLine) -> Unit,
-    val onNoteAdded: (after: PendingLine) -> Unit,
+    val typed: VisualTypedLineActions,
     val onLyricsPasted: (place: PendingLine, text: String) -> Unit,
 )

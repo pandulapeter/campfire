@@ -1922,6 +1922,8 @@
     <string name="shortcut_zoom">Більший або менший текст</string>
     <string name="shortcut_zoom_reset">Звичайний розмір тексту</string>
     <string name="shortcut_transpose">Транспонувати на півтон вгору або вниз</string>
+    <string name="shortcut_move_line">Перемістити рядок вгору або вниз</string>
+    <string name="shortcut_new_section_here">Нова частина того самого виду звідси</string>
     <string name="shortcut_play">Запустити або зупинити автопрокрутку пісні</string>
     <string name="shortcut_play_or_backing">Запустити або зупинити автопрокрутку пісні або її акомпанемент</string>
     <string name="shortcut_song_step_page">Попередня або наступна сторінка</string>

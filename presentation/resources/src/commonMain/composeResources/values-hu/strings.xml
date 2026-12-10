@@ -1858,6 +1858,8 @@
     <string name="shortcut_zoom">Nagyobb vagy kisebb szöveg</string>
     <string name="shortcut_zoom_reset">Szöveg az alapméretén</string>
     <string name="shortcut_transpose">Transzponálás egy félhanggal fel vagy le</string>
+    <string name="shortcut_move_line">Sor mozgatása fel vagy le</string>
+    <string name="shortcut_new_section_here">Új, azonos fajtájú rész innen</string>
     <string name="shortcut_play">A dal automatikus görgetésének indítása vagy leállítása</string>
     <string name="shortcut_play_or_backing">A dal automatikus görgetésének vagy kíséretének indítása vagy leállítása</string>
     <string name="shortcut_song_step_page">Előző vagy következő oldal</string>

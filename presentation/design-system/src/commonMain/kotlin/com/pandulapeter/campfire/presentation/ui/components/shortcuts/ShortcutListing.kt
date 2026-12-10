@@ -93,6 +93,7 @@ val KeyShortcut.rowLead: KeyShortcut
         KeyShortcut.FIND_PREVIOUS -> KeyShortcut.FIND_NEXT
         KeyShortcut.FIND_PREVIOUS_FROM_QUERY -> KeyShortcut.FIND_NEXT_FROM_QUERY
         KeyShortcut.TRANSPOSE_DOWN -> KeyShortcut.TRANSPOSE_UP
+        KeyShortcut.MOVE_LINE_DOWN -> KeyShortcut.MOVE_LINE_UP
         KeyShortcut.SONG_DOWN,
         KeyShortcut.SONG_LEFT,
         KeyShortcut.SONG_RIGHT,

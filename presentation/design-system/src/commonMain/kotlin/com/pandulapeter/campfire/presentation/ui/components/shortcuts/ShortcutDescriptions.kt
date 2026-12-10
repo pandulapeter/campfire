@@ -31,7 +31,9 @@ import com.pandulapeter.campfire.presentation.resources.shortcut_group_metronome
 import com.pandulapeter.campfire.presentation.resources.shortcut_group_print_preview
 import com.pandulapeter.campfire.presentation.resources.shortcut_group_song
 import com.pandulapeter.campfire.presentation.resources.shortcut_metronome
+import com.pandulapeter.campfire.presentation.resources.shortcut_move_line
 import com.pandulapeter.campfire.presentation.resources.shortcut_new
+import com.pandulapeter.campfire.presentation.resources.shortcut_new_section_here
 import com.pandulapeter.campfire.presentation.resources.shortcut_paste
 import com.pandulapeter.campfire.presentation.resources.shortcut_play
 import com.pandulapeter.campfire.presentation.resources.shortcut_play_or_backing
@@ -94,6 +96,8 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.UNDERLINE -> Res.string.song_editor_format_underline
     KeyShortcut.INSERT_IMAGE -> Res.string.song_editor_insert_image
     KeyShortcut.ADD_CHORD -> Res.string.visual_add_chord
+    KeyShortcut.MOVE_LINE_UP -> Res.string.shortcut_move_line
+    KeyShortcut.NEW_SECTION_HERE -> Res.string.shortcut_new_section_here
     KeyShortcut.NEW -> Res.string.shortcut_new
     KeyShortcut.SELECT_ALL -> Res.string.shortcut_select_all
     KeyShortcut.UNDO -> Res.string.song_editor_undo
@@ -133,6 +137,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.FIND_PREVIOUS,
     KeyShortcut.FIND_PREVIOUS_FROM_QUERY,
     KeyShortcut.TRANSPOSE_DOWN,
+    KeyShortcut.MOVE_LINE_DOWN,
     KeyShortcut.SONG_DOWN,
     KeyShortcut.SONG_PAGE_UP,
     KeyShortcut.SONG_PAGE_DOWN,

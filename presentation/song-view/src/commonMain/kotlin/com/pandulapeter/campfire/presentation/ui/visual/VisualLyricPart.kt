@@ -122,6 +122,7 @@ internal fun VisualLyricPart(
                     actions = actions.lines,
                     endTyping = endTyping,
                     typedLines = typedLines,
+                    environment = part.songBlock.environment,
                 )
                 is PartRow.Content -> PartContent(content = row.content, notation = notation, actions = actions)
             }
@@ -183,6 +184,7 @@ private fun PartLine(
     actions: VisualLineActions,
     endTyping: () -> Unit,
     typedLines: List<Int>,
+    environment: String?,
 ) {
     val line = if (isPending) null else lines[place.at]
     val lyrics = if (line == null) EMPTY_LINE else line.lyrics
@@ -203,7 +205,7 @@ private fun PartLine(
                     WrittenLineTyping(editing, actions, endTyping, place, line, joinedLineOf(lines, place.at), words)
                 }
             },
-            edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines) },
+            edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment) },
             onChordClicked = actions.onChordClicked,
             onChordMoved = { bracket, position -> line?.let { actions.onChordMoved(it.line, bracket, position) } },
             onChordRemoved = { bracket -> line?.let { actions.onChordRemoved(it.line, bracket) } },
@@ -219,8 +221,9 @@ private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
 
 /**
  * What the actions under the line at [place] among [lines] do: a chord at the caret, its sheet opened
- * ([VisualLineActions.onChordAdded]); a note after it, typing ending as its sheet opens; its part cut before it, but for its first line, typing going on in it at the same
- * caret; and the line deleted, typing going on at the end of the line above, else at the start of the one below
+ * ([VisualTypedLineActions.onChordAdded]); a note after it, typing ending as its sheet opens; its part cut before it, but for its first line, typing going on in it at the same
+ * caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; and
+ * the line deleted, typing going on at the end of the line above, else at the start of the one below
  * ([typedAfterDeletionOf]), else ending.
  */
 private fun typedLineEditsOf(
@@ -230,26 +233,32 @@ private fun typedLineEditsOf(
     lines: List<SongBlockLine>,
     place: PendingLine,
     typedLines: List<Int>,
+    environment: String?,
 ): TypedLineEdits {
     val line = lines[place.at]
     return TypedLineEdits(
-        onChord = { caret -> actions.onChordAdded(LyricChordPlace(line.line, null, caret, null)) },
+        onChord = { caret -> actions.typed.onChordAdded(LyricChordPlace(line.line, null, caret, null)) },
         onNote = {
             // The note's sheet takes the focus, and the comment it writes moves every written line after it.
             endTyping()
-            actions.onNoteAdded(place)
+            actions.typed.onNoteAdded(place)
         },
         onSectionSplit = if (place.at == 0) {
             null
         } else {
-            { caret, environment, label -> actions.onSectionSplit(place, environment, label)?.let { editing.start(it, caret) } }
+            { caret, environment, label -> actions.typed.onSectionSplit(place, environment, label)?.let { editing.start(it, caret) } }
         },
+        // A paragraph has no kind to keep, so its keys cut it into a verse, as a name typed with no kind picked is.
+        ownEnvironment = environment ?: SectionKind.VERSE.environment,
         onDeleted = {
             val next = typedAfterDeletionOf(lines, place.at)
             if (next == null) endTyping()
-            actions.onLineDeleted(place)
+            actions.typed.onLineDeleted(place)
             next?.let { (written, caret) -> editing.start(written, caret) }
         },
+        canMoveUp = lineAcrossOf(typedLines, line.line, isUp = true) != null,
+        canMoveDown = lineAcrossOf(typedLines, line.line, isUp = false) != null,
+        onMoved = { isUp, caret -> actions.typed.onLineMoved(place, isUp)?.let { editing.start(it, caret) } },
         onArrow = { isUp, caret -> lineAcrossOf(typedLines, line.line, isUp)?.let { editing.start(it, caret) } != null },
     )
 }

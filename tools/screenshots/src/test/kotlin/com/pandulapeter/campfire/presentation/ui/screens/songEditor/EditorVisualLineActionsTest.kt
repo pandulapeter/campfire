@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -55,8 +56,10 @@ import kotlin.test.assertEquals
 
 /**
  * The actions under the line typed into on the editor's Visual pane: Chord adds a chord at the caret, typing going on
- * in the line once its sheet closes (Ctrl + K opens it too); New section from here cuts the part before the line; and
- * Delete line takes the line with its chords, typing going on in the line above.
+ * in the line once its sheet closes (Ctrl + K opens it too); New section from here cuts the part before the line (Ctrl +
+ * Enter into one of the part's own kind); Delete line takes the line with its chords, typing going on in the line above;
+ * and Move up and Move down (Ctrl + Shift + Up and Down) move the line, into the next part at its part's edge, typing
+ * going on in it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualLineActionsTest {
@@ -104,6 +107,37 @@ internal class EditorVisualLineActionsTest {
         assertEquals(listOf(VERSE_LINE, PLAIN_LINE), linesOf(songFile().readText(), "verse"))
     }
 
+    @Test
+    fun `Move up passes the line above with its chords and typing goes on in it`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        tap(hasContentDescription(string(Res.string.setlists_move_up)) and hasClickAction() and !inSheet and !inMenu)
+        typedLine().performTextInput("Now ")
+        save()
+        assertEquals(listOf("Now [C]Drifting down to the sea", VERSE_LINE, PLAIN_LINE), linesOf(songFile().readText(), "verse"))
+    }
+
+    @Test
+    fun `Ctrl + Shift + Down moves a part’s last line into the next part`() = runLineActionsTest(TWO_PARTS) {
+        startTyping(PLAIN_LINE)
+        typedLine().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionDown) } } }
+        typedLine()
+        save()
+        val text = songFile().readText()
+        assertEquals(listOf(VERSE_LINE, SECOND_LINE), linesOf(text, "verse"))
+        assertEquals(listOf(PLAIN_LINE, CHORUS_LINE), linesOf(text, "chorus"))
+    }
+
+    @Test
+    fun `Ctrl + Enter cuts the part before the line typed into into one of its own kind`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        typedLine().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Enter) } }
+        typedLine()
+        save()
+        val text = songFile().readText()
+        assertEquals(listOf(VERSE_LINE), linesOf(text, "verse"))
+        assertEquals(listOf(SECOND_LINE, PLAIN_LINE), linesOf(text.substringAfter("{end_of_verse}"), "verse"))
+    }
+
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
 
     private fun AppTestScope.action(label: StringResource) =
@@ -147,8 +181,8 @@ internal class EditorVisualLineActionsTest {
     private fun linesOf(text: String, environment: String) =
         text.lines().dropWhile { it != "{start_of_$environment}" }.drop(1).takeWhile { it != "{end_of_$environment}" }
 
-    private fun runLineActionsTest(block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runLineActionsTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
@@ -174,5 +208,7 @@ internal class EditorVisualLineActionsTest {
         const val SECOND_LINE = "[C]Drifting down to the sea"
         const val PLAIN_LINE = "Plain words"
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n$PLAIN_LINE\n{end_of_verse}\n"
+        const val CHORUS_LINE = "[D]Sing it loud"
+        val TWO_PARTS = "$SONG\n{start_of_chorus}\n$CHORUS_LINE\n{end_of_chorus}\n"
     }
 }

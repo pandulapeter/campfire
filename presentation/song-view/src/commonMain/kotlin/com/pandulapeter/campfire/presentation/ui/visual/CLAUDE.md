@@ -57,8 +57,12 @@ workbench's `VisualSongHost`.
   splits the line; Backspace at the start (a zero width space before the words, `VisualLineFieldState`) joins it to the
   lyric line above in its part, or takes out the stanza gap above. Under it stand
   its actions (`TypedLineActions`, pills taking no focus): Chord at the caret (also Ctrl / Cmd + K), Note (a comment
-  after the line, `withCommentAdded`), Delete line (typing going on above, else below), and New section from here
-  (`withBlockSplit`, not on a part's first line). No right-click menu.
+  after the line, `withCommentAdded`), Move up and Move down (arrows, also Ctrl / Cmd + Shift + Up and Down;
+  `withLineMoved`: past the line beside it, across a stanza gap, at a part's edge into the nearest part typed into, a
+  stanza left empty taking its gap; enabled where a line typed into stands that way), Delete line (typing going on
+  above, else below), and New section from here (`withBlockSplit`, not on a part's first line; Ctrl / Cmd + Enter cuts
+  it into the part's own kind, a paragraph's into a verse). Moving and cutting go on typing in the line, at the caret.
+  Joining is the part sheet's Merge with the one above. No right-click menu.
 - **Keys and screen readers**: Up or Down on a field's first or last row goes on typing in the line above or below
   (`typedLinesOf`, across stanza gaps and parts). A line not typed into is one node (`lyricLineSemantics`): its press
   "Edit words", its actions Add chord and, per chord, Change, Remove, and Move left / right by a word. A press that only
@@ -96,6 +100,6 @@ workbench's `VisualSongHost`.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /
   `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`, `Visual line edited` (once per
-  line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual section split`, `Visual lines joined`,
+  line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual line moved` / `not moved: nowhere to go`, `Visual section split`, `Visual lines joined`,
   `Visual lyrics pasted` (`: converted`, `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note
   edited` / `removed` / `added`, `Visual edit on Text: <kind>`, `Visual hint dismissed`, `Visual part's backing played` / `stopped`.

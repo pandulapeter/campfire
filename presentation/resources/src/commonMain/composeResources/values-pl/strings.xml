@@ -1909,6 +1909,8 @@
     <string name="shortcut_zoom">Większy lub mniejszy tekst</string>
     <string name="shortcut_zoom_reset">Tekst w zwykłym rozmiarze</string>
     <string name="shortcut_transpose">Transponuj o półton w górę lub w dół</string>
+    <string name="shortcut_move_line">Przesuń wiersz w górę lub w dół</string>
+    <string name="shortcut_new_section_here">Nowa sekcja tego samego rodzaju od tego miejsca</string>
     <string name="shortcut_play">Włącz lub wyłącz autoprzewijanie piosenki</string>
     <string name="shortcut_play_or_backing">Włącz lub wyłącz autoprzewijanie piosenki albo jej podkład</string>
     <string name="shortcut_song_step_page">Poprzednia lub następna strona</string>
