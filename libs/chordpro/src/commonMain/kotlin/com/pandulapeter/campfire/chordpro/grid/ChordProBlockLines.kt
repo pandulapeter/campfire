@@ -68,6 +68,73 @@ public object ChordProBlockLines {
         return SongBlockEdit(ChordProLines.joinLines(written.subList(0, from) + written.subList(to + 1, written.size), text))
     }
 
+    /**
+     * [text] with the lyric line [line] of the block [block] moved one place up ([isUp]) or down among the song's lyric
+     * lines, as the Visual pane moves the line typed into, every written line of it with it and its chords over the same
+     * syllables: past the line beside it in its stanza; from a stanza's edge across the stanza gap to the near edge of the
+     * stanza beyond; and from the block's edge into the nearest block that way the pane types into (a lyric section, no
+     * recall, holding no grid), at its end going up and its start going down. A line that was its stanza's only one takes
+     * the gap it leaves with it, so that no stanza gap ends a block or doubles; a paragraph's only line leaves no blank
+     * line behind. Comments, tabs, and everything else the blocks hold stay where they stand. The moved line's first
+     * written line is named in [SongBlockEdit.lines]. Null where [line] is no lyric line or there is nowhere to go.
+     */
+    public fun withLineMoved(text: String, block: Int, line: Int, isUp: Boolean): SongBlockEdit? {
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val source = blocks.getOrNull(block)?.takeIf { it.isTypedInto } ?: return null
+        val moved = source.lines.getOrNull(line)?.takeIf { it.lyrics != null } ?: return null
+        val written = ChordProLines.splitLines(text)
+        val step = if (isUp) -1 else 1
+        val removed = (moved.line..moved.lastLine).toMutableSet()
+        val isAlone = source.lines.getOrNull(line - step)?.lyrics == null && source.lines.getOrNull(line + step)?.lyrics == null
+        val gapBeside = { direction: Int -> source.lines.gapFrom(line + direction, direction) }
+        val neighbour = source.lines.getOrNull(line + step)
+        val insertAt = when {
+            neighbour?.lyrics != null -> if (isUp) neighbour.line else neighbour.lastLine + 1
+            neighbour != null -> {
+                if (isAlone) removed += gapBeside(step)
+                val beyond = source.lines[line + step * (source.lines.gapCount(line + step, step) + 1)]
+                if (isUp) beyond.lastLine + 1 else beyond.line
+            }
+            else -> {
+                if (isAlone) removed += gapBeside(-step)
+                if (source.environment == null && source.lines.size == 1 && source.contents.size <= 1) {
+                    listOf(moved.lastLine + 1, moved.line - 1).firstOrNull { it in written.indices && written[it].isBlank() }?.let { removed += it }
+                }
+                val target = (if (isUp) (block - 1 downTo 0) else (block + 1 until blocks.size)).map { blocks[it] }.firstOrNull { it.isTypedInto } ?: return null
+                val opening = ChordProSongBlocks.openingLineOf(text, target)
+                if (target.lines.isEmpty() && target.environment != null) {
+                    var blank = opening
+                    while (blank < target.lastLine && written[blank].isBlank()) removed += blank++
+                }
+                if (isUp && target.lines.isNotEmpty()) target.lines.last().lastLine + 1 else opening
+            }
+        }
+        val result = mutableListOf<String>()
+        var first = -1
+        for (index in 0..written.size) {
+            if (index == insertAt) {
+                first = result.size
+                result += written.subList(moved.line, moved.lastLine + 1)
+            }
+            if (index < written.size && index !in removed) result += written[index]
+        }
+        return SongBlockEdit(text = ChordProLines.joinLines(result, text), lines = listOf(first))
+    }
+
+    /** Whether the Visual pane types into this block's lines: a lyric section, no recall, holding no grid. */
+    private val SongBlock.isTypedInto get() = isLyricSection && recall == null && grids.isEmpty()
+
+    /** How many blank lines (a stanza gap) stand in a run from the line [from] on, going [direction]. */
+    private fun List<SongBlockLine>.gapCount(from: Int, direction: Int): Int {
+        var count = 0
+        while (getOrNull(from + direction * count)?.let { it.lyrics == null } == true) count++
+        return count
+    }
+
+    /** The written lines of the stanza gap from the line [from] on, going [direction]: empty where there is none. */
+    private fun List<SongBlockLine>.gapFrom(from: Int, direction: Int): Set<Int> =
+        (0 until gapCount(from, direction)).flatMap { this[from + direction * it].let { gap -> gap.line..gap.lastLine } }.toSet()
+
     /** [lines] as lyric lines of a block: split at their breaks, blank ones only between others where [keepsGaps], one for a run. */
     private fun writtenLinesOf(lines: List<String>, isChordPro: Boolean, keepsGaps: Boolean): List<String> {
         val written = mutableListOf<String>()

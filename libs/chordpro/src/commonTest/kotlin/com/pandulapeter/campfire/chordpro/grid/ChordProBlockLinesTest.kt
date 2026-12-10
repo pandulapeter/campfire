@@ -150,4 +150,70 @@ class ChordProBlockLinesTest {
         assertNull(removed(song, block = 0, line = 4))
         assertNull(removed(song, block = 3, line = 0))
     }
+
+    private fun moved(text: String, block: Int, line: Int, isUp: Boolean) = ChordProBlockLines.withLineMoved(text, block, line, isUp)
+
+    private val stanzas = text(
+        "{start_of_verse}", // 0
+        "[G]One", // 1
+        "[C]Two", // 2
+        "{comment: Softly}", // 3
+        "", // 4
+        "[D]Three", // 5
+        "{end_of_verse}", // 6
+        "", // 7
+        "{start_of_chorus}", // 8
+        "[A]Four", // 9
+        "{end_of_chorus}", // 10
+    )
+
+    @Test
+    fun `a line moved within its stanza passes its neighbour with its chords and leaves a comment where it stands`() {
+        val edit = moved(stanzas, block = 0, line = 1, isUp = true)!!
+        assertEquals(text("{start_of_verse}", "[C]Two", "[G]One", "{comment: Softly}", "", "[D]Three", "{end_of_verse}", "", "{start_of_chorus}", "[A]Four", "{end_of_chorus}"), edit.text)
+        assertEquals(listOf(1), edit.lines)
+        assertEquals(stanzas, moved(edit.text, block = 0, line = 0, isUp = false)!!.text)
+    }
+
+    @Test
+    fun `a line at a stanza’s edge crosses the gap and one alone in its stanza takes the gap with it`() {
+        val down = moved(stanzas, block = 0, line = 1, isUp = false)!!
+        assertEquals(listOf("[G]One", "{comment: Softly}", "", "[C]Two", "[D]Three"), down.text.lines().subList(1, 6))
+        assertEquals(listOf(4), down.lines)
+        val alone = moved(stanzas, block = 0, line = 3, isUp = true)!!
+        assertEquals(listOf("[G]One", "[C]Two", "[D]Three", "{comment: Softly}", "{end_of_verse}"), alone.text.lines().subList(1, 6))
+        assertEquals(listOf("One", "Two", "Three"), ChordProSongBlocks.blocksOf(alone.text)[0].lines.map { it.lyrics?.text })
+    }
+
+    @Test
+    fun `a line at a part’s edge moves into the part beside it and back`() {
+        val up = moved(stanzas, block = 1, line = 0, isUp = true)!!
+        val blocks = ChordProSongBlocks.blocksOf(up.text)
+        assertEquals(listOf("One", "Two", null, "Three", "Four"), blocks[0].lines.map { it.lyrics?.text })
+        assertEquals(emptyList(), blocks[1].lines)
+        assertEquals(listOf(up.text.lines().indexOf("[A]Four")), up.lines)
+        val back = moved(up.text, block = 0, line = 4, isUp = false)!!
+        assertEquals(stanzas, back.text)
+    }
+
+    @Test
+    fun `a line moves past a recall and a grid into the next part typed into`() {
+        val song = text("{start_of_verse}", "One", "{end_of_verse}", "", "{chorus}", "", "{start_of_grid}", "| G |", "{end_of_grid}", "", "Two")
+        val edit = moved(song, block = 0, line = 0, isUp = false)!!
+        assertEquals(listOf("One", "Two"), ChordProSongBlocks.blocksOf(edit.text).last().lines.map { it.lyrics?.text })
+        assertEquals(text("{start_of_verse}", "{end_of_verse}", "", "{chorus}", "", "{start_of_grid}", "| G |", "{end_of_grid}", "", "One", "Two"), edit.text)
+    }
+
+    @Test
+    fun `a paragraph’s only line moved away leaves no blank line behind`() {
+        val song = text("One", "", "Two", "", "{start_of_verse}", "Three", "{end_of_verse}")
+        assertEquals(text("One", "Two", "", "{start_of_verse}", "Three", "{end_of_verse}"), moved(song, block = 1, line = 0, isUp = true)!!.text)
+    }
+
+    @Test
+    fun `nothing moves past the song’s first or last line or a blank line`() {
+        assertNull(moved(stanzas, block = 0, line = 0, isUp = true))
+        assertNull(moved(stanzas, block = 1, line = 0, isUp = false))
+        assertNull(moved(stanzas, block = 0, line = 2, isUp = true))
+    }
 }
