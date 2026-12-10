@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -32,7 +33,8 @@ internal fun SectionLine(
     if (plays == null || sung == null) {
         SectionLineContent(item, lyricsStyle, textMeasurements)
     } else {
-        Box(modifier = Modifier.dimmedOncePlayed { plays.isSungLineDimmed(sung) }) { SectionLineContent(item, lyricsStyle, textMeasurements) }
+        val dimming = remember(plays, sung) { plays.sungLineDimming(sung) }
+        Box(modifier = Modifier.dimmedBy(dimming)) { SectionLineContent(item, lyricsStyle, textMeasurements) }
     }
 }
 

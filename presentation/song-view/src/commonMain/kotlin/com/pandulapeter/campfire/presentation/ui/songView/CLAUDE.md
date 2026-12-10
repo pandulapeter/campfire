@@ -79,7 +79,13 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   played line is (its heading with it), each faded and read only by its layer. By the loop's order, not the page's: a
   grid line is heard at its first place, a sung line's n-th place at its n-th play, so a part played again is not dimmed
   while that play is ahead. A chunk the backing plays nothing of is skipped, so it is dimmed the moment it is: with the
-  played chunk before it, from the first bar where none is. Stopping fades everything back.
+  played chunk before it, from the first bar where none is. Stopping fades everything back. A part has a layer only
+  while it is dimmed or fading (`dimmedBy`), so a page that has played nothing draws none.
+- **The page follows the backing once** (`BackingFollower`, from `SongSectionChildren`), never a collector per line:
+  each line takes its own light, fill, or dimming from it and reads it only in its drawing, so a page with a backing
+  does no work per frame while nothing plays, and a bar heard redraws only the lines it moves between. A line's light
+  moves one crossfade at a time, what is heard meanwhile conflated into the last. The editor's Visual pane draws its
+  lines outside such a page, so its sung lines follow the backing each by itself.
 - **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
   `GridBarLight`; `GridBacking.heardSung`), and the words sung to it are drawn in its colour over the same light, which reads on any theme where the colour
   alone may not (`SungWordsLight`, from it

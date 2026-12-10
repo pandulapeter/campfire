@@ -69,13 +69,9 @@ internal fun SongGridLine(
     val placement = remember(layout, lineIndex) { arrayOfNulls<GridLinePlacement>(1) }
     val progress = rememberGridBarProgress(environment = heardAs?.environment, line = heardAs?.line)
     val plays = LocalSectionPlays.current
-    val dimming = if (plays == null || heardAs == null) {
-        Modifier
-    } else {
-        Modifier.dimmedOncePlayed { plays.isGridLineDimmed(GridLineKey(heardAs.environment, heardAs.line)) }
-    }
+    val dimming = remember(plays, heardAs) { heardAs?.let { plays?.gridLineDimming(GridLineKey(it.environment, it.line)) } }
     Layout(
-        modifier = dimming
+        modifier = (dimming?.let { Modifier.dimmedBy(it) } ?: Modifier)
             .semantics { contentDescription = description }
             .drawBehind {
                 placement[0]?.let { placed ->

@@ -39,6 +39,8 @@ internal fun rememberSungWordsLight(sung: SungLine?, line: ChordProLine.Lyrics):
     val backing = LocalGridBacking.current
     if (backing == null || sung == null) return null
     val length = line.text.length
+    LocalBackingFollower.current?.let { follower -> return remember(follower, sung, length) { follower.sungWordsOf(sung, length) } }
+    // The editor's Visual pane draws its lines outside a page that follows the backing, so each follows it by itself.
     val light = remember(backing, sung, length) { GridBarLight<SungWords>() }
     LaunchedEffect(light) {
         snapshotFlow {

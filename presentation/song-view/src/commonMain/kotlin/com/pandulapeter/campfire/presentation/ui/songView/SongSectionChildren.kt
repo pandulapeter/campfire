@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -81,6 +82,11 @@ internal fun SongSectionChildren(
     val leaving = change.leaving
     val backing = LocalGridBacking.current
     val playOrder = remember(sections, backing) { backing?.heardBars?.takeIf { it.isNotEmpty() }?.let { SongPlayOrder(sections, it) } }
+    val follower = remember(backing) { backing?.let(::BackingFollower) }
+    if (follower != null) {
+        SideEffect { follower.order = playOrder }
+        LaunchedEffect(follower) { follower.follow() }
+    }
     units.itemRanges.forEachIndexed { unit, items ->
         val sectionIndex = units.unitSections[unit]
         val section = sections[sectionIndex]
@@ -101,12 +107,13 @@ internal fun SongSectionChildren(
                 .fadingIn(isFadingIn = isFadingIn, keepsLayer = true)
                 .arrivingWith(change, isArrivingWithChange)
                 .leavingWith(change, leaving != null && section.leavesWith(leaving, items))
-            val plays = remember(playOrder, backing, sectionIndex) {
-                if (playOrder == null || backing == null) null else SectionPlays(playOrder, backing, sectionIndex)
+            val plays = remember(playOrder, follower, sectionIndex) {
+                if (playOrder == null || follower == null) null else SectionPlays(follower, playOrder, sectionIndex)
             }
-            CompositionLocalProvider(LocalSectionPlays provides plays) {
+            val dimming = remember(plays) { plays?.sectionDimming() }
+            CompositionLocalProvider(LocalSectionPlays provides plays, LocalBackingFollower provides follower) {
                 SongSectionItem(
-                    modifier = if (plays == null) unitModifier else unitModifier.dimmedOncePlayed(plays::isSectionPlayed),
+                    modifier = if (dimming == null) unitModifier else unitModifier.dimmedBy(dimming),
                     section = section,
                     items = items,
                     notation = notation,

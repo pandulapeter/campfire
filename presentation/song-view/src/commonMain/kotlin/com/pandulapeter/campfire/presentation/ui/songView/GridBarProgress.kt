@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -76,35 +75,36 @@ internal class GridBarProgress {
         launch { snapshotFlow { litBar() }.collect { moveTo(it) } }
         snapshotFlow { litBar()?.let { bar -> heardBeat()?.let { bar to it } } }.collectLatest { heard ->
             val (bar, beat) = heard ?: return@collectLatest
-            val beatMillis = beatMillisOf(beat.bpm)
-            val heardAt = withFrameMillis { it }
-            var millisSinceBeat = 0L
-            while (true) {
-                fillTo(bar, barFractionOf(beat.beatIndex, beat.timeSignature.beats, millisSinceBeat, beat.bpm))
-                if (millisSinceBeat >= beatMillis) break
-                millisSinceBeat = withFrameMillis { it } - heardAt
-            }
+            glideThrough(beat) { fillTo(bar, it) }
         }
     }
 }
 
 /**
- * The [GridBarProgress] of the grid line [line] of the grid [environment], following the song's backing while there is
- * one ([GridBarProgress.follow]); null where nothing plays this song's grids ([LocalGridBacking]), so the line draws no
- * light.
+ * Hands [fill] how far into its bar the backing is, one frame at a time from the moment [beat] is heard to the beat's end
+ * by its tempo ([barFractionOf]), where it stops until the next beat is heard: a late beat holds it, and a tempo change
+ * mid-bar is never glided past.
+ */
+internal suspend fun glideThrough(beat: MetronomeBeat, fill: (fraction: Float) -> Unit) {
+    val beatMillis = beatMillisOf(beat.bpm)
+    val heardAt = withFrameMillis { it }
+    var millisSinceBeat = 0L
+    while (true) {
+        fill(barFractionOf(beat.beatIndex, beat.timeSignature.beats, millisSinceBeat, beat.bpm))
+        if (millisSinceBeat >= beatMillis) break
+        millisSinceBeat = withFrameMillis { it } - heardAt
+    }
+}
+
+/**
+ * The [GridBarProgress] of the grid line [line] of the grid [environment], which the page follows the song's backing into
+ * ([BackingFollower.gridBarOf]); null where nothing plays this song's grids, so the line draws no light.
  */
 @Composable
 internal fun rememberGridBarProgress(environment: Int?, line: Int?): GridBarProgress? {
-    val backing = LocalGridBacking.current
-    if (backing == null || environment == null || line == null) return null
-    val progress = remember(backing, environment, line) { GridBarProgress() }
-    LaunchedEffect(progress) {
-        progress.follow(
-            litBar = { backing.litBar()?.takeIf { it.environment == environment && it.line == line }?.bar },
-            heardBeat = backing.heardBeat,
-        )
-    }
-    return progress
+    val follower = LocalBackingFollower.current
+    if (follower == null || environment == null || line == null) return null
+    return remember(follower, environment, line) { follower.gridBarOf(GridLineKey(environment, line)) }
 }
 
 /**

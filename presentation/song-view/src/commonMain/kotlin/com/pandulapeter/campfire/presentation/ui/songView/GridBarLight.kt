@@ -19,10 +19,11 @@ import androidx.compose.runtime.setValue
  * The light on the bar of one grid line that the song's backing plays ([GridBarProgress.light]), on the chord of a lyric
  * line sung over a grid ([rememberSungChordLight]), or on the words sung to it ([rememberSungWordsLight]), each lit thing
  * a [T], which moves from one to the next as a short crossfade. Its state is read only by the line's drawing ([alphaOf],
- * [forEachLit]), so a bar heard redraws the line and recomposes nothing.
+ * [forEachLit]), so a bar heard redraws the line and recomposes nothing. It starts with [initial] lit whole: a line drawn
+ * while its light is already on shows it at once rather than fading it in.
  */
-internal class GridBarLight<T : Any> {
-    private var current by mutableStateOf<T?>(null)
+internal class GridBarLight<T : Any>(initial: T? = null) {
+    private var current by mutableStateOf(initial)
     private var previous by mutableStateOf<T?>(null)
     private val progress = Animatable(1f)
 

@@ -20,45 +20,95 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * What the song's backing has played of the section [section] (its index among those laid out), read from the
- * [backing]'s state ([SongPlayOrder]): nothing while it plays nothing, so stopping it brings every line back.
+ * What the song's backing has played of the section [section] (its index among those laid out, by [order]), dimmed as the
+ * page follows the backing ([BackingFollower.dimmingOf]): nothing while it plays nothing, so stopping it brings every
+ * line back.
  */
 @Stable
-internal class SectionPlays(private val order: SongPlayOrder, private val backing: GridBacking, private val section: Int) {
+internal class SectionPlays(private val follower: BackingFollower, private val order: SongPlayOrder, private val section: Int) {
 
     /**
-     * Whether every line of the section the backing plays has been played, or the backing has skipped a section it
-     * plays nothing of: the chunk is dimmed then, not each line.
+     * The chunk's dimming: dimmed once every line of the section the backing plays has been played, or the backing has
+     * skipped a section it plays nothing of; the chunk is dimmed then, not each line.
      */
-    fun isSectionPlayed(): Boolean {
-        val at = heardIndex() ?: return false
-        return order.isSectionPlayed(section, at, backing.heardSung())
-    }
+    fun sectionDimming() = follower.dimmingOf(PlayedPart.Section(section), order)
 
-    /** Whether the grid line [key] is dimmed by itself: played, in a section with lines still ahead. */
-    fun isGridLineDimmed(key: GridLineKey): Boolean {
-        val at = heardIndex() ?: return false
-        return order.isGridLinePlayed(section, key, at) && !order.isSectionPlayed(section, at, backing.heardSung())
-    }
+    /** The grid line [key], dimmed by itself: played, in a section with lines still ahead. */
+    fun gridLineDimming(key: GridLineKey) = follower.dimmingOf(PlayedPart.GridLine(section, key), order)
 
-    /** Whether the sung [line] is dimmed by itself: sung, in a section with lines still ahead. */
-    fun isSungLineDimmed(line: SungLine): Boolean {
-        val at = heardIndex() ?: return false
-        val sung = backing.heardSung()
-        return order.isSungLinePlayed(section, line, at, sung) && !order.isSectionPlayed(section, at, sung)
-    }
-
-    private fun heardIndex() = order.indexOf(backing.heardBeat()?.accompanimentBar)
+    /** The sung [line], dimmed by itself: sung, in a section with lines still ahead. */
+    fun sungLineDimming(line: SungLine) = follower.dimmingOf(PlayedPart.Sung(section, line), order)
 }
 
 /** What the backing has played of the section a chunk draws, provided around each chunk on song details alone. */
 internal val LocalSectionPlays = staticCompositionLocalOf<SectionPlays?> { null }
+
+/** A part of the page that is dimmed once the backing has played it ([SongPlayOrder]): a section's chunk, or one of its lines. */
+internal sealed interface PlayedPart {
+
+    /** Whether this is dimmed when the bar of index [at] of [order] is heard, with [sung] what is heard in it. */
+    fun isDimmed(order: SongPlayOrder, at: Int, sung: SungHeard?): Boolean
+
+    /** A chunk of the section [section], dimmed once every line of it the backing plays has been played. */
+    data class Section(val section: Int) : PlayedPart {
+        override fun isDimmed(order: SongPlayOrder, at: Int, sung: SungHeard?) = order.isSectionPlayed(section, at, sung)
+    }
+
+    /** The grid line [key] drawn in [section], dimmed by itself while lines of its section are still ahead. */
+    data class GridLine(val section: Int, val key: GridLineKey) : PlayedPart {
+        override fun isDimmed(order: SongPlayOrder, at: Int, sung: SungHeard?) =
+            order.isGridLinePlayed(section, key, at) && !order.isSectionPlayed(section, at, sung)
+    }
+
+    /** The sung [line] drawn in [section], dimmed by itself while lines of its section are still ahead. */
+    data class Sung(val section: Int, val line: SungLine) : PlayedPart {
+        override fun isDimmed(order: SongPlayOrder, at: Int, sung: SungHeard?) =
+            order.isSungLinePlayed(section, line, at, sung) && !order.isSectionPlayed(section, at, sung)
+    }
+}
+
+/**
+ * How dimmed a part of the page is ([PlayedPart]), faded to each new state: read only by its layer, so a bar heard
+ * recomposes nothing. Its layer is there only while it is dimmed or fading ([isLayered]), so a page that has played
+ * nothing, or has faded back after a stop, draws its lines with none.
+ */
+@Stable
+internal class PlayedDimming(isDimmed: Boolean) {
+    private val alpha = Animatable(if (isDimmed) PLAYED_ALPHA else 1f)
+
+    var isLayered by mutableStateOf(isDimmed)
+        private set
+
+    val layer: GraphicsLayerScope.() -> Unit = { alpha = this@PlayedDimming.alpha.value }
+
+    suspend fun dimTo(isDimmed: Boolean) {
+        if (isDimmed) isLayered = true
+        alpha.animateTo(if (isDimmed) PLAYED_ALPHA else 1f, tween(DIMMING_MILLIS))
+        if (!isDimmed) isLayered = false
+    }
+}
+
+/**
+ * Draws this as dimmed as [dimming] says, in a layer of its own only while it is dimmed at all, which is decided when it
+ * is placed: only the alpha changes, never the layout, and a part that has never been played has no layer.
+ */
+internal fun Modifier.dimmedBy(dimming: PlayedDimming) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) {
+        if (dimming.isLayered) placeable.placeWithLayer(0, 0, layerBlock = dimming.layer) else placeable.place(0, 0)
+    }
+}
 
 /**
  * Dims what this draws once [isDimmed], and brings it back once not, both faded: read only by its layer and a coroutine,
