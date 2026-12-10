@@ -31,7 +31,6 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_bar
-import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -55,21 +54,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The Backing screen's Visual / Text choice: Text is the whole draft, its style and its chart, in the editor's field, the
- * choice the device's, kept through a second start; what is typed there is read back in Visual, a run of it one undo step.
- * The field stands under the editor's Shortcuts rows and is searched by the editor's Find, both reached from the menu.
+ * The Backing screen's Visual / Text choice: Text is the whole draft, its groove and its chart, each in a field of the
+ * editor's, the choice the device's, kept through a second start; what is typed there is read back in Visual, a run of it
+ * one undo step. The fields stand under the editor's Shortcuts rows and is searched by the editor's Find, both reached from the menu.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class BackingTextTest {
 
     @Test
-    fun `Text shows the whole draft in a field and the choice is kept through a second start`() = runAppTest {
+    fun `Text shows the whole draft in its fields and the choice is kept through a second start`() = runAppTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(draftField() and hasText("{x_campfire_start_of_groove:", substring = true) and hasText(BackingDraftText.STARTING_GRID, substring = true))
-            .assertExists()
-        assertTrue(isGone(Res.string.backing_groove) && isGone(Res.string.backing_chart), "Text still shows the Visual side's parts.")
+        onNode(hasSetTextAction() and hasText("{x_campfire_start_of_groove:", substring = true)).assertExists()
+        onNode(draftField() and hasText(BackingDraftText.STARTING_GRID, substring = true)).assertExists()
+        assertTrue(onAllNodes(laneBar(1)).fetchSemanticsNodes().isEmpty(), "Text still shows the Visual side's chord lane.")
         waitForLibrary { storedPreferences()["isBackingTextShown"]?.toString() == "true" }
 
         restart()
