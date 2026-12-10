@@ -1294,6 +1294,8 @@
     <string name="field_problem_stray_attribute">Other ChordPro apps drop the section’s name because of this, so remove it to keep the name everywhere.</string>
     <string name="field_problem_unclosed_quote">This quote is never closed, so other ChordPro apps ignore the whole line. Add the closing quote.</string>
     <string name="field_problem_grid_shape_without_cells">A grid can’t have 0 cells, so other ChordPro apps ignore this line and its name. Remove the shape.</string>
+    <string name="field_problem_uneven_bar">This bar’s cells don’t divide its beats evenly, unlike the rest of its grid, so its chords fall off the beat.</string>
+    <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s sung over, so none of them is lit while it plays.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Previous song</string>

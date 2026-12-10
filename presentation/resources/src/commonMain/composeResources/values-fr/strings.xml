@@ -1290,6 +1290,8 @@
     <string name="field_problem_stray_attribute">À cause de ceci, d’autres apps ChordPro ignorent le nom de la section : retirez-le pour garder le nom partout.</string>
     <string name="field_problem_unclosed_quote">Ce guillemet n’est jamais fermé, d’autres apps ChordPro ignorent donc toute la ligne. Ajoutez le guillemet fermant.</string>
     <string name="field_problem_grid_shape_without_cells">Une grille ne peut pas avoir 0 case, d’autres apps ChordPro ignorent donc cette ligne et son nom. Retirez la forme.</string>
+    <string name="field_problem_uneven_bar">Les cases de cette mesure ne divisent pas ses temps de façon égale, contrairement au reste de la grille, ses accords tombent donc à côté du temps.</string>
+    <string name="field_problem_sung_chords_unmatched">Les accords de cette partie ne sont pas ceux des mesures sur lesquelles elle est chantée, aucun ne s’allume donc pendant qu’elle joue.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Chanson précédente</string>

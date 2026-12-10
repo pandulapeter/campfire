@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
@@ -16,7 +18,11 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TIME
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
 /**
@@ -27,7 +33,8 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
  * a style's meter against all of its tracks.
  *
  * Both readers are total and stay so; this only says where they gave in. It reads the text in one walk, linear in its
- * length, so a caller may run it per version of a text being typed (off the main thread, as it reads the whole text).
+ * length, so a caller may run it per version of a text being typed (off the main thread, as it reads the whole text);
+ * a text naming `{x_campfire_over}` or hiding a grid is parsed once more, for the sections whose chords match nothing.
  * Lines are read as written, so a backing line continued with a backslash over several lines is not checked.
  */
 public object ChordProProblems {
@@ -38,21 +45,28 @@ public object ChordProProblems {
         val lineStarts = ChordProLines.lineStartOffsets(text)
         val backing = BackingProblems(problems)
         var grid: GridProblems? = null
+        var beats = DEFAULT_BEATS
+        val unmatched = if (ChordProVocabulary.mayHold(text, OVER) || ChordProVocabulary.mayHold(text, HIDDEN)) ChordProSungSections.unmatchedLinesOf(text).toSet() else emptySet()
         for (scanned in ChordProLineScanner.scan(text)) {
             val lineStart = lineStarts[scanned.index]
             val directive = scanned.directive
             when {
                 scanned.isSourceComment || scanned.isDelegated -> Unit
                 directive != null -> {
+                    if (directive.name == TIME) ChordProTime.parse(directive.value)?.let { beats = it.first }
                     val environment = ChordProEnvironments.startOfEnvironment(directive.name)
                     if (environment != null || directive.name == CHORUS) environmentStartLine(scanned, lineStart, environment, problems)
                     if (environment == GRID) {
                         grid?.end()
-                        grid = GridProblems(GridShapes.marginsOf(directive.value), problems)
+                        grid = GridProblems(GridShapes.marginsOf(directive.value), beats, problems)
                     }
                     if (directive.name == GROOVE || directive.name == BACKING_TRACK) backingLine(scanned, lineStart, backing)
                 }
                 scanned.environment == GRID -> grid?.line(scanned.raw, lineStart)
+            }
+            if (scanned.index in unmatched) {
+                val indent = scanned.raw.indexOfFirst { !it.isWhitespace() }
+                problems += ChordProProblem(ChordProProblem.Kind.SUNG_CHORDS_UNMATCHED, lineStart + indent..lineStart + indent + scanned.trimmed.length - 1)
             }
             if (scanned.environmentAfter != GRID) {
                 grid?.end()
@@ -110,4 +124,5 @@ public object ChordProProblems {
     }
 
     private const val CHORUS = "chorus"
+    private const val DEFAULT_BEATS = 4
 }

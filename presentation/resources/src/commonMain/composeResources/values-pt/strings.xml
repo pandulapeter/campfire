@@ -1287,6 +1287,8 @@
     <string name="field_problem_stray_attribute">Por causa disto, outras apps de ChordPro descartam o nome da secção; remova-o para manter o nome em todo o lado.</string>
     <string name="field_problem_unclosed_quote">Estas aspas nunca são fechadas, por isso outras apps de ChordPro ignoram a linha inteira. Acrescente as aspas de fecho.</string>
     <string name="field_problem_grid_shape_without_cells">Uma grelha não pode ter 0 células, por isso outras apps de ChordPro ignoram esta linha e o seu nome. Remova a forma.</string>
+    <string name="field_problem_uneven_bar">As células deste compasso não dividem os seus tempos por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
+    <string name="field_problem_sung_chords_unmatched">Os acordes desta parte não são os dos compassos sobre os quais é cantada, por isso nenhum se acende enquanto toca.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Música anterior</string>

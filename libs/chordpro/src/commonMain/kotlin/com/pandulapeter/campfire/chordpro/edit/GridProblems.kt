@@ -27,11 +27,22 @@ import com.pandulapeter.campfire.chordpro.syntax.GridStrums
  * A volta and a repeat inside a section are no problem: only the section sheet cannot write them. A `:|` closing a
  * volta's later ending (`|1 … :|2 … :|3`) has no `|:` of its own, so one is taken as closing a repeat where a volta was
  * opened since the last `:|`.
+ *
+ * A bar counted otherwise than most of the grid's is uneven only where its cells do not divide [beats], the meter's, nor
+ * a whole number of cells make a beat: `| C G |` among bars of four in 4/4 is two beats each, and a bar of twelve is
+ * triplets.
  */
-internal class GridProblems(private val margins: GridShapes.Margins?, private val problems: MutableList<ChordProProblem>) {
+internal class GridProblems(
+    private val margins: GridShapes.Margins?,
+    private val beats: Int,
+    private val problems: MutableList<ChordProProblem>,
+) {
 
     private val openRepeats = ArrayDeque<IntRange>()
     private var isInEndings = false
+
+    /** Each timed bar read so far ([com.pandulapeter.campfire.chordpro.grid.GridWrittenBar.isTimed]): its cells and their range. */
+    private val timedBars = mutableListOf<Pair<Int, IntRange>>()
 
     /** Reads the grid line [line] that starts at [lineStart] in the text. */
     fun line(line: String, lineStart: Int) {
@@ -51,6 +62,9 @@ internal class GridProblems(private val margins: GridShapes.Margins?, private va
                 token is GridToken.Bar && index <= lastCell -> barLine(token.text, rangeOf(index), opensBar = index < lastCell)
             }
         }
+        ChordProGridBars.linesOf(listOf(tokens)).single().bars.zip(ChordProGridBars.barTokensOf(tokens)).forEach { (bar, span) ->
+            if (bar.isTimed) timedBars += bar.cells.size to (rangeOf(span.cells.first).first..rangeOf(span.cells.last).last)
+        }
         if (lastCell >= 0 && lastCell < words.lastIndex) {
             val trailing = words.subList(lastCell + 1, words.size)
             if (!ChordProGridPlayback.isCount(trailing.joinToString(" ") { it.value }) && trailing.any { ChordProGridPlayback.isCount(it.value) }) {
@@ -59,10 +73,15 @@ internal class GridProblems(private val margins: GridShapes.Margins?, private va
         }
     }
 
-    /** Ends the grid: a repeat still open is left so. */
+    /** Ends the grid: a repeat still open is left so, and a bar of an uneven count is marked. */
     fun end() {
         openRepeats.forEach { problems += ChordProProblem(Kind.REPEAT_LEFT_OPEN, it) }
         openRepeats.clear()
+        val common = timedBars.groupingBy { it.first }.eachCount().entries.maxWithOrNull(compareBy({ it.value }, { it.key }))?.key
+        timedBars.forEach { (cells, range) ->
+            if (cells != common && beats % cells != 0 && cells % beats != 0) problems += ChordProProblem(Kind.UNEVEN_BAR, range)
+        }
+        timedBars.clear()
     }
 
     /** A bar line [text] standing at [range], whose volta numbers the bar after it where [opensBar]. */

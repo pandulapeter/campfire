@@ -1331,6 +1331,8 @@
     <string name="field_problem_stray_attribute">Kvôli tomuto iné aplikácie pre ChordPro zahodia názov časti, odstráňte to, aby názov zostal všade.</string>
     <string name="field_problem_unclosed_quote">Tieto úvodzovky nie sú nikdy uzavreté, a tak iné aplikácie pre ChordPro celý riadok preskočia. Doplňte uzatváracie úvodzovky.</string>
     <string name="field_problem_grid_shape_without_cells">Mriežka nemôže mať 0 políčok, a tak iné aplikácie pre ChordPro tento riadok aj jeho názov preskočia. Odstráňte tvar.</string>
+    <string name="field_problem_uneven_bar">Bunky tohto taktu nedelia jeho doby rovnomerne, na rozdiel od zvyšku mriežky, a tak jeho akordy padajú mimo dobu.</string>
+    <string name="field_problem_sung_chords_unmatched">Akordy tejto časti nie sú akordmi taktov, cez ktoré sa spieva, a tak sa žiadny z nich počas hrania nerozsvieti.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Predchádzajúca pieseň</string>

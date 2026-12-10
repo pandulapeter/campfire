@@ -1286,6 +1286,8 @@
     <string name="field_problem_stray_attribute">Εξαιτίας αυτού άλλες εφαρμογές ChordPro παραλείπουν το όνομα της ενότητας· αφαιρέστε το για να μένει το όνομα παντού.</string>
     <string name="field_problem_unclosed_quote">Αυτά τα εισαγωγικά δεν κλείνουν ποτέ, οπότε άλλες εφαρμογές ChordPro αγνοούν όλη τη γραμμή. Προσθέστε τα εισαγωγικά που κλείνουν.</string>
     <string name="field_problem_grid_shape_without_cells">Ένα πλέγμα δεν μπορεί να έχει 0 κελιά, οπότε άλλες εφαρμογές ChordPro αγνοούν αυτή τη γραμμή και το όνομά της. Αφαιρέστε το σχήμα.</string>
+    <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χρόνους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
+    <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία τραγουδιέται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>

@@ -1325,6 +1325,8 @@
     <string name="field_problem_stray_attribute">Przez to inne aplikacje ChordPro pomijają nazwę części; usuń to, aby nazwa została wszędzie.</string>
     <string name="field_problem_unclosed_quote">Ten cudzysłów nigdy nie jest zamknięty, więc inne aplikacje ChordPro pomijają cały wiersz. Dodaj cudzysłów zamykający.</string>
     <string name="field_problem_grid_shape_without_cells">Siatka nie może mieć 0 pól, więc inne aplikacje ChordPro pomijają ten wiersz i jego nazwę. Usuń kształt.</string>
+    <string name="field_problem_uneven_bar">Komórki tego taktu nie dzielą jego miar równo, w przeciwieństwie do reszty siatki, więc jego akordy wypadają poza miarę.</string>
+    <string name="field_problem_sung_chords_unmatched">Akordy tej części nie są akordami taktów, do których jest śpiewana, więc żaden z nich nie podświetla się podczas grania.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Poprzednia piosenka</string>

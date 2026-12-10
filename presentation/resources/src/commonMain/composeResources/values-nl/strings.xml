@@ -1286,6 +1286,8 @@
     <string name="field_problem_stray_attribute">Hierdoor laten andere ChordPro-apps de naam van het deel weg; verwijder dit om de naam overal te houden.</string>
     <string name="field_problem_unclosed_quote">Dit aanhalingsteken wordt nooit gesloten, dus andere ChordPro-apps negeren de hele regel. Voeg het sluitende toe.</string>
     <string name="field_problem_grid_shape_without_cells">Een raster kan geen 0 vakken hebben, dus andere ChordPro-apps negeren deze regel en de naam ervan. Verwijder de vorm.</string>
+    <string name="field_problem_uneven_bar">De cellen van deze maat verdelen de tellen niet gelijkmatig, anders dan de rest van het raster, dus de akkoorden vallen naast de tel.</string>
+    <string name="field_problem_sung_chords_unmatched">De akkoorden van dit deel zijn niet die van de maten waarover het gezongen wordt, dus geen ervan licht op terwijl het speelt.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorig nummer</string>

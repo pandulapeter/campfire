@@ -1285,6 +1285,8 @@
     <string name="field_problem_stray_attribute">Emiatt más ChordPro-alkalmazások elhagyják a szakasz nevét, ezért töröld, hogy a név mindenhol megmaradjon.</string>
     <string name="field_problem_unclosed_quote">Ez az idézőjel sosincs lezárva, ezért más ChordPro-alkalmazások az egész sort kihagyják. Tedd ki a záró idézőjelet.</string>
     <string name="field_problem_grid_shape_without_cells">Egy rácsnak nem lehet 0 cellája, ezért más ChordPro-alkalmazások ezt a sort a nevével együtt kihagyják. Töröld az alakot.</string>
+    <string name="field_problem_uneven_bar">Ennek az ütemnek a cellái nem osztják egyenletesen az ütéseit, a rács többi részétől eltérően, ezért az akkordjai mellé esnek az ütésnek.</string>
+    <string name="field_problem_sung_chords_unmatched">Ennek a résznek az akkordjai nem azoknak az ütemeknek az akkordjai, amelyekre éneklik, ezért egyik sem világít, amíg szól.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Előző dal</string>

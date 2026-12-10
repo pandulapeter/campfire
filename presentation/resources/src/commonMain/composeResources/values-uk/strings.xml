@@ -1334,6 +1334,8 @@
     <string name="field_problem_stray_attribute">Через це інші застосунки ChordPro відкидають назву частини; приберіть це, щоб назва лишалася всюди.</string>
     <string name="field_problem_unclosed_quote">Ці лапки ніде не закриті, тож інші застосунки ChordPro пропускають увесь рядок. Додайте лапки, що закривають.</string>
     <string name="field_problem_grid_shape_without_cells">Сітка не може мати 0 клітинок, тож інші застосунки ChordPro пропускають цей рядок і його назву. Приберіть форму.</string>
+    <string name="field_problem_uneven_bar">Клітинки цього такту ділять його долі нерівномірно, на відміну від решти сітки, тож його акорди потрапляють повз долю.</string>
+    <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, під які її співають, тож жоден із них не підсвічується, поки вона звучить.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Попередня пісня</string>

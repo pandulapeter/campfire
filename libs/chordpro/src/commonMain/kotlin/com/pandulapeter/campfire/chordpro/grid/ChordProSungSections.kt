@@ -34,8 +34,20 @@ public object ChordProSungSections {
      * Every lyric section of [text] in the order it is sung ([LyricSection]): each section holding lyrics and no grid
      * line, and each recall of such a chorus where the recall stands.
      */
-    public fun sectionsOf(text: String): List<LyricSection> {
+    public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(Reading(text))
+
+    /**
+     * The written line of each lyric section of [text] (its directive's, else its start's) whose chords are not those of
+     * the bars it is sung over ([LyricSection.isMatched]), so that none of them lights: a recall left out, and a section
+     * with no chord.
+     */
+    internal fun unmatchedLinesOf(text: String): List<Int> {
         val reading = Reading(text)
+        return sectionsOf(reading).filter { it.grid != null && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
+            .map { section -> reading.groups[section.section].let { it.directiveLine ?: it.startLine } }
+    }
+
+    private fun sectionsOf(reading: Reading): List<LyricSection> {
         val song = reading.song
         val grids = ChordProGrids.gridsOf(song)
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
@@ -47,6 +59,8 @@ public object ChordProSungSections {
             val sungOver = pieces.first().sungOver
             val grid = sungOver?.let { ChordProPlays.environmentOf(song, it) }
             val matchingGrids = grids.mapNotNull { grid -> ChordProPlays.matchingTimesOf(grid, lines)?.let { MatchingGrid(grid.environment, it) } }
+            val times = sungOver?.times ?: matchingGrids.firstOrNull { it.environment == grid }?.times ?: 1
+            val played = grids.firstOrNull { it.environment == grid }
             sections += LyricSection(
                 section = index,
                 type = if (isRecall) SectionType.Chorus else pieces.first().type,
@@ -55,7 +69,8 @@ public object ChordProSungSections {
                 lines = ChordProChartFromChords.chordLinesOf(lines),
                 sungOver = sungOver,
                 grid = grid,
-                times = sungOver?.times ?: matchingGrids.firstOrNull { it.environment == grid }?.times ?: 1,
+                times = times,
+                isMatched = played != null && ChordProSungBars.matches(lines, played.passesPlayed(times)),
                 matchingGrids = matchingGrids,
                 gridsBefore = seenGrids.size,
                 block = block,

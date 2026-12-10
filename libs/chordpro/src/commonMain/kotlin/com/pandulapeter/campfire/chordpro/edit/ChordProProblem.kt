@@ -86,5 +86,18 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          * line: Campfire keeps its label, the grid having no shape.
          */
         GRID_SHAPE_WITHOUT_CELLS,
+
+        /**
+         * A grid bar (its cells) of another count of cells than most of its grid's, which does not divide the beats of
+         * its meter evenly (`| G . . . . . C |` among bars of eight in 4/4): its cells are played evenly spread, off the
+         * beat, which a chart rarely means.
+         */
+        UNEVEN_BAR,
+
+        /**
+         * A lyric section sung over a grid (its `{x_campfire_over}`, else its start line) whose chords are not the bars it
+         * plays (`grid/`'s `LyricSection.isMatched`): it plays, but none of its chords lights while it is heard.
+         */
+        SUNG_CHORDS_UNMATCHED,
     }
 }

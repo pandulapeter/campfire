@@ -1334,6 +1334,8 @@
     <string name="field_problem_stray_attribute">Din cauza aceasta, alte aplicații ChordPro renunță la numele secțiunii; elimină-l ca numele să rămână peste tot.</string>
     <string name="field_problem_unclosed_quote">Aceste ghilimele nu sunt închise niciodată, așa că alte aplicații ChordPro ignoră tot rândul. Adaugă ghilimelele de închidere.</string>
     <string name="field_problem_grid_shape_without_cells">O grilă nu poate avea 0 celule, așa că alte aplicații ChordPro ignoră acest rând și numele lui. Elimină forma.</string>
+    <string name="field_problem_uneven_bar">Celulele acestei măsuri nu îi împart timpii în mod egal, spre deosebire de restul grilei, așa că acordurile ei cad în afara timpului.</string>
+    <string name="field_problem_sung_chords_unmatched">Acordurile acestei părți nu sunt cele ale măsurilor peste care se cântă, așa că niciunul nu se luminează cât timp se cântă.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Cântecul anterior</string>

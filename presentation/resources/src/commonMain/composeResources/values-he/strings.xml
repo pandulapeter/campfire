@@ -1332,6 +1332,8 @@
     <string name="field_problem_stray_attribute">בגלל זה אפליקציות ChordPro אחרות משמיטות את שם הקטע, אז כדאי להסיר את זה כדי שהשם יישמר בכל מקום.</string>
     <string name="field_problem_unclosed_quote">המירכאות האלה לא נסגרות, ולכן אפליקציות ChordPro אחרות מתעלמות מכל השורה. הוסיפו מירכאות סוגרות.</string>
     <string name="field_problem_grid_shape_without_cells">לרשת לא יכולות להיות 0 משבצות, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
+    <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הרשת, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
+    <string name="field_problem_sung_chords_unmatched">האקורדים של חלק זה אינם אלה של התיבות שעליהן הוא מושר, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">השיר הקודם</string>

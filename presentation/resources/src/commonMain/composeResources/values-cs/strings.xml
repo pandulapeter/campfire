@@ -1330,6 +1330,8 @@
     <string name="field_problem_stray_attribute">Kvůli tomuto jiné aplikace pro ChordPro zahodí název části, odstraňte to, aby název zůstal všude.</string>
     <string name="field_problem_unclosed_quote">Tyto uvozovky nejsou nikdy uzavřeny, a tak jiné aplikace pro ChordPro celý řádek přeskočí. Doplňte uzavírací uvozovky.</string>
     <string name="field_problem_grid_shape_without_cells">Mřížka nemůže mít 0 políček, a tak jiné aplikace pro ChordPro tento řádek i jeho název přeskočí. Odstraňte tvar.</string>
+    <string name="field_problem_uneven_bar">Buňky tohoto taktu nedělí jeho doby rovnoměrně, na rozdíl od zbytku mřížky, a tak jeho akordy padají mimo dobu.</string>
+    <string name="field_problem_sung_chords_unmatched">Akordy této části nejsou akordy taktů, přes které se zpívá, a tak se žádný z nich během hraní nerozsvítí.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Předchozí píseň</string>

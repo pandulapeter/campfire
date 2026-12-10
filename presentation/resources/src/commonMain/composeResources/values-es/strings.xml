@@ -1286,6 +1286,8 @@
     <string name="field_problem_stray_attribute">Por esto, otras apps de ChordPro descartan el nombre de la sección; quítalo para conservar el nombre en todas partes.</string>
     <string name="field_problem_unclosed_quote">Estas comillas nunca se cierran, así que otras apps de ChordPro ignoran toda la línea. Añade las comillas de cierre.</string>
     <string name="field_problem_grid_shape_without_cells">Una cuadrícula no puede tener 0 celdas, así que otras apps de ChordPro ignoran esta línea y su nombre. Quita la forma.</string>
+    <string name="field_problem_uneven_bar">Las celdas de este compás no dividen sus tiempos por igual, a diferencia del resto de la rejilla, así que sus acordes caen fuera del tiempo.</string>
+    <string name="field_problem_sung_chords_unmatched">Los acordes de esta parte no son los de los compases sobre los que se canta, así que ninguno se ilumina mientras suena.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canción anterior</string>

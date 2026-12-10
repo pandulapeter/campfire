@@ -151,4 +151,27 @@ class ChordProProblemsTest {
         assertTakesTimeInProportion(wholeSize = 400_000, inputOf = ::text) { ChordProProblems.of(it) }
         assertTrue(ChordProProblems.of(text(2_000)).isNotEmpty())
     }
+
+    @Test
+    fun `a bar of another count than its grid’s that does not divide its beats is marked`() {
+        val slip = grid("| G . . . . . . C | . . G . C . G D |", "| G . . . . . C | C . G . |")
+        assertEquals(listOf(Kind.UNEVEN_BAR to "G . . . . . C"), problems(slip))
+        assertEquals(emptyList(), problems(grid("| G . . . | C G | D . . . . . . . | C . . . . . . . . . . . |")))
+        assertEquals(listOf(Kind.UNEVEN_BAR to "D . . ."), problems("{time: 3/4}\n" + grid("| G . . | C . . | D . . . |")))
+        assertEquals(emptyList(), problems("{time: 6/8}\n" + grid("| G . . . . . | C . |")))
+    }
+
+    @Test
+    fun `a sung section whose chords are not the bars it plays is marked at its directive or its start`() {
+        val hidden = "{start_of_grid: label=\"Chorus\" x_campfire_hidden=\"true\"}\n| G | C |\n{end_of_grid}\n\n"
+        val text = hidden + "{start_of_verse}\n{x_campfire_over: Chorus}\n[G]One [D]two\n{end_of_verse}\n\n" +
+            "{start_of_chorus}\n[G]Three [E]four\n{end_of_chorus}\n\n{start_of_chorus}\n[G]Five [C]six\n{end_of_chorus}\n\n" +
+            "{start_of_chorus}\nNo chord at all\n{end_of_chorus}\n\n{chorus}"
+        assertEquals(
+            listOf(Kind.SUNG_CHORDS_UNMATCHED to "{x_campfire_over: Chorus}", Kind.SUNG_CHORDS_UNMATCHED to "{start_of_chorus}"),
+            problems(text),
+        )
+        val explicit = hidden + "{x_campfire_over: name=\"Chorus\" times=\"2\"}\n[G]Three [C]four"
+        assertEquals(listOf(Kind.SUNG_CHORDS_UNMATCHED to "{x_campfire_over: name=\"Chorus\" times=\"2\"}"), problems(explicit))
+    }
 }
