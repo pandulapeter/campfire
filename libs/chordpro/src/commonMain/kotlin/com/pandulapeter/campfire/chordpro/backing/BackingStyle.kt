@@ -17,9 +17,8 @@ package com.pandulapeter.campfire.chordpro.backing
  *
  * @param swing How far the off-beat steps are moved later, in hundredths of the way to where a triplet would put them
  *   (its `swing` attribute, written as that share: `swing="0.6"`): 0 is straight, 100 the triplet's long-short. The
- *   off-beat is every second step of the style's [resolution] where a beat holds an even number of them (eighths or
- *   sixteenths), or every second eighth where sixteenths strike none of theirs; a resolution of none (quarters,
- *   triplets) plays straight whatever it says.
+ *   off-beats are those of the subdivision the spec's **Swing** rule picks (`ui/backing`'s `swungStepsOf`); a
+ *   resolution of none (quarters, triplets) plays straight whatever it says.
  * @param attributes Every other item of the style line (a later version's attribute, a bare word among them), as written
  *   and in order: kept unread, and written back by every writer and every copy, so that no edit of this version destroys
  *   what a later one wrote.

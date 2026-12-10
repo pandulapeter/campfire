@@ -125,6 +125,23 @@ class BackingFeelTest {
     }
 
     @Test
+    fun `neither a fill nor a track of an unplayed instrument decides the subdivision swung`() {
+        val swing = " swing=\"1\""
+        assertEquals(2, swungStepsOf(style("hat: x . x . x . x . x . x . x . x .", "fill hat: x x x x x x x x x x x x x x x x", swing = swing)))
+        val eighths = style("hat: x x x x x x x x", "fill hat: x x x x x x x x x x x x x x x x", swing = swing)
+        assertEquals(2, swungStepsOf(eighths))
+        arrange(sections("| C |"), eighths).tracks.first().hits.placedNear(*IntArray(8) { if (it % 2 == 0) it * beat / 2 else it / 2 * beat + 2 * beat / 3 })
+        assertEquals(2, swungStepsOf(style("hat: x . x . x . x . x . x . x . x .", "sitar: x x x x x x x x x x x x x x x x", swing = swing)))
+    }
+
+    @Test
+    fun `a fill finer than the subdivision swung moves in proportion`() {
+        val style = style("hat: x . x . x . x . x . x . x . x .", "fill hat: x x x x x x x x x x x x x x x x", swing = " swing=\"1\"")
+        val fill = arrange(sections("| C . . . | G . . . |"), style).tracks[1].hits
+        fill.placedNear(*IntArray(16) { bar + it / 4 * beat + listOf(0, beat / 3, 2 * beat / 3, beat * 5 / 6)[it % 4] })
+    }
+
+    @Test
     fun `a style whose steps cannot swing plays straight whatever it says`() {
         val triplets = style("hat: x x x x x x x x x x x x", swing = " swing=\"1\"")
         assertFalse(canSwing(triplets))

@@ -13,35 +13,45 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
- * Where [style]'s swing ([BackingStyle.swing]) moves a bar's sounds: every position on an off-beat of the finest
- * subdivision the style plays ([swungStepsOf]) later by its share of a triplet's delay, a third of that subdivision at
- * the most, a sound's start and its end alike, so a note before an off-beat lasts as much longer as the off-beat is
- * shorter. Nothing else moves, and a style that cannot swing at its resolution is left straight.
+ * Where [style]'s swing ([BackingStyle.swing]) moves a bar's sounds: every pair of swung subdivisions ([swungStepsOf])
+ * warped, the first lengthened by its share of a triplet's delay (a third of a subdivision at the most), the second
+ * shortened by as much, every start and end inside moved in proportion, so an off-beat moves by the whole delay, an
+ * on-beat not at all, and no sound passes another, a fill finer than the subdivision included. A style that cannot swing
+ * at its resolution is left straight.
  */
 internal class BackingSwing(style: BackingStyle) {
     private val steps = style.resolution()
     private val swungSteps = swungStepsOf(style)
     private val delay = if (style.swing > 0 && canSwing(style)) style.swing.toDouble() / BackingStyle.MAX_SWING / TRIPLET_SHARE * swungSteps / steps else 0.0
 
-    /** [sounds] with every start and end on an off-beat moved later. */
+    /** [sounds] with every start and end moved as its place in its pair of swung subdivisions says. */
     fun swung(sounds: List<BackingSound>): List<BackingSound> =
         if (delay == 0.0) sounds else sounds.map { it.copy(start = positionOf(it.start), end = positionOf(it.end)) }
 
-    private fun positionOf(position: Double): Double = if (isOffBeat(position * steps, swungSteps)) position + delay else position
+    private fun positionOf(position: Double): Double {
+        val place = position * steps / swungSteps
+        val pair = floor(place / 2)
+        val within = place - 2 * pair
+        val shift = delay * steps / swungSteps
+        val moved = if (within <= 1) within * (1 + shift) else 1 + shift + (within - 1) * (1 - shift)
+        return (2 * pair + moved) * swungSteps / steps
+    }
 }
 
 /**
- * How many steps of [style]'s resolution the subdivision its swing moves is: one, the step itself, unless nothing is
- * struck on an odd step and the subdivision twice as long can swing too (sixteenths with every note on an eighth),
- * which is then the one swung. A groove written at sixteenths for one fill, or regridded to them, would otherwise
+ * How many steps of [style]'s resolution the subdivision its swing moves is: one, the step itself, unless no track this
+ * reader plays (a fill or a track of an instrument it does not know never counts) strikes an odd step and the
+ * subdivision twice as long can swing too (sixteenths with every note on an eighth), which is then the one swung: a fill
+ * is heard in one bar and an unplayed track nowhere, so neither changes how the groove feels in every bar. A groove written at sixteenths for one fill, or regridded to them, would otherwise
  * swing nothing at all, its off-beat sixteenths being silent, while the same notes at eighths swing.
  */
 internal fun swungStepsOf(style: BackingStyle): Int {
     val steps = style.resolution()
-    val struck = style.tracks.flatMap { track ->
+    val struck = style.tracks.filter { !it.isFill && it.kind != null }.flatMap { track ->
         (track.pattern as? BackingPattern.Steps)?.bars.orEmpty().flatMap { bar ->
             bar.indices.filter { strikeOf(bar[it]) != null }.map { it.toDouble() * steps / bar.size }
         }

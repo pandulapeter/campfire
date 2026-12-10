@@ -82,13 +82,32 @@ its track and fill lines alone; an end line with no block open means nothing. Wr
 |---|---|---|
 | `label` | The groove's name, which a `{x_campfire_groove}` line names it by. | none |
 | `time` | The meter the tracks are written for, as `{time}` writes one: `time="6/8"`. | `4/4` |
-| `swing` | How far every second step of a beat is moved later, as a share of a triplet's delay: a decimal from 0 to 1, read to hundredths (`swing="0.35"`); written only where it is not 0. | `0` |
+| `swing` | How far the off-beats are moved later (see **Swing** below), as a share of a triplet's delay: a decimal from 0 to 1, read to hundredths (`swing="0.35"`); written only where it is not 0. | `0` |
 | `requires` | The features a reader must know to play the groove, comma-separated (`requires="tuplets"`). | none |
 
 A value is quoted (either quote) or bare up to the next whitespace. A writer quotes every value it writes itself, and
 keeps an attribute it did not write as it was written (a bare `requires=tuplets` stays bare). A value that is neither
 all quoted attributes nor holds a `label` is the name itself: `{x_campfire_start_of_groove: Driving rock}`. A value that is no
 meter is 4/4, and a `swing` that is no such decimal is 0.
+
+**The groove's step** is the finest cell its tracks are drawn on. A beat here is one of the notes the `time`
+counts (a quarter in 4/4, an eighth in 6/8). The candidates are the bars cut into quarter notes (only where the
+`time`'s note is a quarter or longer, and only where some counted track has a bar of exactly that many steps), eighth
+notes, eighth-note triplets, and sixteenth notes, each only where it gives a bar a whole number of steps (in 6/8:
+6, 9, and 12), else the beats alone. The counted tracks are the `{x_campfire_track}` and `{x_campfire_fill}` lines of
+an instrument the reader plays whose every step it reads (no modifier, group, or unknown token; never the strum row).
+The step is the candidate the bars of the most counted tracks divide into (every bar of a track dividing it), the
+coarser where several tie.
+
+**Swing** moves the off-beats of the subdivision swung later: counted from the bar's start, the first of every two
+such subdivisions is lengthened by `swing` of a third of one and the second shortened by as much, every sound's start
+and end inside them moving in proportion (`swing="1"` puts the off-beat where a triplet's last note falls; an
+on-beat never moves). Where a beat holds an odd number of the groove's steps (triplets) nothing swings. Otherwise the
+subdivision swung starts as the groove's step and is doubled while a beat still holds an even number of the doubled
+one and no step struck (any step that sounds: a hit, a note, a chord, a stroke, a held chord's start) by the
+groove's own tracks of an instrument the reader plays falls exactly on an off-beat of the current one; so it is never
+longer than half a beat, and sixteenths with every note on an eighth swing their eighths. Fills, and tracks of an
+instrument the reader does not play, never decide it, and are swung by it as every other track.
 
 ### `{x_campfire_track: [<name words> ]<instrument>: <steps>[ ; <attributes>]}`
 
