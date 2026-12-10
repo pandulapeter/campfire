@@ -895,6 +895,7 @@
     <string name="visual_chord_move_right">Déplacer %1$s vers la droite</string>
     <string name="visual_hint">Sélectionnez au-dessus d’un mot pour ajouter un accord, ou les paroles pour écrire. Faites glisser un accord pour le déplacer, ou une section par sa poignée.</string>
     <string name="visual_hint_dismiss">Masquer cette astuce</string>
+    <string name="visual_development_note">L’éditeur Visuel est encore en cours de développement, certaines parties peuvent donc être inachevées. Ce qu’il ne sait pas encore faire, Texte le fait.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d partie a les accords de %2$s</item>
         <item quantity="other">%1$d parties ont les accords de %2$s</item>

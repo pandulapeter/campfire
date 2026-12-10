@@ -892,6 +892,7 @@
     <string name="visual_chord_move_right">%1$s mozgatása jobbra</string>
     <string name="visual_hint">Válassz ki egy szó fölött egy helyet akkord hozzáadásához, vagy a szöveget a gépeléshez. Húzz el egy akkordot az áthelyezéséhez, vagy egy szakaszt a fogantyújánál.</string>
     <string name="visual_hint_dismiss">Tipp elrejtése</string>
+    <string name="visual_development_note">A Vizuális szerkesztő még fejlesztés alatt áll, ezért egyes részei befejezetlenek lehetnek. Amit még nem tud, azt a Szöveg nézetben megteheted.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>

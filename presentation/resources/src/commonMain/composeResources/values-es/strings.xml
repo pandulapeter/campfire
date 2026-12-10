@@ -892,6 +892,7 @@
     <string name="visual_chord_move_right">Mover %1$s a la derecha</string>
     <string name="visual_hint">Selecciona encima de una palabra para añadir un acorde, o la letra para escribir. Arrastra un acorde para moverlo, o una sección por su asa.</string>
     <string name="visual_hint_dismiss">Ocultar este consejo</string>
+    <string name="visual_development_note">El editor Visual aún está en desarrollo, así que algunas partes pueden estar sin terminar. Lo que todavía no puede hacer se puede hacer en Texto.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte tiene los acordes de %2$s</item>
         <item quantity="other">%1$d partes tienen los acordes de %2$s</item>

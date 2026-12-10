@@ -90,6 +90,7 @@ internal fun VisualSong(
     val pasteTarget = remember(parts) { pasteTargetOf(parts.parts) }
     val typedLines = remember(shown) { typedLinesOf(shown) }
     LocalVisualHint.current?.let { hint ->
+        VisualDevelopmentNote()
         AnimatedVisibility(visible = hint.isShown) { VisualHintCard(onDismiss = hint.onDismissed) }
     }
     ReorderableSections(

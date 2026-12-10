@@ -892,6 +892,7 @@
     <string name="visual_chord_move_right">%1$s naar rechts verplaatsen</string>
     <string name="visual_hint">Selecteer boven een woord om een akkoord toe te voegen, of de woorden om te typen. Sleep een akkoord om het te verplaatsen, of een sectie aan zijn greep.</string>
     <string name="visual_hint_dismiss">Deze tip verbergen</string>
+    <string name="visual_development_note">De editor Visueel is nog in ontwikkeling, dus delen ervan kunnen onaf zijn. Wat hij nog niet kan, kan in Tekst.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>

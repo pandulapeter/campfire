@@ -17,6 +17,9 @@ workbench's `VisualSongHost`.
   as a head over what it holds (`SongBlock.contents`). A head is at most `PART_HEAD_MAX_WIDTH` wide, its pencil by its title. A head's title (`visualPartTitleOf`): a section's name, else its
   place ("Section 2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or
   text block what it is. With grids it also says what it is sung over, its times, and its groove.
+- **A note that the pane is still being worked on** (`VisualDevelopmentNote`) stands above the song in the editor, with
+  no close button, until the pane is finished: it speaks of the editor, never of the song, and names Text as the way to
+  do what the pane cannot yet.
 - **A hint** (`VisualHintCard`) stands above the first part until its close button, remembered per device
   (`UserPreferences.isVisualHintDismissed`, the editor's `LocalVisualHint`); never in read only mode.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to

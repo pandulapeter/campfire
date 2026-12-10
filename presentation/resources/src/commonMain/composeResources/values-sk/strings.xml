@@ -933,6 +933,7 @@
     <string name="visual_chord_move_right">Posunúť %1$s doprava</string>
     <string name="visual_hint">Výberom nad slovom pridáte akord, výberom slov začnete písať. Akord presuniete potiahnutím, časť potiahnutím za úchyt.</string>
     <string name="visual_hint_dismiss">Skryť tento tip</string>
+    <string name="visual_development_note">Editor „Vizuálne“ sa stále vyvíja, takže niektoré jeho časti môžu byť nedokončené. Čo ešte nevie, dá sa urobiť v zobrazení „Text“.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d časť má akordy mriežky %2$s</item>
         <item quantity="few">%1$d časti majú akordy mriežky %2$s</item>

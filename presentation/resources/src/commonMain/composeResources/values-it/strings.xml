@@ -892,6 +892,7 @@
     <string name="visual_chord_move_right">Sposta %1$s a destra</string>
     <string name="visual_hint">Seleziona sopra una parola per aggiungere un accordo, o il testo per scrivere. Trascina un accordo per spostarlo, o una sezione dalla sua maniglia.</string>
     <string name="visual_hint_dismiss">Nascondi questo suggerimento</string>
+    <string name="visual_development_note">L’editor Visivo è ancora in fase di sviluppo, quindi alcune parti potrebbero essere incomplete. Ciò che non sa ancora fare si può fare in Testo.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte ha gli accordi di %2$s</item>
         <item quantity="other">%1$d parti hanno gli accordi di %2$s</item>

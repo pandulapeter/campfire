@@ -935,6 +935,7 @@
     <string name="visual_chord_move_right">הזזת %1$s ימינה</string>
     <string name="visual_hint">בחרו מעל מילה כדי להוסיף אקורד, או את המילים כדי להקליד. גררו אקורד כדי להזיז אותו, או קטע בעזרת הידית שלו.</string>
     <string name="visual_hint_dismiss">הסתרת הטיפ</string>
+    <string name="visual_development_note">העורך החזותי עדיין בפיתוח, ולכן ייתכן שחלקים ממנו אינם גמורים. מה שהוא עדיין לא יודע לעשות אפשר לעשות ב„טקסט”.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">לחלק %1$d יש את האקורדים של %2$s</item>
         <item quantity="two">ל־%1$d חלקים יש את האקורדים של %2$s</item>
