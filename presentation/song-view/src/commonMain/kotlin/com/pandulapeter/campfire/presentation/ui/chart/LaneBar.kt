@@ -108,10 +108,11 @@ internal fun SectionBars(
                         bars.forEach { (indexInSection, bar) ->
                             val index = firstBar + indexInSection
                             val texts = remember(bar, notation) { laneBarTextsOf(bar, notation) }
-                            val layout = remember(texts, textStyle, rowWidth, metrics) {
-                                val widths = texts.map { textMeasurer.measure(text = it, style = textStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
-                                laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics)
+                            // Measured apart from the layout, which a resized window changes without changing a name.
+                            val widths = remember(texts, textStyle) {
+                                texts.map { textMeasurer.measure(text = it, style = textStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
                             }
+                            val layout = remember(widths, rowWidth, metrics) { laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics) }
                             LaneBar(
                                 modifier = placement.dimmedOncePlayed { isBarDimmed(index) },
                                 number = index + 1,
