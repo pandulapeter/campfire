@@ -109,33 +109,10 @@ class SongGrooveEditing(
      * that one offered ([naming]).
      */
     fun create(start: GrooveStart) {
-        val text = draft.current ?: return
-        val reading = draft.readingOf(text)
-        val taken = reading.heldGrooves.map { it.name } + reading.referencedGrooves
-        val tab = (start as? GrooveStart.StartingPoint)?.tab
-        println("Song groove created: ${tab?.name?.lowercase() ?: "blank"}")
-        val isSongs = reading.style == null && target.isAutomatic && reading.timeSignature == target.timeSignature
-        val startName = when (start) {
-            is GrooveStart.Blank -> start.name
-            is GrooveStart.StartingPoint -> start.choice.style.normalized().name
-        }
-        val name = numberedGrooveName(sectionGrooveName?.takeUnless { isSongs } ?: startName, taken)
-        val style = when (start) {
-            is GrooveStart.Blank -> BackingStyle(name = name, tracks = emptyList(), beats = target.timeSignature.beats, unit = target.timeSignature.unit)
-            is GrooveStart.StartingPoint -> start.choice.style.normalized().copy(name = name)
-        }
-        val choice = GrooveChoice(style = style, origin = (start as? GrooveStart.StartingPoint)?.choice?.origin, description = null)
         val step = Any()
-        when {
-            isSongs -> {
-                session.edit(null)
-                if (tab == null) session.newGroove(style.name, merge = step) else session.pick(choice, tab, merge = step)
-            }
-            target.sung != null -> session.pickForSung(target.sung, choice, tab, merge = step)
-            else -> session.pickForSections(target.environments, choice, tab, merge = step)
-        }
+        val name = session.createSongGroove(start, target, sectionGrooveName, merge = step) ?: return
         namingStep = step
-        _naming.value = style.name
+        _naming.value = name
     }
 
     /**
