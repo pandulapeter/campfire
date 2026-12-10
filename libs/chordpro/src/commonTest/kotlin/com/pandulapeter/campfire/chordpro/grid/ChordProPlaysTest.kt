@@ -106,4 +106,24 @@ class ChordProPlaysTest {
         val plays = plays("{start_of_grid: A}", bars, "{end_of_grid}", "", "{x_campfire_over: name=\"A\" times=\"16\"}", "[C]One")
         assertEquals(MAX_BARS, plays.last().bars.size)
     }
+
+    @Test
+    fun `a grid plays every pass at its place and one pass per time where a section is sung over it`() {
+        val plays = plays(
+            "{start_of_grid: Riff}", "|: G . . C | . . G D |", "| D . . G | . . D . :|", "{end_of_grid}",
+            "", "{x_campfire_over: Riff}", "[G]One",
+            "", "{x_campfire_over: name=\"Riff\" times=\"2\"}", "[G]Two",
+        )
+        assertEquals(listOf(8, 4, 8), plays.map { it.bars.size })
+        assertEquals(plays.first().bars.take(4), plays[1].bars)
+        assertEquals(plays.first().bars, plays[2].bars)
+    }
+
+    @Test
+    fun `a count after a grid makes as many passes and a grid with repeats of its own is one pass`() {
+        val counted = plays("{start_of_grid: A}", "|: C | G :| x3", "{end_of_grid}", "", "{x_campfire_over: A}", "[C]One")
+        assertEquals(listOf(6, 2), counted.map { it.bars.size })
+        val inner = plays("{start_of_grid: A}", "| C |: G :| F |", "{end_of_grid}", "", "{x_campfire_over: A}", "[C]One")
+        assertEquals(listOf(4, 4), inner.map { it.bars.size })
+    }
 }

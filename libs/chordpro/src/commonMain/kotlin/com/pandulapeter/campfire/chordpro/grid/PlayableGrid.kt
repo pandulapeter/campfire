@@ -39,8 +39,19 @@ public data class PlayableGrid(
     val bars: List<GridPlayedBar>,
     /** Whether its start line hides it ([ChordProLine.Grid.isHidden]): it plays only where a lyric section is sung over it. */
     val isHidden: Boolean = false,
+    /**
+     * The bars of one pass of the grid, what a lyric section sung over it plays per `times`: the first of the passes its
+     * outer repeat signs or count say (`GridSectionPasses.passesOf`: `|: … :|` is two), or [bars] whole where the grid
+     * writes its repeats otherwise (one inside it, a volta), which no number of passes says.
+     */
+    val pass: List<GridPlayedBar> = bars,
 )
 
 /** [PlayableGrid.bars] played [times] times in a row, cut at the most bars a grid is heard for. */
-internal fun PlayableGrid.barsPlayed(times: Int): List<GridPlayedBar> =
-    if (times <= 1) bars else List(times) { bars }.asSequence().flatten().take(ChordProGridPlayback.MAX_BARS).toList()
+internal fun PlayableGrid.barsPlayed(times: Int): List<GridPlayedBar> = bars.repeated(times)
+
+/** [times] passes of the grid ([PlayableGrid.pass]) in a row, cut at the most bars a grid is heard for. */
+internal fun PlayableGrid.passesPlayed(times: Int): List<GridPlayedBar> = pass.repeated(times)
+
+private fun List<GridPlayedBar>.repeated(times: Int) =
+    if (times <= 1) this else List(times) { this }.asSequence().flatten().take(ChordProGridPlayback.MAX_BARS).toList()

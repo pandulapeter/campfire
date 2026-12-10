@@ -22,7 +22,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   a grid played where it is written. With [PlayableGrid.environment] it names the play, so a grid played twice lights
  *   only where it is heard.
  * @param groove The groove the section's directive names (`backing`), or null where it names none or [sung] is null.
- * @param times How many times [grid] plays here in a row: the section's directive's `times`, 1 for a grid at its place.
+ * @param times How many passes of [grid] ([PlayableGrid.pass]) play here in a row: the section's directive's `times`, 1 for
+ *   a grid at its place, which plays as written, every pass of it.
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
  *   grid's own ([PlayableGrid.tempo]) at its place, the one in force at a sung section's. Its time signature is always
  *   its grid's ([PlayableGrid.time]), the bars being the grid's.
@@ -36,10 +37,11 @@ public data class SongPlay(
 ) {
 
     /**
-     * The bars the play holds, in the order they are heard: [grid]'s heard bars [times] times, at most a grid's most
-     * heard bars. What every consumer reads, so that a bar's index here is the one a section's chords are matched by.
+     * The bars the play holds, in the order they are heard: at its place [grid]'s heard bars [times] times, sung over it
+     * [times] of its passes, at most a grid's most heard bars. What every consumer reads, so that a bar's index here is
+     * the one a section's chords are matched by.
      */
-    public val bars: List<GridPlayedBar> = grid.barsPlayed(times)
+    public val bars: List<GridPlayedBar> = if (sung == null) grid.barsPlayed(times) else grid.passesPlayed(times)
 }
 
 /** The one order a song's grids are heard in, which the backing's loop, the song's screen, and the chord lane all read. */

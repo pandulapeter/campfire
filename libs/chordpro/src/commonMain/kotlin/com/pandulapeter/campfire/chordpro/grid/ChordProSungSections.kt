@@ -54,7 +54,7 @@ public object ChordProSungSections {
                 sungOver = sungOver,
                 grid = sungOver?.let { ChordProPlays.environmentNamed(song, it.name) },
                 matchingGrids = grids.mapNotNull { grid ->
-                    (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.barsPlayed(it)) }?.let { MatchingGrid(grid.environment, it) }
+                    (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.passesPlayed(it)) }?.let { MatchingGrid(grid.environment, it) }
                 },
                 gridsBefore = seenGrids.size,
                 block = block,

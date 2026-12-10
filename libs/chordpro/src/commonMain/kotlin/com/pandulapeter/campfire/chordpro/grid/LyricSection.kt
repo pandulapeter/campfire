@@ -22,9 +22,10 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * @param lines The chords of each of its lines that have any, in order, as written (annotations and marks left out).
  * @param sungOver What its `{x_campfire_over}` says, or null where it has none.
  * @param grid The environment of the grid [sungOver] names, or null where it names none that is there.
- * @param matchingGrids The song's grids (hidden ones included) whose chord changes, played some times in a row, are
+ * @param matchingGrids The song's grids (hidden ones included) whose chord changes, some passes of it in a row
+ *   ([PlayableGrid.pass]), are
  *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, in the order the
- *   file writes them, each with the fewest times it must play.
+ *   file writes them, each with the fewest passes it must play.
  * @param gridsBefore How many of the song's grids are written before it, which places it among them in the song's order.
  * @param block Where it stands among the top-level blocks of the song `ChordProParser.parse` reads of the text: its first
  *   piece, or the recall: what a viewer names it by as it names the song's sections.
@@ -44,7 +45,7 @@ public data class LyricSection(
 
 /**
  * A grid a lyric section can be sung over with its chords lit ([LyricSection.matchingGrids]): its [environment], played
- * [times] times in a row, the fewest from 1 to [MAX_TIMES] for which the section's chords match its changes: what a
+ * [times] passes in a row ([PlayableGrid.pass]), the fewest from 1 to [MAX_TIMES] for which the section's chords match its changes: what a
  * suggestion writes as the directive's `times`.
  */
 public data class MatchingGrid(val environment: Int, val times: Int) {
