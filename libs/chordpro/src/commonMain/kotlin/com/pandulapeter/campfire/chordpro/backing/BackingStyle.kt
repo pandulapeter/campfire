@@ -25,6 +25,9 @@ package com.pandulapeter.campfire.chordpro.backing
  *   what a later one wrote.
  * @param writtenLines The lines the style is written as (its start line, its track lines as the file holds them, and its
  *   end line, written where the file left the block open), kept only for a style that [needsNewerVersion], which every copy writes verbatim; null for any other.
+ * @param otherLines The lines of its block that are neither its start, track, fill, nor end line, as written, in order:
+ *   a later version's `x_campfire_` directives and `#` lines inside a closed block, which every copy writes after its
+ *   tracks.
  */
 public data class BackingStyle(
     val name: String,
@@ -34,6 +37,7 @@ public data class BackingStyle(
     val swing: Int = STRAIGHT,
     val attributes: List<String> = emptyList(),
     val writtenLines: List<String>? = null,
+    val otherLines: List<String> = emptyList(),
 ) {
 
     /** The features its `requires` attribute names (`requires="tuplets,velocity"`), which a reader must know to play it. */
@@ -48,11 +52,11 @@ public data class BackingStyle(
     val needsNewerVersion: Boolean get() = requiredFeatures.any { it !in KNOWN_FEATURES }
 
     /**
-     * Whether this version reads every part of the style: no attribute of the style line ([attributes]), instrument, or
-     * step it keeps unread. Only such a style may be replaced by the id of a built-in equal to it, since the id keeps
+     * Whether this version reads every part of the style: no attribute of the style line ([attributes]), line of its block
+     * ([otherLines]), instrument, or step it keeps unread. Only such a style may be replaced by the id of a built-in equal to it, since the id keeps
      * nothing of what this version could not read.
      */
-    val isFullyRead: Boolean get() = attributes.isEmpty() && tracks.all { it.isFullyRead }
+    val isFullyRead: Boolean get() = attributes.isEmpty() && otherLines.isEmpty() && tracks.all { it.isFullyRead }
 
     /**
      * The style as the file holds it once written: what [ChordProBacking.stylesIn] reads back from what

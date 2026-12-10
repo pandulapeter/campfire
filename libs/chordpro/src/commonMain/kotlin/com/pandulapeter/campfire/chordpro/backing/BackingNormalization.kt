@@ -29,6 +29,7 @@ internal object BackingNormalization {
             unit = if (isReadableTime) style.unit else BackingStyle.DEFAULT_UNIT,
             swing = style.swing.coerceIn(BackingStyle.STRAIGHT, BackingStyle.MAX_SWING),
             attributes = style.attributes.map { it.trim() }.filter { it.isNotEmpty() },
+            otherLines = style.otherLines,
         )
         // The lines as written are kept only for a style read only, which is written as them; any other is written anew.
         return if (normalized.needsNewerVersion) normalized.copy(writtenLines = style.writtenLines) else normalized

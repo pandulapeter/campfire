@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.backing
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -89,5 +90,76 @@ class GrooveBlockTest {
         val named = ChordProBacking.stylesIn("{x_campfire_start_of_groove: name=\"A\" time=\"3/4\"}\n$kick\n$end").single()
         assertEquals("" to listOf("name=\"A\""), named.name to named.attributes)
         assertTrue(ChordProBacking.mayDefineStyles(lines(start, kick, end)))
+    }
+
+    private val accent = "{x_campfire_accent: kick 1 3}"
+    private val block = lines("{title: T}", "", "[G]Words", "", start, kick, accent, end)
+    private val requiresStart = "{x_campfire_start_of_groove: label=\"A\" requires=\"accents\"}"
+    private val requires = lines("{title: T}", "", "[G]Words", "", requiresStart, kick, accent, end)
+
+    @Test
+    fun `a later version’s line inside a closed block moves with it to the top`() {
+        listOf(block to start, requires to requiresStart).forEach { (text, startLine) ->
+            listOf(ChordProBacking.withGroovesAtTop(text), ChordProPrettifier.prettify(text)).forEach { moved ->
+                val top = moved.lines().indexOf(startLine)
+                assertTrue(top in 1..2)
+                assertEquals(listOf(startLine, kick, accent, end), moved.lines().subList(top, top + 4))
+                assertEquals(1, moved.split("x_campfire_accent").size - 1)
+            }
+        }
+        val commented = block.replace(accent, "# a note")
+        assertEquals(listOf(start, kick, "# a note", end), ChordProBacking.withGroovesAtTop(commented).lines().subList(1, 5))
+    }
+
+    @Test
+    fun `a later version’s line inside a closed block is removed and replaced with it`() {
+        assertFalse("x_campfire_accent" in ChordProBacking.withoutStyle(block, "A"))
+        val other = BackingStyle("B", ChordProBacking.stylesIn(block).single().tracks)
+        assertFalse("x_campfire_accent" in ChordProBacking.withStyleReplaced(block, "A", other))
+    }
+
+    @Test
+    fun `a later version’s line inside a closed block is read and written with the groove`() {
+        assertEquals(listOf(requiresStart, kick, accent, end), ChordProBacking.stylesIn(requires).single().writtenLines)
+        assertEquals(listOf(requiresStart, kick, accent, end), ChordProBacking.linesOf(ChordProBacking.stylesIn(requires).single()))
+        val style = ChordProBacking.stylesIn(block).single()
+        assertEquals(listOf(accent), style.otherLines)
+        assertFalse(style.isFullyRead)
+        assertEquals(listOf(start.replace("}", " time=\"4/4\"}"), kick, accent, end), ChordProBacking.linesOf(style))
+        assertEquals(block, ChordProBacking.withStyle(block, style))
+        assertTrue(ChordProBacking.grooveLineIndicesIn(block).contains(6))
+    }
+
+    @Test
+    fun `lyrics and a groove line inside a closed block stay the song’s`() {
+        assertEquals("[G]Words", ChordProBacking.withoutStyle(lines(start, kick, "[G]Words", end), "A"))
+        assertEquals("{x_campfire_groove: B}", ChordProBacking.withoutStyle(lines(start, kick, "{x_campfire_groove: B}", end), "A"))
+    }
+
+    @Test
+    fun `a block left open owns no line but its start and track lines`() {
+        assertEquals("{x_campfire_accent: kick 1}", ChordProBacking.withoutStyle(lines(start, "{x_campfire_track: kick: x}", "{x_campfire_accent: kick 1}"), "A"))
+    }
+
+    @Test
+    fun `a groove written over a block of its name brings its own other lines`() {
+        val plain = block.replace("\n$accent", "")
+        val withAccent = ChordProBacking.stylesIn(block).single()
+        val written = ChordProBacking.withStyle(plain, withAccent)
+        assertEquals(listOf(accent), ChordProBacking.stylesIn(written).single().otherLines)
+        assertEquals(written, ChordProBacking.withStyle(written, withAccent))
+        assertFalse("x_campfire_accent" in ChordProBacking.withStyle(block, ChordProBacking.stylesIn(plain).single()))
+        val open = plain.removeSuffix("\n$end")
+        val writtenOpen = ChordProBacking.withStyle(open, withAccent)
+        assertEquals(listOf(accent), ChordProBacking.stylesIn(writtenOpen).single().otherLines)
+        assertEquals(writtenOpen, ChordProBacking.withStyle(writtenOpen, withAccent))
+    }
+
+    @Test
+    fun `a directive inside an abc tune is never a block’s`() {
+        val tune = lines("{start_of_abc}", "{x_campfire_note: x}", "{end_of_abc}")
+        val text = lines(start, tune, "{x_campfire_track: kick: x}", end)
+        assertEquals(emptyList(), ChordProBacking.stylesIn(text).single().otherLines)
+        assertEquals(tune, ChordProBacking.withoutStyle(text, "A"))
     }
 }

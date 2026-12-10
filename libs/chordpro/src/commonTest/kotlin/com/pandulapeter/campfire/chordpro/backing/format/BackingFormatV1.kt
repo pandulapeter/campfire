@@ -69,8 +69,8 @@ internal object BackingFormatV1 {
 
     /**
      * What a later version may write that this one reads only in part: an unknown attribute, an unknown token, a modified
-     * token, a group, an unknown instrument, a track's attributes, an unknown `x_campfire_` directive, and a groove line
-     * in an environment this version plays nothing of.
+     * token, a group, an unknown instrument, a track's attributes, an unknown directive inside the groove's block, an
+     * unknown `x_campfire_` directive beside it, and a groove line in an environment this version plays nothing of.
      */
     const val LATER = """{x_campfire_groove: Later}
 {x_campfire_start_of_groove: label="Later" time="4/4" humanize="0.2"}
@@ -78,6 +78,7 @@ internal object BackingFormatV1 {
 {x_campfire_track: hat:   x x (x x x) x x x x x}
 {x_campfire_track: sitar: R . . . 5 . . .}
 {x_campfire_track: bass:  R . . . 5 . . . ; octave="-1" volume="0.8"}
+{x_campfire_accent: kick 1 3}
 {x_campfire_end_of_groove}
 {x_campfire_future: label="Later"}
 

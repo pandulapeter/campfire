@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 
 /**
@@ -65,7 +66,7 @@ public object ChordProBacking {
     }
 
     /**
-     * Every line of [text] outside its styles (their start, track, and end lines), trimmed, blank ones left out: what tells
+     * Every line of [text] outside its styles (every line of each block: its start, track, fill, other, and end lines), trimmed, blank ones left out: what tells
      * apart two files of equal styles, a line a later version wrote among them included.
      */
     public fun linesBesideStyles(text: String): List<String> {
@@ -75,14 +76,15 @@ public object ChordProBacking {
 
     /**
      * [style] as the lines of a new style, normalized: its start line, its tracks with their steps aligned in one column,
-     * and its end line; a style read only ([BackingStyle.needsNewerVersion]) as the lines it was read from, its start line
+     * its other lines ([BackingStyle.otherLines]), and its end line; a style read only ([BackingStyle.needsNewerVersion]) as the lines it was read from, its start line
      * renamed where its name changed.
      */
     public fun linesOf(style: BackingStyle): List<String> {
         val normalized = style.normalized()
         normalized.writtenLines?.takeIf { it.isNotEmpty() }?.let { written -> return writtenLinesOf(written, normalized.name) }
         val column = (normalized.tracks.maxOfOrNull(BackingTrackLines::headerEnd) ?: 0) + 1
-        return listOf(BackingStyleLines.write(normalized)) + normalized.tracks.map { BackingTrackLines.write(it, column) } + BackingStyleLines.END_LINE
+        return listOf(BackingStyleLines.write(normalized)) + normalized.tracks.map { BackingTrackLines.write(it, column) } +
+            normalized.otherLines + BackingStyleLines.END_LINE
     }
 
     /**
@@ -96,8 +98,11 @@ public object ChordProBacking {
      * its own column, and one left unmatched is dropped. The track lines kept are then put in the style's order among
      * the places they stand in, and a track left over goes in its column right after the line of the track before it
      * in the style (before the first track line, or after the start line, where none is before it). Every other line is
-     * kept, the end line and its absence included, so a style that did not change leaves the text as it was, byte for
-     * byte.
+     * kept, the end line and its absence and the block's other lines ([BackingStyle.otherLines]) included, so a style that
+     * did not change leaves the text as it was, byte for byte. Where the style carries other lines than the block holds (a
+     * style read from another text: a library groove picked into a song, a song's groove saved over a library file), or
+     * is read only, the block is rewritten whole instead, as [linesOf] writes it, so that it holds the style's own lines
+     * and none of the old block's.
      */
     public fun withStyle(text: String, style: BackingStyle): String {
         val normalized = style.normalized()
@@ -107,9 +112,9 @@ public object ChordProBacking {
         // A style this version cannot read is never rewritten by it; one written in its place goes in whole, as written.
         if (block.style.needsNewerVersion) return text
         val edit = BackingEdit()
-        if (normalized.writtenLines != null) {
+        if (normalized.writtenLines != null || normalized.otherLines != block.style.otherLines) {
             edit.replace(block.styleLine, linesOf(normalized))
-            (block.trackLines + listOfNotNull(block.endLine)).forEach { edit.replace(it, newLine = null) }
+            block.lines.filter { it !== block.styleLine }.forEach { edit.replace(it, newLine = null) }
             return edit.applyTo(text)
         }
         val header = block.style
@@ -216,8 +221,8 @@ public object ChordProBacking {
     }
 
     /**
-     * [text] without the styles named [name] (as [BackingStyle.normalized] writes it): each one's start, track, and end
-     * lines taken out, every other line kept as written. Every style of the name goes, not the first alone, since a
+     * [text] without the styles named [name] (as [BackingStyle.normalized] writes it): every line of each block (its
+     * start, track, fill, other, and end lines) taken out, every other line kept as written. Every style of the name goes, not the first alone, since a
      * later one would otherwise take its place, and a second call remove that too. Every groove line naming it goes as
      * well, the song's and the sections', so that neither the song nor a section ever plays a built-in of that id instead
      * by surprise; the caller names the next style.
@@ -258,7 +263,10 @@ public object ChordProBacking {
         return ChordProLines.splitLines(edit.applyTo(written.joinToString("\n")))
     }
 
-    /** [text] without the styles named [name], every groove line naming one (the song's and the sections') naming [newName]. */
+    /**
+     * [text] without the styles named [name] (every line of each block: its start, track, fill, other, and end lines), every
+     * groove line naming one (the song's and the sections') naming [newName].
+     */
     private fun withNamesMoved(text: String, name: String, newName: String): String {
         val from = BackingNormalization.name(name)
         val to = BackingNormalization.name(newName)
@@ -284,11 +292,14 @@ public object ChordProBacking {
 
     /**
      * The index of every line of [text] (split as [newGrooveLineIndexIn] splits it) that writes a groove: each
-     * start, end, track, and fill line, a track or fill line outside every block among them, every line of one written
-     * over several.
+     * start, end, track, and fill line, a track or fill line outside every block among them, and the other lines a closed
+     * block holds, every line of one written over several.
      */
-    public fun grooveLineIndicesIn(text: String): Set<Int> = ChordProLineScanner.read(text)
-        .filter { it.directive?.name.let { name -> name == GROOVE_START || name == GROOVE_END || BackingTrackLines.isTrackLine(name) } }
+    public fun grooveLineIndicesIn(text: String): Set<Int> = (
+        ChordProLineScanner.read(text)
+            .filter { it.directive?.name.let { name -> name == GROOVE_START || name == GROOVE_END || BackingTrackLines.isTrackLine(name) } } +
+            blocksIn(text).asSequence().flatMap { it.otherLines }
+        )
         .flatMap { line -> line.index until line.index + line.writtenLines.size }
         .toSet()
 
@@ -298,7 +309,8 @@ public object ChordProBacking {
     }
 
     /**
-     * [text] with every groove written below the directives the song opens with moved up to where a new one is written
+     * [text] with every groove written below the directives the song opens with (every line of its block: its start,
+     * track, fill, other, and end lines) moved up to where a new one is written
      * ([withStyle]: never inside a block left open at their end), in the order they stood, each as written and closed by an
      * end line where it was left open, so that it takes no line after it at its new place; the grooves at the top stay
      * where they are. What the editor's prettify does to a file's grooves, never an unrelated edit, which leaves a block
@@ -330,13 +342,14 @@ public object ChordProBacking {
     }
 
     /**
-     * A style as written: its start line, what that says, the track and fill lines after it, and the end line closing it,
-     * null where it was left open; [lastIndex] is the last written line it reaches, up to the next start line or past the
+     * A style as written: its start line, what that says, the track and fill lines after it, its [otherLines] (a later
+     * version's lines inside a closed block, [isOtherLine]), and the end line closing it, null where it was left open; [lastIndex] is the last written line it reaches, up to the next start line or past the
      * text's end for one left open.
      */
     private class Block(
         val styleLine: ChordProLineScanner.ScannedLine,
         val trackLines: List<ChordProLineScanner.ScannedLine>,
+        val otherLines: List<ChordProLineScanner.ScannedLine>,
         val endLine: ChordProLineScanner.ScannedLine?,
         val lastIndex: Int,
     ) {
@@ -346,8 +359,8 @@ public object ChordProBacking {
         /** The name the style is found by: the written one as a writer would write it, whoever typed the line. */
         val name = BackingNormalization.name(header.name)
 
-        /** Every line of the block: its start line, its track and fill lines, and its end line. */
-        val lines = listOf(styleLine) + trackLines + listOfNotNull(endLine)
+        /** Every line of the block, in the order written: its start line, its track, fill, and other lines, and its end line. */
+        val lines = (listOf(styleLine) + trackLines + otherLines + listOfNotNull(endLine)).sortedBy { it.index }
 
         /** The block as written, closed by an end line where it was left open. */
         val writtenLines = lines.flatMap { it.writtenLines } + listOfNotNull(BackingStyleLines.END_LINE.takeIf { endLine == null })
@@ -359,6 +372,7 @@ public object ChordProBacking {
             unit = header.unit,
             swing = header.swing,
             attributes = header.otherAttributes,
+            otherLines = otherLines.flatMap { it.writtenLines },
         ).let { style -> if (style.needsNewerVersion) style.copy(writtenLines = writtenLines) else style }
     }
 
@@ -366,24 +380,43 @@ public object ChordProBacking {
         val blocks = mutableListOf<Block>()
         var styleLine: ChordProLineScanner.ScannedLine? = null
         var trackLines = mutableListOf<ChordProLineScanner.ScannedLine>()
+        var otherLines = mutableListOf<ChordProLineScanner.ScannedLine>()
         ChordProLineScanner.read(text).forEach { line ->
             val name = line.directive?.name
             when {
+                // A block left open owns no other line, since it may reach across the song's lyrics to the text's end.
                 name == GROOVE_START -> {
-                    styleLine?.let { blocks += Block(it, trackLines, endLine = null, lastIndex = line.index - 1) }
+                    styleLine?.let { blocks += Block(it, trackLines, otherLines = emptyList(), endLine = null, lastIndex = line.index - 1) }
                     styleLine = line
                     trackLines = mutableListOf()
+                    otherLines = mutableListOf()
                 }
                 // One with no block open is kept and means nothing.
                 name == GROOVE_END -> styleLine?.let {
-                    blocks += Block(it, trackLines, endLine = line, lastIndex = line.index + line.writtenLines.size - 1)
+                    blocks += Block(it, trackLines, otherLines, endLine = line, lastIndex = line.index + line.writtenLines.size - 1)
                     styleLine = null
                 }
                 // One outside every block belongs to none.
                 BackingTrackLines.isTrackLine(name) -> if (styleLine != null) trackLines += line
+                isOtherLine(line) -> if (styleLine != null) otherLines += line
             }
         }
-        styleLine?.let { blocks += Block(it, trackLines, endLine = null, lastIndex = Int.MAX_VALUE) }
+        styleLine?.let { blocks += Block(it, trackLines, otherLines = emptyList(), endLine = null, lastIndex = Int.MAX_VALUE) }
         return blocks
     }
+
+    /**
+     * Whether [line], standing inside a block, is the block's beyond its tracks: a `#` line, or a directive of a later
+     * version's (its name, a selector suffix kept, starting with `x_campfire_`), but a groove, over, or hidden line, which
+     * is the song's or a section's by where it stands, and never a line of an environment handed to another program, whose
+     * text it is. Lyrics and standard directives are the song's wherever a hand edit puts them.
+     */
+    private fun isOtherLine(line: ChordProLineScanner.ScannedLine): Boolean {
+        if (line.isDelegated) return false
+        if (line.isSourceComment) return true
+        val name = line.directive?.name ?: return false
+        return name.startsWith(X_CAMPFIRE_PREFIX) && name != GROOVE && name != OVER && name != HIDDEN
+    }
+
+    private const val X_CAMPFIRE_PREFIX = "x_campfire_"
 }

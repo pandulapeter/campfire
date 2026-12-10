@@ -64,9 +64,17 @@ it names that groove as in use (see "Where custom data goes"). There is no `{met
 ### `{x_campfire_start_of_groove: <attributes>}` … `{x_campfire_end_of_groove}`
 
 A groove block: every `{x_campfire_track}` and `{x_campfire_fill}` line between its start line and its end line,
-wherever it stands, is one of its tracks or fills. A track or fill line outside every block belongs to none and plays
-nothing. A block left open ends at the next start line or the end of the file; an end line with no block open means
-nothing. Writers always write the end line.
+wherever it stands, is one of its tracks or fills. Every other directive line between them whose name starts with
+`x_campfire_` (in any case, a selector suffix included: `{x_campfire_accent-guitar: …}`), but a
+`{x_campfire_groove}`, `{x_campfire_over}`, or `{x_campfire_hidden}` line, which are read by where they stand, and
+every `#` line belong to the block too, unless they stand inside an environment handed to another program
+(`{start_of_abc}`, `{start_of_ly}`, `{start_of_svg}`, `{start_of_textblock}`), whose text they are. They are a
+later version's, kept as written (a line continued by a backslash whole) and carried with the block wherever it is
+moved, copied, or removed. A copy writes them after its tracks, so a later version never relies on their place
+among the tracks. Any other line between them (lyrics, a standard directive, `{meta: …}`) is the song's and stays
+where it is, and so is a line above the start line. A track or fill line outside every block belongs to none and
+plays nothing. A block left open ends at the next start line or the end of the file, and holds its track and fill
+lines alone; an end line with no block open means nothing. Writers always write the end line.
 
 | Attribute | Value | Default |
 |---|---|---|
@@ -210,13 +218,13 @@ and nothing else does: renaming the groove rewrites every such line, and removin
 
 - A song (`*.cho`) may hold any number of grooves, wherever they stand; its groove lines name the ones it plays.
 - A groove of the library (`library/grooves/*.groove`) holds exactly one groove block: its start line, its track and
-  fill lines, and its end line.
+  fill lines, any other line a later version writes inside it, and its end line.
 
 ## Rules for writers
 
 - **Never drop or reorder what you cannot read.** An unknown attribute, step token, instrument, track attribute, or
-  directive is kept as written, through every edit, copy, meter change, and rename. Only the lines an edit changes are
-  rewritten.
+  directive is kept as written, through every edit, copy, meter change, and rename. A directive inside a groove block
+  travels with the block. Only the lines an edit changes are rewritten.
 - **A change must degrade to "plays less".** A reader that does not know a new feature plays the groove with fewer
   sounds, never wrong ones. A change that cannot degrade so names a `requires` feature, which makes an older reader keep
   the groove exactly as written, read only, and play the automatic groove in its place; or it takes a new directive name,

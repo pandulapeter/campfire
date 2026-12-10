@@ -36,7 +36,9 @@ body's start, and it splits no section wherever it stands.
 - A style is a block: `{x_campfire_start_of_groove: label="…" time="3/4"}`, then every `{x_campfire_track}` and
   `{x_campfire_fill}` line, wherever they stand, up to `{x_campfire_end_of_groove}`. A block left open ends at the next
   start line or the text's end; an end line with no block open, and a track or fill line outside every block, belong to
-  none and are left alone (`ChordProProblems` marks the latter). The start line's value is attributes as ChordPro
+  none and are left alone (`ChordProProblems` marks the latter). Inside a closed block, an `x_campfire_` line that is
+  none of the groove, over, and hidden lines, and a `#` line, is the block's too (`BackingStyle.otherLines`): moved,
+  removed, and copied with it, written after the tracks by a copy; a block left open owns none. The start line's value is attributes as ChordPro
   writes them, a value quoted or bare (up to whitespace); a value that is not all quoted attributes and has no `label`
   is the name, so `6=8 feel` and `Rock = Pop` stay names (`BackingStyleLines.attributesOf`, which
   `{x_campfire_over}` reads its `label` with too).
@@ -86,7 +88,7 @@ body's start, and it splits no section wherever it stands.
 - `withStyleRenamed` rewrites the `label` of every start line of the name, where it stands (a bare-name line becomes
   `label="…"`), so a shadowed one never takes the old name's place, and every groove line naming that style. A new name that is empty or already a
   style's changes nothing, so a rename never hides one style behind another.
-- `withoutStyle` takes out every style of the name (start, track, and end lines), so a shadowed one never takes its place,
+- `withoutStyle` takes out every style of the name (every line of its block), so a shadowed one never takes its place,
   and every groove line naming it, so nothing falls to a built-in of that id by
   surprise. `withStyleReplaced` puts another style wherever one played, `withStyleReferenced` a built-in's id.
 - `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`); `atResolution`
@@ -109,7 +111,7 @@ The first release reads every file a version after it writes, so **an app never 
 - An unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument plays
   muted and is written back as it was, its steps moved by beats on a meter change as any track's (a refit fills it with
   holds, which cost a drum nothing).
-- The model carries all of it, so a copy (a groove picked into a song, a song's groove offered in the picker) keeps it,
+- The model carries all of it, a line a later version writes inside a block among it (`otherLines`), so a copy (a groove picked into a song, a song's groove offered in the picker) keeps it,
   a save over a groove file changes only the lines that differ (`withStyle` over the file's text, so a line of a later
   version beside the style stays), and only a style that `isFullyRead` is ever replaced by a built-in's id; an import
   tells grooves apart by it and by `linesBesideStyles`.
