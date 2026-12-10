@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
-import kotlin.math.abs
 
 /**
  * Where a page following its backing ([BackingFollowEffect]) moves a scroll at [scroll], [viewport] long and at most
@@ -49,13 +48,4 @@ internal fun backingFollowTargetOf(
     return target.coerceIn(0, maxValue.coerceAtLeast(0)).takeIf { it != scroll }
 }
 
-/**
- * How long a following move of [distance] takes on a screen [viewport] long: as a pedal's step does, slow enough to be
- * followed by eyes on the song, a screen's worth at most [FOLLOW_MILLIS_PER_SCREEN] and none quicker than [MIN_FOLLOW_MILLIS].
- */
-internal fun backingFollowMillisOf(distance: Int, viewport: Int) =
-    if (viewport > 0) (FOLLOW_MILLIS_PER_SCREEN * abs(distance) / viewport).coerceIn(MIN_FOLLOW_MILLIS, FOLLOW_MILLIS_PER_SCREEN) else MIN_FOLLOW_MILLIS
-
 private const val READ_UNTIL_QUARTERS = 3
-private const val FOLLOW_MILLIS_PER_SCREEN = 700
-private const val MIN_FOLLOW_MILLIS = 400

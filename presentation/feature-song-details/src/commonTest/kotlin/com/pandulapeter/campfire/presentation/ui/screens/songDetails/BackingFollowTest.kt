@@ -90,10 +90,4 @@ internal class BackingFollowTest {
 
     @Test
     fun `in one column the song’s top is never scrolled past`() = assertNull(continuous(line(20), scroll = 0))
-
-    @Test
-    fun `a move takes as long as a pedal’s step`() {
-        assertEquals(400, backingFollowMillisOf(distance = 10, viewport = 400))
-        assertEquals(700, backingFollowMillisOf(distance = -4_000, viewport = 400))
-    }
 }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.heardLine
+import com.pandulapeter.campfire.presentation.ui.songView.pedalStepMillisOf
 import com.pandulapeter.campfire.presentation.ui.songView.pieceOf
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -81,7 +82,7 @@ internal fun BackingFollowEffect(
             ) ?: return@collect
             isMoving = true
             try {
-                val millis = backingFollowMillisOf(target - scrollState.value, scrollState.viewportSize)
+                val millis = pedalStepMillisOf(target - scrollState.value, scrollState.viewportSize)
                 scrollState.animateScrollTo(target, tween(durationMillis = millis, easing = FastOutSlowInEasing))
             } catch (exception: CancellationException) {
                 // A reader's own scroll takes the scroll from this move, which is then theirs to suspend following by;

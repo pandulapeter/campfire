@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.pedalStepMillisOf
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
@@ -17,7 +18,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlin.math.abs
 
 /**
  * Steps the song scrolled by [scrollState] from one stop to the next or the previous one, through the [SongRows.stepOffsets]
@@ -103,11 +103,7 @@ internal class SongStepper(
         val target = stepTargetFrom(from ?: origin, direction) ?: return
         stepTarget = target
         try {
-            // Slow and even, for a reader whose eyes are on the song while it moves: a screen's worth takes as long as
-            // STEP_DURATION_PER_SCREEN, and no step is quicker than MIN_STEP_DURATION, so a short one is still seen to move.
-            val distance = abs(target - scrollState.value)
-            val viewport = scrollState.viewportSize
-            val duration = if (viewport > 0) (STEP_DURATION_PER_SCREEN * distance / viewport).coerceIn(MIN_STEP_DURATION, STEP_DURATION_PER_SCREEN) else MIN_STEP_DURATION
+            val duration = pedalStepMillisOf(target - scrollState.value, scrollState.viewportSize)
             scrollState.animateScrollTo(target, tween(durationMillis = duration, easing = FastOutSlowInEasing))
         } finally {
             if (stepTarget == target) stepTarget = null
@@ -121,6 +117,3 @@ internal class SongStepper(
         return if (direction < 0) previousStepTarget(from, rows, viewport, window, scrollState.maxValue) else nextStepTarget(from, rows, viewport, window, scrollState.maxValue)
     }
 }
-
-private const val STEP_DURATION_PER_SCREEN = 700
-private const val MIN_STEP_DURATION = 400
