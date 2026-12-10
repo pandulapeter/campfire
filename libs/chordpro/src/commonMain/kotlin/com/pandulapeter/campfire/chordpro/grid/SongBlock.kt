@@ -31,6 +31,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   (a paragraph, a Campfire 3 heading, a recall).
  * @param grids The environment of every grid it holds, in order.
  * @param lines Its lyric lines, and the blank lines between them, in order.
+ * @param isLyricSection Whether it is a section of lyrics a player may rename, type into, and add lines to: never a recall
+ *   or an environment handed to another program (`abc`, `ly`, `svg`, `textblock`), which is never renamed.
  */
 public data class SongBlock(
     val section: Int?,
@@ -44,6 +46,7 @@ public data class SongBlock(
     val environment: String?,
     val grids: List<Int>,
     val lines: List<SongBlockLine>,
+    val isLyricSection: Boolean = true,
 )
 
 /**

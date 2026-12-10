@@ -241,4 +241,13 @@ class ChordProSongBlocksTest {
         val recall = ChordProSongBlocks.withBlockRenamed(continued, block = 1, environment = "chorus", label = "Again")
         assertEquals(text("{start_of_verse: Verse \\", "  one}", "Words", "{end_of_verse}", "", "{chorus: Again}"), recall)
     }
+
+    @Test
+    fun `a block handed to another program is never renamed and says it is no lyric section`() {
+        listOf("abc", "ly", "svg", "textblock").forEach { environment ->
+            val delegated = text("{start_of_$environment}", "X:1", "{end_of_$environment}", "", "{start_of_verse}", "Words", "{end_of_verse}", "", "{chorus}")
+            assertEquals(delegated, ChordProSongBlocks.withBlockRenamed(delegated, block = 0, environment = "chorus", label = null), environment)
+            assertEquals(listOf(false, true, false), ChordProSongBlocks.blocksOf(delegated).map { it.isLyricSection }, environment)
+        }
+    }
 }

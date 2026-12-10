@@ -39,6 +39,7 @@ public object ChordProSongBlocks {
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
         val sections = groups.mapIndexed { index, group ->
             val first = song.blocks[group.blocks.first()] as ChordProBlock.Section
+            val environment = if (group.isExplicit) scanned.getOrNull(scannedAt(scanned, group.startLine))?.takeIf { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null
             SongBlock(
                 section = index,
                 recall = null,
@@ -48,9 +49,10 @@ public object ChordProSongBlocks {
                 lastLine = lastLineOf(lines, group.firstLine, group.endLine),
                 type = first.type,
                 label = first.label,
-                environment = if (group.isExplicit) scanned.getOrNull(scannedAt(scanned, group.startLine))?.takeIf { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null,
+                environment = environment,
                 grids = gridsOf(spans, group.firstLine, group.endLine),
                 lines = ChordProSongBlockLines.linesOf(scanned, scannedAt(scanned, group.firstLine), group.endLine),
+                isLyricSection = environment !in ChordProEnvironments.delegateEnvironments,
             )
         }
         val recallBlocks = song.blocks.indices.filter { song.blocks[it] is ChordProBlock.ChorusRecall }
@@ -70,6 +72,7 @@ public object ChordProSongBlocks {
                 environment = null,
                 grids = emptyList(),
                 lines = emptyList(),
+                isLyricSection = false,
             )
         }
         return (sections + recalls).sortedBy { it.firstLine }
@@ -127,10 +130,11 @@ public object ChordProSongBlocks {
     /**
      * [text] with the section [block] written as the environment [environment] (`verse`, `pre-chorus`) labelled [label]
      * (none where null or blank): its start and end lines written again where it has them, else the section put in an
-     * environment of its own, a Campfire 3 heading replaced by its start line. A recall is labelled alone.
+     * environment of its own, a Campfire 3 heading replaced by its start line. A recall is labelled alone, and a block
+     * that is no lyric section ([SongBlock.isLyricSection]) left as it is.
      */
     public fun withBlockRenamed(text: String, block: Int, environment: String, label: String?): String {
-        val renamed = blocksOf(text).getOrNull(block) ?: return text
+        val renamed = blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection || it.recall != null } ?: return text
         val name = environment.trim().lowercase().filter { !it.isWhitespace() && it != '{' && it != '}' && it != ':' }.ifEmpty { return text }
         val value = label?.let(::labelValueOf)
         val lines = ChordProLines.splitLines(text).toMutableList()
