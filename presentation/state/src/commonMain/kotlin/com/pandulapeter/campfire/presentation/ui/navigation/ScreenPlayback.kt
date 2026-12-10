@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.navigation
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * What plays on the screen on top - a song scrolling by itself, a click, a backing - for the ways back that reach
@@ -23,22 +24,38 @@ import androidx.compose.runtime.setValue
 class ScreenPlayback {
 
     private var stopPlaying by mutableStateOf<(() -> Unit)?>(null)
+    private var isStopDragged by mutableStateOf<(() -> Boolean)?>(null)
 
     val isPlaying get() = stopPlaying != null
 
-    fun register(stop: () -> Unit) {
+    /**
+     * Whether a back gesture that would stop what plays is being dragged: its play buttons already show what letting go
+     * does, and show playing again if the gesture is cancelled ([LocalScreenPlayback]).
+     */
+    val isStopPreviewed get() = isStopDragged?.invoke() == true
+
+    fun register(stop: () -> Unit, isStopDragged: () -> Boolean) {
         stopPlaying = stop
+        this.isStopDragged = isStopDragged
     }
 
     /** Takes back [stop], unless another screen has registered its own since. */
     fun unregister(stop: () -> Unit) {
-        if (stopPlaying === stop) stopPlaying = null
+        if (stopPlaying !== stop) return
+        stopPlaying = null
+        isStopDragged = null
     }
 
     fun stop() {
         stopPlaying?.invoke()
     }
 }
+
+/**
+ * The app's [ScreenPlayback], for the play buttons of a click and a backing, wherever they are drawn, to read
+ * [ScreenPlayback.isStopPreviewed] from; one that plays nothing outside the app.
+ */
+val LocalScreenPlayback = staticCompositionLocalOf { ScreenPlayback() }
 
 /**
  * Whether this is a screen whose first step back stops what plays on it: a song, the Metronome tab, or the Backing screen.

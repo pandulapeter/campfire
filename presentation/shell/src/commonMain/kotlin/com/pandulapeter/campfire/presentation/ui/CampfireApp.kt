@@ -79,6 +79,7 @@ import com.pandulapeter.campfire.presentation.ui.notation.LocalNotationCache
 import com.pandulapeter.campfire.presentation.ui.notation.LocalNotationInstrument
 import com.pandulapeter.campfire.presentation.ui.notation.NotationCache
 import com.pandulapeter.campfire.presentation.ui.notation.WarmNotationEngine
+import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 
 /**
  * The root of the shared Compose UI: theme, adaptive navigation chrome, the Navigation 3 display and the dialogs.
@@ -144,6 +145,7 @@ fun CampfireApp(
     CompositionLocalProvider(
         LocalLayoutDirection provides currentLanguage.value.layoutDirection,
         LocalOverlayState provides viewModel.dialogHost.overlayState,
+        LocalScreenPlayback provides viewModel.navigator.playback,
         LocalSoftwareKeyboardController provides rememberKeyboardController(),
         LocalPopupRoom provides rememberPopupRoom(),
         LocalTagColors provides rootPreferences.tagColors,

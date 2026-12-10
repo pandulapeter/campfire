@@ -68,6 +68,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 
 /**
  * The Backing screen's top pinned row: the Visual / Text choice ([viewToggle]) at its start, then at the window's end
@@ -159,7 +160,7 @@ private fun BackingPill(
         HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
     }
     ClickToggle(
-        isSounding = isClickSounding,
+        isSounding = isClickSounding && !LocalScreenPlayback.current.isStopPreviewed,
         beat = clickBeat,
         onToggled = onClickToggled,
     )

@@ -22,8 +22,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 /**
  * Makes the first step back from the screen it is composed in [stop] what plays there ([isPlaying]) rather than leave it:
  * the back gesture, which it answers itself, and the ways back [playback] hands it. Answers whether a back gesture that
- * would stop it is being dragged, for a play button that already shows what letting go does, and shows playing again if
- * the gesture is cancelled.
+ * would stop it is being dragged, which [playback] is told too, for a play button that already shows what letting go does,
+ * and shows playing again if the gesture is cancelled.
  */
 @Composable
 fun StopPlaybackOnBack(
@@ -38,10 +38,6 @@ fun StopPlaybackOnBack(
             currentStop()
         }
     }
-    DisposableEffect(playback, isPlaying) {
-        if (isPlaying) playback.register(stopOnBack)
-        onDispose { playback.unregister(stopOnBack) }
-    }
     // Claims the gesture rather than leaving it to the back stack's handler, which would preview the screen leaving while
     // the finger is still down. Registered whether or not it is enabled, since a handler that comes and goes changes the
     // order the dispatcher picks between handlers in.
@@ -51,7 +47,12 @@ fun StopPlaybackOnBack(
         isBackEnabled = isPlaying,
         onBackCompleted = stopOnBack,
     )
-    return remember(backGesture) {
+    val isStopDragged = remember(backGesture) {
         { (backGesture.transitionState as? NavigationEventTransitionState.InProgress)?.direction == NavigationEventTransitionState.TRANSITIONING_BACK }
     }
+    DisposableEffect(playback, isPlaying, isStopDragged) {
+        if (isPlaying) playback.register(stopOnBack, isStopDragged)
+        onDispose { playback.unregister(stopOnBack) }
+    }
+    return isStopDragged
 }
