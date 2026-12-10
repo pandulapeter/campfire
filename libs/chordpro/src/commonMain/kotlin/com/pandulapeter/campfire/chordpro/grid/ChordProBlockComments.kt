@@ -1,0 +1,76 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+
+/**
+ * The comments among a block's lines ([SongBlockContent.Comment]) written, added, and removed, as the editor's Visual pane
+ * does: a comment named by its written lines, a place for a new one by its block's place among the blocks and a line's
+ * place among its [SongBlock.lines]. Every other line is kept; an edit naming no such comment, block, or line gives null.
+ */
+public object ChordProBlockComments {
+
+    /**
+     * [text] with the comment [comment] saying [words] instead, written on one line in its own directive (`{ci}` stays
+     * `{ci}`, so its style is kept) and its indent: line breaks typed are spaces, and braces, which would end the directive
+     * or open another, are left out. Null where its first written line is no comment, or [words] say nothing.
+     */
+    public fun withCommentWritten(text: String, comment: SongBlockContent.Comment, words: String): String? {
+        val written = ChordProLines.splitLines(text)
+        if (comment.lastLine !in written.indices || comment.line > comment.lastLine) return null
+        val name = commentNameOf(written[comment.line]) ?: return null
+        val value = valueOf(words) ?: return null
+        val indent = written[comment.line].takeWhile { it == ' ' || it == '\t' }
+        val result = written.subList(0, comment.line) + "$indent{$name: $value}" + written.subList(comment.lastLine + 1, written.size)
+        return ChordProLines.joinLines(result, text)
+    }
+
+    /** [text] without the comment [comment], every written line of it. Null where its first written line is no comment. */
+    public fun withCommentRemoved(text: String, comment: SongBlockContent.Comment): String? {
+        val written = ChordProLines.splitLines(text)
+        if (comment.lastLine !in written.indices || comment.line > comment.lastLine) return null
+        commentNameOf(written[comment.line]) ?: return null
+        return ChordProLines.joinLines(written.subList(0, comment.line) + written.subList(comment.lastLine + 1, written.size), text)
+    }
+
+    /**
+     * [text] with a `{comment}` saying [words] (as [withCommentWritten] writes them) right after the line [after] of the
+     * block [block], every written line of it, in a lyric section ([SongBlock.isLyricSection], no recall); the comment's
+     * written line is in [SongBlockEdit.lines]. Null where there is no such line or [words] say nothing.
+     */
+    public fun withCommentAdded(text: String, block: Int, after: Int, words: String): SongBlockEdit? {
+        val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
+        val line = target.lines.getOrNull(after) ?: return null
+        val value = valueOf(words) ?: return null
+        val written = ChordProLines.splitLines(text)
+        val at = line.lastLine + 1
+        val result = written.subList(0, at) + "{$COMMENT: $value}" + written.subList(at, written.size)
+        return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at))
+    }
+
+    /** The name of the comment directive [line] holds, as written; null where it holds none. */
+    private fun commentNameOf(line: String): String? {
+        val trimmed = line.trim()
+        if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null
+        val name = trimmed.drop(1).trimStart().takeWhile { it != ':' && it != '}' && !it.isWhitespace() }
+        return name.takeIf { it.substringBefore('-').lowercase() in COMMENT_NAMES }
+    }
+
+    private fun valueOf(words: String) = words.replace("\r\n", " ").replace('\r', ' ').replace('\n', ' ')
+        .filterNot { it == '{' || it == '}' }
+        .trim()
+        .takeIf { it.isNotEmpty() }
+
+    private const val COMMENT = "comment"
+
+    /** The directives a [SongBlockContent.Comment] is read from, a selector (`comment-guitar`) aside. */
+    private val COMMENT_NAMES = setOf(COMMENT, "c", "highlight", "comment_italic", "ci", "comment_box", "cb")
+}

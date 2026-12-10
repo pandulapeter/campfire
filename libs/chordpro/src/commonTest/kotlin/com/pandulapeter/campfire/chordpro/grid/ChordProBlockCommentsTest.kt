@@ -1,0 +1,72 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent.Comment
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ChordProBlockCommentsTest {
+
+    private fun text(vararg lines: String) = lines.joinToString("\n", postfix = "\n")
+
+    private val song = text(
+        "{title: Song}", // 0
+        "", // 1
+        "{start_of_verse}", // 2
+        "[G]First", // 3
+        "  {ci: Softly}", // 4
+        "Second", // 5
+        "{end_of_verse}", // 6
+    )
+
+    private fun commentOf(text: String) = ChordProSongBlocks.blocksOf(text).flatMap { it.contents }.filterIsInstance<Comment>().single()
+
+    @Test
+    fun `a comment written keeps its directive and indent`() {
+        val written = ChordProBlockComments.withCommentWritten(song, commentOf(song), "Loudly\nnow {really}")!!
+        assertEquals(song.replace("  {ci: Softly}", "  {ci: Loudly now really}"), written)
+        assertEquals("Loudly now really", commentOf(written).text)
+    }
+
+    @Test
+    fun `a comment written with no words is refused`() {
+        assertNull(ChordProBlockComments.withCommentWritten(song, commentOf(song), "  "))
+    }
+
+    @Test
+    fun `a line that is no comment is neither written nor removed`() {
+        val notComment = Comment("Softly", CommentStyle.ITALIC, line = 3, lastLine = 3)
+        assertNull(ChordProBlockComments.withCommentWritten(song, notComment, "Words"))
+        assertNull(ChordProBlockComments.withCommentRemoved(song, notComment))
+    }
+
+    @Test
+    fun `a comment removed takes only its line`() {
+        assertEquals(song.replace("  {ci: Softly}\n", ""), ChordProBlockComments.withCommentRemoved(song, commentOf(song)))
+    }
+
+    @Test
+    fun `a comment added goes right after the line named`() {
+        val plain = song.replace("  {ci: Softly}\n", "")
+        val added = ChordProBlockComments.withCommentAdded(plain, block = 0, after = 0, words = "Slowly")!!
+        assertEquals(plain.replace("[G]First\n", "[G]First\n{comment: Slowly}\n"), added.text)
+        assertEquals(listOf(4), added.lines)
+        assertEquals("Slowly", commentOf(added.text).text)
+    }
+
+    @Test
+    fun `a comment is added to no line that is not there`() {
+        assertNull(ChordProBlockComments.withCommentAdded(song, block = 0, after = 5, words = "Slowly"))
+        assertNull(ChordProBlockComments.withCommentAdded(song, block = 3, after = 0, words = "Slowly"))
+    }
+}
