@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.api.library
 
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
@@ -79,6 +80,6 @@ data class ScreenData(
      */
     val songFilter: SongFilter = SongFilter(),
     val sortingMode: UserPreferences.SortingMode = UserPreferences.SortingMode.BY_ARTIST,
-    val tagMatchMode: UserPreferences.MatchMode = UserPreferences.MatchMode.ANY,
-    val languageMatchMode: UserPreferences.MatchMode = UserPreferences.MatchMode.ANY,
+    val tagMatchMode: MatchMode = MatchMode.ANY,
+    val languageMatchMode: MatchMode = MatchMode.ANY,
 )

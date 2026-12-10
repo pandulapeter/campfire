@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
 import androidx.compose.runtime.Stable
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 
 /** What the controls of [SongFilters] change, remembered once where the filters are shown. */
@@ -20,7 +21,7 @@ interface SongFilterActions {
 
     fun clearTagFilter()
 
-    fun setTagMatchMode(value: UserPreferences.MatchMode)
+    fun setTagMatchMode(value: MatchMode)
 
     fun setTagSortingMode(value: UserPreferences.LabelSortingMode)
 
@@ -28,7 +29,7 @@ interface SongFilterActions {
 
     fun clearLanguageFilter()
 
-    fun setLanguageMatchMode(value: UserPreferences.MatchMode)
+    fun setLanguageMatchMode(value: MatchMode)
 
     fun setLanguageSortingMode(value: UserPreferences.LabelSortingMode)
 

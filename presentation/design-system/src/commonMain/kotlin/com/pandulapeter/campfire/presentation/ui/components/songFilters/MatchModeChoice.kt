@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.controls.CONTROLS_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
@@ -35,8 +35,8 @@ internal fun MatchModeChoice(
     title: String,
     anyText: String,
     allText: String,
-    matchMode: UserPreferences.MatchMode,
-    onMatchModeSelected: (UserPreferences.MatchMode) -> Unit,
+    matchMode: MatchMode,
+    onMatchModeSelected: (MatchMode) -> Unit,
 ) = AnimatedVisibility(
     modifier = modifier,
     visible = isVisible,
@@ -50,8 +50,8 @@ internal fun MatchModeChoice(
         )
         SegmentedChoice(
             options = listOf(
-                UserPreferences.MatchMode.ANY to anyText,
-                UserPreferences.MatchMode.ALL to allText,
+                MatchMode.ANY to anyText,
+                MatchMode.ALL to allText,
             ),
             selected = matchMode,
             onSelected = onMatchModeSelected,

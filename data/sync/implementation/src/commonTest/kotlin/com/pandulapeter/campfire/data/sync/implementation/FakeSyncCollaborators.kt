@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesCodec
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
@@ -361,8 +362,8 @@ internal fun defaultUserPreferences(
     tempos = tempos,
     capos = capos,
     foldedSections = emptyMap(),
-    tagMatchMode = UserPreferences.MatchMode.ANY,
-    languageMatchMode = UserPreferences.MatchMode.ANY,
+    tagMatchMode = MatchMode.ANY,
+    languageMatchMode = MatchMode.ANY,
     tagSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
     languageSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
 )

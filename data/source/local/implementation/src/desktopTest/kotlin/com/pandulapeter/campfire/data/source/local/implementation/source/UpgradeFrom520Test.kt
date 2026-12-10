@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
@@ -194,8 +195,8 @@ class UpgradeFrom520Test {
             autoScrollSpeeds = mapOf(AMAZING_GRACE to 160),
             beatLevels = mapOf(HALLELUJAH to mapOf("6/8" to listOf("accent", "muted", "normal", "accent", "muted", "normal"))),
             foldedSections = mapOf(WONDERWALL to setOf("chorus#1")),
-            tagMatchMode = UserPreferences.MatchMode.ALL,
-            languageMatchMode = UserPreferences.MatchMode.ALL,
+            tagMatchMode = MatchMode.ALL,
+            languageMatchMode = MatchMode.ALL,
             tagSortingMode = UserPreferences.LabelSortingMode.ALPHABETICAL,
             languageSortingMode = UserPreferences.LabelSortingMode.ALPHABETICAL,
             tagColors = mapOf("folk" to "green", "wedding" to "pink"),

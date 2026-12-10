@@ -89,8 +89,8 @@ class UserPreferencesSongMapsTest {
         beatLevels = mapOf(fileName to BEAT_LEVELS),
         foldedSections = mapOf(fileName to setOf("chorus")),
         autoScrollSpeeds = mapOf(fileName to 150),
-        tagMatchMode = UserPreferences.MatchMode.ANY,
-        languageMatchMode = UserPreferences.MatchMode.ANY,
+        tagMatchMode = MatchMode.ANY,
+        languageMatchMode = MatchMode.ANY,
         tagSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
         languageSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
     )

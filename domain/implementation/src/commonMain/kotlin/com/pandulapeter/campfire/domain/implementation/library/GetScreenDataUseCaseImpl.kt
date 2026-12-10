@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.library
 
 import com.pandulapeter.campfire.data.model.DataState
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
@@ -195,8 +196,8 @@ internal class GetScreenDataUseCaseImpl(
         val sortedSongs: List<Song>,
         val songFilter: SongFilter,
         val sortingMode: UserPreferences.SortingMode,
-        val tagMatchMode: UserPreferences.MatchMode,
-        val languageMatchMode: UserPreferences.MatchMode,
+        val tagMatchMode: MatchMode,
+        val languageMatchMode: MatchMode,
     )
 
     /**
@@ -226,8 +227,8 @@ internal class GetScreenDataUseCaseImpl(
     /** The part of the preferences the song list depends on. */
     private data class SongListPreferences(
         val sortingMode: UserPreferences.SortingMode,
-        val tagMatchMode: UserPreferences.MatchMode,
-        val languageMatchMode: UserPreferences.MatchMode,
+        val tagMatchMode: MatchMode,
+        val languageMatchMode: MatchMode,
     )
 
     private fun UserPreferences.toSongListPreferences() = SongListPreferences(
@@ -241,8 +242,8 @@ internal class GetScreenDataUseCaseImpl(
         /** What `UserPreferencesDocument().toModel()` gives a device that has never saved any, see `:data:source:local`. */
         val DEFAULT_SONG_LIST_PREFERENCES = SongListPreferences(
             sortingMode = UserPreferences.SortingMode.BY_ARTIST,
-            tagMatchMode = UserPreferences.MatchMode.ANY,
-            languageMatchMode = UserPreferences.MatchMode.ANY,
+            tagMatchMode = MatchMode.ANY,
+            languageMatchMode = MatchMode.ANY,
         )
         val DEFAULT_SETLIST_SORTING_MODE = SetlistSortingMode.BY_DATE
         val EMPTY_SONG_PART = SongPart(

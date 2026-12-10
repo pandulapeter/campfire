@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
@@ -186,14 +187,14 @@ class GetScreenDataUseCaseImplTest {
     @Test
     fun `the song list carries the filter and the preferences it was built for`() = runTest {
         filter.value = SongFilter(selectedTags = setOf("Folk"), selectedLanguages = setOf("ru"))
-        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(tagMatchMode = UserPreferences.MatchMode.ALL))
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(tagMatchMode = MatchMode.ALL))
 
-        val screenData = collectScreenData().first { it?.data?.tagMatchMode == UserPreferences.MatchMode.ALL }?.data
+        val screenData = collectScreenData().first { it?.data?.tagMatchMode == MatchMode.ALL }?.data
 
         assertEquals(SongFilter(selectedTags = setOf("Folk"), selectedLanguages = setOf("ru")), screenData?.songFilter)
         assertEquals(UserPreferences.SortingMode.BY_TITLE, screenData?.sortingMode)
-        assertEquals(UserPreferences.MatchMode.ALL, screenData?.tagMatchMode)
-        assertEquals(UserPreferences.MatchMode.ANY, screenData?.languageMatchMode)
+        assertEquals(MatchMode.ALL, screenData?.tagMatchMode)
+        assertEquals(MatchMode.ANY, screenData?.languageMatchMode)
     }
 
     @Test
@@ -223,7 +224,7 @@ class GetScreenDataUseCaseImplTest {
 
         assertEquals(listOf("Kalinka", "Moscow Nights", "Yesterday"), latest.first { it?.data?.songs?.size == 3 }?.data?.songs?.map { it.title })
 
-        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(languageMatchMode = UserPreferences.MatchMode.ALL))
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(languageMatchMode = MatchMode.ALL))
         assertEquals(listOf("Moscow Nights"), latest.first { it?.data?.songs?.size == 1 }?.data?.songs?.map { it.title })
 
         filter.value = SongFilter(selectedLanguages = setOf("en", SongLanguage.UNKNOWN))

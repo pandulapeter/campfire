@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songs
 
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
@@ -159,9 +160,9 @@ class SongListState(
         filter.copy(selectedTags = filter.selectedTags.filterNotTo(mutableSetOf()) { tagKey(it) in libraryTags })
     }
 
-    fun setTagMatchMode(value: UserPreferences.MatchMode) = changeUserPreferences { copy(tagMatchMode = value) }
+    fun setTagMatchMode(value: MatchMode) = changeUserPreferences { copy(tagMatchMode = value) }
 
-    fun setLanguageMatchMode(value: UserPreferences.MatchMode) = changeUserPreferences { copy(languageMatchMode = value) }
+    fun setLanguageMatchMode(value: MatchMode) = changeUserPreferences { copy(languageMatchMode = value) }
 
     /** The codes are normalized by the parser, so a selected language is the string the filter chip carries. */
     fun toggleLanguageFilter(code: String) = mutableSongFilter.update { filter ->

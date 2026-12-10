@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.presentation.ui.components.labels.languageLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.languageName
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
@@ -52,11 +53,11 @@ internal fun LanguageFilters(
     isVisible: Boolean,
     languages: List<SongLanguage>,
     selectedLanguages: Set<String>,
-    matchMode: UserPreferences.MatchMode,
+    matchMode: MatchMode,
     sortingMode: UserPreferences.LabelSortingMode,
     onLanguageClicked: (String) -> Unit,
     onClear: () -> Unit,
-    onMatchModeSelected: (UserPreferences.MatchMode) -> Unit,
+    onMatchModeSelected: (MatchMode) -> Unit,
     onSortingModeSelected: (UserPreferences.LabelSortingMode) -> Unit,
     normalizeForSearch: (String) -> String,
 ) {

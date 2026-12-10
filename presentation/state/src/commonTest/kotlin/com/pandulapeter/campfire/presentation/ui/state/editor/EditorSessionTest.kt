@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.domain.api.images.DownloadPictureUseCase
 import com.pandulapeter.campfire.domain.api.images.AddDraftImageUseCase
 import com.pandulapeter.campfire.domain.api.images.ExamineImageUseCase
@@ -830,8 +831,8 @@ class EditorSessionTest {
         chordSpelling = UserPreferences.ChordSpelling(accidentals = UserPreferences.Accidentals.ORIGINAL, notation = notation),
         transpositions = emptyMap(),
         foldedSections = emptyMap(),
-        tagMatchMode = UserPreferences.MatchMode.ANY,
-        languageMatchMode = UserPreferences.MatchMode.ANY,
+        tagMatchMode = MatchMode.ANY,
+        languageMatchMode = MatchMode.ANY,
         tagSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
         languageSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
     )

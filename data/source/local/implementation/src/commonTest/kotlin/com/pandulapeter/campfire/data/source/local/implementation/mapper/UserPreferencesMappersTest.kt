@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.SongOpens
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
@@ -320,15 +321,15 @@ internal class UserPreferencesMappersTest {
             sortingMode = "by_mood",
             uiMode = UserPreferences.UiMode.DARK.id,
             tagMatchMode = "sometimes",
-            languageMatchMode = UserPreferences.MatchMode.ALL.id,
+            languageMatchMode = MatchMode.ALL.id,
             tagSortingMode = "by_color",
             languageSortingMode = UserPreferences.LabelSortingMode.ALPHABETICAL.id,
         ).toModel()
 
         assertEquals(UserPreferences.SortingMode.BY_ARTIST, preferences.sortingMode)
         assertEquals(UserPreferences.UiMode.DARK, preferences.uiMode)
-        assertEquals(UserPreferences.MatchMode.ANY, preferences.tagMatchMode)
-        assertEquals(UserPreferences.MatchMode.ALL, preferences.languageMatchMode)
+        assertEquals(MatchMode.ANY, preferences.tagMatchMode)
+        assertEquals(MatchMode.ALL, preferences.languageMatchMode)
         assertEquals(UserPreferences.LabelSortingMode.BY_USAGE, preferences.tagSortingMode)
         assertEquals(UserPreferences.LabelSortingMode.ALPHABETICAL, preferences.languageSortingMode)
     }

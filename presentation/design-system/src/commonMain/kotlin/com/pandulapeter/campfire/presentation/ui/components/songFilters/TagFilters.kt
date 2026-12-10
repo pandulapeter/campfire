@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
 import com.pandulapeter.campfire.presentation.ui.components.labels.tagColor
 import androidx.compose.runtime.Composable
@@ -56,11 +57,11 @@ internal fun TagFilters(
     isVisible: Boolean,
     tags: List<Tag>,
     selectedTags: Set<String>,
-    matchMode: UserPreferences.MatchMode,
+    matchMode: MatchMode,
     sortingMode: UserPreferences.LabelSortingMode,
     onTagClicked: (String) -> Unit,
     onClear: () -> Unit,
-    onMatchModeSelected: (UserPreferences.MatchMode) -> Unit,
+    onMatchModeSelected: (MatchMode) -> Unit,
     onSortingModeSelected: (UserPreferences.LabelSortingMode) -> Unit,
     normalizeForSearch: (String) -> String,
 ) {

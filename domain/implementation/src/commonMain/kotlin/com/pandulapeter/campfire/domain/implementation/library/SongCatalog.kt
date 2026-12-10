@@ -9,10 +9,10 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 
@@ -21,15 +21,15 @@ import com.pandulapeter.campfire.domain.api.library.SongFilter
  * when they meet. A selected tag no song carries any more is dropped instead of emptying the list: it is kept
  * in the filter on purpose, see [SongFilter.selectedTags].
  */
-internal fun List<Song>.filterTags(songFilter: SongFilter, matchMode: UserPreferences.MatchMode, tags: List<Tag>): List<Song> {
+internal fun List<Song>.filterTags(songFilter: SongFilter, matchMode: MatchMode, tags: List<Tag>): List<Song> {
     val available = tags.mapTo(mutableSetOf()) { tagKey(it.name) }
     val selected = songFilter.selectedTags.map(::tagKey).filter { it in available }
     if (selected.isEmpty()) return this
     return filter { song ->
         val songTags = song.tags.mapTo(mutableSetOf(), ::tagKey)
         when (matchMode) {
-            UserPreferences.MatchMode.ANY -> selected.any { it in songTags }
-            UserPreferences.MatchMode.ALL -> selected.all { it in songTags }
+            MatchMode.ANY -> selected.any { it in songTags }
+            MatchMode.ALL -> selected.all { it in songTags }
         }
     }
 }
@@ -40,15 +40,15 @@ internal fun List<Song>.filterTags(songFilter: SongFilter, matchMode: UserPrefer
  * which no song can name itself, see [SongLanguage.Companion.UNKNOWN]. Such a song is taken to be in that one
  * "language", so asking for every one of several selected languages never finds it next to a named one.
  */
-internal fun List<Song>.filterLanguages(songFilter: SongFilter, matchMode: UserPreferences.MatchMode, languages: List<SongLanguage>): List<Song> {
+internal fun List<Song>.filterLanguages(songFilter: SongFilter, matchMode: MatchMode, languages: List<SongLanguage>): List<Song> {
     val available = languages.mapTo(mutableSetOf()) { it.code }
     val selected = songFilter.selectedLanguages.filter { it in available }
     if (selected.isEmpty()) return this
     return filter { song ->
         val songLanguages = song.languages.ifEmpty { listOf(SongLanguage.UNKNOWN) }
         when (matchMode) {
-            UserPreferences.MatchMode.ANY -> selected.any { it in songLanguages }
-            UserPreferences.MatchMode.ALL -> selected.all { it in songLanguages }
+            MatchMode.ANY -> selected.any { it in songLanguages }
+            MatchMode.ALL -> selected.all { it in songLanguages }
         }
     }
 }

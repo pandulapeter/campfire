@@ -348,12 +348,6 @@ data class UserPreferences(
         const val MAX_BACKGROUND_WARMTH = 4
     }
 
-    /** What several selected values of one filter group mean together: a song that carries any one of them, or one that carries all. */
-    enum class MatchMode(val id: String) {
-        ANY("any"),
-        ALL("all"),
-    }
-
     /**
      * How the values of a filter group are ordered: [BY_USAGE] puts the ones the most songs carry first, which is what a
      * large library is filtered by, and [ALPHABETICAL] is for looking one up by its name.

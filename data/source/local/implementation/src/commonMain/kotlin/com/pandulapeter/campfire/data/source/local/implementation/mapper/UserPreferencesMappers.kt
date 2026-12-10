@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
@@ -99,8 +100,8 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     autoScrollSpeeds = autoScrollSpeeds.filterValues { it in SongLayout.AUTO_SCROLL_SPEED_RANGE },
     beatLevels = beatLevels.mapValues { (_, bySignature) -> bySignature.filterValues { it.isNotEmpty() } }.filterValues { it.isNotEmpty() },
     foldedSections = foldedSections.mapValues { (_, keys) -> keys.toSet() }.filterValues { it.isNotEmpty() },
-    tagMatchMode = UserPreferences.MatchMode.entries.firstOrNull { it.id == tagMatchMode } ?: UserPreferences.MatchMode.ANY,
-    languageMatchMode = UserPreferences.MatchMode.entries.firstOrNull { it.id == languageMatchMode } ?: UserPreferences.MatchMode.ANY,
+    tagMatchMode = MatchMode.entries.firstOrNull { it.id == tagMatchMode } ?: MatchMode.ANY,
+    languageMatchMode = MatchMode.entries.firstOrNull { it.id == languageMatchMode } ?: MatchMode.ANY,
     tagSortingMode = UserPreferences.LabelSortingMode.entries.firstOrNull { it.id == tagSortingMode } ?: UserPreferences.LabelSortingMode.BY_USAGE,
     languageSortingMode = UserPreferences.LabelSortingMode.entries.firstOrNull { it.id == languageSortingMode } ?: UserPreferences.LabelSortingMode.BY_USAGE,
     tagColors = tagColors.filterValues { it.isNotBlank() },

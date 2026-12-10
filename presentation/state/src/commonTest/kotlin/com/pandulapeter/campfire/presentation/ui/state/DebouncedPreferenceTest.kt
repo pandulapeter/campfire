@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlinx.coroutines.CompletableDeferred
@@ -127,8 +128,8 @@ class DebouncedPreferenceTest {
             chordSpelling = UserPreferences.ChordSpelling.Default,
             transpositions = emptyMap(),
             foldedSections = emptyMap(),
-            tagMatchMode = UserPreferences.MatchMode.ANY,
-            languageMatchMode = UserPreferences.MatchMode.ANY,
+            tagMatchMode = MatchMode.ANY,
+            languageMatchMode = MatchMode.ANY,
             tagSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
             languageSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
         )
