@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_brid
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_bars
 import com.pandulapeter.campfire.presentation.resources.visual_add_section_below
 import com.pandulapeter.campfire.presentation.resources.visual_merge_above
 import com.pandulapeter.campfire.presentation.resources.visual_use_chords_of
@@ -60,6 +61,17 @@ internal class EditorVisualSectionsTest {
 
     private val inSheet = hasAnyAncestor(isDialog())
     private val inMenu = hasAnyAncestor(isPopup())
+
+    @Test
+    fun `the Chart heading stands over the song only once it holds a grid`() = runSectionsTest {
+        val chart = hasText(string(Res.string.backing_chart)) and !inSheet
+        assertEquals(0, onAllNodes(chart).fetchSemanticsNodes().size, "The Chart heading stood over a song of words alone.")
+        val addBars = hasText(string(Res.string.visual_add_bars)) and hasClickAction() and !inSheet and !inMenu
+        onNode(addBars).performScrollTo()
+        tap(addBars)
+        tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chart).fetchSemanticsNodes().isNotEmpty() }
+    }
 
     @Test
     fun `Add section adds a chorus at the song’s end which is typed into at once`() = runSectionsTest {
@@ -144,7 +156,7 @@ internal class EditorVisualSectionsTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
         block()
     }
 

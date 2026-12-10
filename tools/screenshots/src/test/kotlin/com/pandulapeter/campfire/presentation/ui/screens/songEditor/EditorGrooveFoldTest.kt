@@ -19,7 +19,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_groove_and_tempo_hide
 import com.pandulapeter.campfire.presentation.resources.backing_groove_and_tempo_show
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -52,7 +52,7 @@ internal class EditorGrooveFoldTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(3, onAllNodes(unfoldsGrooveAndTempo()).fetchSemanticsNodes().size, "The folded row is not three pills.")
         onNode(hasText("3/4") and unfoldsGrooveAndTempo()).assertExists("The folded row does not name the time signature.")
         onNode(hasText(string(Res.string.song_details_tempo, "96")) and unfoldsGrooveAndTempo()).assertExists("The folded row does not name the tempo.")

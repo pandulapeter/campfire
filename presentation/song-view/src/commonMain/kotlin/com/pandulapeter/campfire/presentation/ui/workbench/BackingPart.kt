@@ -9,13 +9,24 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
@@ -23,7 +34,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 
 /**
  * One of the Visual side's parts, the groove, the tempo, or the chart, all on its one page: its [title] over its
- * [content], or the content alone where it has none. None scrolls by itself: the page scrolls them all.
+ * [content], or the content alone where it has none, a title coming or going (the song editor's chart, once the song
+ * holds a grid) folding in or out with its last words kept. None scrolls by itself: the page scrolls them all.
  */
 @Composable
 internal fun BackingPart(
@@ -33,14 +45,23 @@ internal fun BackingPart(
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth()) {
     val layoutDirection = LocalLayoutDirection.current
-    if (title != null) SettingsSectionTitle(
-        text = title,
-        contentPadding = PaddingValues(
-            start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
-            end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
-            top = 16.dp,
-            bottom = 8.dp,
-        ),
-    )
+    // The words the title last had, drawn while it folds away; a plain holder, since nothing is to recompose for it.
+    val lastTitle = remember { arrayOf(title.orEmpty()) }
+    if (title != null) lastTitle[0] = title
+    AnimatedVisibility(
+        visible = title != null,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        SettingsSectionTitle(
+            text = lastTitle[0],
+            contentPadding = PaddingValues(
+                start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                top = 16.dp,
+                bottom = 8.dp,
+            ),
+        )
+    }
     content()
 }

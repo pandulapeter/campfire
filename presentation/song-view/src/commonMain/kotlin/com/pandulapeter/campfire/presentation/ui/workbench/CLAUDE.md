@@ -14,8 +14,8 @@ chart part wiring `ui/chart`'s controls to a draft and the player. Kept here rat
 that the song editor's Visual pane shows them too (`isSong`: no Text view and no Undo or Redo of its own, the
 editor's being the text's, and no key pill, the editor's own stepper above the pane being the song's key;
 `isBackingShown` false, the Backing tracks switched off: the chart part alone, no transport, groove, tempo, or Chart
-heading over the song's words, and nothing lit); the screens' own rules are in `ui/screens/backing/CLAUDE.md` and
-`ui/screens/songEditor/CLAUDE.md`.
+heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
+screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`.
 
 - **The song editor folds the groove and tempo** (`GrooveFold`, held by the editor so it lasts while the editor is open,
   starting folded; the Backing screen passes none and is drawn whole): one wrapping row of `PickerChip`s under the
