@@ -15,6 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -48,19 +51,58 @@ internal fun rememberSungWordsLight(sung: SungLine?, line: ChordProLine.Lyrics):
 /**
  * Draws over a lyrics line's text the words [light] holds of the line [sung] ([drawSungWords]), its text laid out as
  * [layout] answers once it is; nothing where either is null. Read only by the drawing, so a chord heard recomposes nothing.
+ * The words are lit as their chord is, in [litColor] behind them, which reads on any theme: their chord's colour alone can
+ * be too close to the lyrics' own to tell them apart. [rowOf] is where a line of the layout draws its words, top to bottom.
  */
 internal fun Modifier.sungWords(
     light: GridBarLight<SungWords>?,
     sung: SungLine?,
     layout: () -> TextLayoutResult?,
     colorOf: (SungWords) -> Color,
+    litColor: Color,
+    rowOf: TextLayoutResult.(Int) -> ClosedFloatingPointRange<Float> = { getLineTop(it)..getLineBottom(it) },
     positionOf: (SungWordPlace) -> Int = SungWordPlace::position,
 ) = if (light == null || sung == null) {
     this
 } else {
     drawWithContent {
+        val laidOut = layout()
+        laidOut?.let {
+            drawSungWordsLight(light = light, layout = it, line = sung.line, color = litColor, rowOf = rowOf, positionOf = positionOf)
+        }
         drawContent()
-        layout()?.let { drawSungWords(light = light, layout = it, line = sung.line, colorOf = colorOf, positionOf = positionOf) }
+        laidOut?.let { drawSungWords(light = light, layout = it, line = sung.line, colorOf = colorOf, positionOf = positionOf) }
+    }
+}
+
+/**
+ * Draws the light behind the words [light] holds, a rounded box in [color] on each row of [layout] they reach ([rowOf]),
+ * as lit as the light says, as a lit chord's is drawn.
+ */
+private fun DrawScope.drawSungWordsLight(
+    light: GridBarLight<SungWords>,
+    layout: TextLayoutResult,
+    line: Int,
+    color: Color,
+    rowOf: TextLayoutResult.(Int) -> ClosedFloatingPointRange<Float>,
+    positionOf: (SungWordPlace) -> Int,
+) = light.forEachLit { words, alpha ->
+    if (alpha <= 0f) return@forEachLit
+    val range = words.rangeOn(line, layout.layoutInput.text.length, positionOf) ?: return@forEachLit
+    val margin = LIT_MARGIN.toPx()
+    for (row in layout.getLineForOffset(range.first)..layout.getLineForOffset(range.last)) {
+        val start = maxOf(range.first, layout.getLineStart(row))
+        val end = minOf(range.last + 1, layout.getLineEnd(row, visibleEnd = true))
+        if (start >= end) continue
+        val bounds = layout.getPathForRange(start, end).getBounds()
+        val height = layout.rowOf(row)
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(bounds.left - margin, height.start),
+            size = Size(bounds.width + 2 * margin, height.endInclusive - height.start),
+            cornerRadius = CornerRadius(LIT_CORNER.toPx()),
+            alpha = alpha,
+        )
     }
 }
 
@@ -73,7 +115,7 @@ private fun DrawScope.drawSungWords(
     layout: TextLayoutResult,
     line: Int,
     colorOf: (SungWords) -> Color,
-    positionOf: (SungWordPlace) -> Int = SungWordPlace::position,
+    positionOf: (SungWordPlace) -> Int,
 ) = light.forEachLit { words, alpha ->
     if (alpha <= 0f) return@forEachLit
     val range = words.rangeOn(line, layout.layoutInput.text.length, positionOf) ?: return@forEachLit

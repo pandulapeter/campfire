@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 /**
  * A lyrics line drawn with no chord over it: one that has none, or any line of a song shown as lyrics alone. In a section
  * sung over a grid ([sung] names the line) the words sung to the chord the backing plays are drawn in that chord's colour
- * ([rememberSungWordsLight]), so a song shown as lyrics alone, with no chord to light, still shows where it is.
+ * over a chord's light ([rememberSungWordsLight]), so a song shown as lyrics alone, with no chord to light, still shows where it is.
  */
 @Composable
 internal fun SongLineWithoutChords(
@@ -42,7 +42,13 @@ internal fun SongLineWithoutChords(
     Text(
         modifier = Modifier
             .fillMaxWidth()
-            .sungWords(light = light, sung = sung, layout = { layout }, colorOf = { it.colorOn(background, chordColor) }),
+            .sungWords(
+                light = light,
+                sung = sung,
+                layout = { layout },
+                colorOf = { it.colorOn(background, chordColor) },
+                litColor = MaterialTheme.colorScheme.secondaryContainer,
+            ),
         text = rememberFormattedText(line),
         style = lyricsStyle,
         color = lyricsColor(line),

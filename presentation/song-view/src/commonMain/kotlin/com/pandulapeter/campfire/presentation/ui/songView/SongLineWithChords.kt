@@ -59,7 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * a right-to-left line a chord hangs to the left of a Hebrew letter and to the right of a Latin one.
  *
  * In a section sung over a grid ([sung] names the line) the chord the backing plays is lit behind its name, as a grid's
- * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour ([rememberSungWordsLight]).
+ * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour over the same light ([rememberSungWordsLight]).
  * Where the line is edited in place ([placement], the editor's Visual pane), where its words and chords landed is
  * handed over as they are drawn, and a chord being dragged ([liftedChord]) is left out of the drawing. A line with no
  * chord keeps a chord row of [emptyChordRowHeight] over each row of its words there, and a line whose words are typed
@@ -134,7 +134,20 @@ internal fun SongLineWithChords(
             if (placement != null) placement.chordBounds = chordBounds
         }
         // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
-        .sungWords(wordsLight, sung, layout = { lyricsLayout }, colorOf = { it.colorOn(background, chordColor) }) { paddedLine.chords.getOrNull(it.chord)?.position ?: it.position }
+        .sungWords(
+            light = wordsLight,
+            sung = sung,
+            layout = { lyricsLayout },
+            colorOf = { it.colorOn(background, chordColor) },
+            litColor = litColor,
+            // A line's height holds its chord row above the words and their leading below them, so the light sits
+            // over the words alone, as tall as a line of lyrics, the leading shared above and below them.
+            rowOf = { index ->
+                val leading = (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0) / 2f
+                val bottom = getLineBottom(index) - leading
+                (bottom - textMeasurements.lyricsLineHeight)..bottom
+            },
+        ) { paddedLine.chords.getOrNull(it.chord)?.position ?: it.position }
     val onTextLayout: (TextLayoutResult) -> Unit = { layout ->
         lyricsLayout = layout
         placement?.placed(layout, line, paddedLine, chordLineHeight.toFloat())
@@ -258,12 +271,12 @@ internal fun TextLayoutResult.chordAnchorOf(offset: Int, isRunRightToLeft: Boole
 /** The light behind a chord drawn at [topLeft] in [size], as lit as [alpha] says (none at 0), as a grid's lit bar is. */
 private fun DrawScope.drawChordLight(color: Color, topLeft: Offset, size: IntSize, alpha: Float) {
     if (alpha <= 0f) return
-    val margin = LIT_CHORD_MARGIN.toPx()
+    val margin = LIT_MARGIN.toPx()
     drawRoundRect(
         color = color,
         topLeft = Offset(topLeft.x - margin, topLeft.y),
         size = Size(size.width + 2 * margin, size.height.toFloat()),
-        cornerRadius = CornerRadius(LIT_CHORD_CORNER.toPx()),
+        cornerRadius = CornerRadius(LIT_CORNER.toPx()),
         alpha = alpha,
     )
 }
@@ -284,5 +297,9 @@ private fun ChordProLine.Lyrics.withChordsInline() = buildString {
 }
 
 private val CHORD_GAP = 4.dp
-private val LIT_CHORD_MARGIN = 2.dp
-private val LIT_CHORD_CORNER = 4.dp
+
+/** How far a lit chord's or lit words' light reaches past them on either side ([drawChordLight], [sungWords]). */
+internal val LIT_MARGIN = 2.dp
+
+/** The corner radius of a lit chord's or lit words' light. */
+internal val LIT_CORNER = 4.dp
