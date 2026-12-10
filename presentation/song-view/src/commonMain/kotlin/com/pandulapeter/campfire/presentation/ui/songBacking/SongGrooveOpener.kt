@@ -23,6 +23,12 @@ interface SongGrooveOpener {
 
     /** The groove sheet on the song's own groove, which a song playing the automatic style is given one in. */
     fun openSongGroove()
+
+    /**
+     * Edits the grooves in place of their sheets through [editor] ([SongBackingControls.inPlace]), or in their sheets
+     * again where null; while it is set, a section's grooves opened ([openGrooves]) make its groove the one edited too.
+     */
+    fun editGroovesInPlace(editor: ((SongGrooveOpening) -> Unit)?)
 }
 
 /** The [SongGrooveOpener] of the song edited, provided by the song editor around its Visual pane; none elsewhere. */

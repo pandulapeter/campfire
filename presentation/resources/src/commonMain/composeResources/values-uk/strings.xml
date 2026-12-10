@@ -910,6 +910,9 @@
     <string name="backing_hidden_note">Приховані такти, звучать лише під частинами, що на них граються</string>
     <string name="backing_hidden_unsung">Поки на них не грається жодна частина</string>
     <string name="backing_played_under">Звучить під частинами: %1$s</string>
+    <string name="groove_plays_in">Звучить у частинах: %1$s</string>
+    <string name="groove_songs_plays_in">Стиль пісні · звучить у частинах: %1$s</string>
+    <string name="groove_plays_nowhere">Жодна частина його не грає</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
     <string name="backing_show_in_song_off">Якщо вимкнено, ці такти приховані й звучать лише під частинами, що на них граються.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

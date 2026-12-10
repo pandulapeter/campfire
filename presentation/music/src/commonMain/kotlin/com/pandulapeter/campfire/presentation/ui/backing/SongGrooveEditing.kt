@@ -133,12 +133,7 @@ class SongGrooveEditing(
      * The groove named [from] named [name] wherever the song names it ([withGrooveRenamed]), one undo step, still the
      * groove edited where it was; nothing where [canRename] says no.
      */
-    fun rename(from: String, name: String, merge: Any? = null) {
-        if (!canRename(from, name)) return
-        session.rename(from = from, to = BackingStyle(name = name, tracks = emptyList()).normalized().name, merge = merge) { text ->
-            withGrooveRenamed(text, from, name, builtIns)
-        }
-    }
+    fun rename(from: String, name: String, merge: Any? = null) = session.renameSongGroove(from, name, builtIns, merge)
 
     /**
      * Stops the sheet's loop, puts the player's track mix back, and writes the grooves edited into the song's file through

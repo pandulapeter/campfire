@@ -106,7 +106,14 @@ internal class EditorBacking(
 
     override fun openGrooves(place: BackingPlace) {
         val text = grooveWrites.fileText()
-        songGridBackingOf(BackingDraftReading(text).song, text, builtIns)?.pickOf(fileName, text, place, playbackOf(text))?.let { songControls.pick = it }
+        val pick = songGridBackingOf(BackingDraftReading(text).song, text, builtIns)?.pickOf(fileName, text, place, playbackOf(text)) ?: return
+        // Edited in place, the section's groove is the one shown as its grooves open.
+        if (songControls.inPlace != null) session.edit(pick.groove.name.takeUnless { it == session.draft.current?.let(session.draft::readingOf)?.style?.name })
+        songControls.pick = pick
+    }
+
+    override fun editGroovesInPlace(editor: ((SongGrooveOpening) -> Unit)?) {
+        songControls.inPlace = editor
     }
 
     override fun openSongGroove() {

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,8 +29,9 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
  * workbench, the groove's name being its style pill's; none on the groove sheet, whose own title names it); under the title, at the grid's margins, the pills picking its
  * style and setting the time signature ([styleControls], a [BackingSettingsRow] given its padding), then the chart's
  * grooves to pick the one edited from where sections play more than one ([grooveChips]), scrolling with the page rather than
- * pinned, so the pinned height is the transport's alone. A head opens its track's sheet, which the screen hosts
- * ([onTrackHeadClicked]).
+ * pinned, so the pinned height is the transport's alone, and under them the [chipsNote] where there is one (which parts
+ * play the groove, on the song editor's Visual pane), the title's row ending in its [titleAction]. A head opens its
+ * track's sheet, which the screen hosts ([onTrackHeadClicked]).
  */
 @Composable
 internal fun BackingGroovePart(
@@ -43,10 +46,13 @@ internal fun BackingGroovePart(
     stamps: StepStamps,
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
+    titleAction: (@Composable () -> Unit)? = null,
+    chipsNote: String? = null,
 ) = BackingPart(
     modifier = modifier,
     title = title,
     contentPadding = contentPadding,
+    action = titleAction,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     styleControls(
@@ -60,6 +66,18 @@ internal fun BackingGroovePart(
         contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
         contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
     )
+    if (chipsNote != null) {
+        Text(
+            modifier = Modifier.padding(
+                start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+                end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+                bottom = 8.dp,
+            ),
+            text = chipsNote,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (grid != null) {
         BackingGrooveGrid(
             grid = grid,

@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -42,7 +43,8 @@ internal class EditorVisualSidePanelTest {
     @Test
     fun `in a desktop’s window the song and the panel with its groove stand side by side`() = runSidePanelTest {
         val line = requireNotNull(boundsOf(LINE))
-        val groove = requireNotNull(boundsOf(string(Res.string.backing_groove)))
+        // The groove's editor, headed by its Starting point.
+        val groove = requireNotNull(boundsOf(string(Res.string.groove_starting_point)))
         assertTrue(groove.left >= line.right, "The groove ($groove) did not stand beside the song ($line).")
         // The panel heads nothing of the song: the song's card stands in it too, beside the song rather than above it.
         val card = requireNotNull(onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().firstOrNull()?.boundsInRoot)

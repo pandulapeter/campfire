@@ -91,7 +91,7 @@ fun SongGrooveSheetHost(
 }
 
 /** The section [pick] names, which a groove created on its groove sheet is given. */
-private fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
+internal fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
     environments = (pick.place as? BackingPlace.Grids)?.environments.orEmpty(),
     sung = (pick.place as? BackingPlace.Sung)?.ordinal,
     timeSignature = pick.timeSignature,
@@ -99,7 +99,7 @@ private fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
 )
 
 /** The label the section [pick] names shows, which a new groove made for it is named after, or null where it has none. */
-private fun sectionLabelOf(pick: SongGroovePick): String? = when (val place = pick.place) {
+internal fun sectionLabelOf(pick: SongGroovePick): String? = when (val place = pick.place) {
     is BackingPlace.Grids -> ChordProGridSections.sectionsOf(pick.text).firstOrNull { it.environment == place.environments.firstOrNull() }?.label
     is BackingPlace.Sung -> ChordProSungSections.sectionsOf(pick.text).firstOrNull { it.sungOver?.ordinal == place.ordinal }?.let { it.sungOver?.name ?: it.label }
 }?.takeIf { it.isNotBlank() }

@@ -103,7 +103,10 @@ key leaves numbers nothing to count from.
   is written into the field as the stretch that changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's
   Undo, Save, and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo
   step. A groove made in the song, from a starting point too, is written in full; a built-in the song already names by
-  its id stays so while unchanged (`ui/backing`).
+  its id stays so while unchanged (`ui/backing`). **From `WindowSize.EXPANDED` the side panel is the groove sheet**
+  (`SongGroovePanel`, `ui/workbench`): no groove sheet opens over the pane (`SongBackingControls.inPlace`), a part's
+  groove chip shows its groove in the panel as its grooves' sheet opens, a row's pencil shows its own, and each edit is
+  the pane's session's, an undo step of the field at once.
 - Its menu: Save groove as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
   song untouched) and Preferences (no New groove: it would replace the song's groove, which only the groove sheet's
   Remove takes out); the sections unmoved, and no key pill of the chart's, the control row's

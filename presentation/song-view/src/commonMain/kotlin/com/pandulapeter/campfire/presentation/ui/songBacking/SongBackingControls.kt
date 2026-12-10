@@ -44,11 +44,22 @@ class SongBackingControls(
     var grooveSheet by mutableStateOf<SongGrooveOpening?>(null)
 
     /**
-     * Opens the groove sheet as [opening] says. A backing its song plays on the engine is handed over to the sheet, whose
+     * Where a groove is edited in place of its sheet, while there is room to show it beside the song (the song editor's
+     * Visual pane in a wide window): a row's Edit groove and a new groove started reach it rather than the groove sheet.
+     */
+    var inPlace by mutableStateOf<((SongGrooveOpening) -> Unit)?>(null)
+
+    /**
+     * Opens the groove sheet as [opening] says, or hands it to the groove edited in place ([inPlace]), which plays on as it
+     * was. A backing its song plays on the engine is handed over to the sheet, whose
      * loop plays on from the next bar line ([SongBackingPlayback.handOver]); otherwise that backing (one still being
      * arranged) and the song's click, which the sheet covers the dock of and has no control to stop, are stopped.
      */
     fun openGrooveSheet(opening: SongGrooveOpening) {
+        inPlace?.let { edit ->
+            println(if (opening.start == null) "Song groove edited in place" else "Song groove made in place")
+            return edit(opening)
+        }
         println(if (opening.start == null) "Song groove sheet opened" else "Song groove sheet opened on a new groove")
         if (!playback.handOver(opening.pick.fileName)) {
             playback.stop(opening.pick.fileName)

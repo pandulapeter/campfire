@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
@@ -67,7 +66,8 @@ import kotlinx.coroutines.flow.StateFlow
  * editor's stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
  * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Chart from chords); the Backing screen has none.
- * A song's groove is not edited on the page but in the groove sheet song details opens ([SongGroovePart]).
+ * A song's grooves are edited in the groove sheet song details opens ([SongGroovePart]), or in a wide window's side
+ * panel ([SongGroovePanel]).
  */
 @Composable
 fun BackingWorkbench(
@@ -153,7 +153,11 @@ fun BackingWorkbench(
             isBackingShown = isBackingShown,
             contentPadding = contentPadding,
             transport = { transport {} },
-            head = { padding -> SongPageHead(reading = reading, isBackingShown = isBackingShown, songInfo = songInfo, contentPadding = padding) },
+            head = { padding, isPanel ->
+                SongPageHead(reading = reading, isBackingShown = isBackingShown, songInfo = songInfo, contentPadding = padding) {
+                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else SongGroovePart(reading = reading, contentPadding = padding)
+                }
+            },
             page = visualPage,
         )
     } else {
@@ -178,12 +182,7 @@ fun BackingWorkbench(
             }
         }
     }
-    if (isChartSongPickerShown) ChartSongPickerHost(
-        grooves = grooves,
-        timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature,
-        notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
-        onDismiss = { isChartSongPickerShown = false },
-    )
+    if (isChartSongPickerShown) ChartSongPickerHost(grooves, style, reading, preferences) { isChartSongPickerShown = false }
 }
 
 /** The Text side: the whole draft typed into ([BackingTextPane]), its problems and the loop's playhead marked in it. */
@@ -214,12 +213,19 @@ private fun BackingTextSide(
 
 /** [ChartSongPickerSheet] over the library's songs holding a chart, a pick taken into the groovebox's draft. */
 @Composable
-private fun ChartSongPickerHost(grooves: BackingGrooves, timeSignature: TimeSignature, notation: ChordNotation, onDismiss: () -> Unit) {
+private fun ChartSongPickerHost(
+    grooves: BackingGrooves,
+    style: BackingStyle?,
+    reading: BackingDraftReading,
+    preferences: UserPreferences?,
+    onDismiss: () -> Unit,
+) {
     val songs by grooves.chartSongs.collectAsStateWithLifecycle()
     ChartSongPickerSheet(
         songs = songs,
-        timeSignature = timeSignature,
-        notation = notation,
+        // In the groove's meter, else the draft's.
+        timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature,
+        notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
         normalizeForSearch = grooves.normalizeForSearch,
         onPicked = grooves::takeChart,
         onDismiss = onDismiss,
@@ -330,7 +336,8 @@ private fun BackingGrooveAndTempo(
 
 /**
  * What heads a song's Visual page, in the song or in a wide window's side panel ([SongVisualLayout]): what the song is
- * ([songInfo]) and, with the backing, its groove's pill ([SongGroovePart]), every part shown whole.
+ * ([songInfo]) and, with the backing, its [grooves] (the page's [SongGroovePart], the panel's [SongGroovePanel]), every part
+ * shown whole.
  */
 @Composable
 private fun SongPageHead(
@@ -338,7 +345,8 @@ private fun SongPageHead(
     isBackingShown: Boolean,
     songInfo: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
     contentPadding: PaddingValues,
+    grooves: @Composable () -> Unit,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
     songInfo?.invoke(reading, contentPadding)
-    if (isBackingShown) SongGroovePart(reading = reading, contentPadding = contentPadding)
+    if (isBackingShown) grooves()
 }

@@ -866,6 +866,9 @@
     <string name="backing_hidden_note">Verborgene Takte, nur unter den Teilen zu hören, die darüber gespielt werden</string>
     <string name="backing_hidden_unsung">Noch wird kein Teil darüber gespielt</string>
     <string name="backing_played_under">Gespielt unter %1$s</string>
+    <string name="groove_plays_in">Spielt in %1$s</string>
+    <string name="groove_songs_plays_in">Stil des Lieds · spielt in %1$s</string>
+    <string name="groove_plays_nowhere">Kein Teil spielt ihn</string>
     <string name="backing_show_in_song">Im Lied anzeigen</string>
     <string name="backing_show_in_song_off">Aus: Diese Takte sind verborgen und klingen nur unter den Teilen, die darüber gespielt werden.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

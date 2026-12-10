@@ -901,6 +901,9 @@
     <string name="backing_hidden_note">Ukryte takty, słychać je tylko pod częściami na nich granymi</string>
     <string name="backing_hidden_unsung">Na razie żadna część nie jest na nich grana</string>
     <string name="backing_played_under">Grane pod częściami: %1$s</string>
+    <string name="groove_plays_in">Grany w częściach: %1$s</string>
+    <string name="groove_songs_plays_in">Styl piosenki · grany w częściach: %1$s</string>
+    <string name="groove_plays_nowhere">Żadna część go nie gra</string>
     <string name="backing_show_in_song">Pokaż w piosence</string>
     <string name="backing_show_in_song_off">Gdy wyłączone, te takty są ukryte i grają tylko pod częściami na nich granymi.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

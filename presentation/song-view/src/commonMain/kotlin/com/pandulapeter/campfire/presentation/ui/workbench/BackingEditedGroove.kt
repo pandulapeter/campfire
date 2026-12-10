@@ -30,7 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
  * [BackingStyleControls], or the groove sheet's own), the chart's grooves to pick the one edited from ([BackingGrooveChips],
  * always shown and ending in New groove where [onNewGroove] is given), the step grid, and the sheet of a track whose
  * head is selected ([BackingTrackSheetHost]). A song's own grooves ([isSongs]: the song editor's, the groove sheet's)
- * carry no `*`, having no saved version to differ from.
+ * carry no `*`, having no saved version to differ from. The title's row ends in [titleAction], and [chipsNote] stands
+ * under the chips, as [BackingGroovePart] places them.
  */
 @Composable
 internal fun BackingEditedGroove(
@@ -45,6 +46,8 @@ internal fun BackingEditedGroove(
     styleControls: @Composable (modifier: Modifier, origin: GrooveOrigin?) -> Unit,
     onNewGroove: (() -> Unit)?,
     contentPadding: PaddingValues,
+    titleAction: (@Composable () -> Unit)? = null,
+    chipsNote: String? = null,
 ) {
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val stamps = rememberStepStamps(style?.name)
@@ -89,5 +92,7 @@ internal fun BackingEditedGroove(
         stamps = stamps,
         onTrackHeadClicked = { openedTrack = it },
         contentPadding = contentPadding,
+        titleAction = titleAction,
+        chipsNote = chipsNote,
     )
 }

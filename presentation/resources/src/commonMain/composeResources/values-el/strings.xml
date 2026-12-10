@@ -866,6 +866,9 @@
     <string name="backing_hidden_note">Κρυφά μέτρα, ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους</string>
     <string name="backing_hidden_unsung">Κανένα μέρος δεν παίζεται ακόμα πάνω τους</string>
     <string name="backing_played_under">Ακούγεται κάτω από: %1$s</string>
+    <string name="groove_plays_in">Παίζει σε: %1$s</string>
+    <string name="groove_songs_plays_in">Στιλ του τραγουδιού · παίζει σε: %1$s</string>
+    <string name="groove_plays_nowhere">Κανένα μέρος δεν το παίζει</string>
     <string name="backing_show_in_song">Εμφάνιση στο τραγούδι</string>
     <string name="backing_show_in_song_off">Όταν είναι ανενεργό, αυτά τα μέτρα είναι κρυφά και ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

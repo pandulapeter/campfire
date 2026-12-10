@@ -41,7 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
  * A song's Visual page: the [transport] pinned at the top (where [isBackingShown]), over the song's [page], whose [head]
- * (its card and groove) scrolls at its top. In a wide window ([WindowSize.EXPANDED]) with the backing shown the head is a
+ * (its card and groove; told whether it is the panel's) scrolls at its top. In a wide window ([WindowSize.EXPANDED]) with the backing shown the head is a
  * side panel's instead, at the end edge ([SlidingSidePanel], about a third of the window, [songPanelWidthOf], with its
  * own scroll), the transport's play staying at the window's top end over it, and the song beside it from the top, right
  * under the editor's control row, its sections' drag scrolling the song alone. Crossing the width travels in stages
@@ -56,7 +56,7 @@ internal fun SongVisualLayout(
     isBackingShown: Boolean,
     contentPadding: PaddingValues,
     transport: @Composable () -> Unit,
-    head: @Composable (contentPadding: PaddingValues) -> Unit,
+    head: @Composable (contentPadding: PaddingValues, isPanel: Boolean) -> Unit,
     page: @Composable (contentPadding: PaddingValues, head: @Composable () -> Unit) -> Unit,
 ) = Box(modifier = modifier.fillMaxSize()) {
     // In the interface's dp, as the window size classes are counted (ProvideInterfaceScale), not the window's own.
@@ -73,7 +73,7 @@ internal fun SongVisualLayout(
             page(pagePadding) {
                 if (glide < 1f) {
                     Box(modifier = Modifier.shownOfItsHeight { 1f - motion.glide.value }.graphicsLayer { alpha = motion.headAlpha.value }) {
-                        head(pagePadding.only(start = true, end = true))
+                        head(pagePadding.only(start = true, end = true), false)
                     }
                 }
             }
@@ -101,7 +101,7 @@ private fun SongSidePanel(
     topInset: Dp,
     contentPadding: PaddingValues,
     alpha: () -> Float,
-    head: @Composable (contentPadding: PaddingValues) -> Unit,
+    head: @Composable (contentPadding: PaddingValues, isPanel: Boolean) -> Unit,
 ) = SlidingSidePanel(width = width, fullWidth = fullWidth, corner = SONG_PANEL_CORNER) {
     val scrollState = rememberScrollState()
     Column(
@@ -114,7 +114,7 @@ private fun SongSidePanel(
             .verticalScroll(scrollState)
             .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
     ) {
-        head(contentPadding.only(end = true))
+        head(contentPadding.only(end = true), true)
     }
 }
 

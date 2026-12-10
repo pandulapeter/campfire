@@ -41,7 +41,10 @@ going to the field holding it, so a header line or a groove lands where it belon
   `SongInfoCard`, one line opening the About the song sheet, whose Song defaults edit the key, capo, tempo, and time
   signature, so the page has no Tempo part or
   time signature pill of its own), then the Groove part (`SongGroovePart`): the song's groove on a `GroovePill` opening
-  the groove sheet on it. From `WindowSize.EXPANDED`, with the backing shown, these two are a pinned side panel's at the
+  the groove sheet on it. From `WindowSize.EXPANDED`, with the backing shown, the card and the groove's editor in place
+  of the pill (`SongGroovePanel`: the groove sheet's `BackingEditedGroove` and `StartingPointControls` on the pane's own
+  session, titled by the groove with its rename and Remove, which parts play it under its chips, the groove heard shown
+  while the backing plays until the panel is touched) are a pinned side panel's at the
   end edge (`SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under the
   transport, and the song scrolls beside it from the top, its sections' drag scrolling the song alone; crossing the width
   travels in stages (`SongPanelMotion`). A section's

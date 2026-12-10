@@ -867,6 +867,9 @@
     <string name="backing_hidden_note">Compassos ocultos, tocados só sob as partes tocadas sobre eles</string>
     <string name="backing_hidden_unsung">Nenhuma parte é tocada sobre eles ainda</string>
     <string name="backing_played_under">Tocada sob %1$s</string>
+    <string name="groove_plays_in">Toca em %1$s</string>
+    <string name="groove_songs_plays_in">Estilo da música · toca em %1$s</string>
+    <string name="groove_plays_nowhere">Nenhuma secção o toca</string>
     <string name="backing_show_in_song">Mostrar na música</string>
     <string name="backing_show_in_song_off">Desativado, estes compassos ficam ocultos e só tocam sob as partes tocadas sobre eles.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

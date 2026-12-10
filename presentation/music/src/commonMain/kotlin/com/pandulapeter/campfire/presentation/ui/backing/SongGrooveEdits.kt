@@ -46,3 +46,14 @@ fun BackingSession.createSongGroove(start: GrooveStart, target: SongGrooveTarget
     }
     return style.name
 }
+
+/**
+ * The song's groove named [from] named [name] wherever the song names it ([withGrooveRenamed]), one undo step ([merge]
+ * the step's where it joins one), still the groove edited where it was; nothing where the name is taken
+ * ([isGrooveNameFree]) or the draft is not read yet.
+ */
+fun BackingSession.renameSongGroove(from: String, name: String, builtIns: List<Pair<String, BackingStyle>>, merge: Any? = null) {
+    val text = draft.current ?: return
+    if (!isGrooveNameFree(draft.readingOf(text), from, name, builtIns)) return
+    rename(from = from, to = BackingStyle(name = name, tracks = emptyList()).normalized().name, merge = merge) { withGrooveRenamed(it, from, name, builtIns) }
+}
