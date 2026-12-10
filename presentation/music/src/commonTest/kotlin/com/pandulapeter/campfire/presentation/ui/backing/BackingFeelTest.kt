@@ -108,6 +108,18 @@ class BackingFeelTest {
     }
 
     @Test
+    fun `swing moves the off-beat eighths of a style at sixteenths that strikes no off-beat sixteenth`() {
+        val eighths = style("hat: x . x . x . x . x . x . x . x .", "bass: R - . . . . R - - - . . . . . .", swing = " swing=\"1\"")
+        val (hat, bass) = arrange(sections("| C |"), eighths).tracks
+        hat.hits.placedNear(*IntArray(8) { if (it % 2 == 0) it * beat / 2 else it / 2 * beat + 2 * beat / 3 })
+        bass.hits.placedNear(0, beat + 2 * beat / 3)
+        val ghosted = style("hat: x . x . x . x . x . x . x . x .", "snare: . . . x . . . . . . . . . . . .", swing = " swing=\"1\"")
+        val (straightHat, snare) = arrange(sections("| C |"), ghosted).tracks
+        straightHat.hits.placedNear(*IntArray(8) { it * beat / 2 })
+        snare.hits.placedNear(beat / 2 + beat / 3)
+    }
+
+    @Test
     fun `a style whose steps cannot swing plays straight whatever it says`() {
         val triplets = style("hat: x x x x x x x x x x x x", swing = " swing=\"1\"")
         assertFalse(canSwing(triplets))

@@ -41,7 +41,7 @@ body's start, and it splits no section wherever it stands.
   `time` is the meter the pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or
   unreadable. `swing` is how far the off-beat steps are moved later, as a share of a triplet's delay (`swing="0.6"`, a
   decimal from 0 to 1, `BackingStyle.swing` in hundredths), written after `time` only where the style swings; one that
-  is no such number is straight. Any other attribute (a later version's), and a bare word among them, is
+  is no such number is straight. Which steps are the off-beats is the arranger's (`ui/backing`'s `swungStepsOf`). Any other attribute (a later version's), and a bare word among them, is
   `BackingStyle.attributes`, as written: every writer and every copy writes it back. The line is rewritten only for a
   changed meter, swing, or attributes, or a rename; every value the writer writes is quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A

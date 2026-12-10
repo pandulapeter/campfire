@@ -9,30 +9,53 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Where [style]'s swing ([BackingStyle.swing]) moves a bar's sounds: every position on an off-beat step of its resolution
- * (every second step, where a beat holds an even number of them) later by its share of a triplet's delay, a third of a
- * step at the most, a sound's start and its end alike, so a step before an off-beat lasts as much longer as the
- * off-beat is shorter. Nothing else moves, and a style that cannot swing at its resolution is left straight.
+ * Where [style]'s swing ([BackingStyle.swing]) moves a bar's sounds: every position on an off-beat of the finest
+ * subdivision the style plays ([swungStepsOf]) later by its share of a triplet's delay, a third of that subdivision at
+ * the most, a sound's start and its end alike, so a note before an off-beat lasts as much longer as the off-beat is
+ * shorter. Nothing else moves, and a style that cannot swing at its resolution is left straight.
  */
 internal class BackingSwing(style: BackingStyle) {
     private val steps = style.resolution()
-    private val delay = if (style.swing > 0 && canSwing(style)) style.swing.toDouble() / BackingStyle.MAX_SWING / TRIPLET_SHARE / steps else 0.0
+    private val swungSteps = swungStepsOf(style)
+    private val delay = if (style.swing > 0 && canSwing(style)) style.swing.toDouble() / BackingStyle.MAX_SWING / TRIPLET_SHARE * swungSteps / steps else 0.0
 
-    /** [sounds] with every start and end on an off-beat step moved later. */
+    /** [sounds] with every start and end on an off-beat moved later. */
     fun swung(sounds: List<BackingSound>): List<BackingSound> =
         if (delay == 0.0) sounds else sounds.map { it.copy(start = positionOf(it.start), end = positionOf(it.end)) }
 
-    private fun positionOf(position: Double): Double {
-        val step = position * steps
-        val nearest = step.roundToInt()
-        return if (abs(step - nearest) < STEP_TOLERANCE && nearest % 2 == 1) position + delay else position
+    private fun positionOf(position: Double): Double = if (isOffBeat(position * steps, swungSteps)) position + delay else position
+}
+
+/**
+ * How many steps of [style]'s resolution the subdivision its swing moves is: one, the step itself, unless nothing is
+ * struck on an odd step and the subdivision twice as long can swing too (sixteenths with every note on an eighth),
+ * which is then the one swung. A groove written at sixteenths for one fill, or regridded to them, would otherwise
+ * swing nothing at all, its off-beat sixteenths being silent, while the same notes at eighths swing.
+ */
+internal fun swungStepsOf(style: BackingStyle): Int {
+    val steps = style.resolution()
+    val struck = style.tracks.flatMap { track ->
+        (track.pattern as? BackingPattern.Steps)?.bars.orEmpty().flatMap { bar ->
+            bar.indices.filter { strikeOf(bar[it]) != null }.map { it.toDouble() * steps / bar.size }
+        }
     }
+    var swung = 1
+    while (steps % (2 * swung * 2 * style.beats) == 0 && struck.none { isOffBeat(it, swung) }) swung *= 2
+    return swung
+}
+
+/** Whether [step], a place in a bar counted in steps, is an odd one of the subdivision [swungSteps] steps long. */
+private fun isOffBeat(step: Double, swungSteps: Int): Boolean {
+    val place = step / swungSteps
+    val nearest = place.roundToInt()
+    return abs(place - nearest) < STEP_TOLERANCE && nearest % 2 == 1
 }
 
 /**
@@ -61,7 +84,7 @@ internal fun isHeardIn(track: BackingTrack, tracks: List<BackingTrack>, isFillBa
     else -> true
 }
 
-/** A triplet's off-beat is a third of a step after a straight one. */
+/** A triplet's off-beat is a third of the swung subdivision after a straight one. */
 private const val TRIPLET_SHARE = 3.0
 
 /** A sound's position is computed from step and cell fractions, which agree on a step to well within this. */

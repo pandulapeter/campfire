@@ -185,8 +185,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   loop's wrap) plays its groove's fills, each its first bar, in place of the track it fills; the other tracks play on.
   A play of one bar plays none. A song played once ends on its last play's fill, as a drummer's ending.
 - **Swing** (`BackingSwing`, `canSwing`): where a beat of the style's resolution holds an even number of steps, every
-  position on an odd step (a sound's start and its end) is moved later by the swing's share of a third of a step, the
-  triplet's; nothing else moves. Humanizing is applied after it.
+  position on an off-beat (a sound's start and its end) is moved later by the swing's share of a third of the
+  subdivision swung, the triplet's; nothing else moves. The subdivision is the finest the style strikes
+  (`swungStepsOf`, tested): the step, or the eighths of a sixteenth grid whose every note is on an eighth, which would
+  otherwise swing nothing. Humanizing is applied after it.
 - **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad, an organ), a `~` reaching its bar's
   end goes on through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at
   most two bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's
