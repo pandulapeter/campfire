@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.presentation.resources.backing_groove
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -22,7 +26,6 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
@@ -87,7 +90,9 @@ internal class BackingSectionGroovesTest {
         openBacking()
         val before = BackingDraftReading(storedBackingDraft()!!)
         tap(hasText(PAD) and hasClickAction() and !inSheet and !isHeading())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(text(Res.string.backing_groove_titled, PAD))).fetchSemanticsNodes().isNotEmpty() }
+        val picksStyle = string(Res.string.backing_groove)
+        val stylePill = hasText(PAD) and SemanticsMatcher("picks the style") { it.config.getOrNull(SemanticsActions.OnClick)?.label == picksStyle }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stylePill).fetchSemanticsNodes().isNotEmpty() }
         val firstBassStep = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "1")) and hasClickAction()
         onNode(firstBassStep).performScrollTo()
         onNode(firstBassStep).performTouchInput { longClick() }

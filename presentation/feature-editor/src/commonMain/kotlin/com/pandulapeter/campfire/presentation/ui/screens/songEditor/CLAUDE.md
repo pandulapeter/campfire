@@ -25,7 +25,7 @@ and revert all edit the field (one undo step each).
   stepper is never alone; where its labels would not fit whole beside the stepper (360dp), it takes a line of its own
   under it.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
-  row; only visibility follows the keyboard, so the user's pane and fold come back.
+  row; only visibility follows the keyboard, so the user's pane comes back.
 - Keyboard up in a short window: 48dp title row, lines 18sp apart at unchanged letter size, and on Android the status
   bar hidden.
 - Menu: Find and Find and replace first (promoted to buttons where the bar keeps the title 160dp wide); About the song
@@ -92,11 +92,13 @@ key leaves numbers nothing to count from.
 
 ## Visual (`backing/`)
 
-- The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: Groove, Tempo,
-  and Chart, no Text view and no undo of its own. The groove and tempo start folded into one row of pills (the groove,
-  the meter, the tempo; `EditorBacking.grooveFold`, kept while the editor is open), so a player opening Visual sees the
-  song first; a pill unfolds them (`ui/workbench`'s rules). Each edit is written into the field as the stretch that
-  changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's
+- The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: Groove (the
+  song's groove pill and time signature), Tempo, and Chart, always shown whole, no Text view and no undo of its own.
+  **A song's grooves are song details' sheets** (`ui/songBacking`, `EditorGrooveSheets`): the Groove pill opens the
+  groove sheet on the song's groove (its steps, swing, starting point, rename, Remove, and the song's other grooves), a
+  section's groove pill the song's grooves, each read from and written into the field (`EditorGrooveWrites`: a pick at
+  once, the groove sheet as it closes, one undo step each; nothing while paused, the field being the draft). Each edit
+  is written into the field as the stretch that changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's
   Undo, Save, and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo
   step. A groove made in the song, from a starting point too, is written in full; a built-in the song already names by
   its id stays so while unchanged (`ui/backing`).
@@ -104,11 +106,10 @@ key leaves numbers nothing to count from.
   next beat and stops when the page is left; `Backing tempo set` is logged once a run of its changes
   (`EditorBackingField.continues`). Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
   song untouched) and Preferences (no New groove: it would replace the song's groove, which only the groove sheet's
-  Remove takes out); its style pill opens the Starting point picker, which pours into the
-  groove edited, keeping its name (From scratch in place of the picker's New groove, `ui/workbench`); the sections unmoved, and no key pill of the chart's, the control row's
+  Remove takes out); the sections unmoved, and no key pill of the chart's, the control row's
   stepper being the song's key, never shown twice. Opened on Visual by the retired Edit backing's route
   (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last picked; song details' groove
-  picker edits a groove in a sheet of its own instead (`ui/screens/songDetails`).
+  chips open the same sheets (`ui/screens/songDetails`).
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
   grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named
   (the draft's, counted from the end, since a built-in groove named by id is a copy in the draft's header: `fieldLineOf`),
@@ -133,7 +134,11 @@ key leaves numbers nothing to count from.
 ## Preview
 
 - **Shows the text as written**: none of the reader's transposition (the file's own `{transpose}` applies), and it
-  ignores the Chords and Metronome switches. The text size preference reaches the preview but not the field (source;
+  ignores the Chords and Metronome switches.
+- **Plays the song's backing as song details does** (Backing tracks on, `rememberEditorGridBacking`): each section's
+  heading has its play chip (the song from there, played once, its own capo and tempo) and its groove chip, opening the
+  same sheets as the Visual pane. Leaving the Preview (for Text or Visual, or closing the editor) stops it, as leaving
+  Visual stops that pane's transport; opening the groove sheet stops either. The text size preference reaches the preview but not the field (source;
   scaling would break tab columns).
 - Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
 

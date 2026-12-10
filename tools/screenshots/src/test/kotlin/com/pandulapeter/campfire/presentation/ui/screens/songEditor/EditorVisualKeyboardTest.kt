@@ -19,6 +19,8 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -46,6 +48,9 @@ internal class EditorVisualKeyboardTest {
     ) {
         openVisual()
         val keyboardTop = TestWindow.PHONE.height.value - KEYBOARD_HEIGHT.value
+        // The groove and tempo over the song can reach past the window on a phone: the song's end is brought up to its bottom.
+        onAllNodes(hasContentDescription(lineOf(LINES))).onFirst().performScrollTo()
+        waitForIdle()
         // The lowest line drawn whole in the window, under where the keyboard will reach.
         val low = (1..LINES).map { hasContentDescription(lineOf(it)) }.last { matcher ->
             // Bounds are clipped to the window, so a line cut by its bottom edge is shorter than its own size.

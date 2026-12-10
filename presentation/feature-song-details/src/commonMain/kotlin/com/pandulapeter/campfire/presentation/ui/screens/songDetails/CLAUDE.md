@@ -145,7 +145,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 
 ## A song's backing
 
-With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each page's grids, and its lyric sections
+With Backing tracks on, never in an import preview (`RememberSongBackingControls.kt`, over `:presentation:song-view`'s
+`ui/songBacking`, which the song editor's Preview and Visual pane share): each page's grids, and its lyric sections
 sung over one, play the song's backing and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. A
 section's groove chip opens the song's grooves, below; read only mode only plays.
 
@@ -173,7 +174,8 @@ section's groove chip opens the song's grooves, below; read only mode only plays
 
 The song's file is where its grooves live, and the sheets say so by what they offer, not by a line of text. **In a song's
 context a groove is the song's own and what the picker's tabs list are starting points**: no sheet here calls one a
-style or a groove of the library.
+style or a groove of the library. The sheets are `ui/songBacking`'s (`SongGrooveSheets`), written into the file here
+(`SongDetailsGrooveSheets`) and into the field in the song editor, which opens the same ones.
 
 - **A groove chip opens this song's grooves** (`SongGroovesHost`, rows by `songGrooveRowsOf`, tested): "Song's groove"
   first (what it plays beneath), or for a lyric section "Groove of its bars" (its grid's, `SongGroovePick.gridGroove`: the

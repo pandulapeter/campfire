@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.presentation.resources.backing_groove
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
@@ -33,11 +37,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_groove_another_name
 import com.pandulapeter.campfire.presentation.resources.backing_groove_built_in
-import com.pandulapeter.campfire.presentation.resources.backing_groove_edited
+import com.pandulapeter.campfire.presentation.resources.backing_groove_name_edited
 import com.pandulapeter.campfire.presentation.resources.backing_groove_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name_taken_title
-import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
 import com.pandulapeter.campfire.presentation.resources.backing_groove_yours
 import com.pandulapeter.campfire.presentation.resources.backing_groove_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
@@ -86,26 +89,26 @@ internal class BackingGroovesTest {
     @Test
     fun `a groove saved is named over the grid and its star is kept through a second start`() = runAppTest {
         openBacking()
-        assertTitled(BOOM_CHUCK, isEdited = false)
+        assertNamed(BOOM_CHUCK, isEdited = false)
         editFirstBassStep()
-        assertTitled(BOOM_CHUCK, isEdited = true)
+        assertNamed(BOOM_CHUCK, isEdited = true)
 
         // A built-in is never written over: its menu has no Save, and Save as new asks a name.
         openMenuEntry(string(Res.string.backing_save_as_new))
         name(MY_GROOVE, confirm = string(Res.string.save))
         waitForLibrary { grooveFiles().any { it.readText().contains("label=\"$MY_GROOVE\"") } }
-        assertTitled(MY_GROOVE, isEdited = false)
+        assertNamed(MY_GROOVE, isEdited = false)
         waitForLibrary { File(dataDirectory, "preferences/backing-draft-origin.json").takeIf { it.exists() }?.readText()?.contains(".groove") == true }
 
         val saved = storedBackingDraft()
         onNode(step(string(Res.string.instrument_bass), 2)).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
-        assertTitled(MY_GROOVE, isEdited = true)
+        assertNamed(MY_GROOVE, isEdited = true)
         waitForLibrary { storedBackingDraft() != saved }
 
         restart()
         openBacking()
-        assertTitled(MY_GROOVE, isEdited = true)
+        assertNamed(MY_GROOVE, isEdited = true)
         assertEquals(1, grooveFiles().size)
     }
 
@@ -123,7 +126,7 @@ internal class BackingGroovesTest {
         onNode(hasText(SHUFFLE_FILE, substring = true) and inSheet).assertExists("The groove is not named by its file beside its copy.")
         tap(hasText(CONFLICT_FILE, substring = true) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        assertTitled(SHUFFLE, isEdited = false)
+        assertNamed(SHUFFLE, isEdited = false)
         waitForLibrary { File(dataDirectory, "preferences/backing-draft-origin.json").takeIf { it.exists() }?.readText()?.contains("conflict") == true }
     }
 
@@ -133,7 +136,7 @@ internal class BackingGroovesTest {
         openMenuEntry(string(Res.string.backing_save_as_new))
         name(MY_GROOVE, confirm = string(Res.string.save))
         waitForLibrary { grooveFiles().size == 1 }
-        assertTitled(MY_GROOVE, isEdited = false)
+        assertNamed(MY_GROOVE, isEdited = false)
 
         tap(hasText(MY_GROOVE) and hasClickAction() and !inSheet)
         // The screen's own menu behind the sheet is "Groove actions" too.
@@ -146,7 +149,7 @@ internal class BackingGroovesTest {
         onNode(nameField).performTextReplacement(RENAMED)
         tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(RENAMED) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        assertTitled(RENAMED, isEdited = false)
+        assertNamed(RENAMED, isEdited = false)
         waitForLibrary { grooveFiles().singleOrNull()?.readText()?.contains("label=\"$RENAMED\"") == true }
 
         tap(rowMenu)
@@ -169,7 +172,7 @@ internal class BackingGroovesTest {
         tap(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction())
         waitForLibrary { File(library, "grooves/$SHUFFLE_FILE").readText().contains("bass") }
         assertEquals(listOf(SHUFFLE_FILE), grooveFiles().map { it.name })
-        assertTitled(SHUFFLE, isEdited = false)
+        assertNamed(SHUFFLE, isEdited = false)
     }
 
     @Test
@@ -199,11 +202,11 @@ internal class BackingGroovesTest {
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
         openBackingOnDesktop()
-        assertTitled(BOOM_CHUCK, isEdited = false)
+        assertNamed(BOOM_CHUCK, isEdited = false)
         val bassStep = step(string(Res.string.instrument_bass), 1)
         onNode(bassStep).assertExists("The built-in has no bass row.")
         openMenuEntry(string(Res.string.backing_new_groove))
-        assertTitled(string(Res.string.backing_new_groove), isEdited = false)
+        assertNamed(string(Res.string.backing_new_groove), isEdited = false)
         onNode(bassStep).assertDoesNotExist()
         onNode(hasText(string(Res.string.backing_add_track)) and hasClickAction()).assertExists("A blank groove offers no Add track.")
         waitForLibrary { storedBackingDraft()?.contains("label=\"${string(Res.string.backing_new_groove)}\"") == true }
@@ -212,12 +215,12 @@ internal class BackingGroovesTest {
 
         // Never confirmed: one undo step brings the groove back, as picked.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
-        assertTitled(BOOM_CHUCK, isEdited = false)
+        assertNamed(BOOM_CHUCK, isEdited = false)
         onNode(bassStep).assertExists("Undo did not bring the groove back.")
 
         // With no origin, Save's key asks the new groove a name, its own offered, as Save as new does.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } } }
-        assertTitled(string(Res.string.backing_new_groove), isEdited = false)
+        assertNamed(string(Res.string.backing_new_groove), isEdited = false)
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasSetTextAction() and inSheet and hasText(string(Res.string.backing_new_groove))).fetchSemanticsNodes().isNotEmpty()
@@ -235,7 +238,7 @@ internal class BackingGroovesTest {
         }
         tap(newGroove)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        assertTitled(string(Res.string.backing_new_groove), isEdited = false)
+        assertNamed(string(Res.string.backing_new_groove), isEdited = false)
     }
 
     @Test
@@ -247,7 +250,7 @@ internal class BackingGroovesTest {
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.S) } } }
         name(MY_GROOVE, confirm = string(Res.string.save))
         waitForLibrary { grooveFiles().any { it.readText().contains("label=\"$MY_GROOVE\"") } }
-        assertTitled(MY_GROOVE, isEdited = false)
+        assertNamed(MY_GROOVE, isEdited = false)
     }
 
     @Test
@@ -300,9 +303,12 @@ internal class BackingGroovesTest {
         tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
     }
 
-    private fun AppTestScope.assertTitled(name: String, isEdited: Boolean) {
-        val title = text(if (isEdited) Res.string.backing_groove_edited else Res.string.backing_groove_titled, name)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty() }
+    /** Waits for the style pill, the one place the groove is named, to name [name], `*` beside it where [isEdited]. */
+    private fun AppTestScope.assertNamed(name: String, isEdited: Boolean) {
+        val shown = if (isEdited) text(Res.string.backing_groove_name_edited, name) else name
+        val picksStyle = string(Res.string.backing_groove)
+        val pill = hasText(shown) and SemanticsMatcher("picks the style") { it.config.getOrNull(SemanticsActions.OnClick)?.label == picksStyle }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pill).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.editFirstBassStep() {

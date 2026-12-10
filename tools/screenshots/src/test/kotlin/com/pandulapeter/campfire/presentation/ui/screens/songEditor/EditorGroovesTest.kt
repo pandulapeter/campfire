@@ -1,0 +1,110 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performClick
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
+import com.pandulapeter.campfire.presentation.resources.backing_swing
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.close
+import com.pandulapeter.campfire.presentation.resources.edit_groove
+import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.song_editor_preview
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import org.koin.mp.KoinPlatform
+import kotlin.test.Test
+
+/**
+ * The song's grooves in the editor: the Visual pane shows the song's groove, time signature, and tempo whole from the
+ * start, nothing folded, its groove pill opening song details' groove sheet, the swing in it; the Preview plays the song's
+ * backing from a section's heading as song details does, and closing the editor stops it.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorGroovesTest {
+
+    @Test
+    fun `the Visual pane shows the groove the meter and the tempo unfolded and its groove pill opens the groove sheet with the swing`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openEditor()
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText("3/4") and hasClickAction()).assertExists("The time signature was not shown.")
+        onNode(hasContentDescription(string(Res.string.metronome_tempo_slider))).assertExists("The tempo was not shown from the start.")
+        val editGroove = string(Res.string.edit_groove)
+        tap(hasText(string(Res.string.backing_groove_automatic)) and SemanticsMatcher("edits the groove") { it.config.getOrNull(SemanticsActions.OnClick)?.label == editGroove })
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(string(Res.string.backing_songs_groove)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
+        onNode(hasText(text(Res.string.backing_swing, "0%")) and hasAnyAncestor(isDialog())).assertExists("The groove sheet showed no swing.")
+    }
+
+    @Test
+    fun `the preview plays the song’s backing from a section and closing the editor stops it`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openEditor()
+        tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
+        val play = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(play)[0].performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop))).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.close)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    private fun AppTestScope.openEditor() {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val TITLE = "Campfire editor grooves test"
+        const val SONG_PATH = "songs/campfire_tests-editor_grooves.cho"
+        val SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {tempo: 96}
+            {time: 3/4}
+
+            {start_of_grid: label="Verse"}
+            | G . . | C . . |
+            {end_of_grid}
+
+            [G]Down by the [C]water
+        """.trimIndent() + "\n"
+    }
+}

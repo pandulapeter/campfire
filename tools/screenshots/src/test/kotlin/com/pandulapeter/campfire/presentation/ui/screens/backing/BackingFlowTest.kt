@@ -666,8 +666,8 @@ internal class BackingFlowTest {
         } and hasClickAction()
     }
 
-    /** The style pill, named [style], never the picker's row of that name over it. */
-    private fun stylePill(style: String) = hasText(style) and hasClickAction() and !hasAnyAncestor(isDialog())
+    /** The style pill, named [style] (with the `*` it carries once edited), never the picker's row of that name over it. */
+    private fun stylePill(style: String) = hasText(style, substring = true) and hasClickAction() and !hasAnyAncestor(isDialog())
 
     /** Scrolls the Backing screen's page to its part named [name], the groove (headed by its name too) or the chart. */
     private fun AppTestScope.scrollToPart(name: StringResource) {

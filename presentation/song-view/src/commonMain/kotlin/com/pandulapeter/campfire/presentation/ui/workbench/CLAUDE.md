@@ -12,7 +12,8 @@
 The Backing screen's workbench (`BackingWorkbench`) and its parts: the step grid and its tracks, the tempo, and the
 chart part wiring `ui/chart`'s controls to a draft and the player. Kept here rather than in `ui/screens/backing` so
 that the song editor's Visual pane shows them too (`isSong`: no Text view and no Undo or Redo of its own, the
-editor's being the text's, and no key pill, the editor's own stepper above the pane being the song's key;
+editor's being the text's, and no key pill, the editor's own stepper above the pane being the song's key; no groove
+part or step grid either, a song's grooves being edited in song details' sheets, `SongGroovePart`, below;
 `isBackingShown` false, the Backing tracks switched off: the chart part alone, no transport, groove, tempo, or Chart
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
@@ -28,20 +29,25 @@ going to the field holding it, so a header line or a groove lands where it belon
   same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and
   the groove part with its track sheet (`BackingEditedGroove`, whose slots the sheet fills: no heading, the Starting point
   pill beside the swing pouring a starting point in in place of `BackingStyleControls`, the chips always shown and ending
-  in New groove), over a session of its own, its title renaming the groove. A song's grooves (`isSongs`: the sheet's, the
-  song editor's) carry no `*` and mark no row of the picker, which the song editor's style pill calls Starting point
-  (the pill itself naming the groove, a song's automatic one "Automatic"); a
-  pick there pours into the groove, keeping its name, and From scratch empties it (`BackingSession.pour`), as song
-  details' sheet does, the pill still naming the groove. A song keeps every groove it holds (`LaneEdits.keepsGrooves`), so
-  its chips list the grooves nothing plays too. Space plays and stops it (the sheet's `keyShortcut`); its
-  Undo and Redo keys are not heard, the sheet taking one key of its own.
+  in New groove, none where the sheet was opened on the song's groove and the song has one: no section would take it),
+  over a session of its own, its title renaming the groove. A song's grooves (`isSongs`) carry no `*`, and its starting
+  points mark no row of the picker; a pick pours into the groove, keeping its name, and From scratch empties it
+  (`BackingSession.pour`). A song keeps every groove it holds (`LaneEdits.keepsGrooves`), so its chips list the grooves
+  nothing plays too. Space plays and stops it (the sheet's `keyShortcut`); its Undo and Redo keys are not heard, the
+  sheet taking one key of its own.
 
-- **The song editor folds the groove and tempo** (`GrooveFold`, held by the editor so it lasts while the editor is open,
-  starting folded; the Backing screen passes none and is drawn whole): one wrapping row of `PickerChip`s under the
-  transport (`GrooveFoldRow`) naming the groove edited (a song's automatic one "Automatic"), the meter, and the tempo, each heard as "Show
-  the groove and tempo", so the song's words come first. A press puts today's Groove and Tempo parts under it,
-  unchanged, the row then one Show fewer pill in the same spot that folds them again. Not animated beyond the parts'
-  own. Breadcrumbs: `Backing groove and tempo shown` / `hidden`.
+- **A song's groove is edited in one way on every screen**: the song editor's Visual pane opens song details' sheets
+  (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
+  the page. Under the transport, always shown whole (nothing folds), the Groove part (`SongGroovePart`): the song's
+  groove on a `GroovePill` (its name, "Automatic" where it names none) opening the groove sheet on it, and the time
+  signature pill (`TimeSignaturePill`, refitting the grooves of the song's meter); the Tempo part under it. A section's
+  sheet's groove pill (`SectionSheetHost`, `SungSectionBacking`) opens the song's grooves, as a section's groove chip
+  does on song details; the Backing screen's opens the library's picker (`SectionGroovePicker`).
+
+- **One place names the groove**: the Backing screen's groove part is headed Groove alone, its style pill naming the
+  groove (`*` beside it while it differs from the version picked or saved); the groove sheet's title names it, no
+  heading under it. Every pill that changes a groove (the style pill, Starting point, a section's groove pill, the Visual
+  pane's song groove) is a `GroovePill` (`ui/groovePicker`), led by the groove mark song details' chips carry.
 
 ## The step grid
 
@@ -117,7 +123,8 @@ going to the field holding it, so a header line or a groove lands where it belon
 - **Swing** (`SwingStepper`, the shared `Stepper`, beside the time signature pill, the first to wrap to a line of its
   own where the row is narrow): "Swing 60%", a tenth a press
   (`swingStepped`), reset to straight, written into the groove edited (`BackingStyle.swing`); a run of presses one undo
-  step (`SwingSteps`). Shown only where the grid's resolution can swing (`canSwing`), folding away otherwise.
+  step (`SwingSteps`). Always shown where a groove is edited, so that it is found there; disabled where the groove
+  cannot swing (`canSwing`: the automatic style, or a resolution with no off-beats), nothing coming or going.
 - **No strum track is offered**: the chord lane does not show or edit a grid's strum row (step 10 left it so), and a
   strum is written in steps with `u` and `m`, so Add track offers no `strum` track; one written by hand plays the strum
   row and is "not editable here".
@@ -139,7 +146,7 @@ going to the field holding it, so a header line or a groove lands where it belon
   player: every edit is written into the draft's text (`LaneEdits`), the bar lit is the beat's. A song is
   `VisualSongHost` instead (`ui/visual`'s song and sheets: `VisualSectionSheetHost`, `LyricChordSheetHost`, Add line,
   and the grids' sheets, a grid's Move moving the part holding it), its lyric sections' backing `SungSectionBacking`
-  (`SungGroovePicker`, `BackingSession.pickForSung`); Bars of its own moves the open sheet one part on, past the grid
+  (its groove pill opening the song's grooves); Bars of its own moves the open sheet one part on, past the grid
   it wrote. The chord heard over a sung syllable is lit through a `LocalGridBacking` that only lights
   (`visualGridBackingOf`).
 - **A section's meter is its own** (`BackingDraftReading.timeSignatureOf`): its groove picker and a sung section's (its

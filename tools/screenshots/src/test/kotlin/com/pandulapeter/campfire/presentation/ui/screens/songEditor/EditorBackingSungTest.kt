@@ -175,8 +175,8 @@ internal class EditorBackingSungTest {
     }
 
     @Test
-    fun `a groove picked for a part keeps the part’s sheet open`() = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    fun `a groove of the song picked for a part keeps the part’s sheet open`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.replace("{artist: Campfire Tests}\n", "{artist: Campfire Tests}\n$PAD_GROOVE").encodeToByteArray()),
     ) {
         openSong()
         openEditBacking()
@@ -188,13 +188,14 @@ internal class EditorBackingSungTest {
         val groove = hasText(string(Res.string.backing_bars_groove)) and hasClickAction() and inSheet
         onNode(groove).performScrollTo()
         tap(groove)
-        tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(BOOM_CHUCK) and hasClickAction() and inSheet).fetchSemanticsNodes().size == 1 }
+        // The song's grooves, as a section's groove chip opens them on song details.
+        tap(hasText(PAD) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(PAD) and hasClickAction() and inSheet).fetchSemanticsNodes().size == 1 }
         waitForIdle()
-        onNode(hasText(string(Res.string.backing_own_bars)) and inSheet).assertExists("The part's sheet closed with the groove picker.")
+        onNode(hasText(string(Res.string.backing_own_bars)) and inSheet).assertExists("The part's sheet closed with the song's grooves.")
         pressBack()
         save()
-        assertTrue(songFile().readText().contains(BOOM_CHUCK, ignoreCase = true), songFile().readText())
+        assertEquals(listOf(PAD), ChordProSungSections.groovesOf(songFile().readText()), songFile().readText())
     }
 
     /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */
@@ -240,7 +241,8 @@ internal class EditorBackingSungTest {
         const val CHORUS = "Ember chorus"
         const val INTRO = "Intro"
         const val OPENING = "Opening"
-        const val BOOM_CHUCK = "Boom-chuck"
+        const val PAD = "Pad"
+        const val PAD_GROOVE = "{x_campfire_start_of_groove: label=\"$PAD\"}\n{x_campfire_track: pad: ~}\n{x_campfire_end_of_groove}\n"
         const val VERSES = 3
         val SONG = """
             {title: $TITLE}

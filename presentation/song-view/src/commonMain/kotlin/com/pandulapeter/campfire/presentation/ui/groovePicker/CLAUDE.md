@@ -27,3 +27,5 @@ of a meter, in three tabs, with a search.
   (`BackingGrooves.isLibraryReadOnly`).
 - **A groove is browsed for**, so the search takes no caret as the sheet opens, in either vocabulary: the keyboard would
   cover the list it is opened to look over.
+- **Every pill that changes a groove is a `GroovePill`**: the shared `PickerChip` led by the groove mark (`ic_backing`)
+  song details' groove chips carry, so a control picking, starting, or pouring a groove reads as one everywhere.
