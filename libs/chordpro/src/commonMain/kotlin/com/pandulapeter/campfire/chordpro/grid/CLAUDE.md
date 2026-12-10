@@ -66,11 +66,18 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   grid line. Ordinals count the directives that took effect, in file order. `times` is 1 to 16, null (automatic) where
   absent or unreadable. A name is a grid's label, else for an unlabelled one its section's label, else its kind
   (`intro`); first match, any case, trimmed; none plays nothing.
+- **`none` is reserved** (`SungOverDirectives.isReserved`: any case, spaces, `-`, and `_` ignored). A directive naming it
+  (`Value.isNone`) is readable, so it counts as the section's and blocks the binding by label below, but gives no
+  `SungOver` and no ordinal. No grid is found (`gridNamesOf`, `matches`) or bound by that name, though one labelled so
+  plays at its own place and `edit/ChordProProblems` marks its start line; `GridSectionLabels` writes such a label
+  numbered (`None 2`), `ChordProOwnGrids` skips it, and the shared section name field refuses it.
 - **A section with no directive line binds by label** (`SectionGroup.applied`, `SungOver.isImplicit`): to the first
   hidden grid whose label is its label or kind's name, ignoring case, spaces, `-`, and `_` (`bindsByLabel`); never a
   shown grid, never a section holding a grid line. Its ordinals follow every directive's, so a binding coming or going
   renumbers none. No directive is written for it unless something is picked for it; a relabelled grid's following
-  writes none, and No backing cannot end it (only the grid's label or hiding can). The parser records sections when
+  writes none. No backing (`withoutBacking`) writes `{x_campfire_over: none}` only where taking the directives away
+  would leave the section bound, else takes them away; `withSungOver` with no name only takes them away (a removed grid's
+  following sections may then bind). The parser records sections when
   the text names the directive or `x_campfire_hidden`.
 - **`x_campfire_hidden="true"`** on a grid's start line (`GridSectionHiding`): any other value is shown.
 - `ChordProSungBars` matches a section's chords to a play's changes, every pass (neighbours of one name merged on both

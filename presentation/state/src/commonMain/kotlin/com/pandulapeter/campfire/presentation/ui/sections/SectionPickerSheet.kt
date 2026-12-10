@@ -32,9 +32,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
+import com.pandulapeter.campfire.presentation.resources.backing_section_name_reserved
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.optional_field_label
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -50,7 +52,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
  * A section's kind and its own name, picked for the editor's Named section and the Backing screen's section names: the
  * kinds as chips ([SectionKindChips]), then a name of the player's own ("Verse 2, quiet"), optional, its placeholder the
  * kind's name, which is what a section with none is headed by. Done (or the keyboard's) hands both over, a blank name as
- * null; the caller decides what they write (a song's environment and label, a grid's label alone).
+ * null; the caller decides what they write (a song's environment and label, a grid's label alone). A reserved name
+ * (`none`, [ChordProSungSections.isReservedName]) is marked and not handed over.
  *
  * A sheet the screen hosts itself, as local state of what opened it ([CountAsOverlay]). The kinds are picked once and
  * scroll with the field rather than being pinned, since nothing is typed into throughout.
@@ -73,6 +76,7 @@ fun SectionPickerSheet(
     var value by remember { mutableStateOf(TextFieldValue(text = name, selection = TextRange(0, name.length))) }
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = isNameFocused)
     val scrollState = rememberScrollState()
+    val isReserved = ChordProSungSections.isReservedName(value.text)
     val picked = { onPicked(pickedKind, value.text.trim().takeIf { it.isNotEmpty() }) }
     CountAsOverlay()
     TextFieldBottomSheet(
@@ -90,17 +94,24 @@ fun SectionPickerSheet(
                     label = { Text(stringResource(Res.string.optional_field_label, stringResource(Res.string.backing_section_name))) },
                     placeholder = pickedKind?.let { { Text(names[it].orEmpty()) } },
                     trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
+                    isError = isReserved,
+                    supportingText = if (isReserved) ({ Text(stringResource(Res.string.backing_section_name_reserved)) }) else null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = {
-                        picked()
-                        sheet.close()
+                        if (isReserved) {
+                            println("Section name refused: reserved")
+                        } else {
+                            picked()
+                            sheet.close()
+                        }
                     }),
                 )
             }
         },
         confirmButton = { close ->
             BottomSheetConfirmButton(
+                enabled = !isReserved,
                 onClick = {
                     picked()
                     close()

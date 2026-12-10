@@ -109,7 +109,8 @@ A lyric section that writes no `{x_campfire_over}` (and holds no grid line) is s
 label names it: the section's label, else its kind's name (`{start_of_prechorus}` is `prechorus`), compared ignoring
 case, spaces, hyphens, and underscores, so `label="Pre-chorus"` binds `{start_of_prechorus}` and `{start_of_verse: Pre
 chorus}`. Only a hidden grid binds so, never a shown one, which would play twice. A recalled chorus follows its chorus.
-A section writing a directive, even one naming nothing, is never bound by a label.
+A section writing a directive, even one naming nothing or `none`, is never bound by a label; a hidden grid labelled
+`none` binds nothing.
 
 ### `{x_campfire_over: <attributes>}`
 
@@ -125,6 +126,11 @@ it at the section's place.
 A value that is not attributes is the name: `{x_campfire_over: Intro}`, which is how a writer writes one that holds only
 a plain name. A section's first readable one counts, and one in
 a section holding grid lines is passed over.
+
+**`none`** as the name (any case, trimmed: `{x_campfire_over: none}`, `name="none"`) sings the section over nothing: it
+plays nothing at the section's place, and, being a directive, keeps a hidden grid's label from binding it. So no grid is
+ever found by the name `none`, whatever its label: a grid labelled so still plays at its own place. A writer writes
+`none` only where a label would bind the section otherwise, and removes the directive where nothing would.
 
 **A pass** is one round of the grid's outer repeat: a grid written `|: … :|` is two passes, `|: … :| x3` (or a one-line
 grid with a count and no signs) three, each pass its bars once. A grid writing its repeats otherwise (one inside it, a
@@ -161,6 +167,8 @@ feature the reader does not know. A built-in groove never changes once released:
 - `#` at the start of a track's value puts the track aside. `{` and `}` belong to the directive, never to a value.
 - `fill` is never an instrument, and an instrument is one word.
 - A selector (`{x_campfire_track-guitar: …}`) is inert: such a line is not part of the format.
+- `none` (any case, spaces, hyphens, and underscores ignored) is never a grid's name: `{x_campfire_over: none}` means
+  no grid. Writers never label a grid or a section so.
 
 ## Where custom data goes
 

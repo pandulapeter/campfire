@@ -834,6 +834,7 @@
     <string name="backing_reorder_sections">Részek átrendezése</string>
     <string name="backing_section_edit">%1$s szerkesztése</string>
     <string name="backing_section_name">Név</string>
+    <string name="backing_section_name_reserved">A „none” azt jelenti, hogy nincs kíséret, ezért válassz másik nevet.</string>
     <string name="backing_section_name_title">A rész neve</string>
     <string name="backing_section_other_name">Egyéb…</string>
     <string name="backing_section_times">Ennyiszer szól</string>
@@ -1287,6 +1288,7 @@
     <string name="field_problem_grid_shape_without_cells">Egy rácsnak nem lehet 0 cellája, ezért más ChordPro-alkalmazások ezt a sort a nevével együtt kihagyják. Töröld az alakot.</string>
     <string name="field_problem_uneven_bar">Ennek az ütemnek a cellái nem osztják egyenletesen az ütéseit, a rács többi részétől eltérően, ezért az akkordjai mellé esnek az ütésnek.</string>
     <string name="field_problem_sung_chords_unmatched">Ennek a résznek az akkordjai nem azoknak az ütemeknek az akkordjai, amelyekre éneklik, ezért egyik sem világít, amíg szól.</string>
+    <string name="field_problem_reserved_grid_label">A „none” azt jelenti, hogy nincs kíséret, ezért egy így nevezett rácsra egyetlen részt sem énekelnek. Nevezd át.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Előző dal</string>

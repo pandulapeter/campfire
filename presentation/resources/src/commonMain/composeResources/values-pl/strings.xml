@@ -869,6 +869,7 @@
     <string name="backing_reorder_sections">Zmień kolejność sekcji</string>
     <string name="backing_section_edit">Edytuj %1$s</string>
     <string name="backing_section_name">Nazwa</string>
+    <string name="backing_section_name_reserved">„none” oznacza brak podkładu, więc wybierz inną nazwę.</string>
     <string name="backing_section_name_title">Nazwa sekcji</string>
     <string name="backing_section_other_name">Inna…</string>
     <string name="backing_section_times">Ile razy grana</string>
@@ -1327,6 +1328,7 @@
     <string name="field_problem_grid_shape_without_cells">Siatka nie może mieć 0 pól, więc inne aplikacje ChordPro pomijają ten wiersz i jego nazwę. Usuń kształt.</string>
     <string name="field_problem_uneven_bar">Komórki tego taktu nie dzielą jego miar równo, w przeciwieństwie do reszty siatki, więc jego akordy wypadają poza miarę.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy tej części nie są akordami taktów, do których jest śpiewana, więc żaden z nich nie podświetla się podczas grania.</string>
+    <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna część nie jest śpiewana do tak nazwanej siatki. Zmień jej nazwę.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Poprzednia piosenka</string>

@@ -74,15 +74,15 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
 
         /**
          * [blocks] (the parser's top-level ones, before choruses are recalled) with each section of [groups] carrying the
-         * grid it is sung over, unless a piece of it holds a grid line of its own: its first readable directive, else,
-         * where it writes no directive at all and holds lyrics, the first hidden grid whose label names it (its label,
+         * grid it is sung over, unless a piece of it holds a grid line of its own: its first readable directive (none where
+         * that names [SungOverDirectives.NONE]), else, where it writes no directive at all and holds lyrics, the first hidden grid whose label names it (its label,
          * else its kind's name, [SungOverDirectives.bindsByLabel]). Numbered in the order the file writes them, the
          * directives first, so that a binding by label coming or going renumbers no directive; every piece of a section
          * shares its number.
          */
         fun applied(blocks: List<ChordProBlock>, groups: List<SectionGroup>): List<ChordProBlock> {
             val hiddenLabels = hiddenGridLabelsOf(blocks)
-            if (groups.none { it.directive != null } && hiddenLabels.isEmpty()) return blocks
+            if (groups.none { it.directive?.isNone == false } && hiddenLabels.isEmpty()) return blocks
             val result = blocks.toMutableList()
             var ordinal = 0
             fun sing(group: SectionGroup, sungOver: (ordinal: Int) -> SungOver) {
@@ -93,7 +93,7 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
                 group.blocks.forEach { index -> result[index] = (result[index] as ChordProBlock.Section).copy(sungOver = applied) }
             }
             groups.forEach { group ->
-                val directive = group.directive ?: return@forEach
+                val directive = group.directive?.takeUnless { it.isNone } ?: return@forEach
                 sing(group) { SungOver(name = directive.name, groove = directive.groove, ordinal = it, times = directive.times) }
             }
             if (hiddenLabels.isEmpty()) return result
@@ -113,8 +113,8 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
             .filterIsInstance<ChordProBlock.Section>()
             .flatMap { it.lines.asSequence() }
             .filterIsInstance<ChordProLine.Grid>()
-            .filter { it.isHidden && it.label != null }
-            .mapNotNull { it.label }
+            .filter { it.isHidden }
+            .mapNotNull { grid -> grid.label?.takeUnless(SungOverDirectives::isReserved) }
             .distinct()
             .toList()
     }

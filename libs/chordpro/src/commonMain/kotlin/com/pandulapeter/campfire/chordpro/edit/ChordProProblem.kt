@@ -99,5 +99,12 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          * plays (`grid/`'s `LyricSection.isMatched`): it plays, but none of its chords lights while it is heard.
          */
         SUNG_CHORDS_UNMATCHED,
+
+        /**
+         * A grid's start line labelling it `none` (`grid/`'s `SungOverDirectives.isReserved`), the word
+         * `{x_campfire_over: none}` sings a section over nothing by: the grid plays at its own place, but no section is
+         * ever sung over it by that name.
+         */
+        RESERVED_GRID_LABEL,
     }
 }

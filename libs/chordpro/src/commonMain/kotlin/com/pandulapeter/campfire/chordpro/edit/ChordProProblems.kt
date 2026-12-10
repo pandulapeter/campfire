@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
@@ -80,7 +81,8 @@ public object ChordProProblems {
 
     /**
      * What ChordPro rejects in the start of [environment] (null for a `{chorus}` recall) and Campfire reads as meant: a
-     * quote nothing closes, a section's or tab's words beside its label, and a grid's shape of no cells.
+     * quote nothing closes, a section's or tab's words beside its label, and a grid's shape of no cells; and a grid
+     * labelled with the reserved `none`.
      */
     private fun environmentStartLine(
         scanned: ChordProLineScanner.ScannedLine,
@@ -97,7 +99,12 @@ public object ChordProProblems {
         }
         when {
             environment == null || environment.lowercase() in ChordProEnvironments.delegateEnvironments -> Unit
-            environment == GRID -> GridShapes.shapeWithoutCellsIn(value)?.let { mark(ChordProProblem.Kind.GRID_SHAPE_WITHOUT_CELLS, it) }
+            environment == GRID -> {
+                GridShapes.shapeWithoutCellsIn(value)?.let { mark(ChordProProblem.Kind.GRID_SHAPE_WITHOUT_CELLS, it) }
+                if (SungOverDirectives.isReserved(GridShapes.labelOf(value))) {
+                    mark(ChordProProblem.Kind.RESERVED_GRID_LABEL, value.indexOfFirst { !it.isWhitespace() }..value.trimEnd().lastIndex)
+                }
+            }
             else -> ChordProEnvironments.strayWords(value).forEach { mark(ChordProProblem.Kind.STRAY_ATTRIBUTE, it) }
         }
     }

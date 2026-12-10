@@ -878,6 +878,7 @@
     <string name="backing_reorder_sections">Змінити порядок частин</string>
     <string name="backing_section_edit">Редагувати %1$s</string>
     <string name="backing_section_name">Назва</string>
+    <string name="backing_section_name_reserved">«none» означає без акомпанементу, тож оберіть іншу назву.</string>
     <string name="backing_section_name_title">Назва частини</string>
     <string name="backing_section_other_name">Інша…</string>
     <string name="backing_section_times">Скільки разів звучить</string>
@@ -1336,6 +1337,7 @@
     <string name="field_problem_grid_shape_without_cells">Сітка не може мати 0 клітинок, тож інші застосунки ChordPro пропускають цей рядок і його назву. Приберіть форму.</string>
     <string name="field_problem_uneven_bar">Клітинки цього такту ділять його долі нерівномірно, на відміну від решти сітки, тож його акорди потрапляють повз долю.</string>
     <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, під які її співають, тож жоден із них не підсвічується, поки вона звучить.</string>
+    <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодну частину не співають під сітку з такою назвою. Перейменуйте її.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Попередня пісня</string>

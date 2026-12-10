@@ -30,7 +30,14 @@ internal object SungOverDirectives {
      * What the directive says: the name, trimmed, the groove as a writer writes a style's name, or null for none, and how
      * many passes of the grid play ([timesOf]), or null where it writes no readable `times`: as many as the chords take.
      */
-    class Value(val name: String, val groove: String?, val times: Int?)
+    class Value(val name: String, val groove: String?, val times: Int?) {
+
+        /**
+         * Whether it names [NONE] ([isReserved]): the section is sung over nothing, which plays nothing at its place and,
+         * being a directive, keeps a hidden grid's label from binding it.
+         */
+        val isNone get() = isReserved(name)
+    }
 
     /** What a directive's [value] says, or null where it names nothing. */
     fun read(value: String?): Value? {
@@ -71,14 +78,30 @@ internal object SungOverDirectives {
 
     private val OWN = setOf(NAME, BACKING, TIMES)
 
-    /** Whether [name], a directive's, names [candidate], a grid's or a section's name: any case, trimmed. */
-    fun matches(name: String, candidate: String?) = candidate != null && name.trim().equals(candidate.trim(), ignoreCase = true)
+    /** The name a directive gives to sing a section over nothing, which no grid answers to ([isReserved]). */
+    const val NONE = "none"
+
+    /**
+     * Whether [name] is [NONE] as a label is compared ([bindsByLabel]: any case, spaces, hyphens, and underscores
+     * ignored): a name no grid is found by and no hidden grid binds by, so that `{x_campfire_over: none}` always means
+     * nothing, and one the app never gives a section.
+     */
+    fun isReserved(name: String?) = name != null && labelKeyOf(name) == NONE
+
+    /**
+     * Whether [name], a directive's, names [candidate], a grid's or a section's name: any case, trimmed; never a reserved
+     * one ([isReserved]).
+     */
+    fun matches(name: String, candidate: String?) =
+        candidate != null && !isReserved(candidate) && name.trim().equals(candidate.trim(), ignoreCase = true)
 
     /**
      * Whether a section named [name] (its label, else its kind's) is sung over a hidden grid labelled [label] with no
-     * directive: any case, spaces, hyphens, and underscores ignored, so `Pre-chorus` binds `{start_of_prechorus}`.
+     * directive: any case, spaces, hyphens, and underscores ignored, so `Pre-chorus` binds `{start_of_prechorus}`; never a
+     * reserved label ([isReserved]).
      */
-    fun bindsByLabel(name: String, label: String?) = label != null && labelKeyOf(name).let { it.isNotEmpty() && it == labelKeyOf(label) }
+    fun bindsByLabel(name: String, label: String?) =
+        label != null && !isReserved(label) && labelKeyOf(name).let { it.isNotEmpty() && it == labelKeyOf(label) }
 
     private fun labelKeyOf(name: String) = name.filterNot { it.isWhitespace() || it == '-' || it == '_' }.lowercase()
 }

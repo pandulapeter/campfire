@@ -834,6 +834,7 @@
     <string name="backing_reorder_sections">Reordenar secciones</string>
     <string name="backing_section_edit">Editar %1$s</string>
     <string name="backing_section_name">Nombre</string>
+    <string name="backing_section_name_reserved">«none» significa sin base, así que elige otro nombre.</string>
     <string name="backing_section_name_title">Nombre de la sección</string>
     <string name="backing_section_other_name">Otro…</string>
     <string name="backing_section_times">Veces que suena</string>
@@ -1288,6 +1289,7 @@
     <string name="field_problem_grid_shape_without_cells">Una cuadrícula no puede tener 0 celdas, así que otras apps de ChordPro ignoran esta línea y su nombre. Quita la forma.</string>
     <string name="field_problem_uneven_bar">Las celdas de este compás no dividen sus tiempos por igual, a diferencia del resto de la rejilla, así que sus acordes caen fuera del tiempo.</string>
     <string name="field_problem_sung_chords_unmatched">Los acordes de esta parte no son los de los compases sobre los que se canta, así que ninguno se ilumina mientras suena.</string>
+    <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna parte se canta sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canción anterior</string>

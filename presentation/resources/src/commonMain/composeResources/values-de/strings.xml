@@ -834,6 +834,7 @@
     <string name="backing_reorder_sections">Abschnitte neu ordnen</string>
     <string name="backing_section_edit">%1$s bearbeiten</string>
     <string name="backing_section_name">Name</string>
+    <string name="backing_section_name_reserved">„none“ bedeutet keine Begleitung, wähle also einen anderen Namen.</string>
     <string name="backing_section_name_title">Name des Abschnitts</string>
     <string name="backing_section_other_name">Anderer…</string>
     <string name="backing_section_times">Wie oft gespielt</string>
@@ -1288,6 +1289,7 @@
     <string name="field_problem_grid_shape_without_cells">Ein Raster kann nicht 0 Zellen haben, daher ignorieren andere ChordPro-Apps diese Zeile samt Namen. Entferne die Form.</string>
     <string name="field_problem_uneven_bar">Die Zellen dieses Takts teilen seine Schläge nicht gleichmäßig auf, anders als der Rest des Rasters, daher fallen seine Akkorde neben den Schlag.</string>
     <string name="field_problem_sung_chords_unmatched">Die Akkorde dieses Teils sind nicht die der Takte, über die er gesungen wird, daher leuchtet keiner davon auf, während er spielt.</string>
+    <string name="field_problem_reserved_grid_label">„none“ bedeutet keine Begleitung, daher wird kein Teil über ein so benanntes Raster gesungen. Benenne es um.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorheriger Song</string>

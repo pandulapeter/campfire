@@ -101,7 +101,8 @@ public object ChordProSungSections {
      * null or blank), played [times] passes (1 to 16; none written where null, as many as its chords take): its directive
      * rewritten where it
      * stands, every other attribute kept, else written as its first line or heading its paragraph; or with no directive
-     * where [name] is null or blank. A second directive of the section goes.
+     * where [name] is null or blank, which a hidden grid's label may then bind ([withoutBacking] keeps it from that). A
+     * second directive of the section goes.
      */
     public fun withSungOver(text: String, section: Int, name: String?, groove: String?, times: Int?): String {
         val group = Reading(text).groups.getOrNull(section) ?: return text
@@ -120,6 +121,18 @@ public object ChordProSungSections {
             }
         }
         return edit.applyTo(text)
+    }
+
+    /**
+     * [text] with the section [section] ([LyricSection.section]) sung over nothing: its directives taken out, unless a
+     * hidden grid's label would then bind it
+     * ([com.pandulapeter.campfire.chordpro.model.SungOver.isImplicit]), when it says so in one of its own instead
+     * (`{x_campfire_over: none}`, [SungOverDirectives.NONE]), its first readable one rewritten where it stands.
+     */
+    public fun withoutBacking(text: String, section: Int): String {
+        val removed = withSungOver(text, section, name = null, groove = null, times = null)
+        val isBound = Reading(removed).groups.getOrNull(section)?.sungOver?.isImplicit == true
+        return if (isBound) withSungOver(text, section, SungOverDirectives.NONE, groove = null, times = null) else removed
     }
 
     /**
@@ -159,6 +172,13 @@ public object ChordProSungSections {
             name?.takeIf { ChordProPlays.environmentNamed(song, it) == environment }?.let { environment to it }
         }.toMap()
     }
+
+    /**
+     * Whether [name] is reserved (`none`, in any case, spaces, hyphens, and underscores ignored): what
+     * `{x_campfire_over: none}` sings a section over nothing by, so no grid is found or bound by it, and the app gives no
+     * section such a name.
+     */
+    public fun isReservedName(name: String?): Boolean = SungOverDirectives.isReserved(name)
 
     /**
      * The groove every `{x_campfire_over}` of [text] names, in order, each once: grooves a section plays, which a groove

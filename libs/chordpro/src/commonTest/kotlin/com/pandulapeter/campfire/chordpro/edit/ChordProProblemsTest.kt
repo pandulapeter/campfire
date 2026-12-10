@@ -174,4 +174,19 @@ class ChordProProblemsTest {
         val explicit = hidden + "{x_campfire_over: name=\"Chorus\" times=\"2\"}\n[G]Three [C]four"
         assertEquals(listOf(Kind.SUNG_CHORDS_UNMATCHED to "{x_campfire_over: name=\"Chorus\" times=\"2\"}"), problems(explicit))
     }
+
+    @Test
+    fun `a grid labelled none is marked as reserved`() {
+        assertEquals(listOf(Kind.RESERVED_GRID_LABEL to "None"), problems("{start_of_grid: None}\n| G |\n{end_of_grid}"))
+        val attributes = "label=\"none\" x_campfire_hidden=\"true\""
+        assertEquals(listOf(Kind.RESERVED_GRID_LABEL to attributes), problems("{start_of_grid: $attributes}\n| G |\n{end_of_grid}"))
+        assertEquals(emptyList(), problems("{start_of_grid: Nonet}\n| G |\n{end_of_grid}"))
+    }
+
+    @Test
+    fun `a section sung over none is never marked as unmatched`() {
+        val text = "{start_of_grid: label=\"Chorus\" x_campfire_hidden=\"true\"}\n| G | C |\n{end_of_grid}\n\n" +
+            "{start_of_chorus}\n{x_campfire_over: none}\n[D]One [E]two\n{end_of_chorus}"
+        assertEquals(emptyList(), problems(text))
+    }
 }

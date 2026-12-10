@@ -837,6 +837,7 @@
     <string name="backing_reorder_sections">Réordonner les sections</string>
     <string name="backing_section_edit">Modifier %1$s</string>
     <string name="backing_section_name">Nom</string>
+    <string name="backing_section_name_reserved">« none » signifie sans accompagnement, choisissez donc un autre nom.</string>
     <string name="backing_section_name_title">Nom de la section</string>
     <string name="backing_section_other_name">Autre…</string>
     <string name="backing_section_times">Nombre de fois jouée</string>
@@ -1292,6 +1293,7 @@
     <string name="field_problem_grid_shape_without_cells">Une grille ne peut pas avoir 0 case, d’autres apps ChordPro ignorent donc cette ligne et son nom. Retirez la forme.</string>
     <string name="field_problem_uneven_bar">Les cases de cette mesure ne divisent pas ses temps de façon égale, contrairement au reste de la grille, ses accords tombent donc à côté du temps.</string>
     <string name="field_problem_sung_chords_unmatched">Les accords de cette partie ne sont pas ceux des mesures sur lesquelles elle est chantée, aucun ne s’allume donc pendant qu’elle joue.</string>
+    <string name="field_problem_reserved_grid_label">« none » signifie sans accompagnement, aucune partie n’est donc chantée sur une grille ainsi nommée. Renommez-la.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Chanson précédente</string>

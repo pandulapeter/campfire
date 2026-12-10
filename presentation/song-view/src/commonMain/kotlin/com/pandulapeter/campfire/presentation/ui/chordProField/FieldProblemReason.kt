@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newe
 import com.pandulapeter.campfire.presentation.resources.field_problem_notation
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_left_open
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_without_start
+import com.pandulapeter.campfire.presentation.resources.field_problem_reserved_grid_label
 import com.pandulapeter.campfire.presentation.resources.field_problem_stray_attribute
 import com.pandulapeter.campfire.presentation.resources.field_problem_sung_chords_unmatched
 import com.pandulapeter.campfire.presentation.resources.field_problem_track_without_style
@@ -56,6 +57,7 @@ internal fun FieldProblem.Reason.text() = when (this) {
             ChordProProblem.Kind.GRID_SHAPE_WITHOUT_CELLS -> Res.string.field_problem_grid_shape_without_cells
             ChordProProblem.Kind.UNEVEN_BAR -> Res.string.field_problem_uneven_bar
             ChordProProblem.Kind.SUNG_CHORDS_UNMATCHED -> Res.string.field_problem_sung_chords_unmatched
+            ChordProProblem.Kind.RESERVED_GRID_LABEL -> Res.string.field_problem_reserved_grid_label
         },
     )
 }

@@ -835,6 +835,7 @@
     <string name="backing_reorder_sections">Reordenar partes</string>
     <string name="backing_section_edit">Editar %1$s</string>
     <string name="backing_section_name">Nome</string>
+    <string name="backing_section_name_reserved">“none” significa sem base, por isso escolha outro nome.</string>
     <string name="backing_section_name_title">Nome da parte</string>
     <string name="backing_section_other_name">Outro…</string>
     <string name="backing_section_times">Vezes tocada</string>
@@ -1289,6 +1290,7 @@
     <string name="field_problem_grid_shape_without_cells">Uma grelha não pode ter 0 células, por isso outras apps de ChordPro ignoram esta linha e o seu nome. Remova a forma.</string>
     <string name="field_problem_uneven_bar">As células deste compasso não dividem os seus tempos por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
     <string name="field_problem_sung_chords_unmatched">Os acordes desta parte não são os dos compassos sobre os quais é cantada, por isso nenhum se acende enquanto toca.</string>
+    <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma parte é cantada sobre uma grelha com este nome. Mude-lhe o nome.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Música anterior</string>

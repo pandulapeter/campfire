@@ -878,6 +878,7 @@
     <string name="backing_reorder_sections">Reordonează secțiunile</string>
     <string name="backing_section_edit">Editează %1$s</string>
     <string name="backing_section_name">Nume</string>
+    <string name="backing_section_name_reserved">„none” înseamnă fără acompaniament, așa că alege alt nume.</string>
     <string name="backing_section_name_title">Numele secțiunii</string>
     <string name="backing_section_other_name">Altul…</string>
     <string name="backing_section_times">De câte ori se cântă</string>
@@ -1336,6 +1337,7 @@
     <string name="field_problem_grid_shape_without_cells">O grilă nu poate avea 0 celule, așa că alte aplicații ChordPro ignoră acest rând și numele lui. Elimină forma.</string>
     <string name="field_problem_uneven_bar">Celulele acestei măsuri nu îi împart timpii în mod egal, spre deosebire de restul grilei, așa că acordurile ei cad în afara timpului.</string>
     <string name="field_problem_sung_chords_unmatched">Acordurile acestei părți nu sunt cele ale măsurilor peste care se cântă, așa că niciunul nu se luminează cât timp se cântă.</string>
+    <string name="field_problem_reserved_grid_label">„none” înseamnă fără acompaniament, așa că nicio parte nu se cântă peste o grilă numită așa. Redenumește-o.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Cântecul anterior</string>

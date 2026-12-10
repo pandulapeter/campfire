@@ -834,6 +834,7 @@
     <string name="backing_reorder_sections">Secties herschikken</string>
     <string name="backing_section_edit">%1$s bewerken</string>
     <string name="backing_section_name">Naam</string>
+    <string name="backing_section_name_reserved">“none” betekent geen begeleiding, dus kies een andere naam.</string>
     <string name="backing_section_name_title">Naam van de sectie</string>
     <string name="backing_section_other_name">Andere…</string>
     <string name="backing_section_times">Aantal keer gespeeld</string>
@@ -1288,6 +1289,7 @@
     <string name="field_problem_grid_shape_without_cells">Een raster kan geen 0 vakken hebben, dus andere ChordPro-apps negeren deze regel en de naam ervan. Verwijder de vorm.</string>
     <string name="field_problem_uneven_bar">De cellen van deze maat verdelen de tellen niet gelijkmatig, anders dan de rest van het raster, dus de akkoorden vallen naast de tel.</string>
     <string name="field_problem_sung_chords_unmatched">De akkoorden van dit deel zijn niet die van de maten waarover het gezongen wordt, dus geen ervan licht op terwijl het speelt.</string>
+    <string name="field_problem_reserved_grid_label">“none” betekent geen begeleiding, dus geen enkel deel wordt gezongen over een raster met die naam. Geef het een andere naam.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorig nummer</string>

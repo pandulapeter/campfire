@@ -60,9 +60,12 @@ public object ChordProOwnGrids {
         return (listOf(section.section) + others.map { it.section }).distinct()
     }
 
-    /** [wanted], or it numbered from 2 on, whichever no name of [taken] is (in any case). */
+    /**
+     * [wanted], or it numbered from 2 on, whichever no name of [taken] is (in any case) and is not reserved
+     * ([SungOverDirectives.isReserved]: `none` is written `none 2`).
+     */
     private fun uniqueNameOf(wanted: String, taken: List<String>): String {
-        fun isTaken(name: String) = taken.any { SungOverDirectives.matches(name, it) }
+        fun isTaken(name: String) = SungOverDirectives.isReserved(name) || taken.any { SungOverDirectives.matches(name, it) }
         if (!isTaken(wanted)) return wanted
         return generateSequence(2) { it + 1 }.map { "$wanted $it" }.first { !isTaken(it) }
     }

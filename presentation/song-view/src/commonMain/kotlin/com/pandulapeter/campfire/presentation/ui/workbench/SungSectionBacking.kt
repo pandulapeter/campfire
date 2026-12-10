@@ -92,9 +92,13 @@ internal fun SungSectionBacking(
 }
 
 /**
- * [text] with [lyric] sung over [choice], or over nothing where that is null; a grid its chords match written with no
- * `times`, so it plays as many passes as the match needs, any other with the `times` its directive wrote ([times], none
- * where null), the groove its directive named kept.
+ * [text] with [lyric] sung over [choice], or over nothing where that is null ([ChordProSungSections.withoutBacking], which
+ * writes `none` where a hidden grid's label would bind it otherwise); a grid its chords match written with no `times`, so
+ * it plays as many passes as the match needs, any other with the `times` its directive wrote ([times], none where null),
+ * the groove its directive named kept.
  */
-private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?, times: Int?) =
-    ChordProSungSections.withSungOver(text, lyric.section, choice?.name, lyric.sungOver?.groove, if (choice?.matchingTimes != null) null else times)
+private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?, times: Int?) = if (choice == null) {
+    ChordProSungSections.withoutBacking(text, lyric.section)
+} else {
+    ChordProSungSections.withSungOver(text, lyric.section, choice.name, lyric.sungOver?.groove, if (choice.matchingTimes != null) null else times)
+}

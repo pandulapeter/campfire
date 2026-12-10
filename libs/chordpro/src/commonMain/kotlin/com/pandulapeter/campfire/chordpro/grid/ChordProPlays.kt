@@ -130,11 +130,14 @@ public object ChordProPlays {
 
     /**
      * The name each grid of [song] is found by: its label, else, for an unlabelled one, the label of the section it stands
-     * in, else that section's kind (`{start_of_intro}` is `intro`); null for an unlabelled one in an unnamed paragraph.
+     * in, else that section's kind (`{start_of_intro}` is `intro`); null for an unlabelled one in an unnamed paragraph, and
+     * for one whose name is reserved ([SungOverDirectives.isReserved]), which no directive finds.
      */
     internal fun gridNamesOf(song: ChordProSong): Map<Int, String?> {
         val sectionNames = sectionNamesOf(song)
-        return ChordProGrids.gridsOf(song).associate { it.environment to (it.label ?: sectionNames[it.environment]) }
+        return ChordProGrids.gridsOf(song).associate { grid ->
+            grid.environment to (grid.label ?: sectionNames[grid.environment])?.takeUnless(SungOverDirectives::isReserved)
+        }
     }
 
     /** The first grid, in the order the file writes them, whose name ([gridNamesOf]) is [name], in any case, trimmed. */

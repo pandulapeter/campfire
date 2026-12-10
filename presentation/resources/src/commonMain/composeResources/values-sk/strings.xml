@@ -875,6 +875,7 @@
     <string name="backing_reorder_sections">Zmeniť poradie častí</string>
     <string name="backing_section_edit">Upraviť %1$s</string>
     <string name="backing_section_name">Názov</string>
+    <string name="backing_section_name_reserved">„none“ znamená bez sprievodu, zvoľte preto iný názov.</string>
     <string name="backing_section_name_title">Názov časti</string>
     <string name="backing_section_other_name">Iný…</string>
     <string name="backing_section_times">Koľkokrát zaznie</string>
@@ -1333,6 +1334,7 @@
     <string name="field_problem_grid_shape_without_cells">Mriežka nemôže mať 0 políčok, a tak iné aplikácie pre ChordPro tento riadok aj jeho názov preskočia. Odstráňte tvar.</string>
     <string name="field_problem_uneven_bar">Bunky tohto taktu nedelia jeho doby rovnomerne, na rozdiel od zvyšku mriežky, a tak jeho akordy padajú mimo dobu.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy tejto časti nie sú akordmi taktov, cez ktoré sa spieva, a tak sa žiadny z nich počas hrania nerozsvieti.</string>
+    <string name="field_problem_reserved_grid_label">„none“ znamená bez sprievodu, a tak sa cez takto pomenovanú mriežku nikdy nespieva žiadna časť. Premenujte ju.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Predchádzajúca pieseň</string>

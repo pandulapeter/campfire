@@ -23,9 +23,9 @@ them to its draft and player); they live here so that an interactive editor of a
   groove it plays other than the song's, and its own tempo and time signature, "90 BPM · 3/4") is no button: its
   pencil, at the same place on every card, opens its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
   the kind's name written as the label in the reader's language, since a label is the player's words, and Other, the
-  shared picker (`SectionPickerSheet`) on a name of the player's own. **A grid has no kind**: its label is the name
-  where one is typed, else the kind's, and a kind is read back from a label that is a kind's name, localized or
-  English (`sectionKindOf`); Show in the song (a song only); its **Tempo and time signature** (`SectionTimingControls`:
+  shared picker (`SectionPickerSheet`, which refuses the reserved `none`) on a name of the player's own. **A grid has no
+  kind**: its label is the name where one is typed, else the kind's, and a kind is read back from a label that is a
+  kind's name, localized or English (`sectionKindOf`); Show in the song (a song only); its **Tempo and time signature** (`SectionTimingControls`:
   the song's `TempoStepper`, highlighted while the tempo is its own, its reset going back to the one in force before it,
   and a pill opening the shared `TimeSignaturePicker`, a pick of the one before it taking its own away; the opening
   section's are the song's, plain, with no reset, a meter picked there refitting grooves as the song's meter pill
@@ -45,7 +45,8 @@ them to its draft and player); they live here so that an interactive editor of a
   dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
 - **A song's sections** (the editor's Visual pane) are drawn and edited by `ui/visual`, which reuses the lane's section
   for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):
-  Sung over (No backing, then the grids a name finds, matching ones first and marked, `sungChoicesOf`), Times and
+  Sung over (No backing, writing `none` where a hidden grid's label would bind the part otherwise, then the grids a name
+  finds, matching ones first and marked, `sungChoicesOf`), Times and
   Groove while sung over one, Bars of its own where it has chords (a hidden grid named for it, a bar per chord, sung by
   it and every part of its chords with no backing). Its parts are `SongPart`s (`songPartsOf`), named as the song view
   names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first

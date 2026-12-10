@@ -838,6 +838,7 @@
     <string name="backing_reorder_sections">Reorder sections</string>
     <string name="backing_section_edit">Edit %1$s</string>
     <string name="backing_section_name">Name</string>
+    <string name="backing_section_name_reserved">“none” means no backing, so pick another name.</string>
     <string name="backing_section_name_title">Section name</string>
     <string name="backing_section_other_name">Other…</string>
     <string name="backing_section_times">Times played</string>
@@ -1296,6 +1297,7 @@
     <string name="field_problem_grid_shape_without_cells">A grid can’t have 0 cells, so other ChordPro apps ignore this line and its name. Remove the shape.</string>
     <string name="field_problem_uneven_bar">This bar’s cells don’t divide its beats evenly, unlike the rest of its grid, so its chords fall off the beat.</string>
     <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s sung over, so none of them is lit while it plays.</string>
+    <string name="field_problem_reserved_grid_label">“none” means no backing, so no part is ever sung over a grid named so. Rename it.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Previous song</string>

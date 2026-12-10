@@ -27,9 +27,10 @@ internal object GridSectionLabels {
      * (`{start_of_grid: Chorus}`) where that reads back as the label ([GridShapes.isPlainLabel]), else by a `label`
      * attribute, which is also how any other environment is labelled. A label is written as a directive's value may hold
      * it ([ChordProDirectiveValues.name]: one line, no braces), an attribute's quoted with whichever quote it does not hold.
+     * A reserved label ([SungOverDirectives.isReserved]) is numbered (`None 2`), as a grid's name it would find nothing.
      */
     fun directiveOf(name: String, value: String?, label: String?): String {
-        val cleaned = ChordProDirectiveValues.name(label)
+        val cleaned = ChordProDirectiveValues.name(label)?.let { if (SungOverDirectives.isReserved(it)) "$it 2" else it }
         val wanted = cleaned?.let { "label=" + quoted(it) }
         val isGrid = ChordProEnvironments.startOfEnvironment(name) == ChordProVocabulary.GRID
         val plain = cleaned?.takeIf { isGrid && GridShapes.isPlainLabel(it) }

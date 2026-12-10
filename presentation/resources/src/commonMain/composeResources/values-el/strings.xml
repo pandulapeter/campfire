@@ -834,6 +834,7 @@
     <string name="backing_reorder_sections">Αλλαγή σειράς ενοτήτων</string>
     <string name="backing_section_edit">Επεξεργασία: %1$s</string>
     <string name="backing_section_name">Όνομα</string>
+    <string name="backing_section_name_reserved">Το «none» σημαίνει χωρίς συνοδεία, οπότε επιλέξτε άλλο όνομα.</string>
     <string name="backing_section_name_title">Όνομα ενότητας</string>
     <string name="backing_section_other_name">Άλλο…</string>
     <string name="backing_section_times">Φορές που παίζεται</string>
@@ -1288,6 +1289,7 @@
     <string name="field_problem_grid_shape_without_cells">Ένα πλέγμα δεν μπορεί να έχει 0 κελιά, οπότε άλλες εφαρμογές ChordPro αγνοούν αυτή τη γραμμή και το όνομά της. Αφαιρέστε το σχήμα.</string>
     <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χρόνους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
     <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία τραγουδιέται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
+    <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν τραγουδιέται πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>
