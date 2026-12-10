@@ -70,7 +70,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   play heard, `SongHeardBar.occurrence`). What is heard in a sung section (`SongSungLines.heardAt`: its line, its chord
   by the beat, which play of it, and the words sung to the chord, `SungWords`: from it to the next chord heard, a line's
   words before its first chord the chord's before) is matched once per song (`SongGridBacking.sungLines`,
-  `ChordProSungBars`). A section's pickups are heard over the end of the play before it (`SungPickupsHeard`, keyed by
+  `ChordProSungBars`), with the rest the built-ins have no say in (`SongBackingPlays`), which song details builds with
+  the song's model, off the main thread and kept with it; only the grooves' names are resolved where the page is drawn. A section's pickups are heard over the end of the play before it (`SungPickupsHeard`, keyed by
   that play's `SungPlayKey`): `heardAt` names the next section there, so the page moves on as they are sung. The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 

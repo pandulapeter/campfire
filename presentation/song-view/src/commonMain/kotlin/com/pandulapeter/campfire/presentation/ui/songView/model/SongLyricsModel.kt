@@ -21,6 +21,8 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlays
+import com.pandulapeter.campfire.presentation.ui.backing.songBackingPlaysOf
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
 import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
@@ -48,9 +50,9 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
  * back.
  * @param notationChords How the chords over the lyrics are named, which an engraved ABC tune's chord symbols follow.
  * @param capoNaming How the dock's key chip names the song under a capo, see [CapoNaming].
- * @param textDirection The one direction the song's body is laid out in, whatever the interface's (see
- * `ChordProSong.textDirection`): a walk over its lyrics, so made with the model, off the main thread, rather than per frame.
  * @param joinedTimings The changes of tempo and time signature [sections] were laid out without, see [JoinedTiming].
+ * @param backingPlays What [song]'s backing plays, for a page that plays it ([songBackingPlaysOf]); null where none was
+ * asked for, or no grid of the song has a chord.
  */
 class SongLyricsModel(
     val song: ChordProSong,
@@ -63,10 +65,16 @@ class SongLyricsModel(
     val hasChords: Boolean = chords.isNotEmpty(),
     val scaleGroups: List<SongScaleGroup> = emptyList(),
     val notationChords: NotationChordSpelling = NotationChordSpelling.AS_WRITTEN,
-    val textDirection: WritingDirection = song.textDirection,
     val capoNaming: CapoNaming = CapoNaming(),
     val joinedTimings: List<JoinedTiming> = emptyList(),
+    val backingPlays: SongBackingPlays? = null,
 ) {
+
+    /**
+     * The one direction the song's body is laid out in, whatever the interface's (see `ChordProSong.textDirection`): a walk
+     * over its lyrics, so made with the model, off the main thread, rather than per frame.
+     */
+    val textDirection: WritingDirection = song.textDirection
 
     /** Whether some chord's shape is still to be looked for, see [withSearchedShapes]. */
     val hasPendingShapes get() = chords.any { it.isShapePending }
@@ -86,9 +94,9 @@ class SongLyricsModel(
         hasChords = hasChords,
         scaleGroups = scaleGroups,
         notationChords = notationChords,
-        textDirection = textDirection,
         capoNaming = capoNaming,
         joinedTimings = joinedTimings,
+        backingPlays = backingPlays,
     )
 }
 
@@ -127,6 +135,8 @@ class SongLyricsModel(
  * @param showsDegrees Whether each chord of the Chords section is labelled with the step of the key it stands on
  * ([withDegrees]), counted against [chordKeysOf]'s keys, the home the same walk finds first.
  * @param imageSizes What each picture the song names was read as, see [RenderSection.Image].
+ * @param backingText The file [song] was read from, where the page plays its backing: what the backing plays of it is
+ * worked out here too ([SongLyricsModel.backingPlays]), matching its sung sections to their bars being a pass of its own.
  */
 fun prepareSongLyrics(
     song: ChordProSong,
@@ -148,6 +158,7 @@ fun prepareSongLyrics(
     notationChords: NotationChordSpelling = NotationChordSpelling.AS_WRITTEN,
     isCapoShown: Boolean = true,
     imageSizes: Map<String, SongImageSize> = emptyMap(),
+    backingText: String? = null,
 ): SongLyricsModel {
     val collected = if (shouldShowChords && chordTuning != null) {
         songChordsOf(standardSong, notation, chordTuning, searchesShapes = searchesShapes, capo = shapeCapo, inferredKey = inferredKey)
@@ -193,6 +204,7 @@ fun prepareSongLyrics(
         capoNaming = CapoNaming(shapesKey = shapesKey, isCapoShown = isCapoShown),
         // The budget only ever cuts the song's end off, so the sections left are still counted as the ranges are.
         joinedTimings = if (showsTiming) emptyList() else joinedTimingsOf(song.blocks, sectionBlocks).filter { it.section < sections.size },
+        backingPlays = backingText?.let { songBackingPlaysOf(song, it) },
     )
 }
 

@@ -68,9 +68,17 @@ public object ChordProBacking {
      * The first style of [text] named [name], or null where none is. Both names are compared as [BackingStyle.normalized]
      * writes one, so a style line typed by hand (`label="Rock [live]"`) is found by the name it is read back with.
      */
-    public fun styleIn(text: String, name: String): BackingStyle? = BackingNormalization.name(name).let { normalized ->
-        blocksIn(text).firstOrNull { it.name == normalized }?.style
-    }
+    public fun styleIn(text: String, name: String): BackingStyle? = styleNamed(stylesByNameIn(text), name)
+
+    /**
+     * Every style of [text] by its name as [styleNamed] looks it up, the first of each name, so that a song whose grooves
+     * are looked up many times is read once.
+     */
+    public fun stylesByNameIn(text: String): Map<String, BackingStyle> =
+        buildMap { blocksIn(text).forEach { block -> if (block.name !in this) put(block.name, block.style) } }
+
+    /** The style of [styles] ([stylesByNameIn]) named [name], compared as [styleIn] compares them, or null where none is. */
+    public fun styleNamed(styles: Map<String, BackingStyle>, name: String): BackingStyle? = styles[BackingNormalization.name(name)]
 
     /**
      * Every line of [text] outside its styles (every line of each block: its start, track, fill, other, and end lines), trimmed, blank ones left out: what tells

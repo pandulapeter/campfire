@@ -61,6 +61,18 @@ class ChordProBackingTest {
     }
 
     @Test
+    fun `styles read once by name are found as each is looked up by itself and the first of a name wins`() {
+        val text = "{x_campfire_start_of_groove: label=\"Rock [live]\" time=\"3/4\"}\n{x_campfire_track: kick: x}\n" +
+            "{x_campfire_start_of_groove: label=\"Rock live\"}\n{x_campfire_track: bass: R}\n{x_campfire_start_of_groove: label=\"Pop\"}"
+        val styles = ChordProBacking.stylesByNameIn(text)
+        listOf("Rock [live]", "Rock live", " Pop ", "Pop", "Jazz").forEach { name ->
+            assertEquals(ChordProBacking.styleIn(text, name), ChordProBacking.styleNamed(styles, name), name)
+        }
+        assertEquals(3 to 4, ChordProBacking.styleNamed(styles, "Rock live")?.let { it.beats to it.unit })
+        assertEquals(null, ChordProBacking.styleNamed(styles, "Jazz"))
+    }
+
+    @Test
     fun `the time attribute is the meter the style is written for and 4 4 where it has none or no readable one`() {
         val styles = ChordProBacking.stylesIn("{x_campfire_start_of_groove: label=\"A\" time=\"3/4\"}\n{x_campfire_start_of_groove: label=\"B\"}\n{x_campfire_start_of_groove: label=\"C\" time=\"x\"}")
         assertEquals(listOf(3 to 4, 4 to 4, 4 to 4), styles.map { it.beats to it.unit })

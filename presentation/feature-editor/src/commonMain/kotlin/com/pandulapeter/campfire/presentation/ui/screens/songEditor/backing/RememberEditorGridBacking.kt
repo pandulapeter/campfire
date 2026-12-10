@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.presentation.ui.backing.songBackingPlaysOf
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
 import com.pandulapeter.campfire.presentation.ui.songBacking.rememberGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
@@ -34,5 +35,6 @@ internal fun rememberEditorGridBacking(backing: EditorBacking, text: State<Strin
             backing.songControls.playback.stop(backing.fileName)
         }
     }
-    return rememberGridBacking(page, song)
+    // The Preview's model is rebuilt as the text is typed, so what its backing plays is worked out here, of the text written.
+    return rememberGridBacking(page, remember(song, fileText) { songBackingPlaysOf(song, fileText) })
 }

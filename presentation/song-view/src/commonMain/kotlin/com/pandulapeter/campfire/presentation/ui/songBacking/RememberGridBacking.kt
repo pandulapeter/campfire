@@ -19,9 +19,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlays
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
@@ -43,15 +43,17 @@ data class SongPageBacking(
 )
 
 /**
- * The backing [page]'s grids show ([GridBacking]) for the song as built ([song]), or null where the screen plays none
- * or no grid of the song has a chord. A playing backing of this song hears every new text or playback from the next beat.
+ * The backing [page]'s grids show ([GridBacking]) for what the song as built plays ([plays], which song details builds
+ * with the song's model, away from the main thread, so a page opens with only its grooves' names to resolve), or null
+ * where the screen plays none or no grid of the song has a chord. A playing backing of this song hears every new text or
+ * playback from the next beat.
  */
 @Composable
-fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): GridBacking? {
+fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridBacking? {
     val controls = LocalSongBackingControls.current
-    if (controls == null || page == null) return null
+    if (controls == null || page == null || plays == null) return null
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
-    val grids = remember(song, page.text, builtIns) { songGridBackingOf(song, page.text, builtIns) } ?: return null
+    val grids = remember(plays, builtIns) { songGridBackingOf(plays, builtIns) }
     val currentPage by rememberUpdatedState(page)
     LaunchedEffect(controls, page.fileName) {
         snapshotFlow { currentPage }.drop(1).collect { controls.playback.update(it.fileName, it.text, it.playback) }

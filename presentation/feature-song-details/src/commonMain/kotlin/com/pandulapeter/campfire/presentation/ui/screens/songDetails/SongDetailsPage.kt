@@ -274,7 +274,7 @@ internal fun SongDetailsPage(
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
         SongTimingEffect(model, flingBehavior, scrollState, isContinuous, timings)
-        val gridBacking = rememberGridBacking(backing, model.song).also { BackingFollowEffect(it, scrollState, flingBehavior, isContinuous) }
+        val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, scrollState, flingBehavior, isContinuous) }
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
         // scrolling: that is what decides how many columns they are flowed into.
@@ -407,6 +407,7 @@ private fun buildSongLyrics(songRenderer: SongRenderer, inputs: SongLyricsInputs
         showsDegrees = inputs.showsDegrees,
         notationChords = notationChordsOf(inputs, transpose = reading.named.metadata.transpose, nameCapo = reading.nameCapo),
         imageSizes = inputs.imageSizes,
+        backingText = inputs.text,
     )
 }
 

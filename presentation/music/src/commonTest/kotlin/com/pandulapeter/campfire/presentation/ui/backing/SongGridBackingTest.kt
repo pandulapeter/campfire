@@ -61,6 +61,24 @@ class SongGridBackingTest {
     }
 
     @Test
+    fun `what a song plays is built once and resolves its grooves anew as the built ins are read`() {
+        val text = text(
+            "{title: Song}", "{x_campfire_groove: folk}", "",
+            "{x_campfire_start_of_groove: label=\"Own\"}", "{x_campfire_track: kick: x}", "{x_campfire_end_of_groove}", "",
+            "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
+            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: Own}", "| C . . . |", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: Verse}", "[G]Words", "{end_of_verse}",
+        )
+        val plays = songBackingPlaysOf(ChordProParser.parse(text), text)!!
+        listOf(null, emptyList(), builtIns).forEach { read ->
+            val backing = songGridBackingOf(plays, read)
+            assertEquals(backingOf(text, read)?.copy(sungLines = backing.sungLines), backing, read.toString())
+        }
+        assertEquals("Own", songGridBackingOf(plays, builtIns).grooves[1]?.name)
+        assertEquals("folk", songGridBackingOf(plays, builtIns = null).grooves[0]?.name)
+    }
+
+    @Test
     fun `the loop’s bars are found among the drawn ones - round from the first`() {
         val song = text(
             "{title: Song}", "",
