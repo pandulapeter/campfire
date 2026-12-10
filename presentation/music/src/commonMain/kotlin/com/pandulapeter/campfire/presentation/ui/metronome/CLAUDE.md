@@ -41,9 +41,9 @@ cancels the arranging with the view model's scope.
 (`StopSoundOnBack`), and song details (with the song scrolling by itself, its `autoScroll` notes): the back gesture,
 claimed by the screen so a predictive one never previews it leaving, the desktop's Escape, and the web's Back
 (`ui/navigation`'s `ScreenPlayback`). It stops the engine whole, a click a backing joined included. While the gesture is
-dragged the click's and the backing's play buttons already show stopped, and playing again if it is cancelled
-(`ScreenPlayback.isStopPreviewed`, read through `LocalScreenPlayback` by `rememberMetronomePanelState`, `BackingPlayMark`,
-and the Backing screen's click toggle). Not in the editor,
+dragged the click's and the backing's play buttons already show stopped, mark and label alike, and playing again if it
+is cancelled (`ScreenPlayback.isStopPreviewed`, read through `LocalScreenPlayback` by `rememberMetronomePanelState`,
+`BackingPlayState.withStopPreviewed`, and the Backing screen's click toggle). Not in the editor,
 whose step back is the question about unsaved changes, nor from the app bar's arrow or a tab, which leave at once.
 
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of

@@ -9,8 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 
 /** What a backing's play button shows: play, the wait for its first beat, the count-in's beat, or stop. */
 @Immutable
@@ -45,3 +47,10 @@ fun backingPlayStateOf(isPlaying: Boolean, heardBeat: MetronomeBeat?): BackingPl
     heardBeat.accompanimentBar == null -> BackingPlayState.CountIn(heardBeat.beatIndex + 1)
     else -> BackingPlayState.Playing
 }
+
+/**
+ * This state as a play button shows it, mark and label alike: stopped already while a back gesture that would stop the
+ * backing is dragged, and what it is again if the gesture is cancelled (`ScreenPlayback.isStopPreviewed`).
+ */
+@Composable
+fun BackingPlayState.withStopPreviewed() = if (LocalScreenPlayback.current.isStopPreviewed) BackingPlayState.Stopped else this

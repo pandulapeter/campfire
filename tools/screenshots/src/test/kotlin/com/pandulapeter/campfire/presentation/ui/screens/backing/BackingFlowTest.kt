@@ -88,6 +88,7 @@ import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.settings_features
@@ -396,8 +397,17 @@ internal class BackingFlowTest {
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         onRoot().performKeyInput { pressKey(Key.M) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
-        waitForIdle()
-        // A gesture dragged, which the screen claims: the back stack's own handler would preview the screen leaving.
+        val play = hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()
+        val stop = hasContentDescription(string(Res.string.metronome_stop)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().isNotEmpty() }
+        // A gesture dragged, which the screen claims: the back stack's own handler would preview the screen leaving. The
+        // button already offers play, and stop again once the gesture is called off.
+        startBackGesture()
+        dragBackGesture(0.5f)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
+        cancelBackGesture()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "A gesture called off stopped the backing.")
         swipeBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
         assertEquals(CampfireDestination.Backing, viewModel.navigator.backStack.last(), "The step back that stopped the backing left the screen too.")

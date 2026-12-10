@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
-import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 
 /**
  * The mark of a backing's play button ([state]): play or stop, morphing into each other as [PlayStopMark] does; a
@@ -45,8 +44,7 @@ fun BackingPlayMark(
     size: Dp = 24.dp,
 ) = AnimatedContent(
     modifier = modifier.size(size),
-    // A back gesture that would stop the backing shows it stopped while it is dragged.
-    targetState = if (LocalScreenPlayback.current.isStopPreviewed) BackingPlayState.Stopped else state,
+    targetState = state,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
     // Play and stop are one mark, which morphs rather than crossfading.
     contentKey = { if (it is BackingPlayState.Stopped || it is BackingPlayState.Playing) MARK_KEY else it },

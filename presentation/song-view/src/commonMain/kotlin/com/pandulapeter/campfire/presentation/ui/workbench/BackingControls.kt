@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
+import com.pandulapeter.campfire.presentation.ui.backing.withStopPreviewed
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.appBar.FloatingPill
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
@@ -223,7 +224,8 @@ private fun PlayStopButton(
     playState: BackingPlayState,
     onPlayStop: () -> Unit,
 ) {
-    val isPlaying = playState.isStoppable
+    val shownState = playState.withStopPreviewed()
+    val isPlaying = shownState.isStoppable
     val label = stringResource(if (isPlaying) Res.string.metronome_stop else Res.string.metronome_start)
     CampfireTooltip(label = label, shortcut = KeyShortcut.METRONOME) {
         val colors = IconButtonDefaults.filledIconButtonColors()
@@ -240,7 +242,7 @@ private fun PlayStopButton(
             onClick = onPlayStop,
             colors = colors.copy(containerColor = chrome.drawnContainerColor(colors.containerColor)),
         ) {
-            BackingPlayMark(state = playState, size = 24.dp)
+            BackingPlayMark(state = shownState, size = 24.dp)
         }
     }
 }

@@ -54,6 +54,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.backing.withStopPreviewed
 
 /**
  * What stands after a grid's heading, or a lyric section's sung over a grid, on song details ([LocalGridBacking]): play
@@ -117,7 +118,8 @@ private fun PlayChip(
     place: BackingPlace,
     style: TextStyle,
 ) {
-    val playState by remember(backing, place) { derivedStateOf { backing.playStateOf(place) } }
+    val heardState by remember(backing, place) { derivedStateOf { backing.playStateOf(place) } }
+    val playState = heardState.withStopPreviewed()
     val isPressedBySpace by remember(backing, place) { derivedStateOf { backing.isPressedBySpace(place) } }
     val label = stringResource(if (playState.isStoppable) Res.string.song_details_backing_stop else Res.string.song_details_backing_play)
     CampfireTooltip(label = label, shortcut = KeyShortcut.PLAY.takeIf { isPressedBySpace }) {
