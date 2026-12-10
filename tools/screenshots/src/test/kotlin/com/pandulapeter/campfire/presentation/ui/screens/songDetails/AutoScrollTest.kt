@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_lead_in
 import com.pandulapeter.campfire.presentation.resources.song_details_section_collapse
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -116,6 +117,7 @@ internal class AutoScrollTest {
         window = TestWindow.PHONE,
         songs = listOf(LONG_SONG_FILE),
         songLayout = SongLayout.CONTINUOUS,
+        extraPreferences = NO_LEAD_IN,
     ) {
         openSong(LONG_SONG_TITLE)
         val chordCell = hasText(DOCK_CHORD) and hasClickAction() and hasAnyAncestor(hasScrollAction())
@@ -152,6 +154,7 @@ internal class AutoScrollTest {
         window = TestWindow.PHONE,
         setlists = listOf(TWO_SONGS_SETLIST),
         songLayout = SongLayout.CONTINUOUS,
+        extraPreferences = NO_LEAD_IN,
     ) {
         assertTrue(playedIntoNextSong() > 0f, "The next song of the setlist stood still after moving on to it while playing.")
     }
@@ -161,9 +164,37 @@ internal class AutoScrollTest {
         window = TestWindow.PHONE,
         setlists = listOf(TWO_SONGS_SETLIST),
         songLayout = SongLayout.CONTINUOUS,
-        extraPreferences = mapOf("shouldAutoScrollThroughSetlist" to JsonPrimitive(false)),
+        extraPreferences = NO_LEAD_IN + ("shouldAutoScrollThroughSetlist" to JsonPrimitive(false)),
     ) {
         assertEquals(0f, playedIntoNextSong(), "The next song of the setlist played with the switch off.")
+    }
+
+    @Test
+    fun `a song played from its top holds still for its lead-in, counting it down, and then scrolls`() = runAppTest(
+        window = TestWindow.PHONE,
+        songs = listOf(LONG_SONG_FILE),
+        songLayout = SongLayout.CONTINUOUS,
+    ) {
+        openSong(LONG_SONG_TITLE)
+        mainClock.autoAdvance = false
+        try {
+            onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            mainClock.advanceTimeBy(SHEET_MILLIS)
+            assertEquals(0f, scroll(), "The song moved before the lines above its reading line were played.")
+            // The words before the count, whichever count is left, without the direction isolate the template puts around it
+            // and the description, a plain text, leaves out.
+            val countdown = pluralString(Res.plurals.song_details_auto_scroll_lead_in, 2).substringBefore("2").trimEnd('\u2068')
+            assertTrue(
+                onAllNodes(hasContentDescription(countdown, substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+                "The seconds until the song moves were not counted down.",
+            )
+            repeat(MAX_WAITS) { if (scroll() == 0f) mainClock.advanceTimeBy(WAIT_MILLIS * 2) }
+            assertTrue(scroll() > 0f, "The song never started scrolling after its lead-in.")
+        } finally {
+            onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            mainClock.advanceTimeByFrame()
+            mainClock.autoAdvance = true
+        }
     }
 
     /**
@@ -244,6 +275,9 @@ internal class AutoScrollTest {
             }
     }
 }
+
+/** Turns the lead-in off for the tests of what playing does once the song moves, so that it moves at once. */
+private val NO_LEAD_IN = mapOf("isAutoScrollLeadInEnabled" to JsonPrimitive(false))
 
 /** The demo songs in the order they are sung, Home on the Range first, so that it has one to move on to. */
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
