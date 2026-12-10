@@ -26,8 +26,9 @@ public object ChordProBlockLines {
      * right after every written line of the line before. A line break in a line starts another, blank lines are kept
      * only between lines of an environment (a stanza gap; a paragraph would end there), one for a run, and never first or
      * last. [isChordPro] lines are ChordPro (a converted chord sheet): their brackets are chords, kept; any other is
-     * plain words, written as typed words are ([ChordProTypedWords]). Either way each stays a lyric line. The lines
-     * added are named in [SongBlockEdit.lines].
+     * plain words, written as typed words are ([ChordProTypedWords]). Either way each stays a lyric line. Lines added to
+     * an environment with no line yet take the place of the blank lines it holds (a new song's verse is written with one
+     * for the caret), which would otherwise end it in a stanza gap. The lines added are named in [SongBlockEdit.lines].
      */
     public fun withLinesAdded(text: String, block: Int, at: Int, lines: List<String>, isChordPro: Boolean): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
@@ -35,7 +36,11 @@ public object ChordProBlockLines {
         val added = writtenLinesOf(lines, isChordPro, keepsGaps = target.environment != null).ifEmpty { return null }
         val written = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
         val before = if (at == 0) ChordProSongBlocks.openingLineOf(text, target) else target.lines[at - 1].lastLine + 1
-        val result = written.subList(0, before) + added + written.subList(before, written.size)
+        var after = before
+        if (target.lines.isEmpty() && target.environment != null) {
+            while (after < target.lastLine && written[after].isBlank()) after++
+        }
+        val result = written.subList(0, before) + added + written.subList(after, written.size)
         return SongBlockEdit(
             text = ChordProLines.joinLines(result, text),
             lines = added.indices.filter { added[it].isNotEmpty() }.map { before + it },

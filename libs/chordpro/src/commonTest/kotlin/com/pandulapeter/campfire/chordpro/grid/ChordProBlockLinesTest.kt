@@ -68,9 +68,9 @@ class ChordProBlockLinesTest {
     }
 
     @Test
-    fun `lines added to an empty section are its first`() {
+    fun `lines added to an empty section are its first and take the place of its blank lines`() {
         val edit = added(song, block = 3, at = 0, "Bridge words", "", "", "Second stanza", "")!!
-        assertEquals(listOf("{start_of_bridge}", "Bridge words", "", "Second stanza", "", "{end_of_bridge}"), edit.text.lines().subList(13, 19))
+        assertEquals(listOf("{start_of_bridge}", "Bridge words", "", "Second stanza", "{end_of_bridge}", "{chorus}"), edit.text.lines().subList(13, 19))
         assertEquals(listOf(14, 16), edit.lines)
         assertEquals(listOf("Bridge words", null, "Second stanza"), ChordProSongBlocks.blocksOf(edit.text)[3].lines.map { it.lyrics?.text })
     }
@@ -99,7 +99,7 @@ class ChordProBlockLinesTest {
     fun `a file written with CRLF and no final line break keeps its endings`() {
         val crlf = song.trimEnd().replace("\n", "\r\n")
         val edit = added(crlf, block = 3, at = 0, "Words")!!
-        assertEquals(crlf.replace("{start_of_bridge}\r\n", "{start_of_bridge}\r\nWords\r\n"), edit.text)
+        assertEquals(crlf.replace("{start_of_bridge}\r\n\r\n", "{start_of_bridge}\r\nWords\r\n"), edit.text)
     }
 
     @Test
