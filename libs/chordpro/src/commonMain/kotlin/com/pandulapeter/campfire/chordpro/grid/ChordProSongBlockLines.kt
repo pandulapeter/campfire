@@ -34,7 +34,12 @@ internal object ChordProSongBlockLines {
             }
             blank?.let { lines += SongBlockLine(line = it, lyrics = null) }
             blank = null
-            lines += SongBlockLine(line = line.index, lyrics = ChordProParser.parseLyrics(line.raw), isContinued = line.writtenLines.size > 1)
+            lines += SongBlockLine(
+                line = line.index,
+                lyrics = ChordProParser.parseLyrics(line.raw),
+                isContinued = line.writtenLines.size > 1,
+                lastLine = line.index + line.writtenLines.size - 1,
+            )
         }
         return lines
     }

@@ -207,4 +207,11 @@ class ChordProSongBlocksTest {
         assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::songOf) { ChordProSongBlocks.blocksOf(it) }
         assertEquals(3 * 64, ChordProSongBlocks.blocksOf(songOf(64)).size)
     }
+
+    @Test
+    fun `a line written over several names its first and last written line`() {
+        val line = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "[G]One two \\", "  three four", "Five", "{end_of_verse}"))[0].lines
+        assertEquals(listOf(1 to 2, 3 to 3), line.map { it.line to it.lastLine })
+        assertEquals("One two three four", line[0].lyrics?.text)
+    }
 }

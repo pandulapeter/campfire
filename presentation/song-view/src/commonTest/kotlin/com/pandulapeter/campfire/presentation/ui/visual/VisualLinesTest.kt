@@ -49,6 +49,12 @@ class VisualLinesTest {
     }
 
     @Test
+    fun `a line is added after every written line of a continued last line`() {
+        val continued = "{start_of_verse}\n[G]One two \\\n  three four\n{end_of_verse}\n"
+        assertEquals(2, lineAddedAfter(ChordProSongBlocks.blocksOf(continued)[0]))
+    }
+
+    @Test
     fun `each line is named by its index among its section’s lines as read and a blank line by none`() {
         val verse = parts[0].songBlock
         assertEquals(listOf(0, null, 2), sungLineIndicesOf(verse, ChordProParser.parse(song)))

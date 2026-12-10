@@ -57,8 +57,8 @@ internal fun joinedLineOf(lines: List<SongBlockLine>, index: Int): SongBlockLine
     return above.takeIf { it.line == lines[index].line - 1 && !it.isContinued && lyrics.chords.none { chord -> chord.isMark } }
 }
 
-/** The line a line added under [block] goes after: its last lyric line, else its own first line. */
-internal fun lineAddedAfter(block: SongBlock): Int = block.lines.lastOrNull { it.lyrics != null }?.line ?: block.firstLine
+/** The line a line added under [block] goes after: its last lyric line (every written line of it), else its own first line. */
+internal fun lineAddedAfter(block: SongBlock): Int = block.lines.lastOrNull { it.lyrics != null }?.lastLine ?: block.firstLine
 
 /** The words of the line [line] (its index in the text) among [parts], or null where none of them draws it. */
 internal fun lyricsAt(parts: List<SongPart>, line: Int): ChordProLine.Lyrics? =
