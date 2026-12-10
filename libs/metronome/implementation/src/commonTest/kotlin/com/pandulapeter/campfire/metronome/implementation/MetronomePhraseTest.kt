@@ -39,6 +39,7 @@ class MetronomePhraseTest {
         scope = backgroundScope,
         dispatcher = StandardTestDispatcher(testScheduler),
         createSilentOutput = { FakeAudioOutput() },
+        createRenderer = { AccompanimentRenderer(it, testScheduler.timeSource) },
     )
 
     @Test

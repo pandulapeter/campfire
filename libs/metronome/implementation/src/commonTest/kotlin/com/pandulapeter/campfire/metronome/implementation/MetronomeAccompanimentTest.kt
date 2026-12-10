@@ -9,9 +9,15 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentHit
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
+import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -26,6 +32,9 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 class MetronomeAccompanimentTest {
 
@@ -34,11 +43,14 @@ class MetronomeAccompanimentTest {
     private val backing = click.copy(accompaniment = hiHats(*EIGHTHS))
 
     /** In the background scope, since the loop that releases what is heard never idles: time is advanced by amounts. */
-    private fun TestScope.engine() = MetronomeEngine(
+    private fun TestScope.engine(
+        createRenderer: (sampleRate: Int) -> AccompanimentRenderer = { AccompanimentRenderer(it, testScheduler.timeSource) },
+    ) = MetronomeEngine(
         output = output,
         scope = backgroundScope,
         dispatcher = StandardTestDispatcher(testScheduler),
         createSilentOutput = { FakeAudioOutput() },
+        createRenderer = createRenderer,
     )
 
     @Test
@@ -206,6 +218,77 @@ class MetronomeAccompanimentTest {
         return sounds
     }
 
+    @Test
+    fun `a stop made while a change renders ends the session at once and hands the change to nobody`() = runTest {
+        val engine = engine(createRenderer = ::SlowRenderer)
+        engine.start(backing)
+        runCurrent()
+        val stream = output.stream!!
+        output.pull(fromBeat = 0, toBeat = 1)
+        engine.update(click.copy(accompaniment = everyDrum()), fromNextBar = false)
+        runCurrent()
+        advanceTimeBy(SLOW_RENDER_MILLIS / 4)
+        engine.stop()
+        runCurrent()
+        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        advanceTimeBy(SLOW_RENDER_MILLIS)
+        // The change was abandoned before it was whole: its sounds never reach the output.
+        assertEquals(0, soundsHandedOverBy(stream))
+    }
+
+    @Test
+    fun `beats are released between two sounds of a change rendering`() = runTest {
+        val engine = engine(createRenderer = ::SlowRenderer)
+        val beats = mutableListOf<MetronomeBeat>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { engine.beats.toList(beats) }
+        engine.start(backing)
+        runCurrent()
+        output.pull(fromBeat = 0, toBeat = 4)
+        engine.update(click.copy(accompaniment = everyDrum()), fromNextBar = false)
+        runCurrent()
+        output.heardFrame = Long.MAX_VALUE
+        advanceTimeBy(RELEASE_STEP_MILLIS)
+        assertEquals(4, beats.size)
+        assertTrue(output.stream!!.hasQueuedUpdate, "The change rendered before the beats were released.")
+        advanceTimeBy(SLOW_RENDER_MILLIS)
+        assertEquals(1, soundsHandedOverBy(output.stream!!))
+    }
+
+    /** A hit of each of [SLOW_RENDER_MILLIS] drum keys, every one a sound of its own. */
+    private fun everyDrum() = Accompaniment(
+        tracks = listOf(
+            AccompanimentTrack(
+                hits = (0 until SLOW_RENDER_MILLIS.toInt()).map {
+                    AccompanimentHit(tick = 0, hit = InstrumentHit(notes = listOf(35 + it), durationMillis = 100, voice = InstrumentVoice.DRUMS))
+                },
+            ),
+        ),
+        bars = 1,
+    )
+
+    /** How many times [stream], pulled before, hands an output the sounds of a change in one pull. */
+    private fun soundsHandedOverBy(stream: ClickStream): Int {
+        var preparations = 0
+        stream.schedule(nowFrame = 0, untilFrame = 0, sink = object : SoundSink {
+            override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) = Unit
+
+            override fun prepare(sounds: Collection<RenderedSound>) {
+                preparations++
+            }
+        })
+        return preparations
+    }
+
+    /** A renderer whose every sound takes past a render's slice, so that each one rendered while playing lasts 1 ms. */
+    private class SlowRenderer(sampleRate: Int) : AccompanimentRenderer(sampleRate, timeSource = PastSlice) {
+
+        private object PastSlice : TimeSource {
+            override fun markNow() = object : TimeMark {
+                override fun elapsedNow() = Duration.INFINITE
+            }
+        }
+    }
+
     private fun soundsOf(stream: ClickStream) = mutableListOf<RenderedSound>().also { prepared ->
         stream.prepare(object : SoundSink {
             override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) = Unit
@@ -248,5 +331,6 @@ class MetronomeAccompanimentTest {
     private companion object {
         const val BEAT_FRAMES = FakeAudioOutput.SAMPLE_RATE / 2L
         const val RELEASE_STEP_MILLIS = 21L
+        const val SLOW_RENDER_MILLIS = 30L
     }
 }

@@ -23,7 +23,7 @@ import kotlinx.coroutines.channels.Channel
  * tick and hit handed to the output is queued in [renderedTicks] or [renderedHits] for the engine to release once it is
  * heard.
  *
- * An accompaniment is rendered where its pattern arrives - here and in [update], both on the engine's thread, never the
+ * An accompaniment is rendered where its pattern arrives - here and in [renderUpdate], both on the engine's thread, never the
  * output's - and its loop handed over whole; the hits are placed by the sequencer, a beat at a time.
  *
  * @param pattern Null for a session that only plays previews and phrases.
@@ -67,15 +67,23 @@ internal class ClickStream(
         queuedUpdate = Command.Update(pattern, barChangeId ?: queuedUpdate?.barChangeId, loop = null)
     }
 
+    /** Whether a change [update] queued waits for [renderUpdate]. */
+    val hasQueuedUpdate get() = queuedUpdate != null
+
     /**
-     * Renders the accompaniment of the change [update] queued last, if any, and hands it on. Called on the engine's thread
-     * after every [update], so that changes made faster than their loops render (a tempo button held down) render only
-     * the latest.
+     * Renders the accompaniment of the change [update] queued last, if any, a sound at a time, and hands it on once whole.
+     * Called on the engine's thread after every [update], so that changes made faster than their loops render (a tempo
+     * button held down) render only the latest: the change stays queued while it renders, so a newer one replaces it
+     * (keeping its change from the next bar) and abandons its render, as does a stream no longer [isLive]; an abandoned
+     * render hands nothing on.
      */
-    fun renderUpdate() {
+    suspend fun renderUpdate(isLive: () -> Boolean) {
         val update = queuedUpdate ?: return
+        val isCurrent = { isLive() && queuedUpdate === update }
+        val loop = renderer.loopOfInSteps(update.pattern, isCurrent)
+        if (!isCurrent()) return
         queuedUpdate = null
-        commands.trySend(Command.Update(update.pattern, update.barChangeId, renderer.loopOf(update.pattern)))
+        commands.trySend(Command.Update(update.pattern, update.barChangeId, loop))
     }
 
     fun preview(sound: MetronomeSound, level: BeatLevel) {

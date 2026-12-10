@@ -40,7 +40,9 @@ class MetronomeEngineTest {
      * The engine runs in [TestScope.backgroundScope], which ends with the test: its loop that releases the heard beats
      * never idles, so time is only ever advanced by a given amount.
      */
-    private fun TestScope.engine(createRenderer: (sampleRate: Int) -> AccompanimentRenderer = ::AccompanimentRenderer) = MetronomeEngine(
+    private fun TestScope.engine(
+        createRenderer: (sampleRate: Int) -> AccompanimentRenderer = { AccompanimentRenderer(it, testScheduler.timeSource) },
+    ) = MetronomeEngine(
         output = output,
         scope = backgroundScope,
         dispatcher = StandardTestDispatcher(testScheduler),
@@ -407,6 +409,9 @@ class MetronomeEngineTest {
     private class FailingRenderer(sampleRate: Int) : AccompanimentRenderer(sampleRate) {
         override fun loopOf(pattern: MetronomePattern) =
             if (pattern.accompaniment?.referencePitch == FAILING_PITCH) throw IllegalStateException("Out of memory") else super.loopOf(pattern)
+
+        override suspend fun loopOfInSteps(pattern: MetronomePattern, isCurrent: () -> Boolean) =
+            if (pattern.accompaniment?.referencePitch == FAILING_PITCH) throw IllegalStateException("Out of memory") else super.loopOfInSteps(pattern, isCurrent)
 
         companion object {
             const val FAILING_PITCH = 441

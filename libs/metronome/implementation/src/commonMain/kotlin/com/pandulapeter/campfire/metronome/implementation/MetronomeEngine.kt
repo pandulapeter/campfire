@@ -63,7 +63,7 @@ internal class MetronomeEngine(
     private val scope: CoroutineScope,
     dispatcher: CoroutineDispatcher,
     createSilentOutput: (CoroutineScope) -> AudioOutput = ::SilentAudioOutput,
-    private val createRenderer: (sampleRate: Int) -> AccompanimentRenderer = ::AccompanimentRenderer,
+    createRenderer: (sampleRate: Int) -> AccompanimentRenderer = ::AccompanimentRenderer,
 ) : Metronome {
 
     private val confined = dispatcher.limitedParallelism(1)
@@ -80,10 +80,8 @@ internal class MetronomeEngine(
     private var releaseJob: Job? = null
     private var holdJob: Job? = null
     private var closingJob: Job? = null
-
-    /** The accompaniment's sounds, kept across sessions and let go [RENDERER_RELEASE_MILLIS] after the output closes. */
-    private var renderer: AccompanimentRenderer? = null
-    private var rendererReleaseJob: Job? = null
+    private var renderJob: Job? = null
+    private val renderers = RendererKeeper(scope, confined, createRenderer)
 
     /** A phrase asked for while an output was closing, played once it has closed. */
     private var pendingPhrase: (() -> Unit)? = null
@@ -109,8 +107,7 @@ internal class MetronomeEngine(
 
     private fun startSession(pattern: MetronomePattern) {
         endSession()
-        rendererReleaseJob?.cancel()
-        rendererReleaseJob = null
+        renderers.keep()
         val sessionId = session
         val listener = listenerFor(sessionId)
         _playback.value = try {
@@ -139,7 +136,7 @@ internal class MetronomeEngine(
             activeOutput = null
             MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED)
         }
-        if (_playback.value is MetronomePlayback.Playing) releaseJob = releaseHeard() else releaseRendererLater()
+        if (_playback.value is MetronomePlayback.Playing) releaseJob = releaseHeard() else renderers.releaseLater()
     }
 
     override fun update(pattern: MetronomePattern, fromNextBar: Boolean) = onEngine { updatePlaying(pattern, fromNextBar) }
@@ -175,24 +172,28 @@ internal class MetronomeEngine(
 
     /**
      * Queues a change on the stream and renders it after whatever else is already waiting on the engine's thread, so that
-     * of several changes queued meanwhile only the last one's accompaniment is rendered.
+     * of several changes queued meanwhile only the last one's accompaniment is rendered. One render runs at a time, a
+     * sound at a time, the engine's other calls running between two sounds: a newer change abandons it at its next sound
+     * and is rendered next, and a stop ends the stream, which abandons it, and cancels it ([endSession]).
      */
     private fun updateStream(pattern: MetronomePattern, barChangeId: Int?) {
         val stream = stream ?: return
         stream.update(pattern, barChangeId)
-        // A stop queued before it closes the stream: its loop would be rendered for nobody, and would trim the renderer's
-        // sounds to it.
-        onEngine {
-            if (this.stream !== stream) return@onEngine
-            try {
-                stream.renderUpdate()
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (throwable: Throwable) {
-                // The loop playing sounds on until the session's fade, as at any other stop.
-                println("Metronome: a backing update could not be rendered (${throwable::class.simpleName})")
-                closeOutput()
-                _playback.value = MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED)
+        if (renderJob?.isActive == true) return
+        renderJob = scope.launch(confined) {
+            // A stop queued before it closes the stream: its loop would be rendered for nobody.
+            while (this@MetronomeEngine.stream === stream && stream.hasQueuedUpdate) {
+                try {
+                    stream.renderUpdate(isLive = { this@MetronomeEngine.stream === stream })
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (throwable: Throwable) {
+                    // The loop playing sounds on until the session's fade, as at any other stop.
+                    println("Metronome: a backing update could not be rendered (${throwable::class.simpleName})")
+                    closeOutput()
+                    _playback.value = MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED)
+                    return@launch
+                }
             }
         }
     }
@@ -316,19 +317,7 @@ internal class MetronomeEngine(
     override fun setStartable(isStartable: Boolean) = onEngine { output.setGestureListening(isStartable) }
 
     /** Builds the stream an output pulls from for [pattern], or for previews alone where it is null, and keeps it. */
-    private fun streamFor(pattern: MetronomePattern?): (Int) -> ClickStream = { sampleRate -> ClickStream(sampleRate, pattern, rendererFor(sampleRate)).also { stream = it } }
-
-    private fun rendererFor(sampleRate: Int) = renderer?.takeIf { it.sampleRate == sampleRate } ?: createRenderer(sampleRate).also { renderer = it }
-
-    /** Lets the rendered sounds go once the output has stayed closed for a while: tens of megabytes for a long backing. */
-    private fun releaseRendererLater() {
-        rendererReleaseJob?.cancel()
-        rendererReleaseJob = scope.launch(confined) {
-            delay(RENDERER_RELEASE_MILLIS)
-            renderer = null
-            rendererReleaseJob = null
-        }
-    }
+    private fun streamFor(pattern: MetronomePattern?): (Int) -> ClickStream = { sampleRate -> ClickStream(sampleRate, pattern, renderers.rendererFor(sampleRate)).also { stream = it } }
 
     private fun onEngine(action: () -> Unit) {
         scope.launch(confined) { action() }
@@ -444,7 +433,7 @@ internal class MetronomeEngine(
         if (output == null) return
         if (output === silentOutput || stream == null) {
             output.stop()
-            return releaseRendererLater()
+            return renderers.releaseLater()
         }
         stream.fadeOut()
         closingJob = scope.launch(confined) {
@@ -458,7 +447,7 @@ internal class MetronomeEngine(
             }
             output.stop()
             closingJob = null
-            releaseRendererLater()
+            renderers.releaseLater()
             (_playback.value as? MetronomePlayback.Playing)?.let { startSession(it.pendingPattern ?: it.pattern) }
             pendingPhrase?.let { phrase ->
                 pendingPhrase = null
@@ -473,7 +462,7 @@ internal class MetronomeEngine(
         activeOutput?.stop()
         activeOutput = null
         stream = null
-        releaseRendererLater()
+        renderers.releaseLater()
     }
 
     /** Ends what belongs to the session: the late callbacks of its output, its hold, its phrase, and its beats. */
@@ -486,6 +475,8 @@ internal class MetronomeEngine(
         pendingBarChanges.clear()
         releaseJob?.cancel()
         releaseJob = null
+        renderJob?.cancel()
+        renderJob = null
     }
 
     private companion object {
@@ -495,6 +486,5 @@ internal class MetronomeEngine(
         const val NEAR_RELEASE_MILLIS = 50L
         const val PREVIEW_HOLD_MILLIS = 1_500L
         const val CLOSE_TIMEOUT_MILLIS = 1_000L
-        const val RENDERER_RELEASE_MILLIS = 60_000L
     }
 }

@@ -67,7 +67,10 @@ virtual time.
 ## Accompaniment
 
 - The pattern's accompaniment is rendered by the engine's one `AccompanimentRenderer`, kept across sessions, on the
-  engine's thread into an `AccompanimentLoop` of beats (an update a stop overtook renders nothing). **Rendering never depends on the tempo**: a sound is keyed by voice, notes, partners, and
+  engine's thread into an `AccompanimentLoop` of beats (an update a stop overtook renders nothing). A start's first loop
+  renders at once; an update's sounds render one at a time (`loopOfInSteps`), yielding between them and handing the
+  event loop a turn every 8 ms slice (the web's `yield()` does not), the playing loop playing on until the new one is
+  whole; a newer update or a stop abandons a render, keeping what it rendered. **Rendering never depends on the tempo**: a sound is keyed by voice, notes, partners, and
   reference pitch only; a hit's level is a gain and its duration a damping applied as it is mixed (from `frame +
   duration` over the voice's release, the synthesizers' own values; on the web a gain ramp). A damped voice is rendered
   for the longest duration the loop asks of its key, rounded up to a whole second and capped at the voice's ring (16 s
@@ -115,9 +118,9 @@ virtual time.
 
 - Every call runs on one confined coroutine (`limitedParallelism(1)`), so UI, platform callbacks, and media buttons
   apply in order without a lock; each start is a session whose late callbacks are ignored.
-- **Updates are coalesced**: `ClickStream.update` only queues the change, and a render queued behind it on the engine's
+- **Updates are coalesced**: `ClickStream.update` only queues the change, and one render job at a time on the engine's
   thread renders the latest one's accompaniment (a held tempo button renders once), keeping the latest change from the
-  next bar's id among those it replaced.
+  next bar's id among those it replaced; the engine's other calls (a stop, the beats' release) run between its sounds.
 - **`beats` are released when heard**: polled from `heardFrame()` (playback position including reported latency) every
   5 ms only within 50 ms of the next tick, otherwise once a chunk. Only Android's position moves continuously, so a wait
   computed to the frame could end just short.

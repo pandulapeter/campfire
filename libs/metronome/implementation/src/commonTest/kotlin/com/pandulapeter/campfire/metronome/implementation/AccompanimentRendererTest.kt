@@ -15,8 +15,10 @@ import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AccompanimentRendererTest {
@@ -74,6 +76,31 @@ class AccompanimentRendererTest {
         val hit = AccompanimentRenderer(sampleRate = 96_000).loopOf(pattern)!!.hitsOfBeat(0, 0).single()
         assertTrue((hit.dampFrames ?: 0) >= 0)
     }
+
+    @Test
+    fun `a loop rendered in steps is the loop rendered at once`() = runTest {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = Accompaniment(chordTracks(), bars = 1))
+        val atOnce = AccompanimentRenderer(SAMPLE_RATE).loopOf(pattern)!!
+        val inSteps = AccompanimentRenderer(SAMPLE_RATE).loopOfInSteps(pattern, isCurrent = { true })!!
+        assertEquals(atOnce.sounds.map { it.id to it.samples.toList() }, inSteps.sounds.map { it.id to it.samples.toList() })
+        assertEquals(atOnce.hitsOfBeat(0, 0).map { Triple(it.sound.id, it.gain, it.dampFrames) }, inSteps.hitsOfBeat(0, 0).map { Triple(it.sound.id, it.gain, it.dampFrames) })
+    }
+
+    @Test
+    fun `a render abandoned after its first sound keeps it for the next`() = runTest {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = Accompaniment(chordTracks(), bars = 1))
+        var checks = 0
+        assertNull(renderer.loopOfInSteps(pattern, isCurrent = { ++checks == 1 }))
+        val loop = renderer.loopOf(pattern)!!
+        // Every sound was rendered once: the one the abandoned render made is not made again.
+        assertEquals((0 until chordTracks().size).toList(), loop.sounds.map { it.id }.sorted())
+    }
+
+    private fun chordTracks() = listOf(
+        track(InstrumentVoice.GUITAR, listOf(52, 59, 64), 250),
+        track(InstrumentVoice.BASS, listOf(40), 250),
+        drums(36),
+    )
 
     private fun track(voice: InstrumentVoice, notes: List<Int>, durationMillis: Int, level: Float = 1f) =
         AccompanimentTrack(listOf(AccompanimentHit(0, InstrumentHit(notes, durationMillis, voice = voice))), level)

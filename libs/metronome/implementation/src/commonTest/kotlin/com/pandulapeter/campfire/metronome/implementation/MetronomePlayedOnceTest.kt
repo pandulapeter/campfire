@@ -36,6 +36,7 @@ class MetronomePlayedOnceTest {
         scope = backgroundScope,
         dispatcher = StandardTestDispatcher(testScheduler),
         createSilentOutput = { FakeAudioOutput() },
+        createRenderer = { AccompanimentRenderer(it, testScheduler.timeSource) },
     )
 
     /** Has everything pulled so far heard, and lets the engine release it. */

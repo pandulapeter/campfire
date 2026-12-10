@@ -14,8 +14,12 @@ import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
 import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.yield
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 /**
  * Turns a pattern's accompaniment into an [AccompanimentLoop], rendering each distinct sound once, with its voice's reverb
@@ -26,22 +30,59 @@ import kotlin.math.sqrt
  * voice's own ring ([InstrumentSynthesizer.longestRingMillisOf]). A sound is kept while the loops built since use it, a
  * muted track's included, so a changed mix renders only the hits it changed and unmuting renders nothing. Called on the
  * engine's thread only, never the output's, which is why the stream builds its loops where its changes are made.
+ *
+ * @param timeSource What a render's slices ([loopOfInSteps]) are measured by: a test's virtual time.
  */
-internal open class AccompanimentRenderer(val sampleRate: Int) {
+internal open class AccompanimentRenderer(
+    val sampleRate: Int,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
+) {
 
     private var sounds = HashMap<SoundKey, RenderedSound>()
     private var nextId = 0
 
-    /** The loop of [pattern]'s accompaniment, null without one. Open for a test's renderer that fails. */
+    /** The loop of [pattern]'s accompaniment, null without one, its sounds rendered at once. Open for a test's renderer that fails. */
     open fun loopOf(pattern: MetronomePattern): AccompanimentLoop? {
+        val plan = planOf(pattern) ?: return null
+        missingSoundsOf(plan).forEach { (key, holdMillis) -> sounds[key] = render(key, holdMillis) }
+        return assemble(plan)
+    }
+
+    /**
+     * [loopOf], its sounds rendered one at a time, letting the engine's thread go after each, so that a playing loop's
+     * output, the engine's other calls, and on the web the page itself go on while a change renders. Each sound is kept
+     * as soon as it is rendered, so that a render abandoned because [isCurrent] no longer holds (a newer change, a stop)
+     * answers null but leaves its sounds to the next one. Open for a test's renderer that fails.
+     *
+     * After each sound it yields, which runs the engine's queued calls; once [RENDER_SLICE] has passed it suspends with
+     * a delay instead, since on wasmJs a `yield()` rarely returns to the page's event loop (its dispatcher runs a batch
+     * of queued tasks in one macrotask, the engine's confined view another batch per dispatch), while a delay resumes
+     * from a timer of its own, after which the browser may draw and the web output schedule its next beats.
+     */
+    open suspend fun loopOfInSteps(pattern: MetronomePattern, isCurrent: () -> Boolean): AccompanimentLoop? {
+        val plan = planOf(pattern) ?: return null
+        var sliceStart = timeSource.markNow()
+        missingSoundsOf(plan).forEach { (key, holdMillis) ->
+            if (!isCurrent()) return null
+            sounds[key] = render(key, holdMillis)
+            if (sliceStart.elapsedNow() >= RENDER_SLICE) {
+                delay(1)
+                sliceStart = timeSource.markNow()
+            } else {
+                yield()
+            }
+        }
+        return assemble(plan)
+    }
+
+    /** Where [pattern]'s hits go and how long each sound is held, nothing rendered yet; null without an accompaniment. */
+    private fun planOf(pattern: MetronomePattern): Plan? {
         val accompaniment = pattern.accompaniment ?: return null
         val bars = accompaniment.bars.coerceAtLeast(1)
         val spans = spansOf(pattern, bars)
         val loopBeats = AccompanimentLoop.barStartsOf(spans, bars).last()
         val loopTicks = loopBeats.toLong() * Accompaniment.TICKS_PER_BEAT
-        val placements = mutableListOf<Placement>()
-        val longestMillis = HashMap<SoundKey, Int>()
-        val muted = HashSet<SoundKey>()
+        val plan = Plan(accompaniment, bars, spans, loopBeats)
         accompaniment.tracks.forEach { track ->
             track.hits.forEach { (tick, hit) ->
                 val level = hit.level * track.level
@@ -49,23 +90,31 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
                 partsOf(hit).forEach { (part, share) ->
                     val key = SoundKey(part.voice, part.notes, part.partners, accompaniment.referencePitch)
                     if (level <= 0f) {
-                        muted += key
+                        plan.muted += key
                     } else {
-                        longestMillis[key] = maxOf(longestMillis[key] ?: 0, part.durationMillis)
-                        placements += Placement(tick.toLong().mod(loopTicks).toInt(), key, level * level * share, part.durationMillis)
+                        plan.longestMillis[key] = maxOf(plan.longestMillis[key] ?: 0, part.durationMillis)
+                        plan.placements += Placement(tick.toLong().mod(loopTicks).toInt(), key, level * level * share, part.durationMillis)
                     }
                 }
             }
         }
+        return plan
+    }
+
+    /** The sounds of [plan] not cached at the length it holds them for, with that length. */
+    private fun missingSoundsOf(plan: Plan) = plan.longestMillis.mapNotNull { (key, millis) ->
+        val holdMillis = holdMillisOf(key.voice, millis)
+        val cached = sounds[key]
+        if (cached != null && cached.holdFrames >= framesOf(holdMillis)) null else key to holdMillis
+    }
+
+    /** The loop of [plan], every sound it plays rendered; the cache is trimmed to the sounds it uses. */
+    private fun assemble(plan: Plan): AccompanimentLoop {
         val used = HashMap<SoundKey, RenderedSound>()
-        longestMillis.forEach { (key, millis) ->
-            val holdMillis = holdMillisOf(key.voice, millis)
-            val cached = sounds[key]
-            used[key] = if (cached != null && cached.holdFrames >= framesOf(holdMillis)) cached else render(key, holdMillis)
-        }
-        muted.forEach { key -> if (key !in used) sounds[key]?.let { used[key] = it } }
-        val beats = List(loopBeats) { mutableListOf<AccompanimentLoop.Hit>() }
-        placements.forEach { placement ->
+        plan.longestMillis.keys.forEach { key -> used[key] = sounds.getValue(key) }
+        plan.muted.forEach { key -> if (key !in used) sounds[key]?.let { used[key] = it } }
+        val beats = List(plan.loopBeats) { mutableListOf<AccompanimentLoop.Hit>() }
+        plan.placements.forEach { placement ->
             val sound = used.getValue(placement.key)
             // A drum hit of keys the machine does not have renders nothing: kept, so it is not rendered again, but no hit
             // of the loop, since there is nothing an output could play.
@@ -78,14 +127,15 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
             )
         }
         sounds = used
+        val accompaniment = plan.accompaniment
         return AccompanimentLoop(
-            bars = bars,
+            bars = plan.bars,
             countInBars = accompaniment.countInBars.coerceAtLeast(0),
-            spans = spans,
+            spans = plan.spans,
             beats = beats.map { hits -> hits.sortedBy { it.offsetTicks } },
             sounds = used.values.filter { it.samples.isNotEmpty() },
             shortBars = accompaniment.shortBars,
-            startBar = accompaniment.startBar.mod(bars),
+            startBar = accompaniment.startBar.mod(plan.bars),
             isPlayedOnce = accompaniment.isPlayedOnce,
         )
     }
@@ -157,6 +207,18 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
         val referencePitch: Int,
     )
 
+    /** A loop before its sounds are rendered: its hits, and the longest each sound is held for. */
+    private class Plan(
+        val accompaniment: Accompaniment,
+        val bars: Int,
+        val spans: List<AccompanimentSpan>,
+        val loopBeats: Int,
+    ) {
+        val placements = mutableListOf<Placement>()
+        val longestMillis = HashMap<SoundKey, Int>()
+        val muted = HashSet<SoundKey>()
+    }
+
     /** A hit of the loop before its sound is rendered, at [position] ticks into the loop. */
     private class Placement(
         val position: Int,
@@ -164,4 +226,8 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
         val gain: Float,
         val durationMillis: Int,
     )
+
+    private companion object {
+        val RENDER_SLICE = 8.milliseconds
+    }
 }
