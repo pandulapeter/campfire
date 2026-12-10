@@ -95,12 +95,12 @@ internal fun typedAfterDeletionOf(lines: List<SongBlockLine>, index: Int): Pair<
 }
 
 /**
- * The part Paste lyrics stands under: the first lyric section of its own with no line, where no part of [parts] has a
+ * The part Paste lyrics stands under: the first lyric section of its own holding nothing ([isEmptyLyricSection]), where no part of [parts] has a
  * lyric line at all (a new song's), else null.
  */
 internal fun pasteTargetOf(parts: List<SongPart>): Int? = parts
     .takeIf { all -> all.none { part -> part.songBlock.lines.any { it.lyrics != null } } }
-    ?.firstOrNull { it.songBlock.isLyricSection && it.songBlock.recall == null && it.songBlock.lines.isEmpty() }
+    ?.firstOrNull { it.songBlock.isEmptyLyricSection() }
     ?.block
 
 /**
@@ -116,3 +116,6 @@ internal fun lineAcrossOf(typedLines: List<Int>, line: Int, isUp: Boolean): Int?
     val index = typedLines.indexOf(line).takeIf { it >= 0 } ?: return null
     return typedLines.getOrNull(if (isUp) index - 1 else index + 1)
 }
+
+/** Whether this is a lyric section holding nothing at all: no line, and no comment, tab, picture, or notation either. */
+internal fun SongBlock.isEmptyLyricSection() = isLyricSection && recall == null && lines.isEmpty() && contents.isEmpty()

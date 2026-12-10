@@ -54,8 +54,8 @@ workbench's `VisualSongHost`.
   touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`). A change from elsewhere
   that moves the text's lines ends the typing, a line being named by its index (`OutsideLineMoves`).
 - **Lines pasted** into a line (two with words or more) are read as Text reads a paste, one undo step, typing ending
-  (`workbench/PastedLyrics.kt`; ChordPro kept as written): sections or directives of its own go after the part, an
-  empty part going; else the first stanza after the line, each further one a verse after the part. A song with no line
+  (`workbench/PastedLyrics.kt`; ChordPro kept as written): sections or directives of its own go after the part, a
+  part holding nothing (no comment or tab either) going; else the first stanza after the line, each further one a verse after the part. A song with no line
   offers **Paste lyrics** under its first empty part (`pasteTargetOf`).
 - **A line's gestures are one detector** (`lyricLineGestures`): a tap and a drag never both take a press, and a press
   moved more up or down than sideways is the page's scroll; places are read from the drawing (`LyricLinePlacement`).

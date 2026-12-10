@@ -15,8 +15,8 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PastedStanzas
-import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.presentation.ui.visual.isEmptyLyricSection
 
 /** A song's [text] once lyrics were pasted into it on the Visual pane, and how the paste was read ([readAs]). */
 internal data class PastedLyrics(val text: String, val readAs: PastedAs)
@@ -29,7 +29,7 @@ internal enum class PastedAs { LYRICS, CHORD_SHEET, CHORDPRO }
  * reads a paste: ChordPro (`[Am]Words`, a directive; `ChordSheetConverter.isChordPro`) as written, its brackets chords,
  * any other text through `ChordSheetConverter.convertFragment` (chord rows over words set into them, headings made
  * sections). Where that brings sections or directives of its own, they all go after the block, and the block, if it holds
- * no line, goes: a paste into a new song's empty verse gives exactly the song pasted. Otherwise the paste is cut into
+ * nothing at all ([isEmptyLyricSection]), goes: a paste into a new song's empty verse gives exactly the song pasted. Otherwise the paste is cut into
  * stanzas (`PastedStanzas`): the first one's lines go into the block at [at], every further one is a verse of its own
  * after it, in order, for the player to rename or cut. Null where nothing was pasted.
  */
@@ -63,7 +63,5 @@ internal fun withLyricsPasted(text: String, block: Int, at: Int, pasted: String)
 }
 
 private fun String.hasSections() = ChordProSongBlocks.blocksOf(this).any { it.environment != null || it.recall != null || !it.isLyricSection }
-
-private fun SongBlock.isEmptyLyricSection() = isLyricSection && recall == null && lines.isEmpty()
 
 private const val VERSE = "verse"

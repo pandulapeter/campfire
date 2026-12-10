@@ -43,6 +43,13 @@ class VisualLinesTest {
     }
 
     @Test
+    fun `Paste lyrics is offered under an empty part but not under one holding a tab`() {
+        val riff = "{title: Riff}\n\n{start_of_verse}\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n{end_of_verse}\n\n{start_of_chorus}\n{end_of_chorus}\n"
+        val riffParts = songPartsOf(ChordProSongBlocks.blocksOf(riff), chordLaneOf(riff), ChordProSungSections.sectionsOf(riff))
+        assertEquals(1, pasteTargetOf(riffParts))
+    }
+
+    @Test
     fun `an annotation is not edited as a chord`() {
         assertFalse(isEditableChord(lyricsAt(parts, 5)!!, 0))
         assertTrue(isEditableChord(lyricsAt(parts, 13)!!, 0))

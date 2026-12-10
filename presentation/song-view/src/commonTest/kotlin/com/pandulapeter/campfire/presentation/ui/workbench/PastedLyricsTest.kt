@@ -85,6 +85,14 @@ class PastedLyricsTest {
     }
 
     @Test
+    fun `chordpro sections pasted into a part holding only a tab keep the tab`() {
+        val riff = "{title: Riff}\n\n{start_of_verse}\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n{end_of_verse}\n"
+        val pasted = withLyricsPasted(riff, block = 0, at = 0, pasted = "{start_of_chorus}\n[G]Sing it [C]loud\n{end_of_chorus}\n")!!
+        assertTrue("{start_of_verse}\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n{end_of_verse}" in pasted.text, pasted.text)
+        assertTrue("{start_of_chorus}\n[G]Sing it [C]loud\n{end_of_chorus}" in pasted.text, pasted.text)
+    }
+
+    @Test
     fun `nothing but blank lines pastes nothing`() {
         assertEquals(null, withLyricsPasted(newSong, block = 0, at = 0, pasted = "\n \n"))
     }
