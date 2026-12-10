@@ -791,8 +791,6 @@
     <string name="backing_track_locked">hier nicht bearbeitbar</string>
     <string name="backing_groove">Stil</string>
     <string name="backing_chart">Akkorde</string>
-    <string name="backing_groove_and_tempo_show">Stil und Tempo zeigen</string>
-    <string name="backing_groove_and_tempo_hide">Stil und Tempo ausblenden</string>
     <string name="backing_view_visual">Visuell</string>
     <string name="backing_view_text">Text</string>
     <string name="backing_count_in">Einzähler</string>
@@ -1918,8 +1916,6 @@
     <string name="delete_groove_confirmation">„%1$s“ löschen? Er wird aus deiner Bibliothek entfernt; Songs, die ihn spielen, behalten ihre eigene Kopie.</string>
     <string name="song_groove_not_written">Der Song hat sich geändert, während sein Stil bearbeitet wurde, daher wurden deine Änderungen nicht gespeichert.</string>
     <string name="backing_nothing_to_play">Noch nichts zum Abspielen. Füge zuerst einen Takt mit einem Akkord hinzu.</string>
-    <string name="backing_groove_titled">Stil · %1$s</string>
-    <string name="backing_groove_edited">Stil · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Stil des Lieds</string>
     <string name="backing_groove_automatic">Automatisch</string>

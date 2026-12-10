@@ -43,7 +43,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
+import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -188,11 +188,13 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
             edits = edits,
             isSongs = true,
             // The sheet's own title names the groove.
-            title = { null },
+            title = null,
             styleControls = { modifier, _ ->
                 StartingPointControls(modifier = modifier, style = style, editing = editing, grooves = grooves, subtitle = subtitle, edits = edits)
             },
-            onNewGroove = { isNewGroovePicked = true },
+            // A sheet opened on the song's groove names no section a new groove would be made for, so only a song with
+            // none is offered one, which becomes its groove.
+            onNewGroove = if (editing.target.isSong && reading.style != null) null else ({ isNewGroovePicked = true }),
             contentPadding = PaddingValues(),
         )
     }
@@ -241,7 +243,7 @@ private fun StartingPointControls(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         val label = stringResource(Res.string.groove_starting_point)
-        PickerChip(
+        GroovePill(
             modifier = placement,
             text = label,
             onClickLabel = label,

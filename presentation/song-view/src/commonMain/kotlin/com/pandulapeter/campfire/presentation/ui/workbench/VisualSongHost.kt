@@ -117,8 +117,6 @@ internal fun VisualSongHost(
         opened = sheets.part,
         lane = lane,
         reading = reading,
-        grooves = grooves,
-        session = session,
         edits = edits,
         onOpened = { sheets.part = it },
         onTypingStarted = editing::startPending,

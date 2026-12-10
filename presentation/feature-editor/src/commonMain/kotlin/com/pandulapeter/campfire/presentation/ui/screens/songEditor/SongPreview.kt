@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -49,6 +50,11 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.songView.SectionMotion
 import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
+import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongBackingControls
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBacking
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorGrooveSheets
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.pictures.imageSizesOf
@@ -73,6 +79,9 @@ import kotlinx.coroutines.withContext
  * from the main thread.
  *
  * @param scrollState Where the preview is scrolled to, hoisted so that it survives the pane being composed again.
+ * @param backing The editor's backing, where the Backing tracks are on: the preview then plays the song from each section's
+ *   heading and picks its grooves as song details does ([rememberEditorGridBacking]), the sheets of those grooves hosted
+ *   here while the preview is the pane shown ([EditorGrooveSheets]).
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @Composable
@@ -87,6 +96,7 @@ internal fun SongPreview(
     chordSpelling: UserPreferences.ChordSpelling,
     contentPadding: PaddingValues,
     songInfoEditing: SongInfoEditing,
+    backing: EditorBacking?,
 ) {
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
     val labels = rememberDefaultSectionLabels(shouldNumberSections = userPreferences?.shouldNumberSections == true)
@@ -158,23 +168,30 @@ internal fun SongPreview(
     // Read by both the padding and the width the song is handed, so the two can never drift apart.
     val startPadding = 16.dp + contentPadding.calculateStartPadding(layoutDirection)
     val endPadding = 16.dp + contentPadding.calculateEndPadding(layoutDirection)
-    BoxWithConstraints(modifier = modifier) {
-        SongLyrics(
-            modifier = Modifier
-                .fillMaxSize()
-                .fadingOverNavigationBar(scrollState, MaterialTheme.colorScheme.background, bottomInset = restingBottomInset)
-                .bounceVerticalScroll(scrollState)
-                .padding(start = startPadding, end = endPadding, top = topPadding)
-                .padding(contentPadding.only(bottom = true, extraBottom = 32.dp)),
-            model = preview.second,
-            availableWidth = maxWidth - startPadding - endPadding,
-            availableHeight = maxHeight - topPadding - restingBottomPadding,
-            fontScale = fontScale,
-            sectionMotion = SectionMotion.NONE,
-            songInfoEditing = songInfoEditing,
-            // Whatever the two switches and the instrument in Settings say: what is being written is what is shown.
-            chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },
-        )
+    // Song details' backing controls, which the grid backing reads as the chips drawn under it do.
+    CompositionLocalProvider(LocalSongBackingControls provides backing?.songControls) {
+        val gridBacking = backing?.let { rememberEditorGridBacking(it, text, preview.second.song) }
+        backing?.let { EditorGrooveSheets(it) }
+        BoxWithConstraints(modifier = modifier) {
+            CompositionLocalProvider(LocalGridBacking provides gridBacking) {
+                SongLyrics(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .fadingOverNavigationBar(scrollState, MaterialTheme.colorScheme.background, bottomInset = restingBottomInset)
+                        .bounceVerticalScroll(scrollState)
+                        .padding(start = startPadding, end = endPadding, top = topPadding)
+                        .padding(contentPadding.only(bottom = true, extraBottom = 32.dp)),
+                    model = preview.second,
+                    availableWidth = maxWidth - startPadding - endPadding,
+                    availableHeight = maxHeight - topPadding - restingBottomPadding,
+                    fontScale = fontScale,
+                    sectionMotion = SectionMotion.NONE,
+                    songInfoEditing = songInfoEditing,
+                    // Whatever the two switches and the instrument in Settings say: what is being written is what is shown.
+                    chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },
+                )
+            }
+        }
     }
 }
 

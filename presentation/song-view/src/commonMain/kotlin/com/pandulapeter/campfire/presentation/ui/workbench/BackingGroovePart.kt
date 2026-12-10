@@ -20,17 +20,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.localization.textResource
-import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.presentation.resources.backing_groove_edited
-import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 
 /**
- * The groove, the page's first part: the step grid of the [groove] edited, headed by [title] ([grooveTitleOf] on the
- * workbench, none on song details' groove sheet, whose own title names it); under the title, at the grid's margins, the pills picking its
+ * The groove, the page's first part: the step grid of the [groove] edited, headed by [title] (Groove on the
+ * workbench, the groove's name being its style pill's; none on the groove sheet, whose own title names it); under the title, at the grid's margins, the pills picking its
  * style and setting the time signature ([styleControls], a [BackingSettingsRow] given its padding), then the chart's
  * grooves to pick the one edited from where sections play more than one ([grooveChips]), scrolling with the page rather than
  * pinned, so the pinned height is the transport's alone. A head opens its track's sheet, which the screen hosts
@@ -121,15 +115,4 @@ private fun BackingGrooveGrid(
         },
         contentPadding = contentPadding,
     )
-}
-
-/**
- * The workbench's heading of the groove: its name ([grooveName]), `*` beside it while it differs from the version picked
- * or saved, else Groove.
- */
-@Composable
-internal fun grooveTitleOf(grooveName: GrooveName?) = when {
-    grooveName == null -> stringResource(Res.string.backing_groove)
-    grooveName.isEdited -> textResource(Res.string.backing_groove_edited, grooveName.name)
-    else -> textResource(Res.string.backing_groove_titled, grooveName.name)
 }

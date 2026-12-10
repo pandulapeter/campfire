@@ -26,12 +26,14 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The groove's swing ([BackingStyle.swing]) beside its time signature: "Swing 60%", stepped by [SWING_STEP] and reset to
- * straight, each step written into the style; how far the off-beats are moved towards a triplet's long-short.
+ * straight, each step written into the style; how far the off-beats are moved towards a triplet's long-short. Nothing
+ * can be pressed while it is not [isEnabled].
  */
 @Composable
 internal fun SwingStepper(
     modifier: Modifier = Modifier,
     swing: Int,
+    isEnabled: Boolean,
     onSwingChanged: (Int) -> Unit,
 ) = Stepper(
     modifier = modifier,
@@ -40,14 +42,14 @@ internal fun SwingStepper(
     isDefault = swing == BackingStyle.STRAIGHT,
     decreaseIcon = painterResource(Res.drawable.ic_subtract),
     decreaseLabel = stringResource(Res.string.backing_swing_less),
-    canDecrease = swing > BackingStyle.STRAIGHT,
+    canDecrease = isEnabled && swing > BackingStyle.STRAIGHT,
     onDecrease = { onSwingChanged(swingStepped(swing, isMore = false)) },
     increaseIcon = painterResource(Res.drawable.ic_add),
     increaseLabel = stringResource(Res.string.backing_swing_more),
-    canIncrease = swing < BackingStyle.MAX_SWING,
+    canIncrease = isEnabled && swing < BackingStyle.MAX_SWING,
     onIncrease = { onSwingChanged(swingStepped(swing, isMore = true)) },
     resetLabel = stringResource(Res.string.backing_swing_straight),
-    onReset = { onSwingChanged(BackingStyle.STRAIGHT) },
+    onReset = if (isEnabled) ({ onSwingChanged(BackingStyle.STRAIGHT) }) else null,
 )
 
 /**

@@ -791,8 +791,6 @@
     <string name="backing_track_locked">hier niet te bewerken</string>
     <string name="backing_groove">Stijl</string>
     <string name="backing_chart">Akkoorden</string>
-    <string name="backing_groove_and_tempo_show">Stijl en tempo tonen</string>
-    <string name="backing_groove_and_tempo_hide">Stijl en tempo verbergen</string>
     <string name="backing_view_visual">Visueel</string>
     <string name="backing_view_text">Tekst</string>
     <string name="backing_count_in">Aftellen</string>
@@ -1918,8 +1916,6 @@
     <string name="delete_groove_confirmation">‘%1$s’ verwijderen? Hij wordt uit je bibliotheek verwijderd; nummers die hem spelen houden hun eigen kopie.</string>
     <string name="song_groove_not_written">Het nummer is veranderd terwijl de stijl werd bewerkt, dus je wijzigingen zijn niet opgeslagen.</string>
     <string name="backing_nothing_to_play">Nog niets om af te spelen. Voeg eerst een maat met een akkoord toe.</string>
-    <string name="backing_groove_titled">Stijl · %1$s</string>
-    <string name="backing_groove_edited">Stijl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Stijl van het liedje</string>
     <string name="backing_groove_automatic">Automatisch</string>

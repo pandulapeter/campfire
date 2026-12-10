@@ -792,8 +792,6 @@
     <string name="backing_track_locked">não editável aqui</string>
     <string name="backing_groove">Estilo</string>
     <string name="backing_chart">Acordes</string>
-    <string name="backing_groove_and_tempo_show">Mostrar o estilo e o andamento</string>
-    <string name="backing_groove_and_tempo_hide">Ocultar o estilo e o andamento</string>
     <string name="backing_view_visual">Visual</string>
     <string name="backing_view_text">Texto</string>
     <string name="backing_count_in">Contagem</string>
@@ -1919,8 +1917,6 @@
     <string name="delete_groove_confirmation">Excluir “%1$s”? Ele será removido da sua biblioteca; as músicas que o tocam mantêm sua própria cópia.</string>
     <string name="song_groove_not_written">A música mudou enquanto o estilo era editado, então suas alterações não foram salvas.</string>
     <string name="backing_nothing_to_play">Ainda não há nada para tocar. Adicione primeiro um compasso com um acorde.</string>
-    <string name="backing_groove_titled">Estilo · %1$s</string>
-    <string name="backing_groove_edited">Estilo · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Estilo da música</string>
     <string name="backing_groove_automatic">Automático</string>

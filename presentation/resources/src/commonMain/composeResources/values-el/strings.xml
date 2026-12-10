@@ -791,8 +791,6 @@
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
     <string name="backing_groove">Στιλ</string>
     <string name="backing_chart">Συγχορδίες</string>
-    <string name="backing_groove_and_tempo_show">Εμφάνιση στιλ και τέμπο</string>
-    <string name="backing_groove_and_tempo_hide">Απόκρυψη στιλ και τέμπο</string>
     <string name="backing_view_visual">Οπτικά</string>
     <string name="backing_view_text">Κείμενο</string>
     <string name="backing_count_in">Μέτρημα εισόδου</string>
@@ -1918,8 +1916,6 @@
     <string name="delete_groove_confirmation">Να διαγραφεί το στιλ «%1$s»; Αφαιρείται από τη βιβλιοθήκη σου· τα τραγούδια που το παίζουν κρατούν το δικό τους αντίγραφο.</string>
     <string name="song_groove_not_written">Το τραγούδι άλλαξε όσο επεξεργαζόσουν το στιλ του, οπότε οι αλλαγές σου δεν αποθηκεύτηκαν.</string>
     <string name="backing_nothing_to_play">Δεν υπάρχει ακόμη τίποτα για αναπαραγωγή. Πρόσθεσε πρώτα ένα μέτρο με συγχορδία.</string>
-    <string name="backing_groove_titled">Στιλ · %1$s</string>
-    <string name="backing_groove_edited">Στιλ · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Στιλ του τραγουδιού</string>
     <string name="backing_groove_automatic">Αυτόματος</string>

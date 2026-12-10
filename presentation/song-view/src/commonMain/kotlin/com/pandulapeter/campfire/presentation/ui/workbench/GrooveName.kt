@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.grooveSaveEnabledOf
 import com.pandulapeter.campfire.presentation.ui.backing.isGrooveEdited
 
 /**
- * The groove the step grid edits, named over it: the draft's style's [name], and whether it differs from the version it
- * was picked or saved as ([isEdited], `*` beside the name).
+ * The groove the step grid edits, named on its style pill: the draft's style's [name], and whether it differs from the
+ * version it was picked or saved as ([isEdited], `*` beside the name).
  */
 internal data class GrooveName(
     val name: String,

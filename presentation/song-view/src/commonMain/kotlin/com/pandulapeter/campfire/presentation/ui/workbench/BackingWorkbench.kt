@@ -29,6 +29,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -62,8 +65,7 @@ import kotlinx.coroutines.flow.StateFlow
  * editor's stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
  * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Chart from chords); the Backing screen has none.
- * Where a [grooveFold] is given (the song editor's) the groove and tempo fold into one row of pills, so the song comes
- * first; the Backing screen gives none, and shows them whole.
+ * A song's groove is not edited on the page but in the groove sheet song details opens ([SongGroovePart]).
  */
 @Composable
 fun BackingWorkbench(
@@ -79,7 +81,6 @@ fun BackingWorkbench(
     menu: @Composable (textEditing: BackingTextEditing?) -> Unit,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
-    grooveFold: GrooveFold? = null,
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
@@ -163,7 +164,6 @@ fun BackingWorkbench(
                     userPreferences = userPreferences,
                     contentPadding = contentPadding,
                     chartLead = chartLead,
-                    grooveFold = grooveFold,
                     onChartFromSong = onChartFromSong,
                 )
             }
@@ -194,8 +194,8 @@ private fun ChartSongPickerHost(grooves: BackingGrooves, timeSignature: TimeSign
 /**
  * The Visual side, one page: the groove (the [style] edited, the song's or a section's, and where it came from), the
  * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
- * together; the chart alone where the backing is not shown ([isBackingShown]). With a [grooveFold] the groove and tempo
- * are under its row ([GrooveFoldRow]), shown only while it is unfolded.
+ * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) has its groove's pill
+ * and its time signature in place of the groove part ([SongGroovePart]), every part shown whole.
  */
 @Composable
 private fun BackingVisualPage(
@@ -214,7 +214,6 @@ private fun BackingVisualPage(
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit,
-    grooveFold: GrooveFold?,
     onChartFromSong: (() -> Unit)?,
 ) = Column(
     modifier = Modifier
@@ -224,26 +223,22 @@ private fun BackingVisualPage(
         .bounceVerticalScroll(scrollState)
         .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
 ) {
-    if (isBackingShown && grooveFold != null) GrooveFoldRow(
-        isFolded = grooveFold.isFolded,
-        grooveName = style?.name,
-        timeSignature = reading.timeSignature.toString(),
-        bpm = reading.tempo,
-        onFoldChanged = grooveFold::fold,
-        contentPadding = contentPadding,
-    )
-    if (isBackingShown && grooveFold?.isFolded != true) {
-        BackingGrooveAndTempo(
-            session = session,
-            grooves = grooves,
-            style = style,
-            grid = grid,
-            reading = reading,
-            edits = edits,
-            isSong = isSong,
-            tempoPart = tempoPart,
-            contentPadding = contentPadding,
-        )
+    if (isBackingShown) {
+        if (isSong) {
+            SongGroovePart(reading = reading, edits = edits, contentPadding = contentPadding.only(start = true, end = true))
+            tempoPart(reading, contentPadding.only(start = true, end = true))
+        } else {
+            BackingGrooveAndTempo(
+                session = session,
+                grooves = grooves,
+                style = style,
+                grid = grid,
+                reading = reading,
+                edits = edits,
+                tempoPart = tempoPart,
+                contentPadding = contentPadding,
+            )
+        }
     }
     BackingChartPart(
         reading = reading,
@@ -261,7 +256,7 @@ private fun BackingVisualPage(
     )
 }
 
-/** The page's first two parts, the groove (its step grid) and the tempo, shown only with the backing. */
+/** The Backing screen's first two parts, the groove (its step grid) and the tempo, shown only with the backing. */
 @Composable
 private fun BackingGrooveAndTempo(
     session: BackingSession,
@@ -270,7 +265,6 @@ private fun BackingGrooveAndTempo(
     grid: StepGrid?,
     reading: BackingDraftReading,
     edits: BackingEdits,
-    isSong: Boolean,
     tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -281,8 +275,8 @@ private fun BackingGrooveAndTempo(
         style = style,
         grid = grid,
         edits = edits,
-        isSongs = isSong,
-        title = { grooveTitleOf(it) },
+        isSongs = false,
+        title = stringResource(Res.string.backing_groove),
         styleControls = { modifier, origin ->
             BackingStyleControls(
                 modifier = modifier,
@@ -290,7 +284,6 @@ private fun BackingGrooveAndTempo(
                 reading = reading,
                 origin = origin,
                 grooves = grooves,
-                isSongs = isSong,
                 session = session,
                 edits = edits,
             )

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
 import com.pandulapeter.campfire.presentation.ui.chart.BackingSectionSheet
@@ -27,7 +29,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.fits
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
  * sheet follow it) as far as [canMove] lets it, and its
- * groove picker ([SectionGroovePicker]); its timing, groove, and Show in the song only with the backing
+ * groove picker: on the Backing screen the library's ([SectionGroovePicker]), on a song the song's own grooves, the sheets
+ * song details opens ([LocalSongGrooveOpener]); its timing, groove, and Show in the song only with the backing
  * ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
  * as the section's head is ([sectionTitleOf] with [gridTitles]).
@@ -53,6 +56,7 @@ internal fun SectionSheetHost(
     val index = removed?.first ?: openedSection ?: return
     val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
     val isRemoved = removed != null
+    val opener = LocalSongGrooveOpener.current.takeIf { isSong }
     if (isPickingGroove && !isRemoved) {
         SectionGroovePicker(
             section = section,
@@ -79,7 +83,17 @@ internal fun SectionSheetHost(
             println("Backing section renamed")
             edit { current -> withLabel(current, index, label) }
         },
-        onGrooveClicked = if (isBackingShown) ({ if (!isRemoved) isPickingGroove = true }) else null,
+        onGrooveClicked = if (isBackingShown) {
+            {
+                when {
+                    isRemoved -> Unit
+                    opener != null -> opener.openGrooves(BackingPlace.Grids(listOf(section.environment)))
+                    else -> isPickingGroove = true
+                }
+            }
+        } else {
+            null
+        },
         onPassesChanged = { passes ->
             println("Backing section played $passes times")
             edit { current -> withPasses(current, index, passes) }

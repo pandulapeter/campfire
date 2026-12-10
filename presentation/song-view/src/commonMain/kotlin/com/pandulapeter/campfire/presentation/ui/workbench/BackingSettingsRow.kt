@@ -24,36 +24,33 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
-import com.pandulapeter.campfire.presentation.resources.groove_starting_point
-import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
+import com.pandulapeter.campfire.presentation.resources.backing_groove_name_edited
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
-import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
+import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
 
 /**
- * What the draft is played as, a row at the head of the groove ([BackingGroovePart]), under its name, the grid's width:
- * the style, named on a pill opening the groove picker ([GroovePickerSheet]: the built-ins, the library's grooves, and
- * the songs' own styles of the meter of the groove edited, [grooveTimeSignature]; a style picked is a copy loaded onto the
- * draft, never a link); the song's time signature, on a pill opening the shared picker in a sheet, every pick of one
- * opening passed with it
- * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
- * ([GrooveSwing]), folding away where it cannot. The row wraps rather than cutting a pill short, the swing first. A
- * song's own grooves ([isSongs], the song editor's) mark no row of the picker, which they call Starting point, led by From scratch
- * ([onFromScratch]) in place of New groove ([onNewGroove]): a pick is a copy that is the song's. The picker's library
- * grooves are renamed and deleted through [libraryGrooves]. The tempo and the key are the song's
- * ([BackingTempoPart], [BackingChartPart]).
+ * What the Backing screen's draft is played as, a row at the head of the groove ([BackingGroovePart]), under its heading,
+ * the grid's width: the style, named on a [GroovePill] opening the groove picker ([GroovePickerSheet]: the built-ins, the
+ * library's grooves, and the songs' own styles of the meter of the groove edited, [grooveTimeSignature]; a style picked
+ * is a copy loaded onto the draft, never a link), `*` beside its name while it differs from the version picked or saved
+ * ([isEdited]), the one place the groove is named, the heading over it saying only Groove; the song's time signature
+ * ([TimeSignaturePill]); and the style's swing ([GrooveSwing]). The row wraps rather than cutting a pill short, the swing
+ * first. The picker's library grooves are renamed and deleted through [libraryGrooves]. The tempo and the key are the
+ * draft's own ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
 internal fun BackingSettingsRow(
     modifier: Modifier = Modifier,
     style: BackingStyle?,
+    isEdited: Boolean,
     grooves: List<BackingStyle>,
     origin: GrooveOrigin?,
     choices: GrooveChoices?,
@@ -62,34 +59,22 @@ internal fun BackingSettingsRow(
     normalizeForSearch: (String) -> String,
     libraryGrooves: BackingGrooves,
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
-    onNewGroove: (() -> Unit)?,
-    onFromScratch: (() -> Unit)?,
+    onNewGroove: () -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
     onSwingChanged: (Int) -> Unit,
-    isSongs: Boolean,
 ) {
-    var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
     var isPickerOpen by remember { mutableStateOf(false) }
     if (isPickerOpen) {
         GroovePickerSheet(
             choices = choices,
-            style = style.takeUnless { isSongs },
-            origin = origin.takeUnless { isSongs },
+            style = style,
+            origin = origin,
             timeSignature = grooveTimeSignature,
             normalizeForSearch = normalizeForSearch,
             onPicked = onGroovePicked,
             onNewGroove = onNewGroove,
             libraryGrooves = libraryGrooves,
-            title = if (isSongs) stringResource(Res.string.groove_starting_point) else null,
-            onFromScratch = onFromScratch,
             onDismiss = { isPickerOpen = false },
-        )
-    }
-    sheetOpening?.let { opening ->
-        BackingTimeSignatureSheet(
-            timeSignature = timeSignature,
-            onChange = { picked -> onTimeSignatureChanged(picked, opening) },
-            onDismiss = { sheetOpening = null },
         )
     }
     // A row that wraps rather than cuts a pill short, the swing going to a line of its own first, its items travelling to
@@ -101,20 +86,14 @@ internal fun BackingSettingsRow(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // A song's groove is its own, so what its pill opens is a starting point, not a style it is.
-        val title = stringResource(if (isSongs) Res.string.groove_starting_point else Res.string.backing_groove)
-        PickerChip(
+        val title = stringResource(Res.string.backing_groove)
+        GroovePill(
             modifier = placement,
-            text = style?.name ?: if (isSongs) stringResource(Res.string.backing_groove_automatic) else title,
+            text = style?.name?.let { name -> if (isEdited) textResource(Res.string.backing_groove_name_edited, name) else name } ?: title,
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )
-        PickerChip(
-            modifier = placement,
-            text = timeSignature.toString(),
-            onClickLabel = stringResource(Res.string.metronome_time_signature),
-            onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
-        )
+        TimeSignaturePill(modifier = placement, timeSignature = timeSignature, grooves = grooves, onTimeSignatureChanged = onTimeSignatureChanged)
         GrooveSwing(modifier = placement, style = style, onSwingChanged = onSwingChanged)
     }
 }

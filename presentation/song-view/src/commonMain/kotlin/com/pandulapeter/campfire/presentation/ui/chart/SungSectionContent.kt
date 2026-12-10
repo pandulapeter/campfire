@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -29,7 +30,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over_title
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
-import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
@@ -116,7 +116,7 @@ private fun SungPlaying(
     )
     val grooveTitle = stringResource(Res.string.backing_groove)
     SettingsSectionTitle(text = grooveTitle)
-    PickerChip(
+    GroovePill(
         modifier = Modifier.padding(horizontal = 16.dp),
         text = groove ?: stringResource(Res.string.backing_bars_groove),
         onClickLabel = grooveTitle,

@@ -24,25 +24,22 @@ import com.pandulapeter.campfire.presentation.resources.groove_of_section
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveTarget
-import com.pandulapeter.campfire.presentation.ui.backing.SongSectionGrooves
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
-import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.presentation.ui.workbench.SongGrooveSheet
 
 /**
  * The groove sheet ([SongBackingControls.grooveSheet]), opened on a groove of the song or on one new for the section it
- * was opened for ([songGrooveTargetOf]): a [SongGrooveEditing] over the text the song's file holds as it opens, built
+ * was opened for ([songGrooveTargetOf]): a [SongGrooveEditing] over the text the song holds as it opens ([SongGrooveWrites.textOf]), built
  * here and started by an effect, gone with the sheet. However the sheet goes (its close button, a swipe, Escape, back, or
  * the screen leaving with it), its loop stops and the grooves edited are written once ([SongGrooveEditing.close]), as they
- * are when the app is paused meanwhile; the song's screen then draws the file as after a groove picked.
+ * are when the app is paused meanwhile, through [writes]; the screen then draws the song as after a groove picked.
  */
 @Composable
 fun SongGrooveSheetHost(
     controls: SongBackingControls?,
     grooves: BackingGrooves,
-    sectionGrooves: SongSectionGrooves,
-    songTextStore: SongTextStore,
+    writes: SongGrooveWrites,
     controller: MetronomeController,
     subtitle: String,
 ) {
@@ -51,7 +48,7 @@ fun SongGrooveSheetHost(
     val scope = rememberCoroutineScope()
     val sectionGrooveName = sectionLabelOf(opening.pick)?.let { plainTextResource(Res.string.groove_of_section, it) }
     val editing = remember(opening, builtIns != null) {
-        val text = songTextStore.songTexts.value[opening.pick.fileName]
+        val text = writes.textOf(opening.pick.fileName)
         val read = builtIns
         if (text == null || read == null) {
             null
@@ -81,8 +78,8 @@ fun SongGrooveSheetHost(
         return
     }
     DisposableEffect(editing) {
-        editing.start(sectionGrooves)
-        onDispose { editing.close(sectionGrooves) }
+        editing.start(writes)
+        onDispose { editing.close(writes) }
     }
     SongGrooveSheet(
         editing = editing,

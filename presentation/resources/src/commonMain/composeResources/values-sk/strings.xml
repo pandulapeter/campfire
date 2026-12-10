@@ -830,8 +830,6 @@
     <string name="backing_track_locked">tu sa nedá upraviť</string>
     <string name="backing_groove">Štýl</string>
     <string name="backing_chart">Akordy</string>
-    <string name="backing_groove_and_tempo_show">Zobraziť štýl a tempo</string>
-    <string name="backing_groove_and_tempo_hide">Skryť štýl a tempo</string>
     <string name="backing_view_visual">Vizuálne</string>
     <string name="backing_view_text">Text</string>
     <string name="backing_count_in">Odpočítavanie</string>
@@ -1978,8 +1976,6 @@
     <string name="delete_groove_confirmation">Odstrániť „%1$s“? Odstráni sa z knižnice; piesne, ktoré ho hrajú, si ponechajú vlastnú kópiu.</string>
     <string name="song_groove_not_written">Pieseň sa počas úprav štýlu zmenila, takže tvoje zmeny neboli uložené.</string>
     <string name="backing_nothing_to_play">Zatiaľ nie je čo prehrať. Najprv pridaj takt s akordom.</string>
-    <string name="backing_groove_titled">Štýl · %1$s</string>
-    <string name="backing_groove_edited">Štýl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Štýl piesne</string>
     <string name="backing_groove_automatic">Automatický</string>

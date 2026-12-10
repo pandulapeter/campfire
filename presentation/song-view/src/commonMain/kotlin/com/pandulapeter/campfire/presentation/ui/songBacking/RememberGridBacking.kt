@@ -111,14 +111,6 @@ fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): GridBacking
             SpaceAction.START_BACKING -> backingSectionOf(grids, place)?.firstBar == 0
             SpaceAction.TOGGLE_AUTO_SCROLL, SpaceAction.NONE -> false
         }
-        fun grooveOf(place: BackingPlace) = when (place) {
-            is BackingPlace.Grids -> place.environments.firstOrNull()?.let(grids.grooves::get)
-            is BackingPlace.Sung -> grids.grooveOfSung(place.ordinal)
-        }
-        fun timeSignatureOf(place: BackingPlace) = when (place) {
-            is BackingPlace.Grids -> grids.timeSignatureOf(place.environments.firstOrNull())
-            is BackingPlace.Sung -> grids.timeSignatureOfSung(place.ordinal)
-        }
         GridBacking(
             playStateOf = ::playStateOf,
             heardBars = grids.heard,
@@ -126,7 +118,7 @@ fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): GridBacking
             heardBeat = ::heardBeatOfThisSong,
             heardSung = ::heardSung,
             progressOf = ::progressOf,
-            grooveOf = ::grooveOf,
+            grooveOf = grids::grooveAt,
             isPressedBySpace = ::isPressedBySpace,
             onPlayStop = { place ->
                 val current = currentPage
@@ -137,12 +129,7 @@ fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): GridBacking
                 }
             },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { place ->
-                    grooveOf(place)?.let {
-                        val gridGroove = (place as? BackingPlace.Sung)?.let { sung -> grids.gridGrooveOfSung(sung.ordinal) }
-                        controls.pick = SongGroovePick(page.fileName, currentPage.text, place, it, timeSignatureOf(place), currentPage.playback, gridGroove)
-                    }
-                }
+                { place -> grids.pickOf(page.fileName, currentPage.text, place, currentPage.playback)?.let { controls.pick = it } }
             } else {
                 null
             },

@@ -832,8 +832,6 @@
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
     <string name="backing_groove">סגנון</string>
     <string name="backing_chart">אקורדים</string>
-    <string name="backing_groove_and_tempo_show">הצגת הסגנון והטמפו</string>
-    <string name="backing_groove_and_tempo_hide">הסתרת הסגנון והטמפו</string>
     <string name="backing_view_visual">חזותי</string>
     <string name="backing_view_text">טקסט</string>
     <string name="backing_count_in">ספירת כניסה</string>
@@ -1978,8 +1976,6 @@
     <string name="delete_groove_confirmation">למחוק את “%1$s”? הוא יוסר מהספרייה שלך; שירים שמנגנים אותו שומרים עותק משלהם.</string>
     <string name="song_groove_not_written">השיר השתנה בזמן שהסגנון שלו נערך, ולכן השינויים שלך לא נשמרו.</string>
     <string name="backing_nothing_to_play">עדיין אין מה לנגן. הוסיפו קודם תיבה עם אקורד.</string>
-    <string name="backing_groove_titled">סגנון · %1$s</string>
-    <string name="backing_groove_edited">סגנון · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">סגנון השיר</string>
     <string name="backing_groove_automatic">אוטומטי</string>

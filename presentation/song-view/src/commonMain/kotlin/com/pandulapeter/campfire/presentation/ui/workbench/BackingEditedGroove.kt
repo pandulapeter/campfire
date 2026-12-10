@@ -25,8 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 
 /**
  * The groove [session] edits ([style], the song's or a section's, and its [grid]), as the workbench and song details'
- * groove sheet show it: its part ([BackingGroovePart]) headed by [title] (given the groove's name), the controls at the
- * groove's head ([styleControls], given the groove's origin: the workbench's style and time signature pills and swing,
+ * groove sheet show it: its part ([BackingGroovePart]) headed by [title] (Groove, never the groove's name, which its pill
+ * says), the controls at the groove's head ([styleControls], given the groove's origin: the workbench's style and time signature pills and swing,
  * [BackingStyleControls], or the groove sheet's own), the chart's grooves to pick the one edited from ([BackingGrooveChips],
  * always shown and ending in New groove where [onNewGroove] is given), the step grid, and the sheet of a track whose
  * head is selected ([BackingTrackSheetHost]). A song's own grooves ([isSongs]: the song editor's, the groove sheet's)
@@ -41,7 +41,7 @@ internal fun BackingEditedGroove(
     grid: StepGrid?,
     edits: BackingEdits,
     isSongs: Boolean,
-    title: @Composable (GrooveName?) -> String?,
+    title: String?,
     styleControls: @Composable (modifier: Modifier, origin: GrooveOrigin?) -> Unit,
     onNewGroove: (() -> Unit)?,
     contentPadding: PaddingValues,
@@ -65,10 +65,9 @@ internal fun BackingEditedGroove(
     val songOrigin by session.draft.origin.collectAsStateWithLifecycle()
     val grooveOrigins by session.draft.grooveOrigins.collectAsStateWithLifecycle()
     val origin = if (style == null || style.name == reading.style?.name) songOrigin else grooveOrigins[style.name]
-    val grooveName = rememberGrooveName(grooves = grooves, style = style, origin = origin)?.let { if (isSongs) it.copy(isEdited = false) else it }
     BackingGroovePart(
-        title = title(grooveName),
-        groove = grooveName?.name,
+        title = title,
+        groove = style?.name,
         grooveChips = { startPadding, endPadding ->
             BackingGrooveChips(
                 reading = reading,

@@ -39,14 +39,25 @@ import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.workbench.GrooveFold
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
+import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
+import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
+import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
+import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpener
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpening
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongGroovePick
+import com.pandulapeter.campfire.presentation.ui.songBacking.pickOf
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 
 /**
  * The editor's Visual pane as the editor keeps it while its panes change places: the [session] editing and playing
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
- * scrolled to, whether the groove and tempo are folded, Chart from chords' sheet while it is open, and what takes the
- * focus as a line of the pane stops being typed into ([typingEndFocus], the editor's own target, so its keys are heard
- * again).
+ * scrolled to, Chart from chords' sheet while it is open, and what takes the focus as a line of the pane stops being
+ * typed into ([typingEndFocus], the editor's own target, so its keys are heard again). The song's backing as song details
+ * plays it and the sheets of its grooves are [songControls]'s, over the field ([grooveWrites]): the Preview's section chips
+ * and the Visual pane's groove pills open the same sheets ([SongGrooveOpener]).
  */
 @Stable
 internal class EditorBacking(
@@ -56,11 +67,13 @@ internal class EditorBacking(
     private val builtIns: List<Pair<String, BackingStyle>>,
     val typingEndFocus: FocusRequester,
     private val chartFromChordsAsked: MutableState<Boolean>,
-) {
+    val songControls: SongBackingControls,
+    val grooveWrites: EditorGrooveWrites,
+    val fileName: String,
+    val grooves: BackingGrooves,
+    val controller: MetronomeController,
+) : SongGrooveOpener {
     val scrollState = ScrollState(0)
-
-    /** Whether the groove and tempo are folded into one row, kept while the editor is open, starting folded. */
-    val grooveFold = GrooveFold()
 
     private var isChartFromChordsOffered = false
 
@@ -78,6 +91,38 @@ internal class EditorBacking(
         val isHistoryMove = editorField.historyMoves != historyMovesFollowed
         historyMovesFollowed = editorField.historyMoves
         session.follow(field.draftTextOf(text), isHistoryMove)
+    }
+
+    /** The song as the field holds it, played as written: no transposition, its own capo, its own tempo. */
+    fun playbackOf(text: String): SongPlayback {
+        val reading = BackingDraftReading(text)
+        val capo = reading.song.metadata.capo ?: 0
+        return SongPlayback(
+            transposition = 0,
+            capo = EffectiveCapo(fret = capo, songFret = capo),
+            tempo = EffectiveTempo(bpm = reading.tempo, source = EffectiveTempo.Source.FILE, songBpm = reading.tempo),
+        )
+    }
+
+    override fun openGrooves(place: BackingPlace) {
+        val text = grooveWrites.fileText()
+        songGridBackingOf(BackingDraftReading(text).song, text, builtIns)?.pickOf(fileName, text, place, playbackOf(text))?.let { songControls.pick = it }
+    }
+
+    override fun openSongGroove() {
+        val text = grooveWrites.fileText()
+        // The song's groove as the pane names it: a built-in the file names by its id alone is a copy in the draft.
+        val style = session.draft.current?.let(session.draft::readingOf)?.style
+        val pick = SongGroovePick(
+            fileName = fileName,
+            text = text,
+            place = BackingPlace.Grids(emptyList()),
+            groove = SongGridGroove(name = style?.name, isOwn = false, style = style, origin = null),
+            timeSignature = BackingDraftReading(text).timeSignature,
+            playback = playbackOf(text),
+            gridGroove = null,
+        )
+        songControls.openGrooveSheet(SongGrooveOpening(pick, groove = null, start = null))
     }
 
     /** Notes the first time this editor offers Chart from chords, so that the offer is counted once, not per pane shown. */
@@ -143,7 +188,8 @@ internal fun chartFromChordsSectionsOf(reading: BackingDraftReading): List<SungS
 /**
  * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in grooves have been
  * read, which the draft opens a built-in named by its id alone as a copy of; Chart from chords opened once where
- * [opensChartFromChords] ([EditorBacking.takeChartFromChordsRequest]).
+ * [opensChartFromChords] ([EditorBacking.takeChartFromChordsRequest]). The song's backing and grooves are named by its
+ * [fileName], as song details names them.
  */
 @Composable
 internal fun rememberEditorBacking(
@@ -156,6 +202,7 @@ internal fun rememberEditorBacking(
     controller: MetronomeController,
     typingEndFocus: FocusRequester,
     opensChartFromChords: Boolean,
+    fileName: String,
 ): EditorBacking? {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -181,6 +228,17 @@ internal fun rememberEditorBacking(
             builtIns = read,
             typingEndFocus = typingEndFocus,
             chartFromChordsAsked = chartFromChordsAsked,
+            songControls = SongBackingControls(
+                playback = controller.songBackingPlayback,
+                player = controller.backingPlayer,
+                builtIns = grooves.builtIns,
+                canPickGrooves = true,
+                stopSound = controller::stopSound,
+            ),
+            grooveWrites = EditorGrooveWrites(editorField.textFieldState, summaryCache, songRenderer, notation, scope),
+            fileName = fileName,
+            grooves = grooves,
+            controller = controller,
         )
     }
 }

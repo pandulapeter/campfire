@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveStart
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
@@ -38,3 +39,25 @@ data class SongGroovePick(
  */
 @Immutable
 data class SongGrooveOpening(val pick: SongGroovePick, val groove: String?, val start: GrooveStart?)
+
+/** The groove the section at [place] plays, or null where none of the song's grids plays it. */
+fun SongGridBacking.grooveAt(place: BackingPlace): SongGridGroove? = when (place) {
+    is BackingPlace.Grids -> place.environments.firstOrNull()?.let(grooves::get)
+    is BackingPlace.Sung -> grooveOfSung(place.ordinal)
+}
+
+/** The meter the section at [place] plays in, which its grooves are offered in. */
+private fun SongGridBacking.timeSignatureAt(place: BackingPlace): TimeSignature = when (place) {
+    is BackingPlace.Grids -> timeSignatureOf(place.environments.firstOrNull())
+    is BackingPlace.Sung -> timeSignatureOfSung(place.ordinal)
+}
+
+/**
+ * The grooves sheet of the section at [place] of the song [fileName], whose [text] these grids were read from, played as
+ * [playback]; null where the section plays nothing.
+ */
+fun SongGridBacking.pickOf(fileName: String, text: String, place: BackingPlace, playback: SongPlayback): SongGroovePick? {
+    val groove = grooveAt(place) ?: return null
+    val gridGroove = (place as? BackingPlace.Sung)?.let { gridGrooveOfSung(it.ordinal) }
+    return SongGroovePick(fileName, text, place, groove, timeSignatureAt(place), playback, gridGroove)
+}

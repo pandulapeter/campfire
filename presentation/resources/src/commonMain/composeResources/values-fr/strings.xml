@@ -794,8 +794,6 @@
     <string name="backing_track_locked">non modifiable ici</string>
     <string name="backing_groove">Style</string>
     <string name="backing_chart">Grille</string>
-    <string name="backing_groove_and_tempo_show">Afficher le style et le tempo</string>
-    <string name="backing_groove_and_tempo_hide">Masquer le style et le tempo</string>
     <string name="backing_view_visual">Visuel</string>
     <string name="backing_view_text">Texte</string>
     <string name="backing_count_in">Décompte</string>
@@ -1924,8 +1922,6 @@
     <string name="delete_groove_confirmation">Supprimer « %1$s » ? Il sera retiré de la bibliothèque ; les chansons qui le jouent gardent leur propre copie.</string>
     <string name="song_groove_not_written">Le morceau a changé pendant la modification de son style, vos modifications n’ont donc pas été enregistrées.</string>
     <string name="backing_nothing_to_play">Rien à jouer pour l’instant. Ajoutez d’abord une mesure avec un accord.</string>
-    <string name="backing_groove_titled">Style · %1$s</string>
-    <string name="backing_groove_edited">Style · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Style de la chanson</string>
     <string name="backing_groove_automatic">Automatique</string>

@@ -34,7 +34,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_edit
-import com.pandulapeter.campfire.presentation.ui.backing.SongSectionGrooves
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
@@ -53,13 +52,13 @@ import org.jetbrains.compose.resources.painterResource
  * The sheet a section's groove chip opens ([SongBackingControls.pick]): this song's grooves, since the song's file is
  * where they live. The song's groove first (a lyric section's, its grid's), which takes the section's own away, then the
  * file's other grooves of the section's meter by name ([songGrooveRowsOf]), the one the section plays marked; one picked
- * is named on the section, written at once ([SongSectionGrooves]), nothing copied. Each row's Edit groove opens the
+ * is named on the section, written at once ([SongGrooveWrites.pick]), nothing copied. Each row's Edit groove opens the
  * groove sheet on it (a lyric section's first row, Grid's groove, the grid's), and New groove, always last, the
  * start-from picker ([SongBackingControls.startFrom]); both wait, disabled, for the built-ins, which the groove sheet reads
  * the song with. The song is named under the title ([subtitle]).
  */
 @Composable
-fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: SongSectionGrooves, subtitle: String) {
+fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites, subtitle: String) {
     val pick = controls?.pick ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val automatic = stringResource(Res.string.backing_groove_automatic)
@@ -86,7 +85,7 @@ fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: SongSectionG
                 description = rows.defaultDescription,
                 isSelected = rows.isDefaultPlayed,
                 onPicked = {
-                    pick.picked(sectionGrooves, groove = null)
+                    writes.pick(pick, groove = null)
                     sheet.close()
                 },
                 onEdit = rows.defaultEdited?.let(::edit),
@@ -98,7 +97,7 @@ fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: SongSectionG
                     description = null,
                     isSelected = groove.name == rows.played,
                     onPicked = {
-                        pick.picked(sectionGrooves, groove = groove.name)
+                        writes.pick(pick, groove = groove.name)
                         sheet.close()
                     },
                     onEdit = edit(groove.title),
@@ -150,9 +149,3 @@ private fun SongGrooveRow(
     isSelected = isSelected,
     onClick = onPicked,
 )
-
-/** Names [groove] (null for the song's, or a lyric section's grid's) as the groove of the place picked for. */
-private fun SongGroovePick.picked(sectionGrooves: SongSectionGrooves, groove: String?) = when (place) {
-    is BackingPlace.Grids -> sectionGrooves.pick(fileName, place.environments, groove)
-    is BackingPlace.Sung -> sectionGrooves.pickSung(fileName, place.ordinal, groove)
-}

@@ -824,8 +824,6 @@
     <string name="backing_track_locked">nie do edycji tutaj</string>
     <string name="backing_groove">Styl</string>
     <string name="backing_chart">Akordy</string>
-    <string name="backing_groove_and_tempo_show">Pokaż styl i tempo</string>
-    <string name="backing_groove_and_tempo_hide">Ukryj styl i tempo</string>
     <string name="backing_view_visual">Wizualnie</string>
     <string name="backing_view_text">Tekst</string>
     <string name="backing_count_in">Odliczanie</string>
@@ -1968,8 +1966,6 @@
     <string name="delete_groove_confirmation">Usunąć „%1$s”? Zostanie usunięty z twojej biblioteki; piosenki, które go grają, zachowują własną kopię.</string>
     <string name="song_groove_not_written">Utwór zmienił się podczas edycji jego stylu, więc twoje zmiany nie zostały zapisane.</string>
     <string name="backing_nothing_to_play">Na razie nie ma czego odtworzyć. Najpierw dodaj takt z akordem.</string>
-    <string name="backing_groove_titled">Styl · %1$s</string>
-    <string name="backing_groove_edited">Styl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Styl piosenki</string>
     <string name="backing_groove_automatic">Automatyczny</string>

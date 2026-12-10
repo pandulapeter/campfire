@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +35,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_show_in_song_off
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
@@ -129,7 +129,7 @@ fun BackingSectionSheet(
         if (onGrooveClicked != null) {
             val grooveTitle = stringResource(Res.string.backing_groove)
             SettingsSectionTitle(text = grooveTitle)
-            PickerChip(
+            GroovePill(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 text = groove ?: stringResource(if (isSongGrooveHeard) Res.string.backing_songs_groove else Res.string.backing_groove_automatic),
                 onClickLabel = grooveTitle,

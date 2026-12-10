@@ -199,9 +199,13 @@ class SongGrooveEditing(
 /**
  * The section a song's groove sheet was opened for, which a groove created there is given: its grids' [environments], or
  * the lyric section sung over a grid whose directive is [sung]; it plays in [timeSignature], and the automatic style where
- * [isAutomatic].
+ * [isAutomatic]. A target naming neither grids nor a lyric section is the song itself ([isSong]): the song editor's
+ * groove pill opens the sheet on the song's groove.
  */
 data class SongGrooveTarget(val environments: List<Int>, val sung: Int?, val timeSignature: TimeSignature, val isAutomatic: Boolean) {
+
+    /** Whether the sheet was opened for the song rather than a section, so that a groove made there names no section. */
+    val isSong get() = environments.isEmpty() && sung == null
 
     /** The plays of the section, which a groove no section plays is heard over ([OnlyGroove.over]). */
     val over get() = GrooveOver(environments = environments, sung = sung)

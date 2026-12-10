@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -92,7 +93,11 @@ internal fun EditorBackingPage(
     val editOnText = remember(session, text, onEditOnText) {
         { line: Int -> onEditOnText(fieldLineOf(draft = session.draft.current.orEmpty(), field = text.value, line = line)) }
     }
-    CompositionLocalProvider(LocalTypingEndFocus provides backing.typingEndFocus, LocalEditOnText provides editOnText) {
+    CompositionLocalProvider(
+        LocalTypingEndFocus provides backing.typingEndFocus,
+        LocalEditOnText provides editOnText,
+        LocalSongGrooveOpener provides backing.takeIf { isBackingShown },
+    ) {
         BackingWorkbench(
             modifier = modifier,
             session = session,
@@ -128,14 +133,13 @@ internal fun EditorBackingPage(
             },
             contentPadding = contentPadding,
             chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
-            grooveFold = backing.grooveFold,
         )
     }
 }
 
 /**
- * What only the backing needs: the controller's keys, the player stopped as the pane is left, Save as new's sheet, and
- * Chart from chords' sheet, which writes a backing grid, while the offer's button has it open.
+ * What only the backing needs: the controller's keys, the player stopped as the pane is left, Save as new's sheet, the
+ * sheets of the song's grooves ([EditorGrooveSheets]), and Chart from chords' sheet, which writes a backing grid, while the offer's button has it open.
  */
 @Composable
 private fun BackingHosts(
@@ -153,6 +157,7 @@ private fun BackingHosts(
         }
     }
     GrooveSavingHost(grooves = grooves)
+    EditorGrooveSheets(backing = backing)
     ChartFromChordsHost(backing = backing, userPreferences = userPreferences)
 }
 

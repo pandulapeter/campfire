@@ -289,6 +289,7 @@ internal fun LoadedSongEditor(
                 selectionReveals = focus.typingRequest.reveals,
             )
         }
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.opensChartFromChords, destination.fileName)
         val preview: @Composable (Modifier) -> Unit = { paneModifier ->
             SongPreview(
                 modifier = paneModifier,
@@ -301,12 +302,11 @@ internal fun LoadedSongEditor(
                 chordSpelling = chordSpelling,
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 songInfoEditing = songInfoEditing,
+                backing = backing?.takeIf { isBackingShown },
             )
         }
-        // The panes take what the app bar and the toggle above them leave, rather than the whole window: a Column
-        // measures a child that does not weigh anything against an unbounded height, and a song longer than the
-        // screen then lays the field out past the bottom edge of it instead of scrolling inside it.
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.opensChartFromChords)
+        // The panes take what the bar and the toggle above them leave, not the whole window: a Column measures a child that
+        // weighs nothing against an unbounded height, and a long song then lays the field out past the window's bottom edge.
         EditorPaneLayout(modifier = Modifier.weight(1f).fillMaxWidth(), panes = panes, editor = editor, preview = preview) { paneModifier ->
             if (backing != null) {
                 EditorBackingPage(

@@ -18,8 +18,6 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
@@ -47,8 +45,6 @@ internal fun VisualSectionSheetHost(
     opened: Int?,
     lane: ChordLane?,
     reading: BackingDraftReading,
-    grooves: BackingGrooves,
-    session: BackingSession,
     edits: LaneEdits,
     onOpened: (Int?) -> Unit,
     onTypingStarted: (PendingLine) -> Unit,
@@ -148,8 +144,6 @@ internal fun VisualSectionSheetHost(
                     reading = reading,
                     songParts = shownParts,
                     lyric = lyric,
-                    grooves = grooves,
-                    session = session,
                     changeText = { action -> if (!isGone) edits.changeText(action) },
                     onOwnBars = { onOpened(part.block + 1) },
                 )

@@ -791,8 +791,6 @@
     <string name="backing_track_locked">non modificabile qui</string>
     <string name="backing_groove">Stile</string>
     <string name="backing_chart">Accordi</string>
-    <string name="backing_groove_and_tempo_show">Mostra stile e tempo</string>
-    <string name="backing_groove_and_tempo_hide">Nascondi stile e tempo</string>
     <string name="backing_view_visual">Visivo</string>
     <string name="backing_view_text">Testo</string>
     <string name="backing_count_in">Conteggio iniziale</string>
@@ -1918,8 +1916,6 @@
     <string name="delete_groove_confirmation">Eliminare «%1$s»? Viene rimosso dalla tua libreria; le canzoni che lo suonano ne conservano una copia propria.</string>
     <string name="song_groove_not_written">Il brano è cambiato mentre ne modificavi lo stile, quindi le tue modifiche non sono state salvate.</string>
     <string name="backing_nothing_to_play">Ancora niente da riprodurre. Aggiungi prima una battuta con un accordo.</string>
-    <string name="backing_groove_titled">Stile · %1$s</string>
-    <string name="backing_groove_edited">Stile · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Stile della canzone</string>
     <string name="backing_groove_automatic">Automatico</string>

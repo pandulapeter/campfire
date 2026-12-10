@@ -1,0 +1,29 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songBacking
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
+
+/**
+ * How the song editor's Visual pane opens the sheets of the song's grooves ([SongGrooveSheets]), the ones song details
+ * opens from a section's groove chip, so that a song's grooves are picked and edited in one way on every screen.
+ */
+interface SongGrooveOpener {
+
+    /** The song's grooves for the section at [place]: its groove picked among them, edited, or a new one started. */
+    fun openGrooves(place: BackingPlace)
+
+    /** The groove sheet on the song's own groove, which a song playing the automatic style is given one in. */
+    fun openSongGroove()
+}
+
+/** The [SongGrooveOpener] of the song edited, provided by the song editor around its Visual pane; none elsewhere. */
+val LocalSongGrooveOpener = staticCompositionLocalOf<SongGrooveOpener?> { null }
