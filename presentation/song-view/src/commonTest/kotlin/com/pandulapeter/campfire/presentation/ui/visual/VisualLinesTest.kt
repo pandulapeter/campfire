@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
@@ -58,6 +60,16 @@ class VisualLinesTest {
     fun `each line is named by its index among its section’s lines as read and a blank line by none`() {
         val verse = parts[0].songBlock
         assertEquals(listOf(0, null, 2), sungLineIndicesOf(verse, ChordProParser.parse(song)))
+    }
+
+    @Test
+    fun `a line after a text block is named past the text block’s prose`() {
+        val text = "{start_of_verse}\n[G]One\n{start_of_textblock}\nSpoken words\n{end_of_textblock}\n[C]Two\n{end_of_verse}\n"
+        val parsed = ChordProParser.parse(text)
+        val verse = ChordProSongBlocks.blocksOf(text)[0]
+        val indices = sungLineIndicesOf(verse, parsed)
+        val read = verse.pieces.flatMap { (parsed.blocks[it] as ChordProBlock.Section).lines }
+        assertEquals(listOf("One", "Two"), indices.map { (read[it!!] as ChordProLine.Lyrics).text })
     }
 
     @Test

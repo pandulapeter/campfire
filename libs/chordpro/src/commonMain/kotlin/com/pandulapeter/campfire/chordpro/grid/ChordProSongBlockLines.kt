@@ -23,10 +23,13 @@ internal object ChordProSongBlockLines {
     fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int): List<SongBlockLine> {
         val lines = mutableListOf<SongBlockLine>()
         var blank: Int? = null
+        var read = 0
         for (at in from until scanned.size) {
             val line = scanned[at]
             if (line.index > lastLine) break
             if (line.isSourceComment || line.directive != null) continue
+            // A text block's prose is read as lyrics, though it is no line of the block's to edit.
+            if (line.environment == TEXTBLOCK && line.trimmed.isNotEmpty()) read++
             if (line.isDelegated || isLineMode(line.environment)) continue
             if (line.trimmed.isEmpty()) {
                 if (blank == null && lines.isNotEmpty()) blank = line.index
@@ -39,6 +42,7 @@ internal object ChordProSongBlockLines {
                 lyrics = ChordProParser.parseLyrics(line.raw),
                 isContinued = line.writtenLines.size > 1,
                 lastLine = line.index + line.writtenLines.size - 1,
+                lyricIndex = read++,
             )
         }
         return lines
@@ -49,4 +53,5 @@ internal object ChordProSongBlockLines {
 
     private const val TAB = "tab"
     private const val GRID = "grid"
+    private const val TEXTBLOCK = "textblock"
 }

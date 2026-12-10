@@ -49,6 +49,14 @@ public data class SongBlock(
 /**
  * A line of a [SongBlock]: a line of lyrics, the written line [line] of the text, parsed ([lyrics]), or a blank line between
  * two ([lyrics] null). One written over several lines ([isContinued]) is read whole, ends at the written line [lastLine]
- * (what a line added after it goes after), and is edited only as text.
+ * (what a line added after it goes after), and is edited only as text. [lyricIndex] is a line of lyrics' place among the
+ * lines its block's sections read as lyrics (`ChordProLine.Lyrics`, a text block's prose among them), in order; null for a
+ * blank line.
  */
-public data class SongBlockLine(val line: Int, val lyrics: ChordProLine.Lyrics?, val isContinued: Boolean = false, val lastLine: Int = line)
+public data class SongBlockLine(
+    val line: Int,
+    val lyrics: ChordProLine.Lyrics?,
+    val isContinued: Boolean = false,
+    val lastLine: Int = line,
+    val lyricIndex: Int? = null,
+)

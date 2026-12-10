@@ -38,13 +38,12 @@ internal fun bracketAddedAt(lyrics: ChordProLine.Lyrics, position: Int): Int = C
 /**
  * For each line of [block] (its `lines`), its index among the lines of its section as [song] reads them, every piece in
  * order (what a sung line is named by, `SungLine.line`), or null for a blank line or one the reading has none for: the
- * lyric lines are matched in order.
+ * lines read as lyrics are matched in order (`SongBlockLine.lyricIndex`, a text block's prose counted).
  */
 internal fun sungLineIndicesOf(block: SongBlock, song: ChordProSong): List<Int?> {
     val read = block.pieces.flatMap { piece -> (song.blocks.getOrNull(piece) as? ChordProBlock.Section)?.lines.orEmpty() }
         .withIndex().filter { it.value is ChordProLine.Lyrics }.map { it.index }
-    var next = 0
-    return block.lines.map { line -> if (line.lyrics == null) null else read.getOrNull(next++) }
+    return block.lines.map { line -> line.lyricIndex?.let(read::getOrNull) }
 }
 
 /**
