@@ -281,7 +281,7 @@ class BackingLoopTest {
     @Test
     fun `an arrangement no longer wanted stops rather than finishing`() = runTest {
         var isFinished = false
-        runCatching {
+        val _ = runCatching {
             coroutineScope {
                 cancel()
                 loopOf("{x_campfire_groove: name=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_backing: Hit}", *grid)
