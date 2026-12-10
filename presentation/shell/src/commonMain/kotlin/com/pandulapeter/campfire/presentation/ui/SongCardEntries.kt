@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.navigation3.runtime.EntryProviderScope
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -19,12 +20,15 @@ import com.pandulapeter.campfire.presentation.ui.screens.songEditor.SongEditorSc
 /**
  * The entry of the screen that edits a song's file over its details, the editor (its Backing pane included), a card over
  * the chrome ([cardScreen]) laid out edge to edge, ending above the keyboard ([contentPadding]).
+ *
+ * [windowSize] and [contentPadding] arrive as states read inside the entry, for the reason toolEntries gives: a value
+ * captured here would keep the window and the insets the editor was opened with, through a rotation or a resize.
  */
 internal fun EntryProviderScope<CampfireDestination>.songCardEntries(
     viewModel: CampfireViewModel,
     metadata: Map<String, Any>,
-    windowSize: WindowSize,
-    contentPadding: PaddingValues,
+    windowSize: State<WindowSize>,
+    contentPadding: State<PaddingValues>,
     urlOpener: (String) -> Unit,
     cardScreen: @Composable (@Composable () -> Unit) -> Unit,
 ) {
@@ -33,8 +37,8 @@ internal fun EntryProviderScope<CampfireDestination>.songCardEntries(
             SongEditorScreen(
                 holders = viewModel.songEditorHolders(),
                 destination = destination,
-                windowSize = windowSize,
-                contentPadding = contentPadding,
+                windowSize = windowSize.value,
+                contentPadding = contentPadding.value,
                 urlOpener = urlOpener,
                 onBack = viewModel.navigator::navigateBack,
             )

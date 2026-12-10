@@ -193,9 +193,11 @@ internal fun CampfireScreens(
         songColumnWidth = songColumnWidth,
     )
     val settingsLayout = PageWidthLayout.of(settledWidth = settledListWidth, contentPadding = shellContentPadding, layoutDirection = layoutDirection)
-    // Read by the tools' entries, which are built where nothing they capture is tracked, see toolEntries.
+    // Read by the tools' and the editor's entries, which are built where nothing they capture is tracked, see toolEntries.
     val toolSettingsLayout = rememberUpdatedState(settingsLayout)
     val toolContentPadding = rememberUpdatedState(shellContentPadding)
+    val editorWindowSize = rememberUpdatedState(windowSize)
+    val editorContentPadding = rememberUpdatedState(songEditorContentPadding)
     // The tools the chrome offers behind its Tools item, and so the buttons their screens are switched by; none where every
     // screen has an item of its own. Decided by the kind the window has rather than by the chrome on screen, which hands
     // over between the two, so that the buttons come and go once as a window crosses from the bar to a taller rail.
@@ -225,9 +227,7 @@ internal fun CampfireScreens(
     }
     val scrimColor = MaterialTheme.colorScheme.scrim
 
-    Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         ScreenDeck(tabChrome = tabChrome, exportTransition = exportTransition, layoutDirection = layoutDirection, scrimColor = scrimColor) {
             NavDisplay(
                 modifier = Modifier.fillMaxSize(),
@@ -280,7 +280,7 @@ internal fun CampfireScreens(
                         }
                     }
                     // These five cover the chrome, so they are the only ones laid out edge to edge.
-                    songCardEntries(viewModel, navigationMetadata, windowSize, songEditorContentPadding, urlOpener, cardScreen)
+                    songCardEntries(viewModel, navigationMetadata, editorWindowSize, editorContentPadding, urlOpener, cardScreen)
                     entry<CampfireDestination.ImportReport>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
                         cardScreen {
                             ImportReportScreen(
@@ -292,12 +292,7 @@ internal fun CampfireScreens(
                         }
                     }
                     entry<CampfireDestination.Onboarding>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) { destination ->
-                        cardScreen {
-                            OnboardingScreen(
-                                holders = viewModel.onboardingHolders(),
-                                destination = destination,
-                            )
-                        }
+                        cardScreen { OnboardingScreen(holders = viewModel.onboardingHolders(), destination = destination) }
                     }
                     entry<CampfireDestination.SongDetails>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) { destination ->
                         cardScreen {
