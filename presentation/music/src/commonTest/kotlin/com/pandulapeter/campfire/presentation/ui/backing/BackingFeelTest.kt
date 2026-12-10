@@ -32,8 +32,13 @@ class BackingFeelTest {
     private fun sections(vararg grids: String): List<List<GridPlayedBar>> =
         ChordProGrids.gridsOf(ChordProParser.parse(grids.joinToString("\n") { "{start_of_grid}\n$it\n{end_of_grid}" })).map { it.bars }
 
+    /** A style of [tracks], each a track's value, or a fill's after `fill `. */
     private fun style(vararg tracks: String, swing: String = "") = ChordProBacking.stylesIn(
-        (listOf("{x_campfire_groove: name=\"Test\" time=\"4/4\"$swing}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
+        (
+            listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"4/4\"$swing}") +
+                tracks.map { if (it.startsWith("fill ")) "{x_campfire_fill: ${it.removePrefix("fill ")}}" else "{x_campfire_track: $it}" } +
+                "{x_campfire_end_of_groove}"
+            ).joinToString("\n"),
     ).single()
 
     private fun arrange(sections: List<List<GridPlayedBar>>, style: BackingStyle) = arrangeBacking(
@@ -66,7 +71,7 @@ class BackingFeelTest {
     fun `a fill plays in each section’s last bar in place of its track and the other tracks play on`() {
         val accompaniment = arrange(
             sections("| C | C | C |", "| G | G |"),
-            style("kick: x . . .", "kick fill: x x x x", "snare: . . x ."),
+            style("kick: x . . .", "fill kick: x x x x", "snare: . . x ."),
         )
         val (kick, fill, snare) = accompaniment.tracks
         assertEquals(listOf(0, 1, 3), kick.hits.bars())
@@ -76,14 +81,14 @@ class BackingFeelTest {
 
     @Test
     fun `a section heard for one bar plays no fill and a fill plays its first bar only`() {
-        val (kick, fill) = arrange(sections("| C |", "| G | G |"), style("kick: x . . .", "kick fill: x x x x | x . . .")).tracks
+        val (kick, fill) = arrange(sections("| C |", "| G | G |"), style("kick: x . . .", "fill kick: x x x x | x . . .")).tracks
         assertEquals(listOf(0, 1), kick.hits.bars())
         assertEquals(listOf(2, 2, 2, 2), fill.hits.bars())
     }
 
     @Test
     fun `a fill of no track plays alone in the last bar`() {
-        val (kick, crash) = arrange(sections("| C | C |"), style("kick: x . . .", "crash fill: . . . x")).tracks
+        val (kick, crash) = arrange(sections("| C | C |"), style("kick: x . . .", "fill crash: . . . x")).tracks
         assertEquals(listOf(0, 1), kick.hits.bars())
         crash.hits.placedNear(bar + 3 * beat)
     }

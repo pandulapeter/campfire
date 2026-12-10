@@ -37,8 +37,9 @@ class BackingDraftTextTest {
     @Test
     fun `a groove only a later version’s directive names is still in use`() {
         val text = listOf(
-            "{x_campfire_groove: name=\"Tune\"}",
+            "{x_campfire_start_of_groove: label=\"Tune\"}",
             "{x_campfire_track: kick: x}",
+            "{x_campfire_end_of_groove}",
             "{start_of_abc: x_campfire_backing=\"Tune\"}",
             "X:1",
             "{end_of_abc}",
@@ -120,8 +121,9 @@ class BackingDraftTextTest {
     fun `a new groove in place of a section’s groove is in that groove’s meter`() {
         val text = listOf(
             "{time: 4/4}",
-            "{x_campfire_groove: name=\"Three\" time=\"3/4\"}",
+            "{x_campfire_start_of_groove: label=\"Three\" time=\"3/4\"}",
             "{x_campfire_track: pad: ~}",
+            "{x_campfire_end_of_groove}",
             "{start_of_grid}",
             "| C . . . |",
             "{end_of_grid}",

@@ -18,7 +18,7 @@ class StepGridResolutionsTest {
 
     /** A style read from its lines, as the draft holds one. */
     private fun style(vararg tracks: String, time: String = "4/4") = ChordProBacking.stylesIn(
-        (listOf("{x_campfire_groove: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
+        (listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
     ).single()
 
     @Test

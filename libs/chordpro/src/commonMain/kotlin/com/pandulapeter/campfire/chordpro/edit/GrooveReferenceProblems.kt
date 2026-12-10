@@ -37,10 +37,10 @@ internal object GrooveReferenceProblems {
             }
         }
         val defined = mutableSetOf<String>()
-        names.filter { it.directive == ChordProVocabulary.GROOVE }.forEach {
+        names.filter { it.directive == ChordProVocabulary.GROOVE_START }.forEach {
             if (!defined.add(it.name)) problems += ChordProProblem(Kind.SHADOWED_GROOVE, it.range)
         }
-        names.filter { it.directive != ChordProVocabulary.GROOVE && it.name !in defined && it.name !in knownGrooves }.forEach {
+        names.filter { it.directive != ChordProVocabulary.GROOVE_START && it.name !in defined && it.name !in knownGrooves }.forEach {
             problems += ChordProProblem(Kind.UNKNOWN_GROOVE, it.range)
         }
     }

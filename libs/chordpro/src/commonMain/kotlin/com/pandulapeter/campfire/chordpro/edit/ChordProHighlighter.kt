@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_FILL
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
@@ -404,7 +405,7 @@ public object ChordProHighlighter {
      * is cut around a groove's name too ([TokenType.GROOVE_NAME]).
      */
     private fun ChordProDirectives.Directive.valueTokens(value: String, valueStart: Int): List<Token> {
-        if (name == BACKING_TRACK) BackingTrackHighlights.tokensOf(value, valueStart)?.let { return it }
+        if (name == BACKING_TRACK || name == BACKING_FILL) BackingTrackHighlights.tokensOf(value, valueStart)?.let { return it }
         val chords = when {
             ChordProDirectives.hasChordsInValue(name) -> chordsOfShownText(value).map { it.copy(start = valueStart + it.start, end = valueStart + it.end) }
             // The chord a definition names is the first word of its value, in brackets or not.

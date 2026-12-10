@@ -45,14 +45,16 @@ public object ChordProVocabulary {
     internal const val ABC = "abc"
 
     /**
-     * The directive naming the groove a song plays (`{x_campfire_backing: boom-chuck}`), the one opening a groove of the
-     * song's own (`{x_campfire_groove: name="…"}`), and the one writing each of its tracks
-     * (`{x_campfire_track: kick: x . x .}`), see [com.pandulapeter.campfire.chordpro.backing.ChordProBacking] and
-     * `documentation/BACKING_FORMAT.md`.
+     * The directive naming the groove a song plays (`{x_campfire_backing: boom-chuck}`), the ones opening and closing a
+     * groove block of the song's own (`{x_campfire_start_of_groove: label="…"}` … `{x_campfire_end_of_groove}`), and the
+     * ones writing each of its tracks (`{x_campfire_track: kick: x . x .}`) and fills (`{x_campfire_fill: kick: x x X X}`),
+     * see [com.pandulapeter.campfire.chordpro.backing.ChordProBacking] and `documentation/BACKING_FORMAT.md`.
      */
     internal const val BACKING = "x_campfire_backing"
-    internal const val GROOVE = "x_campfire_groove"
+    internal const val GROOVE_START = "x_campfire_start_of_groove"
+    internal const val GROOVE_END = "x_campfire_end_of_groove"
     internal const val BACKING_TRACK = "x_campfire_track"
+    internal const val BACKING_FILL = "x_campfire_fill"
 
     /**
      * The directive naming what a lyric section is sung over (`{x_campfire_over: Intro}`, or
@@ -65,22 +67,8 @@ public object ChordProVocabulary {
     internal const val OVER_TIMES = "times"
     internal const val HIDDEN = "x_campfire_hidden"
 
-    /**
-     * The pre-release spellings of [GROOVE] and [OVER], which the owner's own songs and grooves of the week before the
-     * format shipped hold: read as the names they became ([ChordProDirectives] reads every directive name through this),
-     * never written, so any line rewritten takes the released name. Stored values: never removed, never reused.
-     */
-    internal val preReleaseAliases = mapOf(
-        "x_campfire_style" to GROOVE,
-        "x_campfire_bars" to OVER,
-    )
-
-    /**
-     * Whether [text] may hold the directive [name], in any case and in either spelling ([preReleaseAliases]): the cheap
-     * search a reader makes before it walks a long text for it.
-     */
-    internal fun mayHold(text: String, name: String): Boolean =
-        text.contains(name, ignoreCase = true) || preReleaseAliases.any { (alias, released) -> released == name && text.contains(alias, ignoreCase = true) }
+    /** Whether [text] may hold the directive [name], in any case: the cheap search a reader makes before it walks a long text for it. */
+    internal fun mayHold(text: String, name: String): Boolean = text.contains(name, ignoreCase = true)
 
     /** The signs that may follow a note letter: the ASCII ones a file is written with and the typographic ones it may hold. */
     internal const val ACCIDENTALS = "#b♯♭"

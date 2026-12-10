@@ -39,7 +39,7 @@ class BackingFormatTest {
         assertEquals("Every token", ChordProBacking.styleNameOf(song.metadata))
         val (style, waltz) = ChordProBacking.stylesIn(text)
         assertEquals(Triple(4, 4, 60), Triple(style.beats, style.unit, style.swing))
-        assertEquals(listOf("kick", "fill", "hat", "bass", "guitar", "guitar", "pad"), style.tracks.map { it.instrument })
+        assertEquals(listOf("kick", "kick", "hat", "bass", "guitar", "guitar", "pad"), style.tracks.map { it.instrument })
         assertTrue(style.tracks[1].isFill && style.tracks[1].fills(style.tracks[0]))
         assertEquals("rhythm", style.tracks[4].name)
         assertEquals(BackingPattern.Strum, style.tracks[5].pattern)

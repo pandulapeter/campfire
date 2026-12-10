@@ -17,7 +17,8 @@ class GroovePlacementTest {
 
     private val style = BackingStyle("Pad", listOf(BackingTrack(null, "pad", BackingPattern.Steps(listOf(listOf(BackingStep.Sustain))))))
     private val block = ChordProBacking.linesOf(style).joinToString("\n")
-    private val folk = "{x_campfire_groove: name=\"Folk\"}\n{x_campfire_track: kick: x . x .}"
+    private val end = "{x_campfire_end_of_groove}"
+    private val folk = "{x_campfire_start_of_groove: label=\"Folk\"}\n{x_campfire_track: kick: x . x .}\n$end"
 
     @Test
     fun `a new groove goes first in a file with no metadata`() {
@@ -54,6 +55,20 @@ class GroovePlacementTest {
     }
 
     @Test
+    fun `a groove left open is closed where it is moved to the top so that it takes no line after it`() {
+        val open = folk.removeSuffix("\n$end")
+        assertEquals("{title: A}\n{x_campfire_track: hat: x x}\n$folk\n\n[G]Words\n", ChordProBacking.withGroovesAtTop("{title: A}\n{x_campfire_track: hat: x x}\n\n[G]Words\n\n$open"))
+    }
+
+    @Test
+    fun `a new groove never goes inside a block the top ends in`() {
+        val open = "{title: A}\n{x_campfire_start_of_groove: Folk}\n{x_campfire_track: kick: x . x .}\n\n[G]Words\n"
+        assertEquals("{title: A}\n$block\n{x_campfire_start_of_groove: Folk}\n{x_campfire_track: kick: x . x .}\n\n[G]Words\n", ChordProBacking.withStyle(open, style))
+        val closed = "{title: A}\n$folk\n{x_campfire_track: hat: x x}\n\n[G]Words\n"
+        assertEquals("{title: A}\n$folk\n{x_campfire_track: hat: x x}\n$block\n\n[G]Words\n", ChordProBacking.withStyle(closed, style))
+    }
+
+    @Test
     fun `prettify moves the grooves to the top`() {
         val prettified = ChordProPrettifier.prettify("{title: A}\n\n[G]Words\n\n$folk\n")
         assertEquals("{title: A}\n$folk\n\n[G]Words\n", prettified)
@@ -70,8 +85,9 @@ class GroovePlacementTest {
     }
 
     @Test
-    fun `the groove lines are every groove and track line in either spelling with an orphan track line among them`() {
-        val text = "{x_campfire_track: bass: R . . .}\n{title: A}\n{x_campfire_style: name=\"Old\"}\n\n{x_campfire_track: kick: x . x .}\n[G]Words\n$folk\n"
-        assertEquals(setOf(0, 2, 4, 6, 7), ChordProBacking.grooveLineIndicesIn(text))
+    fun `the groove lines are every start end track and fill line with an orphan track line among them`() {
+        val text = "{x_campfire_track: bass: R . . .}\n{title: A}\n{x_campfire_start_of_groove: label=\"Old\"}\n\n{x_campfire_fill: kick: x . x .}\n" +
+            "[G]Words\n$folk\n{x_campfire_groove: B}\n"
+        assertEquals(setOf(0, 2, 4, 6, 7, 8), ChordProBacking.grooveLineIndicesIn(text))
     }
 }

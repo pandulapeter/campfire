@@ -81,7 +81,7 @@ internal class BackingGroovesTest {
         // A built-in is never written over: its menu has no Save, and Save as new asks a name.
         openMenuEntry(string(Res.string.backing_save_as_new))
         name(MY_GROOVE, confirm = string(Res.string.save))
-        waitForLibrary { grooveFiles().any { it.readText().contains("name=\"$MY_GROOVE\"") } }
+        waitForLibrary { grooveFiles().any { it.readText().contains("label=\"$MY_GROOVE\"") } }
         assertTitled(MY_GROOVE, isEdited = false)
         waitForLibrary { File(dataDirectory, "preferences/backing-draft-origin.json").takeIf { it.exists() }?.readText()?.contains(".groove") == true }
 
@@ -164,7 +164,7 @@ internal class BackingGroovesTest {
         assertTitled(string(Res.string.backing_new_groove), isEdited = false)
         onNode(bassStep).assertDoesNotExist()
         onNode(hasText(string(Res.string.backing_add_track)) and hasClickAction()).assertExists("A blank groove offers no Add track.")
-        waitForLibrary { storedBackingDraft()?.contains("name=\"${string(Res.string.backing_new_groove)}\"") == true }
+        waitForLibrary { storedBackingDraft()?.contains("label=\"${string(Res.string.backing_new_groove)}\"") == true }
         assertTrue(storedBackingDraft()!!.contains(BackingDraftText.STARTING_GRID), "A new groove changed the chart.")
         assertTrue(storedBackingDraft()!!.contains("{tempo: 120}"), "A new groove changed the tempo.")
 
@@ -204,7 +204,7 @@ internal class BackingGroovesTest {
         openBackingOnDesktop()
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.S) } } }
         name(MY_GROOVE, confirm = string(Res.string.save))
-        waitForLibrary { grooveFiles().any { it.readText().contains("name=\"$MY_GROOVE\"") } }
+        waitForLibrary { grooveFiles().any { it.readText().contains("label=\"$MY_GROOVE\"") } }
         assertTitled(MY_GROOVE, isEdited = false)
     }
 
@@ -242,7 +242,7 @@ internal class BackingGroovesTest {
 
     private fun AppTestScope.grooveFiles() = File(library, "grooves").listFiles().orEmpty().filter { it.name.endsWith(".groove") }
 
-    private fun shuffle(kick: String) = "{x_campfire_groove: name=\"$SHUFFLE\" time=\"4/4\"}\n{x_campfire_track: kick: $kick}\n"
+    private fun shuffle(kick: String) = "{x_campfire_start_of_groove: label=\"$SHUFFLE\" time=\"4/4\"}\n{x_campfire_track: kick: $kick}\n{x_campfire_end_of_groove}\n"
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

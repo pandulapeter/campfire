@@ -1,5 +1,6 @@
-{x_campfire_groove: name="Swing" time="4/4"}
+{x_campfire_start_of_groove: label="Swing" time="4/4"}
 {x_campfire_track: hat:  x . . x . x x . . x . x | x . . x . x x . . x . x}
 {x_campfire_track: rim:  . . . x . . . . . x . . | . . . x . . . . . x . .}
 {x_campfire_track: bass: R . . 3 . . 5 . . 3 . . | 8 . . 5 . . 3 . . 5 . .}
 {x_campfire_track: keys: x . . . . x . . . . . . | . . . . . x . . . x . .}
+{x_campfire_end_of_groove}

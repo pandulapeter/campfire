@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 class BackingStepTokensTest {
 
     private val line = "{x_campfire_track: kick: x . x@60 . X x? . (x x x)}"
-    private val groove = "{x_campfire_groove: name=\"A\" time=\"4/4\"}\n$line"
+    private val groove = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n$line\n{x_campfire_end_of_groove}"
     private val style = ChordProBacking.stylesIn(groove).single()
     private val steps = (style.tracks.single().pattern as BackingPattern.Steps).bars.single()
 
@@ -44,7 +44,7 @@ class BackingStepTokensTest {
     @Test
     fun `a track holding a modified step or a group is written back byte for byte and never edited`() {
         assertEquals(groove, ChordProBacking.withStyle(groove, style))
-        assertEquals(line, ChordProBacking.linesOf(style).last())
+        assertEquals(line, ChordProBacking.linesOf(style)[1])
         assertFalse(style.tracks.single().isFullyRead)
         assertFalse(steps.all { it.isEditable })
         assertEquals(style, style.atResolution(16))
@@ -61,7 +61,7 @@ class BackingStepTokensTest {
 
     @Test
     fun `an unclosed group runs to the steps’ end and a semicolon ends it`() {
-        val track = ChordProBacking.stylesIn("{x_campfire_groove: A}\n{x_campfire_track: kick: x (x x ; tone=\"dry\"}").single().tracks.single()
+        val track = ChordProBacking.stylesIn("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x (x x ; tone=\"dry\"}").single().tracks.single()
         assertEquals(listOf(listOf(Hit(false), Unknown("(x x"))), (track.pattern as BackingPattern.Steps).bars)
         assertEquals("tone=\"dry\"", track.attributes)
     }

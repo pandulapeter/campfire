@@ -37,7 +37,7 @@ class BackingChartFromSongTest {
         assertEquals("D", reading.namedKey)
         assertEquals(90, reading.tempo)
         assertEquals(listOf("Verse"), ChordProGridSections.sectionsOf(taken).map { it.label })
-        assertEquals(BackingDraftAreas.split(draft).groove.lines().take(2), BackingDraftAreas.split(taken).groove.lines())
+        assertEquals(BackingDraftAreas.split(draft).groove.lines().take(3), BackingDraftAreas.split(taken).groove.lines())
     }
 
     @Test

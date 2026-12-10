@@ -19,8 +19,10 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_FILL
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
@@ -73,7 +75,10 @@ public object ChordProProblems {
                         grid = GridProblems(GridShapes.marginsOf(directive.value), beats, problems)
                         gridStart = lineRangeOf(scanned, lineStart)
                     }
-                    if (directive.name == GROOVE || directive.name == BACKING_TRACK) backingLine(scanned, lineStart, backing)
+                    when (directive.name) {
+                        GROOVE_START, BACKING_TRACK, BACKING_FILL -> backingLine(scanned, lineStart, backing)
+                        GROOVE_END -> backing.end()
+                    }
                     valueOf(scanned, lineStart)?.let { (value, offset) ->
                         directives += Triple(directive.name, value, offset)
                         if (directive.name == OVER) unknownGridIn(value, offset, sung)?.let(problems::add)
@@ -114,7 +119,7 @@ public object ChordProProblems {
     private fun unknownGridIn(value: String, valueOffset: Int, sung: SungProblems): ChordProProblem? {
         if (SungOverDirectives.read(value)?.takeUnless { it.isNone || sung.findsGrid(it.name) } == null) return null
         val start = valueOffset + value.indexOfFirst { !it.isWhitespace() }
-        val range = BackingStyleLines.nameRangeOf(value.trim()) ?: return null
+        val range = BackingStyleLines.nameRangeOf(value.trim(), ChordProVocabulary.OVER_NAME) ?: return null
         return ChordProProblem(ChordProProblem.Kind.UNKNOWN_GRID, start + range.first..start + range.last)
     }
 
@@ -161,7 +166,7 @@ public object ChordProProblems {
         val written = valueOf(scanned, lineStart)
         val value = written?.first.orEmpty()
         val valueOffset = written?.second ?: lineStart
-        if (scanned.directive?.name == GROOVE) {
+        if (scanned.directive?.name == GROOVE_START) {
             backing.styleLine(value, valueOffset)
         } else {
             backing.trackLine(value, valueOffset, lineRangeOf(scanned, lineStart))

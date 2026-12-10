@@ -116,7 +116,7 @@ internal class EditorBackingSavingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasSetTextAction() and inSheet).performTextReplacement(GROOVE)
         tap(hasText(string(Res.string.save)) and hasClickAction() and inSheet)
-        waitForLibrary { grooveFiles().any { "name=\"$GROOVE\"" in it.readText() } }
+        waitForLibrary { grooveFiles().any { "label=\"$GROOVE\"" in it.readText() } }
         assertTrue(grooveFiles().all { "{x_campfire_track" in it.readText() }, "The groove keeps no track.")
         assertEquals(WITH_GRID, songFile().readText())
     }

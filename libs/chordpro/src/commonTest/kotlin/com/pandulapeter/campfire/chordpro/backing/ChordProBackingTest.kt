@@ -26,19 +26,20 @@ class ChordProBackingTest {
     private val song = """
         {title: Song}
         {x_campfire_backing: Driving rock}
-        {x_campfire_groove: name="Driving rock" time="4/4"}
+        {x_campfire_start_of_groove: label="Driving rock" time="4/4"}
         {x_campfire_track: kick:          x . . . x . x .}
         {x_campfire_track: # the bass walks}
         {x_campfire_track: bass:          R . . R 5 . R .}
         {x_campfire_track: rhythm guitar: . . X . . . X . | . . X . X - X .}
         {x_campfire_track: pad:           ~}
+        {x_campfire_end_of_groove}
 
         [G]Words
     """.trimIndent()
 
     private fun steps(vararg bars: List<BackingStep>) = BackingPattern.Steps(bars.toList())
 
-    private fun track(value: String) = ChordProBacking.stylesIn("{x_campfire_groove: name=\"A\"}\n{x_campfire_track: $value}").single().tracks.single()
+    private fun track(value: String) = ChordProBacking.stylesIn("{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: $value}").single().tracks.single()
 
     @Test
     fun `a style line and the track lines after it are read as a style of a track a line`() {
@@ -52,8 +53,8 @@ class ChordProBackingTest {
 
     @Test
     fun `tracks belong to the style line above them wherever they stand and to none before every style line`() {
-        val text = "{x_campfire_track: kick: x}\n{x_campfire_groove: name=\"A\"}\nWords\n{x_campfire_track: bass: R}\n" +
-            "{x_campfire_groove: B}\n{x_campfire_track: pad: ~}"
+        val text = "{x_campfire_track: kick: x}\n{x_campfire_start_of_groove: label=\"A\"}\nWords\n{x_campfire_track: bass: R}\n" +
+            "{x_campfire_start_of_groove: B}\n{x_campfire_track: pad: ~}"
         val styles = ChordProBacking.stylesIn(text)
         assertEquals(listOf("A", "B"), styles.map { it.name })
         assertEquals(listOf(listOf("bass"), listOf("pad")), styles.map { style -> style.tracks.map { it.instrument } })
@@ -61,24 +62,24 @@ class ChordProBackingTest {
 
     @Test
     fun `the time attribute is the meter the style is written for and 4 4 where it has none or no readable one`() {
-        val styles = ChordProBacking.stylesIn("{x_campfire_groove: name=\"A\" time=\"3/4\"}\n{x_campfire_groove: name=\"B\"}\n{x_campfire_groove: name=\"C\" time=\"x\"}")
+        val styles = ChordProBacking.stylesIn("{x_campfire_start_of_groove: label=\"A\" time=\"3/4\"}\n{x_campfire_start_of_groove: label=\"B\"}\n{x_campfire_start_of_groove: label=\"C\" time=\"x\"}")
         assertEquals(listOf(3 to 4, 4 to 4, 4 to 4), styles.map { it.beats to it.unit })
     }
 
     @Test
     fun `a style line’s attributes are read with bare values and stray words between them`() {
-        listOf("name=Rock time=3/4", "name=\"Rock\" time=3/4", "name=\"Rock\", time=\"3/4\"").forEach { value ->
-            val style = ChordProBacking.styleIn("{x_campfire_groove: $value}\n{x_campfire_track: kick: x}", "Rock")
+        listOf("label=Rock time=3/4", "label=\"Rock\" time=3/4", "label=\"Rock\", time=\"3/4\"").forEach { value ->
+            val style = ChordProBacking.styleIn("{x_campfire_start_of_groove: $value}\n{x_campfire_track: kick: x}", "Rock")
             assertEquals(3 to 4, style?.let { it.beats to it.unit }, value)
         }
     }
 
     @Test
     fun `a style line read before bare values reads the same`() {
-        val quoted = ChordProBacking.styleIn("{x_campfire_groove: name = \"Rock\" time = \"3/4\"}\n{x_campfire_track: kick: x}", "Rock")
+        val quoted = ChordProBacking.styleIn("{x_campfire_start_of_groove: label = \"Rock\" time = \"3/4\"}\n{x_campfire_track: kick: x}", "Rock")
         assertEquals(3 to 4, quoted?.let { it.beats to it.unit })
         listOf("6=8 feel", "Rock = Pop", "Driving rock", "time=3/4").forEach { name ->
-            val text = "{x_campfire_backing: $name}\n{x_campfire_groove: $name}\n{x_campfire_track: kick: x}"
+            val text = "{x_campfire_backing: $name}\n{x_campfire_start_of_groove: $name}\n{x_campfire_track: kick: x}"
             val style = ChordProBacking.styleIn(text, ChordProBacking.styleNameOf(ChordProParser.parse(text).metadata)!!)
             assertEquals(name to (4 to 4), style?.let { it.name to (it.beats to it.unit) }, name)
         }
@@ -104,22 +105,22 @@ class ChordProBackingTest {
 
     @Test
     fun `a track holding an unknown token keeps it through a meter change and an edit of its own`() {
-        val text = "{x_campfire_groove: name=\"A\" time=\"4/4\"}\n{x_campfire_track: kick: x f . o}"
+        val text = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n{x_campfire_track: kick: x f . o}"
         val style = ChordProBacking.styleIn(text, "A")!!
         assertEquals(
-            "{x_campfire_groove: name=\"A\" time=\"3/4\"}\n{x_campfire_track: kick: x f .}",
+            "{x_campfire_start_of_groove: label=\"A\" time=\"3/4\"}\n{x_campfire_track: kick: x f .}",
             ChordProBacking.withStyle(text, style.refitted(beats = 3, unit = 4)),
         )
         val accented = style.copy(tracks = listOf(style.tracks.single().copy(pattern = steps(listOf(Hit(true), Unknown("f"), Rest, Unknown("o"))))))
         assertEquals(
-            "{x_campfire_groove: name=\"A\" time=\"4/4\"}\n{x_campfire_track: kick: X f . o}",
+            "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n{x_campfire_track: kick: X f . o}",
             ChordProBacking.withStyle(text, accented),
         )
     }
 
     @Test
     fun `a closing brace among a track’s steps is kept as written`() {
-        val text = "{x_campfire_groove: name=\"A\"}\n{x_campfire_track: kick: x } .}"
+        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x } .}"
         val style = ChordProBacking.styleIn(text, "A")!!
         assertEquals(steps(listOf(Hit(false), Unknown("}"), Rest)), style.tracks.single().pattern)
         assertEquals(text, ChordProBacking.withStyle(text, style))
@@ -187,7 +188,7 @@ class ChordProBackingTest {
 
     @Test
     fun `values with no header are no tracks and a style with no name or no track is still read`() {
-        val styles = ChordProBacking.stylesIn("{x_campfire_groove: Plain}\n{x_campfire_track: : x}\n{x_campfire_track: no colon}\n{x_campfire_groove}\n{x_campfire_track: kick: x}")
+        val styles = ChordProBacking.stylesIn("{x_campfire_start_of_groove: Plain}\n{x_campfire_track: : x}\n{x_campfire_track: no colon}\n{x_campfire_start_of_groove}\n{x_campfire_track: kick: x}")
         assertEquals(listOf("Plain", ""), styles.map { it.name })
         assertEquals(listOf(emptyList(), listOf("kick")), styles.map { style -> style.tracks.map { it.instrument } })
     }
@@ -242,10 +243,10 @@ class ChordProBackingTest {
 
     @Test
     fun `a changed meter rewrites the style line and keeps its other attributes`() {
-        val text = "{x_campfire_groove: name=\"A\" part='chorus'}\n{x_campfire_track: kick: x}"
+        val text = "{x_campfire_start_of_groove: label=\"A\" part='chorus'}\n{x_campfire_track: kick: x}"
         val style = ChordProBacking.styleIn(text, "A")!!
         assertEquals(
-            "{x_campfire_groove: name=\"A\" time=\"3/4\" part='chorus'}\n{x_campfire_track: kick: x}",
+            "{x_campfire_start_of_groove: label=\"A\" time=\"3/4\" part='chorus'}\n{x_campfire_track: kick: x}",
             ChordProBacking.withStyle(text, style.copy(beats = 3)),
         )
     }
@@ -259,9 +260,10 @@ class ChordProBackingTest {
         )
         assertEquals(
             listOf(
-                "{x_campfire_groove: name='Boom \"chuck\"' time=\"3/4\"}",
+                "{x_campfire_start_of_groove: label='Boom \"chuck\"' time=\"3/4\"}",
                 "{x_campfire_track: bass:        R . | 5 .}",
                 "{x_campfire_track: lead guitar: strum}",
+                "{x_campfire_end_of_groove}",
             ),
             ChordProBacking.linesOf(style),
         )
@@ -289,7 +291,7 @@ class ChordProBackingTest {
     @Test
     fun `a new style never takes the tracks of another`() {
         val style = BackingStyle("B", listOf(BackingTrack(null, "pad", steps(listOf(Sustain)))))
-        val text = "{x_campfire_groove: name=\"A\"}\n{x_campfire_backing: A}\n{x_campfire_track: kick: x}\n[G]Words"
+        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_backing: A}\n{x_campfire_track: kick: x}\n[G]Words"
         val written = ChordProBacking.withStyle(text, style)
         assertEquals(listOf(listOf("kick"), listOf("pad")), listOf("A", "B").map { name -> ChordProBacking.styleIn(written, name)!!.tracks.map { it.instrument } })
         val orphan = "{title: A}\n\n[G]Words\n{x_campfire_track: kick: x}"
@@ -311,7 +313,7 @@ class ChordProBackingTest {
                 beats = 7,
                 unit = 3,
             )
-            listOf("", "{title: Song}\n\n[G]Words\n", "{title: Song}\n{x_campfire_groove: name=\"${style.normalized().name}\"}\n{x_campfire_track: hat: x}\n").forEach { text ->
+            listOf("", "{title: Song}\n\n[G]Words\n", "{title: Song}\n{x_campfire_start_of_groove: label=\"${style.normalized().name}\"}\n{x_campfire_track: hat: x}\n").forEach { text ->
                 val written = ChordProBacking.withStyle(text, style)
                 assertTrue(style.normalized() in ChordProBacking.stylesIn(written), "$name in $written")
                 assertEquals(written, ChordProBacking.withStyle(written, style))
@@ -333,6 +335,6 @@ class ChordProBackingTest {
 
     @Test
     fun `the style is found by its normalized name`() {
-        assertEquals("A b", ChordProBacking.styleIn("{x_campfire_groove: name=\"A b\"}", " [A] b")?.name)
+        assertEquals("A b", ChordProBacking.styleIn("{x_campfire_start_of_groove: label=\"A b\"}", " [A] b")?.name)
     }
 }

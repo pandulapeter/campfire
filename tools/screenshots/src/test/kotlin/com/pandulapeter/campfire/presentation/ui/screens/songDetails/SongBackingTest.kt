@@ -161,8 +161,9 @@ internal class SongBackingTest {
             {title: $TITLE}
             {artist: Campfire Tests}
             {key: G}
-            {x_campfire_groove: name="Pad"}
+            {x_campfire_start_of_groove: label="Pad"}
             {x_campfire_track: pad: ~}
+            {x_campfire_end_of_groove}
 
             {start_of_grid: label="Chorus" x_campfire_backing="Pad"}
             | D . . . | G . . . |

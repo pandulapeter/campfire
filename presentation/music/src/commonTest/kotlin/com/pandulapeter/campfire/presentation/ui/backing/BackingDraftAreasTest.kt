@@ -57,32 +57,32 @@ class BackingDraftAreasTest {
     @Test
     fun `the groove area holds the groove lines and the chart area every other line`() {
         val areas = BackingDraftAreas.split(starting)
-        assertTrue(areas.groove.lines().all { it.startsWith("{x_campfire_groove") || it.startsWith("{x_campfire_track") })
+        assertTrue(areas.groove.lines().all { it.startsWith("{x_campfire_start_of_groove") || it.startsWith("{x_campfire_track") || it.startsWith("{x_campfire_end_of_groove") })
         assertTrue(areas.chart.startsWith("{key: G}\n{tempo: 120}\n{time: 4/4}\n{x_campfire_backing: Folk}\n\n{start_of_grid}"))
-        assertTrue("x_campfire_groove" !in areas.chart && "x_campfire_track" !in areas.chart)
+        assertTrue("_groove" !in areas.chart && "x_campfire_track" !in areas.chart)
     }
 
     @Test
     fun `a blank line between two grooves is the groove area’s and the one after the last is the chart’s`() {
-        val draft = "{tempo: 90}\n{x_campfire_groove: name=\"A\"}\n{x_campfire_track: kick: x}\n\n{x_campfire_groove: name=\"B\"}\n{x_campfire_track: kick: x}\n\n| G |\n"
+        val draft = "{tempo: 90}\n{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n{x_campfire_end_of_groove}\n\n{x_campfire_start_of_groove: label=\"B\"}\n{x_campfire_fill: kick: x}\n{x_campfire_end_of_groove}\n\n| G |\n"
         val areas = BackingDraftAreas.split(draft)
-        assertEquals("{x_campfire_groove: name=\"A\"}\n{x_campfire_track: kick: x}\n\n{x_campfire_groove: name=\"B\"}\n{x_campfire_track: kick: x}", areas.groove)
+        assertEquals("{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n{x_campfire_end_of_groove}\n\n{x_campfire_start_of_groove: label=\"B\"}\n{x_campfire_fill: kick: x}\n{x_campfire_end_of_groove}", areas.groove)
         assertEquals("{tempo: 90}\n\n| G |\n", areas.chart)
         assertEquals(draft, BackingDraftAreas.join(areas.groove, areas.chart))
     }
 
     @Test
     fun `a hand scattered draft joins with its grooves at the top`() {
-        val draft = "{tempo: 90}\n\n| G |\n\n{x_campfire_groove: name=\"A\"}\n{x_campfire_track: kick: x}\n"
+        val draft = "{tempo: 90}\n\n| G |\n\n{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n{x_campfire_end_of_groove}\n"
         val areas = BackingDraftAreas.split(draft)
-        assertEquals("{tempo: 90}\n{x_campfire_groove: name=\"A\"}\n{x_campfire_track: kick: x}\n\n| G |\n\n", BackingDraftAreas.join(areas.groove, areas.chart))
+        assertEquals("{tempo: 90}\n{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n{x_campfire_end_of_groove}\n\n| G |\n\n", BackingDraftAreas.join(areas.groove, areas.chart))
     }
 
     @Test
     fun `an empty groove area joins as the chart alone and an empty chart keeps the groove`() {
         assertEquals("{tempo: 90}\n", BackingDraftAreas.join("", "{tempo: 90}\n"))
-        val joined = BackingDraftAreas.join("{x_campfire_groove: name=\"A\"}", "")
-        assertEquals("{x_campfire_groove: name=\"A\"}" to "", BackingDraftAreas.split(joined).let { it.groove to it.chart })
+        val joined = BackingDraftAreas.join("{x_campfire_start_of_groove: label=\"A\"}", "")
+        assertEquals("{x_campfire_start_of_groove: label=\"A\"}" to "", BackingDraftAreas.split(joined).let { it.groove to it.chart })
     }
 
     @Test

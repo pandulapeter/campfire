@@ -42,7 +42,7 @@ internal object SungOverDirectives {
     /** What a directive's [value] says, or null where it names nothing. */
     fun read(value: String?): Value? {
         val trimmed = value?.trim().orEmpty()
-        val attributes = BackingStyleLines.attributesOf(trimmed)
+        val attributes = BackingStyleLines.attributesOf(trimmed, NAME)
         val name = if (attributes == null) trimmed else attributes.firstOrNull { it.name == NAME }?.value?.trim().orEmpty()
         if (name.isEmpty()) return null
         val groove = attributes?.firstOrNull { it.name == BACKING }?.value?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
@@ -64,8 +64,8 @@ internal object SungOverDirectives {
         val cleanName = ChordProDirectiveValues.name(name).orEmpty()
         val cleanGroove = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
         val cleanTimes = timesOf(times)
-        val others = value?.trim()?.let(BackingStyleLines::attributesOf).orEmpty().filter { it.name !in OWN }.map { it.written }
-        val isPlain = cleanGroove == null && cleanTimes == null && others.isEmpty() && BackingStyleLines.attributesOf(cleanName) == null && '"' !in cleanName
+        val others = value?.trim()?.let { BackingStyleLines.attributesOf(it, NAME) }.orEmpty().filter { it.name !in OWN }.map { it.written }
+        val isPlain = cleanGroove == null && cleanTimes == null && others.isEmpty() && BackingStyleLines.attributesOf(cleanName, NAME) == null && '"' !in cleanName
         val written = if (isPlain) {
             cleanName
         } else {

@@ -343,9 +343,9 @@ class ChordProHighlighterTest {
             spans("{x_campfire_backing: Riff}"),
         )
         assertEquals(listOf("Driving rock"), grooveNames("{meta: x_campfire_backing Driving rock}"))
-        assertEquals(listOf("Riff"), grooveNames("{x_campfire_groove: name=\"Riff\" time=\"4/4\"}"))
-        assertEquals(listOf("Riff"), grooveNames("{x_campfire_groove: time=\"4/4\" name=Riff}"))
-        assertEquals(listOf("6=8 feel"), grooveNames("{x_campfire_groove: 6=8 feel}"))
+        assertEquals(listOf("Riff"), grooveNames("{x_campfire_start_of_groove: label=\"Riff\" time=\"4/4\"}"))
+        assertEquals(listOf("Riff"), grooveNames("{x_campfire_start_of_groove: time=\"4/4\" label=Riff}"))
+        assertEquals(listOf("6=8 feel"), grooveNames("{x_campfire_start_of_groove: 6=8 feel}"))
         assertEquals(listOf("Funk"), grooveNames("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"))
         assertEquals(listOf("folk"), grooveNames("{x_campfire_over: name=\"Chorus\" backing=\"folk\" times=\"2\"}"))
     }

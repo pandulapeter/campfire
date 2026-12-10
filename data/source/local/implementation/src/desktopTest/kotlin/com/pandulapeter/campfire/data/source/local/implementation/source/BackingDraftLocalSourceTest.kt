@@ -50,7 +50,7 @@ class BackingDraftLocalSourceTest {
 
     @Test
     fun `a library groove’s origin is read back with the text its file held`() = runBlocking {
-        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.Library(fileName = "folk (2).groove", text = "{x_campfire_groove: name=\"Folk\"}\n"))
+        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.Library(fileName = "folk (2).groove", text = "{x_campfire_start_of_groove: label=\"Folk\"}\n"))
 
         localSource.saveBackingDraft(draft)
 
@@ -69,7 +69,7 @@ class BackingDraftLocalSourceTest {
 
     @Test
     fun `the origins of the sections’ grooves are read back with the song’s and without it`() = runBlocking {
-        val grooves = mapOf("Funk" to GrooveOrigin.BuiltIn("funk"), "Mine" to GrooveOrigin.Library(fileName = "mine.groove", text = "{x_campfire_groove: name=\"Mine\"}\n"))
+        val grooves = mapOf("Funk" to GrooveOrigin.BuiltIn("funk"), "Mine" to GrooveOrigin.Library(fileName = "mine.groove", text = "{x_campfire_start_of_groove: label=\"Mine\"}\n"))
         val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock"), grooveOrigins = grooves)
         localSource.saveBackingDraft(draft)
         assertEquals(draft, localSource.loadBackingDraft())

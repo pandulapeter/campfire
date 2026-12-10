@@ -76,7 +76,7 @@ private fun grooveLineEndOf(text: String, name: String): Int? {
         val directive = ChordProCaretDirectives.onLine(text, lineStart)
         val lineEnd = text.indexOf('\n', lineStart).takeIf { it >= 0 } ?: text.length
         if (directive?.kind == ChordProCaretDirectives.Kind.GROOVE) {
-            val part = directive.part(NAME) ?: directive.part(null)
+            val part = directive.part(LABEL) ?: directive.part(null)
             if (part != null && text.substring(part.start, part.end).trim() == name) return lineEnd
         }
         if (lineEnd >= text.length) return null
@@ -153,5 +153,5 @@ internal fun TextFieldState.toggleGridHidden() {
 /** Writes [after] in place of [before], the field's text, as the stretch that changed, the caret after it. */
 private fun TextFieldState.writeChange(before: String, after: String) = writeChanged(after, TextRange(ChangedStretch.of(before, after).afterEnd))
 
-private const val NAME = "name"
+private const val LABEL = "label"
 private const val GROOVE_ATTRIBUTE = "x_campfire_backing"

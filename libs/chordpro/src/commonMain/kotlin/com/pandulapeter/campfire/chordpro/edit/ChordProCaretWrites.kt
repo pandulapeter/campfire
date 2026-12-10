@@ -51,9 +51,10 @@ public object ChordProCaretWrites {
 
     /**
      * [text] with the value of the attribute [name] of the directive at [caret] selected, or with the attribute added after
-     * the others, holding [default] selected (the caret inside its quotes where that is empty). A groove's and a sung-over
-     * line's `name`, and a grid's `label`, select a plain name or label too ([ChordProCaretDirectives.Part.name] null). A value of no attributes is written as them
-     * first: a groove's or a sung-over line's plain name as `name="…"`, a grid's label and shape as `shape` and `label` (as
+     * the others, holding [default] selected (the caret inside its quotes where that is empty). A groove's and a grid's
+     * `label`, and a sung-over line's `name`, select a plain name or label too ([ChordProCaretDirectives.Part.name] null). A
+     * value of no attributes is written as them first: a groove's plain name as `label="…"`, a sung-over line's as
+     * `name="…"`, a grid's label and shape as `shape` and `label` (as
      * [GridSectionGrooves.withAttribute] writes a groove). Null where [caret] stands on no groove, grid start, or sung-over
      * line.
      */
@@ -70,15 +71,15 @@ public object ChordProCaretWrites {
         return Written(edited, added.start, added.end)
     }
 
-    /** The attribute name a plain value is the value of: a groove's and a sung-over line's name, a grid's label. */
-    private fun plainName(kind: Kind) = if (kind == Kind.GRID_START) LABEL else NAME
+    /** The attribute name a plain value is the value of: a groove's and a grid's label, a sung-over line's name. */
+    private fun plainName(kind: Kind) = if (kind == Kind.SUNG_OVER) NAME else LABEL
 
     private fun lineWith(directive: ChordProCaretDirectives.Directive, name: String, value: String): String {
         val written = directive.value.trim()
         if (directive.kind == Kind.GRID_START) return GridSectionGrooves.withAttribute(directive.writtenName, written, name, value)
         val attributes = when {
             written.isEmpty() -> ""
-            BackingStyleLines.attributesOf(written) == null -> "$NAME=" + quoted(written)
+            BackingStyleLines.attributesOf(written, plainName(directive.kind)) == null -> plainName(directive.kind) + "=" + quoted(written)
             else -> written
         }
         return "{${directive.writtenName}: " + listOf(attributes, "$name=$value").filter { it.isNotEmpty() }.joinToString(" ") + "}"

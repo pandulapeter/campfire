@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 class BackingTrackAttributesTest {
 
     private val tail = "octave=\"-1\" volume=\"0.8\""
-    private val groove = "{x_campfire_groove: name=\"A\" time=\"4/4\"}\n{x_campfire_track: bass: R . 5 . | R . 8 . ; $tail}"
+    private val groove = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n{x_campfire_track: bass: R . 5 . | R . 8 . ; $tail}\n{x_campfire_end_of_groove}"
     private val style = ChordProBacking.stylesIn(groove).single()
     private val track = style.tracks.single()
 
@@ -39,8 +39,8 @@ class BackingTrackAttributesTest {
 
     @Test
     fun `a track without a semicolon has no attributes and a strum keeps its own`() {
-        assertNull(ChordProBacking.stylesIn("{x_campfire_groove: A}\n{x_campfire_track: kick: x . x .}").single().tracks.single().attributes)
-        val strum = ChordProBacking.stylesIn("{x_campfire_groove: A}\n{x_campfire_track: guitar: strum ; tone=\"bright\"}").single().tracks.single()
+        assertNull(ChordProBacking.stylesIn("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x . x .}").single().tracks.single().attributes)
+        val strum = ChordProBacking.stylesIn("{x_campfire_start_of_groove: A}\n{x_campfire_track: guitar: strum ; tone=\"bright\"}").single().tracks.single()
         assertEquals(BackingPattern.Strum, strum.pattern)
         assertEquals("tone=\"bright\"", strum.attributes)
     }
@@ -50,7 +50,7 @@ class BackingTrackAttributesTest {
         val edited = style.copy(tracks = listOf(track.copy(pattern = BackingPattern.Steps(listOf(listOf(Note(BackingRole.ROOT), Rest, Rest, Rest))))))
         val written = ChordProBacking.withStyle(groove, edited)
         assertEquals(tail, tailOf(written))
-        assertTrue(written.endsWith("R . . . ; $tail}"))
+        assertTrue(written.endsWith("R . . . ; $tail}\n{x_campfire_end_of_groove}"))
     }
 
     @Test
@@ -69,6 +69,6 @@ class BackingTrackAttributesTest {
     @Test
     fun `an unchanged track with attributes is written back byte for byte`() {
         assertEquals(groove, ChordProBacking.withStyle(groove, style))
-        assertEquals(groove.lines().last(), ChordProBacking.linesOf(style).last())
+        assertEquals(groove.lines(), ChordProBacking.linesOf(style))
     }
 }

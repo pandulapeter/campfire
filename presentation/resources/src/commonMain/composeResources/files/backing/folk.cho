@@ -1,4 +1,5 @@
-{x_campfire_groove: name="Folk" time="4/4"}
+{x_campfire_start_of_groove: label="Folk" time="4/4"}
 {x_campfire_track: guitar: X . x x . x x x}
 {x_campfire_track: bass:   R - - - 5 - - -}
 {x_campfire_track: kick:   x . . . x . . .}
+{x_campfire_end_of_groove}

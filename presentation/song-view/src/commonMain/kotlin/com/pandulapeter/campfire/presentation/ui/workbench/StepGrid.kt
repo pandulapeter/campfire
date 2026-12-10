@@ -74,8 +74,8 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
         StepGridTrack(
             index = index,
             instrument = instrument,
-            written = track.playedInstrument,
-            name = if (track.isFill) track.name?.substringBeforeLast(' ', "")?.takeIf { it.isNotBlank() } else track.name?.takeIf { it.isNotBlank() },
+            written = track.instrument,
+            name = track.name?.takeIf { it.isNotBlank() },
             sameInstrumentBefore = if (track.isFill) 0 else sameInstrumentIndexOf(style.tracks, index),
             bars = if (style.needsNewerVersion || instrument == null || pattern == null || pattern.bars.any { bar -> bar.any { !it.isEditable } }) {
                 null

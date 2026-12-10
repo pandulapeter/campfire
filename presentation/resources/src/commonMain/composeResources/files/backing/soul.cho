@@ -1,7 +1,8 @@
-{x_campfire_groove: name="Soul" time="4/4"}
+{x_campfire_start_of_groove: label="Soul" time="4/4"}
 {x_campfire_track: kick:  x . . x . . x .}
 {x_campfire_track: snare: . . X . . . X .}
 {x_campfire_track: hat:   x x x x x x x x}
 {x_campfire_track: bass:  R . . R 5 . 3 5}
 {x_campfire_track: keys:  x . x . x . x .}
 {x_campfire_track: organ: ~}
+{x_campfire_end_of_groove}

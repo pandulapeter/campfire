@@ -18,14 +18,17 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
 /**
  * The backing directive (and `{time}`) a caret stands on, read part by part where the line is written, for an editor that
- * offers what each part may hold: the editor's Shortcuts. The names are read as the parser reads them, the pre-release
- * aliases (`{x_campfire_style}`, `{x_campfire_bars}`) and `{meta: x_campfire_backing …}` among them; a line is read alone,
- * so one continued over several (a trailing backslash) is none.
+ * offers what each part may hold: the editor's Shortcuts. The names are read as the parser reads them,
+ * `{meta: x_campfire_backing …}` among them; a line is read alone, so one continued over several (a trailing backslash)
+ * is none.
  */
 public object ChordProCaretDirectives {
 
-    /** What a directive line is. */
-    public enum class Kind { BACKING, GROOVE, TRACK, GRID_START, SUNG_OVER, TIME }
+    /**
+     * What a directive line is: [GROOVE] a groove's start line, [TRACK] and [FILL] a track's and a fill's line (whose
+     * values are read alike).
+     */
+    public enum class Kind { BACKING, GROOVE, TRACK, FILL, GRID_START, SUNG_OVER, TIME }
 
     /**
      * A part of a directive's value, from [start] to [end] (offsets into the whole text, [end] exclusive): an attribute's
@@ -45,7 +48,7 @@ public object ChordProCaretDirectives {
 
     /**
      * A directive line of one of the [Kind]s: the written line [line], from [lineStart] to [lineEnd] (exclusive, its line
-     * break not included), its directive name as written ([writtenName], `sog`, `x_campfire_style`), its value as written
+     * break not included), its directive name as written ([writtenName], `sog`), its value as written
      * ([value], trimmed, empty for none), its [parts], and where its closing brace stands ([closingBrace]).
      */
     public data class Directive(
@@ -102,8 +105,9 @@ public object ChordProCaretDirectives {
 
     private fun kindOf(directive: ChordProDirectives.Directive): Kind? = when (directive.name) {
         ChordProVocabulary.BACKING -> Kind.BACKING
-        ChordProVocabulary.GROOVE -> Kind.GROOVE
+        ChordProVocabulary.GROOVE_START -> Kind.GROOVE
         ChordProVocabulary.BACKING_TRACK -> Kind.TRACK
+        ChordProVocabulary.BACKING_FILL -> Kind.FILL
         ChordProVocabulary.OVER -> Kind.SUNG_OVER
         ChordProVocabulary.TIME -> Kind.TIME
         ChordProVocabulary.META -> Kind.BACKING.takeIf { isBackingMeta(directive.value.orEmpty()) }
@@ -126,7 +130,7 @@ public object ChordProCaretDirectives {
             },
         )
         Kind.TIME -> listOf(Part(null, start, start + value.length))
-        Kind.TRACK -> {
+        Kind.TRACK, Kind.FILL -> {
             val layout = BackingTrackLayout.of(value)
             if (layout == null) {
                 emptyList()
@@ -139,7 +143,7 @@ public object ChordProCaretDirectives {
         }
         Kind.GROOVE, Kind.SUNG_OVER -> if (value.isEmpty()) {
             listOf(Part(null, closing, closing))
-        } else if (BackingStyleLines.attributesOf(value) == null) {
+        } else if (BackingStyleLines.attributesOf(value, if (kind == Kind.GROOVE) BackingStyleLines.LABEL else ChordProVocabulary.OVER_NAME) == null) {
             listOf(Part(null, start, start + value.length))
         } else {
             attributeParts(value, start)

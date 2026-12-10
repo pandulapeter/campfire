@@ -18,8 +18,9 @@ class GrooveReferencesTest {
     private val text = listOf(
         "{title: Song}",
         "{x_campfire_backing: Rock}",
-        "{x_campfire_groove: name=\"Tune\"}",
+        "{x_campfire_start_of_groove: label=\"Tune\"}",
         "{x_campfire_track: kick: x}",
+        "{x_campfire_end_of_groove}",
         "{start_of_grid: label=\"Verse\" x_campfire_backing=\"Grid\"}",
         "| G . . . |",
         "{end_of_grid}",
@@ -41,10 +42,10 @@ class GrooveReferencesTest {
     @Test
     fun `a rename follows an attribute on any directive and a backing on any campfire directive`() {
         val renamed = ChordProBacking.withStyleRenamed(text, "Tune", "Air")
-        assertEquals(text.replace("name=\"Tune\"", "name=\"Air\"").replace("x_campfire_backing=\"Tune\"", "x_campfire_backing=\"Air\""), renamed)
-        val future = "{x_campfire_groove: name=\"Future\"}\n{x_campfire_track: kick: x}\n$text"
+        assertEquals(text.replace("label=\"Tune\"", "label=\"Air\"").replace("x_campfire_backing=\"Tune\"", "x_campfire_backing=\"Air\""), renamed)
+        val future = "{x_campfire_start_of_groove: label=\"Future\"}\n{x_campfire_track: kick: x}\n$text"
         assertEquals(
-            future.replace("name=\"Future\"", "name=\"Later\"").replace("backing=\"Future\"", "backing=\"Later\""),
+            future.replace("label=\"Future\"", "label=\"Later\"").replace("backing=\"Future\"", "backing=\"Later\""),
             ChordProBacking.withStyleRenamed(future, "Future", "Later"),
         )
     }

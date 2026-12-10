@@ -10,20 +10,26 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProTime
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
 import kotlin.math.roundToInt
 
 /**
- * The `{x_campfire_groove: name="…" time="3/4"}` line opening a backing style, read and written. Its value is attributes,
- * their values quoted or bare as ChordPro writes them, or a name written as no attributes (`{x_campfire_groove: Driving
- * rock}`); an attribute but `name`, `time`, and `swing` (a later version's), and a bare word among them, is kept as
+ * The `{x_campfire_start_of_groove: label="…" time="3/4"}` line opening a backing style, read and written. Its value is
+ * attributes, their values quoted or bare as ChordPro writes them, or a name written as no attributes
+ * (`{x_campfire_start_of_groove: Driving rock}`); an attribute but `label`, `time`, and `swing` (a later version's), and a bare word among them, is kept as
  * written when the line is rewritten. Only reading takes bare values: every value written is quoted. `swing` is the
  * share of a triplet's delay the off-beat is moved by, a decimal from 0 to 1 ([BackingStyle.swing] in hundredths),
  * written only where the style swings; one that is no such number reads as straight.
  */
 internal object BackingStyleLines {
 
-    private const val NAME = "name"
+    /** The attribute a groove's start line names it by, as ChordPro names a section. */
+    const val LABEL = "label"
+
+    /** The line closing a groove block, which every writer writes. */
+    const val END_LINE = "{$GROOVE_END}"
+
     private const val TIME = "time"
     private const val SWING = "swing"
     private const val REQUIRES = "requires"
@@ -36,15 +42,15 @@ internal object BackingStyleLines {
 
     fun read(value: String?): Header {
         val trimmed = value?.trim().orEmpty()
-        val attributes = attributesOf(trimmed)
+        val attributes = attributesOf(trimmed, LABEL)
             ?: return Header(trimmed, BackingStyle.DEFAULT_BEATS, BackingStyle.DEFAULT_UNIT, BackingStyle.STRAIGHT, emptyList())
         val time = ChordProTime.parse(attributes.firstOrNull { it.name == TIME }?.value)
         return Header(
-            name = attributes.firstOrNull { it.name == NAME }?.value?.trim().orEmpty(),
+            name = attributes.firstOrNull { it.name == LABEL }?.value?.trim().orEmpty(),
             beats = time?.first ?: BackingStyle.DEFAULT_BEATS,
             unit = time?.second ?: BackingStyle.DEFAULT_UNIT,
             swing = swingOf(attributes.firstOrNull { it.name == SWING }?.value),
-            otherAttributes = attributes.filter { it.name != NAME && it.name != TIME && it.name != SWING }.map { it.written },
+            otherAttributes = attributes.filter { it.name != LABEL && it.name != TIME && it.name != SWING }.map { it.written },
         )
     }
 
@@ -54,18 +60,18 @@ internal object BackingStyleLines {
      */
     fun timeAttributeOf(value: String): Pair<IntRange, Boolean>? {
         val offset = value.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return null
-        val time = attributesOf(value.trim())?.firstOrNull { it.name == TIME } ?: return null
+        val time = attributesOf(value.trim(), LABEL)?.firstOrNull { it.name == TIME } ?: return null
         return (offset + time.start until offset + time.start + time.written.length) to (ChordProTime.parse(time.value) != null)
     }
 
     /**
-     * Where the name stands in a [trimmed] value read as a style line's is (a groove line's, an `{x_campfire_over}`'s):
-     * what is between the quotes of its `name` attribute, or the whole of a value that is no attributes; null where it
-     * names nothing.
+     * Where the name stands in a [trimmed] value read as a style line's is (a groove's start line, whose name is its
+     * [LABEL], an `{x_campfire_over}`, whose is its `name`), [nameAttribute] being the attribute holding it: what is
+     * between that attribute's quotes, or the whole of a value that is no attributes; null where it names nothing.
      */
-    fun nameRangeOf(trimmed: String): IntRange? {
-        val attributes = attributesOf(trimmed) ?: return trimmed.indices.takeUnless { it.isEmpty() }
-        val name = attributes.firstOrNull { it.name == NAME }?.takeIf { it.value.isNotBlank() } ?: return null
+    fun nameRangeOf(trimmed: String, nameAttribute: String): IntRange? {
+        val attributes = attributesOf(trimmed, nameAttribute) ?: return trimmed.indices.takeUnless { it.isEmpty() }
+        val name = attributes.firstOrNull { it.name == nameAttribute }?.takeIf { it.value.isNotBlank() } ?: return null
         var valueStart = name.written.indexOf('=') + 1
         while (name.written[valueStart].isWhitespace()) valueStart++
         if (name.written[valueStart] == '"' || name.written[valueStart] == '\'') valueStart++
@@ -75,7 +81,7 @@ internal object BackingStyleLines {
     /** The line opening [style], already normalized, its other [BackingStyle.attributes] after the ones it reads. */
     fun write(style: BackingStyle): String = line(
         listOfNotNull(
-            nameAttribute(style.name),
+            labelAttribute(style.name),
             "$TIME=\"${style.beats}/${style.unit}\"",
             style.swing.takeIf { it != BackingStyle.STRAIGHT }?.let { "$SWING=\"${swingText(it)}\"" },
         ) + style.attributes,
@@ -97,7 +103,7 @@ internal object BackingStyleLines {
      */
     fun requiresAttributeOf(value: String): Pair<IntRange, Boolean>? {
         val offset = value.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return null
-        val requires = attributesOf(value.trim())?.firstOrNull { it.name == REQUIRES } ?: return null
+        val requires = attributesOf(value.trim(), LABEL)?.firstOrNull { it.name == REQUIRES } ?: return null
         val isUnknown = requiredFeaturesOf(listOf(requires.written)).any { it !in BackingStyle.KNOWN_FEATURES }
         return (offset + requires.start until offset + requires.start + requires.written.length) to isUnknown
     }
@@ -115,28 +121,29 @@ internal object BackingStyleLines {
     }
 
     /**
-     * The style line [value] was read from, named [name], already normalized: its `name` attribute rewritten where it
+     * The style line [value] was read from, named [name], already normalized: its `label` attribute rewritten where it
      * stands (first where it has none), every other attribute kept as written, in order; a value of no attributes, which
-     * is the name alone, becomes the `name` attribute.
+     * is the name alone, becomes the `label` attribute.
      */
     fun renamed(value: String?, name: String): String {
-        val attributes = attributesOf(value?.trim().orEmpty()) ?: return line(listOf(nameAttribute(name)))
-        val written = attributes.map { if (it.name == NAME) nameAttribute(name) else it.written }
-        return line(if (attributes.any { it.name == NAME }) written else listOf(nameAttribute(name)) + written)
+        val attributes = attributesOf(value?.trim().orEmpty(), LABEL) ?: return line(listOf(labelAttribute(name)))
+        val written = attributes.map { if (it.name == LABEL) labelAttribute(name) else it.written }
+        return line(if (attributes.any { it.name == LABEL }) written else listOf(labelAttribute(name)) + written)
     }
 
-    private fun nameAttribute(name: String) = "$NAME=" + if ('"' in name) "'$name'" else "\"$name\""
+    private fun labelAttribute(name: String) = "$LABEL=" + if ('"' in name) "'$name'" else "\"$name\""
 
-    private fun line(attributes: List<String>) = attributes.joinToString(" ", prefix = "{$GROOVE: ", postfix = "}")
+    private fun line(attributes: List<String>) = attributes.joinToString(" ", prefix = "{$GROOVE_START: ", postfix = "}")
 
     /**
      * The attributes [value] is written as, as ChordPro writes them: each a name, an `=`, and a value in either quotes or
      * bare up to the next whitespace, whitespace between them, and any other run of non-whitespace a bare word among them.
-     * Null, which makes the whole value a name, unless every item is a quoted attribute standing apart (the one reading
-     * there was before bare values) or one of them is a `name`: so a name such as `6=8 feel` or `Rock = Pop` stays a name.
-     * Names are lowercased; walked by hand, since a regex of a repeated group is matched recursively by the JVM's engine.
+     * Null, which makes the whole value a name, unless every item is a quoted attribute standing apart or one of them is
+     * the [nameAttribute] (a groove's `label`, an `{x_campfire_over}`'s `name`): so a name such as `6=8 feel` or
+     * `Rock = Pop` stays a name. Names are lowercased; walked by hand, since a regex of a repeated group is matched
+     * recursively by the JVM's engine.
      */
-    fun attributesOf(value: String): List<Attribute>? {
+    fun attributesOf(value: String, nameAttribute: String): List<Attribute>? {
         if (value.isEmpty()) return null
         val items = mutableListOf<Attribute>()
         var isStrict = true
@@ -173,6 +180,6 @@ internal object BackingStyleLines {
             }
             while (index < value.length && value[index].isWhitespace()) index++
         }
-        return items.takeIf { isStrict || it.any { attribute -> attribute.name == NAME } }
+        return items.takeIf { isStrict || it.any { attribute -> attribute.name == nameAttribute } }
     }
 }

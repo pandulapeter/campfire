@@ -31,12 +31,17 @@ class ChordProCaretDirectivesTest {
     }
 
     @Test
-    fun `each backing directive is read whatever its spelling`() {
+    fun `each backing directive is read whatever its spelling and no other`() {
         assertEquals(Kind.BACKING, kindAt("{x_campfire_backing: funk}¦"))
         assertEquals(Kind.BACKING, kindAt("¦{meta: x_campfire_backing funk}"))
-        assertEquals(Kind.GROOVE, kindAt("{x_campfire_style: name=\"A\"¦}"))
-        assertEquals(Kind.SUNG_OVER, kindAt("{x_campfire_bars: ¦Intro}"))
+        assertEquals(Kind.GROOVE, kindAt("{x_campfire_start_of_groove: label=\"A\"¦}"))
+        assertEquals(Kind.SUNG_OVER, kindAt("{x_campfire_over: ¦Intro}"))
         assertEquals(Kind.TRACK, kindAt("  {x_campfire_track: kick: x . ¦x .}"))
+        assertEquals(Kind.FILL, kindAt("{x_campfire_fill: kick: x x ¦x x}"))
+        assertNull(kindAt("{x_campfire_end_of_groove}¦"))
+        assertNull(kindAt("{x_campfire_groove: A}¦"))
+        assertNull(kindAt("{x_campfire_style: name=\"A\"¦}"))
+        assertNull(kindAt("{x_campfire_bars: ¦Intro}"))
         assertEquals(Kind.GRID_START, kindAt("{sog: Chorus}¦"))
         assertEquals(Kind.TIME, kindAt("{time: 3/4¦}"))
         assertNull(kindAt("{meta: x_campfire_backingtrack funk}¦"))
@@ -47,9 +52,9 @@ class ChordProCaretDirectivesTest {
     @Test
     fun `the value of each part is found where it is written`() {
         assertEquals("funk", partText("{meta: x_campfire_backing funk}¦", null))
-        assertEquals("Driving rock", partText("{x_campfire_groove: Driving rock}¦", null))
-        assertEquals("6/8", partText("{x_campfire_groove: name=\"A\" time='6/8' swing=0.5}¦", "time"))
-        assertEquals("0.5", partText("{x_campfire_groove: name=\"A\" time='6/8' swing=0.5}¦", "swing"))
+        assertEquals("Driving rock", partText("{x_campfire_start_of_groove: Driving rock}¦", null))
+        assertEquals("6/8", partText("{x_campfire_start_of_groove: label=\"A\" time='6/8' swing=0.5}¦", "time"))
+        assertEquals("0.5", partText("{x_campfire_start_of_groove: label=\"A\" time='6/8' swing=0.5}¦", "swing"))
         assertEquals("Chorus", partText("{start_of_grid: 2 Chorus}¦", null))
         assertEquals("folk", partText("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"folk\"}¦", "x_campfire_backing"))
         assertEquals("2", partText("{x_campfire_over: name=\"Intro\" times=\"2\"}¦", "times"))

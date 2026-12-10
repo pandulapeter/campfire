@@ -103,7 +103,7 @@
   draft's. Its mark, never the navigation's, moves with the beats while the clicks sound. On the pill it is primary
   while sounding or chosen and the pill's quiet color otherwise.
 - **The style picker** is a sheet (`GroovePickerSheet`) of three tabs, each listing only the grid's meter: Built-in
-  (each named by its file's English `name`), Yours (the library's grooves by name, namesakes told apart by their file
+  (each named by its file's English `label`), Yours (the library's grooves by name, namesakes told apart by their file
   names), and From songs (the distinct styles songs define, by the first title, but those equal to a built-in or one of
   yours; read at scan time, `Song.backingStyles`). The tabs are pinned at the sheet's bottom, as the Preferences' page
   buttons are (`SheetFooterFrame`), the list scrolling above them. It opens on the tab the draft's groove came from. A pick loads a

@@ -41,7 +41,7 @@ class GrooveUseCasesTest {
     fun `a save over a groove its file no longer holds as opened writes nothing`() = runTest {
         val save = SaveGrooveUseCaseImpl(repository)
         val opened = assertNotNull(save(FOLK, fileName = null, expectedText = null))
-        repository.files[opened.fileName] = "{x_campfire_groove: name=\"Folk strum\" time=\"3/4\"}\n"
+        repository.files[opened.fileName] = "{x_campfire_start_of_groove: label=\"Folk strum\" time=\"3/4\"}\n"
 
         assertNull(save(FOLK.copy(beats = 6), fileName = opened.fileName, expectedText = opened.text))
         assertNull(save(FOLK.copy(beats = 6), fileName = "gone.groove", expectedText = opened.text))
@@ -80,7 +80,7 @@ class GrooveUseCasesTest {
 
     @Test
     fun `a step edit saved over a groove keeps every line and attribute this version cannot read`() = runTest {
-        val text = "{x_campfire_groove: name=\"Later\" time=\"4/4\" humanize=\"0.2\"}\n" +
+        val text = "{x_campfire_start_of_groove: label=\"Later\" time=\"4/4\" humanize=\"0.2\"}\n" +
             "{x_campfire_track: kick:  x . Q .}\n" +
             "{x_campfire_track: sitar: R . 5 . ; tone=\"drone\"}\n" +
             "{x_campfire_future: 1}\n"

@@ -50,8 +50,8 @@
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.
 - `ChordProCaret*` read and write a backing directive at a caret for the editor's Shortcuts: its parts (`Directives`, a
-  line's written name and alias kept), a part's value or an attribute selected, added, or taken off (`Writes`), a track's steps,
-  tracks, and fills (`Tracks`), the song's groove, a sung-over line, and the grid and meter at a caret (`Sections`), and a
+  line's written name kept), a part's value or an attribute selected, added, or taken off (`Writes`), a track's steps,
+  tracks, and fills (`Tracks`: a new track goes after the block's last track line, so before its end line), the song's groove, a sung-over line, and the grid and meter at a caret (`Sections`), and a
   chord in brackets (`Chords`). New lines are written as the readers read them, never through a model.
 
 ### `ChordProHighlighter`
@@ -73,7 +73,7 @@ beats, `%`, `/`, `~`, a count the playback reads, rests, holds, and a track's `|
 instrument and colon are `DIRECTIVE_NAME`. A track is laid out by `BackingTrackLayout`, the reader's own walk.
 
 A groove's name is `GROOVE_NAME` wherever a line names one (`GrooveNameHighlights`: the `{x_campfire_backing}` line, a
-groove line's name, and the attributes the backing reader counts as references), found by where it is written, whether
+groove's start line's label, and the attributes the backing reader counts as references), found by where it is written, whether
 or not a groove answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
 
 ### `ChordProProblems`
@@ -86,7 +86,8 @@ walk, linear in the text (a time-proportion test pins it). The readers stay tota
 their own functions (`BackingTrackLayout`, `BackingStyleLines`, `BackingStyle.resolution`, `parseGridTokens`,
 `ChordProGridBars.kindOf`, the playback's count and no-chord rules). A volta and an inner repeat are no problem; a `:|`
 with none open is none inside a volta's endings (`:|3`). A meter none of a style's tracks divides into is marked once,
-at its `time`, instead of every bar; a fill of an instrument Campfire does not play is marked at that instrument's word.
+at its `time`, instead of every bar. A track or fill line outside every groove block (before a start line or after an
+end line) is marked whole; a block left open is no problem, since it reads as it was meant.
 Lines are read as written, so a line continued over several is not checked.
 
 **Names** are checked one way wherever a line names something to play: one that finds nothing is marked at the name

@@ -18,7 +18,7 @@ import kotlin.test.assertIs
 class SongGrooveWriteTest {
 
     private val builtIn = ChordProBacking.styleIn(
-        listOf("{x_campfire_groove: name=\"Folk\"}", "{x_campfire_track: kick: x . x .}").joinToString("\n"),
+        listOf("{x_campfire_start_of_groove: label=\"Folk\"}", "{x_campfire_track: kick: x . x .}").joinToString("\n"),
         "Folk",
     )!!
     private val builtIns: List<Pair<String, BackingStyle>> = listOf("folk" to builtIn)

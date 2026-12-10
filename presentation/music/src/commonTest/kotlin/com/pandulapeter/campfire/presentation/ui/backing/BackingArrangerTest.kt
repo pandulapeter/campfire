@@ -47,7 +47,7 @@ class BackingArrangerTest {
         ChordProGrids.gridsOf(ChordProParser.parse(grids.joinToString("\n") { "{start_of_grid}\n$it\n{end_of_grid}" })).map { it.bars }
 
     private fun style(vararg tracks: String, time: String = "4/4") =
-        ChordProBacking.stylesIn((listOf("{x_campfire_groove: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n")).single()
+        ChordProBacking.stylesIn((listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n")).single()
 
     private fun arrange(
         bars: List<GridPlayedBar>,

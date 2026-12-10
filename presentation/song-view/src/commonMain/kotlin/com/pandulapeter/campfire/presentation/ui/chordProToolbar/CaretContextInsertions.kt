@@ -112,7 +112,7 @@ internal fun caretContextInsertions(
     is EditorCaretContext.TrackLine -> trackLineInsertions(context, actions)
     EditorCaretContext.GrooveLine -> listOf(
         listOf(
-            EditorInsertion.action(stringResource(Res.string.backing_section_name)) { actions.onAttribute(NAME) },
+            EditorInsertion.action(stringResource(Res.string.backing_section_name)) { actions.onAttribute(LABEL) },
             EditorInsertion.action(stringResource(Res.string.song_editor_insert_time)) { actions.onAttribute(TIME) },
             EditorInsertion.action(stringResource(Res.string.backing_swing_title)) { actions.onAttribute(SWING, default = DEFAULT_SWING) },
         ),

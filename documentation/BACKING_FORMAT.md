@@ -16,12 +16,13 @@ later version must read and write back unchanged.
 
 ```
 {x_campfire_backing: Driving rock}
-{x_campfire_groove: name="Driving rock" time="4/4" swing="0.6"}
+{x_campfire_start_of_groove: label="Driving rock" time="4/4" swing="0.6"}
 {x_campfire_track: kick:          x . . . x . x .}
 {x_campfire_track: bass:          R . . R 5 . R . ; octave="-1"}
 {x_campfire_track: rhythm guitar: . . X . . . X . | . . X . X - X .}
-{x_campfire_track: kick fill:     x x X X x x X X}
+{x_campfire_fill: kick:           x x X X x x X X}
 {x_campfire_track: pad:           ~}
+{x_campfire_end_of_groove}
 
 {start_of_grid: label="Chorus" x_campfire_backing="funk"}
 | G . . . | C . . . |
@@ -41,21 +42,23 @@ Names the groove the whole song plays: a groove of the file's own by its name, o
 (`{x_campfire_backing: boom-chuck}`). It may also be written as `{meta: x_campfire_backing <name>}`. The first line naming
 something counts; a line naming nothing is passed over.
 
-### `{x_campfire_groove: <attributes>}`
+### `{x_campfire_start_of_groove: <attributes>}` … `{x_campfire_end_of_groove}`
 
-Opens a groove: every `{x_campfire_track}` line after it, up to the next groove line or the end of the file, wherever it
-stands, is one of its tracks. A track line before every groove line belongs to none and plays nothing.
+A groove block: every `{x_campfire_track}` and `{x_campfire_fill}` line between its start line and its end line,
+wherever it stands, is one of its tracks or fills. A track or fill line outside every block belongs to none and plays
+nothing. A block left open ends at the next start line or the end of the file; an end line with no block open means
+nothing. Writers always write the end line.
 
 | Attribute | Value | Default |
 |---|---|---|
-| `name` | The groove's name, which `x_campfire_backing` and `backing` name it by. | none |
+| `label` | The groove's name, which `x_campfire_backing` and `backing` name it by. | none |
 | `time` | The meter the tracks are written for, as `{time}` writes one: `time="6/8"`. | `4/4` |
 | `swing` | How far every second step of a beat is moved later, as a share of a triplet's delay: a decimal from 0 to 1, read to hundredths (`swing="0.35"`); written only where it is not 0. | `0` |
 | `requires` | The features a reader must know to play the groove, comma-separated (`requires="tuplets"`). | none |
 
 A value is quoted (either quote) or bare up to the next whitespace. A writer quotes every value it writes itself, and
 keeps an attribute it did not write as it was written (a bare `requires=tuplets` stays bare). A value that is neither
-all quoted attributes nor holds a `name` is the name itself: `{x_campfire_groove: Driving rock}`. A value that is no
+all quoted attributes nor holds a `label` is the name itself: `{x_campfire_start_of_groove: Driving rock}`. A value that is no
 meter is 4/4, and a `swing` that is no such decimal is 0.
 
 ### `{x_campfire_track: [<name words> ]<instrument>: <steps>[ ; <attributes>]}`
@@ -67,9 +70,6 @@ One track of the groove: a header ending in a colon, then its steps, then, after
   `mandolin`, `banjo`, `pad`, `keys`, `organ`, `vibraphone`, `marimba`. An instrument a reader does not know plays
   nothing and is kept as written.
 - **The name words** before it tell apart two tracks of one instrument: `rhythm guitar:`, `lead guitar:`.
-- **A fill** is a track whose header ends in the word `fill` (`kick fill:`, `rhythm guitar fill:`): the words before
-  `fill` are the header of the track it fills in for. Its first bar plays in place of that track's bar in a section's
-  last bar. `fill` is never an instrument.
 - **The steps** are tokens separated by whitespace, `|` between the bars of a pattern longer than one bar. A bar's step
   count is its subdivision: eight steps in 4/4 are eighths. A `|` inside a group's parentheses does not split bars. The
   word `strum` alone, in any case, is the grid's own strum row.
@@ -77,6 +77,8 @@ One track of the groove: a header ending in a colon, then its steps, then, after
   Version 1 reads none of them and keeps them verbatim, through a step edit too; they are never steps. A groove holding
   one is never written as the id of a built-in groove equal to it, which would drop them.
 - A value opening with `#` is a track put aside, and one with no colon is none.
+- A header ending in the word `fill` is no fill: `{x_campfire_track: kick fill: …}` is a track named `kick` of the
+  instrument `fill`, which no reader plays.
 
 | Step | What it plays |
 |---|---|
@@ -95,6 +97,12 @@ step version 1 cannot read: it plays as a rest and is kept as written. Campfire'
 a modifier, a group, or an unknown token, the strum row, a track of an instrument it does not play, one whose bars do
 not divide into the grid's steps, or any track of a groove that `requires` a feature it does not know; such a track is
 played and written back as it is. A track's attributes do not keep it from being edited.
+
+### `{x_campfire_fill: [<name words> ]<instrument>: <steps>[ ; <attributes>]}`
+
+A fill of the groove, written as a track is: its header is the header of the track it fills in for
+(`{x_campfire_fill: kick: x x X X}`, `{x_campfire_fill: rhythm guitar: . . X X}`), then its steps and attributes. Its
+first bar plays in place of that track's bar in a section's last bar; a fill of a header no track has plays alone there.
 
 ### `x_campfire_backing="<name>"` on `{start_of_grid}`
 
@@ -165,7 +173,7 @@ feature the reader does not know. A built-in groove never changes once released:
 - `:` ends a track's header; `|` stands between bars; `;` opens a track's attributes; `(` `)` enclose a group; `'` `^`
   `!` `?` `@` `>` open a modifier. None of them is ever a step's head.
 - `#` at the start of a track's value puts the track aside. `{` and `}` belong to the directive, never to a value.
-- `fill` is never an instrument, and an instrument is one word.
+- An instrument is one word.
 - A selector (`{x_campfire_track-guitar: …}`) is inert: such a line is not part of the format.
 - `none` (any case, spaces, hyphens, and underscores ignored) is never a grid's name: `{x_campfire_over: none}` means
   no grid. Writers never label a grid or a section so.
@@ -181,8 +189,8 @@ removing it renames or removes the reference.
 ## Files
 
 - A song (`*.cho`) may hold any number of grooves, wherever they stand; the song names the one it plays.
-- A groove of the library (`library/grooves/*.groove`) holds exactly one groove block: its groove line and its track
-  lines.
+- A groove of the library (`library/grooves/*.groove`) holds exactly one groove block: its start line, its track and
+  fill lines, and its end line.
 
 ## Rules for writers
 
@@ -194,9 +202,3 @@ removing it renames or removes the reference.
   the groove exactly as written, read only, and play the automatic groove in its place; or it takes a new directive name,
   which an older reader ignores.
 - There is no version number: `requires` and "unknown is kept" replace it.
-
-## Pre-release names
-
-Files written in the week before the first release may hold `{x_campfire_style}` for `{x_campfire_groove}` and
-`{x_campfire_bars}` for `{x_campfire_over}`. Readers read them as the released names; writers never write them, so a
-rewritten line takes the released name.

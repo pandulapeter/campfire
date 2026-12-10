@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.chordpro.backing.BackingResolution
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
-import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 import com.pandulapeter.campfire.chordpro.backing.BackingTrackLines
 import com.pandulapeter.campfire.chordpro.backing.BackingTrackLayout
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
@@ -21,7 +20,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
 /**
  * The problems of a text's backing styles, read a directive line at a time ([styleLine], [trackLine]) and closed by
  * [end], since a style's meter and resolution are only known once all of its tracks are: a style runs, as
- * `ChordProBacking` reads it, from its style line to the next one or the text's end. Every value is read by the
+ * `ChordProBacking` reads it, from its start line to its end line, else the next start line or the text's end. Every value is read by the
  * backing reader's own functions, and every range is of the whole text.
  */
 internal class BackingProblems(private val problems: MutableList<ChordProProblem>) {
@@ -68,10 +67,7 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
             }
             return
         }
-        // A fill (`kick fill:`) is played on the word before `fill`, which is the one marked where Campfire does not play it.
-        if (BackingTrackLines.read(value)?.kind == null) {
-            problems += problemAt(Kind.UNKNOWN_INSTRUMENT, layout.name.lastOrNull()?.takeIf { isFill(value, layout) } ?: layout.instrument, valueStart)
-        }
+        if (BackingTrackLines.read(value, isFill = false)?.kind == null) problems += problemAt(Kind.UNKNOWN_INSTRUMENT, layout.instrument, valueStart)
         layout.bars.forEach { bar -> bar.forEach { if (it.step is BackingStep.Unknown) problems += problemAt(Kind.UNREADABLE_STEP, it.range, valueStart) } }
         tracks += WrittenTrack(layout, valueStart)
     }
@@ -98,8 +94,6 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
         }
         tracks.clear()
     }
-
-    private fun isFill(value: String, layout: BackingTrackLayout) = value.substring(layout.instrument).equals(BackingTrack.FILL, ignoreCase = true)
 
     private fun problemAt(kind: Kind, range: IntRange, offset: Int) = ChordProProblem(kind, offset + range.first..offset + range.last)
 

@@ -24,13 +24,18 @@ import kotlin.test.assertSame
 class StepGridTest {
 
     /** A style read from its lines, as the draft holds one. */
+    /** A style of [tracks], each a track's value, or a fill's after `fill `. */
     private fun style(vararg tracks: String, time: String = "4/4") = ChordProBacking.stylesIn(
-        (listOf("{x_campfire_groove: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
+        (
+            listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}") +
+                tracks.map { if (it.startsWith("fill ")) "{x_campfire_fill: ${it.removePrefix("fill ")}}" else "{x_campfire_track: $it}" } +
+                "{x_campfire_end_of_groove}"
+            ).joinToString("\n"),
     ).single()
 
     @Test
     fun `no track of a style needing a newer version can be edited`() {
-        val readOnly = ChordProBacking.stylesIn("{x_campfire_groove: name=\"T\" requires=\"tuplets\"}\n{x_campfire_track: kick: x . x .}").single()
+        val readOnly = ChordProBacking.stylesIn("{x_campfire_start_of_groove: label=\"T\" requires=\"tuplets\"}\n{x_campfire_track: kick: x . x .}").single()
         assertEquals(listOf(null), stepGridOf(readOnly).tracks.map { it.bars })
     }
 
@@ -117,7 +122,7 @@ class StepGridTest {
 
     @Test
     fun `a fill is one bar under the grid’s first named for the track it fills`() {
-        val grid = stepGridOf(style("rhythm guitar: x . u . | x . x .", "rhythm guitar fill: u u m m", "kick fill: x x x x"))
+        val grid = stepGridOf(style("rhythm guitar: x . u . | x . x .", "fill rhythm guitar: u u m m", "fill kick: x x x x"))
         val (guitar, guitarFill, kickFill) = grid.tracks
         assertEquals(2, grid.bars)
         assertEquals(2, guitar.rowOf(grid.bars)!!.size)

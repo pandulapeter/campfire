@@ -81,11 +81,7 @@ internal fun BackingStyle.withTrackInstrument(index: Int, instrument: BackingIns
             pattern
         }
         // A fill goes with its track, its header naming the track's new instrument.
-        if (track.isFill) {
-            track.copy(name = listOfNotNull(played.name, instrument.id).joinToString(" "), pattern = steps)
-        } else {
-            track.copy(instrument = instrument.id, pattern = steps)
-        }
+        track.copy(instrument = instrument.id, pattern = steps)
     })
 }
 

@@ -20,10 +20,12 @@ class BackingLoopOnlyGrooveTest {
 
     private val styles = arrayOf(
         "{x_campfire_backing: Kick}",
-        "{x_campfire_groove: name=\"Kick\"}",
+        "{x_campfire_start_of_groove: label=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
-        "{x_campfire_groove: name=\"Pad\"}",
+        "{x_campfire_end_of_groove}",
+        "{x_campfire_start_of_groove: label=\"Pad\"}",
         "{x_campfire_track: pad: ~}",
+        "{x_campfire_end_of_groove}",
     )
 
     private fun section(label: String, groove: String?, row: String) = arrayOf(
@@ -63,7 +65,7 @@ class BackingLoopOnlyGrooveTest {
 
     @Test
     fun `a groove no section plays is heard over the section its sheet was opened for`() = runTest {
-        val unplayed = arrayOf(*styles, "{x_campfire_groove: name=\"Strings\"}", "{x_campfire_track: pad: ~}")
+        val unplayed = arrayOf(*styles, "{x_campfire_start_of_groove: label=\"Strings\"}", "{x_campfire_track: pad: ~}")
         val loop = loopOf(
             OnlyGroove("Strings", over = GrooveOver(environments = listOf(1), sung = null)),
             *unplayed,

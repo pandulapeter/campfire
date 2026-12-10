@@ -74,7 +74,7 @@ fun isGrooveNameFree(reading: BackingDraftReading, from: String, name: String, b
 }
 
 /**
- * The song [text] with its groove named [from] named [name] wherever it names it: the `{x_campfire_groove}` block, the
+ * The song [text] with its groove named [from] named [name] wherever it names it: the `{x_campfire_start_of_groove}` block, the
  * `{x_campfire_backing}` line, every grid's and sung section's reference, and a later version's directives
  * (`ChordProBacking.withStyleRenamed`). A built-in the song names by its id alone ([builtIns]) becomes a block of the song's
  * own, a copy of it under the new name. [text] itself where [isGrooveNameFree] says no.

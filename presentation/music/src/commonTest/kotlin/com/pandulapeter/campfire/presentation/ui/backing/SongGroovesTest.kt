@@ -20,11 +20,11 @@ import kotlin.test.assertTrue
 class SongGroovesTest {
 
     private val waltz = ChordProBacking.styleIn(
-        listOf("{x_campfire_groove: name=\"Waltz\" time=\"3/4\"}", "{x_campfire_track: kick: x . .}").joinToString("\n"),
+        listOf("{x_campfire_start_of_groove: label=\"Waltz\" time=\"3/4\"}", "{x_campfire_track: kick: x . .}").joinToString("\n"),
         "Waltz",
     )!!
     private val folk = ChordProBacking.styleIn(
-        listOf("{x_campfire_groove: name=\"Folk\"}", "{x_campfire_track: kick: x . x .}").joinToString("\n"),
+        listOf("{x_campfire_start_of_groove: label=\"Folk\"}", "{x_campfire_track: kick: x . x .}").joinToString("\n"),
         "Folk",
     )!!
     private val builtIns: List<Pair<String, BackingStyle>> = listOf("folk" to folk, "waltz" to waltz)
@@ -33,12 +33,15 @@ class SongGroovesTest {
     fun `a song’s grooves are its blocks and the built-ins it names by id besides its own of the meter by name`() {
         val text = listOf(
             "{x_campfire_backing: Kick}",
-            "{x_campfire_groove: name=\"Kick\"}",
+            "{x_campfire_start_of_groove: label=\"Kick\"}",
             "{x_campfire_track: kick: x . x .}",
-            "{x_campfire_groove: name=\"Pad\"}",
+            "{x_campfire_end_of_groove}",
+            "{x_campfire_start_of_groove: label=\"Pad\"}",
             "{x_campfire_track: pad: ~}",
-            "{x_campfire_groove: name=\"Slow\" time=\"3/4\"}",
+            "{x_campfire_end_of_groove}",
+            "{x_campfire_start_of_groove: label=\"Slow\" time=\"3/4\"}",
             "{x_campfire_track: pad: ~}",
+            "{x_campfire_end_of_groove}",
             "{start_of_grid: label=\"Verse\" x_campfire_backing=\"folk\"}",
             "| C . . . |",
             "{end_of_grid}",
@@ -73,8 +76,9 @@ class SongGroovesTest {
     fun `a groove renamed is renamed in its block and every grid and sung section naming it`() {
         val text = listOf(
             "{x_campfire_backing: Pad}",
-            "{x_campfire_groove: name=\"Pad\"}",
+            "{x_campfire_start_of_groove: label=\"Pad\"}",
             "{x_campfire_track: pad: ~}",
+            "{x_campfire_end_of_groove}",
             "{start_of_grid: label=\"Intro\" x_campfire_backing=\"Pad\"}",
             "| C . . . |",
             "{end_of_grid}",
@@ -91,10 +95,12 @@ class SongGroovesTest {
     fun `a groove cannot take a blank name or one another groove of the song holds`() {
         val text = listOf(
             "{x_campfire_backing: Pad}",
-            "{x_campfire_groove: name=\"Pad\"}",
+            "{x_campfire_start_of_groove: label=\"Pad\"}",
             "{x_campfire_track: pad: ~}",
-            "{x_campfire_groove: name=\"Kick\"}",
+            "{x_campfire_end_of_groove}",
+            "{x_campfire_start_of_groove: label=\"Kick\"}",
             "{x_campfire_track: kick: x . x .}",
+            "{x_campfire_end_of_groove}",
             "{start_of_grid: label=\"Intro\" x_campfire_backing=\"folk\"}",
             "| C . . . |",
             "{end_of_grid}",

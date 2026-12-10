@@ -44,8 +44,9 @@ class BackingLoopTest {
     fun `a style the text defines plays before a built-in of its name`() = runTest {
         val loop = loopOf(
             "{x_campfire_backing: rock}",
-            "{x_campfire_groove: name=\"rock\"}",
+            "{x_campfire_start_of_groove: label=\"rock\"}",
             "{x_campfire_track: pad: ~}",
+            "{x_campfire_end_of_groove}",
             *grid,
         )!!
         assertEquals(BackingStyleKind.CUSTOM, loop.styleKind)
@@ -56,8 +57,9 @@ class BackingLoopTest {
     fun `a style needing a newer version plays the automatic one and never a built-in of its name`() = runTest {
         val loop = loopOf(
             "{x_campfire_backing: rock}",
-            "{x_campfire_groove: name=\"rock\" requires=\"tuplets\"}",
+            "{x_campfire_start_of_groove: label=\"rock\" requires=\"tuplets\"}",
             "{x_campfire_track: pad: ~}",
+            "{x_campfire_end_of_groove}",
             *grid,
         )!!
         assertEquals(BackingStyleKind.AUTOMATIC, loop.styleKind)
@@ -187,10 +189,11 @@ class BackingLoopTest {
 
     private val drumsAndBass = arrayOf(
         "{x_campfire_backing: Beat}",
-        "{x_campfire_groove: name=\"Beat\"}",
+        "{x_campfire_start_of_groove: label=\"Beat\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_track: bass: R . 5 .}",
         "{x_campfire_track: pad: ~}",
+        "{x_campfire_end_of_groove}",
     )
 
     @Test
@@ -251,8 +254,9 @@ class BackingLoopTest {
     fun `sections and their passes play in the order the text writes them`() = runTest {
         val loop = loopOf(
             "{x_campfire_backing: Roots}",
-            "{x_campfire_groove: name=\"Roots\"}",
+            "{x_campfire_start_of_groove: label=\"Roots\"}",
             "{x_campfire_track: bass: R . . .}",
+            "{x_campfire_end_of_groove}",
             "{start_of_grid: label=\"Verse\"}",
             "|: C . . . | G . . . :|",
             "{end_of_grid}",
@@ -273,7 +277,7 @@ class BackingLoopTest {
     fun `a guitar plays the player’s shape for a chord and the capo raises it`() = runTest {
         val g = ChordProChords.parse("G")!!
         val pick = ChordVoicings.all(g, ChordTuning.GUITAR).first { it != ChordVoicings.default(g, ChordTuning.GUITAR) }
-        val text = arrayOf("{x_campfire_groove: name=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_backing: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
+        val text = arrayOf("{x_campfire_start_of_groove: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_backing: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
         val loop = loopOf(*text, storedShapes = mapOf(g.id to ChordVoicings.write(pick)), pitch = BackingPitch(shapeTransposition = 0, capo = 2))!!
         assertEquals(pick.soundingNotes(ChordTuning.GUITAR, capo = 2), loop.accompaniment.tracks.single().hits.first().hit.notes)
     }
@@ -284,7 +288,7 @@ class BackingLoopTest {
         val _ = runCatching {
             coroutineScope {
                 cancel()
-                loopOf("{x_campfire_groove: name=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_backing: Hit}", *grid)
+                loopOf("{x_campfire_start_of_groove: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_backing: Hit}", *grid)
                 isFinished = true
             }
         }
@@ -296,7 +300,7 @@ class BackingLoopTest {
         val g = ChordProChords.parse("G")!!
         val default = ChordVoicings.default(g, ChordTuning.GUITAR)!!
         val pick = ChordVoicings.all(g, ChordTuning.GUITAR).first { it != default }
-        val text = arrayOf("{x_campfire_groove: name=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_backing: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
+        val text = arrayOf("{x_campfire_start_of_groove: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_backing: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
         fun notesOf(loop: BackingLoop?) = loop!!.accompaniment.tracks.single().hits.first().hit.notes
         assertEquals(default.soundingNotes(ChordTuning.GUITAR, capo = 0), notesOf(loopOf(*text)))
         assertEquals(pick.soundingNotes(ChordTuning.GUITAR, capo = 0), notesOf(loopOf(*text, storedShapes = mapOf(g.id to ChordVoicings.write(pick)))))

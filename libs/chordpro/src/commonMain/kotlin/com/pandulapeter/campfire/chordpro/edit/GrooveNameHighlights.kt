@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 /**
  * Where a directive's value names a groove, so that the editor can tell such a name from a section's or a grid's, which
  * the same word may be (`{x_campfire_backing: Riff}` beside `{x_campfire_over: Riff}`): the value of the
- * `{x_campfire_backing}` line (in its `{meta}` spelling too), the name of an `{x_campfire_groove}` line, and every
+ * `{x_campfire_backing}` line (in its `{meta}` spelling too), the label of an `{x_campfire_start_of_groove}` line, and every
  * attribute the backing reader counts as a reference (an `x_campfire_backing` on any directive, the `backing` of an
  * `x_campfire_` one). Found by where the name is written, whether or not a groove answers to it.
  */
@@ -34,7 +34,7 @@ internal object GrooveNameHighlights {
         return when (name) {
             ChordProVocabulary.BACKING -> listOf(start until start + trimmed.length)
             ChordProVocabulary.META -> metaRangeIn(trimmed)?.let { listOf(start + it.first..start + it.last) }.orEmpty()
-            ChordProVocabulary.GROOVE -> listOfNotNull(BackingStyleLines.nameRangeOf(trimmed)?.let { start + it.first..start + it.last })
+            ChordProVocabulary.GROOVE_START -> listOfNotNull(BackingStyleLines.nameRangeOf(trimmed, BackingStyleLines.LABEL)?.let { start + it.first..start + it.last })
             else -> ChordProEnvironments.attributesOf(value)
                 .filter { it.value.isNotBlank() && (it.name == ChordProVocabulary.BACKING || (name.startsWith(CAMPFIRE_PREFIX) && it.name == ChordProVocabulary.OVER_BACKING)) }
                 .map { it.end - 1 - it.value.length until it.end - 1 }

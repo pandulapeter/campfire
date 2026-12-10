@@ -1,4 +1,5 @@
-{x_campfire_groove: name="Worship pad" time="4/4"}
+{x_campfire_start_of_groove: label="Worship pad" time="4/4"}
 {x_campfire_track: pad:  ~}
 {x_campfire_track: bass: R - - - - - - - | R - - - - - - -}
 {x_campfire_track: kick: x . . . . . . . | x . . . . . x .}
+{x_campfire_end_of_groove}

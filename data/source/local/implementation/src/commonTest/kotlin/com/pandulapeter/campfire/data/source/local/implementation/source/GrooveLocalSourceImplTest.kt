@@ -155,5 +155,5 @@ class GrooveLocalSourceImplTest {
         assertEquals(emptyMap(), localSource.loadGrooveFileSizes())
     }
 
-    private fun groove(name: String) = "{x_campfire_groove: name=\"$name\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n"
+    private fun groove(name: String) = "{x_campfire_start_of_groove: label=\"$name\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n"
 }

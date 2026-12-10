@@ -1,3 +1,4 @@
-{x_campfire_groove: name="Boom-chuck" time="4/4"}
+{x_campfire_start_of_groove: label="Boom-chuck" time="4/4"}
 {x_campfire_track: bass:   R . 5 .}
 {x_campfire_track: guitar: . x . x}
+{x_campfire_end_of_groove}

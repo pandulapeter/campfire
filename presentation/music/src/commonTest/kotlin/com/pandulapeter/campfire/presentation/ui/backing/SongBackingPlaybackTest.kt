@@ -38,8 +38,9 @@ class SongBackingPlaybackTest {
     private val text = listOf(
         "{title: Invented}",
         "{x_campfire_backing: Test}",
-        "{x_campfire_groove: name=\"Test\" time=\"4/4\"}",
+        "{x_campfire_start_of_groove: label=\"Test\" time=\"4/4\"}",
         "{x_campfire_track: bass: R . 5 .}",
+        "{x_campfire_end_of_groove}",
         "{start_of_grid: Verse}",
         "| C . . . | G . . . |",
         "{end_of_grid}",

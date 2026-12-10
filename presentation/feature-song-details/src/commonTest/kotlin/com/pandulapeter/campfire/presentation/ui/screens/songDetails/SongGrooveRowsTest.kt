@@ -27,10 +27,12 @@ class SongGrooveRowsTest {
     private val builtIns = listOf("folk" to folk)
     private val text = listOf(
         "{x_campfire_backing: Kick}",
-        "{x_campfire_groove: name=\"Kick\"}",
+        "{x_campfire_start_of_groove: label=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
-        "{x_campfire_groove: name=\"Pad\"}",
+        "{x_campfire_end_of_groove}",
+        "{x_campfire_start_of_groove: label=\"Pad\"}",
         "{x_campfire_track: pad: ~}",
+        "{x_campfire_end_of_groove}",
         "{start_of_grid: label=\"Verse\" x_campfire_backing=\"folk\"}",
         "| C . . . |",
         "{end_of_grid}",

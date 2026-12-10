@@ -54,7 +54,7 @@ class BackingSessionTest {
     }
 
     private fun songOf(vararg instruments: String, groove: String = "Rock") = (
-        listOf("{title: Song}", "{x_campfire_backing: $groove}", "{x_campfire_groove: name=\"$groove\" time=\"4/4\"}") +
+        listOf("{title: Song}", "{x_campfire_backing: $groove}", "{x_campfire_start_of_groove: label=\"$groove\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +
             listOf("{start_of_grid}", "| C . . . |", "{end_of_grid}")
         ).joinToString("\n")

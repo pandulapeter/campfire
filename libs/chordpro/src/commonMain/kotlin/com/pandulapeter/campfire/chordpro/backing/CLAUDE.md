@@ -34,28 +34,32 @@ body's start, and it splits no section wherever it stands.
   any `x_campfire_` directive's `backing` is a reference too (`grooveReferencesIn`, `GridSectionGrooves`), so a later
   version's (a tab's, a tune's) counts as playing its groove and follows its rename and removal. Several style blocks
   may stand in one file.
-- `{x_campfire_groove: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
-  line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
-  none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
-  value that is not all quoted attributes and has no `name` is the name, so `6=8 feel` and `Rock = Pop` stay names.
+- A style is a block: `{x_campfire_start_of_groove: label="…" time="3/4"}`, then every `{x_campfire_track}` and
+  `{x_campfire_fill}` line, wherever they stand, up to `{x_campfire_end_of_groove}`. A block left open ends at the next
+  start line or the text's end; an end line with no block open, and a track or fill line outside every block, belong to
+  none and are left alone (`ChordProProblems` marks the latter). The start line's value is attributes as ChordPro
+  writes them, a value quoted or bare (up to whitespace); a value that is not all quoted attributes and has no `label`
+  is the name, so `6=8 feel` and `Rock = Pop` stay names (`BackingStyleLines.attributesOf` takes the name's attribute,
+  since `{x_campfire_over}` reads its `name` the same way).
   `time` is the meter the pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or
   unreadable. `swing` is how far the off-beat steps are moved later, as a share of a triplet's delay (`swing="0.6"`, a
   decimal from 0 to 1, `BackingStyle.swing` in hundredths), written after `time` only where the style swings; one that
   is no such number is straight. Which steps are the off-beats is the arranger's (`ui/backing`'s `swungStepsOf`). Any other attribute (a later version's), and a bare word among them, is
   `BackingStyle.attributes`, as written: every writer and every copy writes it back. The line is rewritten only for a
-  changed meter, swing, or attributes, or a rename; every value the writer writes is quoted.
+  changed meter, swing, or attributes, or a rename; every value the writer writes is quoted. `{x_campfire_groove}` is no
+  part of the format yet, and nothing reads it.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track. Everything after the first `;` past the
   header is the track's attributes (`bass: R . 5 . ; octave="-1"`, `BackingTrack.attributes`): never steps, kept
   verbatim by every writer and copy, read by none in the first release.
 - Instruments are `BackingInstrument`'s ids, in any case (the specification lists them). Any other is kept as written
   and muted, as a version before the toms reads them. An id is one lowercase word, as `openhat`: a header's last word is
-  its instrument, and `fill` is never one.
-- **A fill** is a track whose header ends in `fill` (`kick fill:`, `rhythm guitar fill:`, `BackingTrack.isFill`): the
-  words before it are the header of the track it fills in for (`fills`), the last of them the instrument it plays. Its
-  first bar plays in a section's last bar in place of that track's (the arranger's rules, `ui/backing`). The model is
-  the reader's as before fills: name `kick`, instrument `fill`, so a reader that does not know fills plays the line as
-  a muted track of an unknown instrument and writes it back as it was.
+  its instrument (`kick fill:` is a track named `kick` of the unknown instrument `fill`).
+- **A fill** is a line of its own, `{x_campfire_fill: kick: x x X X}`, whose value is read as a track's
+  (`BackingTrackLines.read` with `isFill`): its header is the track it fills in for (`BackingTrack.isFill`, `fills`).
+  Its first bar plays in a section's last bar in place of that track's (the arranger's rules, `ui/backing`). Fill lines
+  are matched, kept, and moved among the track lines as tracks are, and share their steps column (the shorter directive
+  name padded).
 - `u` and `m` are lowercase only: `U` and `M` stay unknown, room for a later version. A reader before them kept them as
   steps it cannot read, which is how a later token reaches this one.
 - A known head followed by modifiers, each opening with one of `'` `^` `!` `?` `@` `>` (`x@60`, `X?`, `R'`), is
@@ -79,13 +83,13 @@ body's start, and it splits no section wherever it stands.
   one that does not is rewritten in its own column, and one left unmatched is dropped. The lines kept keep their places
   as a set, each place taking the line of the track the style's order puts there (an unchanged order moves nothing, a
   comment line among them stays), and a track left over goes in its column right after the line of the track before
-  it in the style, else before the first track line, else after the style line. An unchanged style is the text itself,
-  byte for byte.
-- `withStyleRenamed` rewrites the `name` of every style line of the name, where it stands (a bare-name line becomes
-  `name="…"`), so a shadowed one never takes the old name's place, and the `{x_campfire_backing}` line and every
+  it in the style, else before the first track line, else after the start line, so before the end line. A block left
+  open is rewritten left open. An unchanged style is the text itself, byte for byte.
+- `withStyleRenamed` rewrites the `label` of every start line of the name, where it stands (a bare-name line becomes
+  `label="…"`), so a shadowed one never takes the old name's place, and the `{x_campfire_backing}` line and every
   section's groove naming that style. A new name that is empty or already a
   style's changes nothing, so a rename never hides one style behind another.
-- `withoutStyle` takes out every style of the name (style and track lines), so a shadowed one never takes its place,
+- `withoutStyle` takes out every style of the name (start, track, and end lines), so a shadowed one never takes its place,
   and the `{x_campfire_backing}` line and sections' grooves naming it, so nothing falls to a built-in of that id by
   surprise. `withStyleReplaced` puts another style wherever one played, `withStyleReferenced` a built-in's id.
 - `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`); `atResolution`
@@ -93,33 +97,31 @@ body's start, and it splits no section wherever it stands.
   has one (`BackingRegridTest`), so the grid's steps per beat is written as steps and needs no attribute.
 - **Grooves are defined at the top**: read wherever they stand, but written where the placement is Campfire's after
   the directives the song opens with (its metadata, `{x_campfire_backing}`, and the grooves already there,
-  `ChordProHeaderLayout.headerEndIndex`), before the first section, a comment or a hidden grid opening it included. A
-  new style is one block (`linesOf`: the style line, then its tracks, steps in one column) written there, never after
-  the lyrics, unless that place would take another style's track lines (it then moves before that style's line) or
-  track lines of none (it moves after them); an edited style stays where it stands, so no unrelated edit moves a block.
-  Only the editor's prettify (`ChordProPrettifier`, through `withGroovesAtTop`, tested in `GroovePlacementTest`) moves
-  the blocks written further down up there, in their order.
+  `ChordProHeaderLayout.headerEndIndex`, which counts the end lines too), before the first section, a comment or a
+  hidden grid opening it included. A new style is one block (`linesOf`: the start line, its tracks with their steps in
+  one column, the end line) written there, never after the lyrics, unless that place is inside a block (one left open
+  reaches to the next start line), when it moves before that block's start line; an edited style stays where it stands,
+  so no unrelated edit moves a block. Only the editor's prettify (`ChordProPrettifier`, through `withGroovesAtTop`,
+  tested in `GroovePlacementTest`) moves the blocks written further down up there, in their order, closing one left
+  open so that it takes no line at its new place.
 
 ## Later versions
 
 The first release reads every file a version after it writes, so **an app never rewrites what it cannot fully read**.
 
-- An unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
-  `kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
-  track's (a refit fills it with holds, which cost a drum nothing).
+- An unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument plays
+  muted and is written back as it was, its steps moved by beats on a meter change as any track's (a refit fills it with
+  holds, which cost a drum nothing).
 - The model carries all of it, so a copy (a groove picked into a song, a song's groove offered in the picker) keeps it,
   a save over a groove file changes only the lines that differ (`withStyle` over the file's text, so a line of a later
   version beside the style stays), and only a style that `isFullyRead` is ever replaced by a built-in's id; an import
   tells grooves apart by it and by `linesBesideStyles`.
 - A style line's `requires="<feature>[,…]"` naming a feature this version does not know (`BackingStyle.KNOWN_FEATURES`,
-  none in the first release) makes the groove read only (`needsNewerVersion`): its lines are kept as `writtenLines`,
-  which every copy writes, `withStyle` never rewrites its block, a refit and a regrid leave it alone, and the player
+  none in the first release) makes the groove read only (`needsNewerVersion`): its lines are kept as `writtenLines`
+  (with an end line where the block was left open), which every copy writes, `withStyle` never rewrites its block, a refit and a regrid leave it alone, and the player
   plays the automatic style in its place.
 - A change that a reader of the first release could not degrade to "plays less, loses nothing" names a `requires`
   feature or takes a new directive name, which that reader ignores; there is no version number. Fills, the strum
   strokes, and swing were added so (`ChordProBackingFeelTest`).
-- The pre-release names (the specification's last section) are read as `x_campfire_groove` and `x_campfire_over`
-  (`ChordProVocabulary.preReleaseAliases`, applied where every directive name is read), never written: a line rewritten
-  takes the released name.
 - A style's parts and their chain were dropped (a section picks its groove): a file holding several style lines of one
   name plays the first, the rest kept, renamed, and removed with it.

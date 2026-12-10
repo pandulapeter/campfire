@@ -116,7 +116,7 @@ private fun backingContextOf(text: String, caret: Int, directive: ChordProCaretD
             else -> EditorCaretContext.SungOverLine
         }
         Kind.GROOVE -> if (isInPart && part == TIME_ATTRIBUTE) EditorCaretContext.Meter else EditorCaretContext.GrooveLine
-        Kind.TRACK -> ChordProCaretTracks.trackAt(text, caret).let { track ->
+        Kind.TRACK, Kind.FILL -> ChordProCaretTracks.trackAt(text, caret).let { track ->
             EditorCaretContext.TrackLine(instrument = track?.track?.kind, isFill = track?.track?.isFill != false)
         }
         Kind.TIME -> null

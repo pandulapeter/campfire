@@ -73,7 +73,7 @@ class SongBackingTextTest {
         val edited = BackingDraftText.withEditedStyle(opened, folk.copy(tracks = folk.tracks.take(1)))
         val saved = SongBackingText.savedTextOf(edited, builtIns, SongBackingText.builtInCopiesOf(song, builtIns))
         assertEquals(edited, saved)
-        assertTrue("x_campfire_groove" in saved)
+        assertTrue("x_campfire_start_of_groove" in saved)
     }
 
     @Test
@@ -117,7 +117,7 @@ class SongBackingTextTest {
         val song = withFolk("{title: Song}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "", "{start_of_grid: Chorus}", "| C . . . |", "{end_of_grid}")
         val picked = SongBackingText.withSectionGroove(song, environment = 1, groove = "Folk")
         assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(picked))
-        assertEquals(1, Regex("x_campfire_groove").findAll(picked).count())
+        assertEquals(1, Regex("x_campfire_start_of_groove").findAll(picked).count())
         assertEquals(folk.normalized(), BackingDraftReading(picked).grooveNamed("Folk"))
     }
 
@@ -126,7 +126,7 @@ class SongBackingTextTest {
         val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}")
         val picked = SongBackingText.withSectionGroove(song, environment = 0, groove = "folk")
         assertEquals(listOf("folk"), ChordProGridSections.groovesOf(picked))
-        assertFalse("x_campfire_groove" in picked)
+        assertFalse("x_campfire_start_of_groove" in picked)
     }
 
     @Test

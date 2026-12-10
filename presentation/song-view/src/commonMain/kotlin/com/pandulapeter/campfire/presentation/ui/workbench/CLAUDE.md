@@ -87,12 +87,12 @@ holds and hands the menu while Text is shown.
   is a silent row at the grid's resolution, disabled at eight tracks (`canAddTrack`; the screen's limit, not the
   format's: a style with more plays as written); a melodic track moved onto a drum strikes where it struck and rests where
   it held, a drum moved onto a melodic instrument keeps its hits as chords struck.
-- **A fill** (`kick fill:`) is a row of one bar right after its track, under the grid's first bar, headed "Kick fill"
-  (`trackNameOf`). A track's sheet switches it on (a copy of its first bar to start from, `withFill`) and off; a fill's
-  sheet has no instrument (its track's) and its Remove. Removing a track or moving it to another instrument takes its
-  fills along; the pattern's length leaves a fill one bar. A track of an instrument Campfire does not play is headed by
-  its header as written (a later version's `kick fill`), and its sheet keeps the instrument choices, so it stays
-  fixable. Its mix place is a track's: the places after it move with it.
+- **A fill** (`{x_campfire_fill: kick: …}`) is a row of one bar right after its track, under the grid's first bar,
+  headed "Kick fill" (`trackNameOf`). A track's sheet switches it on (a copy of its first bar to start from,
+  `withFill`) and off; a fill's sheet has no instrument (its track's) and its Remove. Removing a track or moving it to
+  another instrument takes its fills along; the pattern's length leaves a fill one bar. A track of an instrument
+  Campfire does not play is headed by its header as written (`kick fill`, a track named `kick` of the unknown instrument
+  `fill`), and its sheet keeps the instrument choices, so it stays fixable. Its mix place is a track's: the places after it move with it.
 - **Swing** (`SwingStepper`, the shared `Stepper`, beside the time signature pill): "Swing 60%", a tenth a press
   (`swingStepped`), reset to straight, written into the groove edited (`BackingStyle.swing`); a run of presses one undo
   step (`SwingSteps`). Shown only where the grid's resolution can swing (`canSwing`), folding away otherwise.

@@ -22,9 +22,10 @@ class TextHeardRangesTest {
 
     private val text = listOf(
         "{x_campfire_backing: Rock}",
-        "{x_campfire_groove: name=\"Rock\" time=\"4/4\"}",
+        "{x_campfire_start_of_groove: label=\"Rock\" time=\"4/4\"}",
         "{x_campfire_track: kick: x . x . x . x . | X . . . X . . .}",
         "{x_campfire_track: bass: R 5 R 5}",
+        "{x_campfire_end_of_groove}",
         "{start_of_grid: label=\"Verse\"}",
         "|: G | C :|",
         "{end_of_grid}",

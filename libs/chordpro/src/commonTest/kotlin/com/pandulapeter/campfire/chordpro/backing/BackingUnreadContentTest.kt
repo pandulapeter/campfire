@@ -18,10 +18,11 @@ import kotlin.test.assertTrue
 class BackingUnreadContentTest {
 
     private val groove = """
-        {x_campfire_groove: name="Later" time="4/4" humanize="0.2"}
+        {x_campfire_start_of_groove: label="Later" time="4/4" humanize="0.2"}
         {x_campfire_track: kick:   x . Q . x . x .}
         {x_campfire_track: bass:   R . . . 5 . . .}
         {x_campfire_track: sitar:  R . 5 . R . 5 . ; tone="drone"}
+        {x_campfire_end_of_groove}
     """.trimIndent()
 
     private val style = ChordProBacking.stylesIn(groove).single()
@@ -32,7 +33,7 @@ class BackingUnreadContentTest {
         assertTrue(read.tracks.any { track -> (track.pattern as BackingPattern.Steps).bars.flatten().contains(BackingStep.Unknown("Q")) })
         assertEquals("sitar", read.tracks.last().instrument)
         assertEquals("tone=\"drone\"", read.tracks.last().attributes)
-        assertTrue("humanize=\"0.2\"" in text.lines().first { "x_campfire_groove" in it })
+        assertTrue("humanize=\"0.2\"" in text.lines().first { "x_campfire_start_of_groove" in it })
     }
 
     @Test

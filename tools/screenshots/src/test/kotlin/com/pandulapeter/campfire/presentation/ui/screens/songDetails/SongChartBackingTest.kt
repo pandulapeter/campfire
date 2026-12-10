@@ -99,8 +99,9 @@ internal class SongChartBackingTest {
             {title: $TITLE}
             {artist: Campfire Tests}
             {time: 4/4}
-            {x_campfire_groove: name="$PAD"}
+            {x_campfire_start_of_groove: label="$PAD"}
             {x_campfire_track: pad: ~}
+            {x_campfire_end_of_groove}
 
             {start_of_grid: label="Intro"}
             | F . . . | Am . . . | G . |

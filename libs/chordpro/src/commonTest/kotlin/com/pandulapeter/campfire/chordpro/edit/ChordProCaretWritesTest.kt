@@ -38,7 +38,7 @@ class ChordProCaretWritesTest {
     fun `a value picked replaces the part the caret is in — the caret past its quote`() {
         assertEquals("{start_of_grid: label=\"A\" x_campfire_backing=\"funk\"¦}", value("{start_of_grid: label=\"A\" x_campfire_backing=\"fo¦lk\"}", "funk"))
         assertEquals("{x_campfire_over: name=\"Intro\" times=\"4\"¦}", value("{x_campfire_over: name=\"Intro\" times=\"¦\"}", "4"))
-        assertEquals("{x_campfire_groove: name=\"A\" time=\"6/8\"¦}", value("{x_campfire_groove: name=\"A\" time=\"¦4/4\"}", "6/8"))
+        assertEquals("{x_campfire_start_of_groove: label=\"A\" time=\"6/8\"¦}", value("{x_campfire_start_of_groove: label=\"A\" time=\"¦4/4\"}", "6/8"))
     }
 
     @Test
@@ -56,15 +56,15 @@ class ChordProCaretWritesTest {
 
     @Test
     fun `an attribute written is selected — one missing is added after the others`() {
-        assertEquals("{x_campfire_groove: name=\"A\" time=\"«6/8»\"}", attribute("{x_campfire_groove: name=\"A\" time=\"6/8\"}¦", "time"))
-        assertEquals("{x_campfire_groove: name=\"A\" future=\"1\" time=\"¦\"}", attribute("{x_campfire_groove: name=\"A\" future=\"1\"}¦", "time"))
-        assertEquals("{x_campfire_groove: name=\"A\" swing=\"«0.5»\"}", attribute("{x_campfire_groove: name=\"A\"}¦", "swing", default = "0.5"))
+        assertEquals("{x_campfire_start_of_groove: label=\"A\" time=\"«6/8»\"}", attribute("{x_campfire_start_of_groove: label=\"A\" time=\"6/8\"}¦", "time"))
+        assertEquals("{x_campfire_start_of_groove: label=\"A\" future=\"1\" time=\"¦\"}", attribute("{x_campfire_start_of_groove: label=\"A\" future=\"1\"}¦", "time"))
+        assertEquals("{x_campfire_start_of_groove: label=\"A\" swing=\"«0.5»\"}", attribute("{x_campfire_start_of_groove: label=\"A\"}¦", "swing", default = "0.5"))
     }
 
     @Test
     fun `a plain name is the name — and is written as an attribute before another is added`() {
-        assertEquals("{x_campfire_groove: «Driving rock»}", attribute("{x_campfire_groove: Driving rock}¦", "name"))
-        assertEquals("{x_campfire_groove: name=\"Driving rock\" time=\"¦\"}", attribute("{x_campfire_groove: Driving rock}¦", "time"))
+        assertEquals("{x_campfire_start_of_groove: «Driving rock»}", attribute("{x_campfire_start_of_groove: Driving rock}¦", "label"))
+        assertEquals("{x_campfire_start_of_groove: label=\"Driving rock\" time=\"¦\"}", attribute("{x_campfire_start_of_groove: Driving rock}¦", "time"))
         assertEquals("{x_campfire_over: name=\"Intro\" backing=\"¦\"}", attribute("{x_campfire_over: Intro}¦", "backing"))
         assertEquals("{x_campfire_over: «Intro»}", attribute("{x_campfire_over: Intro}¦", "name"))
     }

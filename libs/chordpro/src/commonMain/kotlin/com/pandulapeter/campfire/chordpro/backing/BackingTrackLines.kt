@@ -10,11 +10,12 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_FILL
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 
 /**
  * One track of a backing style, the value `<instrument>: <steps>` or `<name> <instrument>: <steps>` of an
- * `{x_campfire_track}` line, read and written, with the track's attributes after a `;` ([BackingTrack.attributes]). Reading is total, as the parser is: a token it cannot read is kept as [BackingStep.Unknown], and
+ * `{x_campfire_track}` line, or of an `{x_campfire_fill}` line for a fill ([BackingTrack.isFill]), read and written, with the track's attributes after a `;` ([BackingTrack.attributes]). Reading is total, as the parser is: a token it cannot read is kept as [BackingStep.Unknown], and
  * only a value opening with `#` or with no header before a colon is no track.
  */
 internal object BackingTrackLines {
@@ -22,7 +23,8 @@ internal object BackingTrackLines {
     private const val HEADER_END = ':'
     private const val BAR = '|'
     private const val STRUM = "strum"
-    private const val LINE_START = "{$BACKING_TRACK: "
+    private const val TRACK_LINE_START = "{$BACKING_TRACK: "
+    private const val FILL_LINE_START = "{$BACKING_FILL: "
     private const val LINE_END = "}"
     private const val ATTRIBUTES = ';'
 
@@ -46,15 +48,26 @@ internal object BackingTrackLines {
      * The track a track directive's [value] writes, or null where it writes none: read where [BackingTrackLayout] finds
      * its parts, so that what the editor marks is what plays.
      */
-    fun read(value: String?): BackingTrack? {
+    fun read(value: String?, isFill: Boolean): BackingTrack? {
         val layout = value?.let(BackingTrackLayout::of) ?: return null
         return BackingTrack(
             name = layout.name.joinToString(" ") { value.substring(it) }.takeIf { it.isNotEmpty() },
             instrument = value.substring(layout.instrument),
             pattern = if (layout.strum != null) BackingPattern.Strum else BackingPattern.Steps(layout.bars.map { bar -> bar.map { it.step } }),
             attributes = layout.attributes?.let { value.substring(it + 1).trim() },
+            isFill = isFill,
         )
     }
+
+    /** The track or fill [directive] writes, or null where it is neither line or writes none. */
+    fun read(directive: ChordProDirectives.Directive?): BackingTrack? = when (directive?.name) {
+        BACKING_TRACK -> read(directive.value, isFill = false)
+        BACKING_FILL -> read(directive.value, isFill = true)
+        else -> null
+    }
+
+    /** Whether a directive of [name] writes a track or a fill: a line of a groove block. */
+    fun isTrackLine(name: String?) = name == BACKING_TRACK || name == BACKING_FILL
 
     /**
      * The step [token] writes; a lowercase root is read as the root, so that a hand-written `r` is never unknown. A known
@@ -82,14 +95,16 @@ internal object BackingTrackLines {
     }
 
     /** Where [write] ends [track]'s header, its colon included: the narrowest column its steps can start at, less one. */
-    fun headerEnd(track: BackingTrack) = LINE_START.length + header(track).length
+    fun headerEnd(track: BackingTrack) = lineStart(track).length + header(track).length
 
     /** [track] as a line whose steps start at [column], or a space after the header where that does not fit. */
     fun write(track: BackingTrack, column: Int): String {
-        val start = LINE_START + header(track)
+        val start = lineStart(track) + header(track)
         val attributes = track.attributes?.let { " $ATTRIBUTES $it" }.orEmpty()
         return ((if (start.length < column) start.padEnd(column) else "$start ") + stepsText(track.pattern) + attributes).trimEnd() + LINE_END
     }
+
+    private fun lineStart(track: BackingTrack) = if (track.isFill) FILL_LINE_START else TRACK_LINE_START
 
     private fun header(track: BackingTrack) = listOfNotNull(track.name, track.instrument).joinToString(" ") + HEADER_END
 

@@ -62,6 +62,7 @@ internal object BackingNormalization {
             },
             // One line holds them, which a line break would end.
             attributes = track.attributes?.filterNot { it == '\n' || it == '\r' }?.trim(),
+            isFill = track.isFill,
         )
     }
 

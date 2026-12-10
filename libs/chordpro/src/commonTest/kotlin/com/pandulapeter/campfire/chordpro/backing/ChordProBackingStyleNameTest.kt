@@ -83,8 +83,9 @@ class ChordProBackingStyleNameTest {
         val start = "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"
         val text = listOf(
             "{x_campfire_backing: Funk}",
-            "{x_campfire_groove: name=\"Funk\"}",
+            "{x_campfire_start_of_groove: label=\"Funk\"}",
             "{x_campfire_track: kick: x . x .}",
+            "{x_campfire_end_of_groove}",
             start,
             "| G |",
             "{end_of_grid}",
@@ -93,7 +94,7 @@ class ChordProBackingStyleNameTest {
             ChordProBacking.withStyleName(text, "Rock"),
             ChordProBacking.withStyleName(text, null),
         ).forEach { edited -> assertEquals(listOf(start, "| G |", "{end_of_grid}"), edited.lines().takeLast(3)) }
-        assertEquals("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Soul\"}", ChordProBacking.withStyleRenamed(text, "Funk", "Soul").lines()[3])
+        assertEquals("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Soul\"}", ChordProBacking.withStyleRenamed(text, "Funk", "Soul").lines()[4])
         assertEquals("{start_of_grid: label=\"Chorus\"}", ChordProBacking.withoutStyle(text, "Funk").lines()[0])
     }
 
@@ -101,8 +102,9 @@ class ChordProBackingStyleNameTest {
     fun `a style line typed by hand is found and edited by the name it is read back with`() {
         val text = listOf(
             "{x_campfire_backing: Rock [live]}",
-            "{x_campfire_groove: name=\"Rock [live]\"}",
+            "{x_campfire_start_of_groove: label=\"Rock [live]\"}",
             "{x_campfire_track: kick: x . x .}",
+            "{x_campfire_end_of_groove}",
         ).joinToString("\n")
         val style = assertNotNull(ChordProBacking.styleIn(text, "Rock [live]"))
         val edited = ChordProBacking.withStyle(text, style.copy(tracks = style.tracks + BackingTrack(name = null, instrument = "snare", pattern = style.tracks.single().pattern)))

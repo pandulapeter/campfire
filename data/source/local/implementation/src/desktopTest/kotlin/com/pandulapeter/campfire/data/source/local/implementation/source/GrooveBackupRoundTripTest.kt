@@ -19,8 +19,8 @@ class GrooveBackupRoundTripTest {
     @Test
     fun `a backup restored into an empty library brings back every groove it listed`() = runBlocking {
         val (library, backup) = ImportApp().use { app ->
-            app.writeLibraryFile("grooves/folk.groove", "{x_campfire_groove: name=\"Folk\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n")
-            app.writeLibraryFile("grooves/untitled.groove", "{x_campfire_groove: name=\"\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n")
+            app.writeLibraryFile("grooves/folk.groove", "{x_campfire_start_of_groove: label=\"Folk\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n")
+            app.writeLibraryFile("grooves/untitled.groove", "{x_campfire_start_of_groove: label=\"\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n")
             app.writeLibraryFile("grooves/later.groove", "{x_campfire_rhythm: swing=\"60\"}\n")
             app.library() to app.exportLibrary()
         }

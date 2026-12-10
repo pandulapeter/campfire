@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.Written
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,10 +44,10 @@ class ChordProCaretTracksTest {
 
     @Test
     fun `a track added under a track has its bars of rests in its column`() {
-        val (text, caret) = caretIn("{x_campfire_groove: name=\"A\"}\n{x_campfire_track: kick: x . x . | x x}¦\n{x_campfire_track: hat: x x x x x x x x}")
+        val (text, caret) = caretIn("{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x . | x x}¦\n{x_campfire_track: hat: x x x x x x x x}")
         val written = ChordProCaretTracks.trackAdded(text, caret, "bass")!!
         assertEquals(
-            "{x_campfire_groove: name=\"A\"}\n{x_campfire_track: kick: x . x . | x x}\n{x_campfire_track: bass: . . . . | . .}\n{x_campfire_track: hat: x x x x x x x x}",
+            "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x . | x x}\n{x_campfire_track: bass: . . . . | . .}\n{x_campfire_track: hat: x x x x x x x x}",
             written.text,
         )
         assertEquals(written.text.indexOf("bass: ") + 6, written.selectionStart)
@@ -54,14 +55,24 @@ class ChordProCaretTracksTest {
 
     @Test
     fun `a track added from the groove line goes after its last track at its resolution`() {
-        val (text, caret) = caretIn("{x_campfire_groove: name=\"A\" time=\"3/4\"}¦\n{x_campfire_track: kick: x . . . . . | x . . . . .}\n\n{x_campfire_groove: B}")
+        val (text, caret) = caretIn(
+            "{x_campfire_start_of_groove: label=\"A\" time=\"3/4\"}¦\n{x_campfire_track: kick: x . . . . . | x . . . . .}\n{x_campfire_end_of_groove}\n\n{x_campfire_start_of_groove: B}",
+        )
         val written = ChordProCaretTracks.trackAdded(text, caret, "snare")!!
-        assertTrue("{x_campfire_track: kick: x . . . . . | x . . . . .}\n{x_campfire_track: snare: . . . . . . | . . . . . .}\n\n" in written.text)
+        assertTrue("{x_campfire_track: kick: x . . . . . | x . . . . .}\n{x_campfire_track: snare: . . . . . . | . . . . . .}\n{x_campfire_end_of_groove}\n" in written.text)
+    }
+
+    @Test
+    fun `a track added to a groove of no track goes between its start and end lines and never to a track outside it`() {
+        val (text, caret) = caretIn("{x_campfire_start_of_groove: A}¦\n{x_campfire_end_of_groove}\n{x_campfire_track: kick: x . x .}")
+        val written = ChordProCaretTracks.trackAdded(text, caret, "hat")!!
+        assertEquals("{x_campfire_start_of_groove: A}\n{x_campfire_track: hat: . . . . . . . .}\n{x_campfire_end_of_groove}\n{x_campfire_track: kick: x . x .}", written.text)
+        assertEquals(listOf("hat"), ChordProBacking.stylesIn(written.text).single().tracks.map { it.instrument })
     }
 
     @Test
     fun `the backing menu finds the groove the caret is in — else the first`() {
-        val text = "{x_campfire_groove: A}\n{x_campfire_track: kick: x .}\n\nWords\n{x_campfire_groove: B}\n{x_campfire_track: hat: x x x x}"
+        val text = "{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x .}\n\nWords\n{x_campfire_start_of_groove: B}\n{x_campfire_track: hat: x x x x}"
         assertEquals(text.indexOf("\n{x_campfire_track: hat"), ChordProCaretTracks.grooveLineFor(text, text.length))
         assertEquals(text.indexOf("\n{x_campfire_track: kick"), ChordProCaretTracks.grooveLineFor(text, text.indexOf("Words")))
         assertNull(ChordProCaretTracks.grooveLineFor("Words", 0))
@@ -74,12 +85,17 @@ class ChordProCaretTracksTest {
 
     @Test
     fun `a fill is added under its track once and found after`() {
-        val (text, caret) = caretIn("{x_campfire_groove: A}\n{x_campfire_track: rhythm guitar: x . u .}¦\n{x_campfire_track: kick: x}")
+        val (text, caret) = caretIn("{x_campfire_start_of_groove: A}\n{x_campfire_track: rhythm guitar: x . u .}¦\n{x_campfire_track: kick: x}\n{x_campfire_end_of_groove}")
         val added = ChordProCaretTracks.fillOf(text, caret)!!
-        assertEquals("{x_campfire_groove: A}\n{x_campfire_track: rhythm guitar: x . u .}\n{x_campfire_track: rhythm guitar fill: . . . .}\n{x_campfire_track: kick: x}", added.text)
+        assertEquals(
+            "{x_campfire_start_of_groove: A}\n{x_campfire_track: rhythm guitar: x . u .}\n{x_campfire_fill: rhythm guitar:  . . . .}\n" +
+                "{x_campfire_track: kick: x}\n{x_campfire_end_of_groove}",
+            added.text,
+        )
         val found = ChordProCaretTracks.fillOf(added.text, caret)!!
         assertEquals(added.text, found.text)
-        assertEquals(added.text.indexOf("fill: ") + 6, found.selectionStart)
+        assertEquals(added.text.indexOf(". . . ."), found.selectionStart)
+        assertNull(ChordProCaretTracks.fillOf(added.text, added.text.indexOf(". . . .")))
         assertTrue(ChordProCaretTracks.trackAt(added.text, caret)!!.hasFill)
     }
 }

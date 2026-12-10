@@ -67,7 +67,7 @@ internal class BackingTextTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(draftField() and hasText("{x_campfire_groove:", substring = true) and hasText(BackingDraftText.STARTING_GRID, substring = true))
+        onNode(draftField() and hasText("{x_campfire_start_of_groove:", substring = true) and hasText(BackingDraftText.STARTING_GRID, substring = true))
             .assertExists()
         assertTrue(isGone(Res.string.backing_groove) && isGone(Res.string.backing_chart), "Text still shows the Visual side's parts.")
         waitForLibrary { storedPreferences()["isBackingTextShown"]?.toString() == "true" }

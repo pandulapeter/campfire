@@ -1,6 +1,7 @@
-{x_campfire_groove: name="Keys ballad" time="4/4"}
+{x_campfire_start_of_groove: label="Keys ballad" time="4/4"}
 {x_campfire_track: keys: X . . . x . . .}
 {x_campfire_track: bass: R - - - - - 5 -}
 {x_campfire_track: kick: x . . . . . x .}
 {x_campfire_track: rim:  . . . . x . . .}
 {x_campfire_track: pad:  ~}
+{x_campfire_end_of_groove}

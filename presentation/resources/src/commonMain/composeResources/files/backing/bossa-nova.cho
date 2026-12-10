@@ -1,7 +1,8 @@
-{x_campfire_groove: name="Bossa nova" time="4/4"}
+{x_campfire_start_of_groove: label="Bossa nova" time="4/4"}
 {x_campfire_track: kick:       x . . x x . . x | x . . x x . . x}
 {x_campfire_track: rim:        x . . x . . x . | . . x . . x . .}
 {x_campfire_track: hat:        x x x x x x x x | x x x x x x x x}
 {x_campfire_track: bass:       R - . 5 5 - . R | R - . 5 5 - . R}
 {x_campfire_track: guitar:     x . x . . x . x | . x . x . . x .}
 {x_campfire_track: vibraphone: ~}
+{x_campfire_end_of_groove}

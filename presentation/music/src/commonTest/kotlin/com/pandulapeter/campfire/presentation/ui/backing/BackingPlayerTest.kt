@@ -46,9 +46,10 @@ class BackingPlayerTest {
         "{tempo: $tempo}",
         "{time: $time}",
         "{x_campfire_backing: Test}",
-        "{x_campfire_groove: name=\"Test\" time=\"$time\"}",
+        "{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_track: bass: R . 5 .}",
+        "{x_campfire_end_of_groove}",
         "{start_of_grid}",
         bars.joinToString(" | ", prefix = "| ", postfix = " |"),
         "{end_of_grid}",
@@ -268,8 +269,9 @@ class BackingPlayerTest {
     fun `an edit adding a bar to a chart under a longer pattern makes the loop the chart’s length`() = runTest(UnconfinedTestDispatcher()) {
         fun chart(vararg verse: String) = listOf(
             "{x_campfire_backing: Test}",
-            "{x_campfire_groove: name=\"Test\"}",
+            "{x_campfire_start_of_groove: label=\"Test\"}",
             "{x_campfire_track: kick: x . . . | . x . . | . . x . | . . . x | x . . . | . x . . | . . x . | . . . x}",
+            "{x_campfire_end_of_groove}",
             "{start_of_grid}",
             "| C . . . | G . . . |",
             "{end_of_grid}",

@@ -98,7 +98,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 
 - **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, its sections
   (labelled grids, played one after another by `backingLoopOf`, each in its own tempo and meter), and a style
-  of its own (`{x_campfire_backing}` naming the `{x_campfire_groove}` block), every write through `:libs:chordpro`
+  of its own (`{x_campfire_backing}` naming the `{x_campfire_start_of_groove}` block), every write through `:libs:chordpro`
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is
   replaced by the picked one wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A
@@ -167,7 +167,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   song's own style. The id is the file name and what `{x_campfire_backing}` stores: never renamed or reused.
 - **A built-in is permanent once released**: a song that names it by its id alone (one written so before, or saved as a
   song from the Backing screen) sounds as the app's copy does. Its
-  content never changes (only the shown `name` may); an improved one is a new id. `BuiltInBackingStylesTest` pins the
+  content never changes (only the shown `label` may); an improved one is a new id. `BuiltInBackingStylesTest` pins the
   released ids and a checksum of each file.
 - Adding a built-in means a file plus an entry in `ids` (and in the test's released lists once it ships);
   `BuiltInBackingStylesTest` refuses either alone.

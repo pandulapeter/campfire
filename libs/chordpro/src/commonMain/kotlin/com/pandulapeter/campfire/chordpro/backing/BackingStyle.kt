@@ -10,8 +10,9 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 /**
- * A backing style: the [tracks] that play along with a grid, as one `{x_campfire_groove}` line and the
- * `{x_campfire_track}` lines after it write them, named by its `name` attribute and written for a bar of [beats] beats
+ * A backing style: the [tracks] that play along with a grid, as one groove block writes them (an
+ * `{x_campfire_start_of_groove}` line, the `{x_campfire_track}` and `{x_campfire_fill}` lines after it, and an
+ * `{x_campfire_end_of_groove}` line), named by its `label` attribute and written for a bar of [beats] beats
  * of a [unit] note (its `time` attribute, as `{time}` writes one; 4/4 where it has none). See [ChordProBacking].
  *
  * @param swing How far the off-beat steps are moved later, in hundredths of the way to where a triplet would put them
@@ -22,8 +23,8 @@ package com.pandulapeter.campfire.chordpro.backing
  * @param attributes Every other item of the style line (a later version's attribute, a bare word among them), as written
  *   and in order: kept unread, and written back by every writer and every copy, so that no edit of this version destroys
  *   what a later one wrote.
- * @param writtenLines The lines the style is written as (its style line and its track lines, as the file holds them),
- *   kept only for a style that [needsNewerVersion], which every copy writes verbatim; null for any other.
+ * @param writtenLines The lines the style is written as (its start line, its track lines as the file holds them, and its
+ *   end line, written where the file left the block open), kept only for a style that [needsNewerVersion], which every copy writes verbatim; null for any other.
  */
 public data class BackingStyle(
     val name: String,
@@ -127,39 +128,34 @@ public data class BackingStyle(
  * @param attributes The track's own settings, everything after a ` ;` on its line (`bass: R . 5 . ; octave="-1"`), in
  *   ChordPro's `key="value"` form: room for a later version, which this one keeps verbatim and ignores; null where the
  *   line has no `;`. They are never steps, so they add none and change no bar's subdivision.
+ * @param isFill Whether the line is a fill (`{x_campfire_fill: kick: x x X X}`) rather than a track: its [name] and
+ *   [instrument] are then the header of the track it fills in for ([fills]). A fill is one bar, played in a section's last
+ *   bar before another section begins, in place of that track's bar.
  */
-public data class BackingTrack(val name: String?, val instrument: String, val pattern: BackingPattern, val attributes: String? = null) {
-
-    /**
-     * Whether the line is a fill (`kick fill:`, `rhythm guitar fill:`): a header whose last word is `fill`, the words
-     * before it the header of the track it fills in for ([fills]), the last of them the instrument it plays. A fill is one
-     * bar, played in a section's last bar before another section begins, in place of that track's bar; a reader that
-     * does not know it takes `fill` for an instrument it does not play, so it plays nothing there and keeps the line.
-     */
-    val isFill: Boolean get() = name != null && instrument.equals(FILL, ignoreCase = true)
-
-    /** The instrument the track is played on as written: a fill's is the last word of its [name], else [instrument]. */
-    val playedInstrument: String get() = if (isFill) name.orEmpty().substringAfterLast(' ') else instrument
+public data class BackingTrack(
+    val name: String?,
+    val instrument: String,
+    val pattern: BackingPattern,
+    val attributes: String? = null,
+    val isFill: Boolean = false,
+) {
 
     /** The instrument Campfire plays the track on, or null for one it does not know, whose track is muted. */
-    val kind: BackingInstrument? get() = BackingInstrument.of(playedInstrument)
+    val kind: BackingInstrument? get() = BackingInstrument.of(instrument)
 
     /** Whether this version reads every part of the track: an instrument it plays, steps it reads, and no [attributes]. */
     val isFullyRead: Boolean
         get() = attributes == null && kind != null && (pattern as? BackingPattern.Steps)?.bars.orEmpty().all { bar -> bar.all { it.isEditable } }
 
-    /** Whether this is a fill ([isFill]) of [track]: its header's words before `fill` are [track]'s whole header. */
+    /** Whether this is a fill ([isFill]) of [track]: its header is [track]'s, in any case. */
     public fun fills(track: BackingTrack): Boolean =
-        isFill && !track.isFill && name.equals(listOfNotNull(track.name, track.instrument).joinToString(" "), ignoreCase = true)
+        isFill && !track.isFill && instrument.equals(track.instrument, ignoreCase = true) && name.orEmpty().equals(track.name.orEmpty(), ignoreCase = true)
 
     public companion object {
 
-        /** The last word of a fill's header ([isFill]): a stored value, which no instrument id may ever be. */
-        public const val FILL: String = "fill"
-
         /** A fill ([isFill]) of [track], playing [pattern]. */
         public fun fillOf(track: BackingTrack, pattern: BackingPattern): BackingTrack =
-            BackingTrack(name = listOfNotNull(track.name, track.instrument).joinToString(" "), instrument = FILL, pattern = pattern)
+            BackingTrack(name = track.name, instrument = track.instrument, pattern = pattern, isFill = true)
     }
 }
 

@@ -23,7 +23,7 @@ class EditorCaretContextTest {
     private fun contextOf(marked: String, isBackingShown: Boolean = true, notation: ChordNotation = ChordNotation.STANDARD) =
         editorCaretContextOf(marked.replace("¦", ""), marked.indexOf('¦'), isBackingShown, notation)
 
-    private val groove = "{x_campfire_groove: name=\"Folk\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n{x_campfire_track: guitar: x x x}\n"
+    private val groove = "{x_campfire_start_of_groove: label=\"Folk\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n{x_campfire_track: guitar: x x x}\n"
 
     @Test
     fun `lyrics and an empty song give the content row`() {
@@ -49,8 +49,8 @@ class EditorCaretContextTest {
 
     @Test
     fun `a groove line gives its parts and its time its meters`() {
-        assertEquals(EditorCaretContext.GrooveLine, contextOf("{x_campfire_gro¦ove: name=\"Folk\" time=\"3/4\"}"))
-        assertEquals(EditorCaretContext.Meter, contextOf("{x_campfire_groove: name=\"Folk\" time=\"3/¦4\"}"))
+        assertEquals(EditorCaretContext.GrooveLine, contextOf("{x_campfire_start_of_gro¦ove: label=\"Folk\" time=\"3/4\"}"))
+        assertEquals(EditorCaretContext.Meter, contextOf("{x_campfire_start_of_groove: label=\"Folk\" time=\"3/¦4\"}"))
     }
 
     @Test
@@ -60,8 +60,8 @@ class EditorCaretContextTest {
 
     @Test
     fun `a track line gives its instrument and whether it is a fill`() {
-        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = false), contextOf("{x_campfire_groove: A}\n{x_campfire_track: kick: x ¦.}"))
-        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = true), contextOf("{x_campfire_groove: A}\n{x_campfire_track: kick fill: x ¦.}"))
+        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = false), contextOf("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x ¦.}"))
+        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = true), contextOf("{x_campfire_start_of_groove: A}\n{x_campfire_fill: kick: x ¦.}"))
     }
 
     @Test
@@ -85,7 +85,7 @@ class EditorCaretContextTest {
     @Test
     fun `the backing tracks switch off leaves the backing’s lines to the content row`() {
         assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_backing: F¦}", isBackingShown = false))
-        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_groove: A}\n{x_campfire_track: kick: x ¦.}", isBackingShown = false))
+        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x ¦.}", isBackingShown = false))
     }
 
     @Test

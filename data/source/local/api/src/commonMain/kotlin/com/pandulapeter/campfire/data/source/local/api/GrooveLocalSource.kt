@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.data.model.groove.Groove
 
 /**
  * The grooves of the library, `*.groove` files of one backing style each. A groove's text is ChordPro (the style's
- * `{x_campfire_groove}` line and its track lines), and its name is the style's `name` attribute, which this source reads
+ * `{x_campfire_start_of_groove}` block), and its name is the style's `label` attribute, which this source reads
  * and names the file by: callers hand over the text alone.
  */
 interface GrooveLocalSource {

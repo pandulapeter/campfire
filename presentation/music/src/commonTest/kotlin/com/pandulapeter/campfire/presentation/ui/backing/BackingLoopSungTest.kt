@@ -19,12 +19,15 @@ class BackingLoopSungTest {
 
     private val styles = arrayOf(
         "{x_campfire_backing: Kick}",
-        "{x_campfire_groove: name=\"Kick\"}",
+        "{x_campfire_start_of_groove: label=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
-        "{x_campfire_groove: name=\"Pad\"}",
+        "{x_campfire_end_of_groove}",
+        "{x_campfire_start_of_groove: label=\"Pad\"}",
         "{x_campfire_track: pad: ~}",
-        "{x_campfire_groove: name=\"Bass\"}",
+        "{x_campfire_end_of_groove}",
+        "{x_campfire_start_of_groove: label=\"Bass\"}",
         "{x_campfire_track: bass: R . . .}",
+        "{x_campfire_end_of_groove}",
     )
 
     @Test

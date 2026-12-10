@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 
 /**
- * The draft ([BackingDraftText]) as the Text view's two areas: the [groove], its grooves' lines (every
- * `{x_campfire_groove}` and `{x_campfire_track}` line, [ChordProBacking.grooveLineIndicesIn], and the blank lines standing
+ * The draft ([BackingDraftText]) as the Text view's two areas: the [groove], its grooves' lines (every groove block's
+ * start, track, fill, and end line, [ChordProBacking.grooveLineIndicesIn], and the blank lines standing
  * between two of them), and the [chart], every other line (the key, the tempo, the meter, the song's groove named, and the
  * grids), each in the draft's order. The stored draft stays one text; [join] puts the areas back together where
  * `:libs:chordpro` writes a new groove ([ChordProBacking.newGrooveLineIndexIn]), so a draft the app wrote splits and joins

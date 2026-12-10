@@ -165,8 +165,9 @@ internal object GridSectionGrooves {
 
     private val notReferencing = setOf(
         ChordProVocabulary.BACKING,
-        ChordProVocabulary.GROOVE,
+        ChordProVocabulary.GROOVE_START,
         ChordProVocabulary.BACKING_TRACK,
+        ChordProVocabulary.BACKING_FILL,
         ChordProVocabulary.OVER,
     )
 }

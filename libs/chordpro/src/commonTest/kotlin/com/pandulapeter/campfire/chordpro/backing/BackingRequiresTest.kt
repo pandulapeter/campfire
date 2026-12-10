@@ -21,9 +21,10 @@ import kotlin.test.assertTrue
 class BackingRequiresTest {
 
     private val lines = listOf(
-        "{x_campfire_groove: name=\"Later\" time=\"4/4\" requires=\"tuplets, velocity\"}",
+        "{x_campfire_start_of_groove: label=\"Later\" time=\"4/4\" requires=\"tuplets, velocity\"}",
         "{x_campfire_track: kick:   x . (x x x) .}",
         "{x_campfire_track: bass:    R . 5 .}",
+        "{x_campfire_end_of_groove}",
     )
     private val groove = lines.joinToString("\n")
     private val style = ChordProBacking.stylesIn(groove).single()
@@ -38,7 +39,7 @@ class BackingRequiresTest {
 
     @Test
     fun `a groove naming no feature is read as any other`() {
-        val plain = ChordProBacking.stylesIn("{x_campfire_groove: name=\"A\" requires=\"\"}\n{x_campfire_track: kick: x}").single()
+        val plain = ChordProBacking.stylesIn("{x_campfire_start_of_groove: label=\"A\" requires=\"\"}\n{x_campfire_track: kick: x}").single()
         assertFalse(plain.needsNewerVersion)
         assertNull(plain.writtenLines)
     }
@@ -67,12 +68,12 @@ class BackingRequiresTest {
     @Test
     fun `a copy of a groove needing a newer version under another name renames its style line alone`() {
         val renamed = ChordProBacking.linesOf(style.copy(name = "Kept"))
-        assertEquals(listOf("{x_campfire_groove: name=\"Kept\" time=\"4/4\" requires=\"tuplets, velocity\"}") + lines.drop(1), renamed)
+        assertEquals(listOf("{x_campfire_start_of_groove: label=\"Kept\" time=\"4/4\" requires=\"tuplets, velocity\"}") + lines.drop(1), renamed)
     }
 
     @Test
     fun `a groove needing a newer version written over one of its name replaces it whole`() {
-        val text = "{x_campfire_groove: name=\"Later\"}\n{x_campfire_track: pad: ~}\n{x_campfire_track: kick: x}"
+        val text = "{x_campfire_start_of_groove: label=\"Later\"}\n{x_campfire_track: pad: ~}\n{x_campfire_track: kick: x}"
         assertEquals(groove, ChordProBacking.withStyle(text, style))
     }
 

@@ -212,7 +212,7 @@ class BackingSession(
      * Makes the draft [text], a text its field came to hold otherwise (the song editor's undo or redo, or typing on its Text
      * pane), kept in step as [undo] keeps it; nothing where it holds that already. Only a step of the field's history
      * ([isHistoryMove]) keeps the session's mix in step with the tracks: typing passes through half-typed groove names and
-     * track lines (`name="Roc`), which would otherwise drop a groove's mutes and solos for good.
+     * track lines (`label="Roc`), which would otherwise drop a groove's mutes and solos for good.
      */
     fun follow(text: String, isHistoryMove: Boolean) {
         move(move = { draft.follow(text) }, breadcrumb = null, alignsMix = isHistoryMove)
