@@ -42,6 +42,14 @@
   (`SyncAreasWithDraft`). The playhead and the problems, read in the settled draft, are drawn in the field holding each. What is typed, written by a Shortcuts button, or replaced is read and heard once typing rests, the loop never
   stopping; a run of it is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named
   (`rememberChordProProblems`). Breadcrumbs: the search opened (which), the Shortcuts shown or hidden.
+- **From a song…** at the end of the Chart heading, on Visual and on Text (`ChartFromSongButton`, never on a song's own
+  pane): a sheet (`ChartSongPickerSheet`, the groove picker's search field and line, `CampfireListItem` rows) of the
+  library's songs holding a grid whose every grid is in the edited groove's meter (`ChartSong`, `Song.backingChart`,
+  read by the scan), by title, a search finding a title or an artist; a line says where none is, or none of the meter.
+  A pick replaces the draft's chart with the song's as a copy (`BackingDraftText.withChart`, tested: its key, else the
+  one inferred, tempo, meter, and grids as written, every grid shown and on the draft's groove; no lyric or groove of
+  the song's), one undo step, never confirmed, heard from the next beat; the song's groove stays, a groove only the
+  replaced sections played goes. Breadcrumbs: the picker opened, closed without a pick, a chart taken.
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`), fading only beside a tab
   without one; play and stop is the New button part, as the Metronome's.
 - **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): on Text first Find, Find and

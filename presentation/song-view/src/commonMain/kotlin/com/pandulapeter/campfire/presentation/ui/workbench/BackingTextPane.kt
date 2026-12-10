@@ -66,6 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
  *   never scrolled to, which would pull the field away from the caret.
  * @param userPreferences What the Shortcuts rows read the player's instrument from ([EditorToolbar]).
  * @param sheetMusicHeader The lines the rows' Sheet music button writes (`rememberSheetMusicHeader`).
+ * @param onChartFromSong Opens From a song… ([ChartFromSongButton], at the end of the Chart heading).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -80,6 +81,7 @@ internal fun BackingTextPane(
     playhead: TextPlayhead,
     userPreferences: UserPreferences?,
     sheetMusicHeader: List<String>,
+    onChartFromSong: (() -> Unit)?,
     contentPadding: PaddingValues,
 ) {
     SyncAreasWithDraft(editing = editing, draft = draft, onTyped = onTyped)
@@ -124,6 +126,7 @@ internal fun BackingTextPane(
                 isCompactTyping = isTypingInShortWindow,
                 problems = problems,
                 playhead = playhead,
+                action = onChartFromSong?.takeIf { area.area == BackingDraftAreas.Area.CHART }?.let { { ChartFromSongButton(onClick = it) } },
                 // Only the field at the bottom runs under the navigation bar and ends at the keyboard.
                 contentPadding = if (area.area == BackingDraftAreas.Area.CHART) contentPadding else contentPadding.only(start = true, end = true),
             )
@@ -157,11 +160,13 @@ private fun BackingTextAreaPart(
     isCompactTyping: Boolean,
     problems: () -> FieldProblems?,
     playhead: TextPlayhead,
+    action: (@Composable () -> Unit)?,
     contentPadding: PaddingValues,
 ) = BackingPart(
     modifier = modifier.then(if (isFolded) Modifier.clickable(onClick = area.typingRequest::request) else Modifier),
     title = stringResource(if (area.area == BackingDraftAreas.Area.GROOVE) Res.string.backing_groove else Res.string.backing_chart),
     contentPadding = contentPadding,
+    action = action,
 ) {
     val areaProblems = remember(problems, area) { derivedStateOf { problems()?.let { areaProblemsOf(it, area.area) } } }
     val search = area.search

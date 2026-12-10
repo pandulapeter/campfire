@@ -1876,6 +1876,10 @@
     <string name="backing_groove_songs_none_for_meter">Nessun ritmo delle canzoni è scritto in %1$s.</string>
     <string name="backing_groove_search">Trova un ritmo</string>
     <string name="backing_groove_no_search_results">Nessun ritmo corrisponde a questa ricerca.</string>
+    <string name="backing_chart_from_song">Da una canzone…</string>
+    <string name="backing_chart_from_song_title">Accordi da una canzone</string>
+    <string name="backing_chart_songs_empty">Nessuna canzone della libreria ha una griglia di accordi.</string>
+    <string name="backing_chart_songs_none_for_meter">Nessuna canzone ha gli accordi scritti in %1$s.</string>
     <string name="backing_save_as_new">Salva come nuovo…</string>
     <string name="backing_save_as_song">Salva come canzone…</string>
     <string name="backing_start_over">Ricomincia</string>

@@ -1876,6 +1876,10 @@
     <string name="backing_groove_songs_none_for_meter">Kein Rhythmus eines Liedes ist im %1$s-Takt geschrieben.</string>
     <string name="backing_groove_search">Rhythmus suchen</string>
     <string name="backing_groove_no_search_results">Kein Rhythmus passt zu dieser Suche.</string>
+    <string name="backing_chart_from_song">Aus einem Lied…</string>
+    <string name="backing_chart_from_song_title">Akkorde aus einem Lied</string>
+    <string name="backing_chart_songs_empty">Kein Lied der Bibliothek hat ein Akkordraster.</string>
+    <string name="backing_chart_songs_none_for_meter">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben.</string>
     <string name="backing_save_as_new">Als neu speichern…</string>
     <string name="backing_save_as_song">Als Lied speichern…</string>
     <string name="backing_start_over">Neu beginnen</string>

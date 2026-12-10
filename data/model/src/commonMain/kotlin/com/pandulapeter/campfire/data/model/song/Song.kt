@@ -114,6 +114,13 @@ data class Song(
      * from a file that holds a style line, so that the scan of every other file stays one walk.
      */
     val backingStyles: String? = null,
+    /**
+     * The song's chart as a text of its own (its key, its timing, and its grids as written, `:libs:chordpro`'s
+     * `ChordProChartCopy.chartOf`), or null where it holds no grid: what the Backing screen's From a song… offers and takes
+     * without reading every file again. Read in the scan only from a file naming a grid, so that the scan of every other
+     * file stays one walk.
+     */
+    val backingChart: String? = null,
 ) {
 
     /** Every library file the song keeps, its pictures and its attachments: what the pruning and sync keep for it. */

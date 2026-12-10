@@ -1876,6 +1876,10 @@
     <string name="backing_groove_songs_none_for_meter">Geen ritme van een liedje is in %1$s geschreven.</string>
     <string name="backing_groove_search">Een ritme zoeken</string>
     <string name="backing_groove_no_search_results">Geen ritme past bij deze zoekopdracht.</string>
+    <string name="backing_chart_from_song">Uit een liedje…</string>
+    <string name="backing_chart_from_song_title">Akkoorden uit een liedje</string>
+    <string name="backing_chart_songs_empty">Geen liedje in de bibliotheek heeft een akkoordenschema.</string>
+    <string name="backing_chart_songs_none_for_meter">Geen akkoorden van een liedje zijn in %1$s geschreven.</string>
     <string name="backing_save_as_new">Opslaan als nieuw…</string>
     <string name="backing_save_as_song">Opslaan als liedje…</string>
     <string name="backing_start_over">Opnieuw beginnen</string>

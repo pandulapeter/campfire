@@ -144,6 +144,19 @@ object BackingDraftText {
         groove.takeIf { it.isFullyRead }?.let(builtInIdOf)?.let { ChordProBacking.withStyleReferenced(written, groove.name, it) } ?: written
     }
 
+    /**
+     * [text] playing [chart] (a song's, `Song.backingChart`, its grids shown and naming no groove) in place of its own: the
+     * chart's key, tempo, meter, and grids, as a copy, under the song's groove [text] plays (its `{x_campfire_backing}`
+     * and its blocks, [BackingDraftAreas]); a groove only the replaced sections played goes ([withoutGroovesLeft]), and
+     * the key is named where the chart names none ([withKeyNamed]).
+     */
+    fun withChart(text: String, chart: String): String {
+        val reading = BackingDraftReading(text)
+        val named = ChordProBacking.withStyleName(chart, ChordProBacking.styleNameOf(reading.song.metadata))
+        val joined = BackingDraftAreas.join(BackingDraftAreas.split(text).groove, named)
+        return withKeyNamed(withoutGroovesLeft(text, joined))
+    }
+
     /** [text] with [style] written over its own copy of the style of that name, every other line kept as written. */
     fun withEditedStyle(text: String, style: BackingStyle) = ChordProBacking.withStyle(text, style)
 

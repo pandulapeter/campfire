@@ -15,12 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,9 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
@@ -61,7 +52,6 @@ import com.pandulapeter.campfire.presentation.ui.backing.grooveChoicesMatching
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.HideKeyboardWhenScrolledDown
-import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.ScrollToStartWhenChanged
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
@@ -69,13 +59,11 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedCh
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
-import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetContentScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.SheetFooterFrame
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.retainSheetContentHeight
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import org.jetbrains.compose.resources.painterResource
@@ -204,7 +192,7 @@ private fun BottomSheetContentScope.GroovePickerContent(
     var query by rememberSaveable { mutableStateOf("") }
     val sheet = this
     // A starting point is browsed for rather than searched for, so the keyboard stays away until the field is chosen.
-    GrooveSearchField(query = query, isFocused = onFromScratch == null, onQueryChange = { query = it })
+    GrooveSearchField(query = query, label = stringResource(Res.string.backing_groove_search), isFocused = onFromScratch == null, onQueryChange = { query = it })
     SheetFooterFrame(
         modifier = Modifier.weight(1f, fill = false).retainSheetContentHeight(contentPadding),
         isFooterShown = true,
@@ -233,29 +221,6 @@ private fun BottomSheetContentScope.GroovePickerContent(
             onFromScratch = onFromScratch,
             onPicked = onPicked,
             close = sheet::close,
-        )
-    }
-}
-
-/**
- * The search over the list, drawn and behaving as the tag sheet's field: outlined under its label, at that sheet's
- * margin and text size, taking the caret as the sheet opens.
- */
-@Composable
-private fun GrooveSearchField(query: String, isFocused: Boolean, onQueryChange: (String) -> Unit) {
-    val focusRequester = rememberFirstFieldFocusRequester(isFocused = isFocused)
-    val keyboardController = LocalSoftwareKeyboardController.current
-    ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = FIELD_MARGIN).padding(top = 8.dp).focusRequester(focusRequester),
-            value = query,
-            onValueChange = { onQueryChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
-            label = { Text(stringResource(Res.string.backing_groove_search)) },
-            trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { onQueryChange("") }),
-            singleLine = true,
-            // A style's name is as often no word of the keyboard's language, and autocorrect would make one of it.
-            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
         )
     }
 }
@@ -389,23 +354,12 @@ private fun emptyLineOf(tab: GroovePickerTab, isEmpty: Boolean, timeSignature: T
     }
 }
 
-@Composable
-private fun GroovePickerLine(modifier: Modifier = Modifier, text: String) = Text(
-    modifier = modifier.fillMaxWidth().padding(horizontal = FIELD_MARGIN, vertical = 8.dp),
-    text = text,
-    style = MaterialTheme.typography.bodyMedium,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)
-
 /** The tab of the groove the draft came from: a library groove's Yours, a song's style From songs, else Built-in. */
 private fun openingTabOf(choices: GrooveChoices?, style: BackingStyle?, origin: GrooveOrigin?) = when {
     origin is GrooveOrigin.Library -> GroovePickerTab.YOURS
     origin == null && choices?.fromSongs?.any { it.isPlayed(style, null) } == true -> GroovePickerTab.FROM_SONGS
     else -> GroovePickerTab.BUILT_IN
 }
-
-/** What the tag sheet keeps at either side of its field (`TextFieldBottomSheet`), kept here beside this one's. */
-private val FIELD_MARGIN = 24.dp
 
 private const val SONGS_GROOVE_KEY = "song"
 private const val FROM_SCRATCH_KEY = "scratch"

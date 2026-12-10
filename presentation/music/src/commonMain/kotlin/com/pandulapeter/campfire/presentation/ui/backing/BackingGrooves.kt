@@ -64,6 +64,23 @@ class BackingGrooves(
         builtIns?.let { grooveChoicesOf(builtIns = it, grooves = grooves.orEmpty(), songs = songs.values) }
     }.flowOn(Dispatchers.Default).asState(scope, null)
 
+    /**
+     * The songs whose chart From a song… offers ([chartSongsOf]), by title, null until worked out, off the main thread,
+     * from what the scan read of them (`Song.backingChart`), never by reading a file again.
+     */
+    val chartSongs: StateFlow<List<ChartSong>?> = songs.map { chartSongsOf(it.values, normalizeForSearch) }.flowOn(Dispatchers.Default).asState(scope, null)
+
+    /**
+     * From a song…'s pick: [song]'s chart in place of the draft's, as a copy ([BackingDraftText.withChart]), one undo step,
+     * heard from the next beat. A section's groove edited that the chart took away leaves the song's edited.
+     */
+    fun takeChart(song: ChartSong) {
+        val written = draft.update { BackingDraftText.withChart(it, song.chart) } ?: return
+        println("Backing chart taken from a song")
+        session.heard(written)
+        session.editedGroove.value?.let { edited -> if (edited !in draft.readingOf(written).referencedGrooves) session.edit(null) }
+    }
+
     private val _saving = MutableStateFlow<GrooveSaving?>(null)
 
     /** The question a save is waiting on, or null. */

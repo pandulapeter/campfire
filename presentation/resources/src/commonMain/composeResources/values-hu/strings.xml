@@ -1875,6 +1875,10 @@
     <string name="backing_groove_songs_none_for_meter">Egyik dal ritmusa sem %1$s ütemű.</string>
     <string name="backing_groove_search">Ritmus keresése</string>
     <string name="backing_groove_no_search_results">Egy ritmus sem felel meg a keresésnek.</string>
+    <string name="backing_chart_from_song">Dalból…</string>
+    <string name="backing_chart_from_song_title">Akkordok dalból</string>
+    <string name="backing_chart_songs_empty">A könyvtár egyik dalában sincs akkordtáblázat.</string>
+    <string name="backing_chart_songs_none_for_meter">Egyik dal akkordjai sem %1$s ütemben íródtak.</string>
     <string name="backing_save_as_new">Mentés újként…</string>
     <string name="backing_save_as_song">Mentés dalként…</string>
     <string name="backing_start_over">Újrakezdés</string>

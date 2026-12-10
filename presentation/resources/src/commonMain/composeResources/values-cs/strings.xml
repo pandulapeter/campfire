@@ -1932,6 +1932,10 @@
     <string name="backing_groove_songs_none_for_meter">Žádný rytmus písně není napsaný v taktu %1$s.</string>
     <string name="backing_groove_search">Najít rytmus</string>
     <string name="backing_groove_no_search_results">Tomuto hledání neodpovídá žádný rytmus.</string>
+    <string name="backing_chart_from_song">Z písně…</string>
+    <string name="backing_chart_from_song_title">Akordy z písně</string>
+    <string name="backing_chart_songs_empty">Žádná píseň v knihovně nemá akordovou mřížku.</string>
+    <string name="backing_chart_songs_none_for_meter">Žádné akordy písně nejsou napsané v taktu %1$s.</string>
     <string name="backing_save_as_new">Uložit jako nový…</string>
     <string name="backing_save_as_song">Uložit jako píseň…</string>
     <string name="backing_start_over">Začít znovu</string>

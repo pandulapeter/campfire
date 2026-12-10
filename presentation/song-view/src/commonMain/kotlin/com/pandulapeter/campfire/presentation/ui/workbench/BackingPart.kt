@@ -14,14 +14,18 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
@@ -30,13 +34,15 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 /**
  * One of the Visual side's parts, the groove, the tempo, or the chart, all on its one page: its [title] over its
  * [content], or the content alone where it has none, a title coming or going (the song editor's chart, once the song
- * holds a grid) folding in or out with its last words kept. None scrolls by itself: the page scrolls them all.
+ * holds a grid) folding in or out with its last words kept, and an [action] at its end where one is given (the chart's
+ * From a song…). None of the Visual page's scrolls by itself: the page scrolls them all.
  */
 @Composable
 internal fun BackingPart(
     modifier: Modifier = Modifier,
     title: String?,
     contentPadding: PaddingValues,
+    action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth()) {
     val layoutDirection = LocalLayoutDirection.current
@@ -48,15 +54,19 @@ internal fun BackingPart(
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        SettingsSectionTitle(
-            text = lastTitle[0],
-            contentPadding = PaddingValues(
-                start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
-                top = 16.dp,
-                bottom = 8.dp,
-            ),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SettingsSectionTitle(
+                modifier = Modifier.weight(1f),
+                text = lastTitle[0],
+                contentPadding = PaddingValues(
+                    start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                    end = if (action == null) contentPadding.calculateEndPadding(layoutDirection) + 16.dp else 0.dp,
+                    top = 16.dp,
+                    bottom = 8.dp,
+                ),
+            )
+            if (action != null) Box(modifier = Modifier.padding(end = contentPadding.calculateEndPadding(layoutDirection) + 8.dp)) { action() }
+        }
     }
     content()
 }

@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
  * keep their order, and the heading waits for a grid, the song's words being no chart; without the backing
  * ([isBackingShown]) nothing is lit, nothing playing, and no heading: the page is the song alone, with nothing of a chart
  * beside it to tell apart. The [lead] heads the sections: the song editor's offer of Chart
- * from chords.
+ * from chords. The Backing screen's heading ends in From a song… ([onFromSong], [ChartFromSongButton]); a song's has none.
  */
 @Composable
 internal fun BackingChartPart(
@@ -56,10 +56,12 @@ internal fun BackingChartPart(
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     lead: @Composable () -> Unit,
+    onFromSong: (() -> Unit)?,
 ) = BackingPart(
     modifier = modifier,
     title = if (isBackingShown && (!isSong || reading.sectionGrooves.isNotEmpty())) stringResource(Res.string.backing_chart) else null,
     contentPadding = contentPadding,
+    action = onFromSong?.let { { ChartFromSongButton(onClick = it) } },
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val loop by player.loop.collectAsStateWithLifecycle()

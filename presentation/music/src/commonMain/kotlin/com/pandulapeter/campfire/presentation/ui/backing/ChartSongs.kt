@@ -1,0 +1,56 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+
+/**
+ * A song the Backing screen's From a song… offers: its title and artist, its chart as the scan read it
+ * ([Song.backingChart]), and the meters its grids play in ([meters]).
+ */
+class ChartSong(
+    val fileName: String,
+    val title: String,
+    val artist: String,
+    val chart: String,
+    val meters: Set<TimeSignature>,
+) {
+
+    /** Whether every grid of the chart plays in [timeSignature], so that the groove edited, written for it, plays them all. */
+    fun fits(timeSignature: TimeSignature) = meters.all { it == timeSignature }
+}
+
+/**
+ * The songs of [songs] holding a chart (`Song.backingChart`, read by the scan, so no file is read again), by title as
+ * [normalize] gives it, each with the meters of its grids as the draft would read them.
+ */
+fun chartSongsOf(songs: Collection<Song>, normalize: (String) -> String): List<ChartSong> = songs.mapNotNull { song ->
+    song.backingChart?.let { chart ->
+        val reading = BackingDraftReading(chart)
+        ChartSong(
+            fileName = song.fileName,
+            title = song.title,
+            artist = song.artist,
+            chart = chart,
+            meters = reading.sectionTimings.indices.mapTo(mutableSetOf()) { reading.timeSignatureOf(it) },
+        )
+    }
+}.sortedWith(compareBy<ChartSong> { normalize(it.title) }.thenBy { normalize(it.artist) })
+
+/**
+ * The [songs] a search for [query] finds: those whose title or artist holds it, both compared as [normalize] gives them,
+ * as the groove picker's search compares. A blank query finds every one.
+ */
+fun chartSongsMatching(songs: List<ChartSong>, query: String, normalize: (String) -> String): List<ChartSong> {
+    val normalizedQuery = normalize(query)
+    if (normalizedQuery.isEmpty()) return songs
+    return songs.filter { normalizedQuery in normalize(it.title) || normalizedQuery in normalize(it.artist) }
+}

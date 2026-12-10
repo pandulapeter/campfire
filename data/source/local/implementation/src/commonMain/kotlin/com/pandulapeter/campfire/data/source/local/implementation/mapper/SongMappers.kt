@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProDuration
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProChartCopy
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
@@ -64,6 +65,7 @@ internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song
         sortTitle = summary.metadata.sortTitle?.takeIf { it.isNotBlank() },
         sortArtist = summary.metadata.sortArtist?.takeIf { it.isNotBlank() },
         backingStyles = backingStylesOf(text),
+        backingChart = if (ChordProChartCopy.mayHoldGrid(text)) ChordProChartCopy.chartOf(text, key) else null,
     )
 }
 

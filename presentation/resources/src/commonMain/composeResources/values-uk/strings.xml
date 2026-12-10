@@ -1939,6 +1939,10 @@
     <string name="backing_groove_songs_none_for_meter">Жоден ритм пісні не написаний у розмірі %1$s.</string>
     <string name="backing_groove_search">Знайти ритм</string>
     <string name="backing_groove_no_search_results">Жоден ритм не відповідає цьому пошуку.</string>
+    <string name="backing_chart_from_song">З пісні…</string>
+    <string name="backing_chart_from_song_title">Акорди з пісні</string>
+    <string name="backing_chart_songs_empty">Жодна пісня бібліотеки не має сітки акордів.</string>
+    <string name="backing_chart_songs_none_for_meter">Жодні акорди пісні не написані в розмірі %1$s.</string>
     <string name="backing_save_as_new">Зберегти як новий…</string>
     <string name="backing_save_as_song">Зберегти як пісню…</string>
     <string name="backing_start_over">Почати спочатку</string>

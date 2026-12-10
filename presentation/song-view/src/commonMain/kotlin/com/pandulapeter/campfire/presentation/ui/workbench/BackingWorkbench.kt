@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
@@ -102,6 +103,9 @@ fun BackingWorkbench(
     val style = reading.grooveNamed(editedGroove)
     val grid = remember(style) { style?.let(::stepGridOf) }
     val textEditing = if (isTextShown) rememberBackingTextEditing(draft) else null
+    // From a song… is the groovebox's: a song's chart is the song itself.
+    var isChartSongPickerShown by remember { mutableStateOf(false) }
+    val onChartFromSong = remember(isSong) { if (isSong) null else ({ isChartSongPickerShown = true }) }
     Column(
         // A backing is played along with, both hands on the instrument, as a click is.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
@@ -137,6 +141,7 @@ fun BackingWorkbench(
                     playhead = rememberTextPlayhead(settled = reading, player = player),
                     userPreferences = preferences,
                     sheetMusicHeader = rememberSheetMusicHeader(key = reading.namedKey, time = reading.song.metadata.time),
+                    onChartFromSong = onChartFromSong,
                     contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 )
             } else {
@@ -157,10 +162,29 @@ fun BackingWorkbench(
                     contentPadding = contentPadding,
                     chartLead = chartLead,
                     grooveFold = grooveFold,
+                    onChartFromSong = onChartFromSong,
                 )
             }
         }
     }
+    if (isChartSongPickerShown) ChartSongPickerHost(
+        grooves = grooves,
+        timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature,
+        onDismiss = { isChartSongPickerShown = false },
+    )
+}
+
+/** [ChartSongPickerSheet] over the library's songs holding a chart, a pick taken into the groovebox's draft. */
+@Composable
+private fun ChartSongPickerHost(grooves: BackingGrooves, timeSignature: TimeSignature, onDismiss: () -> Unit) {
+    val songs by grooves.chartSongs.collectAsStateWithLifecycle()
+    ChartSongPickerSheet(
+        songs = songs,
+        timeSignature = timeSignature,
+        normalizeForSearch = grooves.normalizeForSearch,
+        onPicked = grooves::takeChart,
+        onDismiss = onDismiss,
+    )
 }
 
 /**
@@ -187,6 +211,7 @@ private fun BackingVisualPage(
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit,
     grooveFold: GrooveFold?,
+    onChartFromSong: (() -> Unit)?,
 ) = Column(
     modifier = Modifier
         .fillMaxSize()
@@ -228,6 +253,7 @@ private fun BackingVisualPage(
         userPreferences = userPreferences,
         contentPadding = contentPadding.only(start = true, end = true),
         lead = chartLead,
+        onFromSong = onChartFromSong,
     )
 }
 

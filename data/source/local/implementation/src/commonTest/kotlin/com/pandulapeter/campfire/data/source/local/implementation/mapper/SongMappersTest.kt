@@ -91,6 +91,14 @@ internal class SongMappersTest {
         assertNull(song(fileName = "a.cho", text = "{title: A}\n{x_campfire_backing: rock}\n[G]La").backingStyles)
     }
 
+    @Test
+    fun `a song’s chart is carried only from a file holding a grid`() {
+        val text = "{title: A}\n{key: G}\n{start_of_grid: Intro}\n| G . . . |\n{end_of_grid}\n[G]La"
+
+        assertEquals("{key: G}\n\n{start_of_grid: Intro}\n| G . . . |\n{end_of_grid}\n", song(fileName = "a.cho", text = text).backingChart)
+        assertNull(song(fileName = "a.cho", text = "{title: A}\n[G]La").backingChart)
+    }
+
     private fun song(fileName: String, text: String) = StoredFileInfo(name = fileName, size = 0, lastModified = 0)
         .toSong(ChordProParser.summarize(text), text)
 }

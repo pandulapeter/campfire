@@ -156,6 +156,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   the problems; `join` writes the groove's lines into the chart where `:libs:chordpro` writes a new groove
   (`newGrooveLineIndexIn`). A draft the app writes splits and joins back unchanged; one whose grooves a hand scattered
   comes back with them at the top on its next typing.
+- **A song's chart taken** (`withChart`, `BackingGrooves.takeChart`, offered by `chartSongs`, `chartSongsOf`, tested):
+  the song's chart as the scan copied it (`Song.backingChart`, `ChordProChartCopy`) in place of the draft's, under the
+  draft's song groove and its blocks, through `withoutGroovesLeft`; a section's groove edited that went leaves the song's
+  edited.
 
 ## The built-in styles
 

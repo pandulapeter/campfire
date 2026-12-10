@@ -1876,6 +1876,10 @@
     <string name="backing_groove_songs_none_for_meter">Κανένας ρυθμός τραγουδιού δεν είναι γραμμένος σε %1$s.</string>
     <string name="backing_groove_search">Εύρεση ρυθμού</string>
     <string name="backing_groove_no_search_results">Κανένας ρυθμός δεν ταιριάζει με αυτή την αναζήτηση.</string>
+    <string name="backing_chart_from_song">Από τραγούδι…</string>
+    <string name="backing_chart_from_song_title">Συγχορδίες από τραγούδι</string>
+    <string name="backing_chart_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει πλέγμα συγχορδιών.</string>
+    <string name="backing_chart_songs_none_for_meter">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s.</string>
     <string name="backing_save_as_new">Αποθήκευση ως νέου…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>

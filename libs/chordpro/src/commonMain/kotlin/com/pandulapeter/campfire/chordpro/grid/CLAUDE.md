@@ -188,6 +188,12 @@ each lyric line, annotations and a chord row's marks dropped, and makes a sectio
 (`NewGridSection.rows`), each chord its bars, written in every one. A chord written again on the next line stays a bar of
 its own. `sectionAt` finds the section at a caret (its environment, else its paragraph) for the editor.
 
+## Copying a chart
+
+`ChordProChartCopy.chartOf` copies a song's chart out of it for the Backing screen (scanned once into `Song.backingChart`):
+the key given, the timing in force at the first grid, then each grid as written after the `{tempo}` and `{time}` lines
+between it and the one before, shown and naming no groove, one left open closed; nothing else of the song.
+
 ## Suggesting chords
 
 `ChordSuggestions` lists the chords a sheet of the Visual pane or the chord lane offers first, from the blocks and grids
