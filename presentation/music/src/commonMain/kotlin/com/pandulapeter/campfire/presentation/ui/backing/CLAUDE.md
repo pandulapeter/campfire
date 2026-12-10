@@ -158,7 +158,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   typing up to its rest is one undo step; any other edit, an undo, or a redo settles the draft at once.
 - **The Text view's two areas** (`BackingDraftAreas`, tested): `split` puts every groove and track line (and the blank
   lines between two of them) in the groove's, every other line in the chart's, with a line mapping for the playhead and
-  the problems; `join` writes the groove's lines into the chart where `:libs:chordpro` writes a new groove
+  the problems (`rangeIn`) and back for the Shortcuts rows' caret (`offsetInDraft`); `join` writes the groove's lines into the chart where `:libs:chordpro` writes a new groove
   (`newGrooveLineIndexIn`). A draft the app writes splits and joins back unchanged; one whose grooves a hand scattered
   comes back with them at the top on its next typing.
 - **A song's chart taken** (`withChart`, `BackingGrooves.takeChart`, offered by `chartSongs`, `chartSongsOf`, tested):

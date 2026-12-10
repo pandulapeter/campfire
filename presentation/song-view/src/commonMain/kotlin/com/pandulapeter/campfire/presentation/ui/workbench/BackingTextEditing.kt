@@ -24,15 +24,17 @@ import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
 
 /**
  * The Text side's editing, the song editor's own parts over the draft's two fields ([groove], [chart], the draft's
- * `BackingDraftAreas`): their searches, the Shortcuts rows and whether they are folded away, and which field is the
- * [active] one, the one that last held the caret (the groove's at first), which the rows, the search, and the formatting
- * keys act on. Held by the workbench rather than by [BackingTextPane], since the screen's menu, which stands in the
+ * `BackingDraftAreas`): their searches, the Shortcuts rows and whether they are folded away, the [whole] draft the rows
+ * act on (each write landing in the field it belongs to), and which field is the [active] one, the one that last held the
+ * caret (the chart's at first: the song's header and its sections, what the rows' first buttons write), which the search
+ * and the formatting keys act on. Held by the workbench rather than by [BackingTextPane], since the screen's menu, which stands in the
  * pinned row above the pane, opens the search and folds the rows; the menu is handed it only while Text is shown.
  */
 @Stable
 class BackingTextEditing internal constructor(
     internal val groove: BackingTextArea,
     internal val chart: BackingTextArea,
+    internal val whole: BackingWholeDraft,
     activeArea: MutableState<BackingDraftAreas.Area>,
     areShortcutsShown: MutableState<Boolean>,
 ) {
@@ -80,13 +82,15 @@ internal fun rememberBackingTextEditing(draft: String): BackingTextEditing {
     val areas = remember { BackingDraftAreas.split(draft) }
     val groove = rememberBackingTextArea(area = BackingDraftAreas.Area.GROOVE, text = areas.groove)
     val chart = rememberBackingTextArea(area = BackingDraftAreas.Area.CHART, text = areas.chart)
-    val activeArea = rememberSaveable { mutableStateOf(BackingDraftAreas.Area.GROOVE) }
+    val activeArea = rememberSaveable { mutableStateOf(BackingDraftAreas.Area.CHART) }
+    val whole = rememberBackingWholeDraft(groove = groove, chart = chart, activeArea = activeArea)
     val isSmallScreen = rememberEditorKeyboard().isSmallScreen
     val areShortcutsShown = rememberSaveable { mutableStateOf(!isSmallScreen) }
-    return remember(groove, chart) {
+    return remember(groove, chart, whole) {
         BackingTextEditing(
             groove = groove,
             chart = chart,
+            whole = whole,
             activeArea = activeArea,
             areShortcutsShown = areShortcutsShown,
         )

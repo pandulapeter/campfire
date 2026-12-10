@@ -18,7 +18,9 @@ heading over the song's words, and nothing lit; with them on, the Chart heading 
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
 song editor's field, Shortcuts rows, and search (`ui/chordProField`, `ui/chordProToolbar`, `ui/chordProSearch`) over the
 draft's two areas (a `BackingTextArea` each), whose state (`BackingTextEditing`, the active area among it) the workbench
-holds and hands the menu while Text is shown.
+holds and hands the menu while Text is shown. The rows read and write the whole draft (`BackingWholeDraft`: an unshown
+field of the two joined, with the active field's caret), whatever they write split back into the fields, the caret
+going to the field holding it, so a header line or a groove lands where it belongs.
 
 - **Song details' groove sheet** (`SongGrooveSheet`, its rules in `ui/screens/songDetails/CLAUDE.md`) is built of the
   same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and

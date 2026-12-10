@@ -99,4 +99,19 @@ class BackingDraftAreasTest {
         assertNull(areas.rangeIn(Area.CHART, padRange))
         assertNull(areas.rangeIn(Area.CHART, 0..padAt))
     }
+
+    @Test
+    fun `an offset of either area maps into the draft as a range of the draft maps back into it`() {
+        val twoGrooves = BackingDraftText.withSectionGroove(starting, environment = 0, style = pad)
+        val scattered = "{tempo: 90}\n\n{start_of_grid}\n| G |\n{end_of_grid}\n\n{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n{x_campfire_end_of_groove}\n"
+        listOf(twoGrooves, scattered).forEach { draft ->
+            val areas = BackingDraftAreas.split(draft)
+            Area.entries.forEach { area ->
+                (0..areas.textOf(area).length).forEach { offset ->
+                    val inDraft = areas.offsetInDraft(area, offset)
+                    assertEquals(offset until offset, areas.rangeIn(area, inDraft until inDraft), "$area $offset")
+                }
+            }
+        }
+    }
 }

@@ -30,6 +30,8 @@ class BackingDraftAreas private constructor(
     private val draftLineStarts: IntArray,
     private val grooveLineStarts: IntArray,
     private val chartLineStarts: IntArray,
+    private val grooveDraftLines: IntArray,
+    private val chartDraftLines: IntArray,
 ) {
 
     enum class Area { GROOVE, CHART }
@@ -50,21 +52,34 @@ class BackingDraftAreas private constructor(
         return if (last < first) null else first..last
     }
 
+    /**
+     * The draft's offset of [offset] in [area]'s text, the inverse of [rangeIn]: the column it stands at in the area's line
+     * holding it, in the draft's line that area line came from. The draft's start where the area holds no line: the Text
+     * view's Shortcuts rows read the whole draft with the caret of the field that last held it.
+     */
+    fun offsetInDraft(area: Area, offset: Int): Int {
+        val starts = if (area == Area.GROOVE) grooveLineStarts else chartLineStarts
+        if (starts.isEmpty()) return 0
+        val line = lineAt(starts, offset.coerceAtLeast(0))
+        val draftLine = (if (area == Area.GROOVE) grooveDraftLines else chartDraftLines)[line]
+        return draftLineStarts[draftLine] + (offset - starts[line]).coerceAtLeast(0)
+    }
+
     private fun offsetIn(area: Area, offset: Int): Int? {
         if (offset < 0) return null
-        val line = lineAt(offset)
+        val line = lineAt(draftLineStarts, offset)
         if (areaOfLine[line] != area) return null
         val starts = if (area == Area.GROOVE) grooveLineStarts else chartLineStarts
         return starts[indexInArea[line]] + (offset - draftLineStarts[line])
     }
 
-    /** The draft's line holding [offset], the last one whose start is not after it. */
-    private fun lineAt(offset: Int): Int {
+    /** The line of [lineStarts] holding [offset], the last one whose start is not after it. */
+    private fun lineAt(lineStarts: IntArray, offset: Int): Int {
         var low = 0
-        var high = draftLineStarts.lastIndex
+        var high = lineStarts.lastIndex
         while (low < high) {
             val middle = (low + high + 1) / 2
-            if (draftLineStarts[middle] <= offset) low = middle else high = middle - 1
+            if (lineStarts[middle] <= offset) low = middle else high = middle - 1
         }
         return low
     }
@@ -97,6 +112,8 @@ class BackingDraftAreas private constructor(
                 draftLineStarts = lineStartsOf(lines),
                 grooveLineStarts = lineStartsOf(grooveText),
                 chartLineStarts = lineStartsOf(chartText),
+                grooveDraftLines = lines.indices.filter { isGroove[it] }.toIntArray(),
+                chartDraftLines = lines.indices.filter { !isGroove[it] }.toIntArray(),
             )
         }
 

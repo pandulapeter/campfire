@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -29,9 +30,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -39,14 +43,17 @@ import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_title
 import com.pandulapeter.campfire.presentation.resources.song_editor_show_shortcuts
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -162,13 +169,52 @@ internal class BackingTextTest {
         val title = hasText(string(Res.string.song_editor_insert_title)) and hasClickAction()
         if (onAllNodes(title).fetchSemanticsNodes().isEmpty()) openMenuEntry(Res.string.song_editor_show_shortcuts)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+        // Pressed with no field touched: the header lines are the chart's, whichever field last held the caret.
         tap(title)
         waitForLibrary { storedBackingDraft()?.contains("{title:") == true }
+        onNode(hasText(string(Res.string.song_editor_insert_tempo)) and hasClickAction() and !hasAnyAncestor(isPopup())).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        waitForLibrary { storedBackingDraft()?.let { it.occurrencesOf("{title:") == 1 && it.occurrencesOf("{tempo:") == 1 } == true }
+        assertEquals(1, fieldText(draftField()).occurrencesOf("{title:"))
+        assertEquals(1, fieldText(draftField()).occurrencesOf("{tempo:"))
+        assertTrue("{title:" !in fieldText(grooveField()) && "{tempo:" !in fieldText(grooveField()), "A header line was written into the groove's field.")
 
         openMenuEntry(Res.string.song_editor_find)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun `a section’s groove line in Chart offers the draft’s own grooves`() = runAppTest {
+        openBacking()
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        showShortcuts()
+        val groove = BackingDraftReading(storedBackingDraftOrStarting()).style!!.name
+        val offered = hasText(groove) and hasClickAction() and !hasAnyAncestor(isPopup())
+        assertTrue(onAllNodes(offered).fetchSemanticsNodes().isEmpty(), "The groove was offered before the caret was on a groove line.")
+        val chart = fieldText(draftField()).replace("{start_of_grid}", "{start_of_grid}\n$GROOVE_LINE")
+        onNode(draftField()).performTextReplacement(chart)
+        onNode(draftField()).performTextInputSelection(TextRange(chart.indexOf(GROOVE_LINE) + GROOVE_LINE.length - 1))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offered).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `Backing’s New groove from Chart writes the new groove into the Groove field`() = runAppTest {
+        openBacking()
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        showShortcuts()
+        onNode(draftField()).performTextInputSelection(TextRange(0))
+        waitForIdle()
+        // The rows' Backing menu, past the window's edge in a row that scrolls sideways; the screen's own tab is a radio button.
+        onNode(hasText(string(Res.string.backing)) and hasClickAction() and !SemanticsMatcher.keyIsDefined(SemanticsProperties.Role)).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        tap(hasText(string(Res.string.backing_new_groove)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText(grooveField()).occurrencesOf("{x_campfire_start_of_groove:") == 2 }
+        assertTrue("{x_campfire_start_of_groove:" !in fieldText(draftField()), "A groove was written into the chart's field.")
+        waitForLibrary { storedBackingDraft()?.let { it.occurrencesOf("{x_campfire_start_of_groove:") == 2 && it.occurrencesOf("{x_campfire_groove:") == 1 } == true }
     }
 
     @Test
@@ -213,6 +259,21 @@ internal class BackingTextTest {
         tap(hasText(string(title)) and hasClickAction() and hasAnyAncestor(isPopup()))
     }
 
+    /** Unfolds the Shortcuts rows where a window as small as a phone's starts them folded. */
+    private fun AppTestScope.showShortcuts() {
+        val title = hasText(string(Res.string.song_editor_insert_title)) and hasClickAction()
+        if (onAllNodes(title).fetchSemanticsNodes().isEmpty()) openMenuEntry(Res.string.song_editor_show_shortcuts)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun AppTestScope.storedBackingDraftOrStarting() = storedBackingDraft() ?: viewModel.metronomeController.backingDraft.current!!
+
+    private fun AppTestScope.fieldText(field: SemanticsMatcher) = onNode(field).fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+
+    private fun String.occurrencesOf(part: String) = windowed(part.length).count { it == part }
+
+    private fun grooveField() = hasSetTextAction() and hasText("{x_campfire_start_of_groove:", substring = true)
+
     private fun AppTestScope.fieldPixels() = onNode(draftField()).captureToImage().toPixelMap()
 
     private fun AppTestScope.characterWidth() = mutableListOf<TextLayoutResult>()
@@ -247,5 +308,6 @@ internal class BackingTextTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CARET_COLUMNS = 4
+        const val GROOVE_LINE = "{x_campfire_groove: }"
     }
 }

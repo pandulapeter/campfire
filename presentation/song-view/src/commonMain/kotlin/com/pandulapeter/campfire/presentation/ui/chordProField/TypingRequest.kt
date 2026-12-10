@@ -26,17 +26,19 @@ import kotlinx.coroutines.flow.MutableSharedFlow
  * down, the only other way to bring it up is a tap on the field, which puts the caret where the tap landed and so
  * throws away the selection that was made to be typed over. The keyboard is asked for even where the field has the
  * focus already, since one the user put away does not come back with the focus; on the desktop it asks for nothing.
+ * The field is asked for as the request is made ([fieldFocusRequester]): the Backing screen's Text view's whole draft
+ * names the field its write will land in.
  */
 @Stable
 class TypingRequest(
-    private val fieldFocusRequester: FocusRequester,
+    private val fieldFocusRequester: () -> FocusRequester,
     private val keyboardController: SoftwareKeyboardController?,
 ) {
     private val revealRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val reveals: Flow<Unit> = revealRequests
 
     fun request() {
-        fieldFocusRequester.requestFocus()
+        fieldFocusRequester().requestFocus()
         keyboardController?.show()
         reveal()
     }
@@ -50,5 +52,5 @@ class TypingRequest(
 @Composable
 fun rememberTypingRequest(fieldFocusRequester: FocusRequester): TypingRequest {
     val keyboardController = LocalSoftwareKeyboardController.current
-    return remember(fieldFocusRequester, keyboardController) { TypingRequest(fieldFocusRequester, keyboardController) }
+    return remember(fieldFocusRequester, keyboardController) { TypingRequest({ fieldFocusRequester }, keyboardController) }
 }

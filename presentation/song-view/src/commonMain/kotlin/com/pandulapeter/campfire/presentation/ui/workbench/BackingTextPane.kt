@@ -51,7 +51,8 @@ import com.pandulapeter.campfire.presentation.ui.components.only
  * (`BackingDraftAreas`, kept in step by [SyncAreasWithDraft]), each under its heading ([BackingPart]) and scrolling by
  * itself, sharing the height, under the editor's Shortcuts rows ([EditorToolbar]), with its highlighting, its arrow
  * keys, its pasting of chord sheets, its Find and Find and replace ([EditorSearchSheet]), and its keys: the search's, the
- * formatting's, and undo and redo. The rows, the search, and the formatting keys act on the field that last held the
+ * formatting's, and undo and redo. The rows act on the whole draft ([BackingWholeDraft]), every write split back into
+ * the field it belongs to, the caret following it; the search and the formatting keys on the field that last held the
  * caret ([BackingTextEditing.active]). While the keyboard is up only that field is shown, the other folded to its
  * heading, which brings the caret back into it: the smallest phone has no room for two fields over the keyboard. The
  * draft is the one history, so Ctrl / Cmd + Z, Shift + Z, and Y step the draft's ([onUndo], [onRedo]) from either field,
@@ -91,7 +92,6 @@ internal fun BackingTextPane(
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = editing::foldShortcuts)
     // A draft is a file, read from the left in every language, as the step grid and the chart are.
     val textDirection = remember { mutableStateOf(WritingDirection.LEFT_TO_RIGHT) }
-    val active = editing.active
     val folded = editing.activeArea.takeIf { isKeyboardVisible }?.let { if (it == BackingDraftAreas.Area.GROOVE) BackingDraftAreas.Area.CHART else BackingDraftAreas.Area.GROOVE }
     Column(
         // Heard along the focus path, so while the caret is in a field, which the rows' buttons never take it from.
@@ -105,14 +105,14 @@ internal fun BackingTextPane(
         AnimatedVisibility(visible = editing.areShortcutsShown) {
             EditorToolbar(
                 modifier = Modifier.padding(top = SHORTCUTS_TOP_GAP),
-                textFieldState = active.textFieldState,
+                textFieldState = editing.whole.state,
                 contentPadding = contentPadding.only(start = true, end = true),
                 userPreferences = userPreferences,
                 // The draft is a file's text, in the letters a file is written in whatever the reader's notation.
                 notation = UserPreferences.Notation.STANDARD,
                 sheetMusicHeader = sheetMusicHeader,
                 imagePick = null,
-                typingRequest = active.typingRequest,
+                typingRequest = editing.whole.typingRequest,
             )
         }
         listOf(editing.groove, editing.chart).forEach { area ->
