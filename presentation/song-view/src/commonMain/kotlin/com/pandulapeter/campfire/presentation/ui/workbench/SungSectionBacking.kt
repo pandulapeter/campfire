@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
-import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,8 +29,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungChoicesOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
 
 /**
- * What plays under the lyric section [lyric] on its Visual sheet ([SungSectionContent]), its groove pill opening the
- * song's grooves, the sheets song details opens ([LocalSongGrooveOpener]). Every pick is written into the draft's text as
+ * What plays under the lyric section [lyric] on its Visual sheet ([SungSectionContent]), its groove picked from the
+ * groove chip on its head. Every pick is written into the draft's text as
  * it is when the edit runs ([changeText]), the section found again by its index there. Bars of its own writes a grid before the section, which then stands one part
  * further on, so the sheet is moved along with it ([onOwnBars]).
  */
@@ -45,7 +43,6 @@ internal fun SungSectionBacking(
     changeText: (edit: (String) -> String) -> Unit,
     onOwnBars: () -> Unit,
 ) {
-    val opener = LocalSongGrooveOpener.current
     val backing = sungBackingOf(lyric, lane)
     val ordinal = backing.ordinal
     val label = sungPartLabelOf(songParts, lyric.section)
@@ -54,7 +51,6 @@ internal fun SungSectionBacking(
         grid = backing.grid?.let { lane.sections[it].environment },
         times = backing.times,
         writtenTimes = backing.writtenTimes,
-        groove = backing.groove,
         canHaveOwnBars = lyric.lines.isNotEmpty(),
         onSungOver = { choice ->
             println("Backing part sung over: ${if (choice == null) "none" else if (choice.matchingTimes != null) "matching" else "other"}")
@@ -66,7 +62,6 @@ internal fun SungSectionBacking(
                 changeText { current -> ChordProSungSections.withSungTimes(current, ordinal, times) }
             }
         },
-        onGrooveClicked = { if (ordinal != null) opener?.openGrooves(BackingPlace.Sung(ordinal)) },
         onOwnBars = {
             val sections = ChordProOwnGrids.sharingChordsWith(reading.lyricSections, lyric)
             println("Backing part given bars of its own: ${sections.size} parts sung over them")

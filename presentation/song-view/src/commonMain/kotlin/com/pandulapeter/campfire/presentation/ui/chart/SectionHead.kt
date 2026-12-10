@@ -148,8 +148,8 @@ internal fun SectionHead(
         modifier = modifier.weight(1f, fill = !hasControls || isNarrow),
         title = title,
         passes = passes,
-        // The groove chip names it.
-        groove = groove.takeUnless { hasControls && !isHidden },
+        // The groove chip names it, and a hidden grid's is named by the chips of the parts played over it.
+        groove = groove.takeUnless { hasControls },
         timing = timing,
         litPass = litPass,
         isLit = isLit,

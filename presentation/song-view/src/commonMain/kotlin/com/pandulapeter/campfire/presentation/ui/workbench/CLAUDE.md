@@ -40,21 +40,21 @@ going to the field holding it, so a header line or a groove lands where it belon
   the page. Under the transport, always shown whole (nothing folds), the song's card (`songInfo`, the preview's
   `SongInfoCard`, one line opening the About the song sheet, whose Song defaults edit the key, capo, tempo, and time
   signature, so the page has no Tempo part or
-  time signature pill of its own), then the Groove part (`SongGroovePart`): the song's groove on a `GroovePill` opening
-  the groove sheet on it. From `WindowSize.EXPANDED`, with the backing shown, the card and the groove's editor in place
+  time signature pill of its own), then the Groove part (`SongGroovePart`): a row of the song's grooves, a `GroovePill`
+  each (the song's first, "Automatic" where it names none), opening the groove sheet on it, then New groove. From `WindowSize.EXPANDED`, with the backing shown, the card and the groove's editor in place
   of the pill (`SongGroovePanel`: the groove sheet's `BackingEditedGroove` and `StartingPointControls` on the pane's own
   session, titled by the groove with its rename and Remove, which parts play it under its chips, the groove heard shown
   while the backing plays until the panel is touched) are a pinned side panel's at the
   end edge (`SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under the
   transport, and the song scrolls beside it from the top, its sections' drag scrolling the song alone; crossing the width
-  travels in stages (`SongPanelMotion`). A section's
-  sheet's groove pill (`SectionSheetHost`, `SungSectionBacking`) opens the song's grooves, as a section's groove chip
-  does on song details; the Backing screen's opens the library's picker (`SectionGroovePicker`).
+  travels in stages (`SongPanelMotion`). A song's part picks its groove from the groove chip on its head alone, its
+  sheet offering none; the Backing screen's section sheet has a groove pill opening the library's picker
+  (`SectionGroovePicker`).
 
 - **One place names the groove**: the Backing screen's groove part is headed Groove alone, its style pill naming the
   groove (`*` beside it while it differs from the version picked or saved); the groove sheet's title names it, no
   heading under it. Every pill that changes a groove (the style pill, Starting point, a section's groove pill, the Visual
-  pane's song groove) is a `GroovePill` (`ui/groovePicker`), led by the groove mark song details' chips carry.
+  pane's song grooves) is a `GroovePill` (`ui/groovePicker`), led by the groove mark song details' chips carry.
 
 ## The step grid
 
@@ -153,7 +153,7 @@ going to the field holding it, so a header line or a groove lands where it belon
   player: every edit is written into the draft's text (`LaneEdits`), the bar lit is the beat's. A song is
   `VisualSongHost` instead (`ui/visual`'s song and sheets: `VisualSectionSheetHost`, `LyricChordSheetHost`, Add line,
   and the grids' sheets, a grid's Move moving the part holding it), its lyric sections' backing `SungSectionBacking`
-  (its groove pill opening the song's grooves); Bars of its own moves the open sheet one part on, past the grid
+  (its times; its groove is the head's chip's); Bars of its own moves the open sheet one part on, past the grid
   it wrote. The song follows the backing as song details does, through a `LocalGridBacking` read off the draft
   (`visualGridBackingOf`, `ui/visual`'s rules).
 - **A section's meter is its own** (`BackingDraftReading.timeSignatureOf`): its groove picker and a sung section's (its

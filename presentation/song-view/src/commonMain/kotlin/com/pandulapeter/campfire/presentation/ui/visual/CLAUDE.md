@@ -42,8 +42,10 @@ workbench's `VisualSongHost`.
   song from its first bar on the pane's transport (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or
   moving there where it plays, and the chip naming the groove the part plays (filled where it is its own), which opens
   song details' sheet of the song's grooves for it (`LocalSongGrooveOpener`), so which part plays which groove is read
-  off the page and its groove is two presses away. No grey groove line then. A hidden grid has the play button alone. In
-  a window under 600 dp they take a line of their own under the pill, so that the name is not cut short. It all stops
+  off the page and its groove is two presses away; no grey groove line on the Visual pane's heads, a hidden grid's
+  groove being named by the chips of the parts played over it, and no groove pill in a part's sheet. A hidden grid has
+  the play button alone. In a window under 600 dp they take a line of their own under the pill, so that the name is not
+  cut short. It all stops
   with the pane.
 - **The backing is followed as song details follows it** (`songView`'s `BackingFollower`, provided by `VisualSongHost`
   over `visualGridBackingOf`), however it was started: the part heard shows stop and its pill fills, the chord and the

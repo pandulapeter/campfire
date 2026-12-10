@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -19,8 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
-import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars_description
@@ -37,14 +34,12 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 /**
  * What a lyric section's sheet on the editor's Visual pane says of its backing: **Sung over** (No backing first, then
  * the grids it can be sung over, those its chords match first and saying so), and while it is sung over one, its
- * **Times** (Automatic first, naming the passes its chords take, then the counts a grid section offers) and its
- * **Groove** (a pill naming the directive's own, or the grid's, opening the
- * caller's picker); then **Bars of its own** where it has chords. Every pick is written at once and heard from the next
- * beat.
+ * **Times** (Automatic first, naming the passes its chords take, then the counts a grid section offers; its groove is
+ * picked from the groove chip on its head); then **Bars of its own** where it has chords. Every pick is written at once
+ * and heard from the next beat.
  *
  * @param grid The environment of the grid it is sung over, or null for none.
  * @param times The passes of it that play; [writtenTimes] its directive's `times`, null where it writes none.
- * @param groove The groove its directive names, or null where it plays its grid's.
  */
 @Composable
 internal fun SungSectionContent(
@@ -52,17 +47,15 @@ internal fun SungSectionContent(
     grid: Int?,
     times: Int,
     writtenTimes: Int?,
-    groove: String?,
     canHaveOwnBars: Boolean,
     onSungOver: (SungChoice?) -> Unit,
     onTimesChanged: (Int?) -> Unit,
-    onGrooveClicked: () -> Unit,
     onOwnBars: () -> Unit,
 ) = Column {
     SettingsSectionTitle(text = stringResource(Res.string.backing_sung_over_title))
     SungOverChoices(choices = choices, grid = grid, onSungOver = onSungOver)
     AnimatedVisibility(visible = grid != null) {
-        SungPlaying(times = times, writtenTimes = writtenTimes, groove = groove, onTimesChanged = onTimesChanged, onGrooveClicked = onGrooveClicked)
+        SungTimes(times = times, writtenTimes = writtenTimes, onTimesChanged = onTimesChanged)
     }
     if (canHaveOwnBars) {
         SettingsMessage(modifier = Modifier.padding(top = 16.dp), text = stringResource(Res.string.backing_own_bars_description))
@@ -98,14 +91,12 @@ private fun SungOverChoices(
     }
 }
 
-/** The passes of the grid played in a row, automatic (null) or written, and the groove it plays in. */
+/** The passes of the grid played in a row, automatic (null) or written. */
 @Composable
-private fun SungPlaying(
+private fun SungTimes(
     times: Int,
     writtenTimes: Int?,
-    groove: String?,
     onTimesChanged: (Int?) -> Unit,
-    onGrooveClicked: () -> Unit,
 ) = Column {
     SettingsSectionTitle(text = stringResource(Res.string.backing_section_times))
     SegmentedChoice(
@@ -113,14 +104,6 @@ private fun SungPlaying(
             passChoicesOf(writtenTimes ?: 1).map { count -> count to count.toString() },
         selected = writtenTimes ?: AUTOMATIC_TIMES,
         onSelected = { picked -> picked.takeUnless { it == AUTOMATIC_TIMES }.let { if (it != writtenTimes) onTimesChanged(it) } },
-    )
-    val grooveTitle = stringResource(Res.string.backing_groove)
-    SettingsSectionTitle(text = grooveTitle)
-    GroovePill(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        text = groove ?: stringResource(Res.string.backing_bars_groove),
-        onClickLabel = grooveTitle,
-        onClick = onGrooveClicked,
     )
 }
 

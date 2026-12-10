@@ -15,11 +15,11 @@ import com.pandulapeter.campfire.chordpro.grid.LyricSection
 /**
  * What a lyric section's row says plays under it: the lane's section at [grid] (its index among [ChordLane.sections]),
  * null for no backing (none named, or a name no grid answers to), [times] passes of it in a row ([LyricSection.times]),
- * [writtenTimes] being its directive's `times`, null where it writes none and plays as many as its chords take, in
- * [groove] where its directive names one; [ordinal] names its play while it is heard.
+ * [writtenTimes] being its directive's `times`, null where it writes none and plays as many as its chords take; [ordinal]
+ * names its play while it is heard.
  */
 @Immutable
-data class SungBacking(val grid: Int?, val times: Int, val writtenTimes: Int?, val groove: String?, val ordinal: Int?)
+data class SungBacking(val grid: Int?, val times: Int, val writtenTimes: Int?, val ordinal: Int?)
 
 /** What plays under [lyric], as its row says it ([SungBacking]), on [lane]. */
 fun sungBackingOf(lyric: LyricSection, lane: ChordLane): SungBacking {
@@ -29,7 +29,6 @@ fun sungBackingOf(lyric: LyricSection, lane: ChordLane): SungBacking {
         grid = grid,
         times = if (sungOver == null) 1 else lyric.times,
         writtenTimes = sungOver?.times,
-        groove = sungOver?.groove,
         ordinal = sungOver?.ordinal,
     )
 }

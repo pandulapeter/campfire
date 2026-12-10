@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
@@ -175,7 +176,7 @@ internal class EditorBackingSungTest {
     }
 
     @Test
-    fun `a groove of the song picked for a part keeps the part’s sheet open`() = runAppTest(
+    fun `a part’s sheet offers its times but no groove, its head’s groove chip being the way in`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.replace("{artist: Campfire Tests}\n", "{artist: Campfire Tests}\n$PAD_GROOVE").encodeToByteArray()),
     ) {
         openSong()
@@ -185,17 +186,9 @@ internal class EditorBackingSungTest {
         val sungOverIntro = hasText(INTRO) and hasClickAction() and inSheet
         onAllNodes(sungOverIntro).onLast().performScrollTo()
         onAllNodes(sungOverIntro).onLast().performTouchInput { click() }
-        val groove = hasText(string(Res.string.backing_bars_groove)) and hasClickAction() and inSheet
-        onNode(groove).performScrollTo()
-        tap(groove)
-        // The song's grooves, as a section's groove chip opens them on song details.
-        tap(hasText(PAD) and hasClickAction() and inSheet)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(PAD) and hasClickAction() and inSheet).fetchSemanticsNodes().size == 1 }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_section_times)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
-        onNode(hasText(string(Res.string.backing_own_bars)) and inSheet).assertExists("The part's sheet closed with the song's grooves.")
-        pressBack()
-        save()
-        assertEquals(listOf(PAD), ChordProSungSections.groovesOf(songFile().readText()), songFile().readText())
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_bars_groove)) and inSheet).fetchSemanticsNodes().isEmpty(), "The part's sheet offered a groove.")
     }
 
     /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */

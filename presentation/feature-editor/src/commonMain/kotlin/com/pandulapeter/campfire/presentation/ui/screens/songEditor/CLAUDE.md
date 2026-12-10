@@ -94,11 +94,11 @@ key leaves numbers nothing to count from.
 
 - The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: the preview's
   card of what the song is (`EditorSongInfo`, one line opening the About the song sheet, folded in the side panel too;
-  its Song defaults are the pane's key, capo, tempo, and time signature, edited nowhere else on it), Groove (the song's groove pill), and Chart, always shown
+  its Song defaults are the pane's key, capo, tempo, and time signature, edited nowhere else on it), Groove (a pill for each of the song's grooves, then New groove), and Chart, always shown
   whole, no Text view and no undo of its own.
-  **A song's grooves are song details' sheets** (`ui/songBacking`, `EditorGrooveSheets`): the Groove pill opens the
-  groove sheet on the song's groove (its steps, swing, starting point, rename, Remove, and the song's other grooves), a
-  section's groove pill the song's grooves, each read from and written into the field (`EditorGrooveWrites`: a pick at
+  **A song's grooves are song details' sheets** (`ui/songBacking`, `EditorGrooveSheets`): a Groove pill opens the
+  groove sheet on its groove (its steps, swing, starting point, rename, Remove, and the song's other grooves), a
+  part's groove chip the song's grooves, each read from and written into the field (`EditorGrooveWrites`: a pick at
   once, the groove sheet as it closes, one undo step each; nothing while paused, the field being the draft). Each edit
   is written into the field as the stretch that changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's
   Undo, Save, and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo

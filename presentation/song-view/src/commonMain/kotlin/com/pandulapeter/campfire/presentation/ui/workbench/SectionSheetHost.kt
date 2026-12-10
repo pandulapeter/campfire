@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
-import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
 import com.pandulapeter.campfire.presentation.ui.chart.BackingSectionSheet
@@ -56,7 +54,6 @@ internal fun SectionSheetHost(
     val index = removed?.first ?: openedSection ?: return
     val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
     val isRemoved = removed != null
-    val opener = LocalSongGrooveOpener.current.takeIf { isSong }
     if (isPickingGroove && !isRemoved) {
         SectionGroovePicker(
             section = section,
@@ -83,14 +80,9 @@ internal fun SectionSheetHost(
             println("Backing section renamed")
             edit { current -> withLabel(current, index, label) }
         },
-        onGrooveClicked = if (isBackingShown) {
-            {
-                when {
-                    isRemoved -> Unit
-                    opener != null -> opener.openGrooves(BackingPlace.Grids(listOf(section.environment)))
-                    else -> isPickingGroove = true
-                }
-            }
+        // A song's part picks its groove from the groove chip on its head alone.
+        onGrooveClicked = if (isBackingShown && !isSong) {
+            { if (!isRemoved) isPickingGroove = true }
         } else {
             null
         },

@@ -149,7 +149,8 @@ private fun VisualLyricPartContent(
         handleModifier = handle,
         title = title,
         passes = backing?.times?.takeIf { isSungOver },
-        groove = backing?.groove?.takeIf { isSungOver },
+        // Its groove chip names its groove.
+        groove = null,
         timing = null,
         litPass = litPass,
         isLit = isLit,
