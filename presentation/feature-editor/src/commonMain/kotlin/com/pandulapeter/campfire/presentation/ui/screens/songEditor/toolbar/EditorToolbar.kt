@@ -10,61 +10,30 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
-import com.pandulapeter.campfire.presentation.resources.ic_format_bold
-import com.pandulapeter.campfire.presentation.resources.ic_format_italic
-import com.pandulapeter.campfire.presentation.resources.ic_format_underlined
-import com.pandulapeter.campfire.presentation.resources.song_editor_format_bold
-import com.pandulapeter.campfire.presentation.resources.song_editor_format_italic
-import com.pandulapeter.campfire.presentation.resources.song_editor_format_underline
 import com.pandulapeter.campfire.presentation.resources.song_details_arranger
 import com.pandulapeter.campfire.presentation.resources.song_details_copyright
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_album
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_annotation
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_artist
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_blue
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_green
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_orange
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_pink
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_purple
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_yellow
-import com.pandulapeter.campfire.presentation.resources.song_editor_chord_color_magenta
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_color
-import com.pandulapeter.campfire.presentation.resources.song_details_tag_color_cyan
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_shape
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chorus_recall
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_comment
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_comment_box
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_comment_italic
@@ -78,35 +47,22 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_insert_langu
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_link
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_lyricist
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_more_details
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_named_section
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_subtitle
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tag
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_text_color
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_time
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_title
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_year
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_grid
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_intro
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_outro
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_pre_chorus
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_solo
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_strum_pattern
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.song_editor_tab_any_instrument
 import com.pandulapeter.campfire.presentation.ui.chords.chordShapeInstruments
-import com.pandulapeter.campfire.presentation.ui.instrument.model.chordInstrument
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
-import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.TypingRequest
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.keyShortcut
 import com.pandulapeter.campfire.presentation.ui.tabs.sheetMusicInstruments
 import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The insertion rows of the editor's app bar: a button for every directive the parser understands, so that a format
@@ -196,130 +152,6 @@ internal fun EditorToolbar(
         }
     }
 }
-
-/**
- * @param groups Rendered in order with a divider between them, which is the only thing that tells them apart.
- */
-@Composable
-private fun EditorToolbarRow(
-    modifier: Modifier = Modifier,
-    groups: List<List<EditorInsertion>>,
-    contentPadding: PaddingValues,
-    scrollState: ScrollState = rememberScrollState(),
-    onInsert: (EditorInsertion) -> Unit,
-) {
-    val layoutDirection = LocalLayoutDirection.current
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .bounceHorizontalScroll(scrollState)
-            .padding(
-                start = contentPadding.calculateStartPadding(layoutDirection) + TOOLBAR_PADDING,
-                end = contentPadding.calculateEndPadding(layoutDirection) + TOOLBAR_PADDING,
-            ),
-        horizontalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        groups.forEachIndexed { index, group ->
-            if (index > 0) EditorToolbarDivider()
-            group.forEach { insertion ->
-                val imagePick = insertion.imagePick
-                val action = insertion.action
-                if (imagePick != null) {
-                    EditorImageButton(label = insertion.label, imagePick = imagePick)
-                } else if (action != null) {
-                    EditorToolbarButton(label = insertion.label, onClick = action)
-                } else if (insertion.choices.isEmpty()) {
-                    EditorToolbarButton(
-                        label = insertion.label,
-                        icon = insertion.icon?.let { painterResource(it) },
-                        shortcut = insertion.formatting?.keyShortcut,
-                        onClick = { onInsert(insertion) },
-                    )
-                } else {
-                    EditorToolbarMenuButton(
-                        label = insertion.label,
-                        choices = insertion.choices.map { it.label },
-                        onChoiceSelected = { index -> onInsert(insertion.choices[index]) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * What goes into nearly every line of the song: what goes inside a line (chords, annotations, the definition of how
- * a chord is fingered, and the markup that sets words in bold, italic, or underlined, which Ctrl / Cmd + B, I, and U
- * toggle too), and every section the app has a name for, in the order a song tends to run through them (the chorus
- * recall right after the chorus it repeats), then Named section, which asks for a kind and a name of the section's own
- * ([NamedSectionSheet]).
- *
- * The Chord color and Text color menus sit with them too: they colour the chords (`{chordcolour}`) or the words
- * (`{textcolour}`) of what is selected, handing the reader's colour back after it.
- *
- * The Chord shape menu sits with the chords although it writes into the header: what it writes is how the chord at
- * the caret is played, which is what a player looks for next to the Chord button. The formatting buttons are icons,
- * the ones every text editor shares, since three words there would make the busiest row longer still.
- *
- * `{new_page}` and `{column_break}` would belong here and are deliberately missing, though the parser still reads
- * them without complaint: they belong to a renderer that paginates, and Campfire flows the sections into columns
- * itself at whatever size the window happens to be, so a break written by hand would decide nothing.
- */
-@Composable
-private fun contentInsertions(onNamedSection: () -> Unit): List<List<EditorInsertion>> = listOf(
-    listOf(
-        EditorInsertion(stringResource(Res.string.song_editor_insert_chord), prefix = "[", suffix = "]", isOwnLine = false),
-        EditorInsertion(stringResource(Res.string.song_editor_insert_annotation), prefix = "[*", suffix = "]", isOwnLine = false),
-        EditorInsertion.menu(
-            label = stringResource(Res.string.song_editor_insert_chord_shape),
-            choices = chordShapeInstruments.mapNotNull { instrument ->
-                instrument.chordInstrument?.let { EditorInsertion.chordShape(instrumentLabel(instrument), it) }
-            },
-        ),
-        EditorInsertion.menu(
-            label = stringResource(Res.string.song_editor_insert_chord_color),
-            choices = colorInsertions(directive = "chordcolour"),
-        ),
-        EditorInsertion.menu(
-            label = stringResource(Res.string.song_editor_insert_text_color),
-            choices = colorInsertions(directive = "textcolour"),
-        ),
-    ),
-    listOf(
-        EditorInsertion.formatting(stringResource(Res.string.song_editor_format_bold), Formatting.Style.BOLD, Res.drawable.ic_format_bold),
-        EditorInsertion.formatting(stringResource(Res.string.song_editor_format_italic), Formatting.Style.ITALIC, Res.drawable.ic_format_italic),
-        EditorInsertion.formatting(stringResource(Res.string.song_editor_format_underline), Formatting.Style.UNDERLINE, Res.drawable.ic_format_underlined),
-    ),
-    listOf(
-        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_intro), name = "intro"),
-        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_verse), name = "verse"),
-        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_pre_chorus), name = "pre-chorus"),
-        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_chorus), name = "chorus"),
-        EditorInsertion.directive(stringResource(Res.string.song_editor_insert_chorus_recall), name = "chorus", hasValue = false),
-        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_bridge), name = "bridge"),
-        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_solo), name = "solo"),
-        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_outro), name = "outro"),
-        EditorInsertion.action(stringResource(Res.string.song_editor_insert_named_section), action = onNamedSection),
-    ),
-)
-
-/**
- * The colours the Chord color and Text color menus offer, as ChordPro names them for [directive]: the pure ones too, since
- * the reader moves each to a shade that reads on the theme.
- */
-@Composable
-private fun colorInsertions(directive: String) = listOf(
-    Res.string.settings_user_interface_theme_color_red to "red",
-    Res.string.settings_user_interface_theme_color_orange to "darkorange",
-    Res.string.settings_user_interface_theme_color_yellow to "yellow",
-    Res.string.settings_user_interface_theme_color_green to "green",
-    Res.string.song_details_tag_color_cyan to "cyan",
-    Res.string.settings_user_interface_theme_color_blue to "blue",
-    Res.string.settings_user_interface_theme_color_purple to "purple",
-    Res.string.song_editor_chord_color_magenta to "magenta",
-    Res.string.settings_user_interface_theme_color_pink to "deeppink",
-).map { (label, color) -> EditorInsertion.color(stringResource(label), directive = directive, color = color) }
 
 /**
  * What the song says about itself and how it is played: every metadata directive the parser reads and the app then
@@ -443,10 +275,3 @@ private fun lineKindInsertions(
         ),
     ),
 )
-
-@Composable
-private fun EditorToolbarDivider() = VerticalDivider(modifier = Modifier.height(DIVIDER_HEIGHT).padding(horizontal = TOOLBAR_GAP))
-
-private val TOOLBAR_PADDING = 16.dp
-private val TOOLBAR_GAP = 4.dp
-private val DIVIDER_HEIGHT = 24.dp
