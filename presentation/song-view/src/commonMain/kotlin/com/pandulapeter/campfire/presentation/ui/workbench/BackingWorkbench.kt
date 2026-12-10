@@ -112,11 +112,10 @@ fun BackingWorkbench(
     // From a song… is the groovebox's: a song's chart is the song itself.
     var isChartSongPickerShown by remember { mutableStateOf(false) }
     val onChartFromSong = remember(isSong) { if (isSong) null else ({ isChartSongPickerShown = true }) }
-    Column(
-        // A backing is played along with, both hands on the instrument, as a click is.
-        modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
-    ) {
-        if (isBackingShown) BackingTopControls(
+    // A backing is played along with, both hands on the instrument, as a click is.
+    val outer = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier)
+    val transport = @Composable { viewToggle: @Composable () -> Unit ->
+        BackingTopControls(
             session = session,
             isPlaying = isPlaying,
             isClickSounding = isClickSounding,
@@ -124,52 +123,58 @@ fun BackingWorkbench(
             contentPadding = contentPadding.only(start = true, end = true),
             isHistoryShown = !isSong,
             menu = { menu(textEditing) },
-        ) {
-            if (!isSong) BackingViewToggle(
-                isTextShown = isTextShown,
-                onTextShownChanged = { isShown ->
-                    isTextShown = isShown
-                    controller.setBackingTextShown(isShown)
-                },
-            )
-        }
-        // Switched at once: the field and the page hold nothing in common to carry over, and fading through both only
-        // delays the side asked for.
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            if (textEditing != null) {
-                BackingTextPane(
-                    editing = textEditing,
-                    draft = draft,
-                    onTyped = edits::type,
-                    onUndo = { session.undo() },
-                    onRedo = { session.redo() },
-                    problems = rememberChordProProblems(settled),
-                    playhead = rememberTextPlayhead(settled = reading, player = player),
-                    userPreferences = preferences,
-                    sheetMusicHeader = rememberSheetMusicHeader(key = reading.namedKey, time = reading.song.metadata.time),
-                    onChartFromSong = onChartFromSong,
-                    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
+            viewToggle = viewToggle,
+        )
+    }
+    val visualPage = @Composable { padding: PaddingValues, songHead: (@Composable () -> Unit)? ->
+        BackingVisualPage(
+            scrollState = scrollState,
+            sectionDragScroll = sectionDragScroll,
+            session = session,
+            grooves = grooves,
+            style = style,
+            grid = grid,
+            reading = reading,
+            player = player,
+            edits = edits,
+            isSong = isSong,
+            isBackingShown = isBackingShown,
+            tempoPart = tempoPart,
+            userPreferences = userPreferences,
+            contentPadding = padding,
+            chartLead = chartLead,
+            songHead = songHead,
+            onChartFromSong = onChartFromSong,
+        )
+    }
+    if (isSong) {
+        SongVisualLayout(
+            modifier = outer,
+            isBackingShown = isBackingShown,
+            contentPadding = contentPadding,
+            transport = { transport {} },
+            head = { padding -> SongPageHead(reading = reading, isBackingShown = isBackingShown, songInfo = songInfo, contentPadding = padding) },
+            page = visualPage,
+        )
+    } else {
+        Column(modifier = outer) {
+            if (isBackingShown) transport {
+                BackingViewToggle(
+                    isTextShown = isTextShown,
+                    onTextShownChanged = { isShown ->
+                        isTextShown = isShown
+                        controller.setBackingTextShown(isShown)
+                    },
                 )
-            } else {
-                BackingVisualPage(
-                    scrollState = scrollState,
-                    sectionDragScroll = sectionDragScroll,
-                    session = session,
-                    grooves = grooves,
-                    style = style,
-                    grid = grid,
-                    reading = reading,
-                    player = player,
-                    edits = edits,
-                    isSong = isSong,
-                    isBackingShown = isBackingShown,
-                    tempoPart = tempoPart,
-                    userPreferences = userPreferences,
-                    contentPadding = contentPadding,
-                    chartLead = chartLead,
-                    songInfo = songInfo,
-                    onChartFromSong = onChartFromSong,
-                )
+            }
+            // Switched at once: the field and the page hold nothing in common to carry over, and fading through both
+            // only delays the side asked for.
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                if (textEditing != null) {
+                    BackingTextSide(textEditing, draft, settled, reading, session, edits, preferences, onChartFromSong, contentPadding)
+                } else {
+                    visualPage(contentPadding, null)
+                }
             }
         }
     }
@@ -180,6 +185,32 @@ fun BackingWorkbench(
         onDismiss = { isChartSongPickerShown = false },
     )
 }
+
+/** The Text side: the whole draft typed into ([BackingTextPane]), its problems and the loop's playhead marked in it. */
+@Composable
+private fun BackingTextSide(
+    editing: BackingTextEditing,
+    draft: String,
+    settled: String,
+    reading: BackingDraftReading,
+    session: BackingSession,
+    edits: BackingEdits,
+    preferences: UserPreferences?,
+    onChartFromSong: (() -> Unit)?,
+    contentPadding: PaddingValues,
+) = BackingTextPane(
+    editing = editing,
+    draft = draft,
+    onTyped = edits::type,
+    onUndo = { session.undo() },
+    onRedo = { session.redo() },
+    problems = rememberChordProProblems(settled),
+    playhead = rememberTextPlayhead(settled = reading, player = session.player),
+    userPreferences = preferences,
+    sheetMusicHeader = rememberSheetMusicHeader(key = reading.namedKey, time = reading.song.metadata.time),
+    onChartFromSong = onChartFromSong,
+    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
+)
 
 /** [ChartSongPickerSheet] over the library's songs holding a chart, a pick taken into the groovebox's draft. */
 @Composable
@@ -198,9 +229,9 @@ private fun ChartSongPickerHost(grooves: BackingGrooves, timeSignature: TimeSign
 /**
  * The Visual side, one page: the groove (the [style] edited, the song's or a section's, and where it came from), the
  * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
- * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by what it is
- * ([songInfo]) and has its groove's pill in place of the groove part and the tempo ([SongGroovePart]), every part shown
- * whole.
+ * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by its
+ * [songHead] ([SongPageHead], or nothing where a wide window's panel holds it, [SongVisualLayout]) in place of the groove
+ * part and the tempo.
  */
 @Composable
 private fun BackingVisualPage(
@@ -219,7 +250,7 @@ private fun BackingVisualPage(
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit,
-    songInfo: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
+    songHead: (@Composable () -> Unit)?,
     onChartFromSong: (() -> Unit)?,
 ) = Column(
     modifier = Modifier
@@ -229,22 +260,19 @@ private fun BackingVisualPage(
         .bounceVerticalScroll(scrollState)
         .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
 ) {
-    songInfo?.invoke(reading, contentPadding.only(start = true, end = true))
-    if (isBackingShown) {
-        if (isSong) {
-            SongGroovePart(reading = reading, contentPadding = contentPadding.only(start = true, end = true))
-        } else {
-            BackingGrooveAndTempo(
-                session = session,
-                grooves = grooves,
-                style = style,
-                grid = grid,
-                reading = reading,
-                edits = edits,
-                tempoPart = tempoPart,
-                contentPadding = contentPadding,
-            )
-        }
+    if (songHead != null) {
+        songHead()
+    } else if (isBackingShown) {
+        BackingGrooveAndTempo(
+            session = session,
+            grooves = grooves,
+            style = style,
+            grid = grid,
+            reading = reading,
+            edits = edits,
+            tempoPart = tempoPart,
+            contentPadding = contentPadding,
+        )
     }
     BackingChartPart(
         reading = reading,
@@ -298,4 +326,19 @@ private fun BackingGrooveAndTempo(
         contentPadding = contentPadding.only(start = true, end = true),
     )
     tempoPart?.invoke(reading, contentPadding.only(start = true, end = true))
+}
+
+/**
+ * What heads a song's Visual page, in the song or in a wide window's side panel ([SongVisualLayout]): what the song is
+ * ([songInfo]) and, with the backing, its groove's pill ([SongGroovePart]), every part shown whole.
+ */
+@Composable
+private fun SongPageHead(
+    reading: BackingDraftReading,
+    isBackingShown: Boolean,
+    songInfo: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
+    contentPadding: PaddingValues,
+) = Column(modifier = Modifier.fillMaxWidth()) {
+    songInfo?.invoke(reading, contentPadding)
+    if (isBackingShown) SongGroovePart(reading = reading, contentPadding = contentPadding)
 }

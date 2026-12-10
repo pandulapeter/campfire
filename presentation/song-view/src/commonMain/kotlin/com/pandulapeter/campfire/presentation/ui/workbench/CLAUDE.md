@@ -18,9 +18,8 @@ part or step grid either, a song's grooves being edited in song details' sheets,
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
 song editor's field, Shortcuts rows, and search (`ui/chordProField`, `ui/chordProToolbar`, `ui/chordProSearch`) over the
-draft's two areas (a `BackingTextArea` each; the groove's on a tinted band, the rows the backing's set,
-`EditorShortcuts.BACKING`), whose state (`BackingTextEditing`, the active area among it) the workbench
-holds and hands the menu while Text is shown. The rows read and write the whole draft (`BackingWholeDraft`: an unshown
+draft's two areas (a `BackingTextArea` each, `EditorShortcuts.BACKING`), whose state (`BackingTextEditing`) the
+workbench holds and hands the menu while Text is shown. The rows read and write the whole draft (`BackingWholeDraft`: an unshown
 field of the two joined, with the active field's caret), whatever they write split back into the fields, the caret
 going to the field holding it, so a header line or a groove lands where it belongs; one search runs over it too
 (`BackingWholeDraft.search`, its matches drawn in the field holding each, `highlightsIn`).
@@ -39,9 +38,12 @@ going to the field holding it, so a header line or a groove lands where it belon
 - **A song's groove is edited in one way on every screen**: the song editor's Visual pane opens song details' sheets
   (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
   the page. Under the transport, always shown whole (nothing folds), the song's card (`songInfo`, the preview's
-  `SongInfoCard`, whose Song defaults are where the song's key, capo, tempo, and time signature are edited, so the page
-  has no Tempo part or time signature pill of its own), then the Groove part (`SongGroovePart`): the song's groove on a
-  `GroovePill` (its name, "Automatic" where it names none) opening the groove sheet on it. A section's
+  `SongInfoCard`, whose Song defaults edit the key, capo, tempo, and time signature, so the page has no Tempo part or
+  time signature pill of its own), then the Groove part (`SongGroovePart`): the song's groove on a `GroovePill` opening
+  the groove sheet on it. From `WindowSize.EXPANDED`, with the backing shown, these two are a pinned side panel's at the
+  end edge (`SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under the
+  transport, and the song scrolls beside it from the top, its sections' drag scrolling the song alone; crossing the width
+  travels in stages (`SongPanelMotion`). A section's
   sheet's groove pill (`SectionSheetHost`, `SungSectionBacking`) opens the song's grooves, as a section's groove chip
   does on song details; the Backing screen's opens the library's picker (`SectionGroovePicker`).
 
