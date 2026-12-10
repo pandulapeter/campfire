@@ -78,7 +78,7 @@ public object ChordProLyricWords {
     /**
      * [raw] with the words from [start] until [end] replaced by [words]. The line is read as the parser reads it: its
      * brackets taken out, then its markup. Every character, character reference, or tag of what is left is a piece
-     * standing at a place in the words; the pieces of the range go, never a tag, and the words are written where the
+     * standing at a place in the words; the pieces of the range go, never a tag but one whose characters all do, and the words are written where the
      * last of them ended, else before the first piece at or after [start], so the brackets standing there follow them.
      */
     private fun editedRaw(raw: String, start: Int, end: Int, words: String): String {
@@ -105,7 +105,9 @@ public object ChordProLyricWords {
             val length = entity?.second ?: tag?.length ?: 1
             val offset = stripped.offsetOf(index)
             if (firstAfter < 0 && offset >= from) firstAfter = index
-            if (tag == null && offset in from until to) {
+            // A tag that writes characters (a `<br>`'s space, a symbol) goes with them where the edit takes them all.
+            val isTakenTag = tag != null && stripped.producedBy(index)?.let { it.first >= from && it.last < to } == true
+            if ((tag == null && offset in from until to) || isTakenTag) {
                 for (taken in index until index + length) isTaken[taken] = true
                 lastTakenEnd = index + length
             }

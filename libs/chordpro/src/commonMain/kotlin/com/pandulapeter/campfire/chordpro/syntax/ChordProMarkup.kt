@@ -56,7 +56,11 @@ public object ChordProMarkup {
         public val formatting: List<Formatting>,
         private val offsets: IntArray?,
         private val sources: IntArray?,
+        private val produced: Map<Int, IntRange> = emptyMap(),
     ) {
+
+        /** The characters of [text] the tag at [original] in the text before [strip] wrote (a `<br>`'s space, a symbol), or null for none. */
+        internal fun producedBy(original: Int): IntRange? = produced[original]
 
         /**
          * Where the character at [original] in the text before [strip] stands in [text]; a tag maps to the character
@@ -93,6 +97,7 @@ public object ChordProMarkup {
         val formatting = mutableListOf<Formatting>()
         val spans = mutableListOf<Set<Formatting.Style>>()
         val colors = mutableListOf<Int?>()
+        val produced = mutableMapOf<Int, IntRange>()
         var index = 0
         while (index < text.length) {
             val entity = if (text[index] == '&') MarkupSymbols.entityAt(text, index) else null
@@ -113,11 +118,13 @@ public object ChordProMarkup {
             }
             if (tag.name == "br" && !tag.isClosing && tag.separatesWords(result, text, index)) {
                 sources[result.length] = -1
+                produced[index] = result.length until result.length + 1
                 result.append(' ')
             }
             for (tagIndex in index until index + tag.length) offsets[tagIndex] = result.length
             tag.symbol?.let { symbol ->
                 for (symbolIndex in result.length until result.length + symbol.length) sources[symbolIndex] = -1
+                produced[index] = result.length until result.length + symbol.length
                 result.append(symbol)
             }
             index += tag.length
@@ -148,7 +155,7 @@ public object ChordProMarkup {
             if (depths[style.ordinal] > 0) formatting.addRange(starts[style.ordinal], result.length, style)
         }
         if (colors.isNotEmpty()) formatting.addRange(starts[Formatting.Style.COLOR.ordinal], result.length, Formatting.Style.COLOR, colors.last())
-        return Stripped(text = result.toString(), formatting = formatting.sortedWith(compareBy({ it.start }, { it.style })), offsets = offsets, sources = sources)
+        return Stripped(text = result.toString(), formatting = formatting.sortedWith(compareBy({ it.start }, { it.style })), offsets = offsets, sources = sources, produced = produced)
     }
 
     /** The tag that writes [style], without its angle brackets or attributes: `b`, `i`, `u`… */

@@ -89,4 +89,22 @@ class ChordProLyricWordsTest {
         assertEquals(listOf(ChordProLine.Lyrics.Formatting(3, 9, ChordProLine.Lyrics.Formatting.Style.BOLD)), edited.formatting)
         assertEquals(ChordProParser.parseLyrics(typed("So <b>bold</b>", start = 7, end = 7, words = "er")).formatting, edited.formatting)
     }
+
+    @Test
+    fun `a tag that writes text is taken when all it writes is`() {
+        assertEquals("Helloworld", typed("Hello<br>world", start = 5, end = 6, words = ""))
+        assertEquals("Hello earth", typed("Hello<br>world", start = 5, end = 11, words = " earth"))
+        assertEquals("B major", typed("B<sym flat/> major", start = 1, end = 2, words = ""))
+    }
+
+    @Test
+    fun `words typed over a tag that writes text read back as the parsed words edited`() {
+        val raw = "Hello<br>world <sym flat/>[G]tune"
+        listOf(Triple(5, 6, ""), Triple(5, 11, "earth"), Triple(12, 13, ""), Triple(4, 7, "x"), Triple(0, 13, "")).forEach { (start, end, words) ->
+            val expected = ChordProLyricWords.lyricsEdited(ChordProParser.parseLyrics(raw), start, end, words)
+            val after = ChordProParser.parseLyrics(typed(raw, start, end, words))
+            assertEquals(expected.text, after.text, "[$start, $end) $words")
+            assertEquals(expected.chords, after.chords, "[$start, $end) $words")
+        }
+    }
 }
