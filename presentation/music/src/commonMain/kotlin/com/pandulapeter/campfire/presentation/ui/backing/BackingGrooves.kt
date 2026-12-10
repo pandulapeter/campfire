@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
  * name taken, a file changed meanwhile) is [saving], which the screen draws and answers here.
  *
  * @param openSong Opens a song Save as song wrote in song details.
+ * @param normalizeForSearch The app's search normalization, which the picker's search compares the choices with.
  */
 class BackingGrooves(
     private val scope: CoroutineScope,
@@ -44,6 +45,7 @@ class BackingGrooves(
     private val useCases: LibraryUseCases,
     private val messageSink: MessageSink,
     private val openSong: (Song) -> Unit,
+    val normalizeForSearch: (String) -> String,
 ) {
 
     private val draft = session.draft

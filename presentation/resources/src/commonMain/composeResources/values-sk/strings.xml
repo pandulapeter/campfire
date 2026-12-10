@@ -1923,6 +1923,8 @@
     <string name="backing_style_yours_none_for_meter">Žiadny z vašich rytmov nie je napísaný v takte %1$s.</string>
     <string name="backing_style_songs_empty">Žiadna pieseň v knižnici nemá vlastný štýl.</string>
     <string name="backing_style_songs_none_for_meter">Žiadny štýl piesne nie je napísaný v takte %1$s.</string>
+    <string name="backing_style_search">Nájsť štýl</string>
+    <string name="backing_style_no_search_results">Tomuto hľadaniu nezodpovedá žiadny štýl.</string>
     <string name="backing_save_as_new">Uložiť ako nový…</string>
     <string name="backing_save_as_song">Uložiť ako pieseň…</string>
     <string name="backing_start_over">Začať znova</string>

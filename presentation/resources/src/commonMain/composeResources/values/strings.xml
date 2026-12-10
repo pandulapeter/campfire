@@ -1871,6 +1871,8 @@
     <string name="backing_style_yours_none_for_meter">None of your grooves is written in %1$s.</string>
     <string name="backing_style_songs_empty">No song in the library has a style of its own.</string>
     <string name="backing_style_songs_none_for_meter">No song\'s style is written in %1$s.</string>
+    <string name="backing_style_search">Find a style</string>
+    <string name="backing_style_no_search_results">No style matches this search.</string>
     <string name="backing_save_as_new">Save as new…</string>
     <string name="backing_save_as_song">Save as song…</string>
     <string name="backing_start_over">Start over</string>

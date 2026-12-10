@@ -85,7 +85,9 @@
   buttons are (`SheetFooterFrame`), the list scrolling above them. It opens on the tab the draft's groove came from. A pick loads a
   copy, never a link, and sets the draft's origin (none for a song's). A row is marked only while the draft plays it
   unchanged and from there: an edited or refitted copy marks none, and picking it again is the reset. A tab with none
-  of the meter says so in a line, once the built-ins are read; none is refitted. Breadcrumb: the tab picked from.
+  of the meter says so in a line, once the built-ins are read; none is refitted. A search field over the list narrows
+  the open tab by name or by what tells a row apart (a song's title, a file name), kept across tabs, empty on each
+  opening. Breadcrumb: the tab picked from.
 - **Undo and Redo** (the pill's buttons, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar, no confirmation.

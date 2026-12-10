@@ -42,6 +42,7 @@ internal fun SungGroovePicker(
         style = groove?.let { name -> reading.grooves.firstOrNull { it.name == name } },
         origin = session.draft.originOf(groove),
         timeSignature = timeSignature,
+        normalizeForSearch = grooves.normalizeForSearch,
         onPicked = { choice, tab -> session.pickForSung(ordinal, choice, tab) },
         onNewGroove = null,
         isSongsGroovePicked = groove == null,

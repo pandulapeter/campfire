@@ -30,6 +30,19 @@ class GrooveChoicesTest {
     private val builtIns = listOf("folk" to folk)
 
     @Test
+    fun `a search finds a choice by its name or by what tells it apart with accents and case set aside`() {
+        val normalize = { text: String -> text.lowercase().replace("é", "e").filter(Char::isLetterOrDigit) }
+        val choices = listOf(
+            GrooveChoice(style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk"), description = null),
+            GrooveChoice(style = rock.normalized(), origin = null, description = "Café Blues"),
+        )
+        assertEquals(listOf(folk.normalized()), grooveChoicesMatching(choices, "FOLK", normalize).map { it.style })
+        assertEquals(listOf(rock.normalized()), grooveChoicesMatching(choices, "cafe", normalize).map { it.style })
+        assertEquals(emptyList(), grooveChoicesMatching(choices, "jazz", normalize))
+        assertEquals(choices, grooveChoicesMatching(choices, " ", normalize))
+    }
+
+    @Test
     fun `the built-ins keep their order and are picked with their ids`() {
         val choices = grooveChoicesOf(builtIns = listOf("rock" to rock, "folk" to folk), grooves = emptyList(), songs = emptyList())
         assertEquals(listOf(GrooveOrigin.BuiltIn("rock"), GrooveOrigin.BuiltIn("folk")), choices.builtIns.map { it.origin })

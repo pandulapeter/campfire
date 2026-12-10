@@ -40,6 +40,7 @@ internal fun SongGroovePickerHost(
         style = ownGroove?.style,
         origin = ownGroove?.origin,
         timeSignature = pick.timeSignature,
+        normalizeForSearch = grooves.normalizeForSearch,
         onPicked = { choice, tab -> pick.picked(sectionGrooves, choice, tab) },
         onNewGroove = null,
         isSongsGroovePicked = ownGroove == null,

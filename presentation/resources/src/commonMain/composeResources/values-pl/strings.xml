@@ -1913,6 +1913,8 @@
     <string name="backing_style_yours_none_for_meter">Żaden z twoich rytmów nie jest napisany w metrum %1$s.</string>
     <string name="backing_style_songs_empty">Żadna piosenka w bibliotece nie ma własnego stylu.</string>
     <string name="backing_style_songs_none_for_meter">Żaden styl piosenki nie jest napisany w metrum %1$s.</string>
+    <string name="backing_style_search">Znajdź styl</string>
+    <string name="backing_style_no_search_results">Żaden styl nie pasuje do tego wyszukiwania.</string>
     <string name="backing_save_as_new">Zapisz jako nowy…</string>
     <string name="backing_save_as_song">Zapisz jako piosenkę…</string>
     <string name="backing_start_over">Zacznij od nowa</string>

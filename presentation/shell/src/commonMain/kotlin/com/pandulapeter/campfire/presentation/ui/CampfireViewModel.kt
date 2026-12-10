@@ -418,6 +418,7 @@ class CampfireViewModel(
         useCases = libraryUseCases,
         messageSink = messageSink,
         openSong = navigator::openSong,
+        normalizeForSearch = songRenderer::normalizeForSearch,
     )
 
     internal val songSectionGrooves = SongSectionGrooves(messageSink = messageSink, songTextStore = songTextStore)
@@ -729,8 +730,6 @@ class CampfireViewModel(
 
     /** See [AppExitController.settleSynchronizationBeforeExit]. */
     suspend fun settleSynchronizationBeforeExit() = appExitController.settleSynchronizationBeforeExit()
-
-    // Songs
 
     /** See [AppExitController.onCleared]. */
     override fun onCleared() = appExitController.onCleared()

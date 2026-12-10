@@ -1863,6 +1863,8 @@
     <string name="backing_style_yours_none_for_meter">Κανένας από τους ρυθμούς σας δεν είναι γραμμένος σε %1$s.</string>
     <string name="backing_style_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του στυλ.</string>
     <string name="backing_style_songs_none_for_meter">Κανένα στυλ τραγουδιού δεν είναι γραμμένο σε %1$s.</string>
+    <string name="backing_style_search">Εύρεση στυλ</string>
+    <string name="backing_style_no_search_results">Κανένα στυλ δεν ταιριάζει με αυτή την αναζήτηση.</string>
     <string name="backing_save_as_new">Αποθήκευση ως νέου…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>

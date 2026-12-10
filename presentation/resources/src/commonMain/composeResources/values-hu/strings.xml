@@ -1862,6 +1862,8 @@
     <string name="backing_style_yours_none_for_meter">Egyik saját ritmusod sem %1$s ütemű.</string>
     <string name="backing_style_songs_empty">A könyvtár egyik dalának sincs saját stílusa.</string>
     <string name="backing_style_songs_none_for_meter">Egyik dal stílusa sem %1$s ütemű.</string>
+    <string name="backing_style_search">Stílus keresése</string>
+    <string name="backing_style_no_search_results">Egy stílus sem felel meg a keresésnek.</string>
     <string name="backing_save_as_new">Mentés újként…</string>
     <string name="backing_save_as_song">Mentés dalként…</string>
     <string name="backing_start_over">Újrakezdés</string>

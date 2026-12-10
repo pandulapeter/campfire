@@ -38,6 +38,7 @@ internal fun SectionGroovePicker(
         style = groove?.let { name -> reading.grooves.firstOrNull { it.name == name } },
         origin = session.draft.originOf(groove),
         timeSignature = reading.timeSignatureOf(section.environment),
+        normalizeForSearch = grooves.normalizeForSearch,
         onPicked = { choice, tab -> session.pickForSection(section.environment, choice, tab) },
         onNewGroove = null,
         isSongsGroovePicked = groove == null,

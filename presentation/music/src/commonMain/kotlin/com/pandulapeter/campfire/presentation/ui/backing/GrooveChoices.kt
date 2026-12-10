@@ -51,6 +51,17 @@ enum class GroovePickerTab {
 }
 
 /**
+ * The [choices] a search for [query] finds: those whose name, or what tells them apart (a song's title, a file name),
+ * holds it, both compared as [normalize] gives them, the way the app's other searches compare (accents, case, and
+ * punctuation set aside). A blank query finds every one.
+ */
+fun grooveChoicesMatching(choices: List<GrooveChoice>, query: String, normalize: (String) -> String): List<GrooveChoice> {
+    val normalizedQuery = normalize(query)
+    if (normalizedQuery.isEmpty()) return choices
+    return choices.filter { choice -> normalizedQuery in normalize(choice.style.name) || choice.description?.let { normalizedQuery in normalize(it) } == true }
+}
+
+/**
  * The choices of every tab: the built-ins in their own order; the library's [grooves] by name, equal names told apart by
  * their file names; and the distinct styles [songs] define in blocks of their own (`Song.backingStyles`, read by the
  * scan), by name, but those equal to a built-in or a library groove, which a song holds as a copy of that one and which

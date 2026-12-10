@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -33,6 +34,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_style_no_search_results
+import com.pandulapeter.campfire.presentation.resources.backing_style_search
 import com.pandulapeter.campfire.presentation.resources.backing_style_songs_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_songs_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
@@ -46,8 +49,10 @@ import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
 import com.pandulapeter.campfire.presentation.ui.backing.fits
+import com.pandulapeter.campfire.presentation.ui.backing.grooveChoicesMatching
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
+import com.pandulapeter.campfire.presentation.ui.components.SearchField
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
@@ -69,7 +74,8 @@ import org.jetbrains.compose.resources.painterResource
  * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]; a lyric
  * section's, with its grid's, named by [defaultGrooveTitle]). Opened on a
  * song's screen, the header offers Edit backing there ([onEditBacking]): the whole groove editor, which the song's
- * screen does not hold.
+ * screen does not hold. The search over the list narrows the open tab by a groove's name or what tells it apart
+ * ([grooveChoicesMatching]), and starts empty each time.
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
@@ -79,6 +85,7 @@ fun GroovePickerSheet(
     style: BackingStyle?,
     origin: GrooveOrigin?,
     timeSignature: TimeSignature,
+    normalizeForSearch: (String) -> String,
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onNewGroove: (() -> Unit)?,
     isSongsGroovePicked: Boolean = false,
@@ -118,7 +125,14 @@ fun GroovePickerSheet(
 ) { contentPadding ->
     CountAsOverlay()
     var tab by remember { mutableStateOf(openingTabOf(choices, style, origin)) }
+    // Kept across the tabs, so that a groove not found in one is looked for in the next by a tap on it.
+    var query by rememberSaveable { mutableStateOf("") }
     val sheet = this
+    SearchField(
+        query = query,
+        placeholder = stringResource(Res.string.backing_style_search),
+        onQueryChange = { query = it },
+    )
     SheetFooterFrame(
         modifier = Modifier.weight(1f, fill = false),
         isFooterShown = true,
@@ -135,46 +149,92 @@ fun GroovePickerSheet(
             )
         },
     ) {
-        val scrollState = rememberScrollState()
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fadingVerticalEdges(scrollState, sheetContainerColor())
-                .bounceVerticalScroll(scrollState)
-                .padding(bottom = 8.dp),
-        ) {
-            if (onSongsGroovePicked != null) {
-                RadioListItem(
+        GroovePickerList(
+            choices = choices,
+            tab = tab,
+            query = query,
+            normalizeForSearch = normalizeForSearch,
+            style = style,
+            origin = origin,
+            timeSignature = timeSignature,
+            songsGroove = onSongsGroovePicked?.let { picked ->
+                SongsGroove(
                     title = defaultGrooveTitle ?: stringResource(Res.string.backing_songs_groove),
-                    isSelected = isSongsGroovePicked,
+                    isPicked = isSongsGroovePicked,
+                    onPicked = picked,
+                )
+            },
+            onPicked = onPicked,
+            close = sheet::close,
+        )
+    }
+}
+
+/** The row a section's picker leads every tab with: the song's groove (a lyric section's, its grid's). */
+private class SongsGroove(
+    val title: String,
+    val isPicked: Boolean,
+    val onPicked: () -> Unit,
+)
+
+/**
+ * The open tab's grooves of the grid's meter that the search finds, under the song's groove where a section's picker
+ * offers it (shown while the search finds its name too), or the line saying why there are none.
+ */
+@Composable
+private fun GroovePickerList(
+    choices: GrooveChoices?,
+    tab: GroovePickerTab,
+    query: String,
+    normalizeForSearch: (String) -> String,
+    style: BackingStyle?,
+    origin: GrooveOrigin?,
+    timeSignature: TimeSignature,
+    songsGroove: SongsGroove?,
+    onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
+    close: () -> Unit,
+) {
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fadingVerticalEdges(scrollState, sheetContainerColor())
+            .bounceVerticalScroll(scrollState)
+            .padding(bottom = 8.dp),
+    ) {
+        if (songsGroove != null && normalizeForSearch(query) in normalizeForSearch(songsGroove.title)) {
+            RadioListItem(
+                title = songsGroove.title,
+                isSelected = songsGroove.isPicked,
+                onSelected = {
+                    songsGroove.onPicked()
+                    close()
+                },
+            )
+        }
+        if (choices != null) {
+            val all = when (tab) {
+                GroovePickerTab.BUILT_IN -> choices.builtIns
+                GroovePickerTab.YOURS -> choices.yours
+                GroovePickerTab.FROM_SONGS -> choices.fromSongs
+            }
+            val fitting = remember(all, timeSignature) { all.filter { it.style.fits(timeSignature) } }
+            val found = remember(fitting, query, normalizeForSearch) { grooveChoicesMatching(fitting, query, normalizeForSearch) }
+            when {
+                fitting.isEmpty() -> GroovePickerLine(text = emptyLineOf(tab = tab, isEmpty = all.isEmpty(), timeSignature = timeSignature))
+                found.isEmpty() -> GroovePickerLine(text = stringResource(Res.string.backing_style_no_search_results))
+            }
+            found.forEach { choice ->
+                RadioListItem(
+                    title = choice.style.name,
+                    // A groove this version cannot play says so in place of what tells it apart.
+                    description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
+                    isSelected = choice.isPlayed(style, origin),
                     onSelected = {
-                        onSongsGroovePicked()
-                        sheet.close()
+                        onPicked(choice, tab)
+                        close()
                     },
                 )
-            }
-            if (choices != null) {
-                val all = when (tab) {
-                    GroovePickerTab.BUILT_IN -> choices.builtIns
-                    GroovePickerTab.YOURS -> choices.yours
-                    GroovePickerTab.FROM_SONGS -> choices.fromSongs
-                }
-                val fitting = all.filter { it.style.fits(timeSignature) }
-                if (fitting.isEmpty()) {
-                    GroovePickerLine(text = emptyLineOf(tab = tab, isEmpty = all.isEmpty(), timeSignature = timeSignature))
-                }
-                fitting.forEach { choice ->
-                    RadioListItem(
-                        title = choice.style.name,
-                        // A groove this version cannot play says so in place of what tells it apart.
-                        description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
-                        isSelected = choice.isPlayed(style, origin),
-                        onSelected = {
-                            onPicked(choice, tab)
-                            sheet.close()
-                        },
-                    )
-                }
             }
         }
     }

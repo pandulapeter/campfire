@@ -1863,6 +1863,8 @@
     <string name="backing_style_yours_none_for_meter">Geen van je ritmes is in %1$s geschreven.</string>
     <string name="backing_style_songs_empty">Geen liedje in de bibliotheek heeft een eigen stijl.</string>
     <string name="backing_style_songs_none_for_meter">Geen stijl van een liedje is in %1$s geschreven.</string>
+    <string name="backing_style_search">Een stijl zoeken</string>
+    <string name="backing_style_no_search_results">Geen stijl past bij deze zoekopdracht.</string>
     <string name="backing_save_as_new">Opslaan als nieuw…</string>
     <string name="backing_save_as_song">Opslaan als liedje…</string>
     <string name="backing_start_over">Opnieuw beginnen</string>
