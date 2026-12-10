@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
@@ -39,13 +40,15 @@ import kotlin.math.roundToInt
 
 /**
  * How fast the click goes: the song details screen's own tempo pill, Tap segment and all, so that a tempo is set the
- * same way on the tab as in a song, standing next to its name and the Italian marking it falls under the way a setting's
+ * same way on the tab as in a song, standing next to its name and the Italian marking it falls under (read from the felt
+ * beat of [timeSignature]) the way a setting's
  * control stands next to its label, with a slider across the whole range under them for the long way from one tempo to
  * another.
  */
 @Composable
 internal fun TempoSetting(
     bpm: Int,
+    timeSignature: TimeSignature,
     onBpmChanged: (Int) -> Unit,
 ) = Column {
     // The pill's number cross-fades for a change made on the pill and is replaced in place for one the slider makes: a
@@ -54,7 +57,7 @@ internal fun TempoSetting(
     val name = stringResource(Res.string.song_editor_insert_tempo)
     LabeledControlRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        label = { TempoLabel(name = name, markings = listOf(tempoMarking(bpm))) },
+        label = { TempoLabel(name = name, markings = listOf(tempoMarking(bpm, timeSignature))) },
         // Every marking rather than the one shown, which changes many times a second under a dragged slider: the row
         // takes the form the widest of them needs, so it never changes form, and moves the slider, while it is dragged.
         decidingLabel = { TempoLabel(name = name, markings = TEMPO_MARKING_NAMES) },

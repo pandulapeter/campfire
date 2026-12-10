@@ -141,6 +141,7 @@ private fun MetronomeBarOptions(
     }
     TempoSetting(
         bpm = settings.bpm,
+        timeSignature = settings.timeSignatureOrDefault,
         onBpmChanged = { value -> holders.metronomeController.updateMetronomeSettings { copy(bpm = MetronomePattern.coerceBpm(value)) } },
     )
     SettingsSubsection(

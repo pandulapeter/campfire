@@ -36,4 +36,10 @@ class TimeSignatureTest {
         assertEquals(listOf(ACCENT, NORMAL, NORMAL, ACCENT, NORMAL, NORMAL), TimeSignature(6, 8).defaultBeatLevels())
         assertEquals(listOf(ACCENT, NORMAL, NORMAL, NORMAL, NORMAL, NORMAL), TimeSignature(6, 4).defaultBeatLevels())
     }
+
+    @Test
+    fun `a meter of three clicks a felt beat is compound`() {
+        assertEquals(listOf(true, true, true, true), listOf(TimeSignature(6, 8), TimeSignature(9, 8), TimeSignature(12, 8), TimeSignature(6, 16)).map { it.isCompound })
+        assertEquals(listOf(false, false, false, false), listOf(TimeSignature(3, 8), TimeSignature(6, 4), TimeSignature(5, 8), TimeSignature(7, 8)).map { it.isCompound })
+    }
 }

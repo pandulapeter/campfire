@@ -70,6 +70,7 @@ fun BackingScreen(
         tempoPart = { reading, padding ->
             BackingTempoPart(
                 bpm = reading.tempo,
+                timeSignature = reading.timeSignature,
                 isDefault = true,
                 onBpmChanged = { bpm ->
                     if (!session.draft.continues(TEMPO_EDIT)) println("Backing tempo set")

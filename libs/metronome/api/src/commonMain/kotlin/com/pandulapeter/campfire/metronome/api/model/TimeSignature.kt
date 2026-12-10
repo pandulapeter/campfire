@@ -38,7 +38,11 @@ public data class TimeSignature(
         }
     }
 
-    private val isCompound get() = unit >= 8 && beats >= 6 && beats % 3 == 0
+    /**
+     * Whether the bar is felt in groups of three of its clicks (6/8, 9/8, 12/8), which its default accents mark and its
+     * tempo marking is read by.
+     */
+    public val isCompound: Boolean get() = unit >= 8 && beats >= 6 && beats % 3 == 0
 
     public companion object {
         public val BEATS_RANGE: IntRange = 1..16

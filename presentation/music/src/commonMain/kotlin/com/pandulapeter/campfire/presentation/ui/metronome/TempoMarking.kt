@@ -9,11 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.metronome
 
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+
 /**
  * The Italian tempo marking a tempo falls under, shown under the Metronome tab's tempo. Not translated: it is notation,
- * written the same in every language a score is read in.
+ * written the same in every language a score is read in. Read from the felt beat: [bpm] counts the bar's clicks, so in a
+ * compound [timeSignature] (6/8: two felt beats of three clicks each) a third of them.
  */
-fun tempoMarking(bpm: Int) = TEMPO_MARKINGS.last { bpm >= it.first }.second
+fun tempoMarking(bpm: Int, timeSignature: TimeSignature?): String {
+    val felt = if (timeSignature?.isCompound == true) bpm / 3 else bpm
+    return TEMPO_MARKINGS.last { felt >= it.first }.second
+}
 
 private val TEMPO_MARKINGS = listOf(
     0 to "Grave",

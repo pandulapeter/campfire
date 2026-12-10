@@ -18,7 +18,8 @@ The Metronome tab. The click's lifecycle is in `ui/metronome/CLAUDE.md`.
   (`MetronomePanelRow`), as the Tuner's display and page are.
 - A beat tap cycles accent, plain, and muted, stored per signature here (the dock's and the Tempo sheet's store them
   for that song).
-- Tempo: never highlighted and no reset, since it overrides nothing; the Italian marking is notation, not translated.
+- Tempo: never highlighted and no reset, since it overrides nothing; the Italian marking is notation, not translated, and read from the felt beat (a
+  third of the clicks in a compound meter, `TimeSignature.isCompound`).
 - `MetronomePlaybackSection` (`ui/metronome`, the Click section, also the Preferences' Metronome page, drawn the
   same) applies to a song's click too (Subdivision included: clicks per beat, 1 to 4, not note names, which depend on the bar and do not fit a
   phone), Tempo change (next bar or next beat for a new song or stretch) only to it. Volume zero is the mute (no mute

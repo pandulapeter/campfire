@@ -104,6 +104,7 @@ internal fun EditorBackingPage(
             tempoPart = { reading, padding ->
                 BackingTempoPart(
                     bpm = reading.tempo,
+                    timeSignature = reading.timeSignature,
                     isDefault = true,
                     onBpmChanged = { bpm ->
                         if (!backing.field.continues(TEMPO_EDIT)) println("Backing tempo set")

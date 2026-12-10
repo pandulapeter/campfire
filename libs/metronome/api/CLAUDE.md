@@ -43,4 +43,4 @@ no settings of its own.
   as heard, as `beats` does a click, its cue lead early, so a highlight that travels arrives as its note sounds.
 - Enum `id`s are stored settings; never change them. `TimeSignature` is written and parsed as `"7/8"`.
 - **The tempo counts the clicks of the bar**: 6/8 at 120 is six clicks a bar at 120 a minute; the unit only decides the
-  default accents (one, and every group of three in a compound meter).
+  default accents (one, and every group of three in a compound meter, `isCompound`, which the tempo marking reads too).
