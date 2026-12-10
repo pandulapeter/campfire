@@ -23,7 +23,8 @@ internal object EmptyLyricEnvironments {
 
     /**
      * An environment opened by the start line at [start] and written to [lastLine]: its `{end_of_…}`, else its last line
-     * that is neither blank nor a `{tempo}` or `{time}` line.
+     * that is neither blank nor a `{tempo}` or `{time}` line. A grid or tab inside it, empty since the parser reads a
+     * section of one that is not, is part of it.
      */
     class Span(val start: Int, val lastLine: Int, val environment: String, val value: String?)
 
@@ -37,7 +38,10 @@ internal object EmptyLyricEnvironments {
         var environment = ""
         var last = 0
         var holdsRecall = false
+        // A grid or tab inside the open environment switches the kind of its lines, and is no environment of its own.
+        var nested = false
         fun close(end: Int) {
+            nested = false
             val start = open ?: return
             if (!holdsRecall) spans += Span(start.index, end, environment, start.directive?.value)
             open = null
@@ -54,6 +58,11 @@ internal object EmptyLyricEnvironments {
             if (ChordProDirectives.hasSelectorSuffix(directive.name)) continue
             val started = ChordProEnvironments.startOfEnvironment(directive.name)?.lowercase()
             if (started != null) {
+                if (open != null && started in lineModes) {
+                    nested = true
+                    last = lastWritten
+                    continue
+                }
                 close(last)
                 if (line.index !in sectionStarts && started !in lineModes && started !in ChordProEnvironments.delegateEnvironments) {
                     open = line
@@ -63,7 +72,13 @@ internal object EmptyLyricEnvironments {
                 }
                 continue
             }
-            if (ChordProEnvironments.endOfEnvironment(directive.name) != null) {
+            val ended = ChordProEnvironments.endOfEnvironment(directive.name)?.lowercase()
+            if (ended != null) {
+                if (nested && ended in lineModes) {
+                    nested = false
+                    last = lastWritten
+                    continue
+                }
                 close(lastWritten)
                 continue
             }

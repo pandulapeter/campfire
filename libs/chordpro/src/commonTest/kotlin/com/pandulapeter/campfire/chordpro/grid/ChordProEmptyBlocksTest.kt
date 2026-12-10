@@ -82,6 +82,20 @@ class ChordProEmptyBlocksTest {
     }
 
     @Test
+    fun `an empty section holding an empty grid or tab ends at its own end line`() = listOf(
+        "{start_of_grid}\n{end_of_grid}",
+        "{start_of_tab-guitar}\n{end_of_tab}",
+    ).forEach { inside ->
+        val text = "{title: S}\n\n{start_of_verse}\n$inside\n{end_of_verse}\n\n{start_of_chorus}\nSing\n{end_of_chorus}\n"
+        assertEquals(listOf(2 to 5, 7 to 9), ChordProSongBlocks.blocksOf(text).map { it.firstLine to it.lastLine })
+        assertEquals("{title: S}\n\n{start_of_chorus}\nSing\n{end_of_chorus}\n", ChordProSongBlocks.withBlockRemoved(text, block = 0))
+        assertEquals(
+            "{title: S}\n\n{start_of_chorus}\nSing\n{end_of_chorus}\n\n{start_of_verse}\n$inside\n{end_of_verse}\n",
+            ChordProSongBlocks.withBlockMoved(text, block = 0, offset = 1),
+        )
+    }
+
+    @Test
     fun `a file written with CRLF reads its empty sections alike`() {
         assertEquals(listOf(7 to 9), ChordProSongBlocks.blocksOf(newSong.replace("\n", "\r\n")).map { it.firstLine to it.lastLine })
         assertEquals(listOf(7 to 9), ChordProSongBlocks.blocksOf(newSong.trimEnd()).map { it.firstLine to it.lastLine })

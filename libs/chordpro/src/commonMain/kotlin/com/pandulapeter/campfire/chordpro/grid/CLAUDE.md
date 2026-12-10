@@ -144,7 +144,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 found by the parser's `SectionGroup` (its first line, a heading directive included, to its `endLine`: its `{end_of_…}`,
 else its last line that is neither blank nor a `{tempo}` or `{time}` line), and each `{chorus}` between sections, with its
 lyric lines where they are written; an explicit lyric environment holding no line (a new song's verse) is a block of
-none (`EmptyLyricEnvironments`: no `section`, no pieces), which the parser and the song view read nothing of. A block moves by swapping with its neighbour, what stands between staying put, one
+none (`EmptyLyricEnvironments`: no `section`, no pieces; an empty grid or tab inside it is part of it), which the parser and the song view read nothing of. A block moves by swapping with its neighbour, what stands between staying put, one
 left open getting its end line, and one with no end line a blank line before a line written directly after it (or it
 would run on); a copy or a recall goes after it with a blank line between; a removed one takes one blank line; Rename
 rewrites an environment's start and end lines, a Campfire 3 heading's line, or puts a paragraph in an environment, and
