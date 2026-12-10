@@ -1900,6 +1900,7 @@
     <string name="groove_of_section">Stijl – %1$s</string>
     <string name="rename_groove">Stijl hernoemen</string>
     <string name="song_groove_not_written">Het nummer is veranderd terwijl de stijl werd bewerkt, dus je wijzigingen zijn niet opgeslagen.</string>
+    <string name="backing_nothing_to_play">Nog niets om af te spelen. Voeg eerst een maat met een akkoord toe.</string>
     <string name="backing_groove_titled">Stijl · %1$s</string>
     <string name="backing_groove_edited">Stijl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

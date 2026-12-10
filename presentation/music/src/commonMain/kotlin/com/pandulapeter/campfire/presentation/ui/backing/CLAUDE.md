@@ -24,7 +24,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
   its `BackingPitch`), read by `backingLoopOf`: the text's plays (`ChordProPlays`: each shown grid, and each lyric
   section sung over a grid that grid at its place, `times` passes of it) one after another (one where no chord sounds with the
-  drums alone; nothing where no chord sounds anywhere), then round, each in its grid's `{time}` and the `{tempo}` in
+  drums alone; nothing where no chord sounds anywhere, which a start says in the snackbar, `onNothingToPlay`,
+  `Message.BackingNothingToPlay`, and a loop an edit leaves without a chord stops silently, the edit showing why), then round, each in its grid's `{time}` and the `{tempo}` in
   force where it is heard (`SongPlay.tempo`; 120 and 4/4 where none), reaching the engine as a span at its first bar
   where either changes (`BackingSectionTiming`, `Accompaniment.spans`), in the style the song's groove line names (the
   text's own before a built-in of that id; else the automatic one, as for a groove of the text's own that

@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.export_library_too_large
 import com.pandulapeter.campfire.presentation.resources.export_log_saved
 import com.pandulapeter.campfire.presentation.resources.backing_groove_saved
 import com.pandulapeter.campfire.presentation.resources.song_groove_not_written
+import com.pandulapeter.campfire.presentation.resources.backing_nothing_to_play
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
 import com.pandulapeter.campfire.presentation.resources.export_setlist_saved
 import com.pandulapeter.campfire.presentation.resources.export_skipped_files
@@ -186,6 +187,7 @@ private fun messageText(current: Message?): String? =
         Message.PdfSaved -> stringResource(Res.string.export_pdf_saved)
         Message.GrooveSaved -> stringResource(Res.string.backing_groove_saved)
         Message.SongGrooveNotWritten -> stringResource(Res.string.song_groove_not_written)
+        Message.BackingNothingToPlay -> stringResource(Res.string.backing_nothing_to_play)
         Message.SongExported -> stringResource(Res.string.export_song_saved)
         Message.SongsExported -> stringResource(Res.string.export_songs_saved)
         Message.SetlistExported -> stringResource(Res.string.export_setlist_saved)

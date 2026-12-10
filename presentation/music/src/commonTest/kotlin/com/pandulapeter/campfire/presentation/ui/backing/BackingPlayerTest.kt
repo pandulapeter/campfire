@@ -40,6 +40,7 @@ class BackingPlayerTest {
     private val metronome = RecordingMetronome()
     private val mixer = MutableStateFlow(BackingMixer())
     private val click = MetronomePattern(bpm = 100)
+    private var nothingToPlay = 0
 
     /** A style of the text's own, so that nothing is read from the resources and every step is on virtual time. */
     private fun draft(vararg bars: String, time: String = "4/4", tempo: Int = 90) = listOf(
@@ -317,6 +318,23 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `a start with no chord to play says so once and plays nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start("{title: Nothing}")
+        assertEquals(1, nothingToPlay)
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `a playing loop whose edit leaves no chord stops without saying so`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        player.update("{title: Nothing}")
+        assertEquals(0, nothingToPlay)
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
     fun `the mixer’s levels and mutes reach the tracks and a change reaches them from the next beat`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         mixer.value = BackingMixer(channels = mapOf("drums" to BackingChannel(volume = 0.5f)))
@@ -495,5 +513,6 @@ class BackingPlayerTest {
         beatLevelsOf = { it.defaultBeatLevels() },
         arrangingDispatcher = arrangingDispatcher,
         arrange = arrange,
+        onNothingToPlay = { nothingToPlay++ },
     )
 }

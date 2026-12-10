@@ -1908,6 +1908,7 @@
     <string name="groove_of_section">%1$s groove</string>
     <string name="rename_groove">Rename groove</string>
     <string name="song_groove_not_written">The song changed while its groove was edited, so your changes were not saved.</string>
+    <string name="backing_nothing_to_play">Nothing to play yet. Add a bar with a chord first.</string>
     <string name="backing_groove_titled">Groove · %1$s</string>
     <string name="backing_groove_edited">Groove · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

@@ -46,6 +46,8 @@ import kotlinx.coroutines.withContext
  * @param beatLevelsOf The accents the click plays a bar of a time signature with, for a grid in another one.
  * @param arrangingDispatcher Where a loop is arranged: the shape search and the arranging take too long for the main thread.
  * @param arrange Arranges a loop of a source with the stored chord shapes and the reference pitch ([backingLoopOf]).
+ * @param onNothingToPlay Says that a start found no chord to play, which ends it before anything is heard; a playing loop
+ *   that loses its last chord to an edit stops without it, the edit showing why.
  */
 class BackingPlayer(
     private val scope: CoroutineScope,
@@ -57,6 +59,7 @@ class BackingPlayer(
     private val beatLevelsOf: (TimeSignature) -> List<BeatLevel>,
     private val arrangingDispatcher: CoroutineDispatcher,
     private val arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop?,
+    private val onNothingToPlay: () -> Unit,
 ) {
 
     /** What to arrange next, numbered so that the same text asked for again after a stop is still a new request. */
@@ -276,7 +279,12 @@ class BackingPlayer(
         if (arranged == null) {
             val wasOnEngine = isOnEngine
             println("Backing stopped: no chord to play")
-            if (wasOnEngine) stop() else end()
+            if (wasOnEngine) {
+                stop()
+            } else {
+                end()
+                onNothingToPlay()
+            }
             return
         }
         val loop = arranged.copy(accompaniment = arranged.mixedBy(mixer.value, heardTrackMix(_trackMix.value)))

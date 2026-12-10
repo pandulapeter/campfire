@@ -1956,6 +1956,7 @@
     <string name="groove_of_section">Styl – %1$s</string>
     <string name="rename_groove">Přejmenovat styl</string>
     <string name="song_groove_not_written">Píseň se během úprav stylu změnila, takže tvé změny nebyly uloženy.</string>
+    <string name="backing_nothing_to_play">Zatím není co přehrát. Nejdřív přidej takt s akordem.</string>
     <string name="backing_groove_titled">Styl · %1$s</string>
     <string name="backing_groove_edited">Styl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

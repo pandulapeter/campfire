@@ -44,6 +44,9 @@ sealed interface Message {
     /** Song details' groove sheet closed over a song whose file changed meanwhile (sync, another write): nothing written. */
     data object SongGrooveNotWritten : Message
 
+    /** Play pressed on a backing whose bars name no chord, which the player stopped at once: nothing heard. */
+    data object BackingNothingToPlay : Message
+
     data object SongExported : Message
     data object SongsExported : Message
     data object SetlistExported : Message

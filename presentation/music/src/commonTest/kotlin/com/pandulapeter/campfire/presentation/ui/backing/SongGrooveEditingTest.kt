@@ -316,6 +316,7 @@ class SongGrooveEditingTest {
         beatLevelsOf = { it.defaultBeatLevels() },
         arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
         arrange = ::backingLoopOf,
+        onNothingToPlay = {},
     )
 
     /**

@@ -78,6 +78,7 @@ class BackingSessionTest {
             beatLevelsOf = { it.defaultBeatLevels() },
             arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
             arrange = ::backingLoopOf,
+            onNothingToPlay = {},
         ),
     )
 }

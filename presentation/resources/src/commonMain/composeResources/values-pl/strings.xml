@@ -1950,6 +1950,7 @@
     <string name="groove_of_section">Styl – %1$s</string>
     <string name="rename_groove">Zmień nazwę stylu</string>
     <string name="song_groove_not_written">Utwór zmienił się podczas edycji jego stylu, więc twoje zmiany nie zostały zapisane.</string>
+    <string name="backing_nothing_to_play">Na razie nie ma czego odtworzyć. Najpierw dodaj takt z akordem.</string>
     <string name="backing_groove_titled">Styl · %1$s</string>
     <string name="backing_groove_edited">Styl · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

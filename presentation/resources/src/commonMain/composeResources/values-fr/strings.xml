@@ -1906,6 +1906,7 @@
     <string name="groove_of_section">Style – %1$s</string>
     <string name="rename_groove">Renommer le style</string>
     <string name="song_groove_not_written">Le morceau a changé pendant la modification de son style, vos modifications n’ont donc pas été enregistrées.</string>
+    <string name="backing_nothing_to_play">Rien à jouer pour l’instant. Ajoutez d’abord une mesure avec un accord.</string>
     <string name="backing_groove_titled">Style · %1$s</string>
     <string name="backing_groove_edited">Style · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

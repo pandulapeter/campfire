@@ -1899,6 +1899,7 @@
     <string name="groove_of_section">%1$s stílusa</string>
     <string name="rename_groove">Stílus átnevezése</string>
     <string name="song_groove_not_written">A dal megváltozott, miközben a stílusát szerkesztetted, ezért a módosításaid nem lettek mentve.</string>
+    <string name="backing_nothing_to_play">Még nincs mit lejátszani. Előbb adj hozzá egy ütemet akkorddal.</string>
     <string name="backing_groove_titled">Stílus · %1$s</string>
     <string name="backing_groove_edited">Stílus · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

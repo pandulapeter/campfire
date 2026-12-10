@@ -140,6 +140,7 @@ class MetronomeController(
         beatLevelsOf = { metronomeSettings.value.beatLevelsOf(it) },
         arrangingDispatcher = Dispatchers.Default,
         arrange = ::backingLoopOf,
+        onNothingToPlay = { messageSink.sendMessage(Message.BackingNothingToPlay) },
     )
 
     /** The Backing screen's draft as its player hears it, exactly as written. */

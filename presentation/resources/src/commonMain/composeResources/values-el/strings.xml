@@ -1900,6 +1900,7 @@
     <string name="groove_of_section">Στιλ – %1$s</string>
     <string name="rename_groove">Μετονομασία στιλ</string>
     <string name="song_groove_not_written">Το τραγούδι άλλαξε όσο επεξεργαζόσουν το στιλ του, οπότε οι αλλαγές σου δεν αποθηκεύτηκαν.</string>
+    <string name="backing_nothing_to_play">Δεν υπάρχει ακόμη τίποτα για αναπαραγωγή. Πρόσθεσε πρώτα ένα μέτρο με συγχορδία.</string>
     <string name="backing_groove_titled">Στιλ · %1$s</string>
     <string name="backing_groove_edited">Στιλ · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

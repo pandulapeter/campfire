@@ -1960,6 +1960,7 @@
     <string name="groove_of_section">סגנון – %1$s</string>
     <string name="rename_groove">שינוי שם הסגנון</string>
     <string name="song_groove_not_written">השיר השתנה בזמן שהסגנון שלו נערך, ולכן השינויים שלך לא נשמרו.</string>
+    <string name="backing_nothing_to_play">עדיין אין מה לנגן. הוסיפו קודם תיבה עם אקורד.</string>
     <string name="backing_groove_titled">סגנון · %1$s</string>
     <string name="backing_groove_edited">סגנון · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
