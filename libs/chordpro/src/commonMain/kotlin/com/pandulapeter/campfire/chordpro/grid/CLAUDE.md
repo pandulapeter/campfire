@@ -147,6 +147,9 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
   environment: in a paragraph it would end the block. A line removed goes with every written line of it; a stanza gap
   with its run of blank lines; a paragraph's or heading's only line with its block.
 
+`ChordProBlockChords` copies a block's chords to another line by line (blank lines not counted), by word index and
+offset in the word, so a copied chord starts over its word's letter; a place taken moves to the next free character.
+
 ## Writing: Chart from chords
 
 `ChordProChartFromChords` reads a song's sections as they are sung (a recalled chorus again, under the recall's label
