@@ -159,7 +159,10 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   whose clicks are silenced, whose beats still light the beat row), and
   says it sounds without it too, the chip-high one turning primary as the Backing screen's click does, the round one's
   fill tonal while silent and primary while sounding (`DockRoundButton`'s and `DockEndButton`'s `isActive`, the
-  tuner's too); the metronome panel's is the chip-high one. The mark is drawn
+  tuner's too); the metronome panel's is the chip-high one. **Except while the song's backing sounds** (playing, counting
+  in, or being arranged), when it is the backing's stop (`DockBackingStop`: the section chips' stop mark, primary, "Stop
+  the backing", Space), the screen's one pinned control stopping whatever plays; the click is then the Tempo sheet's
+  round play / stop and M, and sounds with the backing as before. The mark is drawn
   only there, never again before the number. The click is the screen's (`DockMetronome`), not a page's. It opens the
   Tempo sheet (`DialogType.Tempo`): stepper with Tap, and the song's accents with a round play / stop; not the time
   signature, which is the file's (Song defaults); last, for a song with chords and no chart, the offer of a backing made

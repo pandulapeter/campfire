@@ -18,6 +18,8 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 
@@ -27,7 +29,9 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
  * the click ([DockMetronome.iconBeat], where the visual beat is on) and in the primary color while it sounds
  * ([DockEndButton]'s active color), as the Backing screen's click is, so that a click without the visual beat still
  * shows. It takes the press over the row's whole height, M said as its key. The tall tempo chip's is
- * [DockRoundMetronomeButton].
+ * [DockRoundMetronomeButton]. While the song's backing sounds, both are its stop instead ([DockBackingStop]: the section
+ * chips' stop mark, primary, Space said as its key), so that the screen's one pinned play control stops whatever plays;
+ * the click is then the Tempo sheet's and M's.
  */
 @Composable
 internal fun DockMetronomeButton(
@@ -35,6 +39,18 @@ internal fun DockMetronomeButton(
     metronome: DockMetronome,
 ) {
     val isSounding = metronome.panel.isClickSounding
+    val backingStop = rememberDockBackingStop(metronome.backing)
+    if (backingStop != null) {
+        return DockEndButton(
+            modifier = modifier,
+            label = stringResource(Res.string.song_details_backing_stop),
+            shortcut = KeyShortcut.PLAY,
+            isActive = true,
+            onClick = backingStop.stop,
+        ) {
+            BackingPlayMark(state = backingStop.state, size = DOCK_END_MARK_SIZE)
+        }
+    }
     DockEndButton(
         modifier = modifier,
         label = stringResource(if (isSounding) Res.string.metronome_stop else Res.string.metronome_start),
@@ -62,6 +78,19 @@ internal fun DockRoundMetronomeButton(
     size: Dp,
 ) {
     val isSounding = metronome.panel.isClickSounding
+    val backingStop = rememberDockBackingStop(metronome.backing)
+    if (backingStop != null) {
+        return DockRoundButton(
+            modifier = modifier,
+            label = stringResource(Res.string.song_details_backing_stop),
+            shortcut = KeyShortcut.PLAY,
+            size = size,
+            isActive = true,
+            onClick = backingStop.stop,
+        ) {
+            BackingPlayMark(state = backingStop.state, size = dockRoundMarkSize(size))
+        }
+    }
     DockRoundButton(
         modifier = modifier,
         label = stringResource(if (isSounding) Res.string.metronome_stop else Res.string.metronome_start),

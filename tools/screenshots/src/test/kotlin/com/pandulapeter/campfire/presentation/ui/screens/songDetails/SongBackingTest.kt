@@ -14,6 +14,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -59,16 +61,20 @@ internal class SongBackingTest {
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.bars, "The engine was not handed the grid’s bars.")
-        onNode(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()).assertExists("Playing did not turn the button to Stop.")
-        onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The dock’s click offered Stop under a backing played without clicks.")
+        // The section's chip and the dock's click button, which stops the backing while it sounds.
+        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+        assertEquals(2, onAllNodes(stop).fetchSemanticsNodes().size, "Playing did not turn the chip and the dock's button to Stop.")
+        onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertDoesNotExist()
         onNode(hasContentDescription(string(Res.string.metronome_stop)) and hasClickAction()).assertDoesNotExist()
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitForIdle()
         val firstBarLit = screen()
         metronome.beat(beatIndex = 0, accompanimentBar = 1)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { screen() != firstBarLit }
-        tap(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction())
+        // The dock's, drawn after the page.
+        onAllNodes(stop).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The dock's button did not go back to the click.")
     }
 
     @Test
