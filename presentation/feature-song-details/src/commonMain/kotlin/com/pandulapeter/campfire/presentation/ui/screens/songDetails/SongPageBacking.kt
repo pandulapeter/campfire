@@ -62,6 +62,7 @@ internal class SongBackingControls(
     val player: BackingPlayer,
     val builtIns: StateFlow<List<Pair<String, BackingStyle>>?>,
     val canPickGrooves: Boolean,
+    private val stopSound: () -> Unit,
 ) {
     /** The section whose sheet of the song's grooves is open ([SongGroovesHost]), or null while none is. */
     var pick by mutableStateOf<SongGroovePick?>(null)
@@ -72,10 +73,14 @@ internal class SongBackingControls(
     /** The groove sheet open ([SongGrooveSheetHost]), from a row's Edit groove or a new groove started, or null. */
     var grooveSheet by mutableStateOf<SongGrooveOpening?>(null)
 
-    /** Opens the groove sheet as [opening] says, stopping a backing its song plays, which the sheet's loop would cut. */
+    /**
+     * Opens the groove sheet as [opening] says, stopping a backing its song plays, which the sheet's loop would cut, and
+     * the song's click, which the sheet covers the dock of and has no control to stop.
+     */
     fun openGrooveSheet(opening: SongGrooveOpening) {
         println(if (opening.start == null) "Song groove sheet opened" else "Song groove sheet opened on a new groove")
         playback.stop(opening.pick.fileName)
+        stopSound()
         grooveSheet = opening
     }
 
@@ -141,6 +146,7 @@ internal fun rememberSongBackingControls(
                 player = metronome.backingPlayer,
                 builtIns = holders.backingGrooves.builtIns,
                 canPickGrooves = !isReadOnly,
+                stopSound = metronome::stopSound,
             )
         } else {
             null

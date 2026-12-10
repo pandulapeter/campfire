@@ -40,8 +40,9 @@ import kotlinx.coroutines.withContext
  *
  * @param clickPattern The pattern the click plays for what is on screen, which a backing is laid over.
  * @param isClickOfItsOwn Whether the screen on top has a click of its own beside the backing (a song's, whose dock plays
- *   and stops it), so that clicks sounding when the backing stops play on whichever came first; on the Backing screen only
- *   a backing that joined a playing click leaves its clicks behind ([hasJoinedClick]).
+ *   and stops it), so that clicks sounding when the song's backing stops play on whichever came first; a backing being
+ *   edited, on the Backing screen or over a song, leaves its clicks behind only where it joined a playing click
+ *   ([hasJoinedClick]).
  * @param beatLevelsOf The accents the click plays a bar of a time signature with, for a grid in another one.
  * @param arrangingDispatcher Where a loop is arranged: the shape search and the arranging take too long for the main thread.
  * @param arrange Arranges a loop of a source with the stored chord shapes and the reference pitch ([backingLoopOf]).
@@ -188,19 +189,21 @@ class BackingPlayer(
 
     /**
      * Stops the backing, the engine with it, unless its clicks sound and are a click of their own: one the backing joined,
-     * or on a song, the song's click whichever came first ([isClickOfItsOwn]), which plays on. On the Backing screen a
-     * click the player sounded under a backing started from silence is the backing's own layer and goes with it.
+     * or, for a song's backing played on its screen, the song's click whichever came first ([isClickOfItsOwn]), which
+     * plays on. Anywhere a groove is edited (the Backing screen, the editor, a song's groove sheet) a click the player
+     * sounded under a backing started from silence is the backing's own layer and goes with it: nothing there but the
+     * backing's own controls could stop it.
      */
     fun stop() {
         if (!_isPlaying.value) return
         val loop = _loop.value
         val isClickSounding = _isClickSounding.value
-        val hasJoinedClick = hasJoinedClick
+        val hasClickOfItsOwn = hasJoinedClick || (!isTrackMixed && isClickOfItsOwn())
         end()
         println("Backing stopped")
         when {
             loop == null -> Unit
-            isClickSounding && (hasJoinedClick || isClickOfItsOwn()) -> metronome.update(clickPattern(), fromNextBar = false)
+            isClickSounding && hasClickOfItsOwn -> metronome.update(clickPattern(), fromNextBar = false)
             else -> metronome.stop()
         }
     }

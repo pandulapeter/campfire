@@ -198,13 +198,23 @@ class BackingPlayerTest {
     @Test
     fun `stopping a song’s backing started from silence leaves its sounding clicks playing as the song’s click`() = runTest(UnconfinedTestDispatcher()) {
         val player = player(isClickOfItsOwn = true)
-        player.start(draft("C . . ."))
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true, isTrackMixed = false)
         player.toggleClick()
         player.stop()
         val (pattern, fromNextBar) = metronome.updates.last()
         assertFalse(fromNextBar)
         assertNull(pattern.accompaniment)
         assertEquals(0, metronome.stops)
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `stopping a groove edited over a song stops the engine even with its clicks sounding`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(isClickOfItsOwn = true)
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        player.stop()
+        assertEquals(1, metronome.stops)
         assertFalse(player.isPlaying.value)
     }
 
