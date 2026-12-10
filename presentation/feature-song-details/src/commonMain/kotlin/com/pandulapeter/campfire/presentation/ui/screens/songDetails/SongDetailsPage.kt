@@ -85,6 +85,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
+import com.pandulapeter.campfire.presentation.ui.songBacking.rememberGridBacking
 
 /**
  * @param text The ChordPro text of the song, null while it is still being read.

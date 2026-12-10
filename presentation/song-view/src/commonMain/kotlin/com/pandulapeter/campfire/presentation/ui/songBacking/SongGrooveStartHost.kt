@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
  * ([SongGrooveOpening.start]), so nothing is written before the sheet closes and its Undo takes it back.
  */
 @Composable
-internal fun SongGrooveStartHost(controls: SongBackingControls?, grooves: BackingGrooves, subtitle: String) {
+fun SongGrooveStartHost(controls: SongBackingControls?, grooves: BackingGrooves, subtitle: String) {
     val pick = controls?.startFrom ?: return
     GrooveStartSheet(
         grooves = grooves,

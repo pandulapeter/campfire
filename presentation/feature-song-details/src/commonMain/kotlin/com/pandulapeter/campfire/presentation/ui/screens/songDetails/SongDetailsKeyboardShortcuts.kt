@@ -23,6 +23,9 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.Pa
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
+import com.pandulapeter.campfire.presentation.ui.songBacking.SpaceAction
+import com.pandulapeter.campfire.presentation.ui.songBacking.spaceActionOf
 
 /**
  * [songKeyboardShortcuts] as the song details screen sets them up: the arrows scroll the song being read, and Up and

@@ -67,6 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.isSoundPlaying
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongBackingControls
 
 /**
  * The lyrics (and chords) of a song, or of a setlist's songs in a pager. **How the song is played is set from its key

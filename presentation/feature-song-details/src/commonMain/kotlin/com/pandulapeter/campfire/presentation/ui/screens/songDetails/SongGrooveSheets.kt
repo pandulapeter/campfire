@@ -12,6 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongGroovesHost
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveStartHost
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveSheetHost
 
 /**
  * The sheets of a section's groove: the song's grooves ([SongGroovesHost]), the start-from picker of a new one

@@ -68,6 +68,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.playing.tabCapoFor
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
 
 /**
  * The pages of [SongDetailsPager], one song each, with the one beside the current page on either side composed ahead of

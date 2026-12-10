@@ -7,10 +7,10 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+package com.pandulapeter.campfire.presentation.ui.songBacking
 
 /** What Space does on a song (`KeyShortcut.PLAY`), see [spaceActionOf]. */
-internal enum class SpaceAction {
+enum class SpaceAction {
     STOP_BACKING,
     TOGGLE_AUTO_SCROLL,
     START_BACKING,
@@ -23,7 +23,7 @@ internal enum class SpaceAction {
  * ([isAutoScrollTaking]), else plays its backing from the loop's first bar where it has one ([hasBacking]), else nothing.
  * A backing playing takes auto scroll away, so the two never both want the key.
  */
-internal fun spaceActionOf(
+fun spaceActionOf(
     isBackingActive: Boolean,
     isAutoScrollTaking: Boolean,
     hasBacking: Boolean,

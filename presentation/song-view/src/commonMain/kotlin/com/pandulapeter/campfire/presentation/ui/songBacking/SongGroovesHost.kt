@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +59,7 @@ import org.jetbrains.compose.resources.painterResource
  * the song with. The song is named under the title ([subtitle]).
  */
 @Composable
-internal fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: SongSectionGrooves, subtitle: String) {
+fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: SongSectionGrooves, subtitle: String) {
     val pick = controls?.pick ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val automatic = stringResource(Res.string.backing_groove_automatic)

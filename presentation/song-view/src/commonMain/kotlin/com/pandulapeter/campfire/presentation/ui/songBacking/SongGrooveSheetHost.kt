@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -38,7 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.workbench.SongGrooveSheet
  * are when the app is paused meanwhile; the song's screen then draws the file as after a groove picked.
  */
 @Composable
-internal fun SongGrooveSheetHost(
+fun SongGrooveSheetHost(
     controls: SongBackingControls?,
     grooves: BackingGrooves,
     sectionGrooves: SongSectionGrooves,
