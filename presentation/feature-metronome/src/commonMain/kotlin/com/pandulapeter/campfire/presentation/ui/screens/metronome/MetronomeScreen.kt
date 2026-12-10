@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.TimeSignatu
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePlaybackSection
 import com.pandulapeter.campfire.presentation.ui.metronome.timeSignatureOrDefault
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.metronome.StopSoundOnBack
 import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomePanelState
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
@@ -69,6 +70,7 @@ fun MetronomeScreen(
     val playback by holders.metronomeController.metronomePlayback.collectAsStateWithLifecycle()
     val isPlaying = playback is MetronomePlayback.Playing
     val scrollState = rememberRetainedScrollState(scrollPosition)
+    StopSoundOnBack(controller = holders.metronomeController, playback = holders.navigator.playback)
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Metronome,

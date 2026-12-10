@@ -387,6 +387,25 @@ internal class BackingFlowTest {
     }
 
     @Test
+    fun `a step back stops the Backing screen’s draft and only the next one leaves the screen`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        onRoot().performKeyInput { pressKey(Key.M) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        waitForIdle()
+        // A gesture dragged, which the screen claims: the back stack's own handler would preview the screen leaving.
+        swipeBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
+        assertEquals(CampfireDestination.Backing, viewModel.navigator.backStack.last(), "The step back that stopped the backing left the screen too.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { viewModel.navigator.backStack.last() != CampfireDestination.Backing }
+    }
+
+    @Test
     fun `a style picked over an edited one is undone with its tracks and the picker marks the built-in only while it is unchanged`() = runAppTest(
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,

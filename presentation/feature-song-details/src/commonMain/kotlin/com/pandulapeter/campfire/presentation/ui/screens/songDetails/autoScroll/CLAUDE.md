@@ -70,9 +70,11 @@ the next share a height, so any motion takes away what is still to be read.
   stops as the backing starts (`Auto scroll: stopped by a backing`), and the button is disabled, saying why, until the
   backing stops; it never starts again by itself, and the speed is not touched. The page follows the backing's line
   instead (`../CLAUDE.md`, "A song's backing").
-- **The first step back while it plays stops it**; only the next leaves the screen. The back gesture is the screen's own
-  `NavigationBackHandler`, so a predictive one turns the button to play while dragged (and back if cancelled); Escape
-  reaches it through `Navigator.navigateBack` (`AutoScrollPlayback`), the web's Back through a history entry of its own
+- **The first step back while it plays stops it**, and the click and the backing with it, or those by themselves while
+  only they play (`SongBackStop`; the engine whole, so a click a backing joined does not play on); only the next leaves the
+  screen. The back gesture is the screen's own handler (`StopPlaybackOnBack`, `ui/navigation`), so a predictive one
+  never previews the screen leaving, and turns the scroll's button to play while dragged (and back if cancelled); Escape
+  reaches it through `Navigator.navigateBack` (`ScreenPlayback`), the web's Back through a history entry of its own
   (`BrowserRoutes`). The app bar's arrow is not a step back but a press to leave: it pops the screen at once.
 - The layout is asked over the first song opened (never by the onboarding), as the song details notes say. Until it is
   answered, the layout follows the window's shape (one column for a window taller than wide, else pages,

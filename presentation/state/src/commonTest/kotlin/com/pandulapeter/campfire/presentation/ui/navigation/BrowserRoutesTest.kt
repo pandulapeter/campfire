@@ -65,7 +65,7 @@ class BrowserRoutesTest {
         state: NavigationState,
         isSetlistReordering: Boolean = false,
         isSongSelecting: Boolean = false,
-        isSongAutoScrolling: Boolean = false,
+        isPlaying: Boolean = false,
         hasOverlay: Boolean = false,
     ) = RouteInputs(
         backStack = state.backStack,
@@ -73,7 +73,7 @@ class BrowserRoutesTest {
         isSetlistsSearchOpen = state.isSetlistsSearchOpen,
         isSetlistReordering = isSetlistReordering,
         isSongSelecting = isSongSelecting,
-        isSongAutoScrolling = isSongAutoScrolling,
+        isPlaying = isPlaying,
         settingsTab = state.settingsTab,
         currentSongFileNames = state.backStack.filterIsInstance<CampfireDestination.SongDetails>()
             .associate { it.id to it.songFileNames.getOrNull(it.initialIndex) },
@@ -117,11 +117,13 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `a song scrolling by itself repeats its address under an overlay`() {
+    fun `what plays on a screen repeats its address under an overlay`() {
         val song = home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho")))
-        assertEquals(listOf("songs", "song/a", "song/a"), BrowserRoutes.paths(inputs(song, isSongAutoScrolling = true)))
-        assertEquals(listOf("songs", "song/a", "song/a", "song/a"), BrowserRoutes.paths(inputs(song, isSongAutoScrolling = true, hasOverlay = true)))
-        assertEquals(listOf("songs", "song/a", "song/a/edit"), BrowserRoutes.paths(inputs(home.copy(backStack = song.backStack + CampfireDestination.SongEditor(fileName = "a.cho")), isSongAutoScrolling = true)))
+        assertEquals(listOf("songs", "song/a", "song/a"), BrowserRoutes.paths(inputs(song, isPlaying = true)))
+        assertEquals(listOf("songs", "song/a", "song/a", "song/a"), BrowserRoutes.paths(inputs(song, isPlaying = true, hasOverlay = true)))
+        assertEquals(listOf("songs", "song/a", "song/a/edit"), BrowserRoutes.paths(inputs(home.copy(backStack = song.backStack + CampfireDestination.SongEditor(fileName = "a.cho")), isPlaying = true)))
+        assertEquals(listOf("songs", "metronome", "metronome"), BrowserRoutes.paths(inputs(home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Metronome)), isPlaying = true)))
+        assertEquals(listOf("backing", "backing"), BrowserRoutes.paths(inputs(home.copy(backStack = listOf(CampfireDestination.Backing)), isPlaying = true)))
     }
 
     @Test

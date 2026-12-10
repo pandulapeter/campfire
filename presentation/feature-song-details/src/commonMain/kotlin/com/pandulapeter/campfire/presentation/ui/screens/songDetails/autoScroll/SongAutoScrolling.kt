@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,11 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.NavigationEventTransitionState
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
-import com.pandulapeter.campfire.presentation.ui.navigation.AutoScrollPlayback
+import com.pandulapeter.campfire.presentation.ui.navigation.StopPlaybackOnBack
 import com.pandulapeter.campfire.presentation.ui.state.importing.isImportPreviewFileName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -196,8 +191,9 @@ internal fun playsOnTo(page: Int, settledPage: Int, isPlayedThroughSetlist: Bool
  * [isPlayedThroughSetlist], whose step from [settledPage] it plays on through, anything drawn over the screen ([cover]: a sheet, a
  * dialog, another screen) but a chord's or a scale's sheet, which only pauses it until it is put away, and the app leaving it (`ON_STOP`, which a window minimised or a tab hidden
  * also is) stop it, as the song being laid out in pages again does: nobody reads a song moving under something else.
- * So does the first step back while it plays, before a second one leaves the screen: the back gesture, which it answers
- * itself, and the ways back [playback] hands it (the desktop's Escape, the app bar's arrow, the browser's Back).
+ * So does the first step back while it plays, before a second one leaves the screen, and the click and the backing
+ * ([backStop]) with it, or by themselves while only they play ([StopPlaybackOnBack]: the back gesture, the desktop's Escape,
+ * the browser's Back).
  * [writeSpeed] stores a song's speed once a drag of the slider ends. While a song's backing plays ([isBackingPlaying]) it
  * does not play at all ([SongAutoScrolling.isTakenByBacking]).
  */
@@ -205,13 +201,13 @@ internal fun playsOnTo(page: Int, settledPage: Int, isPlayedThroughSetlist: Bool
 internal fun rememberSongAutoScrolling(
     userPreferences: UserPreferences?,
     cover: AutoScrollCover,
-    playback: AutoScrollPlayback,
     currentPage: Int,
     settledPage: () -> Int,
     lastPage: Int,
     isPlayedThroughSetlist: Boolean,
     songFileName: String?,
     isBackingPlaying: Boolean,
+    backStop: SongBackStop,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
 ): SongAutoScrolling {
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
@@ -238,23 +234,14 @@ internal fun rememberSongAutoScrolling(
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { autoScrolling.pause() }
     LaunchedEffect(songFileName, storedSpeed) { autoScrolling.settleDraggedSpeed() }
-    DisposableEffect(playback, autoScrolling.isPlaying) {
-        val stop = autoScrolling::pause
-        if (autoScrolling.isPlaying) playback.register(stop)
-        onDispose { playback.unregister(stop) }
-    }
-    // Claims the gesture rather than leaving it to the back stack's handler, which would preview the screen leaving while
-    // the finger is still down. Registered whether or not it is enabled, since a handler that comes and goes changes the
-    // order the dispatcher picks between handlers in.
-    val backGesture = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
-    NavigationBackHandler(
-        state = backGesture,
-        isBackEnabled = autoScrolling.isPlaying,
-        onBackCompleted = autoScrolling::pause,
+    autoScrolling.isStopPreviewed = StopPlaybackOnBack(
+        playback = backStop.playback,
+        isPlaying = autoScrolling.isPlaying || backStop.isSoundPlaying,
+        stop = {
+            autoScrolling.pause()
+            backStop.stopSound()
+        },
     )
-    autoScrolling.isStopPreviewed = {
-        (backGesture.transitionState as? NavigationEventTransitionState.InProgress)?.direction == NavigationEventTransitionState.TRANSITIONING_BACK
-    }
     val scroller = autoScrolling.scroller
     LaunchedEffect(autoScrolling.isPlaying, scroller) {
         if (!autoScrolling.isPlaying || scroller == null) return@LaunchedEffect

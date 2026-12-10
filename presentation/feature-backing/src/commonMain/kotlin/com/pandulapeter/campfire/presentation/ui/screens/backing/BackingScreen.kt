@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.metronome.StopSoundOnBack
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -53,6 +54,7 @@ fun BackingScreen(
         scrollState = scrollState,
         onSelectDestination = holders.selectTopLevelDestination,
     )
+    StopSoundOnBack(controller = controller, playback = holders.navigator.playback)
     GrooveSavingHost(grooves = grooves)
     BackingWorkbench(
         modifier = modifier,

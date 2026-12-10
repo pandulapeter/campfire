@@ -23,10 +23,10 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.presentation.ui.navigation.AutoScrollPlayback
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollCover
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScroller
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScrolling
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongBackStop
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.rememberSongAutoScrolling
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.PageStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
@@ -81,7 +81,8 @@ internal class CurrentSongPage {
  * what covers the screen, which a song scrolling by itself stops or pauses under, and [isSetlist] whether the songs are
  * a setlist's (outside an import preview), where, as the Preferences say, a step past a song's end waits for a second
  * press and a song scrolling by itself plays on into the next one; [isBackingPlaying] whether a song's backing plays on
- * the screen, which takes the scrolling by itself away while it does.
+ * the screen, which takes the scrolling by itself away while it does; [backStop] what the first step back stops
+ * with it.
  */
 @Composable
 internal fun rememberSongDetailsSteps(
@@ -90,10 +91,10 @@ internal fun rememberSongDetailsSteps(
     currentSong: Song?,
     userPreferences: UserPreferences?,
     cover: AutoScrollCover,
-    playback: AutoScrollPlayback,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
     isSetlist: Boolean,
     isBackingPlaying: Boolean,
+    backStop: SongBackStop,
 ): SongDetailsSteps {
     val canPage = songs.size > 1
     val coroutineScope = rememberCoroutineScope()
@@ -112,13 +113,13 @@ internal fun rememberSongDetailsSteps(
     val autoScrolling = rememberSongAutoScrolling(
         userPreferences = userPreferences,
         cover = cover,
-        playback = playback,
         currentPage = pagerState.currentPage,
         settledPage = { pagerState.settledPage },
         lastPage = songs.lastIndex,
         isPlayedThroughSetlist = isSetlist && userPreferences?.shouldAutoScrollThroughSetlist != false,
         songFileName = currentSong?.fileName,
         isBackingPlaying = isBackingPlaying,
+        backStop = backStop,
         writeSpeed = writeSpeed,
     )
     // Whether the song needs its step and play buttons at all: one that fits the screen goes without them, while one that

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongBackStop
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.autoScrollCoverOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.readAfterDock
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DOCK_TRAVERSAL_INDEX
@@ -62,6 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.songInfo.hasMissingAttachments
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
+import com.pandulapeter.campfire.presentation.ui.metronome.isSoundPlaying
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
@@ -162,10 +164,10 @@ fun SongDetailsScreen(
         currentSong = currentSong,
         userPreferences = userPreferences,
         cover = autoScrollCoverOf(visibleDialog, holders.navigator.backStack.lastOrNull()),
-        playback = holders.navigator.autoScrollPlayback,
         writeSpeed = holders.preferencesController::setAutoScrollSpeed,
         isSetlist = destination.setlistFileName != null && !isImportPreview,
         isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
+        backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
     // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so the pages decide
     // their grid only once it is at rest, see SongDetailsPage's isViewportSettled.

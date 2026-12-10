@@ -135,7 +135,7 @@ class Navigator(
     val isOnboardingBackToPreviousStep
         get() = backStack.lastOrNull() is CampfireDestination.Onboarding && previousOnboardingStep(onboardingStep, onboardingSteps()) != null
 
-    val autoScrollPlayback = AutoScrollPlayback()
+    val playback = ScreenPlayback()
 
     /** Whether the onboarding is on its last page, or was left from it: closing it leaves [onboardingStep] as it was. */
     val isOnboardingOnLastStep get() = nextOnboardingStep(onboardingStep, onboardingSteps()) == null
@@ -455,7 +455,7 @@ class Navigator(
      * Every way out of a screen ends up here - the app bar's button, the system's back gesture and the desktop
      * window's Escape key - which is why this is where the editor's unsaved changes are caught: nothing
      * the user made is thrown away without being asked about it first, and why a settings tab other than the first goes back to that
-     * one before the screen is left ([isSettingsBackToHome]), and why a song scrolling by itself is stopped first.
+     * one before the screen is left ([isSettingsBackToHome]), and why what plays on the screen is stopped first.
      *
      * @param isPredictiveBackCompleted Whether this is the pop a predictive back gesture ends in, see
      *   [navigationGeneration].
@@ -478,7 +478,7 @@ class Navigator(
         val question = unsavedChangesQuestion(backStack.lastOrNull())
         when {
             question != null -> dialogHost.showDialog(question)
-            autoScrollPlayback.isPlaying -> autoScrollPlayback.stop()
+            playback.isPlaying -> playback.stop()
             isSettingsBackToHome -> settingsTab = SettingsTab.HOME
             isOnboardingBackToPreviousStep -> previousOnboardingStep(onboardingStep, onboardingSteps())?.let { showOnboardingStep(it) }
             else -> popBackStack(isPredictiveBackCompleted)
