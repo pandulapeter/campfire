@@ -9,10 +9,14 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
 
 /**
@@ -68,11 +72,27 @@ public object ChordProLyricWords {
         return ChordProLines.joinLines(lines.subList(0, line) + edited.split('\n').map(ChordProTypedWords::keptLyric) + lines.subList(line + 1, lines.size), text)
     }
 
-    /** [text] with the line [line] joined to the end of the line above it, as a line break taken out. */
+    /**
+     * [text] with the line [line] joined to the end of the line above it, as a line break taken out; where a blank line
+     * stands above (a stanza gap), that blank line taken out alone. Refused (the text given back) where either is no
+     * lyric line written on one line (a directive, a `#` line, a tab's, a grid's, or another program's line, one going on
+     * in the next), and for a line of no words, whose chords would land at the end of the line above: it is removed
+     * whole instead (`ChordProBlockLines.withLineRemoved`).
+     */
     public fun withLineJoined(text: String, line: Int): String {
         val lines = ChordProLines.splitLines(text)
         if (line !in 1..lines.lastIndex) return text
+        val scanned = ChordProLineScanner.scan(lines).drop(line - 1).take(2).toList()
+        if (scanned.any { !isLyricLine(it) } || ChordProParser.parseLyrics(lines[line]).text.isBlank()) return text
+        if (lines[line - 1].isBlank()) return ChordProLines.joinLines(lines.subList(0, line - 1) + lines.subList(line, lines.size), text)
         return ChordProLines.joinLines(lines.subList(0, line - 1) + (lines[line - 1] + lines[line]) + lines.subList(line + 1, lines.size), text)
+    }
+
+    /** Whether [line] is a line of lyrics (or a blank one) written on one line, as the parser reads it. */
+    private fun isLyricLine(line: ChordProLineScanner.ScannedLine): Boolean {
+        val mode = line.environment?.substringBefore('-')
+        return !line.isSourceComment && line.directive == null && !line.isDelegated && mode != ChordProVocabulary.TAB && mode != ChordProVocabulary.GRID &&
+            !line.raw.endsWith(ChordProContinuations.MARKER)
     }
 
     /**

@@ -107,4 +107,27 @@ class ChordProLyricWordsTest {
             assertEquals(expected.chords, after.chords, "[$start, $end) $words")
         }
     }
+
+    @Test
+    fun `a line of chords alone is never joined onto the line above`() {
+        val text = "{start_of_verse}\nOne\n[G] [C]\nTwo\n{end_of_verse}\n"
+        assertEquals(text, ChordProLyricWords.withLineJoined(text, line = 2))
+        assertEquals("{start_of_verse}\nOne\n[G] [C]Two\n{end_of_verse}\n", ChordProLyricWords.withLineJoined(text, line = 3))
+    }
+
+    @Test
+    fun `a line joined across a stanza gap takes the gap alone`() {
+        val text = "{start_of_verse}\r\nOne\r\n\r\nTwo\r\n{end_of_verse}"
+        assertEquals("{start_of_verse}\r\nOne\r\nTwo\r\n{end_of_verse}", ChordProLyricWords.withLineJoined(text, line = 3))
+    }
+
+    @Test
+    fun `a line is never joined onto a directive a comment or a tab or one going on in the next`() {
+        listOf(
+            "{start_of_verse}\nOne\n{end_of_verse}\n" to 1,
+            "# note\nOne\n" to 1,
+            "{start_of_tab}\ne|---|\nOne\n{end_of_tab}\n" to 2,
+            "{start_of_verse}\nOne\n{comment: Soft}\n{end_of_verse}\n" to 2,
+        ).forEach { (text, line) -> assertEquals(text, ChordProLyricWords.withLineJoined(text, line), text) }
+    }
 }
