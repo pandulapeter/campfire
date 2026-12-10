@@ -20,14 +20,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -38,7 +42,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 
 /**
- * A track's pinned head: its name ([trackNameOf]) in up to two lines, cut short after the second, a row growing taller
+ * A track's pinned head, [width] wide ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only
+ * between words, cut short after the second (or on one line, where a word is wider than the head), a row growing taller
  * rather than cutting the first at a large text size, opening the track's sheet (its mute, solo, volume, and
  * instrument). A track the mix silences, muted or left out of a solo, is drawn faded, so what is heard can be read off
  * the grid, and a screen reader hears it muted, soloed, or not heard. Always on the left of its row, its steps running
@@ -48,10 +53,20 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 internal fun StepTrackHead(
     modifier: Modifier = Modifier,
     track: StepGridTrack,
+    width: Dp,
     level: BackingTrackLevel,
     isHeard: Boolean,
     onClick: () -> Unit,
 ) {
+    val name = trackNameOf(track)
+    val style = MaterialTheme.typography.labelMedium
+    // A line break inside a word ("Gitar/re") reads worse than a name cut short, so a name whose longest word is wider
+    // than the head's room for text is drawn on one line, cut short at its end.
+    val measurer = rememberTextMeasurer()
+    val room = with(LocalDensity.current) { (width - HEAD_TEXT_INSETS).roundToPx() }
+    val isOneLine = remember(name, style, room, measurer) {
+        name.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }.let { (it ?: 0) > room }
+    }
     val alpha by animateFloatAsState(
         targetValue = if (isHeard) 1f else SILENT_ALPHA,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -64,7 +79,7 @@ internal fun StepTrackHead(
     }?.let { stringResource(it) }
     Box(
         modifier = modifier
-            .width(TRACK_HEAD_WIDTH)
+            .width(width)
             .heightIn(min = CELL_HEIGHT)
             .absolutePadding(right = 4.dp)
             .clip(MaterialTheme.shapes.small)
@@ -75,13 +90,16 @@ internal fun StepTrackHead(
     ) {
         Text(
             modifier = Modifier.alpha(alpha),
-            text = trackNameOf(track),
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 2,
+            text = name,
+            style = style,
+            maxLines = if (isOneLine) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
 }
+
+/** What the head's text has less than the head: its gap before the steps and its padding on either side. */
+private val HEAD_TEXT_INSETS = 12.dp
 
 /** How faded the head of a track the mix silences is, as a disabled control's content. */
 private const val SILENT_ALPHA = 0.38f

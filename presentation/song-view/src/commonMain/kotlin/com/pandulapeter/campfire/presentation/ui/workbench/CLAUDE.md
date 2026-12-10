@@ -48,8 +48,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   Hebrew (`LayoutDirection.Ltr` around each row and the lane's `FlowRow`), as the playhead, the chord names, and the
   file read; the heads' names, the cells' dropdowns, the locked line, Add bar's tooltip, the footer, menus, and sheets
   keep the app's direction.
-- **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head pinned; a cell is at least 33 dp (a bar of eight whole beside the head at
-  360 dp), the rows scrolling sideways together, never paged and with no overscroll (which would pull one row out of
+- **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head
+  pinned; a cell is at least 33 dp (a bar of eight whole beside the head at 360 dp at the default text size), the rows scrolling sideways together, never paged and with no overscroll (which would pull one row out of
   line). Cells show the style's tokens, an accent `X`, a rest `·`;
   a screen reader hears the track, the step's number, and the dropdown's word for it (`stepWordOf`).
 - **One resolution for the whole style** (`BackingStyle.resolution`): quarters, eighths, triplets, or sixteenths of a
@@ -83,8 +83,10 @@ going to the field holding it, so a header line or a groove lands where it belon
 ## The tracks
 
 - **A head is the track's name** (`trackNameOf`, the sheet's title too): the instrument, then the file's own track name
-  ("Guitar · rhythm"), else its number among the tracks of its instrument from the second on ("Guitar 2"). 64 dp wide,
-  two lines at most, a row growing taller at a large text size. It opens the track's sheet (`BackingTrackSheet`,
+  ("Guitar · rhythm"), else its number among the tracks of its instrument from the second on ("Guitar 2"). 64 dp wide at
+  the default text size, wider with a larger one (at most 112 dp, `trackHeadWidthOf`), two lines at most, broken only
+  between words: a word wider than the head puts the name on one line, cut short; a row grows taller at a large text
+  size. It opens the track's sheet (`BackingTrackSheet`,
   nothing to save): Volume (mute, solo, a Level slider), the instrument, and Remove while another track is left.
 - **Mute, solo, and volume are the session's** (`BackingPlayer.trackMix`), never written: the format has no per-track
   level, and the mix kept is the per-device one by kind. Heard from the next beat; a head the mix silences is faded, and

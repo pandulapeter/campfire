@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -76,9 +77,10 @@ internal fun BackingStepGrid(
         derivedStateOf { heardStep.value?.takeIf { currentLoop?.grooveAt(it.loopBar)?.name == groove }?.litIn(grid.bars) }
     }
     val horizontalScrollState = rememberScrollState()
+    val headWidth = trackHeadWidthOf(LocalDensity.current.fontScale)
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN * 2
-        val stepWidth = stepWidthOf(maxWidth - horizontalPadding - TRACK_HEAD_WIDTH, steps = grid.steps, bars = grid.bars)
+        val stepWidth = stepWidthOf(maxWidth - horizontalPadding - headWidth, steps = grid.steps, bars = grid.bars)
         Column(
             modifier = Modifier.padding(
                 start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
@@ -94,6 +96,7 @@ internal fun BackingStepGrid(
                     track = track,
                     bars = grid.bars,
                     beats = grid.beats,
+                    headWidth = headWidth,
                     stepWidth = stepWidth,
                     litStep = litStep,
                     level = trackMix.of(track.index),
@@ -125,6 +128,7 @@ private fun StepGridRow(
     track: StepGridTrack,
     bars: Int,
     beats: Int,
+    headWidth: Dp,
     stepWidth: Dp,
     litStep: State<LitStep?>,
     level: BackingTrackLevel,
@@ -136,7 +140,7 @@ private fun StepGridRow(
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
-            StepTrackHead(track = track, level = level, isHeard = isHeard, onClick = onHeadClicked)
+            StepTrackHead(track = track, width = headWidth, level = level, isHeard = isHeard, onClick = onHeadClicked)
         }
         val row = remember(track, bars) { track.rowOf(bars) }
         StepTrackCells(
