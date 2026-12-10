@@ -254,6 +254,17 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `an edit of the text keeps the tempo and the groove the playing source was given`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(BackingSource(text = draft("C . . ."), tempo = 150, onlyGroove = OnlyGroove("Test")))
+        assertEquals(150, metronome.starts.single().bpm)
+        player.update(draft("C . . .", "F . . ."))
+        val (pattern, _) = metronome.updates.single()
+        assertEquals(150, pattern.bpm)
+        assertEquals(2, pattern.accompaniment?.bars)
+    }
+
+    @Test
     fun `an edit adding a bar to a chart under a longer pattern makes the loop the chart’s length`() = runTest(UnconfinedTestDispatcher()) {
         fun chart(vararg verse: String) = listOf(
             "{x_campfire_backing: Test}",

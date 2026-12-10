@@ -1892,7 +1892,8 @@
     <string name="backing_groove_changed">« %1$s » a été modifié depuis que vous l\'avez choisi, par la synchronisation d\'un autre appareil. Écrasez-le, ou gardez les deux en enregistrant le vôtre comme nouveau.</string>
     <string name="backing_groove_save_over">Écraser</string>
     <string name="backing_groove_saved">Rythme enregistré</string>
-    <string name="edit_backing">Modifier l’accompagnement</string>
+    <string name="edit_groove">Modifier le rythme</string>
+    <string name="song_groove_not_written">Le morceau a changé pendant la modification de son rythme, vos modifications n’ont donc pas été enregistrées.</string>
     <string name="backing_groove_titled">Rythme · %1$s</string>
     <string name="backing_groove_edited">Rythme · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

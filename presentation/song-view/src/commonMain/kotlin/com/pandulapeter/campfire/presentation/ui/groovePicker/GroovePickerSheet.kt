@@ -51,7 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newe
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
-import com.pandulapeter.campfire.presentation.resources.edit_backing
+import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
@@ -119,7 +119,7 @@ fun GroovePickerSheet(
             onEditBacking?.let { editBacking ->
                 CampfireIconButton(
                     icon = painterResource(Res.drawable.ic_backing),
-                    label = stringResource(Res.string.edit_backing),
+                    label = stringResource(Res.string.edit_groove),
                     onClick = {
                         close()
                         editBacking()

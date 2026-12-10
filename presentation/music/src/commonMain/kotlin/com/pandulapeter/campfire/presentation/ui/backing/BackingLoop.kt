@@ -44,12 +44,21 @@ import kotlinx.coroutines.ensureActive
  *
  * @param tempo The tempo the song opens at on this device where it is not the file's, null where it is: every later
  *   tempo of the song keeps its ratio to the file's opening one, as the click plays them (`ui/playing`'s `withTempo`).
+ * @param onlyGroove The one groove whose plays the loop is made of, null for every play: song details' groove sheet
+ *   loops only what it edits, so that an edit is heard again within a few bars rather than after the whole song.
  */
 data class BackingSource(
     val text: String,
     val pitch: BackingPitch = BackingPitch(shapeTransposition = 0, capo = 0),
     val tempo: Int? = null,
+    val onlyGroove: OnlyGroove? = null,
 )
+
+/**
+ * The groove a loop is limited to ([BackingSource.onlyGroove]): the plays heard in the groove of [name], as the text's
+ * grooves are named ([BackingLoopGroove.name]), or where [name] is null, the plays heard in the automatic style.
+ */
+data class OnlyGroove(val name: String?)
 
 /** Where the style a backing plays comes from, which the breadcrumbs name instead of the style. */
 enum class BackingStyleKind {
@@ -119,16 +128,17 @@ data class BackingLoop(
  * nothing there, or nothing of its meter, plays the song's, and where that does too, the automatic one of its meter
  * ([playedStyleOf]). A guitar track plays the shapes `ui/chords` picks for the standard guitar: the text's `{define}`, then the player's
  * pick in [storedShapes] (`UserPreferences.storedChordShapes` of [ChordTuning.GUITAR]), then the app's first. The search
- * for a shape is slow, so this is called off the main thread.
+ * for a shape is slow, so this is called off the main thread. A source limited to one groove ([BackingSource.onlyGroove])
+ * plays only the plays heard in it, in the song's order, then round ([playsKeptFor]).
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
     val context = currentCoroutineContext()
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), source.pitch.shapeTransposition)
-    val plays = ChordProPlays.playsOf(song)
-    if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
+    val allPlays = ChordProPlays.playsOf(song)
+    if (allPlays.none(SongPlay::soundsChord)) return null
     context.ensureActive()
-    val timings = plays.map { play ->
+    val allTimings = allPlays.map { play ->
         BackingSectionTiming(
             timeSignature = timeSignatureOf(play.grid.time) ?: TimeSignature.COMMON_TIME,
             bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(play.tempo) ?: MetronomePattern.DEFAULT_BPM),
@@ -137,13 +147,21 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val resolver = GrooveResolver(source.text, ::readBuiltInStyle)
     val songGrooveName = ChordProBacking.styleNameOf(song.metadata)
     val sectionGrooves = ChordProGridSections.groovesOf(source.text)
-    val playedGrooves = plays.mapIndexed { index, play ->
-        val meter = timings[index].timeSignature
+    val allPlayedGrooves = allPlays.mapIndexed { index, play ->
+        val meter = allTimings[index].timeSignature
         val groove = play.groove?.let { resolver.resolve(it, meter) }
             ?: resolver.resolve(sectionGrooves.getOrNull(play.grid.environment), meter)
             ?: resolver.resolve(songGrooveName, meter)
         LoopGroove(resolved = groove, meter = meter)
     }
+    val kept = playsKeptFor(
+        onlyGroove = source.onlyGroove,
+        grooveNames = allPlayedGrooves.map { it.resolved?.name },
+        soundsChord = allPlays.map(SongPlay::soundsChord),
+    )
+    val plays = kept.map(allPlays::get)
+    val timings = kept.map(allTimings::get)
+    val playedGrooves = kept.map(allPlayedGrooves::get)
     // The song's groove leads where a section plays it, so that a single groove's tracks are the loop's first, as they were
     // before sections had grooves of their own; the others follow in the order they are first heard.
     val songGroove = resolver.resolve(songGrooveName, timings.first().timeSignature)?.let { LoopGroove(it, timings.first().timeSignature) }
@@ -182,6 +200,22 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         spans = spansOf(plays, grooveOfSection, accompaniment.bars),
     )
 }
+
+/**
+ * The indices of the plays a loop limited to [onlyGroove] is made of, in song order: those heard in that groove, each play
+ * heard in the groove named by its entry of [grooveNames] (null for the automatic style). Every play where [onlyGroove] is
+ * null, and where none of the plays it keeps sounds a chord ([soundsChord]), since a loop of none would play nothing: a
+ * groove no section plays any longer (an undo took it away) is heard over the whole song instead.
+ */
+internal fun playsKeptFor(onlyGroove: OnlyGroove?, grooveNames: List<String?>, soundsChord: List<Boolean>): List<Int> {
+    val all = grooveNames.indices.toList()
+    if (onlyGroove == null) return all
+    val kept = all.filter { grooveNames[it] == onlyGroove.name }
+    return if (kept.any(soundsChord::get)) kept else all
+}
+
+/** Whether a chord sounds anywhere in this play, rather than its drums alone. */
+private fun SongPlay.soundsChord() = bars.any { bar -> bar.chords.any { it.name != null } }
 
 /** Each play's heard bars in a loop of [loopBars], a play past its end left out and the last one cut there. */
 private fun spansOf(plays: List<SongPlay>, grooveOfSection: List<Int>, loopBars: Int): List<BackingLoopSpan> {

@@ -1949,7 +1949,8 @@
     <string name="backing_groove_changed">«%1$s» змінився відтоді, як ви його вибрали, через синхронізацію з іншого пристрою. Збережіть поверх нього або залиште обидва, зберігши свій як новий.</string>
     <string name="backing_groove_save_over">Зберегти поверх</string>
     <string name="backing_groove_saved">Ритм збережено</string>
-    <string name="edit_backing">Редагувати акомпанемент</string>
+    <string name="edit_groove">Редагувати ритм</string>
+    <string name="song_groove_not_written">Пісня змінилася, поки редагувався її ритм, тому твої зміни не збережено.</string>
     <string name="backing_groove_titled">Ритм · %1$s</string>
     <string name="backing_groove_edited">Ритм · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>

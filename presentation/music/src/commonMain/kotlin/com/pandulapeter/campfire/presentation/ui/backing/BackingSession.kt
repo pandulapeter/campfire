@@ -14,13 +14,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * A text the workbench edits and plays: the Backing screen's groovebox draft, or a song's whole file on the song
- * editor's Backing pane. Each is a [draft] played by the one [player]. Each edits one groove at a time ([editedGroove]):
- * the song's, or one a section plays.
+ * A text the workbench edits and plays: the Backing screen's groovebox draft, a song's whole file on the song editor's
+ * Backing pane, or a song's grooves in song details' groove sheet. Each is a [draft] played by the one [player]. Each
+ * edits one groove at a time ([editedGroove]): the song's, or one a section plays.
+ *
+ * @param sourceOf What the player hears of a text of the draft while [editedGroove] is the groove edited: the groove
+ *   sheet's, the song's pitch and tempo on this device and only the plays of the groove edited, so that picking another
+ *   groove moves the loop to it ([edit]). Null for a text heard as it is (the groovebox, the song editor).
  */
 class BackingSession(
     val draft: BackingDraft,
     val player: BackingPlayer,
+    private val sourceOf: ((text: String, editedGroove: String?) -> BackingSource)? = null,
 ) {
 
     private val _editedGroove = MutableStateFlow<String?>(null)
@@ -41,10 +46,15 @@ class BackingSession(
      */
     val moves: StateFlow<Int> = _moves.asStateFlow()
 
-    /** Makes the groove named [groove] (the song's where null) the one edited. */
+    /**
+     * Makes the groove named [groove] (the song's where null) the one edited; where the loop is limited to the groove
+     * edited ([sourceOf]), a playing loop moves to its plays from the next beat.
+     */
     fun edit(groove: String?) {
-        if (_editedGroove.value != groove) println(if (groove == null) "Backing song's groove edited" else "Backing section's groove edited")
+        if (_editedGroove.value == groove) return
+        println(if (groove == null) "Backing song's groove edited" else "Backing section's groove edited")
         _editedGroove.value = groove
+        if (sourceOf != null) draft.settled.value?.let(::heard)
     }
 
     /** The groove edited, renamed from [from] to [to] (a save under another name), still the one edited. */
@@ -70,11 +80,13 @@ class BackingSession(
         val text = draft.current ?: return
         val replaced = editedSectionGroove(text)
         val before = draft.readingOf(text).grooveNamed(replaced)?.name
-        draft.pick(choice.origin, groove = choice.style.name) { BackingDraftText.withGrooveReplaced(it, replaced, choice.style) }?.let { written ->
-            player.updateTrackMix { without(before) }
-            heard(written)
-        }
+        // The groove edited is renamed before the text is heard, which a loop limited to it is made of.
+        val written = draft.pick(choice.origin, groove = choice.style.name) { BackingDraftText.withGrooveReplaced(it, replaced, choice.style) }
         if (replaced != null) _editedGroove.value = choice.style.normalized().name
+        written?.let {
+            player.updateTrackMix { without(before) }
+            heard(it)
+        }
     }
 
     /**
@@ -98,16 +110,24 @@ class BackingSession(
 
     private fun pickFor(choice: GrooveChoice?, change: (String) -> String) {
         val written = if (choice == null) draft.update(change = change) else draft.pick(choice.origin, groove = choice.style.normalized().name, change = change)
-        written?.let(::heard)
         _editedGroove.value = choice?.style?.normalized()?.name
+        written?.let(::heard)
     }
 
     /** Hands [text], a text the draft wrote, to the player, heard from the next beat as every edit is. */
-    fun heard(text: String) = player.update(text)
+    fun heard(text: String) {
+        val sourceOf = sourceOf ?: return player.update(text)
+        player.update(sourceOf(text, _editedGroove.value))
+    }
 
     /** Plays the draft as it is settled, or stops the backing playing. */
     fun toggle() {
-        if (player.isPlaying.value) player.stop() else draft.settled.value?.let { player.start(it) }
+        if (player.isPlaying.value) {
+            player.stop()
+        } else {
+            val text = draft.settled.value ?: return
+            player.start(sourceOf?.invoke(text, _editedGroove.value) ?: BackingSource(text = text))
+        }
     }
 
     /**
@@ -120,11 +140,12 @@ class BackingSession(
         val text = draft.current ?: return
         val replaced = editedSectionGroove(text)
         val before = draft.readingOf(text).grooveNamed(replaced)?.name
-        draft.pick(origin = null, groove = name) { BackingDraftText.withNewGroove(it, name, replaced) }?.let { written ->
-            player.updateTrackMix { without(before) }
-            heard(written)
-        }
+        val written = draft.pick(origin = null, groove = name) { BackingDraftText.withNewGroove(it, name, replaced) }
         if (replaced != null) _editedGroove.value = name
+        written?.let {
+            player.updateTrackMix { without(before) }
+            heard(it)
+        }
     }
 
     /** Undoes the last edit, from its button or its keys; answers whether there was one. */

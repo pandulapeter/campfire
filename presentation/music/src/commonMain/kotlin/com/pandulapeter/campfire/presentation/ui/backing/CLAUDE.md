@@ -31,7 +31,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   `needsNewerVersion`, which never falls to a built-in). A sung play takes its directive's `backing`, else its
   grid's groove; a grid its start line's, else the song's, each only where it fits the play's meter, else the automatic
   one of it (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
-  them for the standard guitar.
+  them for the standard guitar. A source limited to one groove (`BackingSource.onlyGroove`, `OnlyGroove`: a groove's
+  name, or the automatic style's plays where null) plays only the plays heard in it, in song order, then round
+  (`playsKeptFor`, tested), the whole song where none of them sounds a chord. `BackingPlayer.update(text)` keeps the
+  playing source's pitch, tempo, and limit.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets
   track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing
@@ -66,6 +69,16 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   `ChordProSungBars`). A section's pickups are heard over the end of the play before it (`SungPickupsHeard`, keyed by
   that play's `SungPlayKey`): `heardAt` names the next section there, so the page moves on as they are sung. The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
+
+- **A song's groove sheet** (song details', `SongGrooveEditing`): a `BackingSession` of its own over the song's file as the
+  editor opens it (`openedTextOf`, built-ins named by id read as copies), with a history of its own (no field, nothing
+  stored), opened editing the groove of the section it was opened for. The session builds its sources (`sourceOf`): the
+  song's pitch and per-device tempo (`SongBackingPlayback.sourceOf`), looping, track mix heard, limited to the groove
+  edited (`OnlyGroove`, by the name `grooveNamed` gives it), so `BackingSession.edit` moves a playing loop to another
+  groove's plays from the next beat, and a pick renames the groove edited before the text is heard. Closing stops its
+  loop and writes once (`SongSectionGrooves.writeEdited`, `songGrooveWriteOf`, tested): nothing where the draft is as
+  it opened or saves back as the file was (`savedTextOf`), nothing and a message (`SongGrooveNotWritten`) where the
+  file no longer holds the text it opened on, else the saved text over it.
 
 ## The draft
 

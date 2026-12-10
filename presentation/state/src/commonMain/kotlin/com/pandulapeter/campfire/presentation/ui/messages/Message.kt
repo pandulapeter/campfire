@@ -41,6 +41,9 @@ sealed interface Message {
     /** The Backing screen's groove written into the library, by Save, Save as new, or Replace. */
     data object GrooveSaved : Message
 
+    /** Song details' groove sheet closed over a song whose file changed meanwhile (sync, another write): nothing written. */
+    data object SongGrooveNotWritten : Message
+
     data object SongExported : Message
     data object SongsExported : Message
     data object SetlistExported : Message

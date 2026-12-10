@@ -1,0 +1,65 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+
+class SongGrooveWriteTest {
+
+    private val builtIn = ChordProBacking.styleIn(
+        listOf("{x_campfire_groove: name=\"Folk\"}", "{x_campfire_track: kick: x . x .}").joinToString("\n"),
+        "Folk",
+    )!!
+    private val builtIns: List<Pair<String, BackingStyle>> = listOf("folk" to builtIn)
+
+    private val file = listOf(
+        "{title: Song}",
+        "{x_campfire_backing: folk}",
+        "{start_of_grid}",
+        "| C . . . | G . . . |",
+        "{end_of_grid}",
+    ).joinToString("\n")
+
+    private val opened = SongBackingText.openedTextOf(file, builtIns, startingChart = emptyList())
+
+    private fun edited() = BackingDraftText.withEditedStyle(opened, builtIn.copy(swing = 60))
+
+    @Test
+    fun `a draft left as it opened writes nothing`() {
+        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = opened, file = file, builtIns))
+    }
+
+    @Test
+    fun `a draft left as it opened writes nothing even where the file changed meanwhile`() {
+        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = opened, file = "$file\nchanged", builtIns))
+    }
+
+    @Test
+    fun `an edited groove is written as the editor saves it`() {
+        val write = assertIs<SongGrooveWrite.Write>(songGrooveWriteOf(file, opened, draft = edited(), file = file, builtIns))
+        assertEquals(SongBackingText.savedTextOf(edited(), builtIns), write.text)
+        assertEquals(60, BackingDraftReading(write.text).style?.swing)
+    }
+
+    @Test
+    fun `an edit taken back to the built-in names it by its id again and writes nothing`() {
+        val back = BackingDraftText.withEditedStyle(edited(), builtIn)
+        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = back, file = file, builtIns))
+    }
+
+    @Test
+    fun `an edited groove over a file that changed meanwhile writes nothing`() {
+        assertEquals(SongGrooveWrite.FileChanged, songGrooveWriteOf(file, opened, draft = edited(), file = "$file\n{comment: synced}", builtIns))
+    }
+}

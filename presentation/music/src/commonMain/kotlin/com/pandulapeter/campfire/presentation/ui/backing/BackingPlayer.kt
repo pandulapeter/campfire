@@ -174,8 +174,13 @@ class BackingPlayer(
         metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = true)
     }
 
-    /** Plays [text] instead of what plays, from the next beat, the loop keeping its place; ignored while nothing plays. */
-    fun update(text: String) = update(BackingSource(text = text))
+    /**
+     * Plays [text] instead of what plays, from the next beat, the loop keeping its place and the source what it played
+     * the text at (its pitch, its tempo, the groove it is limited to); ignored while nothing plays.
+     */
+    fun update(text: String) {
+        requests.value?.let { update(it.source.copy(text = text)) }
+    }
 
     fun update(source: BackingSource) {
         if (_isPlaying.value) request(source)
