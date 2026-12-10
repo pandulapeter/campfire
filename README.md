@@ -47,6 +47,7 @@ The ChordPro parser, transposer, and serializer live in a dependency-free `chord
 The metronome is a self-contained `metronome` module of its own: every click is placed by sample count rather than by a timer, so it never drifts, and its sounds are synthesized in Kotlin behind one audio output per platform. The `tuner` module beside it reads the microphone with the McLeod pitch method and plays its reference tones the same way.
 
 Everything the app owns is a plain file: songs are `.cho` files and setlists are small JSON documents, so nothing is locked inside a database.
+The backing band a song plays is written into its own file as ChordPro directives that other ChordPro apps ignore, specified in [documentation/BACKING_FORMAT.md](documentation/BACKING_FORMAT.md).
 Syncing is a pure planning step over file hashes and a remote listing, run against a provider interface that Dropbox and Google Drive implement through OAuth in the user's own account, which is why no backend of Campfire's own is needed.
 Real-time sync between devices is achieved by lifecycle-aware HTTP long polling on Dropbox and by polling Google Drive's change feed.
 

@@ -9,18 +9,10 @@
 -->
 # backing
 
-The backing style format, read and written by `ChordProBacking`. The directive
-names, attributes, tokens, and instrument ids are stored values, written into the user's files: never renamed or reused
-for something else.
-
-```
-{x_campfire_backing: Driving rock}
-{x_campfire_groove: name="Driving rock" time="4/4"}
-{x_campfire_track: kick:          x . . . x . x .}
-{x_campfire_track: bass:          R . . R 5 . R .}
-{x_campfire_track: rhythm guitar: . . X . . . X . | . . X . X - X .}
-{x_campfire_track: pad:           ~}
-```
+The backing format, read and written by `ChordProBacking`. Its grammar (every directive, attribute, and token, with
+defaults, limits, and the rules for writers) is the specification, `documentation/BACKING_FORMAT.md`; these notes hold
+what the code does with it. The directive names, attributes, tokens, and instrument ids are stored values, written into
+the user's files: never renamed or reused for something else.
 
 ## Why directives only
 
@@ -56,29 +48,14 @@ body's start, and it splits no section wherever it stands.
   value opening with `#`, and one with no header before a colon, is no track. Everything after the first `;` past the
   header is the track's attributes (`bass: R . 5 . ; octave="-1"`, `BackingTrack.attributes`): never steps, kept
   verbatim by every writer and copy, read by none in the first release.
-- Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap`, `lowtom`, `midtom`,
-  `hightom`, `crash`, `ride`, `shaker`, `tambourine`, `cowbell` (drums), `bass`, `guitar`, `ukulele`, `mandolin`,
-  `banjo`, `pad`, `keys` (an electric piano), `organ`, `vibraphone`, `marimba`. Any other is kept as written and muted,
-  as a version before the toms reads them. An id is one lowercase word, as `openhat`: a header's last word is its
-  instrument, and `fill` is never one.
+- Instruments are `BackingInstrument`'s ids, in any case (the specification lists them). Any other is kept as written
+  and muted, as a version before the toms reads them. An id is one lowercase word, as `openhat`: a header's last word is
+  its instrument, and `fill` is never one.
 - **A fill** is a track whose header ends in `fill` (`kick fill:`, `rhythm guitar fill:`, `BackingTrack.isFill`): the
   words before it are the header of the track it fills in for (`fills`), the last of them the instrument it plays. Its
   first bar plays in a section's last bar in place of that track's (the arranger's rules, `ui/backing`). The model is
   the reader's as before fills: name `kick`, instrument `fill`, so a reader that does not know fills plays the line as
   a muted track of an unknown instrument and writes it back as it was.
-
-| Token | Step |
-|---|---|
-| `.` | rest |
-| `x` / `X` | a hit / an accented hit: a drum's hit, or the whole chord struck |
-| `R` (`r`) `3` `5` `7` `8` | the chord's root, third, fifth, seventh, or the root an octave up |
-| `-` | the sound before lasts through this step too (after a rest, a rest) |
-| `~` | the whole chord, held until the next step that sounds or the bar's end |
-| `u` | an upstroke: the whole chord struck upward, softer, as a strum row's `u` |
-| `m` | a muted stroke: a short, soft chuck, as a strum row's `x` |
-| `\|` | between the bars of a longer pattern, with or without spaces |
-| `strum` | the whole pattern: the grid's own strum row (`\|S`) |
-
 - `u` and `m` are lowercase only: `U` and `M` stay unknown, room for a later version. A reader before them kept them as
   steps it cannot read, which is how a later token reaches this one.
 - A known head followed by modifiers, each opening with one of `'` `^` `!` `?` `@` `>` (`x@60`, `X?`, `R'`), is
@@ -137,7 +114,7 @@ The first release reads every file a version after it writes, so **an app never 
 - A change that a reader of the first release could not degrade to "plays less, loses nothing" names a `requires`
   feature or takes a new directive name, which that reader ignores; there is no version number. Fills, the strum
   strokes, and swing were added so (`ChordProBackingFeelTest`).
-- The pre-release names `x_campfire_style` and `x_campfire_bars` are read as `x_campfire_groove` and `x_campfire_over`
+- The pre-release names (the specification's last section) are read as `x_campfire_groove` and `x_campfire_over`
   (`ChordProVocabulary.preReleaseAliases`, applied where every directive name is read), never written: a line rewritten
   takes the released name.
 - A style's parts and their chain were dropped (a section picks its groove): a file holding several style lines of one
