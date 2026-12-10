@@ -72,7 +72,10 @@ small Android tablet, and Mac — dark in banner 1, light and in reverse order i
 The website's shots are in `Website.kt`, every one in every language of the app: the three devices of the home page's
 hero (the setlists on the Mac, Amazing Grace on the iPad, the song list on the iPhone) and the PDF export its tour
 shows, of Amazing Grace too, the song the tour follows. Everything else on that page is drawn by the page itself, from
-what its `tour-extract.py` copies out of this repository. The iPad's Amazing Grace is set at 130%, the largest size at
+what its `tour-extract.py` copies out of this repository. The help pages under the site's `support/` show the iPad's
+Amazing Grace again (its intro's grid, play button, and groove for the backing tracks guide, its sheet music for the
+song files page), and the Backing screen on the iPad (`tablet-backing`), with the built-in Pop groove picked for its
+six tracks in one bar. The iPad's Amazing Grace is set at 130%, the largest size at
 which the sheet music and the picking pattern both fit its first column (at 140% the pattern runs into the second), the
 whole song on one page, kept short for it: chords over lyrics, sheet music, and a picking pattern. If the song, the
 device, or the layout changes, find the size again by rendering every one from 80% to 140%. **Never fold the Chords

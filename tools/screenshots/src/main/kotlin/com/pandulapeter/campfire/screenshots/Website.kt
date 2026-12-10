@@ -18,7 +18,8 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * The screenshots of campfire-songbook.com (`assets/screenshots` in the website's repository): the three devices of
- * its hero and the PDF export its tour shows, everything else on the page being drawn by the page itself. Each is in
+ * its hero and the PDF export its tour shows, everything else on the home page being drawn by the page itself, and
+ * the Backing screen its guide to backing tracks shows (the guide's other screenshot is the hero's song). Each is in
  * the light and the dark theme the page switches between, named as the page names them, and in every language of the
  * app: English at the top of the folder, the others in a folder named after the language (`hu/phone-songs-dark`), as
  * the website keeps them for its pages in that language. The library's songs are the same in all of them; only the
@@ -57,6 +58,23 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
                 drive = { viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE))) },
             ),
         ),
+        // The Backing screen for the website's guide to backing tracks: a groove as a step grid over its chart of chords.
+        // The groove is Pop, picked from the groove it opens with, for its six tracks of drums, bass, guitar, and pad in
+        // one bar of eighths. The built-in grooves are named the same in every language.
+        Triple(
+            "tablet-backing",
+            Device.IPAD,
+            Shot(
+                id = "tablet-backing",
+                uiMode = UserPreferences.UiMode.DARK,
+                drive = {
+                    viewModel.selectTopLevelDestination(CampfireDestination.Backing)
+                    settle()
+                    tap(BACKING_OPENING_GROOVE)
+                    tap(BACKING_GROOVE)
+                },
+            ),
+        ),
         Triple("laptop-setlists", Device.LAPTOP, setlists),
     ).flatMap { (name, device, shot) ->
         AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMap { language ->
@@ -76,6 +94,12 @@ private val setlists = Shot(
     preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
     drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
 )
+
+/** The built-in groove the Backing screen opens with, whose name its groove picker is opened by. */
+private const val BACKING_OPENING_GROOVE = "Boom-chuck"
+
+/** The built-in groove the Backing screen's shot shows. */
+private const val BACKING_GROOVE = "Pop"
 
 private const val AMAZING_GRACE = "john_newton-amazing_grace.cho"
 
