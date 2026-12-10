@@ -23,8 +23,8 @@ body's start, and it splits no section wherever it stands.
 ## The lines
 
 - `{x_campfire_groove: <id or name>}` (`GrooveLines`) names a groove, whose by where it stands
-  (`SectionBuilder.readGroove`): inside a section, the section's; directly after an `{x_campfire_over}` heading a
-  paragraph, that paragraph's; else the song's (`SongReading.songGrooveLines`, in `ChordProMetadata.custom` from
+  (`SectionBuilder.readGroove`): inside a section, the section's; after an `{x_campfire_over}` heading a
+  paragraph (any lines between, until a section opens), that paragraph's; else the song's (`SongReading.songGrooveLines`, in `ChordProMetadata.custom` from
   `parse` alone, read by `styleNameOf(song)`). The first line naming something counts, per song and per section. A
   style of the song's own with that name wins over a built-in with that id (resolving built-ins is the player's).
   Names are compared as `normalized` writes one, so a line typed by hand is found too. `withStyleName` rewrites the

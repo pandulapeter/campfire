@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretDirectives.Kind
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.Written
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -21,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
 
@@ -43,14 +45,14 @@ public object ChordProCaretSections {
 
     /**
      * [text] with the value of the song's own groove line (the first, one naming nothing too) selected, else with an empty
-     * one added to the header ([ChordProHeader.insert]), the caret in its value.
+     * one added to the header, before any `{x_campfire_over}` there, whose section it would head after it
+     * ([ChordProBacking.songGrooveIndexIn]), the caret in its value.
      */
     public fun songGrooveNamed(text: String): Written {
         val offsets = lineOffsetsOf(text)
         val songLines = ChordProParser.readAsWritten(text, recordsGroups = false).songGrooveLines
         songLines.firstNotNullOfOrNull { line -> valueOfLine(text, offsets, line) }?.let { return it }
-        val insertion = ChordProHeader.insert(text, ChordProVocabulary.GROOVE, prefix = "{${ChordProVocabulary.GROOVE}: ", suffix = "}")
-        return Written(text.replaceRange(insertion.offset, insertion.offset, insertion.text), insertion.caretOffset)
+        return emptyGrooveLineAt(text, offsets, ChordProBacking.songGrooveIndexIn(ChordProLines.splitLines(text)))
     }
 
     /**
@@ -71,6 +73,11 @@ public object ChordProCaretSections {
             group.grooveLines.firstOrNull()?.let { line -> return valueOfLine(text, offsets, line) }
             (group.directiveLine ?: group.directiveLines.firstOrNull())?.plus(1) ?: if (group.isParagraph) group.startLine + 1 else group.insertAt
         }
+        return emptyGrooveLineAt(text, offsets, at)
+    }
+
+    /** [text] with an empty groove line written before its written line [at] (at its end past the last), the caret in its value. */
+    private fun emptyGrooveLineAt(text: String, offsets: List<Int>, at: Int): Written {
         val offset = offsets.getOrElse(at) { text.length }
         val opening = if (offset >= text.length && text.isNotEmpty() && !text.endsWith('\n')) "\n" else ""
         val written = "$opening{${ChordProVocabulary.GROOVE}: }" + if (opening.isEmpty()) "\n" else ""

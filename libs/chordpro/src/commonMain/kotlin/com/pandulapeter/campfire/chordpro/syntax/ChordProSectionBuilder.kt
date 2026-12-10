@@ -152,6 +152,7 @@ internal class SectionBuilder(
         this.headingText = headingText
         this.isContinuation = isContinuation
         hasEmittedLines = isContinuation
+        if (!isContinuation) isHeadingNext = false
         if (!isContinuation && recordsGroups) {
             val isParagraph = type == SectionType.Paragraph && !isExplicit && headingText == null
             group = SectionGroup(
@@ -238,14 +239,15 @@ internal class SectionBuilder(
      */
     fun readSungOver(value: SungOverDirectives.Value?) {
         (group?.takeIf { type != null } ?: heading).read(value, line)
-        if (type == null) headingGrooveLine = lineEnd
+        if (type == null) isHeadingNext = true
     }
 
     /**
-     * The written line after the last `{x_campfire_over}` read while no section ran, or after a groove line directly
-     * following it: where a groove line still heads the next section, as that directive does.
+     * Whether an `{x_campfire_over}` read while no section ran heads the next section opened, which a groove line read
+     * before it heads too. A flag cleared by every section opened rather than a look at [heading], which only a reading
+     * that records groups replaces.
      */
-    private var headingGrooveLine = -1
+    private var isHeadingNext = false
 
     /**
      * The index of every `{x_campfire_groove}` line that is the song's ([readGroove]), in order: what a text edit of the
@@ -257,18 +259,17 @@ internal class SectionBuilder(
      * A `{x_campfire_groove}` naming [name] (as written) at the line being read, and whether it is a section's rather than
      * the song's. While a section runs it is the section's, as an `{x_campfire_over}` would be, unless a tab, grid, or
      * delegated environment is open, whose own it is (a grid's, read by `grid/`'s `GridSectionGrooves`; a later version's
-     * otherwise), never the lyric section's. While none runs it heads the next one opened only directly after an
-     * `{x_campfire_over}` heading it (other groove lines between them), so a groove line among the directives a song
-     * opens with, or anywhere else between sections, is the song's.
+     * otherwise), never the lyric section's. While none runs, it heads the next section opened wherever an
+     * `{x_campfire_over}` heading that section was read before it (any lines between), as that directive does; else it
+     * is the song's.
      */
     fun readGroove(name: String?): Boolean {
         if (type != null) {
             if (lineMode == null) group?.readGroove(name, line)
             return true
         }
-        if (line == headingGrooveLine) {
+        if (isHeadingNext) {
             heading.readGroove(name, line)
-            headingGrooveLine = lineEnd
             return true
         }
         songGrooveLines += line

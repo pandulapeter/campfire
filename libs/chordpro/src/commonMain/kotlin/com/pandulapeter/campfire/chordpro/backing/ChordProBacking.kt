@@ -192,13 +192,12 @@ public object ChordProBacking {
 
     /**
      * The index of the line a new groove line of the song's goes before: the end of the directives the song opens with,
-     * moved before the `{x_campfire_over}` and groove lines ending them, since a groove line directly after an
-     * `{x_campfire_over}` heading a section is that section's.
+     * moved before the first `{x_campfire_over}` among them, since a groove line after one heading the next section is
+     * that section's.
      */
-    private fun songGrooveIndexIn(lines: List<String>): Int {
-        var index = ChordProHeaderLayout.headerEndIndex(lines)
-        while (index > 0 && ChordProDirectives.matchDirective(lines[index - 1].trim())?.name.let { it == OVER || it == GROOVE }) index--
-        return index
+    internal fun songGrooveIndexIn(lines: List<String>): Int {
+        val end = ChordProHeaderLayout.headerEndIndex(lines)
+        return (0 until end).firstOrNull { ChordProDirectives.matchDirective(lines[it].trim())?.name == OVER } ?: end
     }
 
     /**

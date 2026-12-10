@@ -62,7 +62,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   passes (1 to `MatchingGrid.MAX_TIMES`) the section's chords match, else 1, as `LyricSection.times` and the lighting
   read it. Writers write no `times` the chords imply (a suggestion, a matching pick); the editor's Auto is none.
 - **`{x_campfire_over}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
-  opened (`SectionGroup`); the first readable one counts; ignored (no `SungOver`, no ordinal) in a section holding a
+  opened (`SectionGroup`), and so does a groove line read while it heads it; the first readable one counts; ignored (no `SungOver`, no ordinal) in a section holding a
   grid line. Ordinals count the directives that took effect, in file order. `label` (or a bare value) names; `times` is 1 to 16, null (automatic) where absent or unreadable. A name is a grid's label, else for an unlabelled one its section's label, else its kind
   (`intro`); first match, any case, trimmed; none plays nothing.
 - **`none` is reserved** (`SungOverDirectives.isReserved`: any case, spaces, `-`, and `_` ignored). A directive naming it

@@ -22,6 +22,13 @@ class ChordProBackingStyleNameTest {
     private fun styleNameOf(text: String) = ChordProBacking.styleNameOf(ChordProParser.parse(text))
 
     @Test
+    fun `the song’s groove line is written before an over line in the header`() {
+        val written = ChordProBacking.withStyleName("{title: T}\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words", "folk")
+        assertEquals("{title: T}\n{x_campfire_groove: folk}\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words", written)
+        assertEquals("folk", styleNameOf(written))
+    }
+
+    @Test
     fun `the directive names the style the song plays`() {
         assertEquals("Driving rock", styleNameOf(song))
         assertNull(styleNameOf("{x_campfire_groove: }"))

@@ -25,6 +25,13 @@ class ChordProCaretSectionsTest {
     }
 
     @Test
+    fun `the song’s groove line is added before an over line in the header - whose section it would head`() {
+        val written = ChordProCaretSections.songGrooveNamed("{title: T}\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words")
+        assertEquals("{title: T}\n{x_campfire_groove: }\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words", written.text)
+        assertEquals(written.text.indexOf(": }") + 2, written.selectionStart)
+    }
+
+    @Test
     fun `the song’s own groove line has its value selected - never a section’s`() {
         val text = "{title: Song}\n{x_campfire_groove: folk}\n\n{start_of_verse}\n{x_campfire_groove: funk}\nWords\n{end_of_verse}\n"
         val written = ChordProCaretSections.songGrooveNamed(text)
