@@ -268,11 +268,11 @@ class ChordProBackingTest {
     }
 
     @Test
-    fun `a new style goes after the line naming the style the song plays`() {
+    fun `a new style goes after every directive the song opens with and the line naming it among them`() {
         val style = BackingStyle("Waltz", listOf(BackingTrack(null, "kick", steps(listOf(Hit(false), Rest, Rest)))), beats = 3)
         val text = "{title: A}\n{x_campfire_backing: Waltz}\n{artist: B}\n\n[G]Words\n"
         assertEquals(
-            "{title: A}\n{x_campfire_backing: Waltz}\n${ChordProBacking.linesOf(style).joinToString("\n")}\n{artist: B}\n\n[G]Words\n",
+            "{title: A}\n{x_campfire_backing: Waltz}\n{artist: B}\n${ChordProBacking.linesOf(style).joinToString("\n")}\n\n[G]Words\n",
             ChordProBacking.withStyle(text, style),
         )
     }

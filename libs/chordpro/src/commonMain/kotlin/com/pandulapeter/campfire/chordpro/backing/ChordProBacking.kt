@@ -86,8 +86,9 @@ public object ChordProBacking {
     }
 
     /**
-     * [text] with [style], normalized, written over the first style of its name, or as a new one where it has none:
-     * directly after the `{x_campfire_backing}` line, else at the end of the directives the song opens with.
+     * [text] with [style], normalized, written over the first style of its name where it stands, or as a new one where it
+     * has none: at the top, after the directives the song opens with (its metadata, and the grooves written there), before
+     * its first section, a comment or a hidden grid among them ([ChordProHeaderLayout.headerEndIndex]).
      *
      * Each track line of the style is matched to the first unused track with the same name and instrument, the rest in
      * order to the tracks left; a line still reading as its track is kept as written, one that does not is rewritten in
@@ -279,10 +280,23 @@ public object ChordProBacking {
     private fun withNewStyle(text: String, style: BackingStyle, blocks: List<Block>): String {
         if (text.isEmpty()) return linesOf(style).joinToString("\n")
         val lines = ChordProLines.splitLines(text)
-        val named = ChordProLineScanner.read(text).firstOrNull { line -> line.directive?.let(::isStyleName) == true }
-        val wanted = named?.let { it.index + it.writtenLines.size } ?: ChordProHeaderLayout.headerEndIndex(lines)
         val edit = BackingEdit()
-        edit.insert(safeIndex(text, wanted, blocks), linesOf(style))
+        edit.insert(safeIndex(text, ChordProHeaderLayout.headerEndIndex(lines), blocks), linesOf(style))
+        return edit.applyTo(text)
+    }
+
+    /**
+     * [text] with every groove written below the directives the song opens with moved up to their end, where a new one is
+     * written ([withStyle]), in the order they stood, each as written; the grooves at the top stay where they are. What the
+     * editor's prettify does to a file's grooves, never an unrelated edit, which leaves a block where it stands.
+     */
+    public fun withGroovesAtTop(text: String): String {
+        val top = ChordProHeaderLayout.headerEndIndex(ChordProLines.splitLines(text))
+        val moved = blocksIn(text).filter { it.styleLine.index >= top && it.styleLine.environment == null }
+        if (moved.isEmpty()) return text
+        val edit = BackingEdit()
+        moved.forEach { block -> (listOf(block.styleLine) + block.trackLines).forEach { edit.replace(it, newLine = null) } }
+        edit.insert(top, moved.flatMap { block -> (listOf(block.styleLine) + block.trackLines).flatMap { it.writtenLines } })
         return edit.applyTo(text)
     }
 

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
@@ -24,7 +25,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TIME
 public object ChordProPrettifier {
 
     /**
-     * Orders the opening metadata by the toolbar's header order, separates the header and sections, and uses LF
+     * Orders the opening metadata by the toolbar's header order, moves every groove up among it
+     * ([ChordProBacking.withGroovesAtTop]), separates the header and sections, and uses LF
      * with a final newline. Repeated directives keep their relative order. Source comments and settings anchor
      * metadata groups; body directives (including key changes) stay where they were written. Lyrics and the inside
      * of environments retain their whitespace, including blank lines in tabs, grids and delegated notation, except for
@@ -41,7 +43,8 @@ public object ChordProPrettifier {
      * after a group that cut a running paragraph closed that paragraph in the source, which is then kept after it.
      */
     public fun prettify(text: String): String {
-        val lines = ChordProLines.splitLines(text)
+        // Grooves are defined at the top of a song, which a prettified file states wherever they were written.
+        val lines = ChordProLines.splitLines(ChordProBacking.withGroovesAtTop(text))
         val hoisted = hoistedTimings(lines)
         var song = 0
         val output = mutableListOf<String>()

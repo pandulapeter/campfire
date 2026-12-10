@@ -91,10 +91,14 @@ body's start, and it splits no section wherever it stands.
 - `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`); `atResolution`
   writes the tracks the groovebox edits at another number of steps a bar, each step kept at its time where the new bar
   has one (`BackingRegridTest`), so the grid's steps per beat is written as steps and needs no attribute.
-- A new style is one block (`linesOf`: the style line, then its tracks, steps in one column), directly after the
-  `{x_campfire_backing}` line, else at the end of the directives the song opens with
-  (`ChordProHeaderLayout.headerEndIndex`), never appended after the lyrics, unless that place would take another
-  style's track lines (it then moves before that style's line) or track lines of none (it moves after them).
+- **Grooves are defined at the top**: read wherever they stand, but written where the placement is Campfire's after
+  the directives the song opens with (its metadata, `{x_campfire_backing}`, and the grooves already there,
+  `ChordProHeaderLayout.headerEndIndex`), before the first section, a comment or a hidden grid opening it included. A
+  new style is one block (`linesOf`: the style line, then its tracks, steps in one column) written there, never after
+  the lyrics, unless that place would take another style's track lines (it then moves before that style's line) or
+  track lines of none (it moves after them); an edited style stays where it stands, so no unrelated edit moves a block.
+  Only the editor's prettify (`ChordProPrettifier`, through `withGroovesAtTop`, tested in `GroovePlacementTest`) moves
+  the blocks written further down up there, in their order.
 
 ## Later versions
 

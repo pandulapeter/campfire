@@ -1,0 +1,61 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.backing
+
+import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class GroovePlacementTest {
+
+    private val style = BackingStyle("Pad", listOf(BackingTrack(null, "pad", BackingPattern.Steps(listOf(listOf(BackingStep.Sustain))))))
+    private val block = ChordProBacking.linesOf(style).joinToString("\n")
+    private val folk = "{x_campfire_groove: name=\"Folk\"}\n{x_campfire_track: kick: x . x .}"
+
+    @Test
+    fun `a new groove goes first in a file with no metadata`() {
+        assertEquals("$block\n[G]Words\n", ChordProBacking.withStyle("[G]Words\n", style))
+    }
+
+    @Test
+    fun `a new groove goes after the metadata and before a comment opening the first section`() {
+        val text = "{title: A}\n{key: G}\n\n{comment: Slowly}\n[G]Words\n"
+        assertEquals("{title: A}\n{key: G}\n$block\n\n{comment: Slowly}\n[G]Words\n", ChordProBacking.withStyle(text, style))
+    }
+
+    @Test
+    fun `a new groove goes before a hidden grid the song opens with`() {
+        val text = "{title: A}\n{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| G . . . |\n{end_of_grid}\n"
+        assertEquals(
+            "{title: A}\n$block\n{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| G . . . |\n{end_of_grid}\n",
+            ChordProBacking.withStyle(text, style),
+        )
+    }
+
+    @Test
+    fun `a new groove goes at the top and a groove written further down stays where it stands`() {
+        val text = "{title: A}\n\n[G]Words\n\n$folk\n"
+        assertEquals("{title: A}\n$block\n\n[G]Words\n\n$folk\n", ChordProBacking.withStyle(text, style))
+    }
+
+    @Test
+    fun `grooves written further down are moved to the top in their order and those there stay`() {
+        val top = ChordProBacking.withStyle("{title: A}\n\n[G]Words\n", style)
+        val text = "$top\n$folk\n\n{comment: End}\n"
+        assertEquals("{title: A}\n$block\n$folk\n\n[G]Words\n\n\n{comment: End}\n", ChordProBacking.withGroovesAtTop(text))
+        assertEquals(top, ChordProBacking.withGroovesAtTop(top))
+    }
+
+    @Test
+    fun `prettify moves the grooves to the top`() {
+        val prettified = ChordProPrettifier.prettify("{title: A}\n\n[G]Words\n\n$folk\n")
+        assertEquals("{title: A}\n$folk\n\n[G]Words\n", prettified)
+    }
+}
