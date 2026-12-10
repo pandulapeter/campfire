@@ -47,12 +47,12 @@ class ChordProParserSungOverTest {
     }
 
     @Test
-    fun `times says how often the grid plays - once where it says nothing readable - at most sixteen`() {
+    fun `times says how many passes play - none where it says nothing readable - at least one and at most sixteen`() {
         fun times(value: String) = sungOver("{x_campfire_over: name=\"Intro\"$value}\n[D]Words").single()?.times
         assertEquals(4, times(" times=\"4\""))
-        assertEquals(1, times(""))
+        assertEquals(null, times(""))
         assertEquals(1, times(" times=\"0\""))
-        assertEquals(1, times(" times=\"often\""))
+        assertEquals(null, times(" times=\"often\""))
         assertEquals(16, times(" times=\"99\""))
     }
 

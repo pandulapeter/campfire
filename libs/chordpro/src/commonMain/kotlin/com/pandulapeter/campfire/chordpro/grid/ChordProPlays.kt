@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.model.SungOver
 
 /**
  * One grid played at one place of a song ([ChordProPlays.playsOf]): a grid at its own place, or the grid a lyric section is
@@ -22,8 +23,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   a grid played where it is written. With [PlayableGrid.environment] it names the play, so a grid played twice lights
  *   only where it is heard.
  * @param groove The groove the section's directive names (`backing`), or null where it names none or [sung] is null.
- * @param times How many passes of [grid] ([PlayableGrid.pass]) play here in a row: the section's directive's `times`, 1 for
- *   a grid at its place, which plays as written, every pass of it.
+ * @param times How many passes of [grid] ([PlayableGrid.pass]) play here in a row ([ChordProPlays.timesOf]), 1 for a grid
+ *   at its place, which plays as written, every pass of it.
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
  *   grid's own ([PlayableGrid.tempo]) at its place, the one in force at a sung section's. Its time signature is always
  *   its grid's ([PlayableGrid.time]), the bars being the grid's.
@@ -59,13 +60,15 @@ public object ChordProPlays {
         if (grids.isEmpty()) return emptyList()
         val byEnvironment = grids.associateBy { it.environment }
         val names = sectionNamesOf(song)
+        val sungLines = sungLinesOf(song)
         val plays = mutableListOf<SongPlay>()
         val seen = mutableSetOf<Int>()
         var tempo = song.metadata.tempo
         fun sung(section: ChordProBlock.Section?) {
             val sungOver = section?.sungOver ?: return
             gridNamed(grids, names, sungOver.name)?.let {
-                plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove, times = sungOver.times, tempo = tempo)
+                val times = timesOf(sungOver, it, sungLines[sungOver.ordinal].orEmpty())
+                plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove, times = times, tempo = tempo)
             }
         }
         // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
@@ -86,6 +89,23 @@ public object ChordProPlays {
         }
         return plays
     }
+
+    /**
+     * How many passes of [grid] a section sung over it as [sungOver] says plays, its [lines] being every piece's in order:
+     * the directive's `times`, else the fewest passes, 1 to [MatchingGrid.MAX_TIMES], whose bars its chords match
+     * ([ChordProSungBars.matches]), else 1. What the backing plays and what the section's chords are lit by.
+     */
+    public fun timesOf(sungOver: SungOver, grid: PlayableGrid, lines: List<ChordProLine>): Int = sungOver.times ?: matchingTimesOf(grid, lines) ?: 1
+
+    /** The fewest passes of [grid], 1 to [MatchingGrid.MAX_TIMES], whose bars the chords of [lines] match, or null. */
+    internal fun matchingTimesOf(grid: PlayableGrid, lines: List<ChordProLine>): Int? =
+        (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.passesPlayed(it)) }
+
+    /** The lines of every section of [song] sung over a grid, every piece in order, by its [SungOver.ordinal]. */
+    private fun sungLinesOf(song: ChordProSong): Map<Int, List<ChordProLine>> = song.blocks.filterIsInstance<ChordProBlock.Section>()
+        .mapNotNull { section -> section.sungOver?.let { it.ordinal to section.lines } }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { it.value.flatten() }
 
     /**
      * The environment of the grid of [song] the name [name] answers to ([gridNamed]), or null where none does: what the

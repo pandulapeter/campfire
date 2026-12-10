@@ -837,6 +837,7 @@
     <string name="backing_section_name_title">Nome della sezione</string>
     <string name="backing_section_other_name">Altro…</string>
     <string name="backing_section_times">Volte suonata</string>
+    <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Le ripetizioni di questa sezione sono scritte nelle sue battute e restano come sono.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>

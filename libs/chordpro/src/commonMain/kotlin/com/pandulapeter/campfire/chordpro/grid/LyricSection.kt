@@ -22,6 +22,8 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * @param lines The chords of each of its lines that have any, in order, as written (annotations and marks left out).
  * @param sungOver What its `{x_campfire_over}` says, or null where it has none.
  * @param grid The environment of the grid [sungOver] names, or null where it names none that is there.
+ * @param times How many passes of [grid] it plays ([ChordProPlays.timesOf]): its directive's `times`, else the fewest its
+ *   chords match, else 1.
  * @param matchingGrids The song's grids (hidden ones included) whose chord changes, some passes of it in a row
  *   ([PlayableGrid.pass]), are
  *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, in the order the
@@ -38,6 +40,7 @@ public data class LyricSection(
     val lines: List<List<String>>,
     val sungOver: SungOver?,
     val grid: Int?,
+    val times: Int,
     val matchingGrids: List<MatchingGrid>,
     val gridsBefore: Int,
     val block: Int,

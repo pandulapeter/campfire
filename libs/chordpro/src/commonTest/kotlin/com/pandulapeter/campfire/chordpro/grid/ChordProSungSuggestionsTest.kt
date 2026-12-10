@@ -26,7 +26,8 @@ class ChordProSungSuggestionsTest {
         val taken = ChordProSungSuggestions.withSuggestionTaken(text, environment = 0)
         val sections = ChordProSungSections.sectionsOf(taken)
         assertEquals(listOf(0, 0, null, null), sections.map { it.grid })
-        assertEquals(listOf(1, 2), sections.take(2).map { it.sungOver?.times })
+        assertEquals(listOf(null, null), sections.take(2).map { it.sungOver?.times })
+        assertEquals(listOf(1, 2), sections.take(2).map { it.times })
         assertEquals(emptyList(), ChordProSungSuggestions.suggestionsOf(taken))
         assertEquals(taken, ChordProSungSuggestions.withSuggestionTaken(taken, environment = 0))
     }

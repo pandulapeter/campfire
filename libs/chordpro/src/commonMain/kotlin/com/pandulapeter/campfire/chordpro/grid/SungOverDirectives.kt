@@ -28,9 +28,9 @@ internal object SungOverDirectives {
 
     /**
      * What the directive says: the name, trimmed, the groove as a writer writes a style's name, or null for none, and how
-     * many times the grid plays ([timesOf]).
+     * many passes of the grid play ([timesOf]), or null where it writes no readable `times`: as many as the chords take.
      */
-    class Value(val name: String, val groove: String?, val times: Int)
+    class Value(val name: String, val groove: String?, val times: Int?)
 
     /** What a directive's [value] says, or null where it names nothing. */
     fun read(value: String?): Value? {
@@ -43,19 +43,20 @@ internal object SungOverDirectives {
         return Value(name = name, groove = groove, times = timesOf(times))
     }
 
-    /** [times] as a play counts it: 1 where null or below 1, at most a grid's own most passes ([ChordProGridPlayback]'s). */
-    fun timesOf(times: Int?) = times?.coerceIn(1, ChordProGridPlayback.MAX_COUNT) ?: 1
+    /** [times] as a play counts it: 1 where below 1, at most a grid's own most passes ([ChordProGridPlayback]'s). */
+    fun timesOf(times: Int?) = times?.coerceIn(1, ChordProGridPlayback.MAX_COUNT)
 
     /**
-     * The directive naming [name] with [groove] (none where null or blank), played [times] times ([timesOf]; not written at
-     * 1), in place of one whose value was [value] (null for a new one): every other attribute it wrote kept, in order. A
+     * The directive naming [name] with [groove] (none where null or blank), played [times] passes ([timesOf]; not written
+     * where null, as many as the chords take), in place of one whose value was [value] (null for a new one): every other
+     * attribute it wrote kept, in order. A
      * name alone that reads back as itself is the plain value (`{x_campfire_over: Intro}`); anything more is quoted
      * attributes.
      */
-    fun lineOf(name: String, groove: String?, times: Int, value: String? = null): String {
+    fun lineOf(name: String, groove: String?, times: Int?, value: String? = null): String {
         val cleanName = ChordProDirectiveValues.name(name).orEmpty()
         val cleanGroove = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        val cleanTimes = timesOf(times).takeIf { it > 1 }
+        val cleanTimes = timesOf(times)
         val others = value?.trim()?.let(BackingStyleLines::attributesOf).orEmpty().filter { it.name !in OWN }.map { it.written }
         val isPlain = cleanGroove == null && cleanTimes == null && others.isEmpty() && BackingStyleLines.attributesOf(cleanName) == null && '"' !in cleanName
         val written = if (isPlain) {

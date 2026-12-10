@@ -36,7 +36,7 @@ public object ChordProOwnGrids {
         val sung = named.fold(text) { written, (own, name) ->
             own.sections.distinct().fold(written) { current, section ->
                 val groove = ChordProParser.readAsWritten(current).second.getOrNull(section)?.directive?.groove
-                ChordProSungSections.withSungOver(current, section, name, groove, times = 1)
+                ChordProSungSections.withSungOver(current, section, name, groove, times = null)
             }
         }
         // The grids go in from the last up, so that the lines of the sections above each stay where they were read.

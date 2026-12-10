@@ -52,9 +52,9 @@ class ChordProSungSectionsTest {
     @Test
     fun `a directive is written as an environment’s first line or heading a paragraph`() {
         val text = "$intro\n\n{start_of_verse}\n[C]One\n{end_of_verse}\n\n[C]Two"
-        val verse = ChordProSungSections.withSungOver(text, section = 1, name = "Intro", groove = null, times = 1)
+        val verse = ChordProSungSections.withSungOver(text, section = 1, name = "Intro", groove = null, times = null)
         assertEquals("$intro\n\n{start_of_verse}\n{x_campfire_over: Intro}\n[C]One\n{end_of_verse}\n\n[C]Two", verse)
-        val paragraph = ChordProSungSections.withSungOver(verse, section = 2, name = "Intro", groove = "Folk", times = 1)
+        val paragraph = ChordProSungSections.withSungOver(verse, section = 2, name = "Intro", groove = "Folk", times = null)
         assertEquals("$intro\n\n{start_of_verse}\n{x_campfire_over: Intro}\n[C]One\n{end_of_verse}\n\n{x_campfire_over: name=\"Intro\" backing=\"Folk\"}\n[C]Two", paragraph)
         assertEquals(listOf(0, 1), ChordProSungSections.sectionsOf(paragraph).map { it.sungOver?.ordinal })
     }
@@ -64,10 +64,10 @@ class ChordProSungSectionsTest {
         val text = "{start_of_verse}\n[C]One\n{x_campfire_over: name=\"A\" part=\"x\"}\n{x_campfire_over: B}\n{end_of_verse}"
         assertEquals(
             "{start_of_verse}\n[C]One\n{x_campfire_over: name=\"C\" part=\"x\"}\n{end_of_verse}",
-            ChordProSungSections.withSungOver(text, section = 0, name = "C", groove = null, times = 1),
+            ChordProSungSections.withSungOver(text, section = 0, name = "C", groove = null, times = null),
         )
-        assertEquals("{start_of_verse}\n[C]One\n{end_of_verse}", ChordProSungSections.withSungOver(text, section = 0, name = null, groove = null, times = 1))
-        assertEquals("[C]One", ChordProSungSections.withSungOver("{x_campfire_over: A}\n[C]One", section = 0, name = " ", groove = null, times = 1))
+        assertEquals("{start_of_verse}\n[C]One\n{end_of_verse}", ChordProSungSections.withSungOver(text, section = 0, name = null, groove = null, times = null))
+        assertEquals("[C]One", ChordProSungSections.withSungOver("{x_campfire_over: A}\n[C]One", section = 0, name = " ", groove = null, times = null))
     }
 
     @Test
@@ -125,15 +125,17 @@ class ChordProSungSectionsTest {
     fun `a grid matches a section played the fewest times its chords need`() {
         val sections = ChordProSungSections.sectionsOf(BadMoonSong.text)
         assertEquals(listOf(listOf(MatchingGrid(0, 4)), listOf(MatchingGrid(1, 1))), sections.map { it.matchingGrids })
-        assertEquals(listOf(4, 1), sections.map { it.sungOver?.times })
+        assertEquals(listOf(4, null), sections.map { it.sungOver?.times })
+        assertEquals(listOf(4, 1), sections.map { it.times })
     }
 
     @Test
-    fun `times is written past one and every edit keeps it`() {
+    fun `times is written where it is given and every edit keeps it`() {
         val text = "$intro\n\n{x_campfire_over: Intro}\n[C]One"
         val four = ChordProSungSections.withSungTimes(text, ordinal = 0, times = 4)
         assertEquals("$intro\n\n{x_campfire_over: name=\"Intro\" times=\"4\"}\n[C]One", four)
-        assertEquals(text, ChordProSungSections.withSungTimes(four, ordinal = 0, times = 1))
+        assertEquals(text, ChordProSungSections.withSungTimes(four, ordinal = 0, times = null))
+        assertEquals("$intro\n\n{x_campfire_over: name=\"Intro\" times=\"1\"}\n[C]One", ChordProSungSections.withSungTimes(four, ordinal = 0, times = 1))
         assertEquals(four, ChordProSungSections.withSungTimes(four, ordinal = 3, times = 2))
         val grooved = ChordProSungSections.withSungGroove(four, ordinal = 0, groove = "folk")
         assertEquals("$intro\n\n{x_campfire_over: name=\"Intro\" backing=\"folk\" times=\"4\"}\n[C]One", grooved)
@@ -142,5 +144,16 @@ class ChordProSungSectionsTest {
             "$intro\n\n{x_campfire_over: name=\"Intro\" times=\"16\"}\n[C]One",
             ChordProSungSections.withSungOver(text, section = 1, name = "Intro", groove = null, times = 40),
         )
+    }
+
+    @Test
+    fun `a section writing no times plays as many passes as its chords take and an explicit times wins`() {
+        val riff = "{start_of_grid: Riff}\n|: G | C :|\n{end_of_grid}"
+        val text = "$riff\n\n{x_campfire_over: Riff}\n[G]One [C]two [G]three [C]four\n\n{x_campfire_over: name=\"Riff\" times=\"3\"}\n[G]Five [C]six"
+        assertEquals(listOf(2, 3), ChordProSungSections.sectionsOf(text).map { it.times })
+        assertEquals(listOf(4, 4, 6), ChordProPlays.playsOf(ChordProParser.parse(text)).map { it.bars.size })
+        val unmatched = "$riff\n\n{x_campfire_over: Riff}\n[D]Seven"
+        assertEquals(listOf(1), ChordProSungSections.sectionsOf(unmatched).map { it.times })
+        assertEquals(listOf(4, 2), ChordProPlays.playsOf(ChordProParser.parse(unmatched)).map { it.bars.size })
     }
 }

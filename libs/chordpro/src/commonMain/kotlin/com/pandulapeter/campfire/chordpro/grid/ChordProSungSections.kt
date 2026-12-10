@@ -45,6 +45,8 @@ public object ChordProSungSections {
             val lines = pieces.flatMap { it.lines }
             if (lines.none { it is ChordProLine.Lyrics } || lines.any { it is ChordProLine.Grid }) return
             val sungOver = pieces.first().sungOver
+            val grid = sungOver?.let { ChordProPlays.environmentNamed(song, it.name) }
+            val matchingGrids = grids.mapNotNull { grid -> ChordProPlays.matchingTimesOf(grid, lines)?.let { MatchingGrid(grid.environment, it) } }
             sections += LyricSection(
                 section = index,
                 type = if (isRecall) SectionType.Chorus else pieces.first().type,
@@ -52,10 +54,9 @@ public object ChordProSungSections {
                 isRecall = isRecall,
                 lines = ChordProChartFromChords.chordLinesOf(lines),
                 sungOver = sungOver,
-                grid = sungOver?.let { ChordProPlays.environmentNamed(song, it.name) },
-                matchingGrids = grids.mapNotNull { grid ->
-                    (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.passesPlayed(it)) }?.let { MatchingGrid(grid.environment, it) }
-                },
+                grid = grid,
+                times = sungOver?.times ?: matchingGrids.firstOrNull { it.environment == grid }?.times ?: 1,
+                matchingGrids = matchingGrids,
                 gridsBefore = seenGrids.size,
                 block = block,
             )
@@ -82,11 +83,12 @@ public object ChordProSungSections {
 
     /**
      * [text] with the section [section] ([LyricSection.section]) sung over the grid named [name] in [groove] (none where
-     * null or blank), played [times] times (1 to 16; `times` is written only past 1): its directive rewritten where it
+     * null or blank), played [times] passes (1 to 16; none written where null, as many as its chords take): its directive
+     * rewritten where it
      * stands, every other attribute kept, else written as its first line or heading its paragraph; or with no directive
      * where [name] is null or blank. A second directive of the section goes.
      */
-    public fun withSungOver(text: String, section: Int, name: String?, groove: String?, times: Int): String {
+    public fun withSungOver(text: String, section: Int, name: String?, groove: String?, times: Int?): String {
         val group = Reading(text).groups.getOrNull(section) ?: return text
         val wanted = ChordProDirectiveValues.name(name)
         val lines = ChordProLineScanner.read(text).associateBy { it.index }
@@ -120,10 +122,11 @@ public object ChordProSungSections {
     }
 
     /**
-     * [text] with the grid of the section whose directive is [ordinal] played [times] times (1 to 16): its `times`
-     * written, or taken off at 1, the name and every other attribute kept. Unchanged where no directive has that ordinal.
+     * [text] with the grid of the section whose directive is [ordinal] played [times] passes (1 to 16): its `times`
+     * written, or taken off where null (as many as its chords take), the name and every other attribute kept. Unchanged
+     * where no directive has that ordinal.
      */
-    public fun withSungTimes(text: String, ordinal: Int, times: Int): String {
+    public fun withSungTimes(text: String, ordinal: Int, times: Int?): String {
         val reading = Reading(text)
         val index = reading.groups.indexOfFirst { it.sungOver?.ordinal == ordinal }.takeIf { it >= 0 } ?: return text
         val sungOver = reading.groups[index].sungOver ?: return text
@@ -173,7 +176,7 @@ public object ChordProSungSections {
             before.groups[index].sungOver?.let { ChordProPlays.environmentNamed(before.song, it.name) } == environment
         }
         if (following.isEmpty()) return edited
-        if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, groove = null, times = 1) }
+        if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, groove = null, times = null) }
         val name = ChordProPlays.gridNamesOf(Reading(edited).song)[environment] ?: return edited
         val after = Reading(edited)
         return following.fold(edited) { written, index ->

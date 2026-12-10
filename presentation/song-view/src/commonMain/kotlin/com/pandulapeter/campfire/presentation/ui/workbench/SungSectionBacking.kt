@@ -67,15 +67,16 @@ internal fun SungSectionBacking(
         choices = remember(lyric, lane, reading) { sungChoicesOf(lyric, lane, reading.gridNames) },
         grid = backing.grid?.let { lane.sections[it].environment },
         times = backing.times,
+        writtenTimes = backing.writtenTimes,
         groove = backing.groove,
         canHaveOwnBars = lyric.lines.isNotEmpty(),
         onSungOver = { choice ->
             println("Backing part sung over: ${if (choice == null) "none" else if (choice.matchingTimes != null) "matching" else "other"}")
-            changeText { current -> withSungOver(current, lyric, choice, backing.times) }
+            changeText { current -> withSungOver(current, lyric, choice, backing.writtenTimes) }
         },
         onTimesChanged = { times ->
             if (ordinal != null) {
-                println("Backing part played $times times")
+                println("Backing part played ${times ?: "automatic"} times")
                 changeText { current -> ChordProSungSections.withSungTimes(current, ordinal, times) }
             }
         },
@@ -91,8 +92,9 @@ internal fun SungSectionBacking(
 }
 
 /**
- * [text] with [lyric] sung over [choice], or over nothing where that is null; a grid its chords match played as many
- * times as the match needs, any other as many as it played before ([times]), the groove its directive named kept.
+ * [text] with [lyric] sung over [choice], or over nothing where that is null; a grid its chords match written with no
+ * `times`, so it plays as many passes as the match needs, any other with the `times` its directive wrote ([times], none
+ * where null), the groove its directive named kept.
  */
-private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?, times: Int) =
-    ChordProSungSections.withSungOver(text, lyric.section, choice?.name, lyric.sungOver?.groove, choice?.matchingTimes ?: times)
+private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?, times: Int?) =
+    ChordProSungSections.withSungOver(text, lyric.section, choice?.name, lyric.sungOver?.groove, if (choice?.matchingTimes != null) null else times)

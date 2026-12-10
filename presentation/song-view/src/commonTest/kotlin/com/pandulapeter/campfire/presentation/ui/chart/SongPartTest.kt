@@ -71,10 +71,17 @@ class SongPartTest {
 
     @Test
     fun `a row says the grid it is sung over with its times and its groove or no backing`() {
-        assertEquals(SungBacking(grid = 0, times = 2, groove = "folk", ordinal = 0), sungBackingOf(lyrics[0], lane))
-        assertEquals(SungBacking(grid = null, times = 1, groove = null, ordinal = null), sungBackingOf(lyrics[1], lane))
+        assertEquals(SungBacking(grid = 0, times = 2, writtenTimes = 2, groove = "folk", ordinal = 0), sungBackingOf(lyrics[0], lane))
+        assertEquals(SungBacking(grid = null, times = 1, writtenTimes = null, groove = null, ordinal = null), sungBackingOf(lyrics[1], lane))
         val dangling = ChordProSungSections.sectionsOf("{x_campfire_over: Nothing}\n[C]One").single()
         assertNull(sungBackingOf(dangling, lane).grid)
+    }
+
+    @Test
+    fun `a row writing no times plays as many passes as its chords take`() {
+        val text = "{start_of_grid: Riff}\n|: G | C :|\n{end_of_grid}\n\n{x_campfire_over: Riff}\n[G]One [C]two [G]three [C]four"
+        val backing = sungBackingOf(ChordProSungSections.sectionsOf(text).single(), chordLaneOf(text)!!)
+        assertEquals(SungBacking(grid = 0, times = 2, writtenTimes = null, groove = null, ordinal = 0), backing)
     }
 
     @Test

@@ -881,6 +881,7 @@
     <string name="backing_section_name_title">Назва частини</string>
     <string name="backing_section_other_name">Інша…</string>
     <string name="backing_section_times">Скільки разів звучить</string>
+    <string name="backing_section_times_automatic">Авто (%1$d)</string>
     <string name="backing_section_repeats_written">Повтори цієї частини записані в її тактах і лишаються як є.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
