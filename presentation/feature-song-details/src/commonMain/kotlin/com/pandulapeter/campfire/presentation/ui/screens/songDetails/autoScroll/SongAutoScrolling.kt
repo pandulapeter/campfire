@@ -69,6 +69,12 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
     internal var isPlayedThroughSetlist = false
     internal var hasNextSong = false
 
+    /**
+     * Whether playing from the song's top first holds still for its lead-in (`UserPreferences.isAutoScrollLeadInEnabled`),
+     * written by [rememberSongAutoScrolling].
+     */
+    internal var hasLeadIn = true
+
     /** Whether reaching the song's end leaves it playing, waiting there for the setlist to move on. */
     internal val holdsAtEnd get() = isPlayedThroughSetlist && hasNextSong
 
@@ -217,6 +223,7 @@ internal fun rememberSongAutoScrolling(
     autoScrolling.writeSpeed = writeSpeed
     autoScrolling.isPlayedThroughSetlist = isPlayedThroughSetlist && isContinuous
     autoScrolling.hasNextSong = currentPage < lastPage
+    autoScrolling.hasLeadIn = userPreferences?.isAutoScrollLeadInEnabled != false
     // Handed over while composing, so that the frame the preview becomes its song in already plays, and shows, that speed.
     autoScrolling.followImportedPreview(songFileName)
     autoScrolling.song = songFileName?.let { it to storedSpeed }
@@ -245,7 +252,7 @@ internal fun rememberSongAutoScrolling(
     val scroller = autoScrolling.scroller
     LaunchedEffect(autoScrolling.isPlaying, scroller) {
         if (!autoScrolling.isPlaying || scroller == null) return@LaunchedEffect
-        scroller.play(speedPercent = { autoScrolling.speed }, holdsAtEnd = { autoScrolling.holdsAtEnd })
+        scroller.play(speedPercent = { autoScrolling.speed }, holdsAtEnd = { autoScrolling.holdsAtEnd }, hasLeadIn = { autoScrolling.hasLeadIn })
         autoScrolling.pause()
     }
     return autoScrolling

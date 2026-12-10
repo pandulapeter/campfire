@@ -58,6 +58,7 @@ internal data class UserPreferencesDocument(
     val pageTurn: String = "",
     val shouldConfirmNextSong: Boolean = true,
     val shouldAutoScrollThroughSetlist: Boolean = true,
+    val isAutoScrollLeadInEnabled: Boolean = true,
     val language: String = "",
     val accidentals: String = "",
     val notation: String = "",

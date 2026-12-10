@@ -610,6 +610,8 @@
     <string name="settings_song_layout_description">Strony mieszczą na ekranie jak najwięcej piosenki naraz. Ciągły to jedna kolumna, która może przewijać się sama w tempie piosenki.</string>
     <string name="settings_page_turn">Przewracanie</string>
     <string name="settings_page_turn_description">Ma znaczenie tylko przy kilku kolumnach na ekranie: Kolumna przesuwa piosenkę o jedną kolumnę naraz, więc następna jest zawsze widoczna.</string>
+    <string name="settings_auto_scroll_lead_in">Przerwa przed przewijaniem</string>
+    <string name="settings_auto_scroll_lead_in_description">Utwór uruchomiony od początku stoi w miejscu, dopóki nie zostaną zagrane wiersze u góry ekranu, więc intro jest przeczekane, zanim cokolwiek się poruszy</string>
     <string name="settings_notation">Zapis akordów</string>
     <string name="settings_notation_description">Jak zapisywane są akordy podczas czytania i edycji piosenek. Piosenki są zawsze zapisywane w notacji standardowej, więc w każdej aplikacji wyglądają tak samo.</string>
     <string name="settings_notation_choose">Wybierz zapis</string>

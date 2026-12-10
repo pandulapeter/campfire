@@ -577,6 +577,8 @@
     <string name="settings_song_layout_description">«Páginas» muestra a la vez la mayor parte posible de la canción. «Continua» es una sola columna que puede desplazarse sola al ritmo de la canción.</string>
     <string name="settings_page_turn">Pasar por</string>
     <string name="settings_page_turn_description">Solo importa con varias columnas en pantalla: «Columna» desplaza la canción una columna cada vez, así que la siguiente siempre está a la vista.</string>
+    <string name="settings_auto_scroll_lead_in">Pausa antes de desplazar</string>
+    <string name="settings_auto_scroll_lead_in_description">Una canción iniciada desde el principio se queda quieta mientras se tocan las líneas de la parte superior de la pantalla, para esperar la intro antes de que nada se mueva</string>
     <string name="settings_notation">Notación de acordes</string>
     <string name="settings_notation_description">Cómo se escriben los acordes mientras lees y editas canciones. Las canciones se guardan siempre en notación estándar, para que se lean igual en cualquier app.</string>
     <string name="settings_notation_choose">Elegir notación</string>

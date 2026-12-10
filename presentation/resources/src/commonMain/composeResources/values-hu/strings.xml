@@ -577,6 +577,8 @@
     <string name="settings_song_layout_description">Az oldalak egyszerre a legtöbbet mutatják a dalból. A folyamatos nézet egy hasáb, amely magától is görgethető a dal tempójában.</string>
     <string name="settings_page_turn">Lapozás</string>
     <string name="settings_page_turn_description">Csak akkor számít, ha több hasáb látszik: a hasábonkénti lapozás egyszerre egy hasábnyit csúsztat a dalon, így a következő mindig látható.</string>
+    <string name="settings_auto_scroll_lead_in">Várakozás görgetés előtt</string>
+    <string name="settings_auto_scroll_lead_in_description">Az elejéről indított dal áll, amíg a képernyő tetején lévő sorok elhangzanak, így a bevezető végét kivárja, mielőtt bármi megmozdulna</string>
     <string name="settings_notation">Akkordjelölés</string>
     <string name="settings_notation_description">Hogyan legyenek írva az akkordok a dalok olvasásakor és szerkesztésekor. A dalok mindig szabványos jelöléssel mentődnek, így minden alkalmazásban ugyanúgy olvashatók.</string>
     <string name="settings_notation_choose">Jelölés kiválasztása</string>

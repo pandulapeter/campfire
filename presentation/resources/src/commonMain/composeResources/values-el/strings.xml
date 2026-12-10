@@ -577,6 +577,8 @@
     <string name="settings_song_layout_description">Οι σελίδες δείχνουν όσο μεγαλύτερο μέρος του τραγουδιού χωρά στην οθόνη. Η συνεχής διάταξη είναι μία στήλη που μπορεί να κυλά μόνη της στον ρυθμό του τραγουδιού.</string>
     <string name="settings_page_turn">Αλλαγή ανά</string>
     <string name="settings_page_turn_description">Όταν στην οθόνη υπάρχουν πολλές στήλες, η επιλογή «Στήλη» προχωρά το τραγούδι κατά μία στήλη τη φορά, ώστε η επόμενη να φαίνεται πάντα.</string>
+    <string name="settings_auto_scroll_lead_in">Αναμονή πριν την κύλιση</string>
+    <string name="settings_auto_scroll_lead_in_description">Ένα τραγούδι που ξεκινά από την αρχή μένει ακίνητο όσο παίζονται οι γραμμές στο πάνω μέρος της οθόνης, ώστε να περιμένει την εισαγωγή πριν κινηθεί οτιδήποτε</string>
     <string name="settings_notation">Γραφή συγχορδιών</string>
     <string name="settings_notation_description">Πώς γράφονται οι συγχορδίες όσο διαβάζεις και επεξεργάζεσαι τραγούδια. Τα τραγούδια αποθηκεύονται πάντα με την τυπική γραφή, ώστε να διαβάζονται το ίδιο σε κάθε εφαρμογή.</string>
     <string name="settings_notation_choose">Επιλογή γραφής</string>

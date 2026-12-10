@@ -119,11 +119,12 @@ internal class SongAutoScroller(
      * the next song, and plays on from wherever the reader scrolls back up to meanwhile. A frame in which anything else moves the song - a finger, a fling, a nudge - is left
      * to that, and so is one longer than [MAX_FRAME_SECONDS], so that a stall is never made up for with a jump. A frame
      * in which a new layout is still to be followed is skipped too, since the reader is put back on their place in it
-     * first ([RowSnapFlingBehavior.isFollowingLayout]).
+     * first ([RowSnapFlingBehavior.isFollowingLayout]). Started at the song's top with [hasLeadIn], it first holds still
+     * for the lead-in ([holdsForLeadIn]).
      */
-    suspend fun play(speedPercent: () -> Int, holdsAtEnd: () -> Boolean) {
+    suspend fun play(speedPercent: () -> Int, holdsAtEnd: () -> Boolean, hasLeadIn: () -> Boolean) {
         // Set before the first frame, so that the countdown counts the hold from the moment the button shows playing.
-        if (scrollState.value == 0 && leadInPlayed == null) {
+        if (hasLeadIn() && scrollState.value == 0 && leadInPlayed == null) {
             leadInPlayed = 0.0
             println("Auto scroll: held for the lead-in")
         }
@@ -136,7 +137,7 @@ internal class SongAutoScroller(
             if (!scrollState.canScrollForward) if (holdsAtEnd()) continue else return
             if (scrollState.isScrollInProgress || flingBehavior.isFollowingLayout) continue
             val secondsPerLine = secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent())
-            if (holdsForLeadIn(currentTrack, secondsPerLine, seconds, speedPercent())) continue
+            if (holdsForLeadIn(currentTrack, secondsPerLine, seconds, speedPercent(), hasLeadIn())) continue
             val speed = currentTrack.speedAt(readingLineAt(scrollState.value).toFloat(), secondsPerLine)
             scrollState.dispatchRawDelta(speed * seconds)
             flingBehavior.noteReaderMoved()
@@ -146,12 +147,12 @@ internal class SongAutoScroller(
     /**
      * Plays [seconds] more of the lead-in at [speedPercent], answering whether the song is to hold still for it this frame.
      * Moving the song by any other means than playing (a drag, a fling, a nudge) ends the lead-in: the reader has chosen
-     * where to read from.
+     * where to read from. So does the lead-in being switched off ([hasLeadIn]) while it holds.
      */
-    private fun holdsForLeadIn(track: AutoScrollTrack, secondsPerLine: Double, seconds: Float, speedPercent: Int): Boolean {
+    private fun holdsForLeadIn(track: AutoScrollTrack, secondsPerLine: Double, seconds: Float, speedPercent: Int, hasLeadIn: Boolean): Boolean {
         val played = leadInPlayed ?: return false
         val leadInSeconds = track.leadInSeconds(readingLineAt(0).toFloat(), secondsPerLine)
-        if (scrollState.value != 0 || secondsAt(played, speedPercent) >= leadInSeconds) {
+        if (!hasLeadIn || scrollState.value != 0 || secondsAt(played, speedPercent) >= leadInSeconds) {
             leadInPlayed = null
             return false
         }

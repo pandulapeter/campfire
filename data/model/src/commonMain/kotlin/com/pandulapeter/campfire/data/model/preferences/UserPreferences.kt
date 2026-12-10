@@ -134,6 +134,12 @@ data class UserPreferences(
      */
     val shouldAutoScrollThroughSetlist: Boolean = true,
     /**
+     * Whether a song laid out in [SongLayout.CONTINUOUS] that starts scrolling by itself from its top first holds still
+     * while the lines above the reading line are played, so that nothing moves before it is read and an intro is waited
+     * out. Never exported or synced.
+     */
+    val isAutoScrollLeadInEnabled: Boolean = true,
+    /**
      * Whether the sections a song gives no name of their own are numbered by their kind where it has several of one
      * ("Verse 1", "Verse 2"), the way the files of a library were once written by hand. Off, they are headed by the
      * plain name of their kind.

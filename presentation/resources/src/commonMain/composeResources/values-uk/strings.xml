@@ -619,6 +619,8 @@
     <string name="settings_song_layout_description">«Сторінки» показують стільки пісні, скільки вміщує екран. «Суцільний» – це одна колонка, яка може сама прокручуватися в темпі пісні.</string>
     <string name="settings_page_turn">Гортати по</string>
     <string name="settings_page_turn_description">Коли на екрані кілька колонок, «Колонка» просуває пісню на одну колонку за раз, тож наступна завжди на виду.</string>
+    <string name="settings_auto_scroll_lead_in">Пауза перед прокручуванням</string>
+    <string name="settings_auto_scroll_lead_in_description">Пісня, запущена з початку, стоїть на місці, доки звучать рядки вгорі екрана, тож вступ буде дочекано, перш ніж щось зрушить</string>
     <string name="settings_notation">Нотація акордів</string>
     <string name="settings_notation_description">Як записуються акорди, коли ти читаєш і редагуєш пісні. Пісні завжди зберігаються в стандартній нотації, тож у будь-якому застосунку читаються однаково.</string>
     <string name="settings_notation_choose">Вибрати нотацію</string>

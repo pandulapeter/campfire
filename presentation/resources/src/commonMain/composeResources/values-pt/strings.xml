@@ -578,6 +578,8 @@
     <string name="settings_song_layout_description">Páginas mostra o máximo possível da música na tela de uma vez. Contínuo é uma coluna que pode rolar sozinha no ritmo da música.</string>
     <string name="settings_page_turn">Virar por</string>
     <string name="settings_page_turn_description">Só faz diferença com várias colunas na tela: Coluna desliza a música uma coluna por vez, para que a próxima esteja sempre à vista.</string>
+    <string name="settings_auto_scroll_lead_in">Pausa antes de rolar</string>
+    <string name="settings_auto_scroll_lead_in_description">Uma música iniciada do começo fica parada enquanto as linhas no topo da tela são tocadas, para que a introdução termine antes de algo se mover</string>
     <string name="settings_notation">Notação dos acordes</string>
     <string name="settings_notation_description">Como os acordes são escritos enquanto você lê e edita músicas. As músicas são sempre salvas na notação padrão, para que fiquem iguais em qualquer app.</string>
     <string name="settings_notation_choose">Escolher notação</string>

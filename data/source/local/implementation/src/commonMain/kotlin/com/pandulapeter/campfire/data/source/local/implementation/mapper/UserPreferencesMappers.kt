@@ -67,6 +67,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     pageTurn = PageTurn.entries.firstOrNull { it.id == pageTurn } ?: PageTurn.PAGE,
     shouldConfirmNextSong = shouldConfirmNextSong,
     shouldAutoScrollThroughSetlist = shouldAutoScrollThroughSetlist,
+    isAutoScrollLeadInEnabled = isAutoScrollLeadInEnabled,
     language = AppLanguage.entries.firstOrNull { it.id == language } ?: AppLanguage.SYSTEM_DEFAULT,
     chordSpelling = UserPreferences.ChordSpelling(
         accidentals = UserPreferences.Accidentals.entries.firstOrNull { it.id == accidentals } ?: UserPreferences.Accidentals.ORIGINAL,
@@ -154,6 +155,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     pageTurn = pageTurn.id,
     shouldConfirmNextSong = shouldConfirmNextSong,
     shouldAutoScrollThroughSetlist = shouldAutoScrollThroughSetlist,
+    isAutoScrollLeadInEnabled = isAutoScrollLeadInEnabled,
     language = language.id,
     accidentals = chordSpelling.accidentals.id,
     notation = chordSpelling.notation.id,

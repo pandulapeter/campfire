@@ -580,6 +580,8 @@
     <string name="settings_song_layout_description">En pages, l\'écran montre le plus possible d\'une chanson à la fois. En continu, c\'est une seule colonne qui peut défiler toute seule au rythme de la chanson.</string>
     <string name="settings_page_turn">Tourner par</string>
     <string name="settings_page_turn_description">Ne compte qu\'avec plusieurs colonnes à l\'écran : par colonne, la chanson glisse d\'une colonne à la fois, et la suivante reste toujours visible.</string>
+    <string name="settings_auto_scroll_lead_in">Pause avant le défilement</string>
+    <string name="settings_auto_scroll_lead_in_description">Une chanson lancée depuis son début reste immobile pendant que les lignes du haut de l’écran sont jouées, pour attendre la fin de l’intro avant que quoi que ce soit ne bouge</string>
     <string name="settings_notation">Notation des accords</string>
     <string name="settings_notation_description">La façon dont les accords s\'écrivent quand tu lis et modifies des chansons. Les chansons sont toujours enregistrées en notation standard, pour se lire de la même façon dans toutes les apps.</string>
     <string name="settings_notation_choose">Choisir la notation</string>

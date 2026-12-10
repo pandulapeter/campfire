@@ -577,6 +577,8 @@
     <string name="settings_song_layout_description">Le pagine mostrano sullo schermo la parte più ampia possibile di una canzone. Continuo è una sola colonna che può scorrere da sola al ritmo della canzone.</string>
     <string name="settings_page_turn">Gira per</string>
     <string name="settings_page_turn_description">Conta solo con più colonne sullo schermo: Colonna fa scorrere la canzone di una colonna alla volta, così la successiva è sempre in vista.</string>
+    <string name="settings_auto_scroll_lead_in">Attesa prima dello scorrimento</string>
+    <string name="settings_auto_scroll_lead_in_description">Una canzone avviata dall’inizio resta ferma mentre vengono suonate le righe in cima allo schermo, così l’intro viene attesa prima che qualcosa si muova</string>
     <string name="settings_notation">Notazione degli accordi</string>
     <string name="settings_notation_description">Come vengono scritti gli accordi mentre leggi e modifichi le canzoni. Le canzoni vengono sempre salvate in notazione standard, così si leggono allo stesso modo in ogni app.</string>
     <string name="settings_notation_choose">Scegli notazione</string>

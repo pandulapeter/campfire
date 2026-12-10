@@ -619,6 +619,8 @@
     <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
     <string name="settings_page_turn">Întoarce câte</string>
     <string name="settings_page_turn_description">Contează doar cu mai multe coloane pe ecran: „O coloană” mută cântecul cu câte o coloană, așa că următoarea se vede mereu.</string>
+    <string name="settings_auto_scroll_lead_in">Pauză înainte de derulare</string>
+    <string name="settings_auto_scroll_lead_in_description">O melodie pornită de la început stă pe loc cât sunt cântate rândurile din partea de sus a ecranului, așa că introducerea este așteptată înainte să se miște ceva</string>
     <string name="settings_notation">Notația acordurilor</string>
     <string name="settings_notation_description">Cum sunt scrise acordurile cât citești și editezi cântece. Cântecele sunt salvate mereu în notația standard, ca să arate la fel în orice aplicație.</string>
     <string name="settings_notation_choose">Alege notația</string>

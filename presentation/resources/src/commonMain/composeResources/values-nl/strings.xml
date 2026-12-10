@@ -577,6 +577,8 @@
     <string name="settings_song_layout_description">Pagina\'s toont zoveel van een nummer als er op het scherm past. Doorlopend is één kolom die vanzelf kan scrollen in het tempo van het nummer.</string>
     <string name="settings_page_turn">Omslaan per</string>
     <string name="settings_page_turn_description">Met meerdere kolommen op het scherm schuift Kolom het nummer één kolom tegelijk op, zodat de volgende altijd in beeld is.</string>
+    <string name="settings_auto_scroll_lead_in">Wachten voor het scrollen</string>
+    <string name="settings_auto_scroll_lead_in_description">Een nummer dat vanaf het begin start, staat stil terwijl de regels bovenaan het scherm worden gespeeld, zodat een intro wordt afgewacht voordat er iets beweegt</string>
     <string name="settings_notation">Akkoordnotatie</string>
     <string name="settings_notation_description">Hoe akkoorden worden geschreven terwijl je nummers leest en bewerkt. Nummers worden altijd in standaardnotatie opgeslagen, zodat ze in elke app hetzelfde lezen.</string>
     <string name="settings_notation_choose">Notatie kiezen</string>

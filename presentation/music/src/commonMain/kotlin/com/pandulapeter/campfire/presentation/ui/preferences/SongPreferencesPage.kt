@@ -29,6 +29,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_dock_tuner_desc
 import com.pandulapeter.campfire.presentation.resources.settings_group_dock
 import com.pandulapeter.campfire.presentation.resources.settings_chords_description
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.settings_auto_scroll_lead_in
+import com.pandulapeter.campfire.presentation.resources.settings_auto_scroll_lead_in_description
 import com.pandulapeter.campfire.presentation.resources.settings_auto_scroll_through_setlist
 import com.pandulapeter.campfire.presentation.resources.settings_auto_scroll_through_setlist_description
 import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_song
@@ -58,8 +60,8 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * The Preferences' Song page, the same in Settings and in the song details screen's sheet, which opens on it: first a
  * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
- * they are picked; then whether a reader sees the chords at all (how they are drawn and written is the Chords page's), how
- * the song's sections are named; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
+ * they are picked, or the lead-in before one column scrolls while that is; then whether a reader sees the chords at all
+ * (how they are drawn and written is the Chords page's), how the song's sections are named; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
  * beside the song holds ([DockSection]).
  * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
  * is set to is still what the songs will open with once that is back; a row whose Feature is off is hidden instead.
@@ -119,6 +121,19 @@ private fun SongPageSection(
                 onSelected = preferencesController::setPageTurn,
             )
         }
+    }
+    // Only one column scrolls by itself, so its lead-in is there only while it is picked, as Turn by is for pages.
+    AnimatedVisibility(
+        visible = userPreferences?.songLayout == SongLayout.CONTINUOUS,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_auto_scroll_lead_in),
+            description = stringResource(Res.string.settings_auto_scroll_lead_in_description),
+            isChecked = userPreferences?.isAutoScrollLeadInEnabled != false,
+            onCheckedChange = preferencesController::setAutoScrollLeadInEnabled,
+        )
     }
     val areChordsEnabled = userPreferences?.areChordsEnabled != false
     SwitchListItem(

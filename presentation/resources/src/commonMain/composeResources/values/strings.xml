@@ -577,6 +577,8 @@
     <string name="settings_song_layout_description">Pages show as much of a song as fits on the screen. Continuous is one column that can scroll by itself at the song\'s pace.</string>
     <string name="settings_page_turn">Turn by</string>
     <string name="settings_page_turn_description">With several columns on the screen, Column moves the song along one column at a time, so the next one is always in view.</string>
+    <string name="settings_auto_scroll_lead_in">Lead-in before scrolling</string>
+    <string name="settings_auto_scroll_lead_in_description">A song started from its top holds still while the lines at the top of the screen are played, so an intro is waited out before anything moves</string>
     <string name="settings_notation">Chord notation</string>
     <string name="settings_notation_description">How chords are written while you read and edit songs. Songs are always saved in standard notation, so they read the same in every app.</string>
     <string name="settings_notation_choose">Choose notation</string>

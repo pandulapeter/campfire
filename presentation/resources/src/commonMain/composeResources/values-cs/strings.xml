@@ -615,6 +615,8 @@
     <string name="settings_song_layout_description">Stránky zobrazí na obrazovce co nejvíc z písně najednou. Plynulé je jeden sloupec, který se může sám posouvat v tempu písně.</string>
     <string name="settings_page_turn">Listování</string>
     <string name="settings_page_turn_description">Má význam jen při více sloupcích na obrazovce: Sloupec posouvá píseň vždy o jeden sloupec, takže další je pořád vidět.</string>
+    <string name="settings_auto_scroll_lead_in">Prodleva před posouváním</string>
+    <string name="settings_auto_scroll_lead_in_description">Píseň spuštěná od začátku stojí, dokud se nezahrají řádky v horní části obrazovky, takže se intro přečká dřív, než se cokoli pohne</string>
     <string name="settings_notation">Zápis akordů</string>
     <string name="settings_notation_description">Jak se akordy zapisují, když písně čteš a upravuješ. Písně se vždy ukládají ve standardním zápisu, takže v každé aplikaci vypadají stejně.</string>
     <string name="settings_notation_choose">Vybrat zápis</string>

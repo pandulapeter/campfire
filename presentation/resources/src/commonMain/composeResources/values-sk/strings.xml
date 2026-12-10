@@ -616,6 +616,8 @@
     <string name="settings_song_layout_description">Strany zobrazia z piesne toľko, koľko sa zmestí na obrazovku. Plynulé je jeden stĺpec, ktorý sa môže sám posúvať v tempe piesne.</string>
     <string name="settings_page_turn">Listovanie</string>
     <string name="settings_page_turn_description">Pri viacerých stĺpcoch na obrazovke posúva Stĺpec pieseň vždy o jeden stĺpec, takže ďalší je stále vidieť.</string>
+    <string name="settings_auto_scroll_lead_in">Pauza pred posúvaním</string>
+    <string name="settings_auto_scroll_lead_in_description">Pieseň spustená od začiatku stojí, kým sa nezahrajú riadky v hornej časti obrazovky, takže sa intro prečká skôr, než sa niečo pohne</string>
     <string name="settings_notation">Zápis akordov</string>
     <string name="settings_notation_description">Ako sa akordy zapisujú, keď piesne čítaš a upravuješ. Piesne sa vždy ukladajú v štandardnom zápise, takže v každej aplikácii vyzerajú rovnako.</string>
     <string name="settings_notation_choose">Vybrať zápis</string>

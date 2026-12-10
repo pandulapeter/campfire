@@ -618,6 +618,8 @@
     <string name="settings_song_layout_description">“עמודים” מציג על המסך כמה שיותר מהשיר בבת אחת. “רציף” הוא טור אחד שיכול לגלול מעצמו בקצב של השיר.</string>
     <string name="settings_page_turn">העברה לפי</string>
     <string name="settings_page_turn_description">חשוב רק כשכמה טורים מוצגים על המסך: “טור” מזיז את השיר בטור אחד בכל פעם, כך שהטור הבא תמיד גלוי.</string>
+    <string name="settings_auto_scroll_lead_in">המתנה לפני הגלילה</string>
+    <string name="settings_auto_scroll_lead_in_description">שיר שמתחיל מתחילתו נשאר במקומו בזמן שהשורות בראש המסך מתנגנות, כך שהפתיחה מסתיימת לפני שמשהו זז</string>
     <string name="settings_notation">כתיב אקורדים</string>
     <string name="settings_notation_description">איך האקורדים כתובים בזמן קריאה ועריכה של שירים. השירים תמיד נשמרים בכתיב הרגיל, כך שהם נקראים אותו דבר בכל אפליקציה.</string>
     <string name="settings_notation_choose">בחירת כתיב</string>
