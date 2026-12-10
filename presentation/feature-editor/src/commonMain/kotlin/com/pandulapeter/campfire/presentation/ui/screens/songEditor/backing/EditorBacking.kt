@@ -220,11 +220,12 @@ internal fun rememberEditorBacking(
             namesKey = false,
             field = field,
         )
+        val session = BackingSession(draft = draft, player = controller.backingPlayer, keepsGrooves = true)
         // The draft is the song's whole text at its own tempo, as Save will write it.
         EditorBacking(
             editorField = editorField,
             field = field,
-            session = BackingSession(draft = draft, player = controller.backingPlayer, keepsGrooves = true),
+            session = session,
             builtIns = read,
             typingEndFocus = typingEndFocus,
             chartFromChordsAsked = chartFromChordsAsked,
@@ -235,7 +236,15 @@ internal fun rememberEditorBacking(
                 canPickGrooves = true,
                 stopSound = controller::stopSound,
             ),
-            grooveWrites = EditorGrooveWrites(editorField.textFieldState, summaryCache, songRenderer, notation, scope),
+            grooveWrites = EditorGrooveWrites(
+                textFieldState = editorField.textFieldState,
+                session = session,
+                field = field,
+                songRenderer = songRenderer,
+                notation = notation,
+                scope = scope,
+                isHeard = { controller.editorBackingSession == session },
+            ),
             fileName = fileName,
             grooves = grooves,
             controller = controller,
