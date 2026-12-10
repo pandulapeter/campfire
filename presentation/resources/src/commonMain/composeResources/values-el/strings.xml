@@ -1252,6 +1252,7 @@
     <string name="field_problem_notation">Σημειογραφία: %1$s</string>
     <string name="field_problem_unknown_instrument">Το Campfire δεν γνωρίζει αυτό το όργανο, οπότε αυτό το κανάλι μένει σιωπηλό.</string>
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
+    <string name="field_problem_needs_newer_version">Αυτός ο ρυθμός χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει ο αυτόματος.</string>
     <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν στο πλέγμα του στυλ: ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
     <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτόν τον ρυθμικό οπλισμό.</string>
     <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε το στυλ ακούγεται όπως είναι γραμμένο για 4/4.</string>

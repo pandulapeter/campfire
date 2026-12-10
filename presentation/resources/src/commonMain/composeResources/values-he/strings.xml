@@ -1299,6 +1299,7 @@
     <string name="field_problem_notation">תווים: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire לא מכיר את הכלי הזה, ולכן הערוץ הזה נשאר שקט.</string>
     <string name="field_problem_unreadable_step">אי אפשר לקרוא את הצעד הזה, ולכן הוא מתנגן כהפסקה.</string>
+    <string name="field_problem_needs_newer_version">הקצב הזה דורש גרסה חדשה יותר של Campfire, ולכן במקומו מתנגן הקצב האוטומטי.</string>
     <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים לרשת של הסגנון: היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה ברשת הצעדים.</string>
     <string name="field_problem_meter_not_filled">התיבות של אף ערוץ לא מתאימות למשקל הזה.</string>
     <string name="field_problem_unreadable_meter">זה לא משקל, ולכן הסגנון מתנגן כפי שנכתב ל־4/4.</string>

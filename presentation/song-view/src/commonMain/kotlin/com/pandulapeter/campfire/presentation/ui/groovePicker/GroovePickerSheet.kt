@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_style_songs_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_songs_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
@@ -165,7 +166,8 @@ fun GroovePickerSheet(
                 fitting.forEach { choice ->
                     RadioListItem(
                         title = choice.style.name,
-                        description = choice.description,
+                        // A groove this version cannot play says so in place of what tells it apart.
+                        description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
                         isSelected = choice.isPlayed(style, origin),
                         onSelected = {
                             onPicked(choice, tab)

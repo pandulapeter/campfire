@@ -45,7 +45,8 @@ internal data class ResolvedGroove(val name: String, val style: BackingStyle, va
 
 /**
  * The grooves a text's sections play by name, each read once: the text's own style of a name before a built-in of that
- * id ([readBuiltIn]), and only one written for the meter of the section playing it.
+ * id ([readBuiltIn]), and only one written for the meter of the section playing it and that this version can play
+ * ([BackingStyle.needsNewerVersion]).
  */
 internal class GrooveResolver(
     private val text: String,
@@ -61,6 +62,8 @@ internal class GrooveResolver(
         } else {
             val custom = ChordProBacking.styleIn(text, trimmed)
             when {
+                // One this version cannot play is none here, the automatic style playing in its place, never a built-in of its name.
+                custom?.needsNewerVersion == true -> null
                 custom != null -> ResolvedGroove(name = custom.normalized().name, style = custom, kind = BackingStyleKind.CUSTOM)
                 else -> readBuiltIn(trimmed)?.let { ResolvedGroove(name = trimmed, style = it, kind = BackingStyleKind.BUILT_IN) }
             }.also { resolved[trimmed] = it }

@@ -27,7 +27,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   drums alone; nothing where no chord sounds anywhere), then round, each in its grid's `{time}` and the `{tempo}` in
   force where it is heard (`SongPlay.tempo`; 120 and 4/4 where none), reaching the engine as a span at its first bar
   where either changes (`BackingSectionTiming`, `Accompaniment.spans`), in the style `{x_campfire_backing}` names (the
-  text's own before a built-in of that id; else the automatic one). A sung play takes its directive's `backing`, else its
+  text's own before a built-in of that id; else the automatic one, as for a groove of the text's own that
+  `needsNewerVersion`, which never falls to a built-in). A sung play takes its directive's `backing`, else its
   grid's groove; a grid its start line's, else the song's, each only where it fits the play's meter, else the automatic
   one of it (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
   them for the standard guitar.

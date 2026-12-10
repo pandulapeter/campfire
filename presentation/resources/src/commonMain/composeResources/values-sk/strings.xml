@@ -1298,6 +1298,7 @@
     <string name="field_problem_notation">Notácia: %1$s</string>
     <string name="field_problem_unknown_instrument">Tento nástroj Campfire nepozná, a tak táto stopa zostane potichu.</string>
     <string name="field_problem_unreadable_step">Tento krok sa nedá prečítať, a tak zaznie ako pauza.</string>
+    <string name="field_problem_needs_newer_version">Tento rytmus potrebuje novšiu verziu Campfire, a tak namiesto neho hrá automatický.</string>
     <string name="field_problem_bar_off_resolution">Kroky tohto taktu nesedia do mriežky štýlu: zaznie tak, ako je zapísaný, ale v mriežke krokov sa upraviť nedá.</string>
     <string name="field_problem_meter_not_filled">Takty žiadnej stopy nezodpovedajú tomuto taktovému označeniu.</string>
     <string name="field_problem_unreadable_meter">Toto nie je taktové označenie, a tak štýl zaznie tak, ako je zapísaný pre 4/4.</string>

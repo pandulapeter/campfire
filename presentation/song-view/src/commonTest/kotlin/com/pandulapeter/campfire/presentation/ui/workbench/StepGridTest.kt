@@ -28,6 +28,12 @@ class StepGridTest {
         (listOf("{x_campfire_groove: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
     ).single()
 
+    @Test
+    fun `no track of a style needing a newer version can be edited`() {
+        val readOnly = ChordProBacking.stylesIn("{x_campfire_groove: name=\"T\" requires=\"tuplets\"}\n{x_campfire_track: kick: x . x .}").single()
+        assertEquals(listOf(null), stepGridOf(readOnly).tracks.map { it.bars })
+    }
+
     private val rest = BackingStep.Rest
     private val hold = BackingStep.Hold
     private val hit = BackingStep.Hit(isAccent = false)

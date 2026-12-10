@@ -1252,6 +1252,7 @@
     <string name="field_problem_notation">Notación: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire no conoce este instrumento, así que esta pista queda en silencio.</string>
     <string name="field_problem_unreadable_step">Este paso no se puede leer, así que suena como un silencio.</string>
+    <string name="field_problem_needs_newer_version">Este ritmo necesita una versión más reciente de Campfire, así que en su lugar suena el automático.</string>
     <string name="field_problem_bar_off_resolution">Los pasos de este compás no encajan en la rejilla del estilo: suena tal como está escrito, pero no se puede editar en la rejilla de pasos.</string>
     <string name="field_problem_meter_not_filled">Los compases de ninguna pista se ajustan a esta indicación de compás.</string>
     <string name="field_problem_unreadable_meter">Esto no es una indicación de compás, así que el estilo suena tal como está escrito para 4/4.</string>

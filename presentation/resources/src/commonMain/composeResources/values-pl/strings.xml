@@ -1292,6 +1292,7 @@
     <string name="field_problem_notation">Notacja: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire nie zna tego instrumentu, więc ta ścieżka milczy.</string>
     <string name="field_problem_unreadable_step">Tego kroku nie da się odczytać, więc brzmi jak pauza.</string>
+    <string name="field_problem_needs_newer_version">Ten rytm wymaga nowszej wersji Campfire, więc zamiast niego gra automatyczny.</string>
     <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do siatki stylu: brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
     <string name="field_problem_meter_not_filled">Takty żadnej ścieżki nie pasują do tego metrum.</string>
     <string name="field_problem_unreadable_meter">To nie jest metrum, więc styl brzmi tak, jak zapisano go dla 4/4.</string>

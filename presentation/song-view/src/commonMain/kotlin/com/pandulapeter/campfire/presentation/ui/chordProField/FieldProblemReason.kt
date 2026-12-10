@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_bar_off_re
 import com.pandulapeter.campfire.presentation.resources.field_problem_count_with_text
 import com.pandulapeter.campfire.presentation.resources.field_problem_grid_shape_without_cells
 import com.pandulapeter.campfire.presentation.resources.field_problem_meter_not_filled
+import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
 import com.pandulapeter.campfire.presentation.resources.field_problem_notation
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_left_open
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_without_start
@@ -40,6 +41,7 @@ internal fun FieldProblem.Reason.text() = when (this) {
             ChordProProblem.Kind.UNREADABLE_STEP -> Res.string.field_problem_unreadable_step
             ChordProProblem.Kind.BAR_OFF_RESOLUTION -> Res.string.field_problem_bar_off_resolution
             ChordProProblem.Kind.METER_NOT_FILLED -> Res.string.field_problem_meter_not_filled
+            ChordProProblem.Kind.NEEDS_NEWER_VERSION -> Res.string.field_problem_needs_newer_version
             ChordProProblem.Kind.UNREADABLE_METER -> Res.string.field_problem_unreadable_meter
             ChordProProblem.Kind.UNREADABLE_TRACK -> Res.string.field_problem_unreadable_track
             ChordProProblem.Kind.TRACK_WITHOUT_STYLE -> Res.string.field_problem_track_without_style

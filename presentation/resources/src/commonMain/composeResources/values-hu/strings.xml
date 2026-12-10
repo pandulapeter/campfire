@@ -1251,6 +1251,7 @@
     <string name="field_problem_notation">Kotta: %1$s</string>
     <string name="field_problem_unknown_instrument">Ezt a hangszert a Campfire nem ismeri, ezért ez a sáv néma marad.</string>
     <string name="field_problem_unreadable_step">Ez a lépés nem olvasható, ezért szünetként szól.</string>
+    <string name="field_problem_needs_newer_version">Ehhez a ritmushoz a Campfire újabb verziója kell, ezért helyette az automatikus szól.</string>
     <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek a stílus rácsába: úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
     <string name="field_problem_meter_not_filled">Egyik sáv ütemei sem illenek ehhez az ütemmutatóhoz.</string>
     <string name="field_problem_unreadable_meter">Ez nem ütemmutató, ezért a stílus úgy szól, ahogy 4/4-re írták.</string>

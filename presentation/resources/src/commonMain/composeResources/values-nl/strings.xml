@@ -1252,6 +1252,7 @@
     <string name="field_problem_notation">Notatie: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire kent dit instrument niet, dus dit spoor blijft stil.</string>
     <string name="field_problem_unreadable_step">Deze stap is niet te lezen en klinkt daarom als een rust.</string>
+    <string name="field_problem_needs_newer_version">Dit ritme heeft een nieuwere versie van Campfire nodig, dus in plaats daarvan speelt het automatische.</string>
     <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet in het raster van de stijl: hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
     <string name="field_problem_meter_not_filled">De maten van geen enkel spoor passen bij deze maatsoort.</string>
     <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus de stijl klinkt zoals hij voor 4/4 geschreven is.</string>

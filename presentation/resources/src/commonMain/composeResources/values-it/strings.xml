@@ -1252,6 +1252,7 @@
     <string name="field_problem_notation">Notazione: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire non conosce questo strumento, quindi questa traccia resta muta.</string>
     <string name="field_problem_unreadable_step">Questo passo non si può leggere, quindi suona come una pausa.</string>
+    <string name="field_problem_needs_newer_version">Questo ritmo richiede una versione più recente di Campfire, quindi al suo posto suona quello automatico.</string>
     <string name="field_problem_bar_off_resolution">I passi di questa battuta non rientrano nella griglia dello stile: suona come è scritta, ma non si può modificare nella griglia dei passi.</string>
     <string name="field_problem_meter_not_filled">Le battute di nessuna traccia corrispondono a questa indicazione di tempo.</string>
     <string name="field_problem_unreadable_meter">Questa non è un’indicazione di tempo, quindi lo stile suona come è scritto per 4/4.</string>

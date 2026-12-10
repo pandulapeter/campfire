@@ -1257,6 +1257,7 @@
     <string name="field_problem_notation">Notation: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire has no such instrument, so this track stays silent.</string>
     <string name="field_problem_unreadable_step">This step can’t be read, so it plays as a rest.</string>
+    <string name="field_problem_needs_newer_version">This groove needs a newer version of Campfire, so the automatic one plays in its place.</string>
     <string name="field_problem_bar_off_resolution">This bar’s steps don’t fit the style’s grid: it plays as written, but can’t be edited in the step grid.</string>
     <string name="field_problem_meter_not_filled">No track’s bars fit this time signature.</string>
     <string name="field_problem_unreadable_meter">This isn’t a time signature, so the style plays as written for 4/4.</string>

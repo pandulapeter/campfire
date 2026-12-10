@@ -47,6 +47,9 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
             val inText = valueStart + range.first..valueStart + range.last
             if (isReadable) meter = inText else problems += ChordProProblem(Kind.UNREADABLE_METER, inText)
         }
+        BackingStyleLines.requiresAttributeOf(value)?.let { (range, isUnknown) ->
+            if (isUnknown) problems += ChordProProblem(Kind.NEEDS_NEWER_VERSION, valueStart + range.first..valueStart + range.last)
+        }
     }
 
     /** Reads a track line whose value is [value], starting at [valueStart] in the text, [line] being the whole line's range. */

@@ -53,6 +53,18 @@ class BackingLoopTest {
     }
 
     @Test
+    fun `a style needing a newer version plays the automatic one and never a built-in of its name`() = runTest {
+        val loop = loopOf(
+            "{x_campfire_backing: rock}",
+            "{x_campfire_groove: name=\"rock\" requires=\"tuplets\"}",
+            "{x_campfire_track: pad: ~}",
+            *grid,
+        )!!
+        assertEquals(BackingStyleKind.AUTOMATIC, loop.styleKind)
+        assertEquals(listOf(BackingInstrument.GUITAR), loop.instruments)
+    }
+
+    @Test
     fun `a text naming no style plays the automatic one`() = runTest {
         val loop = loopOf(*grid)!!
         assertEquals(BackingStyleKind.AUTOMATIC, loop.styleKind)

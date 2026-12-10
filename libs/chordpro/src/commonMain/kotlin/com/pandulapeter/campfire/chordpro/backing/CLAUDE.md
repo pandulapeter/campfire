@@ -112,17 +112,24 @@ body's start, and it splits no section wherever it stands.
 
 ## Later versions
 
-The first release reads every file a version after it writes, so **an app never rewrites what it cannot fully read**:
-an unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
-`kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
-track's (a refit fills it with holds, which cost a drum nothing). Since the model carries all of it, a copy (a groove
-picked into a song, a song's groove offered in the picker) keeps it, a save over a groove file changes only the lines
-that differ (`withStyle` over the file's text, so a line of a later version beside the style stays), and only a style
-that is `isFullyRead` is ever replaced by a built-in's id; an import tells grooves apart by it and by
-`linesBesideStyles`. A change that a reader of the first release could not degrade to "plays less, loses nothing" takes a new
-directive name, which that reader ignores; there is no version marker. The pre-release names `x_campfire_style` and
-`x_campfire_bars` are read as `x_campfire_groove` and `x_campfire_over` (`ChordProVocabulary.preReleaseAliases`,
-applied where every directive name is read), never written: a line rewritten takes the released name. Fills, the strum strokes, and swing were added
-so (`ChordProBackingFeelTest`). A style's parts and their chain were dropped (a
-section picks its groove): a file holding several style lines of one name plays the first, the rest kept, renamed, and
-removed with it.
+The first release reads every file a version after it writes, so **an app never rewrites what it cannot fully read**.
+
+- An unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
+  `kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
+  track's (a refit fills it with holds, which cost a drum nothing).
+- The model carries all of it, so a copy (a groove picked into a song, a song's groove offered in the picker) keeps it,
+  a save over a groove file changes only the lines that differ (`withStyle` over the file's text, so a line of a later
+  version beside the style stays), and only a style that `isFullyRead` is ever replaced by a built-in's id; an import
+  tells grooves apart by it and by `linesBesideStyles`.
+- A style line's `requires="<feature>[,…]"` naming a feature this version does not know (`BackingStyle.KNOWN_FEATURES`,
+  none in the first release) makes the groove read only (`needsNewerVersion`): its lines are kept as `writtenLines`,
+  which every copy writes, `withStyle` never rewrites its block, a refit and a regrid leave it alone, and the player
+  plays the automatic style in its place.
+- A change that a reader of the first release could not degrade to "plays less, loses nothing" names a `requires`
+  feature or takes a new directive name, which that reader ignores; there is no version number. Fills, the strum
+  strokes, and swing were added so (`ChordProBackingFeelTest`).
+- The pre-release names `x_campfire_style` and `x_campfire_bars` are read as `x_campfire_groove` and `x_campfire_over`
+  (`ChordProVocabulary.preReleaseAliases`, applied where every directive name is read), never written: a line rewritten
+  takes the released name.
+- A style's parts and their chain were dropped (a section picks its groove): a file holding several style lines of one
+  name plays the first, the rest kept, renamed, and removed with it.

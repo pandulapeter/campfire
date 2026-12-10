@@ -26,6 +26,7 @@ internal object BackingStyleLines {
     private const val NAME = "name"
     private const val TIME = "time"
     private const val SWING = "swing"
+    private const val REQUIRES = "requires"
 
     /** What a style line says: its name, its meter, and every other attribute as written, in order. */
     class Header(val name: String, val beats: Int, val unit: Int, val swing: Int, val otherAttributes: List<String>)
@@ -65,6 +66,27 @@ internal object BackingStyleLines {
             style.swing.takeIf { it != BackingStyle.STRAIGHT }?.let { "$SWING=\"${swingText(it)}\"" },
         ) + style.attributes,
     )
+
+    /**
+     * The features the `requires` item among a style line's other [attributes] names, comma-separated, in order, each
+     * trimmed and lowercased; none where it has no such item.
+     */
+    fun requiredFeaturesOf(attributes: List<String>): List<String> = attributes.flatMap { written ->
+        val key = written.substringBefore('=', missingDelimiterValue = "").trim().lowercase()
+        if (key != REQUIRES) return@flatMap emptyList()
+        written.substringAfter('=').trim().trim('"', '\'').split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    }
+
+    /**
+     * Where the `requires` attribute stands in the style line's [value] (an index range of [value] itself, untrimmed), and
+     * whether it names a feature this version does not know; null where the line names none.
+     */
+    fun requiresAttributeOf(value: String): Pair<IntRange, Boolean>? {
+        val offset = value.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return null
+        val requires = attributesOf(value.trim())?.firstOrNull { it.name == REQUIRES } ?: return null
+        val isUnknown = requiredFeaturesOf(listOf(requires.written)).any { it !in BackingStyle.KNOWN_FEATURES }
+        return (offset + requires.start until offset + requires.start + requires.written.length) to isUnknown
+    }
 
     /** The hundredths a `swing` [value] names (a decimal from 0 to 1, rounded), or straight where it names none. */
     private fun swingOf(value: String?): Int {

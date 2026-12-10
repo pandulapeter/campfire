@@ -36,6 +36,12 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          */
         METER_NOT_FILLED,
 
+        /**
+         * A style's `requires` attribute (the attribute) naming a feature this version does not know: the style is read
+         * only and plays as the automatic one ([com.pandulapeter.campfire.chordpro.backing.BackingStyle.needsNewerVersion]).
+         */
+        NEEDS_NEWER_VERSION,
+
         /** A style's `time` attribute (the attribute) naming no meter: the style is read as written for 4/4. */
         UNREADABLE_METER,
 

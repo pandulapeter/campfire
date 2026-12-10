@@ -21,11 +21,12 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 fun BackingStyle.fits(timeSignature: TimeSignature) = beats == timeSignature.beats && unit == timeSignature.unit
 
 /**
- * The style a grid in [timeSignature] plays: [style] where it is written for that meter, and otherwise, or where none is
- * named, the automatic one ([automaticStyleOf]), so a backing never falls silent for a style of another meter.
+ * The style a grid in [timeSignature] plays: [style] where it is written for that meter and this version can play it
+ * ([BackingStyle.needsNewerVersion]), and otherwise, or where none is named, the automatic one ([automaticStyleOf]), so
+ * a backing never falls silent for a style of another meter, nor plays one it cannot read as written.
  */
 fun playedStyleOf(style: BackingStyle?, timeSignature: TimeSignature) =
-    style?.takeIf { it.fits(timeSignature) } ?: automaticStyleOf(timeSignature)
+    style?.takeIf { it.fits(timeSignature) && !it.needsNewerVersion } ?: automaticStyleOf(timeSignature)
 
 /**
  * The style a grid plays where its song names none that fits: a waltz in 3/4 and 6/8 (the bass on the bar's first beat,

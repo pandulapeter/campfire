@@ -40,8 +40,9 @@ internal data class StepGrid(
  *   a second one with no name of its own.
  * @param bars Each bar of the track's own pattern spread over the grid's resolution, or null for a track the grid cannot
  *   edit: one following the strum row, one of an instrument Campfire does not play, one whose steps do not divide
- *   into the grid's resolution, or one holding a step this version cannot read ([BackingStep.Unknown]). It is played as
- *   written all the same. A fill's is its one bar.
+ *   into the grid's resolution, one holding a step this version cannot read ([BackingStep.Unknown]), or any of a style
+ *   this version cannot read ([BackingStyle.needsNewerVersion]). It is played as written all the same, but for such a
+ *   style, which plays as the automatic one. A fill's is its one bar.
  * @param isFill Whether the track is a fill ([BackingTrack.isFill]): [instrument] and [written] are then the instrument it
  *   plays, and [name] the name of the track it fills in for, which its head names.
  */
@@ -76,7 +77,7 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
             written = track.playedInstrument,
             name = if (track.isFill) track.name?.substringBeforeLast(' ', "")?.takeIf { it.isNotBlank() } else track.name?.takeIf { it.isNotBlank() },
             sameInstrumentBefore = if (track.isFill) 0 else sameInstrumentIndexOf(style.tracks, index),
-            bars = if (instrument == null || pattern == null || pattern.bars.any { bar -> bar.any { it is BackingStep.Unknown } }) {
+            bars = if (style.needsNewerVersion || instrument == null || pattern == null || pattern.bars.any { bar -> bar.any { it is BackingStep.Unknown } }) {
                 null
             } else {
                 spreadBars(if (track.isFill) pattern.bars.take(1) else pattern.bars, steps, instrument.isDrum)

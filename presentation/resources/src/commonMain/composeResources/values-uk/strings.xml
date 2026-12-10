@@ -1301,6 +1301,7 @@
     <string name="field_problem_notation">Нотація: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire не знає цього інструмента, тож ця доріжка мовчить.</string>
     <string name="field_problem_unreadable_step">Цей крок не вдається прочитати, тож він звучить як пауза.</string>
+    <string name="field_problem_needs_newer_version">Цей ритм потребує новішої версії Campfire, тож замість нього грає автоматичний.</string>
     <string name="field_problem_bar_off_resolution">Кроки цього такту не лягають у сітку стилю: він звучить, як записано, але редагувати його в сітці кроків не можна.</string>
     <string name="field_problem_meter_not_filled">Такти жодної доріжки не відповідають цьому розміру.</string>
     <string name="field_problem_unreadable_meter">Це не музичний розмір, тож стиль звучить так, як його записано для 4/4.</string>

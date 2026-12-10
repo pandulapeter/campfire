@@ -1256,6 +1256,7 @@
     <string name="field_problem_notation">Notation : %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire ne connaît pas cet instrument, cette piste reste donc muette.</string>
     <string name="field_problem_unreadable_step">Ce pas est illisible, il est donc joué comme un silence.</string>
+    <string name="field_problem_needs_newer_version">Ce rythme nécessite une version plus récente de Campfire, c’est donc le rythme automatique qui joue à sa place.</string>
     <string name="field_problem_bar_off_resolution">Les pas de cette mesure ne tombent pas sur la grille du style : elle est jouée telle qu’écrite, mais ne peut pas être modifiée dans la grille de pas.</string>
     <string name="field_problem_meter_not_filled">Les mesures d’aucune piste ne correspondent à cette signature rythmique.</string>
     <string name="field_problem_unreadable_meter">Ce n’est pas une signature rythmique, le style est donc joué tel qu’écrit pour 4/4.</string>

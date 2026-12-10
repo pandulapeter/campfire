@@ -66,9 +66,13 @@ public object ChordProBacking {
         return ChordProLineScanner.read(text).filter { it.index !in inStyles }.flatMap { it.writtenLines }.map { it.trim() }.filter { it.isNotEmpty() }.toList()
     }
 
-    /** [style] as the lines of a new style, normalized, its steps aligned in one column. */
+    /**
+     * [style] as the lines of a new style, normalized, its steps aligned in one column; a style read only
+     * ([BackingStyle.needsNewerVersion]) as the lines it was read from, its style line renamed where its name changed.
+     */
     public fun linesOf(style: BackingStyle): List<String> {
         val normalized = style.normalized()
+        normalized.writtenLines?.takeIf { it.isNotEmpty() }?.let { written -> return writtenLinesOf(written, normalized.name) }
         val column = (normalized.tracks.maxOfOrNull(BackingTrackLines::headerEnd) ?: 0) + 1
         return listOf(BackingStyleLines.write(normalized)) + normalized.tracks.map { BackingTrackLines.write(it, column) }
     }
@@ -89,7 +93,14 @@ public object ChordProBacking {
         val blocks = blocksIn(text)
         val block = blocks.firstOrNull { it.name == normalized.name } ?: return withNewStyle(text, normalized, blocks)
         if (block.style == normalized) return text
+        // A style this version cannot read is never rewritten by it; one written in its place goes in whole, as written.
+        if (block.style.needsNewerVersion) return text
         val edit = BackingEdit()
+        if (normalized.writtenLines != null) {
+            edit.replace(block.styleLine, linesOf(normalized))
+            block.trackLines.forEach { edit.replace(it, newLine = null) }
+            return edit.applyTo(text)
+        }
         val header = block.style
         if (header.beats != normalized.beats || header.unit != normalized.unit || header.swing != normalized.swing || header.attributes != normalized.attributes) {
             edit.replace(block.styleLine, BackingStyleLines.write(normalized))
@@ -221,6 +232,16 @@ public object ChordProBacking {
      */
     public fun withStyleReferenced(text: String, name: String, reference: String): String = withNamesMoved(text, name, reference)
 
+    /** [written], a style's lines as read, its style line naming [name] where it names another. */
+    private fun writtenLinesOf(written: List<String>, name: String): List<String> {
+        val styleLine = ChordProLineScanner.read(written.joinToString("\n")).firstOrNull { it.directive?.name == GROOVE } ?: return written
+        val value = styleLine.directive?.value
+        if (BackingNormalization.name(BackingStyleLines.read(value).name) == name) return written
+        val edit = BackingEdit()
+        edit.replace(styleLine, BackingStyleLines.renamed(value, name))
+        return ChordProLines.splitLines(edit.applyTo(written.joinToString("\n")))
+    }
+
     /** [text] without the styles named [name], every line naming one (the song's and the sections') naming [newName]. */
     private fun withNamesMoved(text: String, name: String, newName: String): String {
         val from = BackingNormalization.name(name)
@@ -297,7 +318,9 @@ public object ChordProBacking {
             unit = header.unit,
             swing = header.swing,
             attributes = header.otherAttributes,
-        )
+        ).let { style ->
+            if (style.needsNewerVersion) style.copy(writtenLines = (listOf(styleLine) + trackLines).flatMap { it.writtenLines }) else style
+        }
     }
 
     private fun blocksIn(text: String): List<Block> {

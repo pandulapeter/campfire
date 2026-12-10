@@ -22,7 +22,7 @@ internal object BackingNormalization {
 
     fun style(style: BackingStyle): BackingStyle {
         val isReadableTime = ChordProTime.parse("${style.beats}/${style.unit}") == style.beats to style.unit
-        return BackingStyle(
+        val normalized = BackingStyle(
             name = name(style.name),
             tracks = style.tracks.mapNotNull(::track),
             beats = if (isReadableTime) style.beats else BackingStyle.DEFAULT_BEATS,
@@ -30,6 +30,8 @@ internal object BackingNormalization {
             swing = style.swing.coerceIn(BackingStyle.STRAIGHT, BackingStyle.MAX_SWING),
             attributes = style.attributes.map { it.trim() }.filter { it.isNotEmpty() },
         )
+        // The lines as written are kept only for a style read only, which is written as them; any other is written anew.
+        return if (normalized.needsNewerVersion) normalized.copy(writtenLines = style.writtenLines) else normalized
     }
 
     /**

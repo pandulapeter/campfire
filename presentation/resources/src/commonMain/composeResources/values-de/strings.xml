@@ -1252,6 +1252,7 @@
     <string name="field_problem_notation">Notensatz: %1$s</string>
     <string name="field_problem_unknown_instrument">Dieses Instrument kennt Campfire nicht, daher bleibt diese Spur stumm.</string>
     <string name="field_problem_unreadable_step">Dieser Schritt ist nicht lesbar und wird als Pause gespielt.</string>
+    <string name="field_problem_needs_newer_version">Dieser Rhythmus braucht eine neuere Version von Campfire, daher spielt an seiner Stelle der automatische.</string>
     <string name="field_problem_bar_off_resolution">Die Schritte dieses Takts passen nicht ins Raster des Stils: Er wird gespielt wie geschrieben, lässt sich im Schrittraster aber nicht bearbeiten.</string>
     <string name="field_problem_meter_not_filled">Die Takte keiner Spur passen zu dieser Taktart.</string>
     <string name="field_problem_unreadable_meter">Das ist keine Taktart, daher wird der Stil gespielt, wie er für 4/4 geschrieben ist.</string>

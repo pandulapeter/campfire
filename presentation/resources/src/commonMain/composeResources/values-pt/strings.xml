@@ -1253,6 +1253,7 @@
     <string name="field_problem_notation">Notação: %1$s</string>
     <string name="field_problem_unknown_instrument">O Campfire não conhece este instrumento, por isso esta faixa fica em silêncio.</string>
     <string name="field_problem_unreadable_step">Este passo não pode ser lido, por isso soa como uma pausa.</string>
+    <string name="field_problem_needs_newer_version">Este ritmo precisa de uma versão mais recente do Campfire, por isso toca o automático no seu lugar.</string>
     <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam na grade do estilo: ele soa como está escrito, mas não pode ser editado na grade de passos.</string>
     <string name="field_problem_meter_not_filled">Os compassos de nenhuma faixa se encaixam nesta fórmula de compasso.</string>
     <string name="field_problem_unreadable_meter">Isto não é uma fórmula de compasso, por isso o estilo soa como está escrito para 4/4.</string>

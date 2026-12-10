@@ -21,6 +21,8 @@ package com.pandulapeter.campfire.chordpro.backing
  * @param attributes Every other item of the style line (a later version's attribute, a bare word among them), as written
  *   and in order: kept unread, and written back by every writer and every copy, so that no edit of this version destroys
  *   what a later one wrote.
+ * @param writtenLines The lines the style is written as (its style line and its track lines, as the file holds them),
+ *   kept only for a style that [needsNewerVersion], which every copy writes verbatim; null for any other.
  */
 public data class BackingStyle(
     val name: String,
@@ -29,7 +31,19 @@ public data class BackingStyle(
     val unit: Int = DEFAULT_UNIT,
     val swing: Int = STRAIGHT,
     val attributes: List<String> = emptyList(),
+    val writtenLines: List<String>? = null,
 ) {
+
+    /** The features its `requires` attribute names (`requires="tuplets,velocity"`), which a reader must know to play it. */
+    val requiredFeatures: List<String> get() = BackingStyleLines.requiredFeaturesOf(attributes)
+
+    /**
+     * Whether its `requires` attribute names a feature this version does not know ([KNOWN_FEATURES]): such a style is kept
+     * exactly as written and read only. The step grid cannot edit it, a refit and a regrid leave it alone, every copy
+     * writes its [writtenLines], it is never replaced by a built-in's id, and it plays as the automatic style of its
+     * meter: it plays less, never wrong.
+     */
+    val needsNewerVersion: Boolean get() = requiredFeatures.any { it !in KNOWN_FEATURES }
 
     /**
      * Whether this version reads every part of the style: no attribute of the style line ([attributes]), instrument, or
@@ -53,7 +67,7 @@ public data class BackingStyle(
      * spread finer until they do (a hold after a melodic step, a rest after a drum's), and a pattern following the strum
      * row is kept as it is, since the grid's own row says its strokes.
      */
-    public fun refitted(beats: Int, unit: Int): BackingStyle = BackingRefit.style(this, beats, unit)
+    public fun refitted(beats: Int, unit: Int): BackingStyle = if (needsNewerVersion) this else BackingRefit.style(this, beats, unit)
 
     /**
      * The style with every track the step grid edits at its [resolution] written at [steps] steps a bar, as the
@@ -63,7 +77,7 @@ public data class BackingStyle(
      * instrument Campfire does not play, one following the strum row, one holding a step this version cannot read, one
      * of no bar, and one whose bars do not divide into the [resolution] are left as written.
      */
-    public fun atResolution(steps: Int): BackingStyle = BackingRegrid.style(this, steps)
+    public fun atResolution(steps: Int): BackingStyle = if (needsNewerVersion) this else BackingRegrid.style(this, steps)
 
     /** Whether [atResolution] at [steps] would drop a step that sounds (not a rest or a hold), which the grid warns of. */
     public fun dropsSoundingStepAt(steps: Int): Boolean = BackingRegrid.dropsSoundingStep(this, steps)
@@ -92,6 +106,12 @@ public data class BackingStyle(
 
         /** The most a style swings: the off-beat where a triplet would put it. */
         public const val MAX_SWING: Int = 100
+
+        /**
+         * The features of a `requires` attribute this version knows: none, the attribute being the first release's way
+         * for a later one to mark a groove that a reader not knowing a feature must not play or edit. A stored value.
+         */
+        public val KNOWN_FEATURES: Set<String> = emptySet()
 
         /** The meter a style with no `time` attribute is written for: 4/4. */
         public const val DEFAULT_BEATS: Int = 4
