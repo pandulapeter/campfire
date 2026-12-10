@@ -192,8 +192,11 @@ style or a groove of the library.
   pinned, the workbench's transport (play and stop with the wait and the count-in, the click, Undo, and Redo of a history
   of its own); scrolling, the groove part alone, with no heading of its own: the Starting point pill (a starting point
   poured into the groove, From scratch emptying it, its name kept, one undo step, `BackingSession.pour`, tested; on the
-  automatic style it gives the song a groove) beside the swing, the chips of the song's grooves (always shown) ending in
-  New groove, the step grid, a track's sheet. No meter, tempo, key, chart, or saves to the library: those are the song editor's and the
+  automatic style it gives the song a groove) beside the swing, the chips of every groove the song holds of its meter,
+  played or not (always shown), ending in New groove, the step grid, a track's sheet. A groove no section plays loops
+  over the section the sheet was opened for. Remove, in the header (`SheetRemoveButton`, the sheet left open, as the
+  removal is one undo step of its own; none on the automatic style), takes the groove edited out of the song: nothing
+  else does, since the song keeps every groove it holds (`ui/backing`). No meter, tempo, key, chart, or saves to the library: those are the song editor's and the
   Backing screen's.
 - **A new groove is made in the sheet's draft** (`SongGrooveEditing.create`, tested), as its history's first step: a
   copy of the start, named apart from the song's grooves (`numberedGrooveName`: "Folk 2"), made the groove of the

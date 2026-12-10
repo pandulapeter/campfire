@@ -165,7 +165,7 @@ internal fun rememberEditorBacking(
         EditorBacking(
             editorField = editorField,
             field = field,
-            session = BackingSession(draft = draft, player = controller.backingPlayer),
+            session = BackingSession(draft = draft, player = controller.backingPlayer, keepsGrooves = true),
             builtIns = read,
             typingEndFocus = typingEndFocus,
         )

@@ -60,8 +60,9 @@ class SongGrooveEditing(
         sourceOf = { text, edited ->
             // The edited groove by the name the loop knows it by: the song's own where none is named, the automatic style
             // where the song has none.
-            SongBackingPlayback.sourceOf(text, playback).copy(onlyGroove = OnlyGroove(draft.readingOf(text).grooveNamed(edited)?.name))
+            SongBackingPlayback.sourceOf(text, playback).copy(onlyGroove = OnlyGroove(draft.readingOf(text).grooveNamed(edited)?.name, over = target.over))
         },
+        keepsGrooves = true,
     )
 
     /**
@@ -157,7 +158,11 @@ class SongGrooveEditing(
  * the lyric section sung over a grid whose directive is [sung]; it plays in [timeSignature], and the automatic style where
  * [isAutomatic].
  */
-data class SongGrooveTarget(val environments: List<Int>, val sung: Int?, val timeSignature: TimeSignature, val isAutomatic: Boolean)
+data class SongGrooveTarget(val environments: List<Int>, val sung: Int?, val timeSignature: TimeSignature, val isAutomatic: Boolean) {
+
+    /** The plays of the section, which a groove no section plays is heard over ([OnlyGroove.over]). */
+    val over get() = GrooveOver(environments = environments, sung = sung)
+}
 
 /** What a new groove of a song starts from: a blank one named [Blank.name], or a copy of a preset picked. */
 sealed interface GrooveStart {

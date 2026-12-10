@@ -55,6 +55,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.backing.isGrooveEdited
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
@@ -86,7 +87,7 @@ internal fun BackingGrooveChips(
     onNewGroove: (() -> Unit)?,
 ) {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
-    val chips = remember(reading, songOrigin, grooveOrigins, builtIns) { grooveChipsOf(reading, songOrigin, grooveOrigins, builtIns) }
+    val chips = remember(reading, songOrigin, grooveOrigins, builtIns, isSongs) { grooveChipsOf(reading, songOrigin, grooveOrigins, builtIns, isSongs) }
     val loop by session.player.loop.collectAsStateWithLifecycle()
     val heard by remember(loop) {
         session.player.heardBeat.map { beat -> beat?.accompanimentBar?.let { loop?.grooveAt(it) } }.distinctUntilChanged()
@@ -167,17 +168,20 @@ private class ShownChips {
 
 /**
  * The chips of the grooves [reading] plays: the song's first (by its name, or none where the song plays the automatic
- * style), then each a section plays, edited where it differs from the version its origin names.
+ * style), then each a section plays, edited where it differs from the version its origin names; in a song's file
+ * ([isSongs]), which keeps every groove it holds, then the grooves of the song's meter nothing plays.
  */
 internal fun grooveChipsOf(
     reading: BackingDraftReading,
     songOrigin: GrooveOrigin?,
     grooveOrigins: Map<String, GrooveOrigin>,
     builtIns: List<Pair<String, BackingStyle>>?,
+    isSongs: Boolean = false,
 ): List<GrooveChip> {
     val songs = reading.style
-    val automatic = if (songs == null && reading.grooves.isNotEmpty()) listOf(GrooveChip(name = null, isEdited = false)) else emptyList()
-    return automatic + reading.grooves.map { groove ->
+    val grooves = if (isSongs) reading.heldGrooves.filter { it in reading.grooves || it.fits(reading.timeSignature) } else reading.grooves
+    val automatic = if (songs == null && grooves.isNotEmpty()) listOf(GrooveChip(name = null, isEdited = false)) else emptyList()
+    return automatic + grooves.map { groove ->
         val origin = if (groove.name == songs?.name) songOrigin else grooveOrigins[groove.name]
         GrooveChip(name = groove.name, isEdited = isGrooveEdited(style = groove, origin = origin, builtIns = builtIns))
     }

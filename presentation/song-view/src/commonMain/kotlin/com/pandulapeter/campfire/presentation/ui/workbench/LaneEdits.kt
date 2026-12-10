@@ -20,14 +20,16 @@ import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 
 /**
  * How the lane's edits reach the draft: each read against the draft's text as it is when the edit runs, its lane read
- * again from it, and the grooves no section plays any more dropped with it (`BackingDraftText.withoutGroovesLeft`), but
- * for an edit of a line's words or chords ([changeLine]).
+ * again from it, and on the Backing screen the grooves no section plays any more dropped with it
+ * (`BackingDraftText.withoutGroovesLeft`), but for an edit of a line's words or chords ([changeLine]); a song's file
+ * ([keepsGrooves], the song editor's) keeps every groove it holds, which only an explicit Remove takes out.
  * While a bar's sheet slides out after Remove ([isInert]), the lane's edits write nothing.
  */
 internal class LaneEdits(
     private val readingOf: (text: String) -> BackingDraftReading,
     private val onDraftChanged: (merge: Any?, change: (String) -> String) -> Unit,
     private val isInert: () -> Boolean,
+    private val keepsGrooves: Boolean,
 ) {
 
     /** The draft with [edit] of its lane, merged into one undo step with the edit before it naming the same [merge]. */
@@ -35,7 +37,7 @@ internal class LaneEdits(
         if (isInert()) return
         onDraftChanged(merge) { current ->
             val changed = chordLaneOf(readingOf(current))?.edit(current) ?: current
-            if (changed == current) current else BackingDraftText.withoutGroovesLeft(current, changed)
+            if (changed == current || keepsGrooves) changed else BackingDraftText.withoutGroovesLeft(current, changed)
         }
     }
 
@@ -47,7 +49,7 @@ internal class LaneEdits(
 
     /** The draft with [edit] of its text, merged into one undo step with the edit before it naming the same [merge]. */
     fun changeTextMerged(merge: Any?, edit: (String) -> String) = onDraftChanged(merge) { current ->
-        edit(current).let { if (it == current) current else BackingDraftText.withoutGroovesLeft(current, it) }
+        edit(current).let { if (it == current || keepsGrooves) it else BackingDraftText.withoutGroovesLeft(current, it) }
     }
 
     /** The draft with [edit] of its text, one undo step: an edit of a line's words or chords, which names no groove. */
@@ -70,15 +72,17 @@ internal fun rememberLaneEdits(
     readingOf: (text: String) -> BackingDraftReading,
     onDraftChanged: (merge: Any?, change: (String) -> String) -> Unit,
     isInert: () -> Boolean,
+    keepsGrooves: Boolean,
 ): LaneEdits {
     val currentReadingOf by rememberUpdatedState(readingOf)
     val currentOnDraftChanged by rememberUpdatedState(onDraftChanged)
     val currentIsInert by rememberUpdatedState(isInert)
-    return remember {
+    return remember(keepsGrooves) {
         LaneEdits(
             readingOf = { currentReadingOf(it) },
             onDraftChanged = { merge, change -> currentOnDraftChanged(merge, change) },
             isInert = { currentIsInert() },
+            keepsGrooves = keepsGrooves,
         )
     }
 }

@@ -33,7 +33,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   one of it (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
   them for the standard guitar. A source limited to one groove (`BackingSource.onlyGroove`, `OnlyGroove`: a groove's
   name, or the automatic style's plays where null) plays only the plays heard in it, in song order, then round
-  (`playsKeptFor`, tested), the whole song where none of them sounds a chord. `BackingPlayer.update(text)` keeps the
+  (`playsKeptFor`, tested), the whole song where none of them sounds a chord; a groove no section plays is heard over
+  the plays of the section its sheet was opened for (`OnlyGroove.over`, `GrooveOver`, tested), in place of theirs. `BackingPlayer.update(text)` keeps the
   playing source's pitch, tempo, and limit.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets
@@ -101,10 +102,14 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is
   replaced by the picked one wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A
-  section's groove is a copy written beside the song's (`withSectionGroove`, a sung one's `withSungSectionGroove`); a
-  block nothing plays any longer goes
-  (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit; every reference counts as played, a sung section's
-  `backing` and a later version's directive's among them, `BackingDraftReading.referencedGrooves`).
+  section's groove is a copy written beside the song's (`withSectionGroove`, a sung one's `withSungSectionGroove`). On
+  the Backing screen a block nothing plays any longer goes (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart
+  edit; every reference counts as played, a sung section's `backing` and a later version's directive's among them,
+  `BackingDraftReading.referencedGrooves`). **A song's file keeps every groove it holds** (`keepsGrooves`: the song
+  editor's session and lanes, song details' groove sheet and at-once picks, `SongBackingText.withSectionGroove`): a
+  section given another groove never takes the one it played out; only Remove does (`BackingSession.remove`,
+  `withGrooveRemoved`, tested: the block goes, every section naming it plays the song's groove, the song's own leaves the
+  song on the automatic style). Its grooves are read with `heldGrooves`, played or not.
 - **The song editor's Backing pane edits a song's whole file the same way**, a `BackingSession` and a draft of its
   own (no `{key}` written) whose every edit goes into the editor's field (`BackingDraftField`): the field's history is
   the only one, its Save the only write, its draft what a second start keeps, and the draft follows the field

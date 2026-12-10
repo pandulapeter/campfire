@@ -107,33 +107,14 @@ object SongBackingText {
     /**
      * A song's [text] with the section of the grid [environment] playing the groove the text names [groove] (a block of
      * its own, or a built-in by its id), picked on song details, or the song's groove where that is null: one name is one
-     * groove, so nothing is copied. The groove the section played before goes with it where nothing else plays it and the
-     * song defines it; a built-in named by id has no block to take, and the song's own `{x_campfire_backing}` line is
-     * never touched. Every other line is kept.
+     * groove, so nothing is copied, and the groove the section played before stays in the file, which keeps every groove
+     * it holds until one is removed. Every other line is kept.
      */
-    fun withSectionGroove(text: String, environment: Int, groove: String?): String =
-        withGrooveNamed(text, ChordProGridSections.groovesOf(text).getOrNull(environment), groove) { written, name ->
-            ChordProGridSections.withGroove(written, environment, name)
-        }
+    fun withSectionGroove(text: String, environment: Int, groove: String?): String = ChordProGridSections.withGroove(text, environment, groove)
 
     /**
      * A song's [text] with the lyric section whose `{x_campfire_over}` is [sung] (its ordinal) playing [groove], or its
      * grid's groove where that is null, written into the directive's `backing` as [withSectionGroove] writes a grid's.
      */
-    fun withSungGroove(text: String, sung: Int, groove: String?): String {
-        val before = ChordProSungSections.sectionsOf(text).firstOrNull { it.sungOver?.ordinal == sung }?.sungOver?.groove
-        return withGrooveNamed(text, before, groove) { written, name -> ChordProSungSections.withSungGroove(written, sung, name) }
-    }
-
-    /**
-     * [text] with [groove] named by [write] (null for none), the groove [before] played then taken out where nothing plays
-     * it any longer and the song defines it.
-     */
-    private fun withGrooveNamed(text: String, before: String?, groove: String?, write: (String, String?) -> String): String {
-        val written = write(text, groove)
-        val isStillPlayed = before == null ||
-            before in BackingDraftReading(written).referencedGrooves ||
-            ChordProBacking.styleIn(written, before) == null
-        return if (isStillPlayed) written else ChordProBacking.withoutStyle(written, before)
-    }
+    fun withSungGroove(text: String, sung: Int, groove: String?): String = ChordProSungSections.withSungGroove(text, sung, groove)
 }

@@ -62,6 +62,19 @@ class BackingLoopOnlyGrooveTest {
     }
 
     @Test
+    fun `a groove no section plays is heard over the section its sheet was opened for`() = runTest {
+        val unplayed = arrayOf(*styles, "{x_campfire_groove: name=\"Strings\"}", "{x_campfire_track: pad: ~}")
+        val loop = loopOf(
+            OnlyGroove("Strings", over = GrooveOver(environments = listOf(1), sung = null)),
+            *unplayed,
+            *section("Verse", null, "| C . . . | G . . . |"),
+            *section("Chorus", "Pad", "| F . . . |"),
+        )
+        assertEquals(listOf(1), loop.spans.map { it.environment })
+        assertEquals(listOf("Strings"), loop.grooves.map { it.name })
+    }
+
+    @Test
     fun `the automatic style is a groove of its own to limit a loop to`() = runTest {
         val loop = loopOf(OnlyGroove(null), *section("Verse", null, "| C . . . |"), *section("Chorus", "Pad", "| F . . . | G . . . |"), *styles.drop(1).toTypedArray())
         assertEquals(1, loop.accompaniment.bars)

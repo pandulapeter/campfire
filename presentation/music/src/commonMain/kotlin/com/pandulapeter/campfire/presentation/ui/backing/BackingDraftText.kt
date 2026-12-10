@@ -57,9 +57,10 @@ object BackingDraftText {
     /**
      * [text] with the section of the grid [environment] playing a copy of [style] (written as a block of the text's own,
      * over one of its name where there is one), or the song's groove where that is null. The groove it played before goes
-     * with it where nothing else plays it ([withoutUnusedGroove]).
+     * with it where nothing else plays it ([withoutUnusedGroove]), but in a song's file ([keepsGroove]), which keeps every
+     * groove it holds until one is removed.
      */
-    fun withSectionGroove(text: String, environment: Int, style: BackingStyle?): String {
+    fun withSectionGroove(text: String, environment: Int, style: BackingStyle?, keepsGroove: Boolean = false): String {
         val before = ChordProGridSections.groovesOf(text).getOrNull(environment)
         val written = if (style == null) {
             ChordProGridSections.withGroove(text, environment, null)
@@ -67,14 +68,14 @@ object BackingDraftText {
             val normalized = style.normalized()
             ChordProGridSections.withGroove(ChordProBacking.withStyle(text, normalized), environment, normalized.name)
         }
-        return withoutUnusedGroove(written, before)
+        return if (keepsGroove) written else withoutUnusedGroove(written, before)
     }
 
     /**
      * [text] with the lyric section whose `{x_campfire_over}` is [ordinal] playing a copy of [style] (its directive's
      * `backing`), or its grid's groove where that is null, as [withSectionGroove] gives a grid's section one.
      */
-    fun withSungSectionGroove(text: String, ordinal: Int, style: BackingStyle?): String {
+    fun withSungSectionGroove(text: String, ordinal: Int, style: BackingStyle?, keepsGroove: Boolean = false): String {
         val before = BackingDraftReading(text).lyricSections.firstOrNull { it.sungOver?.ordinal == ordinal }?.sungOver?.groove
         val written = if (style == null) {
             ChordProSungSections.withSungGroove(text, ordinal, null)
@@ -82,8 +83,16 @@ object BackingDraftText {
             val normalized = style.normalized()
             ChordProSungSections.withSungGroove(ChordProBacking.withStyle(text, normalized), ordinal, normalized.name)
         }
-        return withoutUnusedGroove(written, before)
+        return if (keepsGroove) written else withoutUnusedGroove(written, before)
     }
+
+    /**
+     * [text] without the groove named [groove], an explicit Remove ([BackingSession.remove]): its block taken out, every
+     * section naming it playing the song's groove again, and where it is the song's own, the song the automatic style
+     * ([ChordProBacking.withoutStyle]). A groove it holds no block of (a built-in named by its id alone, which a song's
+     * groove sheet opens as a copy) is left as it is.
+     */
+    fun withGrooveRemoved(text: String, groove: String): String = ChordProBacking.withoutStyle(text, groove)
 
     /**
      * [text] without the style named [groove] where nothing references it any more ([BackingDraftReading.referencedGrooves]:

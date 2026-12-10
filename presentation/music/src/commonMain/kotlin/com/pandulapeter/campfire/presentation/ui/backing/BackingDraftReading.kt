@@ -75,8 +75,16 @@ class BackingDraftReading(val text: String) {
         (listOfNotNull(style) + own).distinctBy { it.name }
     }
 
-    /** The groove named [name] ([grooves]), or the song's where [name] is null or names none of them. */
-    fun grooveNamed(name: String?): BackingStyle? = name?.let { grooves.firstOrNull { groove -> groove.name == it } } ?: style
+    /**
+     * Every groove [text] defines, played or not: [grooves], then the blocks nothing plays, which a song's file keeps until
+     * one is removed, in the order they are written.
+     */
+    val heldGrooves: List<BackingStyle> by lazy {
+        (grooves + ChordProBacking.stylesIn(text).map { it.normalized() }).distinctBy { it.name }
+    }
+
+    /** The groove named [name] ([heldGrooves]), or the song's where [name] is null or names none of them. */
+    fun grooveNamed(name: String?): BackingStyle? = name?.let { heldGrooves.firstOrNull { groove -> groove.name == it } } ?: style
 
     /**
      * The tempo the grid plays at, as `backingLoopOf` reads it, the header's in a song with no grid yet (what a grid

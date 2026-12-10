@@ -190,6 +190,28 @@ class SongGrooveEditingTest {
         assertEquals("Pad", BackingDraftReading(editing.session.draft.current!!).style?.name)
     }
 
+    @Test
+    fun `a new groove given to the section keeps the groove it played in the song`() = runTest(UnconfinedTestDispatcher()) {
+        val pad = ChordProBacking.styleIn(text, "Pad")!!
+        val editing = editing(groove = "Pad", start = GrooveStart.Preset(GrooveChoice(pad, origin = null, description = null), GroovePickerTab.FROM_SONGS))
+        val created = editing.session.draft.current!!
+        assertEquals(listOf(null, "Pad 2"), ChordProGridSections.groovesOf(created))
+        assertEquals(pad.normalized(), BackingDraftReading(created).grooveNamed("Pad"))
+    }
+
+    @Test
+    fun `a groove removed in the sheet is one undo step`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(groove = "Pad")
+        editing.session.remove("Pad")
+        val removed = editing.session.draft.current!!
+        assertEquals(null, ChordProBacking.styleIn(removed, "Pad"))
+        assertEquals(listOf(null, null), ChordProGridSections.groovesOf(removed))
+        assertEquals(null, editing.session.editedGroove.value)
+        assertEquals(true, editing.session.undo())
+        assertEquals(text, editing.session.draft.current)
+        assertEquals("Pad", editing.session.editedGroove.value)
+    }
+
     private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false, target: SongGrooveTarget? = null, player: BackingPlayer? = null) = SongGrooveEditing(
         scope = backgroundScope,
         fileName = "song.cho",

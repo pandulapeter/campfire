@@ -56,9 +56,18 @@ data class BackingSource(
 
 /**
  * The groove a loop is limited to ([BackingSource.onlyGroove]): the plays heard in the groove of [name], as the text's
- * grooves are named ([BackingLoopGroove.name]), or where [name] is null, the plays heard in the automatic style.
+ * grooves are named ([BackingLoopGroove.name]), or where [name] is null, the plays heard in the automatic style. A groove
+ * no section plays (a song keeps every groove it holds) is heard over the plays of [over], the section its sheet was
+ * opened for, where it has any, else over the whole song.
  */
-data class OnlyGroove(val name: String?)
+data class OnlyGroove(val name: String?, val over: GrooveOver? = null)
+
+/** A section's plays: those of its grids [environments] where they are not sung over, or the sung section [sung]'s. */
+data class GrooveOver(val environments: List<Int>, val sung: Int?) {
+
+    /** Whether the play of the grid [environment], sung over by the section [sung] (null for none), is one of the section's. */
+    fun holds(environment: Int, sung: Int?) = if (this.sung != null) sung == this.sung else sung == null && environment in environments
+}
 
 /** Where the style a backing plays comes from, which the breadcrumbs name instead of the style. */
 enum class BackingStyleKind {
@@ -147,12 +156,23 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val resolver = GrooveResolver(source.text, ::readBuiltInStyle)
     val songGrooveName = ChordProBacking.styleNameOf(song.metadata)
     val sectionGrooves = ChordProGridSections.groovesOf(source.text)
-    val allPlayedGrooves = allPlays.mapIndexed { index, play ->
+    val onlyGroove = source.onlyGroove
+    val heardGrooves = allPlays.mapIndexed { index, play ->
         val meter = allTimings[index].timeSignature
         val groove = play.groove?.let { resolver.resolve(it, meter) }
             ?: resolver.resolve(sectionGrooves.getOrNull(play.grid.environment), meter)
             ?: resolver.resolve(songGrooveName, meter)
         LoopGroove(resolved = groove, meter = meter)
+    }
+    // A groove no section plays is heard over the section its sheet was opened for, in place of the section's own.
+    val over = onlyGroove?.over?.takeIf { onlyGroove.name != null && heardGrooves.none { it.resolved?.name == onlyGroove.name } }
+    val allPlayedGrooves = if (over == null) {
+        heardGrooves
+    } else {
+        heardGrooves.mapIndexed { index, heard ->
+            val play = allPlays[index]
+            if (over.holds(play.grid.environment, play.sung)) LoopGroove(resolver.resolve(onlyGroove.name, heard.meter) ?: heard.resolved, heard.meter) else heard
+        }
     }
     val kept = playsKeptFor(
         onlyGroove = source.onlyGroove,

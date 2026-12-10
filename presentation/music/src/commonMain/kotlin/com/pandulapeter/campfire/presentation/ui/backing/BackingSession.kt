@@ -21,11 +21,15 @@ import kotlinx.coroutines.flow.asStateFlow
  * @param sourceOf What the player hears of a text of the draft while [editedGroove] is the groove edited: the groove
  *   sheet's, the song's pitch and tempo on this device and only the plays of the groove edited, so that picking another
  *   groove moves the loop to it ([edit]). Null for a text heard as it is (the groovebox, the song editor).
+ * @param keepsGrooves Whether the draft is a song's file (the song editor's, song details' groove sheet), which keeps
+ *   every groove it holds when a section is given another, only [remove] taking one out; the groovebox drops a groove
+ *   nothing plays any more.
  */
 class BackingSession(
     val draft: BackingDraft,
     val player: BackingPlayer,
     private val sourceOf: ((text: String, editedGroove: String?) -> BackingSource)? = null,
+    private val keepsGrooves: Boolean = false,
 ) {
 
     private val _editedGroove = MutableStateFlow<String?>(null)
@@ -112,7 +116,7 @@ class BackingSession(
     /** [pickForSection] for every grid of [environments] at once (a section's lone rows), one undo step. */
     fun pickForSections(environments: List<Int>, choice: GrooveChoice?, tab: GroovePickerTab?) {
         println(if (choice == null) "Backing section's groove cleared" else "Backing section's groove picked: ${tab?.name?.lowercase() ?: "blank"}")
-        pickFor(choice) { text -> environments.fold(text) { written, environment -> BackingDraftText.withSectionGroove(written, environment, choice?.style) } }
+        pickFor(choice) { text -> environments.fold(text) { written, environment -> BackingDraftText.withSectionGroove(written, environment, choice?.style, keepsGrooves) } }
     }
 
     /**
@@ -121,7 +125,7 @@ class BackingSession(
      */
     fun pickForSung(ordinal: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
         println(if (choice == null) "Backing part's groove cleared" else "Backing part's groove picked: ${tab?.name?.lowercase() ?: "blank"}")
-        pickFor(choice) { text -> BackingDraftText.withSungSectionGroove(text, ordinal, choice?.style) }
+        pickFor(choice) { text -> BackingDraftText.withSungSectionGroove(text, ordinal, choice?.style, keepsGrooves) }
     }
 
     private fun pickFor(choice: GrooveChoice?, change: (String) -> String) {
@@ -183,6 +187,19 @@ class BackingSession(
             is GrooveStart.Blank -> newGroove(name)
             is GrooveStart.Preset -> pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)
         }
+    }
+
+    /**
+     * Remove: the groove named [groove] taken out of the draft ([BackingDraftText.withGrooveRemoved]), every section naming
+     * it falling back to the song's groove, the song's own leaving the song on the automatic style; one undo step, never
+     * confirmed. The song's groove is edited next, and the session's mix of the groove removed is cleared.
+     */
+    fun remove(groove: String) {
+        println("Backing groove removed")
+        val written = draft.update { BackingDraftText.withGrooveRemoved(it, groove) } ?: return
+        setEdited(null)
+        player.updateTrackMix { without(groove) }
+        heard(written)
     }
 
     /** Undoes the last edit, from its button or its keys; answers whether there was one. */

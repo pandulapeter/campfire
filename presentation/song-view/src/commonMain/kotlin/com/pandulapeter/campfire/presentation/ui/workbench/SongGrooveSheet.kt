@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.rename_groove
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveStart
+import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -54,7 +55,8 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
  * Song details' groove sheet: the groove a song's [editing] edits, over the song's own grids, and nothing else of the
  * song, titled by the groove's name alone (a song's groove is no preset's, so there is no `*`; the automatic style, which
  * has none, is the song's groove), which a press renames wherever the song names it ([GrooveNameSheet],
- * [SongGrooveEditing.rename]), the song named under it ([subtitle]). Pinned under its header, the workbench's transport
+ * [SongGrooveEditing.rename]), the song named under it ([subtitle]), Remove in its header taking the groove out of the song
+ * ([BackingSession.remove], one undo step; not offered for the automatic style). Pinned under its header, the workbench's transport
  * ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the groove part alone ([BackingEditedGroove], no heading of its own): the song's grooves as chips
  * ending in New groove ([SongGrooveEditing.create]), the Starting point pill (a starting point poured in,
@@ -83,6 +85,9 @@ fun SongGrooveSheet(
         keyShortcut = KeyShortcut.PLAY to session::toggle,
         // The automatic style has no groove to name.
         titleEdit = name?.let { TitleEdit(label = renameLabel, onClick = { renamed = it }) },
+        // Removing is one undo step of the sheet's history, so the sheet stays open rather than closing as other sheets'
+        // Remove does: closing would write the removal before Undo could take it back.
+        actions = name?.let { removed -> { SheetRemoveButton(onRemove = { session.remove(removed) }, close = {}) } },
         onDismiss = onDismiss,
     ) { contentPadding ->
         CountAsOverlay()
