@@ -37,6 +37,17 @@ public object ChordProLyricChords {
      */
     public fun bracketAddedAt(lyrics: ChordProLine.Lyrics, position: Int): Int = lyrics.chords.count { !it.isMark && it.name.isNotEmpty() && it.position <= position }
 
+    /**
+     * Where a chord at [position] of [lyrics] stands moved by one word ([withChordMoved]): the start of the next word
+     * after it ([isForward]), else of the last word starting before it, words being parted by whitespace; null where
+     * there is no such word.
+     */
+    public fun wordStepOf(lyrics: ChordProLine.Lyrics, position: Int, isForward: Boolean): Int? {
+        val words = lyrics.text
+        val starts = words.indices.filter { !words[it].isWhitespace() && (it == 0 || words[it - 1].isWhitespace()) }
+        return if (isForward) starts.firstOrNull { it > position } else starts.lastOrNull { it < position }
+    }
+
     /** [text] with the chord [bracket] of the line [line] named [name] (written as `[name]`). */
     public fun withChordNamed(text: String, line: Int, bracket: Int, name: String): String = withLine(text, line) { raw ->
         val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw

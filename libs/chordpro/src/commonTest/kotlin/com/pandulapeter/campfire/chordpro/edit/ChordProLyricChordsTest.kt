@@ -108,4 +108,16 @@ class ChordProLyricChordsTest {
             }
         }
     }
+
+    @Test
+    fun `a chord steps one word at a time and no further than the line’s words`() {
+        val lyrics = ChordProParser.parseLyrics("[G]Paper  boat on[C]ward")
+        assertEquals(7, ChordProLyricChords.wordStepOf(lyrics, 0, isForward = true))
+        assertEquals(12, ChordProLyricChords.wordStepOf(lyrics, 7, isForward = true))
+        assertEquals(12, ChordProLyricChords.wordStepOf(lyrics, 14, isForward = false))
+        assertEquals(7, ChordProLyricChords.wordStepOf(lyrics, 12, isForward = false))
+        assertEquals(0, ChordProLyricChords.wordStepOf(lyrics, 3, isForward = false))
+        assertNull(ChordProLyricChords.wordStepOf(lyrics, 12, isForward = true))
+        assertNull(ChordProLyricChords.wordStepOf(lyrics, 0, isForward = false))
+    }
 }
