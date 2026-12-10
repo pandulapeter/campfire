@@ -1941,7 +1941,9 @@
     <string name="backing_chart_from_song">Z piosenki…</string>
     <string name="backing_chart_from_song_title">Akordy z piosenki</string>
     <string name="backing_chart_songs_empty">Żadna piosenka w bibliotece nie ma siatki akordów.</string>
-    <string name="backing_chart_songs_none_for_meter">Żadne akordy piosenki nie są napisane w metrum %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">Żadne akordy piosenki nie są napisane w metrum %1$s. Zmień metrum, aby wziąć jedną z nich.</string>
+    <string name="backing_chart_songs_none_for_meter_only">Żadne akordy piosenki nie są napisane w metrum %1$s.</string>
+    <string name="backing_chart_song_other_meter">W metrum %1$s</string>
     <string name="backing_save_as_new">Zapisz jako nowy…</string>
     <string name="backing_save_as_song">Zapisz jako piosenkę…</string>
     <string name="backing_start_over">Zacznij od nowa</string>

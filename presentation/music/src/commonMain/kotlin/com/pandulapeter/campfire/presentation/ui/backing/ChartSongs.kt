@@ -54,3 +54,22 @@ fun chartSongsMatching(songs: List<ChartSong>, query: String, normalize: (String
     if (normalizedQuery.isEmpty()) return songs
     return songs.filter { normalizedQuery in normalize(it.title) || normalizedQuery in normalize(it.artist) }
 }
+
+/**
+ * What From a song… lists for a search for [query] in a groove of [timeSignature]: the songs it can take ([fitting]),
+ * then those of one other meter ([others]), shown disabled with their meter, as a time signature changed would take
+ * them. A song whose grids mix meters is in neither: no time signature makes it fit. [hasFitting] says whether any song
+ * fits at all, the search aside, which tells the sheet's line.
+ */
+class ChartSongRows(val fitting: List<ChartSong>, val others: List<ChartSong>, val hasFitting: Boolean)
+
+/** The [ChartSongRows] of [songs] for [query] (compared as [normalize] gives it) in a groove of [timeSignature]. */
+fun chartSongRowsOf(songs: List<ChartSong>, timeSignature: TimeSignature, query: String, normalize: (String) -> String): ChartSongRows {
+    val fitting = songs.filter { it.fits(timeSignature) }
+    val others = songs.filter { it.meters.size == 1 && !it.fits(timeSignature) }
+    return ChartSongRows(
+        fitting = chartSongsMatching(fitting, query, normalize),
+        others = chartSongsMatching(others, query, normalize),
+        hasFitting = fitting.isNotEmpty(),
+    )
+}

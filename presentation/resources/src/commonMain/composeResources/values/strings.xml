@@ -1899,7 +1899,9 @@
     <string name="backing_chart_from_song">From a song…</string>
     <string name="backing_chart_from_song_title">Chart from a song</string>
     <string name="backing_chart_songs_empty">No song in the library has a chord grid.</string>
-    <string name="backing_chart_songs_none_for_meter">No song\'s chart is written in %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">No song’s chart is written in %1$s. Change the time signature to take one of these.</string>
+    <string name="backing_chart_songs_none_for_meter_only">No song\'s chart is written in %1$s.</string>
+    <string name="backing_chart_song_other_meter">In %1$s</string>
     <string name="backing_save_as_new">Save as new…</string>
     <string name="backing_save_as_song">Save as song…</string>
     <string name="backing_start_over">Start over</string>

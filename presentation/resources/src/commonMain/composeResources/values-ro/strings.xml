@@ -1954,7 +1954,9 @@
     <string name="backing_chart_from_song">Dintr-un cântec…</string>
     <string name="backing_chart_from_song_title">Acorduri dintr-un cântec</string>
     <string name="backing_chart_songs_empty">Niciun cântec din bibliotecă nu are o grilă de acorduri.</string>
-    <string name="backing_chart_songs_none_for_meter">Acordurile niciunui cântec nu sunt scrise în %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">Acordurile niciunui cântec nu sunt scrise în %1$s. Schimbă măsura ca să iei una dintre acestea.</string>
+    <string name="backing_chart_songs_none_for_meter_only">Acordurile niciunui cântec nu sunt scrise în %1$s.</string>
+    <string name="backing_chart_song_other_meter">În %1$s</string>
     <string name="backing_save_as_new">Salvează ca nou…</string>
     <string name="backing_save_as_song">Salvează ca cântec…</string>
     <string name="backing_start_over">Ia-o de la capăt</string>

@@ -46,7 +46,9 @@
 - **From a song…** at the end of the Chart heading (capped at the start edge on a wide window, `ui/workbench`), on
   Visual and on Text (`ChartFromSongButton`, never on a song's own pane): a sheet (`ChartSongPickerSheet`, the groove picker's search field and line, `CampfireListItem` rows) of the
   library's songs holding a grid whose every grid is in the edited groove's meter (`ChartSong`, `Song.backingChart`,
-  read by the scan), by title, a search finding a title or an artist; a line says where none is, or none of the meter.
+  read by the scan), by title, a search finding a title or an artist; the other meters' songs listed after them,
+  disabled, each naming its meter (a song mixing meters never, as nothing makes it fit: `chartSongRowsOf`, tested); a
+  line says where none is, or says to change the time signature where none fits.
   A pick replaces the draft's chart with the song's as a copy (`BackingDraftText.withChart`, tested: its key, else the
   one inferred, tempo, meter, and grids as written, every grid shown and on the draft's groove; no lyric or groove of
   the song's), one undo step, never confirmed, heard from the next beat; the song's groove stays, a groove only the

@@ -1891,7 +1891,9 @@
     <string name="backing_chart_from_song">Aus einem Lied…</string>
     <string name="backing_chart_from_song_title">Akkorde aus einem Lied</string>
     <string name="backing_chart_songs_empty">Kein Lied der Bibliothek hat ein Akkordraster.</string>
-    <string name="backing_chart_songs_none_for_meter">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben.</string>
+    <string name="backing_chart_songs_none_for_meter">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben. Ändere die Taktart, um eines davon zu übernehmen.</string>
+    <string name="backing_chart_songs_none_for_meter_only">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben.</string>
+    <string name="backing_chart_song_other_meter">Im %1$s-Takt</string>
     <string name="backing_save_as_new">Als neu speichern…</string>
     <string name="backing_save_as_song">Als Lied speichern…</string>
     <string name="backing_start_over">Neu beginnen</string>

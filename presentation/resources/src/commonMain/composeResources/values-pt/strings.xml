@@ -1892,7 +1892,9 @@
     <string name="backing_chart_from_song">De uma música…</string>
     <string name="backing_chart_from_song_title">Acordes de uma música</string>
     <string name="backing_chart_songs_empty">Nenhuma música da biblioteca tem uma grade de acordes.</string>
-    <string name="backing_chart_songs_none_for_meter">Nenhuma música tem os acordes escritos em %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">Nenhuma música tem os acordes escritos em %1$s. Mude a fórmula de compasso para usar uma destas.</string>
+    <string name="backing_chart_songs_none_for_meter_only">Nenhuma música tem os acordes escritos em %1$s.</string>
+    <string name="backing_chart_song_other_meter">Em %1$s</string>
     <string name="backing_save_as_new">Salvar como novo…</string>
     <string name="backing_save_as_song">Salvar como música…</string>
     <string name="backing_start_over">Recomeçar</string>

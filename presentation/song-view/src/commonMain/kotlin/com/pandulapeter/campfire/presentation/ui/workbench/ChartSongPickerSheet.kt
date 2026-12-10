@@ -27,23 +27,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart_from_song_title
+import com.pandulapeter.campfire.presentation.resources.backing_chart_song_other_meter
 import com.pandulapeter.campfire.presentation.resources.backing_chart_songs_empty
 import com.pandulapeter.campfire.presentation.resources.backing_chart_songs_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_chart_songs_none_for_meter_only
 import com.pandulapeter.campfire.presentation.resources.songs_no_search_results_hint
 import com.pandulapeter.campfire.presentation.resources.songs_search
 import com.pandulapeter.campfire.presentation.ui.backing.ChartSong
-import com.pandulapeter.campfire.presentation.ui.backing.chartSongsMatching
+import com.pandulapeter.campfire.presentation.ui.backing.ChartSongRows
+import com.pandulapeter.campfire.presentation.ui.backing.chartSongRowsOf
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.HideKeyboardWhenScrolledDown
 import com.pandulapeter.campfire.presentation.ui.components.ScrollToStartWhenChanged
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
-import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.retainSheetContentHeight
@@ -96,7 +100,10 @@ internal fun ChartSongPickerSheet(
     }
 }
 
-/** The songs of the meter the search finds, or the line saying why there are none. */
+/**
+ * The songs of the meter the search finds, then those of another meter, disabled and naming it, and the line saying why
+ * none can be taken where none the search finds fits ([chartSongLineOf]).
+ */
 @Composable
 private fun ChartSongList(
     modifier: Modifier,
@@ -107,11 +114,13 @@ private fun ChartSongList(
     contentPadding: PaddingValues,
     onPicked: (ChartSong) -> Unit,
 ) {
-    val fitting = remember(songs, timeSignature) { songs?.filter { it.fits(timeSignature) } }
-    val found = remember(fitting, query, normalizeForSearch) { chartSongsMatching(fitting.orEmpty(), query, normalizeForSearch) }
+    val rows = remember(songs, timeSignature, query, normalizeForSearch) {
+        songs?.let { chartSongRowsOf(it, timeSignature, query, normalizeForSearch) }
+    }
+    val line = rows?.let { chartSongLineOf(songs, it, query, timeSignature) }
     val listState = rememberLazyListState()
     HideKeyboardWhenScrolledDown(listState)
-    ScrollToStartWhenChanged(listState = listState, key = query, contents = found)
+    ScrollToStartWhenChanged(listState = listState, key = query, contents = rows?.fitting.orEmpty() + rows?.others.orEmpty())
     LazyColumn(
         modifier = modifier
             .fillMaxWidth()
@@ -121,28 +130,50 @@ private fun ChartSongList(
         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 8.dp),
         state = listState,
     ) {
-        if (fitting != null && found.isEmpty()) {
-            item(key = LINE_KEY) {
-                GroovePickerLine(
-                    modifier = listItemAnimation(listState),
-                    text = when {
-                        songs.isNullOrEmpty() -> stringResource(Res.string.backing_chart_songs_empty)
-                        fitting.isEmpty() -> stringResource(Res.string.backing_chart_songs_none_for_meter, timeSignature.toString())
-                        else -> stringResource(Res.string.songs_no_search_results_hint)
-                    },
-                )
-            }
+        if (line != null) {
+            item(key = LINE_KEY) { GroovePickerLine(modifier = listItemAnimation(listState), text = line) }
         }
-        items(items = found, key = { it.fileName }) { song ->
-            CampfireListItem(
-                modifier = listItemAnimation(listState).padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                headlineContent = { Text(text = song.title, style = nameStyle(song.title)) },
-                supportingContent = song.artist.takeIf { it.isNotBlank() }?.let { artist -> { Text(text = artist, style = nameStyle(artist)) } },
-                onClick = { onPicked(song) },
-            )
+        items(items = rows?.fitting.orEmpty(), key = { it.fileName }) { song ->
+            ChartSongRow(modifier = listItemAnimation(listState), song = song, otherMeter = null, onPicked = onPicked)
+        }
+        items(items = rows?.others.orEmpty(), key = { it.fileName }) { song ->
+            ChartSongRow(modifier = listItemAnimation(listState), song = song, otherMeter = song.meters.single(), onPicked = onPicked)
         }
     }
+}
+
+/**
+ * The line over From a song…'s rows: none in the library, none of the meter (with a word on the time signature where
+ * other meters' rows stand under it), none the search finds, or nothing where rows say it all.
+ */
+@Composable
+private fun chartSongLineOf(songs: List<ChartSong>?, rows: ChartSongRows, query: String, timeSignature: TimeSignature) = when {
+    songs.isNullOrEmpty() -> stringResource(Res.string.backing_chart_songs_empty)
+    rows.fitting.isNotEmpty() -> null
+    !rows.hasFitting && rows.others.isNotEmpty() -> stringResource(Res.string.backing_chart_songs_none_for_meter, timeSignature.toString())
+    rows.others.isNotEmpty() -> null
+    !rows.hasFitting && query.isBlank() -> stringResource(Res.string.backing_chart_songs_none_for_meter_only, timeSignature.toString())
+    else -> stringResource(Res.string.songs_no_search_results_hint)
+}
+
+/** A song of From a song…: taken by a press, or, in [otherMeter], disabled and naming that meter after its artist. */
+@Composable
+private fun ChartSongRow(
+    modifier: Modifier,
+    song: ChartSong,
+    otherMeter: TimeSignature?,
+    onPicked: (ChartSong) -> Unit,
+) {
+    val meter = otherMeter?.let { stringResource(Res.string.backing_chart_song_other_meter, it.toString()) }
+    val supporting = listOfNotNull(song.artist.takeIf { it.isNotBlank() }, meter).joinIsolated(" · ").takeIf { it.isNotEmpty() }
+    CampfireListItem(
+        modifier = modifier.padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        headlineContent = { Text(text = song.title, style = nameStyle(song.title)) },
+        supportingContent = supporting?.let { text -> { Text(text = text, style = nameStyle(song.artist)) } },
+        isEnabled = otherMeter == null,
+        onClick = { onPicked(song) },
+    )
 }
 
 private const val LINE_KEY = "line"

@@ -58,6 +58,24 @@ class BackingChartFromSongTest {
         assertEquals(songs, chartSongsMatching(songs, " ", String::trim))
     }
 
+    @Test
+    fun `the songs of one other meter follow the fitting ones and a song of mixed meters is in neither`() {
+        val jig = "{time: 6/8}\n\n{start_of_grid}\n| G . . . . . |\n{end_of_grid}\n"
+        val mixed = "$chart\n{time: 6/8}\n\n{start_of_grid: Bridge}\n| G . . . . . |\n{end_of_grid}\n"
+        val songs = chartSongsOf(listOf(song("j.cho", "Jig", jig), song("f.cho", "Four", chart), song("m.cho", "Mixed", mixed)), String::lowercase)
+        val rows = chartSongRowsOf(songs, TimeSignature.COMMON_TIME, "", String::lowercase)
+        assertEquals(listOf("Four"), rows.fitting.map { it.title })
+        assertEquals(listOf("Jig"), rows.others.map { it.title })
+        assertTrue(rows.hasFitting)
+        val searched = chartSongRowsOf(songs, TimeSignature.COMMON_TIME, "ji", String::lowercase)
+        assertEquals(emptyList(), searched.fitting)
+        assertEquals(listOf("Jig"), searched.others.map { it.title })
+        assertTrue(searched.hasFitting)
+        val inSixEight = chartSongRowsOf(songs, TimeSignature(6, 8), "fo", String::lowercase)
+        assertEquals(emptyList(), inSixEight.fitting)
+        assertEquals(listOf("Four"), inSixEight.others.map { it.title })
+    }
+
     private fun song(fileName: String, title: String, chart: String?) = Song(
         fileName = fileName, title = title, artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
         coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = 0, backingChart = chart,
