@@ -82,7 +82,7 @@ class ChordProSongBlocksTest {
     @Test
     fun `a recall is named by the song’s block it is`() {
         val recall = ChordProSongBlocks.blocksOf(song)[3]
-        assertTrue(ChordProParser.readAsWritten(song).first.blocks[recall.recall!!] is ChordProBlock.ChorusRecall)
+        assertTrue(ChordProParser.readAsWritten(song).song.blocks[recall.recall!!] is ChordProBlock.ChorusRecall)
     }
 
     @Test

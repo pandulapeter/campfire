@@ -38,6 +38,11 @@ internal class GridEnvironmentSpan(
      * shape gives it.
      */
     val lines: List<GridTextLine>,
+    /**
+     * The directive lines standing inside it, after its start line, in order: its groove line ([GridSectionGrooves]) and
+     * whatever else a writer put among its lines. A selector's line and a `#` line are none.
+     */
+    val directives: List<ChordProLineScanner.ScannedLine>,
 ) {
 
     companion object {
@@ -51,15 +56,17 @@ internal class GridEnvironmentSpan(
             var open: ChordProLineScanner.ScannedLine? = null
             var margins: GridShapes.Margins? = null
             var lines = mutableListOf<GridTextLine>()
+            var directives = mutableListOf<ChordProLineScanner.ScannedLine>()
             var lastLine = 0
             fun close(end: Int, isClosed: Boolean) {
                 val start = open ?: return
                 val directive = start.directive ?: return
                 if (lines.isNotEmpty()) {
-                    spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, isClosed, directive.name, directive.value, lines)
+                    spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, isClosed, directive.name, directive.value, lines, directives)
                 }
                 open = null
                 lines = mutableListOf()
+                directives = mutableListOf()
             }
             for (line in ChordProLineScanner.read(text)) {
                 lastLine = line.index + line.writtenLines.size - 1
@@ -77,6 +84,8 @@ internal class GridEnvironmentSpan(
                         }
                     } else if (ChordProEnvironments.endOfEnvironment(directive.name) != null) {
                         close(line.index, isClosed = true)
+                    } else if (open != null) {
+                        directives += line
                     }
                     continue
                 }

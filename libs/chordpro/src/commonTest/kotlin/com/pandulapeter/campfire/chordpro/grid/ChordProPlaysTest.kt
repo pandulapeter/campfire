@@ -34,7 +34,7 @@ class ChordProPlaysTest {
             "{start_of_grid: Intro}", "| C | G |", "{end_of_grid}",
             "", "{x_campfire_over: intro }", "[C]One",
             "", "{start_of_grid: Outro}", "| F |", "{end_of_grid}",
-            "", "{start_of_verse}", "{x_campfire_over: name=\"INTRO\" backing=\"folk\"}", "[C]Two", "{end_of_verse}",
+            "", "{start_of_verse}", "{x_campfire_over: label=\"INTRO\"}", "{x_campfire_groove: folk}", "[C]Two", "{end_of_verse}",
         )
         assertEquals(listOf(0 to null, 0 to 0, 1 to null, 0 to 1), plays.named())
         assertEquals(listOf(null, null, null, "folk"), plays.map { it.groove })
@@ -66,12 +66,12 @@ class ChordProPlaysTest {
     @Test
     fun `a hidden grid plays only where it is sung over`() {
         val plays = plays(
-            "{start_of_grid: label=\"Verse\" x_campfire_hidden=\"true\"}", "| C | G |", "{end_of_grid}",
+            "{start_of_grid: label=\"Verse\"}", "{x_campfire_hidden}", "| C | G |", "{end_of_grid}",
             "", "{x_campfire_over: Verse}", "[C]One", "", "{x_campfire_over: Verse}", "[C]Two",
         )
         assertEquals(listOf(0 to 0, 0 to 1), plays.named())
         assertTrue(plays.all { it.grid.isHidden })
-        assertTrue(plays("{start_of_grid: x_campfire_hidden=\"true\"}", "| C |", "{end_of_grid}").isEmpty())
+        assertTrue(plays("{start_of_grid}", "{x_campfire_hidden}", "| C |", "{end_of_grid}").isEmpty())
     }
 
     @Test
@@ -104,7 +104,7 @@ class ChordProPlaysTest {
     @Test
     fun `a play holds at most the bars a grid is heard for`() {
         val bars = "| C ".repeat(1_000) + "|"
-        val plays = plays("{start_of_grid: A}", bars, "{end_of_grid}", "", "{x_campfire_over: name=\"A\" times=\"16\"}", "[C]One")
+        val plays = plays("{start_of_grid: A}", bars, "{end_of_grid}", "", "{x_campfire_over: label=\"A\" times=\"16\"}", "[C]One")
         assertEquals(MAX_BARS, plays.last().bars.size)
     }
 
@@ -113,7 +113,7 @@ class ChordProPlaysTest {
         val plays = plays(
             "{start_of_grid: Riff}", "|: G . . C | . . G D |", "| D . . G | . . D . :|", "{end_of_grid}",
             "", "{x_campfire_over: Riff}", "[G]One",
-            "", "{x_campfire_over: name=\"Riff\" times=\"2\"}", "[G]Two",
+            "", "{x_campfire_over: label=\"Riff\" times=\"2\"}", "[G]Two",
         )
         assertEquals(listOf(8, 4, 8), plays.map { it.bars.size })
         assertEquals(plays.first().bars.take(4), plays[1].bars)
@@ -132,7 +132,7 @@ class ChordProPlaysTest {
     fun `a section bound by its label plays its hidden grid and never a shown grid of that label`() {
         val plays = plays(
             "{start_of_grid: Chorus}", "| D |", "{end_of_grid}",
-            "{start_of_grid: label=\"chorus\" x_campfire_hidden=\"true\"}", "| G | C |", "{end_of_grid}",
+            "{start_of_grid: label=\"chorus\"}", "{x_campfire_hidden}", "| G | C |", "{end_of_grid}",
             "", "{start_of_chorus}", "[G]One [C]two", "{end_of_chorus}",
         )
         assertEquals(listOf(0 to null, 1 to 0), plays.named())

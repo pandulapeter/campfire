@@ -60,7 +60,7 @@ internal class SectionBuilder(
     private var group: SectionGroup? = null
     private var heading = SectionGroup(insertAt = 0, isParagraph = false)
 
-    /** Whether the open grid's start line hides it ([ChordProLine.Grid.isHidden]). */
+    /** Whether an `{x_campfire_hidden}` line hides the open grid ([ChordProLine.Grid.isHidden]). */
     private var isGridHidden = false
 
     /**
@@ -238,6 +238,41 @@ internal class SectionBuilder(
      */
     fun readSungOver(value: SungOverDirectives.Value?) {
         (group?.takeIf { type != null } ?: heading).read(value, line)
+        if (type == null) headingGrooveLine = lineEnd
+    }
+
+    /**
+     * The written line after the last `{x_campfire_over}` read while no section ran, or after a groove line directly
+     * following it: where a groove line still heads the next section, as that directive does.
+     */
+    private var headingGrooveLine = -1
+
+    /**
+     * The index of every `{x_campfire_groove}` line that is the song's ([readGroove]), in order: what a text edit of the
+     * song's own groove finds its lines by.
+     */
+    val songGrooveLines = mutableListOf<Int>()
+
+    /**
+     * A `{x_campfire_groove}` naming [name] (as written) at the line being read, and whether it is a section's rather than
+     * the song's. While a section runs it is the section's, as an `{x_campfire_over}` would be, unless a tab, grid, or
+     * delegated environment is open, whose own it is (a grid's, read by `grid/`'s `GridSectionGrooves`; a later version's
+     * otherwise), never the lyric section's. While none runs it heads the next one opened only directly after an
+     * `{x_campfire_over}` heading it (other groove lines between them), so a groove line among the directives a song
+     * opens with, or anywhere else between sections, is the song's.
+     */
+    fun readGroove(name: String?): Boolean {
+        if (type != null) {
+            if (lineMode == null) group?.readGroove(name, line)
+            return true
+        }
+        if (line == headingGrooveLine) {
+            heading.readGroove(name, line)
+            headingGrooveLine = lineEnd
+            return true
+        }
+        songGrooveLines += line
+        return false
     }
 
     /** The line just read, not blank, is the running section's last so far ([SectionGroup.endLine]). */

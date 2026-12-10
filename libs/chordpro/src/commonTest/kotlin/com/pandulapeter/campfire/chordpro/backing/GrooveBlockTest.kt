@@ -61,11 +61,11 @@ class GrooveBlockTest {
 
     @Test
     fun `a groove moved into another wherever it played takes its end line along`() {
-        val text = lines("{x_campfire_backing: A}", start, kick, end, "", "[G]Words")
+        val text = lines("{x_campfire_groove: A}", start, kick, end, "", "[G]Words")
         val other = BackingStyle("B", listOf(BackingTrack(null, "hat", BackingPattern.Steps(listOf(List(4) { BackingStep.Hit(false) })))))
         val replaced = ChordProBacking.withStyleReplaced(text, "A", other)
-        assertEquals(lines("{x_campfire_backing: B}", "{x_campfire_start_of_groove: label=\"B\" time=\"4/4\"}", hat, end, "", "[G]Words"), replaced)
-        assertEquals(lines("{x_campfire_backing: folk}", "", "[G]Words"), ChordProBacking.withStyleReferenced(text, "A", "folk"))
+        assertEquals(lines("{x_campfire_groove: B}", "{x_campfire_start_of_groove: label=\"B\" time=\"4/4\"}", hat, end, "", "[G]Words"), replaced)
+        assertEquals(lines("{x_campfire_groove: folk}", "", "[G]Words"), ChordProBacking.withStyleReferenced(text, "A", "folk"))
     }
 
     @Test

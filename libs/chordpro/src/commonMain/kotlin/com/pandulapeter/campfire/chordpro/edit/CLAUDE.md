@@ -51,8 +51,8 @@
   attributes, and goes only once it has none.
 - `ChordProCaret*` read and write a backing directive at a caret for the editor's Shortcuts: its parts (`Directives`, a
   line's written name kept), a part's value or an attribute selected, added, or taken off (`Writes`), a track's steps,
-  tracks, and fills (`Tracks`: a new track goes after the block's last track line, so before its end line), the song's groove, a sung-over line, and the grid and meter at a caret (`Sections`), and a
-  chord in brackets (`Chords`). New lines are written as the readers read them, never through a model.
+  tracks, and fills (`Tracks`: a new track goes after the block's last track line, so before its end line), a groove line, the song's or the section's (after its start or over line),
+  a sung-over line, the grid, and a meter (`Sections`), and a chord in brackets (`Chords`). New lines are written as the readers read them, never through a model.
 
 ### `ChordProHighlighter`
 
@@ -72,9 +72,8 @@ Grids and backing tracks are read in the kinds there are, so the editor's colour
 beats, `%`, `/`, `~`, a count the playback reads, rests, holds, and a track's `|` are `ANNOTATION`; a track's
 instrument and colon are `DIRECTIVE_NAME`. A track is laid out by `BackingTrackLayout`, the reader's own walk.
 
-A groove's name is `GROOVE_NAME` wherever a line names one (`GrooveNameHighlights`: the `{x_campfire_backing}` line, a
-groove's start line's label, and the attributes the backing reader counts as references), found by where it is written, whether
-or not a groove answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
+A groove's name is `GROOVE_NAME` wherever a line names one (`GrooveNameHighlights`: every `{x_campfire_groove}` line,
+and a groove's start line's label), whether or not a groove answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
 
 ### `ChordProProblems`
 

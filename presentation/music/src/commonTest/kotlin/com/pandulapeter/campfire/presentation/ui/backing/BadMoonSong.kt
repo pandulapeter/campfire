@@ -17,10 +17,10 @@ internal object BadMoonSong {
 
     val lines = arrayOf(
         "{start_of_intro}", "{start_of_grid}", "| D . . . | A . G . |", "| D . . . | D . . . |", "{end_of_grid}", "{end_of_intro}", "",
-        "{start_of_verse}", "{x_campfire_over: name=\"Intro\" times=\"4\"}",
+        "{start_of_verse}", "{x_campfire_over: label=\"Intro\" times=\"4\"}",
         "[D]I see the [A]bad [G]moon a-[D]rising,", "[D]I see [A]trouble [G]on the [D]way,",
         "[D]I see [A]earth[G]quakes and [D]lightning,", "[D]I see [A]bad [G]times to[D]day.", "{end_of_verse}", "",
-        "{start_of_grid: label=\"Chorus\" x_campfire_hidden=\"true\"}",
+        "{start_of_grid: label=\"Chorus\"}", "{x_campfire_hidden}",
         "| G . . . | G . . . | D . . . | D . . . |", "| A . . . | G . . . | D . . . | D . . . |", "{end_of_grid}", "",
         "{start_of_chorus}", "{x_campfire_over: Chorus}", "[G]Don’t go around tonight,", "Well, it’s [D]bound to take your life,",
         "[A]There’s a [G]bad moon on the [D]rise.", "{end_of_chorus}",

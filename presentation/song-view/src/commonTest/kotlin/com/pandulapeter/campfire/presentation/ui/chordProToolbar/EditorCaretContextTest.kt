@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.edit.ChordProCaretSections
 import com.pandulapeter.campfire.chordpro.edit.ChordProGridRows
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,13 +39,8 @@ class EditorCaretContextTest {
 
     @Test
     fun `the song’s groove value lists its own grooves in the meter of the song`() {
-        val context = contextOf("{time: 3/4}\n{x_campfire_backing: F¦}\n$groove")
-        assertEquals(EditorCaretContext.GrooveName(listOf("Folk"), 3 to 4), context)
-    }
-
-    @Test
-    fun `the song’s groove in its meta spelling is read the same`() {
-        assertIs<EditorCaretContext.GrooveName>(contextOf("{meta: x_campfire_backing F¦}\n$groove"))
+        val context = contextOf("{time: 3/4}\n{x_campfire_groove: F¦}\n$groove")
+        assertEquals(EditorCaretContext.GrooveName(listOf("Folk"), 3 to 4, ChordProCaretSections.GrooveScope.SONG), context)
     }
 
     @Test
@@ -68,23 +64,23 @@ class EditorCaretContextTest {
     fun `a grid’s start line gives its hiding and passes — its groove the grooves`() {
         val start = contextOf("{start_of_grid: Intro¦}\n| G | C |\n{end_of_grid}")
         assertEquals(EditorCaretContext.GridStart(isHidden = false, passes = 1), start)
-        val hidden = contextOf("{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"¦}\n| G |\n{end_of_grid}")
+        val hidden = contextOf("{start_of_grid: label=\"Intro\"¦}\n{x_campfire_hidden}\n| G |\n{end_of_grid}")
         assertIs<EditorCaretContext.GridStart>(hidden)
         assertTrue(hidden.isHidden)
-        assertIs<EditorCaretContext.GrooveName>(contextOf("{start_of_grid: label=\"Intro\" x_campfire_backing=\"Fo¦\"}\n| G |\n{end_of_grid}\n$groove"))
+        assertIs<EditorCaretContext.GrooveName>(contextOf("{start_of_grid: label=\"Intro\"}\n{x_campfire_groove: Fo¦}\n| G |\n{end_of_grid}\n$groove"))
     }
 
     @Test
     fun `a sung over line gives its parts — its name the grids — its times the passes`() {
         val song = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n"
-        assertEquals(EditorCaretContext.SungOverLine, contextOf("$song{x_campfire_over: name=\"Intro\" ¦times=\"2\"}\nWords\n{end_of_verse}".replace(" ¦times", "¦ times")))
+        assertEquals(EditorCaretContext.SungOverLine, contextOf("$song{x_campfire_over: label=\"Intro\" ¦times=\"2\"}\nWords\n{end_of_verse}".replace(" ¦times", "¦ times")))
         assertEquals(EditorCaretContext.GridName(listOf("Intro")), contextOf("$song{x_campfire_over: In¦}\nWords\n{end_of_verse}"))
-        assertEquals(EditorCaretContext.Times, contextOf("$song{x_campfire_over: name=\"Intro\" times=\"¦2\"}\nWords\n{end_of_verse}"))
+        assertEquals(EditorCaretContext.Times, contextOf("$song{x_campfire_over: label=\"Intro\" times=\"¦2\"}\nWords\n{end_of_verse}"))
     }
 
     @Test
     fun `the backing tracks switch off leaves the backing’s lines to the content row`() {
-        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_backing: F¦}", isBackingShown = false))
+        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_groove: F¦}", isBackingShown = false))
         assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x ¦.}", isBackingShown = false))
     }
 
@@ -105,12 +101,18 @@ class EditorCaretContextTest {
     }
 
     @Test
-    fun `a groove named by an attribute can be taken off — the song’s own cannot`() {
-        val grid = contextOf("{start_of_grid: label=\"Intro\" x_campfire_backing=\"Fo¦\"}\n| G |\n{end_of_grid}\n$groove")
-        assertEquals("x_campfire_backing", (grid as EditorCaretContext.GrooveName).attribute)
-        val sung = contextOf("{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: name=\"Intro\" backing=\"F¦\"}\nWords\n{end_of_verse}")
-        assertEquals("backing", (sung as EditorCaretContext.GrooveName).attribute)
-        assertEquals(null, (contextOf("{x_campfire_backing: F¦}\n$groove") as EditorCaretContext.GrooveName).attribute)
+    fun `a groove line says whose it is - for a section’s to be taken out`() {
+        val grid = contextOf("{start_of_grid: label=\"Intro\"}\n{x_campfire_groove: Fo¦}\n| G |\n{end_of_grid}\n$groove")
+        assertEquals(ChordProCaretSections.GrooveScope.GRID, (grid as EditorCaretContext.GrooveName).scope)
+        val sung = contextOf("{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_groove: F¦}\nWords\n{end_of_verse}")
+        assertEquals(ChordProCaretSections.GrooveScope.SECTION, (sung as EditorCaretContext.GrooveName).scope)
+        assertEquals(ChordProCaretSections.GrooveScope.SONG, (contextOf("{x_campfire_groove: F¦}\n$groove") as EditorCaretContext.GrooveName).scope)
+    }
+
+    @Test
+    fun `the old spellings of a groove name are no groove name`() {
+        assertIs<EditorCaretContext.GridStart>(contextOf("{start_of_grid: label=\"Intro\" x_campfire_backing=\"Fo¦\"}\n| G |\n{end_of_grid}"))
+        assertTrue(contextOf("{meta: x_campfire_backing F¦}\n$groove") !is EditorCaretContext.GrooveName)
     }
 
     @Test

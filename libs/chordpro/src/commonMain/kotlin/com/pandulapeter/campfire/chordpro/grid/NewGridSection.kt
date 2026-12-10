@@ -20,6 +20,6 @@ public data class NewGridSection(
      * rows' sum go on in rows of [ChordProGridSections.ROW_BARS], and a row of none is written as no row.
      */
     val rows: List<Int>? = null,
-    /** Whether its start line hides it ([GridSection.isHidden]): a progression lent to the lyric sections sung over it. */
+    /** Whether an `{x_campfire_hidden}` line hides it ([GridSection.isHidden]): a progression lent to the lyric sections sung over it. */
     val isHidden: Boolean = false,
 )

@@ -19,7 +19,7 @@ class BackingLoopOnlyGrooveTest {
         backingLoopOf(BackingSource(text = lines.joinToString("\n"), onlyGroove = onlyGroove), emptyMap(), referencePitch = 440)!!
 
     private val styles = arrayOf(
-        "{x_campfire_backing: Kick}",
+        "{x_campfire_groove: Kick}",
         "{x_campfire_start_of_groove: label=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_end_of_groove}",
@@ -29,7 +29,7 @@ class BackingLoopOnlyGrooveTest {
     )
 
     private fun section(label: String, groove: String?, row: String) = arrayOf(
-        if (groove == null) "{start_of_grid: $label}" else "{start_of_grid: label=\"$label\" x_campfire_backing=\"$groove\"}",
+        if (groove == null) "{start_of_grid: $label}" else "{start_of_grid: label=\"$label\"}\n{x_campfire_groove: $groove}",
         row,
         "{end_of_grid}",
     )

@@ -772,7 +772,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Pengetős hangszerek</string>
     <string name="backing">Kíséret</string>
-    <string name="backing_style">Stílus</string>
     <string name="backing_groove_none_for_meter">Nincs %1$s ütemű beépített ritmus.</string>
     <string name="backing_kick">Lábdob</string>
     <string name="backing_snare">Pergő</string>
@@ -1275,11 +1274,11 @@
     <string name="field_problem_unknown_instrument">Ezt a hangszert a Campfire nem ismeri, ezért ez a sáv néma marad.</string>
     <string name="field_problem_unreadable_step">Ez a lépés nem olvasható, ezért szünetként szól.</string>
     <string name="field_problem_needs_newer_version">Ehhez a ritmushoz a Campfire újabb verziója kell, ezért helyette az automatikus szól.</string>
-    <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek a stílus rácsába: úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
+    <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek a ritmus rácsába: úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
     <string name="field_problem_meter_not_filled">Egyik sáv ütemei sem illenek ehhez az ütemmutatóhoz.</string>
-    <string name="field_problem_unreadable_meter">Ez nem ütemmutató, ezért a stílus úgy szól, ahogy 4/4-re írták.</string>
+    <string name="field_problem_unreadable_meter">Ez nem ütemmutató, ezért a ritmus úgy szól, ahogy 4/4-re írták.</string>
     <string name="field_problem_unreadable_track">Ez a sor nem nevez meg hangszert kettőspont előtt, ezért semmi sem szól belőle.</string>
-    <string name="field_problem_track_without_style">Ez a sáv minden stílus előtt áll, ezért semmi sem szól belőle.</string>
+    <string name="field_problem_line_outside_groove">Ez a sor kívül esik minden ritmuson, ezért semmi sem szól belőle.</string>
     <string name="field_problem_unreadable_cell">Ez se nem akkord, se nem pengetés, ezért csend szól helyette.</string>
     <string name="field_problem_repeat_left_open">Ezt a |: jelet semmilyen :| nem zárja le, ezért az utána jövő ütemek egyszer szólnak.</string>
     <string name="field_problem_repeat_without_start">Ez előtt a :| előtt nincs |:, ezért a rács elejétől vagy az előző ismétléstől ismétel.</string>

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.edit.ChordProCaretSections
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretTracks
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites
 import com.pandulapeter.campfire.chordpro.edit.ChordProGridRows
@@ -87,10 +88,10 @@ internal fun caretContextInsertions(
         val meter = context.meter?.let { (beats, unit) -> TimeSignature(beats, unit) } ?: TimeSignature.COMMON_TIME
         val fitting = builtIns.filter { (_, style) -> style.fits(meter) }.map { (id, style) -> EditorInsertion.action(style.name) { actions.onValue(id) } }
         // A menu with no entries would draw as a button of its own; the built-ins are left out until they are read.
-        val fallback = context.attribute?.let { attribute ->
-            // Named for what the line then plays: a grid's groove falls back to the song's, a sung part's to its grid's.
-            val label = stringResource(if (attribute == GRID_GROOVE) Res.string.backing_songs_groove else Res.string.backing_grids_groove)
-            EditorInsertion.action(label) { actions.onAttributeRemoved(attribute) }
+        val fallback = context.scope?.takeIf { it != ChordProCaretSections.GrooveScope.SONG }?.let { scope ->
+            // Named for what the section then plays: a grid's groove falls back to the song's, a sung part's to its grid's.
+            val label = stringResource(if (scope == ChordProCaretSections.GrooveScope.GRID) Res.string.backing_songs_groove else Res.string.backing_grids_groove)
+            EditorInsertion.action(label, action = actions::onGrooveRemoved)
         }
         listOfNotNull(
             fallback?.let(::listOf),
@@ -121,7 +122,7 @@ internal fun caretContextInsertions(
     is EditorCaretContext.GridStart -> listOf(
         listOfNotNull(
             EditorInsertion.action(stringResource(Res.string.backing_section_name)) { actions.onAttribute(LABEL) },
-            EditorInsertion.action(stringResource(Res.string.backing_groove)) { actions.onAttribute(GRID_GROOVE) },
+            EditorInsertion.action(stringResource(Res.string.backing_groove), action = actions::onGroove),
             context.passes?.let {
                 EditorInsertion.menu(
                     label = stringResource(Res.string.backing_section_times),
@@ -134,8 +135,8 @@ internal fun caretContextInsertions(
     )
     EditorCaretContext.SungOverLine -> listOf(
         listOf(
-            EditorInsertion.action(stringResource(Res.string.song_editor_section_grid)) { actions.onAttribute(NAME) },
-            EditorInsertion.action(stringResource(Res.string.backing_groove)) { actions.onAttribute(BACKING) },
+            EditorInsertion.action(stringResource(Res.string.song_editor_section_grid)) { actions.onAttribute(LABEL) },
+            EditorInsertion.action(stringResource(Res.string.backing_groove), action = actions::onGroove),
             EditorInsertion.action(stringResource(Res.string.backing_section_times)) { actions.onAttribute(TIMES_ATTRIBUTE) },
         ),
     )
@@ -173,11 +174,8 @@ private fun tokenOf(step: BackingStep) = if (step == BackingStep.Rest) "." else 
 private val TIMES = listOf(1, 2, 3, 4, 6, 8)
 private val METERS = listOf("2/4", "3/4", "4/4", "6/8", "12/8")
 private const val PASSES = 8
-private const val NAME = "name"
 private const val LABEL = "label"
 private const val TIME = "time"
 private const val SWING = "swing"
 private const val DEFAULT_SWING = "0.5"
-private const val GRID_GROOVE = "x_campfire_backing"
-private const val BACKING = "backing"
 private const val TIMES_ATTRIBUTE = "times"

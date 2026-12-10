@@ -9,24 +9,22 @@
  */
 package com.pandulapeter.campfire.chordpro.backing
 
-import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
-import com.pandulapeter.campfire.chordpro.grid.GridSectionGrooves
-import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
-import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMMENT
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 
 /**
- * A song's backing style, read and written: the `{x_campfire_backing: <id or name>}` directive naming the one it plays,
- * and the styles of its own, each a block wherever it stands: an `{x_campfire_start_of_groove: label="…"}` line, the
+ * A song's backing style, read and written: the `{x_campfire_groove: <id or name>}` lines naming the one it plays (the
+ * song's, among the directives it opens with) and the ones its sections play (inside a section's block), and the styles
+ * of its own, each a block wherever it stands: an `{x_campfire_start_of_groove: label="…"}` line, the
  * `{x_campfire_track: …}` and `{x_campfire_fill: …}` lines after it, and an `{x_campfire_end_of_groove}` line (a block
  * left open ends at the next start line or the text's end). They are `x_` directives, which every other ChordPro program ignores
  * and the parser keeps out of the song, so nothing of them is drawn. Reading is total; writing edits the text, keeping
@@ -35,11 +33,12 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMME
 public object ChordProBacking {
 
     /**
-     * The style [metadata]'s song names, or null for none: the name of a style of the song's own, which wins where a
+     * The style [song] names as the song's own, or null for none: the name of a style of the song's own, which wins where a
      * built-in has the same id, else a built-in's id, which whoever plays it resolves. A line naming nothing is passed
-     * over for the next that does.
+     * over for the next that does, and a section's groove line is never the song's, so only a song the parser read whole
+     * ([ChordProParser.parse]) says it: [ChordProParser.parseMetadata] does not tell the two apart.
      */
-    public fun styleNameOf(metadata: ChordProMetadata): String? = metadata.custom[BACKING]?.firstNotNullOfOrNull { name -> name.trim().takeIf { it.isNotEmpty() } }
+    public fun styleNameOf(song: ChordProSong): String? = song.metadata.custom[GROOVE]?.firstNotNullOfOrNull { name -> name.trim().takeIf { it.isNotEmpty() } }
 
     /**
      * Whether [text] may define a groove of its own, found by a case-blind search for the directive opening one, so that a
@@ -48,19 +47,18 @@ public object ChordProBacking {
     public fun mayDefineStyles(text: String): Boolean = ChordProVocabulary.mayHold(text, GROOVE_START)
 
     /**
-     * Every groove [text] references, each once, as [BackingStyle.normalized] writes a name: the one its
-     * `{x_campfire_backing}` line names, and every one a section or any later directive names by an `x_campfire_backing`
-     * attribute, or an `x_campfire_` directive by a `backing` one (`documentation/BACKING_FORMAT.md`). A groove none of them
-     * names is one nothing plays.
+     * Every groove [text] references, each once, as [BackingStyle.normalized] writes a name: every one a
+     * `{x_campfire_groove}` line names, the song's, a section's, or a later version's inside its own block
+     * (`documentation/BACKING_FORMAT.md`). A groove none of them names is one nothing plays.
      */
-    public fun grooveReferencesIn(text: String): Set<String> = setOfNotNull(playedStyleName(text)) + GridSectionGrooves.referencesIn(text)
+    public fun grooveReferencesIn(text: String): Set<String> = GrooveLines.referencesIn(text)
 
     /** Every style of [text], in the order written, a style with no track or no name among them. */
     public fun stylesIn(text: String): List<BackingStyle> = blocksIn(text).map { it.style }
 
     /**
      * The first style of [text] named [name], or null where none is. Both names are compared as [BackingStyle.normalized]
-     * writes one, so a style line typed by hand (`name="Rock [live]"`) is found by the name it is read back with.
+     * writes one, so a style line typed by hand (`label="Rock [live]"`) is found by the name it is read back with.
      */
     public fun styleIn(text: String, name: String): BackingStyle? = BackingNormalization.name(name).let { normalized ->
         blocksIn(text).firstOrNull { it.name == normalized }?.style
@@ -165,34 +163,43 @@ public object ChordProBacking {
     }
 
     /**
-     * [text] naming [name] as the style it plays, in its first `{x_campfire_backing}` line (or `{meta: x_campfire_backing …}`,
-     * one written over several lines included), the others taken out, else in one added at the end of the directives the
-     * song opens with; null takes every such line out. The name is written as [BackingStyle.normalized] writes a style's.
+     * [text] naming [name] as the style the song plays, in its first groove line of the song's own (one written over several
+     * lines included), the others taken out, else in one added at the end of the directives the song opens with, before an
+     * `{x_campfire_over}` ending them (whose own it would be after it); null takes every such line out. A section's groove
+     * line is never touched. The name is written as [BackingStyle.normalized] writes a style's.
      */
     public fun withStyleName(text: String, name: String?): String {
         val typed = name?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        val lines = ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text), ::isStyleName)
-        val newLine = "{$BACKING: $typed}"
-        val kept = mutableListOf<String>()
+        val songLines = ChordProParser.readAsWritten(text, recordsGroups = false).songGrooveLines.toSet()
+        val edit = BackingEdit()
         var hasWritten = false
-        lines.forEach { line ->
-            val directive = line.trim().takeUnless { it.startsWith(SOURCE_COMMENT) }?.let(ChordProDirectives::matchDirective)
-            if (directive == null || !isStyleName(directive)) {
-                kept += line
-            } else if (typed != null && !hasWritten) {
-                kept += if (styleNameOn(directive) == typed) line else newLine
+        ChordProLineScanner.read(text).filter { it.index in songLines }.forEach { line ->
+            if (typed != null && !hasWritten) {
+                if (line.directive?.value?.trim() != typed) edit.replace(line, GrooveLines.lineOf(typed))
                 hasWritten = true
+            } else {
+                edit.replace(line, newLine = null)
             }
         }
-        if (typed != null && !hasWritten) kept.add(ChordProHeaderLayout.headerEndIndex(kept), newLine)
-        return if (kept == lines) text else ChordProLines.joinLines(kept, text)
+        if (typed != null && !hasWritten) edit.insert(songGrooveIndexIn(ChordProLines.splitLines(text)), listOf(GrooveLines.lineOf(typed)))
+        return edit.applyTo(text)
+    }
+
+    /**
+     * The index of the line a new groove line of the song's goes before: the end of the directives the song opens with,
+     * moved before the `{x_campfire_over}` and groove lines ending them, since a groove line directly after an
+     * `{x_campfire_over}` heading a section is that section's.
+     */
+    private fun songGrooveIndexIn(lines: List<String>): Int {
+        var index = ChordProHeaderLayout.headerEndIndex(lines)
+        while (index > 0 && ChordProDirectives.matchDirective(lines[index - 1].trim())?.name.let { it == OVER || it == GROOVE }) index--
+        return index
     }
 
     /**
      * [text] with the styles named [name] named [newName] instead, both as [BackingStyle.normalized] writes a name:
-     * the `name` of every style line of that name rewritten where it stands, every other attribute and every other line
-     * kept as written, and the `{x_campfire_backing}` line and every section's groove ([ChordProGridSections.withGroove])
-     * renamed with them where they name that style. Every line of
+     * the `label` of every style line of that name rewritten where it stands, every other attribute and every other line
+     * kept as written, and every groove line naming that style, the song's and the sections', renamed with them. Every line of
      * the name is renamed, not the first alone, since a later one would otherwise take the old name's place. [text]
      * itself where no style has that name, or the new one is empty or already a style's (its own included), so that a
      * rename never hides one style behind another.
@@ -205,17 +212,15 @@ public object ChordProBacking {
         if (renamedBlocks.isEmpty() || typed.isEmpty() || blocks.any { it.name == typed }) return text
         val edit = BackingEdit()
         renamedBlocks.forEach { block -> edit.replace(block.styleLine, BackingStyleLines.renamed(block.styleLine.directive?.value, typed)) }
-        val renamed = edit.applyTo(text)
-        val named = if (playedStyleName(text) == normalized) withStyleName(renamed, typed) else renamed
-        return GridSectionGrooves.withGroovesRenamed(named, normalized, typed)
+        return GrooveLines.withRenamed(edit.applyTo(text), normalized, typed)
     }
 
     /**
      * [text] without the styles named [name] (as [BackingStyle.normalized] writes it): each one's start, track, and end
      * lines taken out, every other line kept as written. Every style of the name goes, not the first alone, since a
-     * later one would otherwise take its place, and a second call remove that too. Where the `{x_campfire_backing}` line
-     * names it, that line goes as well, and so does every section's groove naming it, so that neither the song nor a
-     * section ever plays a built-in of that id instead by surprise; the caller names the next style.
+     * later one would otherwise take its place, and a second call remove that too. Every groove line naming it goes as
+     * well, the song's and the sections', so that neither the song nor a section ever plays a built-in of that id instead
+     * by surprise; the caller names the next style.
      */
     public fun withoutStyle(text: String, name: String): String {
         val normalized = BackingNormalization.name(name)
@@ -223,14 +228,12 @@ public object ChordProBacking {
         if (removed.isEmpty()) return text
         val edit = BackingEdit()
         removed.forEach { block -> block.lines.forEach { edit.replace(it, newLine = null) } }
-        val without = edit.applyTo(text)
-        val unnamed = if (playedStyleName(text) == normalized) withStyleName(without, null) else without
-        return GridSectionGrooves.withGroovesRenamed(unnamed, normalized, null)
+        return GrooveLines.withRenamed(edit.applyTo(text), normalized, to = null)
     }
 
     /**
-     * [text] playing [style], normalized, wherever it played the styles named [name]: those taken out, the
-     * `{x_campfire_backing}` line and every section's groove naming [name] naming [style] instead, and [style] written as
+     * [text] playing [style], normalized, wherever it played the styles named [name]: those taken out, every groove line
+     * naming [name] naming [style] instead, and [style] written as
      * [withStyle] writes it, over a style of its name where there is one. So a groove replaced is replaced for every
      * section playing it, and none is left naming one that is gone.
      */
@@ -255,30 +258,14 @@ public object ChordProBacking {
         return ChordProLines.splitLines(edit.applyTo(written.joinToString("\n")))
     }
 
-    /** [text] without the styles named [name], every line naming one (the song's and the sections') naming [newName]. */
+    /** [text] without the styles named [name], every groove line naming one (the song's and the sections') naming [newName]. */
     private fun withNamesMoved(text: String, name: String, newName: String): String {
         val from = BackingNormalization.name(name)
         val to = BackingNormalization.name(newName)
         val edit = BackingEdit()
         blocksIn(text).filter { it.name == from }.forEach { block -> block.lines.forEach { edit.replace(it, newLine = null) } }
         val without = edit.applyTo(text)
-        if (from == to) return without
-        val named = if (playedStyleName(without) == from) withStyleName(without, to) else without
-        return GridSectionGrooves.withGroovesRenamed(named, from, to)
-    }
-
-    /** The name [text] plays, as [styleNameOf] reads it and [BackingStyle.normalized] writes it, or null for none. */
-    private fun playedStyleName(text: String) = ChordProLineScanner.read(text).firstNotNullOfOrNull { line ->
-        line.directive?.takeIf(::isStyleName)?.let(::styleNameOn)?.takeIf { it.isNotEmpty() }?.let(BackingNormalization::name)
-    }
-
-    /** Whether [directive] names the style a song plays, read as the parser reads it into [ChordProMetadata.custom]. */
-    private fun isStyleName(directive: ChordProDirectives.Directive) =
-        directive.name == BACKING || (directive.name == META && directive.value?.trim()?.substringBefore(' ')?.trim() == BACKING)
-
-    private fun styleNameOn(directive: ChordProDirectives.Directive): String {
-        val value = directive.value?.trim().orEmpty()
-        return (if (directive.name == META) value.substringAfter(' ', missingDelimiterValue = "") else value).trim()
+        return if (from == to) without else GrooveLines.withRenamed(without, from, to)
     }
 
     private fun withNewStyle(text: String, style: BackingStyle, blocks: List<Block>): String {

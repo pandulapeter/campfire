@@ -44,10 +44,10 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
 - Grid offers a grid or a strum pattern: an empty `|S` row, never a ready-made pattern (the buttons write scaffolding, not
   music), added to the grid the caret is in, and Chart from chords (the chords of the section at the caret, a bar each and
   a row per line, written after it; nothing where it has none).
-- **Backing** follows Grid while Backing tracks is on: Groove (the song's `{x_campfire_backing}`), New groove (the first
+- **Backing** follows Grid while Backing tracks is on: Groove (the song's own `{x_campfire_groove}`), New groove (the first
   built-in of the song's meter as a block of its own under a free name, `Folk 2`; named as the song's groove only where
   it names none), Add track (to the groove line at the caret, else the first; New groove where there is none), Sung over
-  (an empty `{x_campfire_over: }` first in the lyric section at the caret), Grid's groove, and Not shown in the song (the
+  (an empty `{x_campfire_over: }` first in the lyric section at the caret), Section's groove, and Not shown in the song (the
   grid at the caret). Each selects what exists or starts the line; one with nothing to act on only logs.
 - **Named section** ends the sections' group: the shared picker (`ui/sections`' `SectionPickerSheet`, the Backing
   section sheet's too) on Verse, the kind written as the environment and an optional name of the section's own as its
@@ -79,8 +79,8 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
   order) and selected, the keyboard brought up. Every write is the stretch that changed (`ChangedStretch`), one undo step.
   Worked out off the main thread (`rememberCaretContext`); the row crossfades only when the kind changes, a label
   (not a button) naming it, and the content row keeps its scroll.
-- Values: a groove's name (the song's grooves, then Built-in: those of the meter, shown by name, written as id; in an
-  attribute first a button taking it off, named for the fallback: Song's groove on a grid, Grid's groove on a sung part),
+- Values: a groove's name (the song's grooves, then Built-in: those of the meter, shown by name, written as id; in a
+  section's line first one taking it out, named for the fallback: Song's groove in a grid, Grid's groove in a lyric section),
   a sung-over line's grid (the song's grid names, never the reserved `none`, then No backing writing it), its times
   (Automatic taking `times` off, the plain `{x_campfire_over: Name}` where only a name is left, then 1, 2, 3, 4, 6, 8), a
   meter (`{time}`'s or a groove's: 2/4, 3/4, 4/4, 6/8, 12/8), and a chord in brackets on a lyric line (the Visual pane's
@@ -88,7 +88,7 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
 - Lines: a track (its instrument's steps as the groovebox's dropdown offers them, typed over the step at the caret, then
   Bar line, Add track, and Fill), a groove (Name, Time signature, Swing, Add track), a grid's start (Name, Groove, Times
   played by repeat signs unless its bars write them, and the hiding toggle named for what it does), a sung-over line
-  (Grid, Groove, Times played), a grid's rows (what they are made of), else the content row. `times` is written only
+  (Grid, Groove, Times), a grid's rows (what they are made of), else the content row. `times` is written only
   when picked. The backing's contexts follow the Backing tracks switch; a chord, a `{time}`, and a grid's rows do not.
 
 ## Folding

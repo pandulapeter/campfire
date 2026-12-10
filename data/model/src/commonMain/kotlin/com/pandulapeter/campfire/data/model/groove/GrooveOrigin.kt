@@ -15,7 +15,7 @@ package com.pandulapeter.campfire.data.model.groove
  */
 sealed interface GrooveOrigin {
 
-    /** A built-in style, by the id `{x_campfire_backing}` stores; never written over. */
+    /** A built-in style, by the id a `{x_campfire_groove}` line stores; never written over. */
     data class BuiltIn(val id: String) : GrooveOrigin
 
     /**

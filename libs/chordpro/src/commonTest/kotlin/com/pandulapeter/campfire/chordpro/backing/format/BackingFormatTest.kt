@@ -36,7 +36,7 @@ class BackingFormatTest {
     fun `version 1 song reads as the format says`() {
         val text = BackingFormatV1.SONG
         val song = ChordProParser.parse(text)
-        assertEquals("Every token", ChordProBacking.styleNameOf(song.metadata))
+        assertEquals("Every token", ChordProBacking.styleNameOf(song))
         val (style, waltz) = ChordProBacking.stylesIn(text)
         assertEquals(Triple(4, 4, 60), Triple(style.beats, style.unit, style.swing))
         assertEquals(listOf("kick", "kick", "hat", "bass", "guitar", "guitar", "pad"), style.tracks.map { it.instrument })

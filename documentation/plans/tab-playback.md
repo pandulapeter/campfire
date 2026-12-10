@@ -95,9 +95,10 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 ### Where it is stored
 
 - **One `x_` directive inside the tab**, the way `{x_campfire_over}` lives inside its section:
-  `{x_campfire_tab: play="true"}` plays the tab at its place in the song; `backing="<name or built-in id>"` names its
-  groove. Read as a style line's value is; stored values: the directive name, `play`, `backing`; written only where it
-  says something, as the tab's first line. A directive and not an attribute on `{start_of_tab}`: ChordPro's reference
+  `{x_campfire_tab: play="true"}` plays the tab at its place in the song, and a `{x_campfire_groove: <name or built-in
+  id>}` line inside the tab names its groove, as in a grid (already a reference wherever it stands, `BACKING_FORMAT.md`).
+  Read as a style line's value is; stored values: the directive name and `play`; each written only where it says
+  something, the play line as the tab's first line and the groove line after it. A directive and not an attribute on `{start_of_tab}`: ChordPro's reference
   implementation drops a tab's label beside any attribute but `cc` and `name` (the root `CLAUDE.md`), and every program
   ignores an `x_` directive completely, so a tab block stays free text everywhere else. An older Campfire ignores it:
   it plays less and loses nothing.
@@ -156,7 +157,7 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 ### 1. The reader (`:libs:chordpro`, `tabs/`, `explicitApi`)
 
 - `ChordProLine.Tab.environment` (the tab environments counted from 0, as a grid's), and `{x_campfire_tab}` read into
-  the tab (`play`, `backing`), kept out of `ChordProMetadata.custom` and never drawn; the serializer's round trip held.
+  the tab (`play`, and its groove line), kept out of `ChordProMetadata.custom` and never drawn; the serializer's round trip held.
 - `ChordProTabPlayback.tabsOf(song, player)`: each tab environment as a `PlayableTab` (environment, label, selector,
   instrument and tuning, `isPlayed`, `groove`, the `{tempo}` and `{time}` in force, its heard bars with repeats
   expanded), each `TabPlayedBar` its moments (a fraction of the bar; each note its string, MIDI pitch, and whether it is
@@ -189,7 +190,8 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 ### 4. Writers and problems (`:libs:chordpro`, `edit/`)
 
 - `withTabPlayed(environment, isPlayed)` and `withTabGroove(environment, groove)` writing, editing, or removing the
-  directive as the tab's first line, every other byte kept; a groove renamed or removed reaches its `backing`; a tab
+  directive as the tab's first line and the groove line after it, every other byte kept; a groove renamed or removed
+  reaches its groove line, as it does already; a tab
   relabelled carries the `{x_campfire_over}` naming it.
 - Problems: an unreadable bar (its range, "the notes of this bar fall on no even division of the bar"), a tuning nothing
   settles, a repeat Campfire plays plainly; strings in every language. The highlighter learns `{x_campfire_tab}`.
@@ -237,7 +239,7 @@ Each as recommended:
 
 1. **A tab plays at its place only when its file says `play="true"`**: two of three real tabs are demonstrations, and
    no song changes until its file does.
-2. **The stored names** are `{x_campfire_tab}` with `play` and `backing`, never renamed.
+2. **The stored names** are `{x_campfire_tab}` with `play`, and the tab's `{x_campfire_groove}` line, never renamed.
 3. **No band under a tab** until a groove is picked for it.
 4. **Of several instrument versions, the one shown plays.**
 5. **An unreadable bar is silent alone**, marked in the editor; the rest of the tab plays.

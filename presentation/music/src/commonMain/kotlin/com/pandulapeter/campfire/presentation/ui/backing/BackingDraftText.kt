@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
  * The Backing screen's draft, a ChordPro text of a header (`{tempo}`, `{time}`), its sections (labelled grids), and the
- * style it plays as a copy of its own (`{x_campfire_backing}` naming the `{x_campfire_start_of_groove}` block under it), read and
+ * style it plays as a copy of its own (its own `{x_campfire_groove}` naming the `{x_campfire_start_of_groove}` block under it), read and
  * written through `:libs:chordpro` alone, so that the screen and `backingLoopOf` read the same text the same way.
  */
 object BackingDraftText {
@@ -72,8 +72,8 @@ object BackingDraftText {
     }
 
     /**
-     * [text] with the lyric section whose `{x_campfire_over}` is [ordinal] playing a copy of [style] (its directive's
-     * `backing`), or its grid's groove where that is null, as [withSectionGroove] gives a grid's section one.
+     * [text] with the lyric section whose `{x_campfire_over}` is [ordinal] playing a copy of [style] (its own groove
+     * line), or its grid's groove where that is null, as [withSectionGroove] gives a grid's section one.
      */
     fun withSungSectionGroove(text: String, ordinal: Int, style: BackingStyle?, keepsGroove: Boolean = false): String {
         val before = BackingDraftReading(text).lyricSections.firstOrNull { it.sungOver?.ordinal == ordinal }?.sungOver?.groove
@@ -136,7 +136,7 @@ object BackingDraftText {
 
     /**
      * [text] with each groove equal to a built-in, which [builtInIdOf] names, named by that one's id alone: its copy
-     * taken out, and the song (`{x_campfire_backing: <id>}`) and its sections naming the id, as a built-in picked in a
+     * taken out, and the song's groove line and its sections' naming the id, as a built-in picked in a
      * song is named; every other line as it is. A groove holding anything this version cannot read
      * ([BackingStyle.isFullyRead]) is kept as a copy whatever it equals, since the id would keep none of that.
      */
@@ -146,13 +146,13 @@ object BackingDraftText {
 
     /**
      * [text] playing [chart] (a song's, `Song.backingChart`, its grids shown and naming no groove) in place of its own: the
-     * chart's key, tempo, meter, and grids, as a copy, under the song's groove [text] plays (its `{x_campfire_backing}`
+     * chart's key, tempo, meter, and grids, as a copy, under the song's groove [text] plays (its own `{x_campfire_groove}`
      * and its blocks, [BackingDraftAreas]); a groove only the replaced sections played goes ([withoutGroovesLeft]), and
      * the key is named where the chart names none ([withKeyNamed]).
      */
     fun withChart(text: String, chart: String): String {
         val reading = BackingDraftReading(text)
-        val named = ChordProBacking.withStyleName(chart, ChordProBacking.styleNameOf(reading.song.metadata))
+        val named = ChordProBacking.withStyleName(chart, ChordProBacking.styleNameOf(reading.song))
         val joined = BackingDraftAreas.join(BackingDraftAreas.split(text).groove, named)
         return withKeyNamed(withoutGroovesLeft(text, joined))
     }

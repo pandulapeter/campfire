@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 /**
  * The backing styles Campfire ships, each a ChordPro file of one groove block (`{x_campfire_start_of_groove}`) in
  * `composeResources/files/backing`, read by the same reader as a song's own style, so a built-in is nothing a user
- * could not write. A file is named by its id, which `{x_campfire_backing}` stores in the user's songs: never renamed or
+ * could not write. A file is named by its id, which a `{x_campfire_groove}` line stores in the user's songs: never renamed or
  * reused for another style, and what it plays never changed once released (an improved groove is a new id), since a song
  * naming it sounds as the app's copy does (`BuiltInBackingStylesTest` pins both). The `label` inside it is only what the
  * picker shows, and may change.

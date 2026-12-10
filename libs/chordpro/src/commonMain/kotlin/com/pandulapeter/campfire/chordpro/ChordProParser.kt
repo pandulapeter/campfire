@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_M
 import com.pandulapeter.campfire.chordpro.abc.AbcLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
@@ -48,6 +49,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEXT_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TRANSPOSE
 import com.pandulapeter.campfire.chordpro.syntax.LineMode
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
+import com.pandulapeter.campfire.chordpro.syntax.SongReading
 import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
 import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ImageBlocks
@@ -81,22 +83,25 @@ public object ChordProParser {
 
     /** The song with every chord spelled the way its file spells it. */
     internal fun parseAsWritten(text: String): ChordProSong =
-        readAsWritten(text, recordsGroups = ChordProVocabulary.mayHold(text, OVER) || ChordProVocabulary.mayHold(text, HIDDEN)).first
+        readAsWritten(text, recordsGroups = ChordProVocabulary.mayHold(text, OVER) || ChordProVocabulary.mayHold(text, HIDDEN)).song
 
     /**
-     * [parseAsWritten]'s song and its sections as the file writes each once ([SectionGroup]), the pieces of one being its
-     * blocks in the song's top-level [ChordProSong.blocks]: what a text edit of a section's `{x_campfire_over}` finds it by.
-     * Without [recordsGroups] the list is empty and no section is sung over: a group a section holds until the parse
-     * ends, and a song of hundreds of thousands of them runs Android's heap out where only its blocks fit, so only a text
-     * that names the directive or hides a grid (which binds sections by its label) pays for them.
+     * [parseAsWritten]'s song, its sections as the file writes each once
+     * ([com.pandulapeter.campfire.chordpro.syntax.SectionGroup]), the pieces of one being its blocks in the song's top-level
+     * [ChordProSong.blocks], and the song's own groove lines: what a text edit of a section's `{x_campfire_over}` or of a
+     * groove line finds it by. Without [recordsGroups] no section is recorded and none is sung over: a group a section
+     * holds until the parse ends, and a song of hundreds of thousands of them runs Android's heap out where only its
+     * blocks fit, so only a text that names the directive or hides a grid (which binds sections by its label) pays for them.
      */
-    internal fun readAsWritten(text: String, recordsGroups: Boolean = true): Pair<ChordProSong, List<SectionGroup>> {
+    internal fun readAsWritten(text: String, recordsGroups: Boolean = true): SongReading {
         val metadata = MetadataBuilder()
         val blocks = mutableListOf<ChordProBlock>()
         val section = SectionBuilder(blocks, recordsGroups = recordsGroups)
         val transposition = Transposition()
         val timing = TimingChanges()
         val images = ImageBlocks()
+        // A grid is hidden by a line anywhere inside it, so which grids are must be known before their first line is read.
+        val hiddenGrids = if (ChordProVocabulary.mayHold(text, HIDDEN)) GridSectionHiding.hiddenStartsIn(text) else emptySet()
         ChordProLineScanner.read(text).forEach { line ->
             if (line.isSourceComment) return@forEach
             section.line = line.index
@@ -106,7 +111,7 @@ public object ChordProParser {
                 if (line.trimmed.isNotEmpty()) transposition.startBody()
                 section.addContent(line.raw, line.trimmed)
             } else {
-                handleDirective(directive, metadata, blocks, section, transposition, timing, images)
+                handleDirective(directive, metadata, blocks, section, transposition, timing, images, hiddenGrids)
             }
             if (line.trimmed.isNotEmpty()) section.noteLine()
         }
@@ -127,7 +132,11 @@ public object ChordProParser {
             }
         }
         val sungBlocks = SectionGroup.applied(keyedBlocks, section.groups)
-        return ChordProSong(metadata = declared, blocks = ChordProChorusRecalls.withChorusesRecalled(sungBlocks)) to section.groups
+        return SongReading(
+            song = ChordProSong(metadata = declared, blocks = ChordProChorusRecalls.withChorusesRecalled(sungBlocks)),
+            groups = section.groups,
+            songGrooveLines = section.songGrooveLines,
+        )
     }
 
     /**
@@ -255,6 +264,7 @@ public object ChordProParser {
         transposition: Transposition,
         timing: TimingChanges,
         images: ImageBlocks,
+        hiddenGrids: Set<Int>,
     ) {
         val name = directive.name
         // A definition's selector names the instrument it is for, which Campfire draws, rather than a person or a
@@ -285,7 +295,7 @@ public object ChordProParser {
                         mode = mode,
                         label = GridShapes.labelOf(directive.value),
                         gridMargins = GridShapes.marginsOf(directive.value),
-                        isHidden = GridSectionHiding.isHidden(directive.value),
+                        isHidden = section.line in hiddenGrids,
                     )
                 } else {
                     section.openLineMode(mode, ChordProEnvironments.label(directive.value), ChordProEnvironments.selectorOf(name))
@@ -332,6 +342,8 @@ public object ChordProParser {
             "new_song", "ns" -> Unit // Splitting is ChordProSplitter's job.
             // The section's, never metadata; one inside notation handed to another program is that program's text.
             OVER -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
+            // The song's own only where no section holds it, which the section builder decides as the line is read.
+            GROOVE -> if (!section.readGroove(directive.value)) metadata.addSongGroove(directive.value)
             // Not the section's: each colour holds from here on, across sections, until another one changes it.
             CHORD_COLOUR -> section.chordColor = ChordProColors.parse(directive.value)
             TEXT_COLOUR -> section.textColor = ChordProColors.parse(directive.value)

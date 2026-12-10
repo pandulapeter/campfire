@@ -772,7 +772,6 @@
     <string name="backing_marimba">Μαρίμπα</string>
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing">Συνοδεία</string>
-    <string name="backing_style">Στυλ</string>
     <string name="backing_groove_none_for_meter">Κανένας ενσωματωμένος ρυθμός δεν είναι γραμμένος σε %1$s.</string>
     <string name="backing_kick">Μπότα</string>
     <string name="backing_snare">Ταμπούρο</string>
@@ -1276,11 +1275,11 @@
     <string name="field_problem_unknown_instrument">Το Campfire δεν γνωρίζει αυτό το όργανο, οπότε αυτό το κανάλι μένει σιωπηλό.</string>
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
     <string name="field_problem_needs_newer_version">Αυτός ο ρυθμός χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει ο αυτόματος.</string>
-    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν στο πλέγμα του στυλ: ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
+    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν στο πλέγμα του ρυθμού: ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
     <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτόν τον ρυθμικό οπλισμό.</string>
-    <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε το στυλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
+    <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε ο ρυθμός ακούγεται όπως είναι γραμμένος για 4/4.</string>
     <string name="field_problem_unreadable_track">Αυτή η γραμμή δεν ονομάζει όργανο πριν από άνω και κάτω τελεία, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
-    <string name="field_problem_track_without_style">Αυτό το κανάλι βρίσκεται πριν από κάθε στυλ, οπότε τίποτα από αυτό δεν ακούγεται.</string>
+    <string name="field_problem_line_outside_groove">Αυτή η γραμμή βρίσκεται έξω από κάθε ρυθμό, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
     <string name="field_problem_unreadable_cell">Αυτό δεν είναι ούτε συγχορδία ούτε χτύπημα, οπότε εδώ ακούγεται σιωπή.</string>
     <string name="field_problem_repeat_left_open">Αυτό το |: δεν κλείνει ποτέ με :|, οπότε τα μέτρα μετά από αυτό ακούγονται μία φορά.</string>
     <string name="field_problem_repeat_without_start">Αυτό το :| δεν έχει |: πριν από αυτό, οπότε επαναλαμβάνει από την αρχή του πλέγματος ή από την προηγούμενη επανάληψη.</string>

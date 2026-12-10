@@ -26,10 +26,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   section sung over a grid that grid at its place, `times` passes of it) one after another (one where no chord sounds with the
   drums alone; nothing where no chord sounds anywhere), then round, each in its grid's `{time}` and the `{tempo}` in
   force where it is heard (`SongPlay.tempo`; 120 and 4/4 where none), reaching the engine as a span at its first bar
-  where either changes (`BackingSectionTiming`, `Accompaniment.spans`), in the style `{x_campfire_backing}` names (the
+  where either changes (`BackingSectionTiming`, `Accompaniment.spans`), in the style the song's groove line names (the
   text's own before a built-in of that id; else the automatic one, as for a groove of the text's own that
-  `needsNewerVersion`, which never falls to a built-in). A sung play takes its directive's `backing`, else its
-  grid's groove; a grid its start line's, else the song's, each only where it fits the play's meter, else the automatic
+  `needsNewerVersion`, which never falls to a built-in). A sung play takes its section's groove line, else its
+  grid's; a grid its own, else the song's, each only where it fits the play's meter, else the automatic
   one of it (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
   them for the standard guitar. A source limited to one groove (`BackingSource.onlyGroove`, `OnlyGroove`: a groove's
   name, or the automatic style's plays where null) plays only the plays heard in it, in song order, then round
@@ -98,13 +98,13 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 
 - **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, its sections
   (labelled grids, played one after another by `backingLoopOf`, each in its own tempo and meter), and a style
-  of its own (`{x_campfire_backing}` naming the `{x_campfire_start_of_groove}` block), every write through `:libs:chordpro`
+  of its own (its groove line naming its block), every write through `:libs:chordpro`
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is
   replaced by the picked one wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A
   section's groove is a copy written beside the song's (`withSectionGroove`, a sung one's `withSungSectionGroove`). On
   the Backing screen a block nothing plays any longer goes (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart
-  edit; every reference counts as played, a sung section's `backing` and a later version's directive's among them,
+  edit; every groove line counts as played, a later version's too,
   `BackingDraftReading.referencedGrooves`). **A song's file keeps every groove it holds** (`keepsGrooves`: the song
   editor's session and lanes, song details' groove sheet and at-once picks, `SongBackingText.withSectionGroove`): a
   section given another groove never takes the one it played out; only Remove does (`BackingSession.remove`,
@@ -164,7 +164,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 ## The built-in styles
 
 - `BuiltInBackingStyles` lists the shipped styles in the picker's order, each a `files/backing/<id>.cho` read like a
-  song's own style. The id is the file name and what `{x_campfire_backing}` stores: never renamed or reused.
+  song's own style. The id is the file name and what a `{x_campfire_groove}` line stores: never renamed or reused.
 - **A built-in is permanent once released**: a song that names it by its id alone (one written so before, or saved as a
   song from the Backing screen) sounds as the app's copy does. Its
   content never changes (only the shown `label` may); an improved one is a new id. `BuiltInBackingStylesTest` pins the

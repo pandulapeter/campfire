@@ -39,12 +39,12 @@ class BackingDraftReading(val text: String) {
     private val firstGrid by lazy { ChordProGrids.gridsOf(song).firstOrNull() }
 
     /** The style [text] defines and names, normalized as it is read; null where it plays a built-in by id or none. */
-    val style: BackingStyle? by lazy { ChordProBacking.styleNameOf(song.metadata)?.let { ChordProBacking.styleIn(text, it) } }
+    val style: BackingStyle? by lazy { ChordProBacking.styleNameOf(song)?.let { ChordProBacking.styleIn(text, it) } }
 
-    /** The groove each section names on its start line, by its environment; null for one playing the song's. */
+    /** The groove each grid section names in its groove line, by its environment; null for one playing the song's. */
     val sectionGrooves: List<String?> by lazy { ChordProGridSections.groovesOf(text) }
 
-    /** The groove each lyric section sung over a grid names in its `{x_campfire_over}`, each once. */
+    /** The groove each lyric section sung over a grid names in its own groove line, each once. */
     val sungGrooves: List<String> by lazy { ChordProSungSections.groovesOf(text) }
 
     /** The lyric sections of [text] in the order they are sung, each with the grid it is sung over ([ChordProSungSections.sectionsOf]). */

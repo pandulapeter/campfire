@@ -86,7 +86,7 @@ internal class SongBackingTest {
         // A groove made from a starting point is the song's own, written in full rather than by the built-in's id.
         waitForLibrary {
             songFile().readText().let {
-                "{x_campfire_backing: $FOLK}" in it && ChordProBacking.styleIn(it, FOLK) != null && ChordProGridSections.groovesOf(it) == listOf(null)
+                "{x_campfire_groove: $FOLK}" in it && ChordProBacking.styleIn(it, FOLK) != null && ChordProGridSections.groovesOf(it) == listOf(null)
             }
         }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
@@ -165,11 +165,13 @@ internal class SongBackingTest {
             {x_campfire_track: pad: ~}
             {x_campfire_end_of_groove}
 
-            {start_of_grid: label="Chorus" x_campfire_backing="Pad"}
+            {start_of_grid: label="Chorus"}
+            {x_campfire_groove: Pad}
             | D . . . | G . . . |
             {end_of_grid}
 
-            {x_campfire_over: name="Chorus" backing="Pad"}
+            {x_campfire_over: label="Chorus"}
+            {x_campfire_groove: Pad}
             [D]Down by the [G]water
         """.trimIndent() + "\n"
     }

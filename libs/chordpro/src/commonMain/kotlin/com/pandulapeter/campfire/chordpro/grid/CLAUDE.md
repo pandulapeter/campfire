@@ -63,8 +63,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   read it. Writers write no `times` the chords imply (a suggestion, a matching pick); the editor's Auto is none.
 - **`{x_campfire_over}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
   opened (`SectionGroup`); the first readable one counts; ignored (no `SungOver`, no ordinal) in a section holding a
-  grid line. Ordinals count the directives that took effect, in file order. `times` is 1 to 16, null (automatic) where
-  absent or unreadable. A name is a grid's label, else for an unlabelled one its section's label, else its kind
+  grid line. Ordinals count the directives that took effect, in file order. `label` (or a bare value) names; `times` is 1 to 16, null (automatic) where absent or unreadable. A name is a grid's label, else for an unlabelled one its section's label, else its kind
   (`intro`); first match, any case, trimmed; none plays nothing.
 - **`none` is reserved** (`SungOverDirectives.isReserved`: any case, spaces, `-`, and `_` ignored). A directive naming it
   (`Value.isNone`) is readable, so it counts as the section's and blocks the binding by label below, but gives no
@@ -77,9 +76,9 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   renumbers none. No directive is written for it unless something is picked for it; a relabelled grid's following
   writes none. No backing (`withoutBacking`) writes `{x_campfire_over: none}` only where taking the directives away
   would leave the section bound, else takes them away; `withSungOver` with no name only takes them away (a removed grid's
-  following sections may then bind). The parser records sections when
-  the text names the directive or `x_campfire_hidden`.
-- **`x_campfire_hidden="true"`** on a grid's start line (`GridSectionHiding`): any other value is shown.
+  following sections may then bind), groove lines too. The parser records sections when the text names the directive
+  or `x_campfire_hidden`. A groove line is no directive here.
+- **`{x_campfire_hidden}`** anywhere in a grid's block hides it (`GridSectionHiding`); written after its groove line.
 - `ChordProSungBars` matches a section's chords to a play's changes, every pass (neighbours of one name merged on both
   sides; silence inside the grid a change), for display alone. A run the grid states more often than the lyrics is cut
   where a lyric line's first chord restates it, at the last statement opening a written row (a pass opens one) that
@@ -93,9 +92,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   divides the `{time}` in force's beats nor is a multiple of them (`GridProblems`).
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
-  unnamed paragraph's first line. Relabelling a grid renames the directives that found it; removing it removes them; a
-  groove renamed or removed reaches their `backing`, which counts as played. `gridNamesOf` names only a grid its name
-  finds, so a directive written for it plays it.
+  unnamed paragraph's first line, a groove line after it. Relabelling a grid renames the directives finding it;
+  removing it removes them. `gridNamesOf` names only a grid its name finds.
 - `ChordProOwnGrids` writes hidden grids, each uniquely named, before its first section's `SectionGroup.firstLine`:
   directives first, then grids bottom up, as a grid inserted is a section and shifts the indices after it.
   `ChordProSungSuggestions` offers each section with no backing (never a recall) the first grid it matches.
@@ -118,7 +116,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 - **A section is a standard labelled grid** (`{start_of_grid: Chorus}`). A label is written as the plain argument where
   ChordPro reads it back as the label alone (`GridShapes.isPlainLabel`), else as `label="…"`. A start line holding attributes keeps them, the label among them, and
   a bare value's shape is made a `shape` attribute (`{start_of_grid: 2 Chorus}` relabelled `shape="2" label="Verse"`),
-  so no relabelling or removed label drops a shape. A section's groove is an attribute of that line too (`backing/`).
+  so no relabelling or removed label drops a shape. Its groove and hiding are lines after it.
 - **Passes are the grid's own signs**: `|:` on its first bar, `:|` on its last, `x3` after it past two (a one-line grid
   counted without signs reads the same). A grid writing a repeat inside it, a volta, a count on another line, or other
   text after its last bar keeps its repeats as written: no number of passes says them, and a count followed by text is

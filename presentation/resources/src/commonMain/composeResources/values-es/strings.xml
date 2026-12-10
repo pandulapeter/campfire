@@ -772,7 +772,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cuerdas pulsadas</string>
     <string name="backing">Bases</string>
-    <string name="backing_style">Estilo</string>
     <string name="backing_groove_none_for_meter">Ningún ritmo incluido está escrito en %1$s.</string>
     <string name="backing_kick">Bombo</string>
     <string name="backing_snare">Caja</string>
@@ -1276,11 +1275,11 @@
     <string name="field_problem_unknown_instrument">Campfire no conoce este instrumento, así que esta pista queda en silencio.</string>
     <string name="field_problem_unreadable_step">Este paso no se puede leer, así que suena como un silencio.</string>
     <string name="field_problem_needs_newer_version">Este ritmo necesita una versión más reciente de Campfire, así que en su lugar suena el automático.</string>
-    <string name="field_problem_bar_off_resolution">Los pasos de este compás no encajan en la rejilla del estilo: suena tal como está escrito, pero no se puede editar en la rejilla de pasos.</string>
+    <string name="field_problem_bar_off_resolution">Los pasos de este compás no encajan en la rejilla del ritmo: suena tal como está escrito, pero no se puede editar en la rejilla de pasos.</string>
     <string name="field_problem_meter_not_filled">Los compases de ninguna pista se ajustan a esta indicación de compás.</string>
-    <string name="field_problem_unreadable_meter">Esto no es una indicación de compás, así que el estilo suena tal como está escrito para 4/4.</string>
+    <string name="field_problem_unreadable_meter">Esto no es una indicación de compás, así que el ritmo suena tal como está escrito para 4/4.</string>
     <string name="field_problem_unreadable_track">Esta línea no nombra ningún instrumento antes de los dos puntos, así que no suena nada de ella.</string>
-    <string name="field_problem_track_without_style">Esta pista está antes de cualquier estilo, así que no suena nada de ella.</string>
+    <string name="field_problem_line_outside_groove">Esta línea está fuera de cualquier ritmo, así que no suena nada de ella.</string>
     <string name="field_problem_unreadable_cell">Esto no es un acorde ni un rasgueo, así que suena un silencio.</string>
     <string name="field_problem_repeat_left_open">Este |: nunca se cierra con :|, así que los compases que lo siguen suenan una vez.</string>
     <string name="field_problem_repeat_without_start">Este :| no tiene un |: antes, así que repite desde el inicio de la rejilla o desde la repetición anterior.</string>

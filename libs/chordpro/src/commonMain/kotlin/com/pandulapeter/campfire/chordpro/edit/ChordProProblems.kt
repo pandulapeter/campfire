@@ -48,7 +48,7 @@ public object ChordProProblems {
 
     /**
      * The problems of [text], in the order of their ranges' starts. [knownGrooves] are the grooves a line may name that
-     * the text does not define, as the `{x_campfire_backing}` line stores them (the app's built-in ids): naming any other
+     * the text does not define, as a `{x_campfire_groove}` line stores them (the app's built-in ids): naming any other
      * is a problem.
      */
     public fun of(text: String, knownGrooves: Set<String> = emptySet()): List<ChordProProblem> {
@@ -119,7 +119,7 @@ public object ChordProProblems {
     private fun unknownGridIn(value: String, valueOffset: Int, sung: SungProblems): ChordProProblem? {
         if (SungOverDirectives.read(value)?.takeUnless { it.isNone || sung.findsGrid(it.name) } == null) return null
         val start = valueOffset + value.indexOfFirst { !it.isWhitespace() }
-        val range = BackingStyleLines.nameRangeOf(value.trim(), ChordProVocabulary.OVER_NAME) ?: return null
+        val range = BackingStyleLines.nameRangeOf(value.trim()) ?: return null
         return ChordProProblem(ChordProProblem.Kind.UNKNOWN_GRID, start + range.first..start + range.last)
     }
 

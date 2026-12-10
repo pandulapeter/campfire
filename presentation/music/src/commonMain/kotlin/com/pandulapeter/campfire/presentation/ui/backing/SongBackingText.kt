@@ -46,7 +46,7 @@ object SongBackingText {
 
     /**
      * The copies [openedTextOf] makes of the built-ins the song [text] names by id alone ([builtIns]: the song's
-     * `{x_campfire_backing}` where it defines no block of that name, and each section's), by id: one copy per built-in,
+     * own groove line where it defines no block of that name, and each section's), by id: one copy per built-in,
      * named as the built-in is shown unless a groove of the song is named so already, then apart from every name of the
      * song ([numberedGrooveName]), so that a block of the song's own is never written over by a built-in's copy, nor two
      * rows of one name open one groove. What [savedTextOf] names by the id again while unchanged.
@@ -54,7 +54,7 @@ object SongBackingText {
     fun builtInCopiesOf(text: String, builtIns: List<Pair<String, BackingStyle>>): Map<String, String> {
         val reading = BackingDraftReading(text)
         val own = ChordProBacking.stylesIn(text).map { it.normalized().name }.toSet()
-        val songs = ChordProBacking.styleNameOf(reading.song.metadata)?.takeIf { reading.style == null }
+        val songs = ChordProBacking.styleNameOf(reading.song)?.takeIf { reading.style == null }
         val ids = (listOfNotNull(songs) + reading.playedSectionGrooves).distinct().filter { id -> id !in own && builtIns.any { it.first == id } }
         val taken = (own + reading.referencedGrooves).toMutableSet()
         return ids.associateWith { id ->
@@ -92,7 +92,7 @@ object SongBackingText {
      * What Save writes of [text], the working text: every groove as its full definition, a groove made in a song from a
      * starting point included, so a song's file names no built-in by its id for a groove of its own. Only the built-ins
      * the file already named by id, opened as copies ([copies], [builtInCopiesOf]), go back to their id while each is
-     * still the built-in under the name it was opened with (`{x_campfire_backing: <id>}`, or the start line's attribute),
+     * still the built-in under the name it was opened with (a `{x_campfire_groove: <id>}` line),
      * so that a file is not rewritten until its grooves are edited; every other line as it is.
      */
     fun savedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>, copies: Map<String, String>) =
@@ -112,7 +112,7 @@ object SongBackingText {
 
     /**
      * A song's [text] with the lyric section whose `{x_campfire_over}` is [sung] (its ordinal) playing [groove], or its
-     * grid's groove where that is null, written into the directive's `backing` as [withSectionGroove] writes a grid's.
+     * grid's groove where that is null, written as its own groove line as [withSectionGroove] writes a grid's.
      */
     fun withSungGroove(text: String, sung: Int, groove: String?): String = ChordProSungSections.withSungGroove(text, sung, groove)
 }

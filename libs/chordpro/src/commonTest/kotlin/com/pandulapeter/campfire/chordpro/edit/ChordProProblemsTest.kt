@@ -166,7 +166,7 @@ class ChordProProblemsTest {
 
     @Test
     fun `a sung section whose chords are not the bars it plays is marked at its directive or its start`() {
-        val hidden = "{start_of_grid: label=\"Chorus\" x_campfire_hidden=\"true\"}\n| G | C |\n{end_of_grid}\n\n"
+        val hidden = "{start_of_grid: label=\"Chorus\"}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n"
         val text = hidden + "{start_of_verse}\n{x_campfire_over: Chorus}\n[G]One [D]two\n{end_of_verse}\n\n" +
             "{start_of_chorus}\n[G]Three [E]four\n{end_of_chorus}\n\n{start_of_chorus}\n[G]Five [C]six\n{end_of_chorus}\n\n" +
             "{start_of_chorus}\nNo chord at all\n{end_of_chorus}\n\n{chorus}"
@@ -174,15 +174,15 @@ class ChordProProblemsTest {
             listOf(Kind.SUNG_CHORDS_UNMATCHED to "{x_campfire_over: Chorus}", Kind.SUNG_CHORDS_UNMATCHED to "{start_of_chorus}"),
             problems(text),
         )
-        val explicit = hidden + "{x_campfire_over: name=\"Chorus\" times=\"2\"}\n[G]Three [C]four"
-        assertEquals(listOf(Kind.SUNG_CHORDS_UNMATCHED to "{x_campfire_over: name=\"Chorus\" times=\"2\"}"), problems(explicit))
+        val explicit = hidden + "{x_campfire_over: label=\"Chorus\" times=\"2\"}\n[G]Three [C]four"
+        assertEquals(listOf(Kind.SUNG_CHORDS_UNMATCHED to "{x_campfire_over: label=\"Chorus\" times=\"2\"}"), problems(explicit))
     }
 
     @Test
     fun `a grid labelled none is marked as reserved`() {
         assertEquals(listOf(Kind.RESERVED_GRID_LABEL to "None"), problems("{start_of_grid: None}\n| G |\n{end_of_grid}"))
-        val attributes = "label=\"none\" x_campfire_hidden=\"true\""
-        assertEquals(listOf(Kind.RESERVED_GRID_LABEL to attributes), problems("{start_of_grid: $attributes}\n| G |\n{end_of_grid}"))
+        val attributes = "label=\"none\" cc=\"red\""
+        assertEquals(listOf(Kind.RESERVED_GRID_LABEL to attributes), problems("{start_of_grid: $attributes}\n{x_campfire_hidden}\n| G |\n{end_of_grid}"))
         assertEquals(emptyList(), problems("{start_of_grid: Nonet}\n| G |\n{end_of_grid}"))
     }
 
@@ -191,7 +191,7 @@ class ChordProProblemsTest {
         val intro = "{start_of_intro}\n" + grid("| G | C |") + "\n{end_of_intro}\n"
         fun verse(directive: String) = intro + "{start_of_verse}\n$directive\n[G]One [C]two\n{end_of_verse}"
         assertEquals(listOf(Kind.UNKNOWN_GRID to "Riff"), problems(verse("{x_campfire_over: Riff}")))
-        assertEquals(listOf(Kind.UNKNOWN_GRID to "Riff"), problems(verse("{x_campfire_over: name=\"Riff\" times=\"2\"}")))
+        assertEquals(listOf(Kind.UNKNOWN_GRID to "Riff"), problems(verse("{x_campfire_over: label=\"Riff\" times=\"2\"}")))
         assertEquals(emptyList(), problems(verse("{x_campfire_over: Intro}")))
         assertEquals(emptyList(), problems(verse("{x_campfire_over: none}")))
         assertEquals(emptyList(), problems(verse("{x_campfire_over}")))
@@ -210,8 +210,8 @@ class ChordProProblemsTest {
     @Test
     fun `a groove named that is neither the text’s own nor a known one is marked at its name`() {
         val own = "{x_campfire_start_of_groove: label=\"Riff\"}\n{x_campfire_track: kick: x . x .}\n"
-        val song = "{x_campfire_backing: Riff}\n{start_of_grid: label=\"Intro\" x_campfire_backing=\"folk\"}\n| G | C |\n{end_of_grid}\n" +
-            "{start_of_verse}\n{x_campfire_over: name=\"Intro\" backing=\"Funky\"}\n[G]One [C]two\n{end_of_verse}\n"
+        val song = "{x_campfire_groove: Riff}\n{start_of_grid: label=\"Intro\"}\n{x_campfire_groove: folk}\n| G | C |\n{end_of_grid}\n" +
+            "{start_of_verse}\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_groove: Funky}\n[G]One [C]two\n{end_of_verse}\n"
         assertEquals(
             listOf(Kind.UNKNOWN_GROOVE to "Riff", Kind.UNKNOWN_GROOVE to "folk", Kind.UNKNOWN_GROOVE to "Funky"),
             problems(song),
@@ -221,7 +221,7 @@ class ChordProProblemsTest {
             listOf(Kind.UNKNOWN_GROOVE to "Funky"),
             ChordProProblems.of(song + own, knownGrooves = setOf("folk")).map { it.kind to (song + own).substring(it.range) },
         )
-        assertEquals(listOf(Kind.UNKNOWN_GROOVE to "Riff"), problems("{meta: x_campfire_backing Riff}"))
+        assertEquals(emptyList(), problems("{meta: x_campfire_groove Riff}\n{x_campfire_backing: Riff}"))
     }
 
     @Test
@@ -233,7 +233,7 @@ class ChordProProblemsTest {
 
     @Test
     fun `a section sung over none is never marked as unmatched`() {
-        val text = "{start_of_grid: label=\"Chorus\" x_campfire_hidden=\"true\"}\n| G | C |\n{end_of_grid}\n\n" +
+        val text = "{start_of_grid: label=\"Chorus\"}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n" +
             "{start_of_chorus}\n{x_campfire_over: none}\n[D]One [E]two\n{end_of_chorus}"
         assertEquals(emptyList(), problems(text))
     }

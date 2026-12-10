@@ -32,44 +32,44 @@ class ChordProCaretDirectivesTest {
 
     @Test
     fun `each backing directive is read whatever its spelling and no other`() {
-        assertEquals(Kind.BACKING, kindAt("{x_campfire_backing: funk}¦"))
-        assertEquals(Kind.BACKING, kindAt("¦{meta: x_campfire_backing funk}"))
-        assertEquals(Kind.GROOVE, kindAt("{x_campfire_start_of_groove: label=\"A\"¦}"))
+        assertEquals(Kind.GROOVE, kindAt("{x_campfire_groove: funk}¦"))
+        assertNull(kindAt("¦{meta: x_campfire_groove funk}"))
+        assertNull(kindAt("{x_campfire_backing: funk}¦"))
+        assertEquals(Kind.GROOVE_START, kindAt("{x_campfire_start_of_groove: label=\"A\"¦}"))
         assertEquals(Kind.SUNG_OVER, kindAt("{x_campfire_over: ¦Intro}"))
         assertEquals(Kind.TRACK, kindAt("  {x_campfire_track: kick: x . ¦x .}"))
         assertEquals(Kind.FILL, kindAt("{x_campfire_fill: kick: x x ¦x x}"))
         assertNull(kindAt("{x_campfire_end_of_groove}¦"))
-        assertNull(kindAt("{x_campfire_groove: A}¦"))
         assertNull(kindAt("{x_campfire_style: name=\"A\"¦}"))
         assertNull(kindAt("{x_campfire_bars: ¦Intro}"))
         assertEquals(Kind.GRID_START, kindAt("{sog: Chorus}¦"))
         assertEquals(Kind.TIME, kindAt("{time: 3/4¦}"))
-        assertNull(kindAt("{meta: x_campfire_backingtrack funk}¦"))
+        assertNull(kindAt("{x_campfire_grooves: funk}¦"))
         assertNull(kindAt("{start_of_verse}¦"))
         assertNull(kindAt("Just [G]words¦"))
     }
 
     @Test
     fun `the value of each part is found where it is written`() {
-        assertEquals("funk", partText("{meta: x_campfire_backing funk}¦", null))
+        assertEquals("funk", partText("{x_campfire_groove:  funk }¦", null))
         assertEquals("Driving rock", partText("{x_campfire_start_of_groove: Driving rock}¦", null))
         assertEquals("6/8", partText("{x_campfire_start_of_groove: label=\"A\" time='6/8' swing=0.5}¦", "time"))
         assertEquals("0.5", partText("{x_campfire_start_of_groove: label=\"A\" time='6/8' swing=0.5}¦", "swing"))
         assertEquals("Chorus", partText("{start_of_grid: 2 Chorus}¦", null))
-        assertEquals("folk", partText("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"folk\"}¦", "x_campfire_backing"))
-        assertEquals("2", partText("{x_campfire_over: name=\"Intro\" times=\"2\"}¦", "times"))
+        assertEquals("Intro", partText("{x_campfire_over: label=\"Intro\" times=\"2\"}¦", "label"))
+        assertEquals("2", partText("{x_campfire_over: label=\"Intro\" times=\"2\"}¦", "times"))
         assertEquals("x . | . x", partText("{x_campfire_track: kick: x . | . x ; volume=\"0.8\"}¦", null))
         assertEquals("3/4", partText("{time:  3/4 }¦", null))
     }
 
     @Test
     fun `a caret at a value’s edges stands in it — one past its quote does not`() {
-        val text = "{x_campfire_over: name=\"Intro\" backing=\"folk\"}"
+        val text = "{x_campfire_over: label=\"Intro\" times=\"2\"}"
         val directive = ChordProCaretDirectives.at(text, 0)!!
-        val backing = directive.part("backing")!!
-        assertEquals("backing", directive.partAt(backing.start)?.name)
-        assertEquals("backing", directive.partAt(backing.end)?.name)
-        assertNull(directive.partAt(backing.end + 1))
+        val times = directive.part("times")!!
+        assertEquals("times", directive.partAt(times.start)?.name)
+        assertEquals("times", directive.partAt(times.end)?.name)
+        assertNull(directive.partAt(times.end + 1))
     }
 
     @Test
@@ -78,7 +78,7 @@ class ChordProCaretDirectivesTest {
         val part = ChordProCaretDirectives.at(text, caret)!!.part(null)!!
         assertEquals(text.indexOf('}'), part.start)
         assertEquals(": ", part.opening)
-        val (meta, metaCaret) = caretIn("{meta: x_campfire_backing}¦")
-        assertEquals(" ", ChordProCaretDirectives.at(meta, metaCaret)!!.part(null)!!.opening)
+        val (groove, grooveCaret) = caretIn("{x_campfire_groove}¦")
+        assertEquals(": ", ChordProCaretDirectives.at(groove, grooveCaret)!!.part(null)!!.opening)
     }
 }

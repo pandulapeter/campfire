@@ -30,7 +30,7 @@ class SongChordsTest {
 
     @Test
     fun `a hidden grid lists only the chords its sections do not name - after theirs and in their spelling`() {
-        val text = "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| A7 . . . | Bb . . . | D . . . |\n{end_of_grid}\n\n" +
+        val text = "{start_of_grid: label=\"Intro\"}\n{x_campfire_hidden}\n| A7 . . . | Bb . . . | D . . . |\n{end_of_grid}\n\n" +
             "{x_campfire_over: Intro}\n[D]la [A#]la"
         assertEquals(listOf("D", "A♯", "A7"), names(text).map { it.name })
     }

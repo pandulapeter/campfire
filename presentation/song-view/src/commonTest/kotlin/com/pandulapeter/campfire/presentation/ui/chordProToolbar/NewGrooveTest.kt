@@ -22,18 +22,18 @@ class NewGrooveTest {
     fun `a song naming no groove gets the built-in as its own groove and names it`() {
         val written = newGrooveWritten("{title: Song}\n\nWords\n", builtIn)
         assertEquals(listOf("Folk"), ChordProBacking.stylesIn(written.text).map { it.name })
-        assertTrue("x_campfire_backing: Folk" in written.text, written.text)
+        assertTrue("{x_campfire_groove: Folk}" in written.text, written.text)
         assertEquals('\n', written.text[written.selectionStart])
         assertTrue(written.text.lastIndexOf('{', written.selectionStart).let { written.text.startsWith("{x_campfire_start_of_groove", it) })
     }
 
     @Test
     fun `a song that has the name already gets a new block under a free name and its own groove kept`() {
-        val song = "{title: Song}\n{x_campfire_backing: Folk}\n{x_campfire_start_of_groove: label=\"Folk\" time=\"4/4\"}\n{x_campfire_track: bass: R . . .}\n\nWords\n"
+        val song = "{title: Song}\n{x_campfire_groove: Folk}\n{x_campfire_start_of_groove: label=\"Folk\" time=\"4/4\"}\n{x_campfire_track: bass: R . . .}\n\nWords\n"
         val written = newGrooveWritten(song, builtIn)
         val styles = ChordProBacking.stylesIn(written.text)
         assertEquals(setOf("Folk", "Folk 2"), styles.map { it.name }.toSet())
         assertEquals("bass", styles.single { it.name == "Folk" }.tracks.single().kind?.id)
-        assertTrue("{x_campfire_backing: Folk}" in written.text)
+        assertTrue("{x_campfire_groove: Folk}" in written.text)
     }
 }

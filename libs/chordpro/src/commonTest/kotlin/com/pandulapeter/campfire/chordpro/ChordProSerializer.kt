@@ -190,7 +190,8 @@ object ChordProSerializer {
         // Where the lines of its first environment carry another label, the paragraph's came from an environment opened
         // again before any line of its own, so that empty environment is written to give it back.
         // A directive heading a paragraph, or standing first in an environment, is the section's.
-        val sungOver = section.sungOver?.takeUnless { it.isImplicit }?.let { "{x_campfire_over: name=\"${it.name}\"" + (it.groove?.let { groove -> " backing=\"$groove\"" } ?: "") + (it.times?.let { times -> " times=\"$times\"" } ?: "") + "}\n" }.orEmpty()
+        val over = section.sungOver?.takeUnless { it.isImplicit }?.let { "{x_campfire_over: label=\"${it.name}\"" + (it.times?.let { times -> " times=\"$times\"" } ?: "") + "}\n" }.orEmpty()
+        val sungOver = over + section.sungOver?.groove?.let { "{x_campfire_groove: $it}\n" }.orEmpty()
         if (section.type == SectionType.Paragraph) {
             val first = section.lines.firstOrNull { it is ChordProLine.Tab || it is ChordProLine.Grid }
             if (section.label == null || first == null || first.environmentLabel == section.label) return sungOver + serializeLines(pieces, writer, section.label)
@@ -237,14 +238,8 @@ object ChordProSerializer {
                 val environmentLabel = line.environmentLabel ?: label
                 val selector = (line as? ChordProLine.Tab)?.selector ?: (line as? ChordProLine.Verbatim)?.selector
                 val name = selector?.let { "$environmentName-$it" } ?: environmentName
-                val hidden = " x_campfire_hidden=\"true\"".takeIf { (line as? ChordProLine.Grid)?.isHidden == true }
-                add(
-                    when {
-                        hidden != null -> "{start_of_$name: " + (environmentLabel?.let { "label=\"$it\"" } ?: "") + hidden + "}"
-                        environmentLabel != null -> "{start_of_$name: $environmentLabel}"
-                        else -> "{start_of_$name}"
-                    },
-                )
+                add(environmentLabel?.let { "{start_of_$name: $it}" } ?: "{start_of_$name}")
+                if ((line as? ChordProLine.Grid)?.isHidden == true) add("{x_campfire_hidden}")
                 openEnvironmentLabel = environmentLabel
                 openEnvironmentSelector = selector
                 openGridEnvironment = (line as? ChordProLine.Grid)?.environment

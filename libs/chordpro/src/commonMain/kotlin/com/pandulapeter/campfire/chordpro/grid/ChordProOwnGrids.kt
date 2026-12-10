@@ -22,7 +22,7 @@ public object ChordProOwnGrids {
     /**
      * [text] with each of [grids] written hidden directly before the first of its sections, that section's start line or
      * the directive heading it, and every one of its sections ([LyricSection.section]) sung over it once, a groove a
-     * section's directive named kept. A grid of no section, or of no name, is not written.
+     * section's groove line named kept. A grid of no section, or of no name, is not written.
      */
     public fun withOwnGrids(text: String, grids: List<OwnGrid>): String {
         val taken = ChordProSungSections.gridNamesOf(text).values.toMutableList()
@@ -35,12 +35,12 @@ public object ChordProOwnGrids {
         if (named.isEmpty()) return text
         val sung = named.fold(text) { written, (own, name) ->
             own.sections.distinct().fold(written) { current, section ->
-                val groove = ChordProParser.readAsWritten(current).second.getOrNull(section)?.directive?.groove
+                val groove = ChordProParser.readAsWritten(current).groups.getOrNull(section)?.groove
                 ChordProSungSections.withSungOver(current, section, name, groove, times = null)
             }
         }
         // The grids go in from the last up, so that the lines of the sections above each stay where they were read.
-        val groups = ChordProParser.readAsWritten(sung).second
+        val groups = ChordProParser.readAsWritten(sung).groups
         return named.mapNotNull { (own, name) ->
             groups.getOrNull(own.sections.min())?.let { it.firstLine to own.grid.copy(label = name, isHidden = true) }
         }.sortedByDescending { it.first }.fold(sung) { written, (line, grid) -> ChordProGridSections.withChartInserted(written, line, listOf(grid)) }

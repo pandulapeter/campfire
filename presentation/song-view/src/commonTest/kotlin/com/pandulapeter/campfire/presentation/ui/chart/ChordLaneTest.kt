@@ -236,7 +236,7 @@ class ChordLaneTest {
     fun `a section moved into a meter its groove is not of plays the song’s groove again`() {
         val waltz = "{x_campfire_start_of_groove: label=\"Waltz\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n"
         val text = waltz + "{start_of_grid: label=\"Verse\"}\n| C . |\n{end_of_grid}\n" +
-            "{time: 3/4}\n{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Waltz\"}\n| F . . |\n{end_of_grid}\n"
+            "{time: 3/4}\n{start_of_grid: label=\"Chorus\"}\n{x_campfire_groove: Waltz}\n| F . . |\n{end_of_grid}\n"
         val lane = chordLaneOf(text)!!
         val common = lane.withTimeSignature(text, 1, TimeSignature.COMMON_TIME) { null }
         assertNull(chordLaneOf(common)!!.sections[1].groove)
@@ -247,7 +247,7 @@ class ChordLaneTest {
     @Test
     fun `a section’s groove of the new meter or one that names nothing stays with it`() {
         val text = "{start_of_grid: label=\"Verse\"}\n| C . |\n{end_of_grid}\n" +
-            "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"waltz\"}\n| F . |\n{end_of_grid}\n"
+            "{start_of_grid: label=\"Chorus\"}\n{x_campfire_groove: waltz}\n| F . |\n{end_of_grid}\n"
         val lane = chordLaneOf(text)!!
         val builtIn = BackingStyle(name = "Waltz", tracks = emptyList(), beats = 3, unit = 4)
         assertEquals("waltz", chordLaneOf(lane.withTimeSignature(text, 1, TimeSignature(3, 4)) { builtIn.takeIf { _ -> it == "waltz" } })!!.sections[1].groove)

@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 
 class SungOverNoneTest {
 
-    private val hiddenChorus = "{start_of_grid: label=\"Chorus\" x_campfire_hidden=\"true\"}\n| G | C |\n{end_of_grid}\n\n"
+    private val hiddenChorus = "{start_of_grid: label=\"Chorus\"}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n"
     private val chorus = "{start_of_chorus}\n[G]One [C]two\n{end_of_chorus}"
 
     private fun sungPlaysOf(text: String) = ChordProPlays.playsOf(ChordProParser.parse(text)).mapNotNull { it.sung }
@@ -72,7 +72,7 @@ class SungOverNoneTest {
     fun `picking a grid replaces a none line`() {
         val text = hiddenChorus + chorus.replace("{start_of_chorus}\n", "{start_of_chorus}\n{x_campfire_over: none}\n")
         val written = ChordProSungSections.withSungOver(text, section = 1, name = "Chorus", groove = null, times = 2)
-        assertEquals(text.replace("{x_campfire_over: none}", "{x_campfire_over: name=\"Chorus\" times=\"2\"}"), written)
+        assertEquals(text.replace("{x_campfire_over: none}", "{x_campfire_over: label=\"Chorus\" times=\"2\"}"), written)
         assertEquals(0, ChordProSungSections.sectionsOf(written).single().grid)
     }
 
@@ -88,8 +88,8 @@ class SungOverNoneTest {
 
     @Test
     fun `a grid labelled none plays at its own place and is never found or bound by that name`() {
-        val text = "{start_of_grid: None}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: name=\"none\" times=\"2\"}\n[G]One [C]two\n\n" +
-            "{start_of_grid: label=\"N-one\" x_campfire_hidden=\"true\"}\n| D |\n{end_of_grid}\n\n{start_of_verse: None}\n[D]Three\n{end_of_verse}"
+        val text = "{start_of_grid: None}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: label=\"none\" times=\"2\"}\n[G]One [C]two\n\n" +
+            "{start_of_grid: label=\"N-one\"}\n{x_campfire_hidden}\n| D |\n{end_of_grid}\n\n{start_of_verse: None}\n[D]Three\n{end_of_verse}"
         assertEquals(listOf(0 to null), ChordProPlays.playsOf(ChordProParser.parse(text)).map { it.grid.environment to it.sung })
         assertEquals(emptyMap(), ChordProSungSections.gridNamesOf(text))
         assertEquals(listOf(null, null), ChordProSungSections.sectionsOf(text).map { it.grid })

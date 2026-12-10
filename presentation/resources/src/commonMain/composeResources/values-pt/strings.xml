@@ -773,7 +773,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cordas dedilhadas</string>
     <string name="backing">Bases</string>
-    <string name="backing_style">Estilo</string>
     <string name="backing_groove_none_for_meter">Nenhum ritmo incluído está escrito em %1$s.</string>
     <string name="backing_kick">Bumbo</string>
     <string name="backing_snare">Caixa</string>
@@ -1277,11 +1276,11 @@
     <string name="field_problem_unknown_instrument">O Campfire não conhece este instrumento, por isso esta faixa fica em silêncio.</string>
     <string name="field_problem_unreadable_step">Este passo não pode ser lido, por isso soa como uma pausa.</string>
     <string name="field_problem_needs_newer_version">Este ritmo precisa de uma versão mais recente do Campfire, por isso toca o automático no seu lugar.</string>
-    <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam na grade do estilo: ele soa como está escrito, mas não pode ser editado na grade de passos.</string>
+    <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam na grade do ritmo: ele soa como está escrito, mas não pode ser editado na grade de passos.</string>
     <string name="field_problem_meter_not_filled">Os compassos de nenhuma faixa se encaixam nesta fórmula de compasso.</string>
-    <string name="field_problem_unreadable_meter">Isto não é uma fórmula de compasso, por isso o estilo soa como está escrito para 4/4.</string>
+    <string name="field_problem_unreadable_meter">Isto não é uma fórmula de compasso, por isso o ritmo soa como está escrito para 4/4.</string>
     <string name="field_problem_unreadable_track">Esta linha não nomeia nenhum instrumento antes dos dois-pontos, por isso nada dela soa.</string>
-    <string name="field_problem_track_without_style">Esta faixa vem antes de qualquer estilo, por isso nada dela soa.</string>
+    <string name="field_problem_line_outside_groove">Esta linha está fora de qualquer ritmo, por isso nada dela soa.</string>
     <string name="field_problem_unreadable_cell">Isto não é um acorde nem uma batida, por isso soa silêncio.</string>
     <string name="field_problem_repeat_left_open">Este |: nunca é fechado com :|, por isso os compassos depois dele soam uma vez.</string>
     <string name="field_problem_repeat_without_start">Este :| não tem um |: antes, por isso repete desde o início da grade ou desde a repetição anterior.</string>

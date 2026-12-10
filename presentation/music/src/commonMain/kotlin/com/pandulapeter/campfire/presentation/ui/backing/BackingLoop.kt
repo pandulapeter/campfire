@@ -131,9 +131,9 @@ data class BackingLoop(
  * after another, then round from the first, each in its own time signature and tempo: its grid's `{time}` and the
  * `{tempo}` in force where it is heard (`SongPlay.tempo`; 120 and 4/4 where the song names none), handed to the engine
  * as its tempo and meter map ([Accompaniment.spans]). A sung section plays the groove its directive names, else its
- * grid's; a grid plays the groove its start line names
+ * grid's; a grid plays the groove its groove line names
  * ([com.pandulapeter.campfire.chordpro.grid.ChordProGridSections.withGroove]), else the song's, which
- * `{x_campfire_backing}` names: the text's own style of a name before a built-in of that id. A section's groove naming
+ * the song's own `{x_campfire_groove}` names: the text's own style of a name before a built-in of that id. A section's groove naming
  * nothing there, or nothing of its meter, plays the song's, and where that does too, the automatic one of its meter
  * ([playedStyleOf]). A guitar track plays the shapes `ui/chords` picks for the standard guitar: the text's `{define}`, then the player's
  * pick in [storedShapes] (`UserPreferences.storedChordShapes` of [ChordTuning.GUITAR]), then the app's first. The search
@@ -154,7 +154,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         )
     }
     val resolver = GrooveResolver(source.text, ::readBuiltInStyle)
-    val songGrooveName = ChordProBacking.styleNameOf(song.metadata)
+    val songGrooveName = ChordProBacking.styleNameOf(song)
     val sectionGrooves = ChordProGridSections.groovesOf(source.text)
     val onlyGroove = source.onlyGroove
     val heardGrooves = allPlays.mapIndexed { index, play ->

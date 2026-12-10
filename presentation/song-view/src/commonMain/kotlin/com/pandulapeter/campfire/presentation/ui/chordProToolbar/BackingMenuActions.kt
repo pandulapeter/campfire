@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
  * What the Backing menu of the first row does, each in the song or at the caret, every one a write the second row then
  * offers the values of: the song's groove ([selectSongGroove]), a new groove ([insertNewGroove]), a track
  * ([moveToGrooveForTrack], New groove where the song has none), what the lyric section at the caret is sung over
- * ([startSungOver]), and the groove and the hiding of the grid at the caret ([selectGridGroove], [toggleGridHidden]).
+ * ([startSungOver]), and the groove and the hiding of the grid at the caret ([selectSectionGroove], [toggleGridHidden]).
  */
 internal class BackingMenuActions(
     val onGroove: () -> Unit,
@@ -57,7 +57,7 @@ internal fun rememberBackingMenuActions(textFieldState: TextFieldState, typingRe
                 if (textFieldState.moveToGrooveForTrack()) typingRequest.reveal() else newGroove()
             },
             onSungOver = { if (textFieldState.startSungOver()) typingRequest.request() },
-            onGridsGroove = { if (textFieldState.selectGridGroove()) typingRequest.request() },
+            onGridsGroove = { if (textFieldState.selectSectionGroove()) typingRequest.request() },
             onHidden = textFieldState::toggleGridHidden,
         )
     }

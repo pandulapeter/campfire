@@ -24,7 +24,7 @@ class BuiltInBackingStylesTest {
     private val directory = File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/files/backing")
 
     @Test
-    fun `the ids are exactly the bundled files, each once`() {
+    fun `the ids are exactly the bundled files - each once`() {
         assertEquals(BuiltInBackingStyles.ids.distinct(), BuiltInBackingStyles.ids)
         assertEquals(directory.listFiles().orEmpty().map { it.name }.sorted(), BuiltInBackingStyles.ids.map { "$it.cho" }.sorted())
     }
@@ -124,7 +124,7 @@ class BuiltInBackingStylesTest {
         BuiltInBackingStyles.ids.forEach { id ->
             val style = assertNotNull(BuiltInBackingStyles.read(id), id)
             val bar = List(style.beats - 1) { "." }.joinToString(" ")
-            val text = listOf("{x_campfire_backing: $id}", "{time: ${style.beats}/${style.unit}}", "{start_of_grid}", "| Am $bar | G7 $bar |", "{end_of_grid}")
+            val text = listOf("{x_campfire_groove: $id}", "{time: ${style.beats}/${style.unit}}", "{start_of_grid}", "| Am $bar | G7 $bar |", "{end_of_grid}")
             val loop = assertNotNull(backingLoopOf(BackingSource(text.joinToString("\n")), storedShapes = emptyMap(), referencePitch = 440), id)
             assertEquals(BackingStyleKind.BUILT_IN, loop.styleKind, id)
             assertEquals(style.tracks.map { it.kind }, loop.instruments, id)

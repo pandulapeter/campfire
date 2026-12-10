@@ -10,43 +10,25 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
-import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
  * Where a directive's value names a groove, so that the editor can tell such a name from a section's or a grid's, which
- * the same word may be (`{x_campfire_backing: Riff}` beside `{x_campfire_over: Riff}`): the value of the
- * `{x_campfire_backing}` line (in its `{meta}` spelling too), the label of an `{x_campfire_start_of_groove}` line, and every
- * attribute the backing reader counts as a reference (an `x_campfire_backing` on any directive, the `backing` of an
- * `x_campfire_` one). Found by where the name is written, whether or not a groove answers to it.
+ * the same word may be (`{x_campfire_groove: Riff}` beside `{x_campfire_over: Riff}`): the value of every
+ * `{x_campfire_groove}` line, the song's or a section's, and the label of an `{x_campfire_start_of_groove}` line. Found
+ * by where the name is written, whether or not a groove answers to it. A selector's line (`{x_campfire_groove-guitar: …}`)
+ * has another name, so it is none: it is not part of the format, and no reader counts it.
  */
 internal object GrooveNameHighlights {
 
-    private const val CAMPFIRE_PREFIX = ChordProVocabulary.CUSTOM_PREFIX + "campfire_"
-
     /** The ranges of [value], the value of the directive [name] as written between its name and its closing brace. */
     fun rangesIn(name: String, value: String): List<IntRange> {
-        // A selector's line (`{x_campfire_backing-guitar: …}`) is not part of the format, and no reader counts it.
-        if (ChordProDirectives.hasSelectorSuffix(name)) return emptyList()
         val start = value.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return emptyList()
         val trimmed = value.trim()
         return when (name) {
-            ChordProVocabulary.BACKING -> listOf(start until start + trimmed.length)
-            ChordProVocabulary.META -> metaRangeIn(trimmed)?.let { listOf(start + it.first..start + it.last) }.orEmpty()
-            ChordProVocabulary.GROOVE_START -> listOfNotNull(BackingStyleLines.nameRangeOf(trimmed, BackingStyleLines.LABEL)?.let { start + it.first..start + it.last })
-            else -> ChordProEnvironments.attributesOf(value)
-                .filter { it.value.isNotBlank() && (it.name == ChordProVocabulary.BACKING || (name.startsWith(CAMPFIRE_PREFIX) && it.name == ChordProVocabulary.OVER_BACKING)) }
-                .map { it.end - 1 - it.value.length until it.end - 1 }
-                .toList()
+            ChordProVocabulary.GROOVE -> listOf(start until start + trimmed.length)
+            ChordProVocabulary.GROOVE_START -> listOfNotNull(BackingStyleLines.nameRangeOf(trimmed)?.let { start + it.first..start + it.last })
+            else -> emptyList()
         }
-    }
-
-    /** The name a `{meta: x_campfire_backing …}` item holds after its key, in its [trimmed] value. */
-    private fun metaRangeIn(trimmed: String): IntRange? {
-        val keyEnd = trimmed.indexOf(' ').takeIf { it >= 0 } ?: return null
-        if (!trimmed.substring(0, keyEnd).equals(ChordProVocabulary.BACKING, ignoreCase = true)) return null
-        val nameStart = (keyEnd until trimmed.length).firstOrNull { !trimmed[it].isWhitespace() } ?: return null
-        return nameStart until trimmed.length
     }
 }

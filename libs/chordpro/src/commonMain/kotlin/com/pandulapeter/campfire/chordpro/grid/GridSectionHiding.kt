@@ -9,28 +9,46 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
-import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
+import com.pandulapeter.campfire.chordpro.backing.BackingEdit
+import com.pandulapeter.campfire.chordpro.backing.GrooveLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
- * `x_campfire_hidden="true"` on a `{start_of_grid}`, read and written: a grid that is a progression a lyric section is sung
- * over, neither drawn nor played at its own place. Absent where it is shown; any other value is shown, so an older
- * reader and another program, which draw it, lose nothing.
+ * The `{x_campfire_hidden}` line inside a grid's block, read and written: a grid that is a progression a lyric section is
+ * sung over, neither drawn nor played at its own place. Its presence alone hides, whatever value it is given, so a writer
+ * never has to read one; absent where the grid is shown. Every other ChordPro program passes over an `x_` directive, so
+ * it draws such a grid and loses nothing.
  */
 internal object GridSectionHiding {
 
-    private const val ATTRIBUTE = ChordProVocabulary.HIDDEN
-    private const val TRUE = "true"
-    private const val SHAPE = "shape"
+    /** The line hiding a grid, written after its start line and its groove line. */
+    const val LINE = "{${ChordProVocabulary.HIDDEN}}"
 
-    /** Whether the start line's [value] hides its grid. */
-    fun isHidden(value: String?): Boolean {
-        val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return false
-        if (!trimmed.contains(ATTRIBUTE, ignoreCase = true)) return false
-        return ChordProKeyValues.read(trimmed, SHAPE)[ATTRIBUTE]?.trim()?.equals(TRUE, ignoreCase = true) == true
+    /** Whether [span] holds a line hiding it. */
+    fun isHidden(span: GridEnvironmentSpan) = span.directives.any(::isHidingLine)
+
+    /** The start line of every grid of [text] that a line hides, by its index: what the parser opens such a grid by. */
+    fun hiddenStartsIn(text: String): Set<Int> = GridEnvironmentSpan.spansOf(text).filter(::isHidden).map { it.start }.toSet()
+
+    /**
+     * [text] with the grid [span] hidden, a line written after its start line and the groove line directly following it,
+     * or shown, every line hiding it taken out; unchanged where it already is.
+     */
+    fun withHidden(text: String, span: GridEnvironmentSpan, isHidden: Boolean): String {
+        if (isHidden(span) == isHidden) return text
+        val edit = BackingEdit()
+        if (isHidden) {
+            val afterStart = span.start + span.startLineCount
+            val groove = span.directives.firstOrNull { it.index == afterStart && GrooveLines.isGrooveLine(it) }
+            edit.insert(groove?.let { it.index + it.writtenLines.size } ?: afterStart, listOf(LINE))
+        } else {
+            span.directives.filter(::isHidingLine).forEach { edit.replace(it, newLine = null) }
+        }
+        return edit.applyTo(text)
     }
 
-    /** The start directive [name] (as written) with [value] (as written) hiding its grid, or showing it, every other attribute kept. */
-    fun directiveOf(name: String, value: String?, isHidden: Boolean): String =
-        GridSectionGrooves.withAttribute(name, value, ATTRIBUTE, if (isHidden) "\"$TRUE\"" else null)
+    /** Whether [line] is the hiding line, any value it is given or none. */
+    fun isHidingLine(line: ChordProLineScanner.ScannedLine) =
+        !line.isSourceComment && line.directive?.name == ChordProVocabulary.HIDDEN
 }

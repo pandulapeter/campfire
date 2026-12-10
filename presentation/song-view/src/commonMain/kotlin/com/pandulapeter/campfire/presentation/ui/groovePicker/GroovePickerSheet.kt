@@ -19,8 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -28,21 +28,21 @@ import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_new_groove
-import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
-import com.pandulapeter.campfire.presentation.resources.backing_style
-import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
-import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
-import com.pandulapeter.campfire.presentation.resources.backing_groove_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove_no_search_results
+import com.pandulapeter.campfire.presentation.resources.backing_groove_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_groove_search
 import com.pandulapeter.campfire.presentation.resources.backing_groove_songs_empty
 import com.pandulapeter.campfire.presentation.resources.backing_groove_songs_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_groove_yours_empty
+import com.pandulapeter.campfire.presentation.resources.backing_new_groove
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
+import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
+import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
+import com.pandulapeter.campfire.presentation.resources.backing_style_yours
+import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
 import com.pandulapeter.campfire.presentation.resources.groove_from_scratch
-import com.pandulapeter.campfire.presentation.resources.backing_style_yours
-import com.pandulapeter.campfire.presentation.resources.backing_groove_yours_empty
-import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
@@ -57,9 +57,9 @@ import com.pandulapeter.campfire.presentation.ui.components.ScrollToStartWhenCha
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
+import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetContentScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
@@ -155,7 +155,7 @@ private fun GroovePickerSheetFrame(
     onDismiss: () -> Unit,
     content: @Composable BottomSheetContentScope.(contentPadding: PaddingValues) -> Unit,
 ) = CampfireBottomSheet(
-    title = title ?: stringResource(Res.string.backing_style),
+    title = title ?: stringResource(Res.string.backing_groove),
     subtitle = subtitle,
     actions = onNewGroove?.let { newGroove ->
         { close ->

@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 class ChordProHeardRangesTest {
 
     private val style = listOf(
-        "{x_campfire_backing: Rock}",
+        "{x_campfire_groove: Rock}",
         "{x_campfire_start_of_groove: label=\"Rock\" time=\"4/4\"}",
         "{x_campfire_track: kick:   x . x . | X . x x}",
         "{x_campfire_track: # kick: q}",

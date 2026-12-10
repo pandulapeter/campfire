@@ -35,19 +35,19 @@ class BackingDraftTextTest {
     private val pad = BackingStyle(name = "Pad", tracks = listOf(BackingTrack(name = null, instrument = "pad", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Sustain))))))
 
     @Test
-    fun `a groove only a later version’s directive names is still in use`() {
+    fun `a groove only a later version’s groove line names is still in use`() {
         val text = listOf(
             "{x_campfire_start_of_groove: label=\"Tune\"}",
             "{x_campfire_track: kick: x}",
             "{x_campfire_end_of_groove}",
-            "{start_of_abc: x_campfire_backing=\"Tune\"}",
+            "{start_of_abc}",
+            "{x_campfire_groove: Tune}",
             "X:1",
             "{end_of_abc}",
-            "{x_campfire_future: backing=\"Tune\"}",
         ).joinToString("\n")
         assertEquals(text, BackingDraftText.withoutUnusedGroove(text, "Tune"))
-        val withoutAbc = text.replace("{start_of_abc: x_campfire_backing=\"Tune\"}", "{start_of_abc}")
-        assertEquals(withoutAbc, BackingDraftText.withoutUnusedGroove(withoutAbc, "Tune"))
+        val withoutLine = text.replace("{x_campfire_groove: Tune}\n", "")
+        assertEquals("{start_of_abc}\nX:1\n{end_of_abc}", BackingDraftText.withoutUnusedGroove(withoutLine, "Tune"))
     }
 
     @Test
@@ -128,7 +128,7 @@ class BackingDraftTextTest {
             "| C . . . |",
             "{end_of_grid}",
             "{time: 3/4}",
-            "{start_of_grid: label=\"Waltz\" x_campfire_backing=\"Three\"}",
+            "{start_of_grid: label=\"Waltz\"}", "{x_campfire_groove: Three}",
             "| F . . |",
             "{end_of_grid}",
         ).joinToString("\n")
@@ -209,7 +209,7 @@ class BackingDraftTextTest {
         assertEquals(TimeSignature.COMMON_TIME, gridless.timeSignature)
         assertNull(gridless.style)
         assertNull(gridless.key)
-        val builtIn = BackingDraftReading("{x_campfire_backing: rock}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")
+        val builtIn = BackingDraftReading("{x_campfire_groove: rock}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")
         assertNull(builtIn.style)
         assertEquals("G", builtIn.key)
         listOf(starting, unnamed, gridless, builtIn).forEach { reading ->
@@ -281,7 +281,7 @@ class BackingDraftTextTest {
     fun `a draft saved as a song names a built-in it still plays by its id alone`() {
         val text = BackingDraftText.of(bpm = 120, style = folk)
         val song = BackingDraftText.asSong(text, title = "Campfire blues", builtInIdOf = { "folk" })
-        assertEquals("folk", ChordProBacking.styleNameOf(ChordProParser.parse(song).metadata))
+        assertEquals("folk", ChordProBacking.styleNameOf(ChordProParser.parse(song)))
         assertTrue(ChordProBacking.stylesIn(song).isEmpty())
     }
 

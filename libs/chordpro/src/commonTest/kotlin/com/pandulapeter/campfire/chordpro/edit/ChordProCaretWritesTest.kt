@@ -36,22 +36,22 @@ class ChordProCaretWritesTest {
 
     @Test
     fun `a value picked replaces the part the caret is in — the caret past its quote`() {
-        assertEquals("{start_of_grid: label=\"A\" x_campfire_backing=\"funk\"¦}", value("{start_of_grid: label=\"A\" x_campfire_backing=\"fo¦lk\"}", "funk"))
-        assertEquals("{x_campfire_over: name=\"Intro\" times=\"4\"¦}", value("{x_campfire_over: name=\"Intro\" times=\"¦\"}", "4"))
+        assertEquals("{start_of_grid: label=\"A\"¦}", value("{start_of_grid: label=\"¦B\"}", "A"))
+        assertEquals("{x_campfire_over: label=\"Intro\" times=\"4\"¦}", value("{x_campfire_over: label=\"Intro\" times=\"¦\"}", "4"))
         assertEquals("{x_campfire_start_of_groove: label=\"A\" time=\"6/8\"¦}", value("{x_campfire_start_of_groove: label=\"A\" time=\"¦4/4\"}", "6/8"))
     }
 
     @Test
     fun `a value of the directive’s own goes past its closing brace`() {
-        assertEquals("{x_campfire_backing: folk}¦\nWords", value("{x_campfire_backing: funk}¦\nWords", "folk"))
-        assertEquals("{meta: x_campfire_backing folk}¦", value("{meta: x_campfire_backing}¦", "folk"))
+        assertEquals("{x_campfire_groove: folk}¦\nWords", value("{x_campfire_groove: funk}¦\nWords", "folk"))
+        assertEquals("{start_of_grid}\n{x_campfire_groove: folk}¦", value("{start_of_grid}\n{x_campfire_groove}¦", "folk"))
         assertEquals("{time: 3/4}¦", value("{time¦}", "3/4"))
         assertEquals("{x_campfire_over: Verse}¦", value("{x_campfire_over: Int¦ro}", "Verse"))
     }
 
     @Test
     fun `a value never closes the quotes it is written into`() {
-        assertEquals("{x_campfire_over: name=\"Intro\" backing=\"My groove\"¦}", value("{x_campfire_over: name=\"Intro\" backing=\"¦\"}", "My \"groove\""))
+        assertEquals("{x_campfire_over: label=\"My groove\"¦}", value("{x_campfire_over: label=\"¦\"}", "My \"groove\""))
     }
 
     @Test
@@ -65,22 +65,22 @@ class ChordProCaretWritesTest {
     fun `a plain name is the name — and is written as an attribute before another is added`() {
         assertEquals("{x_campfire_start_of_groove: «Driving rock»}", attribute("{x_campfire_start_of_groove: Driving rock}¦", "label"))
         assertEquals("{x_campfire_start_of_groove: label=\"Driving rock\" time=\"¦\"}", attribute("{x_campfire_start_of_groove: Driving rock}¦", "time"))
-        assertEquals("{x_campfire_over: name=\"Intro\" backing=\"¦\"}", attribute("{x_campfire_over: Intro}¦", "backing"))
-        assertEquals("{x_campfire_over: «Intro»}", attribute("{x_campfire_over: Intro}¦", "name"))
+        assertEquals("{x_campfire_over: label=\"Intro\" times=\"¦\"}", attribute("{x_campfire_over: Intro}¦", "times"))
+        assertEquals("{x_campfire_over: «Intro»}", attribute("{x_campfire_over: Intro}¦", "label"))
     }
 
     @Test
     fun `a grid’s start line keeps its label and shape when an attribute is added`() {
         assertEquals("{start_of_grid: «Chorus»}", attribute("{start_of_grid: Chorus}¦", "label"))
         assertEquals("{start_of_grid: label=\"¦\"}", attribute("{start_of_grid}¦", "label"))
-        assertEquals("  {sog: shape=\"2\" label=\"Chorus\" x_campfire_backing=\"¦\"}", attribute("  {sog: 2 Chorus}¦", "x_campfire_backing"))
+        assertEquals("  {sog: shape=\"2\" label=\"Chorus\" cc=\"¦\"}", attribute("  {sog: 2 Chorus}¦", "cc"))
     }
 
     @Test
-    fun `a grid is hidden and shown again — its other attributes kept`() {
+    fun `a grid is hidden by a line of its own and shown again — its start line never rewritten`() {
         val (text, caret) = caretIn("{start_of_grid: label=\"A\" cc=\"x\"}¦\n| G |")
         val hidden = ChordProCaretWrites.hiddenSet(text, caret, isHidden = true)!!
-        assertEquals("{start_of_grid: label=\"A\" cc=\"x\" x_campfire_hidden=\"true\"}\n| G |", hidden.text)
+        assertEquals("{start_of_grid: label=\"A\" cc=\"x\"}\n{x_campfire_hidden}\n| G |", hidden.text)
         assertEquals(text, ChordProCaretWrites.hiddenSet(hidden.text, caret, isHidden = false)!!.text)
     }
 
@@ -94,20 +94,19 @@ class ChordProCaretWritesTest {
 
     @Test
     fun `a sung over line’s times taken off leaves the plain name where nothing else is left`() {
-        assertEquals("{x_campfire_over: Intro¦}", removed("{x_campfire_over: name=\"Intro\" times=\"¦2\"}", "times"))
+        assertEquals("{x_campfire_over: Intro¦}", removed("{x_campfire_over: label=\"Intro\" times=\"¦2\"}", "times"))
     }
 
+    private fun grooveRemoved(marked: String) = caretIn(marked).let { (text, caret) -> marked(ChordProCaretWrites.grooveRemoved(text, caret)) }
+
     @Test
-    fun `a sung over line’s groove taken off keeps its other attributes`() {
+    fun `a section’s groove taken off takes its line - every other line kept`() {
         assertEquals(
-            "{x_campfire_over: name=\"Intro\" times=\"2\"¦}",
-            removed("{x_campfire_over: name=\"Intro\" backing=\"Fo¦lk\" times=\"2\"}", "backing"),
+            "{x_campfire_over: label=\"Intro\" times=\"2\"}\n¦[G]Words",
+            grooveRemoved("{x_campfire_over: label=\"Intro\" times=\"2\"}\n{x_campfire_groove: Fo¦lk}\n[G]Words"),
         )
-    }
-
-    @Test
-    fun `a grid’s groove taken off keeps its label`() {
-        assertEquals("{start_of_grid: label=\"Intro\"¦}\n| G |", removed("{start_of_grid: label=\"Intro\" x_campfire_backing=\"¦Folk\"}\n| G |", "x_campfire_backing"))
+        assertEquals("{start_of_grid: label=\"Intro\"}\n¦| G |", grooveRemoved("{start_of_grid: label=\"Intro\"}\n{x_campfire_groove: ¦Folk}\n| G |"))
+        assertNull(grooveRemoved("{start_of_grid: label=\"Intro\"¦}\n| G |"))
     }
 
     @Test

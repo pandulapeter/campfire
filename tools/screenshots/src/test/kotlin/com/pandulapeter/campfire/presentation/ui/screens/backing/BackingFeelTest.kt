@@ -139,7 +139,7 @@ internal class BackingFeelTest {
             "{key: G}",
             "{tempo: 120}",
             "{time: 4/4}",
-            "{x_campfire_backing: $STYLE}",
+            "{x_campfire_groove: $STYLE}",
             "{x_campfire_start_of_groove: label=\"$STYLE\" time=\"4/4\"}",
             "{x_campfire_track: kick:   x . . . x . . .}",
             "{x_campfire_track: hat:    x x x x x x x x}",

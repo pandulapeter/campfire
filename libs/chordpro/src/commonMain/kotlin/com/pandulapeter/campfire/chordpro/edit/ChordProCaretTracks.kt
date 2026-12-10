@@ -92,7 +92,7 @@ public object ChordProCaretTracks {
                 val bars = (track.pattern as? BackingPattern.Steps)?.bars?.takeIf { it.isNotEmpty() }?.map { it.size } ?: listOf(DEFAULT_STEPS)
                 lineAdded(text, directive.line, directive.line + 1, newTrack(instrument, bars))
             }
-            Kind.GROOVE -> blocksOf(text).firstOrNull { it.grooveLine == directive.line }?.let { trackAdded(text, it, instrument) }
+            Kind.GROOVE_START -> blocksOf(text).firstOrNull { it.grooveLine == directive.line }?.let { trackAdded(text, it, instrument) }
             else -> null
         }
     }

@@ -772,7 +772,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Tokkelinstrumenten</string>
     <string name="backing">Begeleiding</string>
-    <string name="backing_style">Stijl</string>
     <string name="backing_groove_none_for_meter">Geen ingebouwd ritme is in %1$s geschreven.</string>
     <string name="backing_kick">Basdrum</string>
     <string name="backing_snare">Snaredrum</string>
@@ -1276,11 +1275,11 @@
     <string name="field_problem_unknown_instrument">Campfire kent dit instrument niet, dus dit spoor blijft stil.</string>
     <string name="field_problem_unreadable_step">Deze stap is niet te lezen en klinkt daarom als een rust.</string>
     <string name="field_problem_needs_newer_version">Dit ritme heeft een nieuwere versie van Campfire nodig, dus in plaats daarvan speelt het automatische.</string>
-    <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet in het raster van de stijl: hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
+    <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet in het raster van het ritme: hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
     <string name="field_problem_meter_not_filled">De maten van geen enkel spoor passen bij deze maatsoort.</string>
-    <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus de stijl klinkt zoals hij voor 4/4 geschreven is.</string>
+    <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus het ritme klinkt zoals het voor 4/4 geschreven is.</string>
     <string name="field_problem_unreadable_track">Deze regel noemt geen instrument vóór een dubbele punt, dus er klinkt niets van.</string>
-    <string name="field_problem_track_without_style">Dit spoor staat vóór elke stijl, dus er klinkt niets van.</string>
+    <string name="field_problem_line_outside_groove">Deze regel staat buiten elk ritme, dus er klinkt niets van.</string>
     <string name="field_problem_unreadable_cell">Dit is geen akkoord en geen aanslag, dus hier klinkt stilte.</string>
     <string name="field_problem_repeat_left_open">Deze |: wordt nooit gesloten met :|, dus de maten erna klinken één keer.</string>
     <string name="field_problem_repeat_without_start">Vóór deze :| staat geen |:, dus hij herhaalt vanaf het begin van het raster of vanaf de herhaling ervoor.</string>

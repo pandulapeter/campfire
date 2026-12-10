@@ -45,7 +45,7 @@ class BackingPlayerTest {
     private fun draft(vararg bars: String, time: String = "4/4", tempo: Int = 90) = listOf(
         "{tempo: $tempo}",
         "{time: $time}",
-        "{x_campfire_backing: Test}",
+        "{x_campfire_groove: Test}",
         "{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_track: bass: R . 5 .}",
@@ -268,7 +268,7 @@ class BackingPlayerTest {
     @Test
     fun `an edit adding a bar to a chart under a longer pattern makes the loop the chart’s length`() = runTest(UnconfinedTestDispatcher()) {
         fun chart(vararg verse: String) = listOf(
-            "{x_campfire_backing: Test}",
+            "{x_campfire_groove: Test}",
             "{x_campfire_start_of_groove: label=\"Test\"}",
             "{x_campfire_track: kick: x . . . | . x . . | . . x . | . . . x | x . . . | . x . . | . . x . | . . . x}",
             "{x_campfire_end_of_groove}",

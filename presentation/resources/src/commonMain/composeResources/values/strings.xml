@@ -772,7 +772,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Plucked strings</string>
     <string name="backing">Backing</string>
-    <string name="backing_style">Style</string>
     <string name="backing_groove_none_for_meter">No built-in groove is written in %1$s.</string>
     <string name="backing_kick">Kick</string>
     <string name="backing_snare">Snare</string>
@@ -1284,11 +1283,11 @@
     <string name="field_problem_unknown_instrument">Campfire has no such instrument, so this track stays silent.</string>
     <string name="field_problem_unreadable_step">This step can’t be read, so it plays as a rest.</string>
     <string name="field_problem_needs_newer_version">This groove needs a newer version of Campfire, so the automatic one plays in its place.</string>
-    <string name="field_problem_bar_off_resolution">This bar’s steps don’t fit the style’s grid: it plays as written, but can’t be edited in the step grid.</string>
+    <string name="field_problem_bar_off_resolution">This bar’s steps don’t fit the groove’s grid: it plays as written, but can’t be edited in the step grid.</string>
     <string name="field_problem_meter_not_filled">No track’s bars fit this time signature.</string>
-    <string name="field_problem_unreadable_meter">This isn’t a time signature, so the style plays as written for 4/4.</string>
+    <string name="field_problem_unreadable_meter">This isn’t a time signature, so the groove plays as written for 4/4.</string>
     <string name="field_problem_unreadable_track">This line names no instrument before a colon, so none of it plays.</string>
-    <string name="field_problem_track_without_style">This track comes before any style, so none of it plays.</string>
+    <string name="field_problem_line_outside_groove">This line is outside a groove, so none of it plays.</string>
     <string name="field_problem_unreadable_cell">This is neither a chord nor a strum, so it plays as silence.</string>
     <string name="field_problem_repeat_left_open">This |: is never closed with :|, so the bars after it play once.</string>
     <string name="field_problem_repeat_without_start">This :| has no |: before it, so it repeats from the start of the grid or from the repeat before it.</string>

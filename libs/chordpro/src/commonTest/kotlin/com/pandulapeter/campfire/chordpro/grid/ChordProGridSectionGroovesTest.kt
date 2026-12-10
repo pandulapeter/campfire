@@ -35,7 +35,7 @@ class ChordProGridSectionGroovesTest {
     )
 
     private val chart = text(
-        "{x_campfire_backing: Folk}",
+        "{x_campfire_groove: Folk}",
         "{start_of_grid: Verse}",
         "| G . . . |",
         "{end_of_grid}",
@@ -50,7 +50,7 @@ class ChordProGridSectionGroovesTest {
     )
 
     @Test
-    fun `a groove is written on the section’s start line and read back with its label and shape kept`() {
+    fun `a groove is written as the line after the section’s start line - which is never rewritten`() {
         val verse = ChordProGridSections.withGroove(chart, 0, "Funk")
         val chorus = ChordProGridSections.withGroove(verse, 1, "Rock [live]")
         val bare = ChordProGridSections.withGroove(chorus, 2, "folk")
@@ -58,18 +58,19 @@ class ChordProGridSectionGroovesTest {
         assertEquals(listOf("Verse", "Chorus", null), labels(bare))
         assertEquals(
             listOf(
-                "{start_of_grid: label=\"Verse\" x_campfire_backing=\"Funk\"}",
-                "{start_of_grid: shape=\"2\" label=\"Chorus\" x_campfire_backing=\"Rock live\"}",
-                "{start_of_grid: x_campfire_backing=\"folk\"}",
+                "{x_campfire_groove: Folk}",
+                "{start_of_grid: Verse}", "{x_campfire_groove: Funk}",
+                "{start_of_grid: 2 Chorus}", "{x_campfire_groove: Rock live}",
+                "{start_of_grid}", "{x_campfire_groove: folk}",
             ),
-            bare.lines().filter { it.startsWith("{start_of_grid") },
+            bare.lines().filter { it.startsWith("{start_of_grid") || it.startsWith("{x_campfire_groove") },
         )
         assertEquals(bare, ChordProGridSections.withGroove(bare, 0, " Funk "), "Writing the same groove again changed the text.")
     }
 
     @Test
     fun `a groove taken off leaves every other attribute and a label renamed keeps the groove`() {
-        val text = text("{start_of_grid: label='Intro' x_campfire_backing=\"Funk\" shape=\"1+4\"}", "| G | C | D |", "{end_of_grid}")
+        val text = text("{start_of_grid: label='Intro' shape=\"1+4\"}", "{x_campfire_groove: Funk}", "| G | C | D |", "{end_of_grid}")
         val without = ChordProGridSections.withGroove(text, 0, null)
         assertEquals("{start_of_grid: label='Intro' shape=\"1+4\"}", without.lines().first())
         assertEquals(without, ChordProGridSections.withGroove(without, 0, null))
@@ -77,6 +78,35 @@ class ChordProGridSectionGroovesTest {
         assertEquals(listOf("Funk"), grooves(relabelled))
         assertEquals(listOf("Outro"), ChordProGridSections.sectionsOf(relabelled).map { it.label })
         assertEquals(text, ChordProGridSections.withGroove(text, 0, "Funk"))
+    }
+
+    @Test
+    fun `a section’s groove is its first line naming one - and a write leaves it that line alone`() {
+        val text = text("{start_of_grid: Verse}", "{x_campfire_groove}", "| G . . . |", "{x_campfire_groove: Funk}", "| C . . . |", "{x_campfire_groove: Soul}", "{end_of_grid}")
+        assertEquals(listOf("Funk"), grooves(text))
+        assertEquals(
+            text("{start_of_grid: Verse}", "| G . . . |", "{x_campfire_groove: Disco}", "| C . . . |", "{end_of_grid}"),
+            ChordProGridSections.withGroove(text, 0, "Disco"),
+        )
+        assertEquals(text("{start_of_grid: Verse}", "| G . . . |", "| C . . . |", "{end_of_grid}"), ChordProGridSections.withGroove(text, 0, null))
+    }
+
+    @Test
+    fun `a groove line is no bar - wherever in the grid it stands`() {
+        listOf(
+            text("{start_of_grid: Verse}", "{x_campfire_groove: Funk}", "| G . . . | C . . . |", "{end_of_grid}"),
+            text("{start_of_grid: Verse}", "| G . . . |", "{x_campfire_groove: Funk}", "| C . . . |", "{end_of_grid}"),
+            text("{start_of_grid: Verse}", "| G . . . |", "| C . . . |", "{x_campfire_groove: Funk}", "{end_of_grid}"),
+        ).forEach { text ->
+            assertEquals(listOf("Funk"), grooves(text), text)
+            assertEquals(2, ChordProGridSections.sectionsOf(text).single().bars.size, text)
+            assertNull(ChordProBacking.styleNameOf(ChordProParser.parse(text)), text)
+        }
+    }
+
+    @Test
+    fun `the start line’s attribute names no groove`() {
+        assertEquals(listOf(null), grooves(text("{start_of_grid: label=\"Verse\" x_campfire_backing=\"Funk\"}", "| G . . . |", "{end_of_grid}")))
     }
 
     @Test
@@ -99,11 +129,11 @@ class ChordProGridSectionGroovesTest {
         val text = ChordProGridSections.withGroove(ChordProGridSections.withGroove(funk, 0, "Funk"), 2, "Folk")
         val renamed = ChordProBacking.withStyleRenamed(text, "Funk", "Disco")
         assertEquals(listOf("Disco", null, "Folk"), grooves(renamed))
-        assertEquals("Folk", ChordProBacking.styleNameOf(ChordProParser.parse(renamed).metadata))
+        assertEquals("Folk", ChordProBacking.styleNameOf(ChordProParser.parse(renamed)))
         assertEquals(text, ChordProBacking.withStyleRenamed(text, "Funk", "Folk"), "A rename onto a style the text has changed it.")
         val removed = ChordProBacking.withoutStyle(text, "Folk")
         assertEquals(listOf("Funk", null, null), grooves(removed))
-        assertNull(ChordProBacking.styleNameOf(ChordProParser.parse(removed).metadata))
+        assertNull(ChordProBacking.styleNameOf(ChordProParser.parse(removed)))
     }
 
     @Test
@@ -112,7 +142,7 @@ class ChordProGridSectionGroovesTest {
         val text = ChordProGridSections.withGroove(folk, 1, "Folk")
         val replaced = ChordProBacking.withStyleReplaced(text, "Folk", style("Waltz"))
         assertEquals(listOf(null, "Waltz", null), grooves(replaced))
-        assertEquals("Waltz", ChordProBacking.styleNameOf(ChordProParser.parse(replaced).metadata))
+        assertEquals("Waltz", ChordProBacking.styleNameOf(ChordProParser.parse(replaced)))
         assertEquals(listOf("Waltz"), ChordProBacking.stylesIn(replaced).map { it.name })
         val referenced = ChordProBacking.withStyleReferenced(replaced, "Waltz", "waltz")
         assertEquals(listOf(null, "waltz", null), grooves(referenced))
@@ -130,7 +160,7 @@ class ChordProGridSectionGroovesTest {
             "{end_of_chorus}",
         )
         val grooved = ChordProGridSections.withGroove(text, 0, "Funk")
-        assertEquals("{start_of_grid: label=\"Solo\" x_campfire_backing=\"Funk\"}", grooved.lines()[2])
+        assertEquals(listOf("{start_of_grid: Solo}", "{x_campfire_groove: Funk}"), grooved.lines().subList(2, 4))
         assertEquals(listOf("Funk"), grooves(grooved))
         assertEquals(listOf("Solo"), labels(grooved))
         val renamed = ChordProBacking.withStyleRenamed(ChordProBacking.withStyle(grooved, style("Funk")), "Funk", "Soul")

@@ -775,7 +775,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cordes pincées</string>
     <string name="backing">Accompagnement</string>
-    <string name="backing_style">Style musical</string>
     <string name="backing_groove_none_for_meter">Aucun rythme intégré n\'est écrit en %1$s.</string>
     <string name="backing_kick">Grosse caisse</string>
     <string name="backing_snare">Caisse claire</string>
@@ -1280,11 +1279,11 @@
     <string name="field_problem_unknown_instrument">Campfire ne connaît pas cet instrument, cette piste reste donc muette.</string>
     <string name="field_problem_unreadable_step">Ce pas est illisible, il est donc joué comme un silence.</string>
     <string name="field_problem_needs_newer_version">Ce rythme nécessite une version plus récente de Campfire, c’est donc le rythme automatique qui joue à sa place.</string>
-    <string name="field_problem_bar_off_resolution">Les pas de cette mesure ne tombent pas sur la grille du style : elle est jouée telle qu’écrite, mais ne peut pas être modifiée dans la grille de pas.</string>
+    <string name="field_problem_bar_off_resolution">Les pas de cette mesure ne tombent pas sur la grille du rythme : elle est jouée telle qu’écrite, mais ne peut pas être modifiée dans la grille de pas.</string>
     <string name="field_problem_meter_not_filled">Les mesures d’aucune piste ne correspondent à cette signature rythmique.</string>
-    <string name="field_problem_unreadable_meter">Ce n’est pas une signature rythmique, le style est donc joué tel qu’écrit pour 4/4.</string>
+    <string name="field_problem_unreadable_meter">Ce n’est pas une signature rythmique, le rythme est donc joué tel qu’écrit pour 4/4.</string>
     <string name="field_problem_unreadable_track">Cette ligne ne nomme aucun instrument avant les deux-points, rien n’en est donc joué.</string>
-    <string name="field_problem_track_without_style">Cette piste précède tout style, rien n’en est donc joué.</string>
+    <string name="field_problem_line_outside_groove">Cette ligne est en dehors de tout rythme, rien n’en est donc joué.</string>
     <string name="field_problem_unreadable_cell">Ce n’est ni un accord ni un coup de grattage, un silence est donc joué.</string>
     <string name="field_problem_repeat_left_open">Ce |: n’est jamais refermé par :|, les mesures qui le suivent sont donc jouées une fois.</string>
     <string name="field_problem_repeat_without_start">Ce :| n’a pas de |: avant lui, il reprend donc depuis le début de la grille ou depuis la reprise précédente.</string>

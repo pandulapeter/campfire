@@ -810,7 +810,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Drnkací nástroje</string>
     <string name="backing">Doprovod</string>
-    <string name="backing_style">Styl</string>
     <string name="backing_groove_none_for_meter">Žádný vestavěný rytmus není napsaný v taktu %1$s.</string>
     <string name="backing_kick">Kopák</string>
     <string name="backing_snare">Malý buben</string>
@@ -1320,11 +1319,11 @@
     <string name="field_problem_unknown_instrument">Tento nástroj Campfire nezná, a tak tato stopa zůstane potichu.</string>
     <string name="field_problem_unreadable_step">Tento krok nelze přečíst, a tak zazní jako pauza.</string>
     <string name="field_problem_needs_newer_version">Tento rytmus potřebuje novější verzi Campfire, a tak místo něj hraje automatický.</string>
-    <string name="field_problem_bar_off_resolution">Kroky tohoto taktu nesedí do mřížky stylu: zazní tak, jak je zapsán, ale v mřížce kroků ho upravit nelze.</string>
+    <string name="field_problem_bar_off_resolution">Kroky tohoto taktu nesedí do mřížky rytmu: zazní tak, jak je zapsán, ale v mřížce kroků ho upravit nelze.</string>
     <string name="field_problem_meter_not_filled">Takty žádné stopy neodpovídají tomuto taktovému označení.</string>
-    <string name="field_problem_unreadable_meter">Toto není taktové označení, a tak styl zazní tak, jak je zapsán pro 4/4.</string>
+    <string name="field_problem_unreadable_meter">Toto není taktové označení, a tak rytmus zazní tak, jak je zapsán pro 4/4.</string>
     <string name="field_problem_unreadable_track">Tento řádek před dvojtečkou neuvádí žádný nástroj, a tak z něj nic nezazní.</string>
-    <string name="field_problem_track_without_style">Tato stopa stojí před každým stylem, a tak z ní nic nezazní.</string>
+    <string name="field_problem_line_outside_groove">Tento řádek stojí mimo rytmus, a tak z něj nic nezazní.</string>
     <string name="field_problem_unreadable_cell">Toto není akord ani úder, a tak tu zazní ticho.</string>
     <string name="field_problem_repeat_left_open">Toto |: nikde neuzavírá :|, a tak takty po něm zazní jednou.</string>
     <string name="field_problem_repeat_without_start">Před tímto :| není žádné |:, a tak opakuje od začátku mřížky nebo od předchozího opakování.</string>

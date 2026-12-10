@@ -279,12 +279,12 @@ public object ChordProSongBlocks {
 
     /** The line that opened the section [block]: its start line or heading, after any directive heading it. */
     internal fun startLineOf(text: String, block: SongBlock): Int {
-        val groups = ChordProParser.readAsWritten(text).second
+        val groups = ChordProParser.readAsWritten(text).groups
         return block.section?.let(groups::getOrNull)?.startLine ?: block.firstLine
     }
 
     internal fun isHeading(text: String, block: SongBlock): Boolean {
-        val group = block.section?.let(ChordProParser.readAsWritten(text).second::getOrNull) ?: return false
+        val group = block.section?.let(ChordProParser.readAsWritten(text).groups::getOrNull) ?: return false
         return !group.isParagraph && !group.isExplicit
     }
 

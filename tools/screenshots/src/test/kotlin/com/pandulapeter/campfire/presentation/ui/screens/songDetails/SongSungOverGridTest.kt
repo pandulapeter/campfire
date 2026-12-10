@@ -127,7 +127,8 @@ internal class SongSungOverGridTest {
             | G . . . | C . . . | D . . . | G . . . |
             {end_of_grid}
 
-            {start_of_grid: label="$HIDDEN" x_campfire_hidden="true"}
+            {start_of_grid: label="$HIDDEN"}
+            {x_campfire_hidden}
             | Em . . . | C . . . |
             {end_of_grid}
 

@@ -1111,8 +1111,8 @@ internal class PrintLayoutTest {
     }
 
     @Test fun `a hidden grid prints nothing - its section and heading neither`() = runTest {
-        val text = "{start_of_intro}\n{start_of_grid: x_campfire_hidden=\"true\"}\n| Fmaj7 | Bb |\n{end_of_grid}\n{end_of_intro}\n\n" +
-            "{start_of_verse}\n{x_campfire_over: Intro}\n[C]Sung words\n{start_of_grid: x_campfire_hidden=\"true\"}\n| Dm7 |\n{end_of_grid}\n{end_of_verse}"
+        val text = "{start_of_intro}\n{start_of_grid}\n{x_campfire_hidden}\n| Fmaj7 | Bb |\n{end_of_grid}\n{end_of_intro}\n\n" +
+            "{start_of_verse}\n{x_campfire_over: Intro}\n[C]Sung words\n{start_of_grid}\n{x_campfire_hidden}\n| Dm7 |\n{end_of_grid}\n{end_of_verse}"
         val texts = layout(source(song(emptyList(), ChordProParser.parse(text).blocks))).pages.flatMap { it.texts }.map { it.text }
         assertTrue("Sung words" in texts && "Verse" in texts, texts.toString())
         assertTrue(texts.none { it == "Intro" || it.startsWith("Fmaj7") || it.startsWith("Dm7") }, texts.toString())

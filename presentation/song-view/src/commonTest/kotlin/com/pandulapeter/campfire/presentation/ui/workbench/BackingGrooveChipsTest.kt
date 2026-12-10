@@ -27,7 +27,7 @@ class BackingGrooveChipsTest {
         "{start_of_grid: label=\"Verse\"}",
         "| C . . . |",
         "{end_of_grid}",
-        "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Pad\"}",
+        "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: Pad}",
         "| F . . . |",
         "{end_of_grid}",
     ).joinToString("\n")
@@ -35,7 +35,7 @@ class BackingGrooveChipsTest {
     @Test
     fun `the song’s groove leads the chips and each is edited against its own origin`() {
         val padOrigin = GrooveOrigin.Library(fileName = "pad.groove", text = "{x_campfire_start_of_groove: label=\"Pad\"}\n{x_campfire_track: pad: x}")
-        val chips = grooveChipsOf(BackingDraftReading(chart("{x_campfire_backing: Kick}")), songOrigin = null, grooveOrigins = mapOf("Pad" to padOrigin), builtIns = emptyList())
+        val chips = grooveChipsOf(BackingDraftReading(chart("{x_campfire_groove: Kick}")), songOrigin = null, grooveOrigins = mapOf("Pad" to padOrigin), builtIns = emptyList())
         assertEquals(listOf(GrooveChip("Kick", isEdited = false), GrooveChip("Pad", isEdited = true)), chips)
     }
 

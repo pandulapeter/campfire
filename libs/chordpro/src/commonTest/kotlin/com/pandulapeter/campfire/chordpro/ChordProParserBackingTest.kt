@@ -31,7 +31,7 @@ class ChordProParserBackingTest {
 
     @Test
     fun `a backing style puts nothing into the song`() {
-        val song = ChordProParser.parse("{title: Song}\n{x_campfire_backing: Am groove}\n$style\n[G]Words")
+        val song = ChordProParser.parse("{title: Song}\n{x_campfire_groove: Am groove}\n$style\n[G]Words")
 
         assertEquals(listOf(listOf(ChordProLine.Lyrics("Words", listOf(ChordProLine.Lyrics.Chord(0, "G", isAnnotation = false))))), song.blocks.map { (it as ChordProBlock.Section).lines })
         assertEquals("Song", song.metadata.title)
@@ -50,11 +50,11 @@ class ChordProParserBackingTest {
     }
 
     @Test
-    fun `only the directive naming a backing style is custom metadata`() {
-        val text = "{x_campfire_backing: boom-chuck}\n$style"
-        val expected = mapOf("x_campfire_backing" to listOf("boom-chuck"))
-        assertEquals(expected, ChordProParser.parse(text).metadata.custom)
-        assertEquals(expected, ChordProParser.summarize(text).metadata.custom)
+    fun `only the song’s groove line is custom metadata - and only where the song is read whole`() {
+        val text = "{x_campfire_groove: boom-chuck}\n$style\n{start_of_verse}\n{x_campfire_groove: folk}\nWords\n{end_of_verse}"
+        assertEquals(mapOf("x_campfire_groove" to listOf("boom-chuck")), ChordProParser.parse(text).metadata.custom)
+        // A summary reads no sections, so it cannot tell the song's line from a section's.
+        assertEquals(emptyMap(), ChordProParser.summarize(text).metadata.custom)
     }
 
     @Test
@@ -68,17 +68,17 @@ class ChordProParserBackingTest {
 
     @Test
     fun `transposition and notation conversion leave a backing style as written`() {
-        val text = "{x_campfire_backing: Am groove}\n$style\n[Am]Words"
+        val text = "{x_campfire_groove: Am groove}\n$style\n[Am]Words"
 
-        assertEquals("{x_campfire_backing: Am groove}\n$style\n[Bm]Words", ChordProTransposer.transposeText(text, 2))
-        assertEquals("{x_campfire_backing: Am groove}\n$style\n[Lam]Words", ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.LATIN))
+        assertEquals("{x_campfire_groove: Am groove}\n$style\n[Bm]Words", ChordProTransposer.transposeText(text, 2))
+        assertEquals("{x_campfire_groove: Am groove}\n$style\n[Lam]Words", ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.LATIN))
     }
 
     @Test
     fun `prettify moves a backing style written in a paragraph to the top and closes the paragraph around it`() {
-        val text = "{title: Song}\n{x_campfire_backing: Am groove}\n$style\n\n[C]One\n$style\n[D]Two\n"
+        val text = "{title: Song}\n{x_campfire_groove: Am groove}\n$style\n\n[C]One\n$style\n[D]Two\n"
 
-        assertEquals("{title: Song}\n{x_campfire_backing: Am groove}\n$style\n$style\n\n[C]One\n[D]Two\n", ChordProPrettifier.prettify(text))
+        assertEquals("{title: Song}\n{x_campfire_groove: Am groove}\n$style\n$style\n\n[C]One\n[D]Two\n", ChordProPrettifier.prettify(text))
         assertEquals(1, ChordProParser.parse(ChordProPrettifier.prettify(text)).blocks.size)
     }
 }

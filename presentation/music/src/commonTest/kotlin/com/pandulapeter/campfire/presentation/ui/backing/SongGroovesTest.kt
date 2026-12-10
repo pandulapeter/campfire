@@ -32,7 +32,7 @@ class SongGroovesTest {
     @Test
     fun `a song’s grooves are its blocks and the built-ins it names by id besides its own of the meter by name`() {
         val text = listOf(
-            "{x_campfire_backing: Kick}",
+            "{x_campfire_groove: Kick}",
             "{x_campfire_start_of_groove: label=\"Kick\"}",
             "{x_campfire_track: kick: x . x .}",
             "{x_campfire_end_of_groove}",
@@ -42,7 +42,7 @@ class SongGroovesTest {
             "{x_campfire_start_of_groove: label=\"Slow\" time=\"3/4\"}",
             "{x_campfire_track: pad: ~}",
             "{x_campfire_end_of_groove}",
-            "{start_of_grid: label=\"Verse\" x_campfire_backing=\"folk\"}",
+            "{start_of_grid: label=\"Verse\"}", "{x_campfire_groove: folk}",
             "| C . . . |",
             "{end_of_grid}",
         ).joinToString("\n")
@@ -55,7 +55,7 @@ class SongGroovesTest {
 
     @Test
     fun `the song’s own groove is named as the list names one and is none where the song plays the automatic style`() {
-        assertEquals(SongGroove(name = "folk", title = "Folk"), songsGrooveOf("{x_campfire_backing: folk}\n", builtIns))
+        assertEquals(SongGroove(name = "folk", title = "Folk"), songsGrooveOf("{x_campfire_groove: folk}\n", builtIns))
         assertEquals(null, songsGrooveOf("{title: Song}\n", builtIns))
     }
 
@@ -75,14 +75,14 @@ class SongGroovesTest {
     @Test
     fun `a groove renamed is renamed in its block and every grid and sung section naming it`() {
         val text = listOf(
-            "{x_campfire_backing: Pad}",
+            "{x_campfire_groove: Pad}",
             "{x_campfire_start_of_groove: label=\"Pad\"}",
             "{x_campfire_track: pad: ~}",
             "{x_campfire_end_of_groove}",
-            "{start_of_grid: label=\"Intro\" x_campfire_backing=\"Pad\"}",
+            "{start_of_grid: label=\"Intro\"}", "{x_campfire_groove: Pad}",
             "| C . . . |",
             "{end_of_grid}",
-            "{x_campfire_over: name=\"Intro\" backing=\"Pad\"}",
+            "{x_campfire_over: label=\"Intro\"}", "{x_campfire_groove: Pad}",
             "[C]Words",
         ).joinToString("\n")
         val renamed = withGrooveRenamed(text, from = "Pad", name = "Strings", builtIns = builtIns)
@@ -94,14 +94,14 @@ class SongGroovesTest {
     @Test
     fun `a groove cannot take a blank name or one another groove of the song holds`() {
         val text = listOf(
-            "{x_campfire_backing: Pad}",
+            "{x_campfire_groove: Pad}",
             "{x_campfire_start_of_groove: label=\"Pad\"}",
             "{x_campfire_track: pad: ~}",
             "{x_campfire_end_of_groove}",
             "{x_campfire_start_of_groove: label=\"Kick\"}",
             "{x_campfire_track: kick: x . x .}",
             "{x_campfire_end_of_groove}",
-            "{start_of_grid: label=\"Intro\" x_campfire_backing=\"folk\"}",
+            "{start_of_grid: label=\"Intro\"}", "{x_campfire_groove: folk}",
             "| C . . . |",
             "{end_of_grid}",
         ).joinToString("\n")
@@ -117,7 +117,7 @@ class SongGroovesTest {
 
     @Test
     fun `a built in the song names by id alone becomes a block of its own once renamed`() {
-        val text = listOf("{x_campfire_backing: folk}", "{start_of_grid}", "| C . . . |", "{end_of_grid}").joinToString("\n")
+        val text = listOf("{x_campfire_groove: folk}", "{start_of_grid}", "| C . . . |", "{end_of_grid}").joinToString("\n")
         val renamed = withGrooveRenamed(text, from = "folk", name = "My folk", builtIns = builtIns)
         assertEquals("My folk", BackingDraftReading(renamed).style?.name)
         assertEquals(folk.tracks, ChordProBacking.styleIn(renamed, "My folk")?.tracks)

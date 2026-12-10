@@ -25,7 +25,7 @@ class SongGrooveWriteTest {
 
     private val file = listOf(
         "{title: Song}",
-        "{x_campfire_backing: folk}",
+        "{x_campfire_groove: folk}",
         "{start_of_grid}",
         "| C . . . | G . . . |",
         "{end_of_grid}",

@@ -38,7 +38,7 @@ internal class TextHeardRanges(
         fun of(text: String, song: ChordProSong, gridSteps: Int) = TextHeardRanges(
             text = text,
             heard = heardBarsOf(song),
-            ranges = ChordProHeardRanges.of(text, ChordProBacking.styleNameOf(song.metadata)),
+            ranges = ChordProHeardRanges.of(text, ChordProBacking.styleNameOf(song)),
             gridSteps = gridSteps,
             areas = BackingDraftAreas.split(text),
         )

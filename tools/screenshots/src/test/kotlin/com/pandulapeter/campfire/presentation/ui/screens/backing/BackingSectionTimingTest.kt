@@ -117,7 +117,7 @@ internal class BackingSectionTimingTest {
             "{key: G}",
             "{tempo: 120}",
             "{time: 4/4}",
-            "{x_campfire_backing: boom-chuck}",
+            "{x_campfire_groove: boom-chuck}",
             "{start_of_grid: $VERSE}",
             "| G . . . | C . . . |",
             "{end_of_grid}",

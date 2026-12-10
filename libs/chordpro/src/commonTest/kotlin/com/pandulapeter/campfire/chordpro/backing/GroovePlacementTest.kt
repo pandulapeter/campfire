@@ -33,9 +33,9 @@ class GroovePlacementTest {
 
     @Test
     fun `a new groove goes before a hidden grid the song opens with`() {
-        val text = "{title: A}\n{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| G . . . |\n{end_of_grid}\n"
+        val text = "{title: A}\n{start_of_grid: label=\"Intro\"}\n{x_campfire_hidden}\n| G . . . |\n{end_of_grid}\n"
         assertEquals(
-            "{title: A}\n$block\n{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| G . . . |\n{end_of_grid}\n",
+            "{title: A}\n$block\n{start_of_grid: label=\"Intro\"}\n{x_campfire_hidden}\n| G . . . |\n{end_of_grid}\n",
             ChordProBacking.withStyle(text, style),
         )
     }

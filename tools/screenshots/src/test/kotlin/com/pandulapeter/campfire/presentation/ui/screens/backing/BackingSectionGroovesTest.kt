@@ -111,7 +111,7 @@ internal class BackingSectionGroovesTest {
         "{key: G}",
         "{tempo: 120}",
         "{time: 4/4}",
-        "{x_campfire_backing: $KICK}",
+        "{x_campfire_groove: $KICK}",
         "{x_campfire_start_of_groove: label=\"$KICK\" time=\"4/4\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_end_of_groove}",
@@ -121,7 +121,7 @@ internal class BackingSectionGroovesTest {
         "{start_of_grid: $VERSE}",
         "| G . . . | C . . . |",
         "{end_of_grid}",
-        if (chorusGroove == null) "{start_of_grid: $CHORUS}" else "{start_of_grid: label=\"$CHORUS\" x_campfire_backing=\"$chorusGroove\"}",
+        if (chorusGroove == null) "{start_of_grid: $CHORUS}" else "{start_of_grid: label=\"$CHORUS\"}\n{x_campfire_groove: $chorusGroove}",
         "| D . . . | G . . . |",
         "{end_of_grid}",
     ).joinToString("\n", postfix = "\n")

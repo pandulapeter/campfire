@@ -41,11 +41,15 @@ internal sealed interface EditorCaretContext {
 
     /**
      * The name of a groove ([com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.valueWritten]): the song's own
-     * [grooves] by name, then the built-ins of [meter] (beats and unit; the song's where null). [attribute] is the attribute
-     * the name is the value of, which can be taken off for what it falls back to (a grid's to the song's groove, a sung
-     * part's to its grid's); null in the song's `{x_campfire_backing}`, which nothing stands in for.
+     * [grooves] by name, then the built-ins of [meter] (beats and unit; the song's where null). [scope] is whose groove
+     * line it is, which can be taken out for what it falls back to (a grid's to the song's groove, a sung part's to its
+     * grid's); the song's own, which nothing stands in for, offers none.
      */
-    data class GrooveName(val grooves: List<String>, val meter: Pair<Int, Int>?, val attribute: String? = null) : EditorCaretContext
+    data class GrooveName(
+        val grooves: List<String>,
+        val meter: Pair<Int, Int>?,
+        val scope: ChordProCaretSections.GrooveScope?,
+    ) : EditorCaretContext
 
     /** The grid a sung-over line names: the [names] the song's grids are found by, never the reserved one. */
     data class GridName(val names: List<String>) : EditorCaretContext
@@ -95,33 +99,30 @@ internal fun editorCaretContextOf(text: String, caret: Int, isBackingShown: Bool
     return ChordProGridRows.kindAt(text, caret)?.let(EditorCaretContext::GridRow) ?: EditorCaretContext.Content
 }
 
-private fun backingContextOf(text: String, caret: Int, directive: ChordProCaretDirectives.Directive, part: String?, isInPart: Boolean): EditorCaretContext? {
-    fun grooveName(attribute: String? = null) =
-        EditorCaretContext.GrooveName(ChordProBacking.stylesIn(text).map { it.name }.distinct(), ChordProCaretSections.meterAt(text, caret), attribute)
-    return when (directive.kind) {
-        Kind.BACKING -> grooveName()
-        Kind.GRID_START -> if (isInPart && part == GROOVE_ATTRIBUTE) {
-            grooveName(GROOVE_ATTRIBUTE)
-        } else {
+private fun backingContextOf(text: String, caret: Int, directive: ChordProCaretDirectives.Directive, part: String?, isInPart: Boolean): EditorCaretContext? = when (directive.kind) {
+        Kind.GROOVE -> EditorCaretContext.GrooveName(
+            grooves = ChordProBacking.stylesIn(text).map { it.name }.distinct(),
+            meter = ChordProCaretSections.meterAt(text, caret),
+            scope = ChordProCaretSections.grooveScopeOf(text, directive.line),
+        )
+        Kind.GRID_START -> {
             val grid = ChordProCaretSections.gridAt(text, caret)
             EditorCaretContext.GridStart(isHidden = grid?.isHidden == true, passes = grid?.passes)
         }
         Kind.SUNG_OVER -> when {
             !isInPart -> EditorCaretContext.SungOverLine
-            part == BACKING_ATTRIBUTE -> grooveName(BACKING_ATTRIBUTE)
             part == TIMES_ATTRIBUTE -> EditorCaretContext.Times
-            part == null || part == NAME_ATTRIBUTE -> EditorCaretContext.GridName(
+            part == null || part == LABEL_ATTRIBUTE -> EditorCaretContext.GridName(
                 ChordProSungSections.gridNamesOf(text).entries.sortedBy { it.key }.map { it.value }.filterNot(ChordProSungSections::isReservedName).distinct(),
             )
             else -> EditorCaretContext.SungOverLine
         }
-        Kind.GROOVE -> if (isInPart && part == TIME_ATTRIBUTE) EditorCaretContext.Meter else EditorCaretContext.GrooveLine
+        Kind.GROOVE_START -> if (isInPart && part == TIME_ATTRIBUTE) EditorCaretContext.Meter else EditorCaretContext.GrooveLine
         Kind.TRACK, Kind.FILL -> ChordProCaretTracks.trackAt(text, caret).let { track ->
             EditorCaretContext.TrackLine(instrument = track?.track?.kind, isFill = track?.track?.isFill != false)
         }
         Kind.TIME -> null
     }
-}
 
 /**
  * The chords the Visual pane's chord sheet offers for [chord] (`ChordSuggestions.atLyricPlace`), read of [text] in the
@@ -156,8 +157,6 @@ private fun emptyBracketPlaceOf(text: String, chord: ChordProCaretChords.ChordAt
     return count.coerceAtMost(length)
 }
 
-private const val GROOVE_ATTRIBUTE = "x_campfire_backing"
-private const val BACKING_ATTRIBUTE = "backing"
 private const val TIMES_ATTRIBUTE = "times"
-private const val NAME_ATTRIBUTE = "name"
+private const val LABEL_ATTRIBUTE = "label"
 private const val TIME_ATTRIBUTE = "time"

@@ -19,7 +19,7 @@ class SectionTimeSignatureOpeningTest {
 
     private val text = "{x_campfire_start_of_groove: label=\"Rock\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n" +
         "{start_of_grid: label=\"Verse\"}\n| C . |\n{end_of_grid}\n" +
-        "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Rock\"}\n| F . |\n{end_of_grid}\n"
+        "{start_of_grid: label=\"Chorus\"}\n{x_campfire_groove: Rock}\n| F . |\n{end_of_grid}\n"
 
     @Test
     fun `a meter the section’s groove is not of picked and picked back keeps the groove and its style`() {

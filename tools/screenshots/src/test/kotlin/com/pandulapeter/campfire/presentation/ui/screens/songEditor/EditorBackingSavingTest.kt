@@ -182,7 +182,7 @@ internal class EditorBackingSavingTest {
         val WITH_GRID = """
             {title: $TITLE}
             {artist: Campfire Tests}
-            {x_campfire_backing: boom-chuck}
+            {x_campfire_groove: boom-chuck}
 
             {start_of_grid: label="Verse"}
             | G . . . | C . . . |

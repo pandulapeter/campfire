@@ -22,7 +22,7 @@ internal object BackingFormatV1 {
 {key: G}
 {time: 4/4}
 {tempo: 96}
-{x_campfire_backing: Every token}
+{x_campfire_groove: Every token}
 {x_campfire_start_of_groove: label="Every token" time="4/4" swing="0.6"}
 {x_campfire_track: kick:          x . . . X . . . | x . x . X . . .}
 {x_campfire_fill: kick:           x x X X x x X X}
@@ -37,16 +37,20 @@ internal object BackingFormatV1 {
 {x_campfire_track: keys:  . x x}
 {x_campfire_end_of_groove}
 
-{start_of_grid: label="Intro" x_campfire_backing="Waltz"}
+{start_of_grid: Intro}
+{x_campfire_groove: Waltz}
 | G . . | C . . | D . . | G . . |
 {end_of_grid}
 
-{start_of_grid: label="Chords" x_campfire_backing="boom-chuck" x_campfire_hidden="true"}
+{start_of_grid: Chords}
+{x_campfire_groove: boom-chuck}
+{x_campfire_hidden}
 | G . . . | C . . . |
 {end_of_grid}
 
 {start_of_verse: Verse 1}
-{x_campfire_over: name="Chords" backing="folk" times="2"}
+{x_campfire_over: label="Chords" times="2"}
+{x_campfire_groove: folk}
 [G]Words of the [C]verse
 {end_of_verse}
 
@@ -65,20 +69,26 @@ internal object BackingFormatV1 {
 
     /**
      * What a later version may write that this one reads only in part: an unknown attribute, an unknown token, a modified
-     * token, a group, an unknown instrument, a track's attributes, and an unknown `x_campfire_` directive.
+     * token, a group, an unknown instrument, a track's attributes, an unknown `x_campfire_` directive, and a groove line
+     * in an environment this version plays nothing of.
      */
-    const val LATER = """{x_campfire_backing: Later}
+    const val LATER = """{x_campfire_groove: Later}
 {x_campfire_start_of_groove: label="Later" time="4/4" humanize="0.2"}
 {x_campfire_track: kick:  x . Q . x@60 . X? .}
 {x_campfire_track: hat:   x x (x x x) x x x x x}
 {x_campfire_track: sitar: R . . . 5 . . .}
 {x_campfire_track: bass:  R . . . 5 . . . ; octave="-1" volume="0.8"}
 {x_campfire_end_of_groove}
-{x_campfire_future: name="Later" backing="Later"}
+{x_campfire_future: label="Later"}
 
 {start_of_grid}
 | G . . . |
 {end_of_grid}
+
+{start_of_tab}
+{x_campfire_groove: Later}
+e|--0--|
+{end_of_tab}
 """
 
     /** A groove naming a feature this version does not know: read only, played as the automatic groove. */

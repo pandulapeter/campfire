@@ -25,7 +25,7 @@ class ChordProBackingTest {
 
     private val song = """
         {title: Song}
-        {x_campfire_backing: Driving rock}
+        {x_campfire_groove: Driving rock}
         {x_campfire_start_of_groove: label="Driving rock" time="4/4"}
         {x_campfire_track: kick:          x . . . x . x .}
         {x_campfire_track: # the bass walks}
@@ -79,8 +79,8 @@ class ChordProBackingTest {
         val quoted = ChordProBacking.styleIn("{x_campfire_start_of_groove: label = \"Rock\" time = \"3/4\"}\n{x_campfire_track: kick: x}", "Rock")
         assertEquals(3 to 4, quoted?.let { it.beats to it.unit })
         listOf("6=8 feel", "Rock = Pop", "Driving rock", "time=3/4").forEach { name ->
-            val text = "{x_campfire_backing: $name}\n{x_campfire_start_of_groove: $name}\n{x_campfire_track: kick: x}"
-            val style = ChordProBacking.styleIn(text, ChordProBacking.styleNameOf(ChordProParser.parse(text).metadata)!!)
+            val text = "{x_campfire_groove: $name}\n{x_campfire_start_of_groove: $name}\n{x_campfire_track: kick: x}"
+            val style = ChordProBacking.styleIn(text, ChordProBacking.styleNameOf(ChordProParser.parse(text))!!)
             assertEquals(name to (4 to 4), style?.let { it.name to (it.beats to it.unit) }, name)
         }
     }
@@ -272,9 +272,9 @@ class ChordProBackingTest {
     @Test
     fun `a new style goes after every directive the song opens with and the line naming it among them`() {
         val style = BackingStyle("Waltz", listOf(BackingTrack(null, "kick", steps(listOf(Hit(false), Rest, Rest)))), beats = 3)
-        val text = "{title: A}\n{x_campfire_backing: Waltz}\n{artist: B}\n\n[G]Words\n"
+        val text = "{title: A}\n{x_campfire_groove: Waltz}\n{artist: B}\n\n[G]Words\n"
         assertEquals(
-            "{title: A}\n{x_campfire_backing: Waltz}\n{artist: B}\n${ChordProBacking.linesOf(style).joinToString("\n")}\n\n[G]Words\n",
+            "{title: A}\n{x_campfire_groove: Waltz}\n{artist: B}\n${ChordProBacking.linesOf(style).joinToString("\n")}\n\n[G]Words\n",
             ChordProBacking.withStyle(text, style),
         )
     }
@@ -291,7 +291,7 @@ class ChordProBackingTest {
     @Test
     fun `a new style never takes the tracks of another`() {
         val style = BackingStyle("B", listOf(BackingTrack(null, "pad", steps(listOf(Sustain)))))
-        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_backing: A}\n{x_campfire_track: kick: x}\n[G]Words"
+        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_groove: A}\n{x_campfire_track: kick: x}\n[G]Words"
         val written = ChordProBacking.withStyle(text, style)
         assertEquals(listOf(listOf("kick"), listOf("pad")), listOf("A", "B").map { name -> ChordProBacking.styleIn(written, name)!!.tracks.map { it.instrument } })
         val orphan = "{title: A}\n\n[G]Words\n{x_campfire_track: kick: x}"

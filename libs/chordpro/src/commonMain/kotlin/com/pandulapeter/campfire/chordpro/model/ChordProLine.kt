@@ -110,7 +110,7 @@ public sealed interface ChordProLine {
         /** The line's place among the lines of its grid environment, from 0, strum rows counted and blank lines not. */
         val line: Int = 0,
         /**
-         * Whether its `{start_of_grid}` says `x_campfire_hidden="true"`, on every line of it: a progression a lyric section
+         * Whether an `{x_campfire_hidden}` line inside its block hides it, on every line of it: a progression a lyric section
          * is sung over, neither drawn nor played at its own place.
          */
         val isHidden: Boolean = false,

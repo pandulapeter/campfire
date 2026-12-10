@@ -60,7 +60,7 @@ class SongBackingTextTest {
 
     @Test
     fun `a built in named by id opens as a copy and is saved by its id alone when unchanged`() {
-        val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}", "", "Words")
+        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}", "", "Words")
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         assertEquals(folk.normalized(), BackingDraftText.styleOf(opened))
         assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
@@ -68,7 +68,7 @@ class SongBackingTextTest {
 
     @Test
     fun `an edited copy of a built in is saved as a style of the song’s own`() {
-        val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
+        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         val edited = BackingDraftText.withEditedStyle(opened, folk.copy(tracks = folk.tracks.take(1)))
         val saved = SongBackingText.savedTextOf(edited, builtIns, SongBackingText.builtInCopiesOf(song, builtIns))
@@ -81,7 +81,7 @@ class SongBackingTextTest {
         val song = text(
             "{title: Song}", "",
             "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
-            "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"folk\"}", "| C . . . |", "{end_of_grid}",
+            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: folk}", "| C . . . |", "{end_of_grid}",
         )
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(opened))
@@ -91,7 +91,7 @@ class SongBackingTextTest {
 
     @Test
     fun `a copy of a built in holding what this version cannot read is never saved by the id alone`() {
-        val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
+        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         val later = opened.replace("time=\"4/4\"", "time=\"4/4\" humanize=\"0.2\"")
         assertEquals(later, SongBackingText.savedTextOf(later, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
@@ -123,7 +123,7 @@ class SongBackingTextTest {
 
     @Test
     fun `a section given a built in the song names by id is named by that id alone`() {
-        val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}")
+        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}")
         val picked = SongBackingText.withSectionGroove(song, environment = 0, groove = "folk")
         assertEquals(listOf("folk"), ChordProGridSections.groovesOf(picked))
         assertFalse("x_campfire_start_of_groove" in picked)
@@ -140,7 +140,7 @@ class SongBackingTextTest {
 
     @Test
     fun `a groove removed is gone from the file and every section naming it plays the song’s groove`() {
-        val song = withFolk("{title: Song}", "{x_campfire_backing: Folk}", "", "{start_of_grid: label=\"Verse\" x_campfire_backing=\"Folk\"}", "| G . . . |", "{end_of_grid}", "", "{x_campfire_over: name=\"Verse\" backing=\"Folk\"}", "[G]Words")
+        val song = withFolk("{title: Song}", "{x_campfire_groove: Folk}", "", "{start_of_grid: label=\"Verse\"}", "{x_campfire_groove: Folk}", "| G . . . |", "{end_of_grid}", "", "{x_campfire_over: label=\"Verse\"}", "{x_campfire_groove: Folk}", "[G]Words")
         val removed = BackingDraftText.withGrooveRemoved(song, "Folk")
         assertEquals(null, ChordProBacking.styleIn(removed, "Folk"))
         assertEquals(listOf(null), ChordProGridSections.groovesOf(removed))
@@ -159,13 +159,13 @@ class SongBackingTextTest {
     }
 
     @Test
-    fun `a sung section’s groove is written into its directive and its block stays when nothing plays it`() {
+    fun `a sung section’s groove is written after its directive and its block stays when nothing plays it`() {
         val song = withFolk("{title: Song}", "", "{start_of_grid: Intro}", "| G . . . |", "{end_of_grid}", "", "{x_campfire_over: Intro}", "[G]Words")
         val picked = SongBackingText.withSungGroove(song, sung = 0, groove = "Folk")
         assertEquals(listOf("Folk"), ChordProSungSections.groovesOf(picked))
         assertEquals(folk.normalized(), BackingDraftReading(picked).grooveNamed("Folk"))
         val builtIn = SongBackingText.withSungGroove(song, sung = 0, groove = "folk")
-        assertTrue("{x_campfire_over: name=\"Intro\" backing=\"folk\"}" in builtIn)
+        assertTrue("{x_campfire_over: Intro}\n{x_campfire_groove: folk}" in builtIn, builtIn)
         val cleared = SongBackingText.withSungGroove(picked, sung = 0, groove = null)
         assertEquals(folk.normalized(), BackingDraftReading(cleared).grooveNamed("Folk"))
     }
@@ -198,7 +198,7 @@ class SongBackingTextTest {
     fun `a built in named by id beside a block of its title is opened as a copy named apart and saved by its id again`() {
         val own = folk.copy(swing = 30)
         val song = ChordProBacking.withStyle(
-            text("{title: Song}", "{x_campfire_backing: Folk}", "", "{start_of_grid: label=\"Verse\" x_campfire_backing=\"folk\"}", "| G . . . |", "{end_of_grid}"),
+            text("{title: Song}", "{x_campfire_groove: Folk}", "", "{start_of_grid: label=\"Verse\"}", "{x_campfire_groove: folk}", "| G . . . |", "{end_of_grid}"),
             own.normalized(),
         )
         val copies = SongBackingText.builtInCopiesOf(song, builtIns)

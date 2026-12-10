@@ -120,8 +120,8 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
         SHADOWED_GRID,
 
         /**
-         * A groove's name (the name) where a line names one to play (the `{x_campfire_backing}` line, a grid's or a sung
-         * section's groove) that is neither a groove of the text's own nor one the caller knows (a built-in's id): the
+         * A groove's name (the name) where a line names one to play (any `{x_campfire_groove}` line: the song's, a grid's, or
+         * a sung section's) that is neither a groove of the text's own nor one the caller knows (a built-in's id): the
          * automatic groove plays in its place.
          */
         UNKNOWN_GROOVE,

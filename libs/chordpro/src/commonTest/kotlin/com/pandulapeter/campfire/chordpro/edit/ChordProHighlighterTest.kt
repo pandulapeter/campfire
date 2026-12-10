@@ -339,25 +339,29 @@ class ChordProHighlighterTest {
     fun `a groove’s name is told apart wherever a line names one`() {
         fun grooveNames(text: String) = spans(text).filter { it.first == TokenType.GROOVE_NAME }.map { it.second }
         assertEquals(
-            listOf(TokenType.DIRECTIVE_NAME to "{x_campfire_backing:", TokenType.DIRECTIVE_VALUE to " ", TokenType.GROOVE_NAME to "Riff", TokenType.DIRECTIVE_NAME to "}"),
-            spans("{x_campfire_backing: Riff}"),
+            listOf(TokenType.DIRECTIVE_NAME to "{x_campfire_groove:", TokenType.DIRECTIVE_VALUE to " ", TokenType.GROOVE_NAME to "Riff", TokenType.DIRECTIVE_NAME to "}"),
+            spans("{x_campfire_groove: Riff}"),
         )
-        assertEquals(listOf("Driving rock"), grooveNames("{meta: x_campfire_backing Driving rock}"))
+        assertEquals(listOf("Driving rock"), grooveNames("{start_of_abc}\n{x_campfire_groove: Driving rock}\n{end_of_abc}"))
         assertEquals(listOf("Riff"), grooveNames("{x_campfire_start_of_groove: label=\"Riff\" time=\"4/4\"}"))
         assertEquals(listOf("Riff"), grooveNames("{x_campfire_start_of_groove: time=\"4/4\" label=Riff}"))
         assertEquals(listOf("6=8 feel"), grooveNames("{x_campfire_start_of_groove: 6=8 feel}"))
-        assertEquals(listOf("Funk"), grooveNames("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"))
-        assertEquals(listOf("folk"), grooveNames("{x_campfire_over: name=\"Chorus\" backing=\"folk\" times=\"2\"}"))
+        assertEquals(listOf("Funk"), grooveNames("{start_of_grid: label=\"Chorus\"}\n{x_campfire_groove: Funk}"))
+        assertEquals(listOf("folk"), grooveNames("{x_campfire_over: label=\"Chorus\" times=\"2\"}\n{x_campfire_groove: folk}"))
     }
 
     @Test
     fun `the name of a section or a grid is never a groove’s`() {
         listOf(
             "{x_campfire_over: Riff}",
-            "{x_campfire_over: name=\"Riff\"}",
+            "{x_campfire_over: label=\"Riff\"}",
             "{start_of_grid: Riff}",
             "{start_of_verse: backing=\"Riff\"}",
-            "{x_campfire_backing}",
+            "{start_of_grid: x_campfire_backing=\"Riff\"}",
+            "{x_campfire_over: label=\"Verse\" backing=\"Riff\"}",
+            "{x_campfire_backing: Riff}",
+            "{meta: x_campfire_groove Riff}",
+            "{x_campfire_groove}",
             "{meta: composer Riff}",
         ).forEach { text -> assertFalse(spans(text).any { it.first == TokenType.GROOVE_NAME }, text) }
     }

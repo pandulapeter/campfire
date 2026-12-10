@@ -74,7 +74,7 @@ data class SongGridBacking(
 data class SongHeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val index: Int = 0, val occurrence: Int = 0)
 
 /**
- * The groove one grid plays, as it plays it (`backingLoopOf`): its own where its start line names one that is there and
+ * The groove one grid plays, as it plays it (`backingLoopOf`): its own where its groove line names one that is there and
  * fits its meter ([isOwn]), else the song's where that fits it, else the automatic one ([name] null).
  *
  * @param name The groove's name as the picker lists it: a built-in's by its style's name, not its stored id.
@@ -113,7 +113,7 @@ fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<Stri
             else -> null
         }
     }
-    fun songsIn(timeSignature: TimeSignature) = resolved(ChordProBacking.styleNameOf(song.metadata), timeSignature)?.copy(isOwn = false)
+    fun songsIn(timeSignature: TimeSignature) = resolved(ChordProBacking.styleNameOf(song), timeSignature)?.copy(isOwn = false)
         ?: SongGridGroove(name = null, isOwn = false, style = null, origin = null)
     val sectionGrooves = ChordProGridSections.groovesOf(text)
     val meterOf = { environment: Int -> timeSignatures[environment] ?: TimeSignature.COMMON_TIME }

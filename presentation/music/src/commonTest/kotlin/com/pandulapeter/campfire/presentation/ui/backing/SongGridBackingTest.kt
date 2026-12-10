@@ -43,9 +43,9 @@ class SongGridBackingTest {
     @Test
     fun `each grid plays its own groove - else the song’s - else the automatic one`() {
         val song = text(
-            "{title: Song}", "{x_campfire_backing: folk}", "",
+            "{title: Song}", "{x_campfire_groove: folk}", "",
             "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
-            "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"folk\"}", "| C . . . |", "{end_of_grid}",
+            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: folk}", "| C . . . |", "{end_of_grid}",
         )
         val grooves = backingOf(song)!!.grooves
         assertEquals(SongGridGroove(name = "Folk", isOwn = false, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), grooves[0])
@@ -56,7 +56,7 @@ class SongGridBackingTest {
 
     @Test
     fun `a built in is named by its id until the built ins are read`() {
-        val song = text("{title: Song}", "", "{start_of_grid: x_campfire_backing=\"folk\"}", "| G . . . |", "{end_of_grid}")
+        val song = text("{title: Song}", "", "{start_of_grid}", "{x_campfire_groove: folk}", "| G . . . |", "{end_of_grid}")
         assertEquals("folk", backingOf(song, builtIns = null)!!.grooves[0]?.name)
     }
 
@@ -90,11 +90,11 @@ class SongGridBackingTest {
     @Test
     fun `a sung section plays its grid at its place and lights only there`() {
         val song = text(
-            "{title: Song}", "{x_campfire_backing: folk}", "",
-            "{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}", "| G . . . | D . . . |", "{end_of_grid}", "",
+            "{title: Song}", "{x_campfire_groove: folk}", "",
+            "{start_of_grid: label=\"Intro\"}", "{x_campfire_hidden}", "| G . . . | D . . . |", "{end_of_grid}", "",
             "{start_of_grid: Outro}", "| C . . . |", "{end_of_grid}", "",
             "{x_campfire_over: Intro}", "[G]One", "",
-            "{x_campfire_over: name=\"Intro\" backing=\"folk\"}", "[G]Two",
+            "{x_campfire_over: label=\"Intro\"}", "{x_campfire_groove: folk}", "[G]Two",
         )
         val backing = backingOf(song)!!
         assertEquals(SongHeardBar(environment = 1, line = 0, bar = 0), backing.heardAt(0))

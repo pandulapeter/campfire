@@ -37,7 +37,7 @@ public data class PlayableGrid(
      * sounds is its bars, silent.
      */
     val bars: List<GridPlayedBar>,
-    /** Whether its start line hides it ([ChordProLine.Grid.isHidden]): it plays only where a lyric section is sung over it. */
+    /** Whether an `{x_campfire_hidden}` line hides it ([ChordProLine.Grid.isHidden]): it plays only where a lyric section is sung over it. */
     val isHidden: Boolean = false,
     /**
      * The bars of one pass of the grid, what a lyric section sung over it plays per `times`: the first of the passes its

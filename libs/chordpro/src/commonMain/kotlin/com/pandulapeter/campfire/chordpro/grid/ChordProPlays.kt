@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * @param sung The [com.pandulapeter.campfire.chordpro.model.SungOver.ordinal] of the section sung over [grid], or null for
  *   a grid played where it is written. With [PlayableGrid.environment] it names the play, so a grid played twice lights
  *   only where it is heard.
- * @param groove The groove the section's directive names (`backing`), or null where it names none or [sung] is null.
+ * @param groove The groove the section's groove line names, or null where it names none or [sung] is null.
  * @param times How many passes of [grid] ([PlayableGrid.pass]) play here in a row ([ChordProPlays.timesOf]), 1 for a grid
  *   at its place, which plays as written, every pass of it.
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the

@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
-import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.backing.GrooveLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
@@ -28,7 +28,7 @@ public object ChordProChartCopy {
      * `{key}`, as the summary the caller has already read gives it, so that the text is not read for it again), the `{tempo}` and `{time}` in force at its first grid, then every grid holding a line in the order
      * the text writes them, each as written (its label, and whatever stands among its lines, kept), after the `{tempo}`
      * and `{time}` lines standing between it and the grid before it, so that it plays at the tempo and in the meter it
-     * did. Each is shown (`x_campfire_hidden` taken out) and plays the copy's own groove (`x_campfire_backing` taken out);
+     * did. Each is shown and plays the copy's own groove (its `{x_campfire_hidden}` and groove lines taken out);
      * a grid left open is closed. Nothing else is copied: no lyric, no `{x_campfire_over}`, no groove of the song's own.
      * The text as written: chord names are never moved.
      */
@@ -48,18 +48,13 @@ public object ChordProChartCopy {
         spans.forEach { span ->
             if (written.isNotEmpty()) written += ""
             timingLines.filter { it.index > previousEnd && it.index < span.start }.forEach { written += it.writtenLines }
-            written += shownStartLine(span)
-            written += lines.subList(span.start + span.startLineCount, span.end + 1)
+            val dropped = span.directives.filter { GrooveLines.isGrooveLine(it) || GridSectionHiding.isHidingLine(it) }
+                .flatMap { it.index until it.index + it.writtenLines.size }
+                .toSet()
+            written += (span.start..span.end).filter { it !in dropped }.map(lines::get)
             if (!span.isClosed) written += "{end_of_grid}"
             previousEnd = span.end
         }
         return written.joinToString(separator = "\n", postfix = "\n")
-    }
-
-    /** The start line of [span] showing its grid and naming no groove, every other thing it says kept. */
-    private fun shownStartLine(span: GridEnvironmentSpan): String {
-        val withoutGroove = GridSectionGrooves.directiveOf(span.directiveName, span.directiveValue, groove = null)
-        val value = ChordProDirectives.matchDirective(withoutGroove)?.value
-        return GridSectionHiding.directiveOf(span.directiveName, value, isHidden = false)
     }
 }

@@ -38,7 +38,7 @@ class BackingDraftAreasTest {
         BackingDraftText.withStyle(starting, pad),
         BackingDraftText.withStyle(BackingDraftText.withSectionGroove(starting, environment = 0, style = pad), folk.copy(name = "Waltz")),
         BackingDraftText.withNewGroove(starting, name = "New"),
-        "{key: G}\n{tempo: 120}\n{time: 4/4}\n{x_campfire_backing: folk}\n\n{start_of_grid}\n${BackingDraftText.STARTING_GRID}\n{end_of_grid}\n",
+        "{key: G}\n{tempo: 120}\n{time: 4/4}\n{x_campfire_groove: folk}\n\n{start_of_grid}\n${BackingDraftText.STARTING_GRID}\n{end_of_grid}\n",
     )
 
     @Test
@@ -58,8 +58,8 @@ class BackingDraftAreasTest {
     fun `the groove area holds the groove lines and the chart area every other line`() {
         val areas = BackingDraftAreas.split(starting)
         assertTrue(areas.groove.lines().all { it.startsWith("{x_campfire_start_of_groove") || it.startsWith("{x_campfire_track") || it.startsWith("{x_campfire_end_of_groove") })
-        assertTrue(areas.chart.startsWith("{key: G}\n{tempo: 120}\n{time: 4/4}\n{x_campfire_backing: Folk}\n\n{start_of_grid}"))
-        assertTrue("_groove" !in areas.chart && "x_campfire_track" !in areas.chart)
+        assertTrue(areas.chart.startsWith("{key: G}\n{tempo: 120}\n{time: 4/4}\n{x_campfire_groove: Folk}\n\n{start_of_grid}"))
+        assertTrue("_of_groove" !in areas.chart && "x_campfire_track" !in areas.chart)
     }
 
     @Test

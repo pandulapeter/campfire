@@ -181,7 +181,7 @@ class ChordProGridSectionsTest {
         assertEquals("{start_of_grid: label=\"Chorus\"}", relabel("{start_of_grid: label=\"Verse\"}"))
         assertEquals("{start_of_grid: shape=\"4x4\" label=\"Chorus\"}", relabel("{start_of_grid: shape=\"4x4\"}"))
         assertEquals("{start_of_grid: shape=\"4x2\" label=\"Chorus\"}", relabel("{start_of_grid: 4x2}"))
-        assertEquals("{start_of_grid: x_campfire_backing=\"Funk\" label=\"Chorus\"}", relabel("{start_of_grid: x_campfire_backing=\"Funk\"}"))
+        assertEquals("{start_of_grid: cc=\"red\" label=\"Chorus\"}", relabel("{start_of_grid: cc=\"red\"}"))
     }
 
     @Test
@@ -401,17 +401,39 @@ class ChordProGridSectionsTest {
 
     @Test
     fun `an attribute the start line holds beside the label travels with its section through every edit`() {
-        val start = "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"
+        val start = "{start_of_grid: label=\"Chorus\" cc=\"red\"}"
         val text = text("{start_of_grid: label=\"Verse\"}", "| G |", "{end_of_grid}", "", start, "| D |", "{end_of_grid}", "", "{sog: Bridge}", "| Em |", "{eog}")
         assertEquals("Chorus", ChordProGridSections.sectionsOf(text)[1].label)
         val relabelled = ChordProGridSections.withLabel(text, 1, "Refrain")
-        assertEquals(text.replace(start, "{start_of_grid: label=\"Refrain\" x_campfire_backing=\"Funk\"}"), relabelled)
+        assertEquals(text.replace(start, "{start_of_grid: label=\"Refrain\" cc=\"red\"}"), relabelled)
         assertEquals(start, ChordProGridSections.withPasses(text, 1, 2).lines()[4])
         assertEquals(start, ChordProGridSections.withBarAppended(text, 1, listOf(listOf("A"))).lines()[4])
         assertEquals(2, ChordProGridSections.withSectionDuplicated(text, 1).lines().count { it == start })
         val moved = ChordProGridSections.withSectionMoved(text, 1, -1).lines()
         assertEquals(listOf(start, "| D |"), moved.subList(0, 2))
         assertEquals(start, ChordProGridSections.withSectionRemoved(text, 0).lines()[0])
+    }
+
+    @Test
+    fun `a section’s groove and hiding lines stay after its start line through every edit`() {
+        val own = listOf("{x_campfire_groove: Funk}", "{x_campfire_hidden}")
+        val text = text("{start_of_grid: Verse}", "| G |", "{end_of_grid}", "", "{start_of_grid: Chorus}", *own.toTypedArray(), "| D |", "{end_of_grid}")
+        fun ownOf(edited: String, environment: Int) = ChordProGridSections.sectionsOf(edited)[environment].let { it.groove to it.isHidden }
+        listOf(
+            ChordProGridSections.withLabel(text, 1, "Refrain"),
+            ChordProGridSections.withLabel(text, 1, null),
+            ChordProGridSections.withPasses(text, 1, 3),
+            ChordProGridSections.withBarAppended(text, 1, listOf(listOf("A"))),
+            ChordProGridSections.withSectionDuplicated(text, 1),
+        ).forEach { edited ->
+            val start = edited.lines().indexOfLast { it.startsWith("{start_of_grid") }
+            assertEquals(own, edited.lines().subList(start + 1, start + 3), edited)
+            assertEquals("Funk" to true, ownOf(edited, 1), edited)
+        }
+        val moved = ChordProGridSections.withSectionMoved(text, 1, -1)
+        assertEquals(listOf("{start_of_grid: Chorus}") + own, moved.lines().take(3))
+        assertEquals("Funk" to true, ownOf(moved, 0))
+        assertEquals("Funk" to true, ownOf(ChordProGridSections.withSectionRemoved(text, 0), 0))
     }
 
     @Test

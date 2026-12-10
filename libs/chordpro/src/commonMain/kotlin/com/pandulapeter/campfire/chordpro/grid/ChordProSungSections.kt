@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingEdit
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
+import com.pandulapeter.campfire.chordpro.backing.GrooveLines
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
@@ -20,13 +21,14 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
 
 /**
- * A text's lyric sections and the `{x_campfire_over}` each is sung over, read and edited. A directive belongs to the
- * section it stands in, else to the next one opened, so a section's own is written as its first line (after its
- * `{start_of_…}`), or as the line heading an unnamed paragraph. Every edit keeps every line it does not touch.
+ * A text's lyric sections, the `{x_campfire_over}` each is sung over, and the `{x_campfire_groove}` each plays it in,
+ * read and edited. A directive belongs to the section it stands in, else to the next one opened, so a section's own is
+ * written as its first line (after its `{start_of_…}`), or as the line heading an unnamed paragraph; a groove line goes
+ * directly after the section's `{x_campfire_over}`, where a groove line still heads a paragraph, else as its first line.
+ * Every edit keeps every line it does not touch.
  */
 public object ChordProSungSections {
 
@@ -110,10 +112,10 @@ public object ChordProSungSections {
     /**
      * [text] with the section [section] ([LyricSection.section]) sung over the grid named [name] in [groove] (none where
      * null or blank), played [times] passes (1 to 16; none written where null, as many as its chords take): its directive
-     * rewritten where it
-     * stands, every other attribute kept, else written as its first line or heading its paragraph; or with no directive
-     * where [name] is null or blank, which a hidden grid's label may then bind ([withoutBacking] keeps it from that). A
-     * second directive of the section goes.
+     * rewritten where it stands, every other attribute kept, else written as its first line or heading its paragraph, and
+     * its groove line written as [withSectionGroove] writes one; or with no directive and no groove line where [name] is
+     * null or blank, which a hidden grid's label may then bind ([withoutBacking] keeps it from that). A second directive of
+     * the section goes.
      */
     public fun withSungOver(text: String, section: Int, name: String?, groove: String?, times: Int?): String {
         val group = Reading(text).groups.getOrNull(section) ?: return text
@@ -122,14 +124,62 @@ public object ChordProSungSections {
         val edit = BackingEdit()
         val kept = group.directiveLine.takeIf { wanted != null }
         group.directiveLines.filter { it != kept }.forEach { index -> lines[index]?.let { edit.replace(it, newLine = null) } }
-        if (wanted != null) {
-            val line = kept?.let(lines::get)
-            if (line == null) {
-                edit.insert(group.insertAt, listOf(SungOverDirectives.lineOf(wanted, groove, times)))
-            } else {
-                val written = SungOverDirectives.lineOf(wanted, groove, times, line.directive?.value)
-                if (written != line.raw.trim()) edit.replace(line, written)
-            }
+        if (wanted == null) {
+            group.grooveLines.forEach { index -> lines[index]?.let { edit.replace(it, newLine = null) } }
+            return edit.applyTo(text)
+        }
+        val line = kept?.let(lines::get)
+        val over = if (line == null) {
+            SungOverDirectives.lineOf(wanted, times)
+        } else {
+            SungOverDirectives.lineOf(wanted, times, line.directive?.value).takeIf { it != line.raw.trim() }?.also { edit.replace(line, it) }
+        }
+        val newGroove = writeGroove(edit, group, lines, groove, overLine = line)
+        if (line == null) edit.insert(group.insertAt, listOfNotNull(over, newGroove))
+        return edit.applyTo(text)
+    }
+
+    /**
+     * Writes into [edit] the section [group] (its [lines] by index) playing [groove], or its grid's where that is null or
+     * blank: its first groove line naming something (else its first) rewritten where it stands and every other one taken
+     * out, or a new one written directly after [overLine]. Where the section has neither, the new line is given back for
+     * the caller to place.
+     */
+    private fun writeGroove(
+        edit: BackingEdit,
+        group: SectionGroup,
+        lines: Map<Int, ChordProLineScanner.ScannedLine>,
+        groove: String?,
+        overLine: ChordProLineScanner.ScannedLine?,
+    ): String? {
+        val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
+        val written = group.grooveLines.mapNotNull(lines::get)
+        val kept = wanted?.let { written.firstOrNull { GrooveLines.nameOn(it) != null } ?: written.firstOrNull() }
+        written.filter { it != kept }.forEach { edit.replace(it, newLine = null) }
+        val newLine = wanted?.let(GrooveLines::lineOf) ?: return null
+        when {
+            kept != null -> if (GrooveLines.nameOn(kept) != wanted) edit.replace(kept, kept.raw.takeWhile { it.isWhitespace() } + newLine)
+            overLine != null -> edit.insert(overLine.index + overLine.writtenLines.size, listOf(newLine))
+            else -> return newLine
+        }
+        return null
+    }
+
+    /**
+     * [text] with the section [section] ([LyricSection.section]) playing [groove] over its grid, or its grid's where that is
+     * null or blank ([writeGroove]), its `{x_campfire_over}` as it was: a section a hidden grid's label binds stays bound,
+     * as a groove line is no directive of it. A section with no `{x_campfire_over}` gets a new groove line as its first
+     * line; a paragraph, which has no line of its own to write it after, after its first line, since a groove line
+     * heading it with no `{x_campfire_over}` would be the song's.
+     */
+    private fun withSectionGroove(text: String, section: Int, groove: String?): String {
+        val group = Reading(text).groups.getOrNull(section) ?: return text
+        val lines = ChordProLineScanner.read(text).associateBy { it.index }
+        val edit = BackingEdit()
+        val overLine = (group.directiveLine ?: group.directiveLines.firstOrNull())?.let(lines::get)
+        writeGroove(edit, group, lines, groove, overLine)?.let { newLine ->
+            val at = if (group.isParagraph) lines[group.startLine]?.let { it.index + it.writtenLines.size } else null
+            edit.insert(at ?: group.insertAt, listOf(newLine))
         }
         return edit.applyTo(text)
     }
@@ -148,8 +198,8 @@ public object ChordProSungSections {
 
     /**
      * [text] with the section whose directive is [ordinal] ([com.pandulapeter.campfire.chordpro.model.SungOver.ordinal])
-     * sung in [groove], or in its grid's where that is null or blank: its `backing` written, the name and every other
-     * attribute kept. Unchanged where no directive has that ordinal.
+     * sung in [groove], or in its grid's where that is null or blank: its groove line written or taken out
+     * ([withSectionGroove]), its `{x_campfire_over}` as it was. Unchanged where no section has that ordinal.
      */
     public fun withSungGroove(text: String, ordinal: Int, groove: String?): String {
         val reading = Reading(text)
@@ -157,7 +207,7 @@ public object ChordProSungSections {
         val sungOver = reading.groups[index].sungOver ?: return text
         val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
         if (sungOver.groove == wanted) return text
-        return withSungOver(text, index, sungOver.name, wanted, sungOver.times)
+        return withSectionGroove(text, index, wanted)
     }
 
     /**
@@ -192,24 +242,10 @@ public object ChordProSungSections {
     public fun isReservedName(name: String?): Boolean = SungOverDirectives.isReserved(name)
 
     /**
-     * The groove every `{x_campfire_over}` of [text] names, in order, each once: grooves a section plays, which a groove
-     * nothing plays any longer is not.
+     * The groove every lyric section of [text] names in its own groove line, in order, each once: grooves a section plays,
+     * which a groove nothing plays any longer is not.
      */
-    public fun groovesOf(text: String): List<String> = ChordProLineScanner.read(text)
-        .mapNotNull { line -> line.barsDirective()?.let { SungOverDirectives.read(it.value)?.groove } }
-        .distinct()
-        .toList()
-
-    /** [text] with every directive naming the groove [from] naming [to] instead, or none where that is null. */
-    internal fun withGroovesRenamed(text: String, from: String, to: String?): String {
-        val edit = BackingEdit()
-        ChordProLineScanner.read(text).forEach { line ->
-            val directive = line.barsDirective() ?: return@forEach
-            val value = SungOverDirectives.read(directive.value) ?: return@forEach
-            if (value.groove == from) edit.replace(line, SungOverDirectives.lineOf(value.name, to, value.times, directive.value))
-        }
-        return edit.applyTo(text)
-    }
+    public fun groovesOf(text: String): List<String> = ChordProParser.readAsWritten(text).groups.mapNotNull { it.groove }.distinct()
 
     /**
      * [edited], what an edit of the grid [environment] made of [text], with every section that was sung over that grid
@@ -231,9 +267,6 @@ public object ChordProSungSections {
             if (SungOverDirectives.matches(sungOver.name, name)) written else withSungOver(written, index, name, sungOver.groove, sungOver.times)
         }
     }
-
-    private fun ChordProLineScanner.ScannedLine.barsDirective() =
-        directive?.takeIf { !isSourceComment && !isDelegated && it.name == ChordProVocabulary.OVER }
 
     /** [text] parsed once, in the app's chord notation, with its sections as the file writes each once. */
     private class Reading(text: String) {

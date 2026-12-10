@@ -44,7 +44,7 @@ class BackingStyleDrawingTest {
     @Test
     fun `a backing style is never drawn - with chords or lyrics only`() {
         val plain = "{title: Song}\n\n{sov}\n[Am]One\n[G]Two\n{eov}\n\n[C]Three"
-        val withStyle = "{title: Song}\n{x_campfire_backing: Am groove}\n$style\n\n{sov}\n[Am]One\n$style\n[G]Two\n{eov}\n\n[C]Three\n$style"
+        val withStyle = "{title: Song}\n{x_campfire_groove: Am groove}\n$style\n\n{sov}\n[Am]One\n$style\n[G]Two\n{eov}\n\n[C]Three\n$style"
         listOf(true, false).forEach { shouldShowChords ->
             assertEquals(sectionsOf(plain, shouldShowChords), sectionsOf(withStyle, shouldShowChords))
         }

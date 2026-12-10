@@ -102,11 +102,12 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 
 - **Nothing new is needed in the file**: the tune is the source, its `M:`, `L:`, `K:`, notes, and chord symbols say
   everything. Two existing stored values reach it:
-  - **Its groove**: `x_campfire_backing="…"` on `{start_of_abc}`, as on `{start_of_grid}`, written by the same groove
-    chip; absent, the song's groove plays. ChordPro hands a delegate only the environment's body, so abc2svg never sees
-    it; another ChordPro program's reading of an unknown attribute on the start line is as unchecked as the grid's.
-  - **Sung over a tune** (if in v1, below): `{x_campfire_over: <name>}`, `times` and `backing` included, the name being
-    the tune's `{start_of_abc: label=…}`, else its first `T:`. **A grid answering to the name wins**, so no file already
+  - **Its groove**: a `{x_campfire_groove: …}` line inside the block, as the first line after `{start_of_abc}`, as in a
+    grid, written by the same groove chip; absent, the song's groove plays. It is already a reference wherever it stands
+    (`BACKING_FORMAT.md`), so a rename or a removal reaches it today. A directive with a colon is a directive inside a
+    delegated environment, so the parser keeps it out of the tune's lines and abc2svg never sees it.
+  - **Sung over a tune** (if in v1, below): `{x_campfire_over: <label>}`, `times` included, with its own groove line,
+    the label being the tune's `{start_of_abc: label=…}`, else its first `T:`. **A grid answering to the name wins**, so no file already
     written changes what it plays.
 - An older version, or another program, draws the tune and plays nothing of it: it plays less and loses nothing. The
   Backing tracks switch hides the chips and the melody row as it hides the rest.

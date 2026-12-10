@@ -29,7 +29,7 @@ data class SongGroove(val name: String, val title: String)
  */
 fun songGroovesOf(text: String, builtIns: List<Pair<String, BackingStyle>>, timeSignature: TimeSignature): List<SongGroove> {
     val reading = BackingDraftReading(text)
-    val songs = ChordProBacking.styleNameOf(reading.song.metadata)
+    val songs = ChordProBacking.styleNameOf(reading.song)
     val own = ChordProBacking.stylesIn(text).filter { it.name != songs && it.fits(timeSignature) }
     val ownNames = own.map { it.name }.toSet()
     val copies = SongBackingText.builtInCopiesOf(text, builtIns)
@@ -40,11 +40,11 @@ fun songGroovesOf(text: String, builtIns: List<Pair<String, BackingStyle>>, time
 }
 
 /**
- * The groove the song [text] plays by its own `{x_campfire_backing}`, as [songGroovesOf] names one (a built-in by the
+ * The groove the song [text] plays by its own `{x_campfire_groove}`, as [songGroovesOf] names one (a built-in by the
  * name of its copy, through [builtIns]), or null where it plays the automatic style.
  */
 fun songsGrooveOf(text: String, builtIns: List<Pair<String, BackingStyle>>): SongGroove? {
-    val name = ChordProBacking.styleNameOf(BackingDraftReading(text).song.metadata) ?: return null
+    val name = ChordProBacking.styleNameOf(BackingDraftReading(text).song) ?: return null
     val title = ChordProBacking.styleIn(text, name)?.name ?: SongBackingText.builtInCopiesOf(text, builtIns)[name] ?: name
     return SongGroove(name = name, title = title)
 }
@@ -74,8 +74,8 @@ fun isGrooveNameFree(reading: BackingDraftReading, from: String, name: String, b
 }
 
 /**
- * The song [text] with its groove named [from] named [name] wherever it names it: the `{x_campfire_start_of_groove}` block, the
- * `{x_campfire_backing}` line, every grid's and sung section's reference, and a later version's directives
+ * The song [text] with its groove named [from] named [name] wherever it names it: the `{x_campfire_start_of_groove}` block and
+ * every `{x_campfire_groove}` line, the song's, a grid's, a sung section's, and a later version's
  * (`ChordProBacking.withStyleRenamed`). A built-in the song names by its id alone ([builtIns]) becomes a block of the song's
  * own, a copy of it under the new name. [text] itself where [isGrooveNameFree] says no.
  */

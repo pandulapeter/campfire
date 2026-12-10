@@ -53,6 +53,36 @@ internal object GridSectionLabels {
         return if (written.isEmpty()) "{$name}" else "{$name: $written}"
     }
 
+    /**
+     * The start directive [name] (as written) with [value] (as written) giving [attribute] the [wanted] value (written as
+     * it goes into the line, quoted), or without it where that is null. An attribute value keeps every other attribute,
+     * this one replaced where it stands or added after them, or taken out with the spaces before it. A value that is not
+     * attributes (a plain label, a shape and a label) is written as `shape` and `label` attributes beside it, which
+     * ChordPro reads back as the same shape and label; taking the attribute out leaves such a value as it is.
+     */
+    fun withAttribute(name: String, value: String?, attribute: String, wanted: String?): String {
+        val written = wanted?.let { "$attribute=$it" }
+        val trimmed = value?.trim().orEmpty()
+        val line = when {
+            trimmed.isEmpty() -> written.orEmpty()
+            ChordProEnvironments.isAttributes(trimmed) -> {
+                val found = ChordProEnvironments.attributeOf(trimmed, attribute)
+                when {
+                    found == null -> listOfNotNull(trimmed, written).joinToString(" ")
+                    written == null -> trimmed.removeRange(trimmed.spacesBefore(found.start), found.end).trim()
+                    else -> trimmed.replaceRange(found.start, found.end, written)
+                }
+            }
+            written == null -> trimmed
+            else -> listOfNotNull(
+                GridShapes.shapeOf(trimmed)?.let { "shape=" + quoted(it) },
+                GridShapes.labelOf(trimmed)?.let { "${ChordProEnvironments.LABEL}=" + quoted(it) },
+                written,
+            ).joinToString(" ")
+        }
+        return if (line.isEmpty()) "{$name}" else "{$name: $line}"
+    }
+
     /** [trimmed], a value made of attributes, with its `shape` naming the shape alone, or without it where it names none. */
     private fun withShapeAlone(trimmed: String): String {
         val attribute = GridShapes.shapeAttributeOf(trimmed) ?: return trimmed

@@ -772,7 +772,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Zupfinstrumente</string>
     <string name="backing">Begleitung</string>
-    <string name="backing_style">Stil</string>
     <string name="backing_groove_none_for_meter">Kein mitgelieferter Rhythmus ist im %1$s-Takt geschrieben.</string>
     <string name="backing_kick">Bassdrum</string>
     <string name="backing_snare">Kleine Trommel</string>
@@ -1276,11 +1275,11 @@
     <string name="field_problem_unknown_instrument">Dieses Instrument kennt Campfire nicht, daher bleibt diese Spur stumm.</string>
     <string name="field_problem_unreadable_step">Dieser Schritt ist nicht lesbar und wird als Pause gespielt.</string>
     <string name="field_problem_needs_newer_version">Dieser Rhythmus braucht eine neuere Version von Campfire, daher spielt an seiner Stelle der automatische.</string>
-    <string name="field_problem_bar_off_resolution">Die Schritte dieses Takts passen nicht ins Raster des Stils: Er wird gespielt wie geschrieben, lässt sich im Schrittraster aber nicht bearbeiten.</string>
+    <string name="field_problem_bar_off_resolution">Die Schritte dieses Takts passen nicht ins Raster des Rhythmus: Er wird gespielt wie geschrieben, lässt sich im Schrittraster aber nicht bearbeiten.</string>
     <string name="field_problem_meter_not_filled">Die Takte keiner Spur passen zu dieser Taktart.</string>
-    <string name="field_problem_unreadable_meter">Das ist keine Taktart, daher wird der Stil gespielt, wie er für 4/4 geschrieben ist.</string>
+    <string name="field_problem_unreadable_meter">Das ist keine Taktart, daher wird der Rhythmus gespielt, wie er für 4/4 geschrieben ist.</string>
     <string name="field_problem_unreadable_track">Diese Zeile nennt vor dem Doppelpunkt kein Instrument, daher wird nichts davon gespielt.</string>
-    <string name="field_problem_track_without_style">Diese Spur steht vor jedem Stil, daher wird nichts davon gespielt.</string>
+    <string name="field_problem_line_outside_groove">Diese Zeile steht außerhalb jedes Rhythmus, daher wird nichts davon gespielt.</string>
     <string name="field_problem_unreadable_cell">Das ist weder ein Akkord noch ein Anschlag, daher erklingt hier Stille.</string>
     <string name="field_problem_repeat_left_open">Dieses |: wird nie mit :| geschlossen, daher werden die Takte danach einmal gespielt.</string>
     <string name="field_problem_repeat_without_start">Vor diesem :| steht kein |:, daher wird vom Anfang des Rasters oder von der Wiederholung davor an wiederholt.</string>

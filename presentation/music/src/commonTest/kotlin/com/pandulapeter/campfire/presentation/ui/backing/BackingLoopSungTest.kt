@@ -18,7 +18,7 @@ class BackingLoopSungTest {
     private suspend fun loopOf(vararg lines: String) = backingLoopOf(BackingSource(text = lines.joinToString("\n")), emptyMap(), referencePitch = 440)!!
 
     private val styles = arrayOf(
-        "{x_campfire_backing: Kick}",
+        "{x_campfire_groove: Kick}",
         "{x_campfire_start_of_groove: label=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_end_of_groove}",
@@ -34,10 +34,10 @@ class BackingLoopSungTest {
     fun `a sung section plays its grid’s bars at its place in the directive’s groove - else the grid’s - else the song’s`() = runTest {
         val loop = loopOf(
             *styles,
-            "{start_of_grid: label=\"Intro\" x_campfire_backing=\"Pad\"}", "| C . . . | G . . . |", "{end_of_grid}", "",
+            "{start_of_grid: label=\"Intro\"}", "{x_campfire_groove: Pad}", "| C . . . | G . . . |", "{end_of_grid}", "",
             "{start_of_grid: Outro}", "| F . . . |", "{end_of_grid}", "",
             "{x_campfire_over: Intro}", "[C]One", "",
-            "{x_campfire_over: name=\"Intro\" backing=\"Bass\"}", "[C]Two", "",
+            "{x_campfire_over: label=\"Intro\"}", "{x_campfire_groove: Bass}", "[C]Two", "",
             "{x_campfire_over: Outro}", "[F]Three",
         )
         assertEquals(
@@ -51,7 +51,7 @@ class BackingLoopSungTest {
     @Test
     fun `a hidden grid plays only where it is sung over`() = runTest {
         val loop = loopOf(
-            "{start_of_grid: label=\"Verse\" x_campfire_hidden=\"true\"}", "| C . . . | G . . . |", "{end_of_grid}", "",
+            "{start_of_grid: label=\"Verse\"}", "{x_campfire_hidden}", "| C . . . | G . . . |", "{end_of_grid}", "",
             "{x_campfire_over: Verse}", "[C]One", "", "{x_campfire_over: Verse}", "[C]Two",
         )
         assertEquals(listOf(0 to 0, 2 to 1), loop.spans.map { it.firstBar to it.sung })

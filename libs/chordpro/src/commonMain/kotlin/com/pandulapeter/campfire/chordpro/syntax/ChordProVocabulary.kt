@@ -45,12 +45,13 @@ public object ChordProVocabulary {
     internal const val ABC = "abc"
 
     /**
-     * The directive naming the groove a song plays (`{x_campfire_backing: boom-chuck}`), the ones opening and closing a
-     * groove block of the song's own (`{x_campfire_start_of_groove: label="…"}` … `{x_campfire_end_of_groove}`), and the
-     * ones writing each of its tracks (`{x_campfire_track: kick: x . x .}`) and fills (`{x_campfire_fill: kick: x x X X}`),
-     * see [com.pandulapeter.campfire.chordpro.backing.ChordProBacking] and `documentation/BACKING_FORMAT.md`.
+     * The directive naming the groove to play (`{x_campfire_groove: boom-chuck}`: the song's among the lines it opens
+     * with, a section's inside its block), the ones opening and closing a groove block of the song's own
+     * (`{x_campfire_start_of_groove: label="…"}` … `{x_campfire_end_of_groove}`), and the ones writing each of its tracks
+     * (`{x_campfire_track: kick: x . x .}`) and fills (`{x_campfire_fill: kick: x x X X}`), see
+     * [com.pandulapeter.campfire.chordpro.backing.ChordProBacking] and `documentation/BACKING_FORMAT.md`.
      */
-    internal const val BACKING = "x_campfire_backing"
+    internal const val GROOVE = "x_campfire_groove"
     internal const val GROOVE_START = "x_campfire_start_of_groove"
     internal const val GROOVE_END = "x_campfire_end_of_groove"
     internal const val BACKING_TRACK = "x_campfire_track"
@@ -58,12 +59,11 @@ public object ChordProVocabulary {
 
     /**
      * The directive naming what a lyric section is sung over (`{x_campfire_over: Intro}`, or
-     * `{x_campfire_over: name="Intro" backing="folk" times="4"}`), its attributes, and the attribute of a `{start_of_grid}` that hides
-     * it (`x_campfire_hidden="true"`): stored values, see `grid/`'s `ChordProPlays`.
+     * `{x_campfire_over: label="Intro" times="4"}`), its attributes, and the line inside a grid's block that hides it
+     * (`{x_campfire_hidden}`): stored values, see `grid/`'s `ChordProPlays`.
      */
     internal const val OVER = "x_campfire_over"
-    internal const val OVER_NAME = "name"
-    internal const val OVER_BACKING = "backing"
+    internal const val OVER_LABEL = "label"
     internal const val OVER_TIMES = "times"
     internal const val HIDDEN = "x_campfire_hidden"
 

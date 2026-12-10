@@ -811,7 +811,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Brnkacie nástroje</string>
     <string name="backing">Sprievod</string>
-    <string name="backing_style">Štýl</string>
     <string name="backing_groove_none_for_meter">Žiadny vstavaný rytmus nie je napísaný v takte %1$s.</string>
     <string name="backing_kick">Kopák</string>
     <string name="backing_snare">Malý bubon</string>
@@ -1321,11 +1320,11 @@
     <string name="field_problem_unknown_instrument">Tento nástroj Campfire nepozná, a tak táto stopa zostane potichu.</string>
     <string name="field_problem_unreadable_step">Tento krok sa nedá prečítať, a tak zaznie ako pauza.</string>
     <string name="field_problem_needs_newer_version">Tento rytmus potrebuje novšiu verziu Campfire, a tak namiesto neho hrá automatický.</string>
-    <string name="field_problem_bar_off_resolution">Kroky tohto taktu nesedia do mriežky štýlu: zaznie tak, ako je zapísaný, ale v mriežke krokov sa upraviť nedá.</string>
+    <string name="field_problem_bar_off_resolution">Kroky tohto taktu nesedia do mriežky rytmu: zaznie tak, ako je zapísaný, ale v mriežke krokov sa upraviť nedá.</string>
     <string name="field_problem_meter_not_filled">Takty žiadnej stopy nezodpovedajú tomuto taktovému označeniu.</string>
-    <string name="field_problem_unreadable_meter">Toto nie je taktové označenie, a tak štýl zaznie tak, ako je zapísaný pre 4/4.</string>
+    <string name="field_problem_unreadable_meter">Toto nie je taktové označenie, a tak rytmus zaznie tak, ako je zapísaný pre 4/4.</string>
     <string name="field_problem_unreadable_track">Tento riadok pred dvojbodkou neuvádza žiadny nástroj, a tak z neho nič nezaznie.</string>
-    <string name="field_problem_track_without_style">Táto stopa stojí pred každým štýlom, a tak z nej nič nezaznie.</string>
+    <string name="field_problem_line_outside_groove">Tento riadok stojí mimo rytmu, a tak z neho nič nezaznie.</string>
     <string name="field_problem_unreadable_cell">Toto nie je akord ani úder, a tak tu zaznie ticho.</string>
     <string name="field_problem_repeat_left_open">Toto |: nikde neuzatvára :|, a tak takty po ňom zaznejú raz.</string>
     <string name="field_problem_repeat_without_start">Pred týmto :| nie je žiadne |:, a tak opakuje od začiatku mriežky alebo od predchádzajúceho opakovania.</string>

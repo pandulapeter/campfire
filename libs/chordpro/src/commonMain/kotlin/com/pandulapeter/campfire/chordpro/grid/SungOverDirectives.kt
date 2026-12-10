@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
-import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.grid.GridSectionLabels.quoted
@@ -17,20 +16,20 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
  * The `{x_campfire_over}` line, read and written. Its value is read as a style line's is ([BackingStyleLines]): quoted
- * attributes (`name="Intro" backing="folk" times="4"`), else the whole value is the name; any other attribute is kept as
- * written when the line is written again.
+ * attributes (`label="Intro" times="4"`), else the whole value is the label; any other attribute is kept as written when
+ * the line is written again. The groove a section plays over the grid is a groove line of its own beside it
+ * (`SectionGroup.groove`), never an attribute of it.
  */
 internal object SungOverDirectives {
 
-    private const val NAME = ChordProVocabulary.OVER_NAME
-    private const val BACKING = ChordProVocabulary.OVER_BACKING
+    private const val LABEL = ChordProVocabulary.OVER_LABEL
     private const val TIMES = ChordProVocabulary.OVER_TIMES
 
     /**
-     * What the directive says: the name, trimmed, the groove as a writer writes a style's name, or null for none, and how
-     * many passes of the grid play ([timesOf]), or null where it writes no readable `times`: as many as the chords take.
+     * What the directive says: the name, trimmed, and how many passes of the grid play ([timesOf]), or null where it
+     * writes no readable `times`: as many as the chords take.
      */
-    class Value(val name: String, val groove: String?, val times: Int?) {
+    class Value(val name: String, val times: Int?) {
 
         /**
          * Whether it names [NONE] ([isReserved]): the section is sung over nothing, which plays nothing at its place and,
@@ -42,41 +41,35 @@ internal object SungOverDirectives {
     /** What a directive's [value] says, or null where it names nothing. */
     fun read(value: String?): Value? {
         val trimmed = value?.trim().orEmpty()
-        val attributes = BackingStyleLines.attributesOf(trimmed, NAME)
-        val name = if (attributes == null) trimmed else attributes.firstOrNull { it.name == NAME }?.value?.trim().orEmpty()
+        val attributes = BackingStyleLines.attributesOf(trimmed)
+        val name = if (attributes == null) trimmed else attributes.firstOrNull { it.name == LABEL }?.value?.trim().orEmpty()
         if (name.isEmpty()) return null
-        val groove = attributes?.firstOrNull { it.name == BACKING }?.value?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
         val times = attributes?.firstOrNull { it.name == TIMES }?.value?.trim()?.toIntOrNull()
-        return Value(name = name, groove = groove, times = timesOf(times))
+        return Value(name = name, times = timesOf(times))
     }
 
     /** [times] as a play counts it: 1 where below 1, at most a grid's own most passes ([ChordProGridPlayback]'s). */
     fun timesOf(times: Int?) = times?.coerceIn(1, ChordProGridPlayback.MAX_COUNT)
 
     /**
-     * The directive naming [name] with [groove] (none where null or blank), played [times] passes ([timesOf]; not written
-     * where null, as many as the chords take), in place of one whose value was [value] (null for a new one): every other
-     * attribute it wrote kept, in order. A
-     * name alone that reads back as itself is the plain value (`{x_campfire_over: Intro}`); anything more is quoted
-     * attributes.
+     * The directive naming [name], played [times] passes ([timesOf]; not written where null, as many as the chords take),
+     * in place of one whose value was [value] (null for a new one): every other attribute it wrote kept, in order. A name
+     * alone that reads back as itself is the plain value (`{x_campfire_over: Intro}`); anything more is quoted attributes.
      */
-    fun lineOf(name: String, groove: String?, times: Int?, value: String? = null): String {
+    fun lineOf(name: String, times: Int?, value: String? = null): String {
         val cleanName = ChordProDirectiveValues.name(name).orEmpty()
-        val cleanGroove = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
         val cleanTimes = timesOf(times)
-        val others = value?.trim()?.let { BackingStyleLines.attributesOf(it, NAME) }.orEmpty().filter { it.name !in OWN }.map { it.written }
-        val isPlain = cleanGroove == null && cleanTimes == null && others.isEmpty() && BackingStyleLines.attributesOf(cleanName, NAME) == null && '"' !in cleanName
+        val others = value?.trim()?.let { BackingStyleLines.attributesOf(it) }.orEmpty().filter { it.name !in OWN }.map { it.written }
+        val isPlain = cleanTimes == null && others.isEmpty() && BackingStyleLines.attributesOf(cleanName) == null && '"' !in cleanName
         val written = if (isPlain) {
             cleanName
         } else {
-            val own = listOf("$NAME=" + quoted(cleanName)) +
-                listOfNotNull(cleanGroove?.let { "$BACKING=" + quoted(it) }, cleanTimes?.let { "$TIMES=" + quoted(it.toString()) })
-            (own + others).joinToString(" ")
+            (listOf("$LABEL=" + quoted(cleanName)) + listOfNotNull(cleanTimes?.let { "$TIMES=" + quoted(it.toString()) }) + others).joinToString(" ")
         }
         return "{${ChordProVocabulary.OVER}: $written}"
     }
 
-    private val OWN = setOf(NAME, BACKING, TIMES)
+    private val OWN = setOf(LABEL, TIMES)
 
     /** The name a directive gives to sing a section over nothing, which no grid answers to ([isReserved]). */
     const val NONE = "none"

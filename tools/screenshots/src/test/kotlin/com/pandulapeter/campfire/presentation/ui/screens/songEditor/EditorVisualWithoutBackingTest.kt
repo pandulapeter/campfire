@@ -147,7 +147,8 @@ internal class EditorVisualWithoutBackingTest {
             $VERSE_LINE
             {end_of_verse}
 
-            {start_of_grid: label="$HIDDEN" x_campfire_hidden="true"}
+            {start_of_grid: label="$HIDDEN"}
+            {x_campfire_hidden}
             | Am | F |
             {end_of_grid}
 

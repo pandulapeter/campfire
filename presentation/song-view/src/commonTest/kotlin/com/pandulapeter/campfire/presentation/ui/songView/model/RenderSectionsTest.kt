@@ -633,9 +633,9 @@ class RenderSectionsTest {
 
     @Test
     fun `a hidden grid is not drawn - and a section of nothing else goes with its heading`() {
-        val text = "{start_of_intro}\n{start_of_grid: x_campfire_hidden=\"true\"}\n| C | G |\n{end_of_grid}\n{end_of_intro}\n\n" +
+        val text = "{start_of_intro}\n{start_of_grid}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}\n{end_of_intro}\n\n" +
             "{start_of_verse}\n{x_campfire_over: Intro}\n[C]One [G]two\n{end_of_verse}\n\n" +
-            "{start_of_bridge}\n[Am]Three\n{start_of_grid: x_campfire_hidden=\"true\"}\n| Am |\n{end_of_grid}\n{end_of_bridge}"
+            "{start_of_bridge}\n[Am]Three\n{start_of_grid}\n{x_campfire_hidden}\n| Am |\n{end_of_grid}\n{end_of_bridge}"
         listOf(true, false).forEach { shouldShowChords ->
             assertEquals(listOf("Versszak: lines", "Átkötés: lines"), shape(text, shouldShowChords = shouldShowChords))
             assertTrue(linesOf(text, shouldShowChords).flatMap { it.lines }.none { it is ChordProLine.Grid })

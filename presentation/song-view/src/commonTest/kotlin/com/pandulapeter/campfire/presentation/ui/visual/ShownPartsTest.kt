@@ -20,8 +20,8 @@ import kotlin.test.assertNull
 
 class ShownPartsTest {
 
-    private val song = "{title: Song}\n\n{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| C | G |\n{end_of_grid}\n\n" +
-        "{start_of_verse}\n[C]One [G]two\n{end_of_verse}\n\n{start_of_grid: label=\"Bridge\" x_campfire_hidden=\"true\"}\n| D |\n{end_of_grid}\n\n" +
+    private val song = "{title: Song}\n\n{start_of_grid: label=\"Intro\"}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}\n\n" +
+        "{start_of_verse}\n[C]One [G]two\n{end_of_verse}\n\n{start_of_grid: label=\"Bridge\"}\n{x_campfire_hidden}\n| D |\n{end_of_grid}\n\n" +
         "{start_of_chorus}\n[Am]Three\n{end_of_chorus}\n\n{start_of_grid: Solo}\n| E |\n{end_of_grid}"
 
     private val lane = chordLaneOf(song)

@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 
 class ChordProOwnGridsTest {
 
-    private val song = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}\n\n{x_campfire_over: name=\"Gone\" backing=\"folk\"}\n" +
+    private val song = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}\n\n{x_campfire_over: label=\"Gone\"}\n{x_campfire_groove: folk}\n" +
         "[G]Three\n[C]four\n\n{start_of_chorus}\n[D]Five\n{end_of_chorus}"
 
     private fun verseBars(label: String = "Verse") = NewGridSection(label = label, bars = listOf(listOf(listOf("G")), listOf(listOf("C"))))

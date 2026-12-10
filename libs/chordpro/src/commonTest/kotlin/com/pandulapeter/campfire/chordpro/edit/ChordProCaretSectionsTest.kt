@@ -19,17 +19,52 @@ class ChordProCaretSectionsTest {
 
     @Test
     fun `the song’s groove line is added to the header with the caret in its value`() {
-        val written = ChordProCaretSections.backingNamed("{title: Song}\n\n{start_of_verse}\nWords\n{end_of_verse}\n")
-        assertEquals("{title: Song}\n{x_campfire_backing: }\n\n{start_of_verse}\nWords\n{end_of_verse}\n", written.text)
+        val written = ChordProCaretSections.songGrooveNamed("{title: Song}\n\n{start_of_verse}\nWords\n{end_of_verse}\n")
+        assertEquals("{title: Song}\n{x_campfire_groove: }\n\n{start_of_verse}\nWords\n{end_of_verse}\n", written.text)
         assertEquals(written.text.indexOf(": }") + 2, written.selectionStart)
     }
 
     @Test
-    fun `the song’s groove line written in either spelling has its value selected`() {
-        val text = "{title: Song}\n{meta: x_campfire_backing folk}\n"
-        val written = ChordProCaretSections.backingNamed(text)
+    fun `the song’s own groove line has its value selected - never a section’s`() {
+        val text = "{title: Song}\n{x_campfire_groove: folk}\n\n{start_of_verse}\n{x_campfire_groove: funk}\nWords\n{end_of_verse}\n"
+        val written = ChordProCaretSections.songGrooveNamed(text)
         assertEquals(text, written.text)
         assertEquals("folk", text.substring(written.selectionStart, written.selectionEnd))
+        val sectionOnly = text.replace("{x_campfire_groove: folk}\n", "")
+        assertEquals(text.replace("folk", ""), ChordProCaretSections.songGrooveNamed(sectionOnly).text)
+    }
+
+    @Test
+    fun `a grid’s groove line goes first after its start line - and is selected once there`() {
+        val text = "{start_of_grid: Intro}\n{x_campfire_hidden}\n| G |\n{end_of_grid}\n"
+        val written = ChordProCaretSections.grooveNamed(text, text.indexOf("G |"))!!
+        assertEquals("{start_of_grid: Intro}\n{x_campfire_groove: }\n{x_campfire_hidden}\n| G |\n{end_of_grid}\n", written.text)
+        assertEquals(written.text.indexOf(": }") + 2, written.selectionStart)
+        val named = written.text.replace(": }", ": folk}")
+        val selected = ChordProCaretSections.grooveNamed(named, named.indexOf("{end_of_grid}"))!!
+        assertEquals(named, selected.text)
+        assertEquals("folk", named.substring(selected.selectionStart, selected.selectionEnd))
+        assertEquals(ChordProCaretSections.GrooveScope.GRID, ChordProCaretSections.grooveScopeOf(named, 1))
+    }
+
+    @Test
+    fun `a lyric section’s groove line goes after its sung over line - else first in it`() {
+        val over = "{start_of_verse}\n{x_campfire_over: Intro}\nOne\n{end_of_verse}\n"
+        assertEquals(
+            "{start_of_verse}\n{x_campfire_over: Intro}\n{x_campfire_groove: }\nOne\n{end_of_verse}\n",
+            ChordProCaretSections.grooveNamed(over, over.indexOf("One"))!!.text,
+        )
+        val bare = "{start_of_verse}\nOne\n{end_of_verse}\n"
+        val written = ChordProCaretSections.grooveNamed(bare, bare.indexOf("One"))!!.text
+        assertEquals("{start_of_verse}\n{x_campfire_groove: }\nOne\n{end_of_verse}\n", written)
+        assertEquals(ChordProCaretSections.GrooveScope.SECTION, ChordProCaretSections.grooveScopeOf(written, 1))
+        assertEquals(ChordProCaretSections.GrooveScope.SONG, ChordProCaretSections.grooveScopeOf("{x_campfire_groove: folk}\n$bare", 0))
+        assertNull(ChordProCaretSections.grooveScopeOf(bare, 1))
+    }
+
+    @Test
+    fun `no groove line is written outside a grid or a lyric section`() {
+        assertNull(ChordProCaretSections.grooveNamed("{title: Song}\n", 0))
     }
 
     @Test
@@ -44,7 +79,7 @@ class ChordProCaretSectionsTest {
 
     @Test
     fun `a section’s own sung over line has its name selected`() {
-        val text = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: name=\"Intro\" times=\"2\"}\nOne\n{end_of_verse}\n"
+        val text = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: label=\"Intro\" times=\"2\"}\nOne\n{end_of_verse}\n"
         val written = ChordProCaretSections.sungOverStarted(text, text.indexOf("One"))!!
         assertEquals(text, written.text)
         assertEquals("Intro", text.substring(written.selectionStart, written.selectionEnd))
@@ -58,7 +93,7 @@ class ChordProCaretSectionsTest {
 
     @Test
     fun `the grid around the caret is found from its start line to its end`() {
-        val text = "{start_of_verse}\nOne\n{end_of_verse}\n{start_of_grid: x_campfire_hidden=\"true\"}\n|: G | C :|\n{end_of_grid}\nAfter\n"
+        val text = "{start_of_verse}\nOne\n{end_of_verse}\n{start_of_grid}\n{x_campfire_hidden}\n|: G | C :|\n{end_of_grid}\nAfter\n"
         val grid = ChordProCaretSections.gridAt(text, text.indexOf("C :|"))!!
         assertEquals(text.indexOf("{start_of_grid"), grid.startOffset)
         assertTrue(grid.isHidden)
@@ -79,12 +114,13 @@ class ChordProCaretSectionsTest {
 
     @Test
     fun `a groove’s meter is the one in force where it plays`() {
-        val text = "{time: 3/4}\n{x_campfire_backing: waltz}\n{start_of_grid: A}\n| G |\n{end_of_grid}\n{time: 6/8}\n{start_of_grid: B}\n| C |\n{end_of_grid}\n" +
-            "{start_of_verse}\n{x_campfire_over: name=\"B\" backing=\"\"}\nWords\n{end_of_verse}\n"
+        val text = "{time: 3/4}\n{x_campfire_groove: waltz}\n{start_of_grid: A}\n{x_campfire_groove: a}\n| G |\n{end_of_grid}\n{time: 6/8}\n" +
+            "{start_of_grid: B}\n{x_campfire_groove: b}\n| C |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: label=\"B\"}\n{x_campfire_groove: }\nWords\n{end_of_verse}\n"
         assertEquals(3 to 4, ChordProCaretSections.meterAt(text, text.indexOf("waltz")))
-        assertEquals(3 to 4, ChordProCaretSections.meterAt(text, text.indexOf("A}")))
-        assertEquals(6 to 8, ChordProCaretSections.meterAt(text, text.indexOf("B}")))
-        assertEquals(6 to 8, ChordProCaretSections.meterAt(text, text.indexOf("backing=\"\"")))
+        assertEquals(3 to 4, ChordProCaretSections.meterAt(text, text.indexOf(": a}")))
+        assertEquals(6 to 8, ChordProCaretSections.meterAt(text, text.indexOf(": b}")))
+        assertEquals(6 to 8, ChordProCaretSections.meterAt(text, text.indexOf(": }")))
+        assertNull(ChordProCaretSections.meterAt(text, text.indexOf("A}")))
         assertNull(ChordProCaretSections.meterAt(text, text.indexOf("Words")))
     }
 

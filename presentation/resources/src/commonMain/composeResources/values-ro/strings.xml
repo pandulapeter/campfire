@@ -814,7 +814,6 @@
     <string name="backing_marimba">Marimbă</string>
     <string name="backing_plucked_strings">Instrumente cu coarde ciupite</string>
     <string name="backing">Acompaniament</string>
-    <string name="backing_style">Stil</string>
     <string name="backing_groove_none_for_meter">Niciun ritm predefinit nu este scris în %1$s.</string>
     <string name="backing_kick">Toba mare</string>
     <string name="backing_snare">Toba mică</string>
@@ -1324,11 +1323,11 @@
     <string name="field_problem_unknown_instrument">Campfire nu cunoaște acest instrument, așa că această pistă rămâne mută.</string>
     <string name="field_problem_unreadable_step">Acest pas nu poate fi citit, așa că sună ca o pauză.</string>
     <string name="field_problem_needs_newer_version">Acest ritm are nevoie de o versiune mai nouă de Campfire, așa că în locul lui cântă cel automat.</string>
-    <string name="field_problem_bar_off_resolution">Pașii acestei măsuri nu se potrivesc cu grila stilului: sună așa cum e scrisă, dar nu poate fi editată în grila de pași.</string>
+    <string name="field_problem_bar_off_resolution">Pașii acestei măsuri nu se potrivesc cu grila ritmului: sună așa cum e scrisă, dar nu poate fi editată în grila de pași.</string>
     <string name="field_problem_meter_not_filled">Măsurile niciunei piste nu se potrivesc cu această indicație de măsură.</string>
-    <string name="field_problem_unreadable_meter">Aceasta nu e o indicație de măsură, așa că stilul sună așa cum e scris pentru 4/4.</string>
+    <string name="field_problem_unreadable_meter">Aceasta nu e o indicație de măsură, așa că ritmul sună așa cum e scris pentru 4/4.</string>
     <string name="field_problem_unreadable_track">Acest rând nu numește niciun instrument înainte de două puncte, așa că nimic din el nu sună.</string>
-    <string name="field_problem_track_without_style">Această pistă stă înaintea oricărui stil, așa că nimic din ea nu sună.</string>
+    <string name="field_problem_line_outside_groove">Acest rând stă în afara oricărui ritm, așa că nimic din el nu sună.</string>
     <string name="field_problem_unreadable_cell">Acesta nu e nici acord, nici lovitură, așa că aici sună liniște.</string>
     <string name="field_problem_repeat_left_open">Acest |: nu e închis niciodată cu :|, așa că măsurile de după el sună o dată.</string>
     <string name="field_problem_repeat_without_start">Acest :| nu are un |: înainte, așa că repetă de la începutul grilei sau de la repetiția de dinainte.</string>

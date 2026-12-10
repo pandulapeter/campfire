@@ -18,26 +18,25 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
 /**
  * The backing directive (and `{time}`) a caret stands on, read part by part where the line is written, for an editor that
- * offers what each part may hold: the editor's Shortcuts. The names are read as the parser reads them,
- * `{meta: x_campfire_backing …}` among them; a line is read alone, so one continued over several (a trailing backslash)
- * is none.
+ * offers what each part may hold: the editor's Shortcuts. The names are read as the parser reads them; a line is read
+ * alone, so one continued over several (a trailing backslash) is none.
  */
 public object ChordProCaretDirectives {
 
     /**
-     * What a directive line is: [GROOVE] a groove's start line, [TRACK] and [FILL] a track's and a fill's line (whose
-     * values are read alike).
+     * What a directive line is: [GROOVE] a `{x_campfire_groove}` naming the groove to play (the song's or a section's),
+     * [GROOVE_START] a groove's start line, [TRACK] and [FILL] a track's and a fill's line (whose values are read alike).
      */
-    public enum class Kind { BACKING, GROOVE, TRACK, FILL, GRID_START, SUNG_OVER, TIME }
+    public enum class Kind { GROOVE, GROOVE_START, TRACK, FILL, GRID_START, SUNG_OVER, TIME }
 
     /**
      * A part of a directive's value, from [start] to [end] (offsets into the whole text, [end] exclusive): an attribute's
      * value by its [name] (between its quotes, or bare), or the value's own part where [name] is null: the groove a
-     * `{x_campfire_backing}` names, a `{time}`'s meter, a groove's or a sung-over line's plain name, a grid's plain label,
+     * `{x_campfire_groove}` names, a `{time}`'s meter, a groove's or a sung-over line's plain name, a grid's plain label,
      * or a track's steps (up to its `;`).
      *
      * @param opening What a value written into it must be preceded by while it is empty: `: ` after a directive written
-     *   with no value (`{time}`), a space after `{meta: x_campfire_backing`; else nothing.
+     *   with no value (`{time}`); else nothing.
      * @param isQuoted Whether a quote closes it, which a caret moved past the value goes past too.
      */
     public data class Part(val name: String?, val start: Int, val end: Int, val opening: String = "", val isQuoted: Boolean = false) {
@@ -96,7 +95,7 @@ public object ChordProCaretDirectives {
             val untrimmed = trimmed.substring(valueStart, trimmed.length - 1)
             val leading = untrimmed.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: untrimmed.length
             val value = untrimmed.trim()
-            partsOf(kind, directive.name, value, origin + valueStart + leading, closing)
+            partsOf(kind, value, origin + valueStart + leading, closing)
         }
         var line = 0
         for (index in 0 until lineStart) if (text[index] == '\n') line++
@@ -104,32 +103,18 @@ public object ChordProCaretDirectives {
     }
 
     private fun kindOf(directive: ChordProDirectives.Directive): Kind? = when (directive.name) {
-        ChordProVocabulary.BACKING -> Kind.BACKING
-        ChordProVocabulary.GROOVE_START -> Kind.GROOVE
+        ChordProVocabulary.GROOVE -> Kind.GROOVE
+        ChordProVocabulary.GROOVE_START -> Kind.GROOVE_START
         ChordProVocabulary.BACKING_TRACK -> Kind.TRACK
         ChordProVocabulary.BACKING_FILL -> Kind.FILL
         ChordProVocabulary.OVER -> Kind.SUNG_OVER
         ChordProVocabulary.TIME -> Kind.TIME
-        ChordProVocabulary.META -> Kind.BACKING.takeIf { isBackingMeta(directive.value.orEmpty()) }
         else -> Kind.GRID_START.takeIf { ChordProEnvironments.startOfEnvironment(directive.name)?.lowercase() == ChordProVocabulary.GRID }
     }
 
-    private fun isBackingMeta(value: String) =
-        value.startsWith(ChordProVocabulary.BACKING, ignoreCase = true) && value.getOrNull(ChordProVocabulary.BACKING.length)?.isWhitespace() != false
-
     /** The parts of the trimmed [value] starting at [start] in the text, its line's closing brace at [closing]. */
-    private fun partsOf(kind: Kind, name: String, value: String, start: Int, closing: Int): List<Part> = when (kind) {
-        Kind.BACKING -> listOf(
-            if (name == ChordProVocabulary.META) {
-                val key = ChordProVocabulary.BACKING.length
-                val rest = value.substring(key)
-                val skipped = rest.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 }
-                if (skipped == null) Part(null, start + key, start + key, opening = " ") else Part(null, start + key + skipped, start + value.length)
-            } else {
-                Part(null, start, start + value.length)
-            },
-        )
-        Kind.TIME -> listOf(Part(null, start, start + value.length))
+    private fun partsOf(kind: Kind, value: String, start: Int, closing: Int): List<Part> = when (kind) {
+        Kind.GROOVE, Kind.TIME -> listOf(Part(null, start, start + value.length))
         Kind.TRACK, Kind.FILL -> {
             val layout = BackingTrackLayout.of(value)
             if (layout == null) {
@@ -141,9 +126,9 @@ public object ChordProCaretDirectives {
                 listOf(Part(null, start + stepsStart, start + trimmedEnd))
             }
         }
-        Kind.GROOVE, Kind.SUNG_OVER -> if (value.isEmpty()) {
+        Kind.GROOVE_START, Kind.SUNG_OVER -> if (value.isEmpty()) {
             listOf(Part(null, closing, closing))
-        } else if (BackingStyleLines.attributesOf(value, if (kind == Kind.GROOVE) BackingStyleLines.LABEL else ChordProVocabulary.OVER_NAME) == null) {
+        } else if (BackingStyleLines.attributesOf(value) == null) {
             listOf(Part(null, start, start + value.length))
         } else {
             attributeParts(value, start)

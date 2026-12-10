@@ -805,7 +805,6 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Instrumenty szarpane</string>
     <string name="backing">Podkład</string>
-    <string name="backing_style">Styl</string>
     <string name="backing_groove_none_for_meter">Żaden wbudowany rytm nie jest napisany w metrum %1$s.</string>
     <string name="backing_kick">Stopa</string>
     <string name="backing_snare">Werbel</string>
@@ -1315,11 +1314,11 @@
     <string name="field_problem_unknown_instrument">Campfire nie zna tego instrumentu, więc ta ścieżka milczy.</string>
     <string name="field_problem_unreadable_step">Tego kroku nie da się odczytać, więc brzmi jak pauza.</string>
     <string name="field_problem_needs_newer_version">Ten rytm wymaga nowszej wersji Campfire, więc zamiast niego gra automatyczny.</string>
-    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do siatki stylu: brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
+    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do siatki rytmu: brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
     <string name="field_problem_meter_not_filled">Takty żadnej ścieżki nie pasują do tego metrum.</string>
-    <string name="field_problem_unreadable_meter">To nie jest metrum, więc styl brzmi tak, jak zapisano go dla 4/4.</string>
+    <string name="field_problem_unreadable_meter">To nie jest metrum, więc rytm brzmi tak, jak zapisano go dla 4/4.</string>
     <string name="field_problem_unreadable_track">Ta linia nie podaje instrumentu przed dwukropkiem, więc nic z niej nie brzmi.</string>
-    <string name="field_problem_track_without_style">Ta ścieżka stoi przed każdym stylem, więc nic z niej nie brzmi.</string>
+    <string name="field_problem_line_outside_groove">Ta linia stoi poza każdym rytmem, więc nic z niej nie brzmi.</string>
     <string name="field_problem_unreadable_cell">To nie jest ani akord, ani uderzenie, więc brzmi tu cisza.</string>
     <string name="field_problem_repeat_left_open">Tego |: nigdy nie zamyka :|, więc takty po nim brzmią raz.</string>
     <string name="field_problem_repeat_without_start">Przed tym :| nie ma |:, więc powtarza od początku siatki albo od poprzedniego powtórzenia.</string>

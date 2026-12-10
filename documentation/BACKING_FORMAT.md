@@ -15,7 +15,7 @@ the first released. Its files are frozen as test fixtures (`libs/chordpro/src/co
 later version must read and write back unchanged.
 
 ```
-{x_campfire_backing: Driving rock}
+{x_campfire_groove: Driving rock}
 {x_campfire_start_of_groove: label="Driving rock" time="4/4" swing="0.6"}
 {x_campfire_track: kick:          x . . . x . x .}
 {x_campfire_track: bass:          R . . R 5 . R . ; octave="-1"}
@@ -24,23 +24,38 @@ later version must read and write back unchanged.
 {x_campfire_track: pad:           ~}
 {x_campfire_end_of_groove}
 
-{start_of_grid: label="Chorus" x_campfire_backing="funk"}
+{start_of_grid: Chorus}
+{x_campfire_groove: funk}
+{x_campfire_hidden}
 | G . . . | C . . . |
 {end_of_grid}
 
 {start_of_verse}
-{x_campfire_over: name="Chorus" backing="folk" times="2"}
+{x_campfire_over: label="Chorus" times="2"}
+{x_campfire_groove: folk}
 [G]Words
 {end_of_verse}
 ```
 
 ## Directives
 
-### `{x_campfire_backing: <name>}`
+### `{x_campfire_groove: <name>}`
 
-Names the groove the whole song plays: a groove of the file's own by its name, or a built-in by its id
-(`{x_campfire_backing: boom-chuck}`). It may also be written as `{meta: x_campfire_backing <name>}`. The first line naming
-something counts; a line naming nothing is passed over.
+Names a groove to play: a groove of the file's own by its name, or a built-in by its id
+(`{x_campfire_groove: boom-chuck}`). Whose groove it names depends on where the line stands:
+
+- **A section's**, inside the section's block: a grid's (`{start_of_grid}` … `{end_of_grid}`) or a lyric section's
+  (`{start_of_verse}` … `{end_of_verse}`, or a paragraph's lines), on any line of it, between bars too. A paragraph with
+  no block of its own carries its groove line directly after the `{x_campfire_over}` heading it, or among its lines.
+  The section plays it instead of the song's groove (a grid's), or of its grid's (a lyric section's).
+- **The song's** anywhere else: in the header, or between sections. A section with no groove line plays the song's
+  groove.
+
+The first line naming something counts, for the song and for each section; a line naming nothing is passed over. A
+groove line is never drawn and never cuts a section, and it is no bar of a grid. A lyric section's groove line is no
+directive for binding by label: a section writing only a groove line is still sung over the hidden grid its label
+names. A line inside an environment Campfire plays nothing of (`{start_of_abc}`, `{start_of_tab}`) is a later version's:
+it names that groove as in use (see "Where custom data goes"). There is no `{meta: …}` form.
 
 ### `{x_campfire_start_of_groove: <attributes>}` … `{x_campfire_end_of_groove}`
 
@@ -51,7 +66,7 @@ nothing. Writers always write the end line.
 
 | Attribute | Value | Default |
 |---|---|---|
-| `label` | The groove's name, which `x_campfire_backing` and `backing` name it by. | none |
+| `label` | The groove's name, which a `{x_campfire_groove}` line names it by. | none |
 | `time` | The meter the tracks are written for, as `{time}` writes one: `time="6/8"`. | `4/4` |
 | `swing` | How far every second step of a beat is moved later, as a share of a triplet's delay: a decimal from 0 to 1, read to hundredths (`swing="0.35"`); written only where it is not 0. | `0` |
 | `requires` | The features a reader must know to play the groove, comma-separated (`requires="tuplets"`). | none |
@@ -104,20 +119,16 @@ A fill of the groove, written as a track is: its header is the header of the tra
 (`{x_campfire_fill: kick: x x X X}`, `{x_campfire_fill: rhythm guitar: . . X X}`), then its steps and attributes. Its
 first bar plays in place of that track's bar in a section's last bar; a fill of a header no track has plays alone there.
 
-### `x_campfire_backing="<name>"` on `{start_of_grid}`
+### `{x_campfire_hidden}`
 
-The groove one grid section plays instead of the song's: `{start_of_grid: label="Chorus" x_campfire_backing="funk"}`.
-
-### `x_campfire_hidden="true"` on `{start_of_grid}`
-
-The grid is neither shown nor played at its own place, only where a section is sung over it. Any other value is
-shown.
+Inside a grid's block, on any line of it: the grid is neither shown nor played at its own place, only where a section
+is sung over it. Its presence alone hides the grid, whatever value it is given; a grid without one is shown.
 
 A lyric section that writes no `{x_campfire_over}` (and holds no grid line) is sung over the first hidden grid whose
 label names it: the section's label, else its kind's name (`{start_of_prechorus}` is `prechorus`), compared ignoring
 case, spaces, hyphens, and underscores, so `label="Pre-chorus"` binds `{start_of_prechorus}` and `{start_of_verse: Pre
 chorus}`. Only a hidden grid binds so, never a shown one, which would play twice. A recalled chorus follows its chorus.
-A section writing a directive, even one naming nothing or `none`, is never bound by a label; a hidden grid labelled
+A section writing an `{x_campfire_over}`, even one naming nothing or `none`, is never bound by a label; a hidden grid labelled
 `none` binds nothing.
 
 ### `{x_campfire_over: <attributes>}`
@@ -127,15 +138,15 @@ it at the section's place.
 
 | Attribute | Value | Default |
 |---|---|---|
-| `name` | The grid it is sung over: its label, or for a grid with none the label of the section it stands in (any case). | none |
-| `backing` | The groove it plays, as `x_campfire_backing` names one. | the grid's groove |
+| `label` | The grid it is sung over: its label, or for a grid with none the label of the section it stands in (any case). | none |
 | `times` | How many passes of the grid play: 1 to 16. | as many as the section's chords take |
 
-A value that is not attributes is the name: `{x_campfire_over: Intro}`, which is how a writer writes one that holds only
-a plain name. A section's first readable one counts, and one in
-a section holding grid lines is passed over.
+A value that is not attributes is the label: `{x_campfire_over: Intro}`, which is how a writer writes one that holds only
+a plain label. A value of attributes holding no `label` names nothing. A section's first readable one counts, and one in
+a section holding grid lines is passed over. The groove the section plays is its own `{x_campfire_groove}` line, written
+directly after this one.
 
-**`none`** as the name (any case, trimmed: `{x_campfire_over: none}`, `name="none"`) sings the section over nothing: it
+**`none`** as the label (any case, trimmed: `{x_campfire_over: none}`, `label="none"`) sings the section over nothing: it
 plays nothing at the section's place, and, being a directive, keeps a hidden grid's label from binding it. So no grid is
 ever found by the name `none`, whatever its label: a grid labelled so still plays at its own place. A writer writes
 `none` only where a label would bind the section otherwise, and removes the directive where nothing would.
@@ -158,7 +169,8 @@ sides: they light while heard, and play nothing. Two leniencies keep a part writ
 
 ## How a groove name resolves
 
-A name (in `{x_campfire_backing}`, an `x_campfire_backing` attribute, or a `backing` attribute) is compared trimmed,
+A name (in a `{x_campfire_groove}` line) is first found by where the line stands: a lyric section's own, else the
+grid's it is sung over, else the song's (see `{x_campfire_groove}`). It is compared trimmed,
 without `[` `]`, and, where it holds both quote kinds, without its double quotes. It names:
 
 1. the file's own groove of that name, the first one where several share it; else
@@ -174,21 +186,23 @@ feature the reader does not know. A built-in groove never changes once released:
   `!` `?` `@` `>` open a modifier. None of them is ever a step's head.
 - `#` at the start of a track's value puts the track aside. `{` and `}` belong to the directive, never to a value.
 - An instrument is one word.
-- A selector (`{x_campfire_track-guitar: …}`) is inert: such a line is not part of the format.
+- A selector (`{x_campfire_track-guitar: …}`, `{x_campfire_groove-piano: …}`) is inert: such a line is not part of the
+  format, and neither is a `#` comment line holding a directive.
 - `none` (any case, spaces, hyphens, and underscores ignored) is never a grid's name: `{x_campfire_over: none}` means
   no grid. Writers never label a grid or a section so.
 
 ## Where custom data goes
 
-ChordPro drops a section's label when its start line holds an attribute it does not know, on every section but a grid.
-So custom data goes on a `{start_of_grid}` line only; for any other environment it goes in an `x_campfire_*` directive
-inside the block, as `{x_campfire_over}` does. Readers count an `x_campfire_backing` attribute on any directive, and a
-`backing` attribute in any `x_campfire_*` directive, as naming that groove: such a groove is in use, and renaming or
-removing it renames or removes the reference.
+Always in an `x_campfire_*` directive of its own inside the block it belongs to, never as an attribute on a standard
+directive's line: ChordPro drops a section's label where its start line holds an attribute it does not know, and a
+standard line is left as its author wrote it. A writer never rewrites a `{start_of_…}` line for a groove or for hiding.
+
+Every `{x_campfire_groove}` line, wherever it stands (inside an `abc` or a `tab` block too), names its groove as in use,
+and nothing else does: renaming the groove rewrites every such line, and removing it removes them.
 
 ## Files
 
-- A song (`*.cho`) may hold any number of grooves, wherever they stand; the song names the one it plays.
+- A song (`*.cho`) may hold any number of grooves, wherever they stand; its groove lines name the ones it plays.
 - A groove of the library (`library/grooves/*.groove`) holds exactly one groove block: its start line, its track and
   fill lines, and its end line.
 
@@ -201,4 +215,8 @@ removing it renames or removes the reference.
   sounds, never wrong ones. A change that cannot degrade so names a `requires` feature, which makes an older reader keep
   the groove exactly as written, read only, and play the automatic groove in its place; or it takes a new directive name,
   which an older reader ignores.
+- **Write a groove line where its readers look for it**: the song's in the header; a grid's as the first line after its
+  start line; a lyric section's directly after its `{x_campfire_over}`, else as the first line inside its block;
+  `{x_campfire_hidden}` after the start line and the groove line. Write one groove line per section, and take it out
+  rather than leave one naming nothing.
 - There is no version number: `requires` and "unknown is kept" replace it.

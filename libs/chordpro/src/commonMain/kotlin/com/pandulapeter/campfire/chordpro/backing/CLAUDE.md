@@ -22,25 +22,24 @@ body's start, and it splits no section wherever it stands.
 
 ## The lines
 
-- `{x_campfire_backing: <id or name>}` (or `{meta: x_campfire_backing …}`, as any custom item) names the style a song
-  plays: `ChordProMetadata.custom`, read by `styleNameOf`. A style of the song's own with that name wins over a built-in
-  with that id; resolving the built-ins is the player's, not this module's. A line naming nothing is passed over. A
-  style is found by its name as `normalized` writes one, on both sides, so a line typed by hand is found and edited
-  too. `withStyleName` finds exactly the lines the reader does (either spelling, written over several lines too),
-  rewrites the first, and takes out the rest.
-- `x_campfire_backing="<id or name>"` on a `{start_of_grid}` (a stored value too) names the groove that section plays
-  (`ChordProGridSections.withGroove`), carried by every section edit; a grid without it plays the song's. A
-  `{x_campfire_over}`'s `backing` names a sung section's (`grid/`). Any directive's `x_campfire_backing` attribute and
-  any `x_campfire_` directive's `backing` is a reference too (`grooveReferencesIn`, `GridSectionGrooves`), so a later
-  version's (a tab's, a tune's) counts as playing its groove and follows its rename and removal. Several style blocks
-  may stand in one file.
+- `{x_campfire_groove: <id or name>}` (`GrooveLines`) names a groove, whose by where it stands
+  (`SectionBuilder.readGroove`): inside a section, the section's; directly after an `{x_campfire_over}` heading a
+  paragraph, that paragraph's; else the song's (`SongReading.songGrooveLines`, in `ChordProMetadata.custom` from
+  `parse` alone, read by `styleNameOf(song)`). The first line naming something counts, per song and per section. A
+  style of the song's own with that name wins over a built-in with that id (resolving built-ins is the player's).
+  Names are compared as `normalized` writes one, so a line typed by hand is found too. `withStyleName` rewrites the
+  song's first line, takes out its others, or writes one at the header's end. A grid's line is written first after its
+  start line (`GridSectionGrooves`), a lyric section's after its over line (`ChordProSungSections`).
+- **Every groove line anywhere is a reference, and nothing else is** (`grooveReferencesIn`, `GrooveLines.withRenamed`),
+  so a later version's (in a tab, a tune) counts as playing its groove and follows its rename and removal; a
+  selector's line and a `#` line are none. Several style blocks may stand in one file.
 - A style is a block: `{x_campfire_start_of_groove: label="…" time="3/4"}`, then every `{x_campfire_track}` and
   `{x_campfire_fill}` line, wherever they stand, up to `{x_campfire_end_of_groove}`. A block left open ends at the next
   start line or the text's end; an end line with no block open, and a track or fill line outside every block, belong to
   none and are left alone (`ChordProProblems` marks the latter). The start line's value is attributes as ChordPro
   writes them, a value quoted or bare (up to whitespace); a value that is not all quoted attributes and has no `label`
-  is the name, so `6=8 feel` and `Rock = Pop` stay names (`BackingStyleLines.attributesOf` takes the name's attribute,
-  since `{x_campfire_over}` reads its `name` the same way).
+  is the name, so `6=8 feel` and `Rock = Pop` stay names (`BackingStyleLines.attributesOf`, which
+  `{x_campfire_over}` reads its `label` with too).
   `time` is the meter the pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or
   unreadable. `swing` is how far the off-beat steps are moved later, as a share of a triplet's delay (`swing="0.6"`, a
   decimal from 0 to 1, `BackingStyle.swing` in hundredths), written after `time` only where the style swings; one that
@@ -86,17 +85,16 @@ body's start, and it splits no section wherever it stands.
   it in the style, else before the first track line, else after the start line, so before the end line. A block left
   open is rewritten left open. An unchanged style is the text itself, byte for byte.
 - `withStyleRenamed` rewrites the `label` of every start line of the name, where it stands (a bare-name line becomes
-  `label="…"`), so a shadowed one never takes the old name's place, and the `{x_campfire_backing}` line and every
-  section's groove naming that style. A new name that is empty or already a
+  `label="…"`), so a shadowed one never takes the old name's place, and every groove line naming that style. A new name that is empty or already a
   style's changes nothing, so a rename never hides one style behind another.
 - `withoutStyle` takes out every style of the name (start, track, and end lines), so a shadowed one never takes its place,
-  and the `{x_campfire_backing}` line and sections' grooves naming it, so nothing falls to a built-in of that id by
+  and every groove line naming it, so nothing falls to a built-in of that id by
   surprise. `withStyleReplaced` puts another style wherever one played, `withStyleReferenced` a built-in's id.
 - `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`); `atResolution`
   writes the tracks the groovebox edits at another number of steps a bar, each step kept at its time where the new bar
   has one (`BackingRegridTest`), so the grid's steps per beat is written as steps and needs no attribute.
 - **Grooves are defined at the top**: read wherever they stand, but written where the placement is Campfire's after
-  the directives the song opens with (its metadata, `{x_campfire_backing}`, and the grooves already there,
+  the directives the song opens with (its metadata, its groove line, and the grooves already there,
   `ChordProHeaderLayout.headerEndIndex`, which counts the end lines too), before the first section, a comment or a
   hidden grid opening it included. A new style is one block (`linesOf`: the start line, its tracks with their steps in
   one column, the end line) written there, never after the lyrics, unless that place is inside a block (one left open

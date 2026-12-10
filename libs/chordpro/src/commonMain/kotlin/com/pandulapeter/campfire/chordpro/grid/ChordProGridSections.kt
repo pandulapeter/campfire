@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
+import com.pandulapeter.campfire.chordpro.backing.GrooveLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
@@ -41,8 +42,8 @@ public object ChordProGridSections {
             label = GridShapes.labelOf(span.directiveValue),
             bars = ChordProGridWriter.barsOf(edit),
             passes = GridSectionPasses.passesOf(edit.written),
-            groove = GridSectionGrooves.grooveOf(span.directiveValue),
-            isHidden = GridSectionHiding.isHidden(span.directiveValue),
+            groove = GridSectionGrooves.grooveOf(span),
+            isHidden = GridSectionHiding.isHidden(span),
         )
     }
 
@@ -50,7 +51,7 @@ public object ChordProGridSections {
      * The groove each grid of [text] holding a line names ([GridSection.groove]), by its environment, read without its
      * bars: what a player needs to arrange each section in its own.
      */
-    public fun groovesOf(text: String): List<String?> = GridEnvironmentSpan.spansOf(text).map { GridSectionGrooves.grooveOf(it.directiveValue) }
+    public fun groovesOf(text: String): List<String?> = GridEnvironmentSpan.spansOf(text).map(GridSectionGrooves::grooveOf)
 
     /**
      * [text] with the grid [environment] named [label], or named nothing where that is null or blank. Every lyric section
@@ -67,32 +68,25 @@ public object ChordProGridSections {
 
     /**
      * [text] with the grid [environment] playing [groove] (a style's name or a built-in's id, written as a style's name is
-     * written), an attribute of its start line (`{start_of_grid: label="Chorus" x_campfire_backing="Funk"}`), every other
-     * thing the line says kept; or naming none where that is null or blank, when it plays the song's groove. The groove
-     * goes wherever the section's lines go: a duplicate plays it too, a move takes it along.
+     * written), a `{x_campfire_groove}` line inside it, the first after its start line ([GridSectionGrooves]); or naming
+     * none where that is null or blank, its groove lines taken out, when it plays the song's groove. The groove goes
+     * wherever the section's lines go: a duplicate plays it too, a move takes it along.
      */
     public fun withGroove(text: String, environment: Int, groove: String?): String {
         val span = spanOf(text, environment) ?: return text
         val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        if (GridSectionGrooves.grooveOf(span.directiveValue) == wanted) return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
-        val directive = GridSectionGrooves.directiveOf(span.directiveName, span.directiveValue, wanted)
-        lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
-        return ChordProLines.joinLines(lines, text)
+        if (GridSectionGrooves.grooveOf(span) == wanted && span.directives.count(GrooveLines::isGrooveLine) <= 1) return text
+        return GridSectionGrooves.withGroove(text, span, wanted)
     }
 
     /**
-     * [text] with the grid [environment] hidden (`x_campfire_hidden="true"` on its start line, [GridSection.isHidden]), or
-     * shown, the attribute taken out; every other thing the line says kept, and the attribute going wherever the
-     * section's lines go, as a groove does.
+     * [text] with the grid [environment] hidden (an `{x_campfire_hidden}` line inside it, after its start line and its
+     * groove line, [GridSection.isHidden]), or shown, every such line taken out; the line going wherever the section's
+     * lines go, as a groove line does.
      */
     public fun withHidden(text: String, environment: Int, isHidden: Boolean): String {
         val span = spanOf(text, environment) ?: return text
-        if (GridSectionHiding.isHidden(span.directiveValue) == isHidden) return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
-        val directive = GridSectionHiding.directiveOf(span.directiveName, span.directiveValue, isHidden)
-        lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
-        return ChordProLines.joinLines(lines, text)
+        return GridSectionHiding.withHidden(text, span, isHidden)
     }
 
     /**
@@ -162,14 +156,10 @@ public object ChordProGridSections {
         return ChordProLines.joinLines(lines, text)
     }
 
-    private fun blockOf(section: NewGridSection) = listOf(startLineOf(section)) + rowsOf(section).map(::rowOf) + END_OF_GRID
-
-    private fun startLineOf(section: NewGridSection): String {
-        val labelled = GridSectionLabels.directiveOf(START_OF_GRID, null, section.label)
-        if (!section.isHidden) return labelled
-        val value = labelled.removePrefix("{$START_OF_GRID").removeSuffix("}").removePrefix(":").trim()
-        return GridSectionHiding.directiveOf(START_OF_GRID, value, isHidden = true)
-    }
+    private fun blockOf(section: NewGridSection) = listOfNotNull(
+        GridSectionLabels.directiveOf(START_OF_GRID, null, section.label),
+        GridSectionHiding.LINE.takeIf { section.isHidden },
+    ) + rowsOf(section).map(::rowOf) + END_OF_GRID
 
     private fun rowsOf(section: NewGridSection): List<List<List<List<String>>>> {
         val bars = section.bars.ifEmpty { listOf(emptyList()) }

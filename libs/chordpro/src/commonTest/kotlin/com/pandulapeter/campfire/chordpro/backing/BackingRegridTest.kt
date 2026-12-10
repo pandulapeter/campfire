@@ -87,7 +87,7 @@ class BackingRegridTest {
     @Test
     fun `a style at another resolution written reads back at it`() {
         val regridded = style(track("bass", listOf(root, Rest, fifth, Rest))).atResolution(12)
-        val text = ChordProBacking.withStyle("{x_campfire_backing: A}\n", regridded)
+        val text = ChordProBacking.withStyle("{x_campfire_groove: A}\n", regridded)
         assertEquals(12, ChordProBacking.styleIn(text, "A")?.resolution())
     }
 }

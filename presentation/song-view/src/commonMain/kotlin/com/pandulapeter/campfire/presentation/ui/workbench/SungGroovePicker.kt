@@ -22,8 +22,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 
 /**
- * The groove picker of the lyric section whose `{x_campfire_over}` is [ordinal], playing [groove] (its directive's
- * `backing`, null for its grid's): its grid's groove first, the default, then every groove of its grid's meter
+ * The groove picker of the lyric section whose `{x_campfire_over}` is [ordinal], playing [groove] (its own groove
+ * line's, null for its grid's): its grid's groove first, the default, then every groove of its grid's meter
  * ([timeSignature]), a copy of the one picked written for it alone ([BackingSession.pickForSung]), as a grid's section picks one ([SectionGroovePicker]).
  */
 @Composable

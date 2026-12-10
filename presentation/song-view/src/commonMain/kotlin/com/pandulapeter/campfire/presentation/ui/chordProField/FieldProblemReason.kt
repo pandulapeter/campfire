@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.field_problem_bar_off_resolution
 import com.pandulapeter.campfire.presentation.resources.field_problem_count_with_text
 import com.pandulapeter.campfire.presentation.resources.field_problem_grid_shape_without_cells
+import com.pandulapeter.campfire.presentation.resources.field_problem_line_outside_groove
 import com.pandulapeter.campfire.presentation.resources.field_problem_meter_not_filled
 import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
 import com.pandulapeter.campfire.presentation.resources.field_problem_notation
@@ -27,7 +28,6 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_shadowed_g
 import com.pandulapeter.campfire.presentation.resources.field_problem_shadowed_groove
 import com.pandulapeter.campfire.presentation.resources.field_problem_stray_attribute
 import com.pandulapeter.campfire.presentation.resources.field_problem_sung_chords_unmatched
-import com.pandulapeter.campfire.presentation.resources.field_problem_track_without_style
 import com.pandulapeter.campfire.presentation.resources.field_problem_unclosed_quote
 import com.pandulapeter.campfire.presentation.resources.field_problem_uneven_bar
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_grid
@@ -51,7 +51,7 @@ internal fun FieldProblem.Reason.text() = when (this) {
             ChordProProblem.Kind.NEEDS_NEWER_VERSION -> Res.string.field_problem_needs_newer_version
             ChordProProblem.Kind.UNREADABLE_METER -> Res.string.field_problem_unreadable_meter
             ChordProProblem.Kind.UNREADABLE_TRACK -> Res.string.field_problem_unreadable_track
-            ChordProProblem.Kind.TRACK_WITHOUT_STYLE -> Res.string.field_problem_track_without_style
+            ChordProProblem.Kind.TRACK_WITHOUT_STYLE -> Res.string.field_problem_line_outside_groove
             ChordProProblem.Kind.UNREADABLE_CELL -> Res.string.field_problem_unreadable_cell
             ChordProProblem.Kind.REPEAT_LEFT_OPEN -> Res.string.field_problem_repeat_left_open
             ChordProProblem.Kind.REPEAT_WITHOUT_START -> Res.string.field_problem_repeat_without_start

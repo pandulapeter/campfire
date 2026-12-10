@@ -24,7 +24,7 @@ class ChordProBackingStyleWritersTest {
     private val pad = "{x_campfire_track: pad:   ~}"
     private val song = listOf(
         "{title: Song}",
-        "{x_campfire_backing: Rock}",
+        "{x_campfire_groove: Rock}",
         "{x_campfire_start_of_groove: label=\"Rock\" time=\"4/4\" part='verse'}",
         kick,
         comment,
@@ -40,7 +40,7 @@ class ChordProBackingStyleWritersTest {
 
     private val rock get() = ChordProBacking.styleIn(song, "Rock")!!
 
-    private fun styleNameOf(text: String) = ChordProBacking.styleNameOf(ChordProParser.parse(text).metadata)
+    private fun styleNameOf(text: String) = ChordProBacking.styleNameOf(ChordProParser.parse(text))
 
     private fun assertWritesOnce(expected: String, write: (String) -> String) {
         val written = write(song)
@@ -75,7 +75,7 @@ class ChordProBackingStyleWritersTest {
     @Test
     fun `a renamed style keeps its other attributes and lines and the backing line follows it`() {
         val expected = song
-            .replace("{x_campfire_backing: Rock}", "{x_campfire_backing: Hard rock}")
+            .replace("{x_campfire_groove: Rock}", "{x_campfire_groove: Hard rock}")
             .replace("label=\"Rock\"", "label=\"Hard rock\"")
         assertWritesOnce(expected) { ChordProBacking.withStyleRenamed(it, "Rock", "Hard rock") }
         val renamed = ChordProBacking.withStyleRenamed(song, "Rock", "Hard rock")
@@ -114,7 +114,7 @@ class ChordProBackingStyleWritersTest {
     fun `a rename renames every style line of the name`() {
         val twice = song.replace("{x_campfire_start_of_groove: label=\"Waltz\" time=\"3/4\"}", "{x_campfire_start_of_groove: label=\"Rock\" part=\"chorus\" feel=loose}")
         val expected = twice
-            .replace("{x_campfire_backing: Rock}", "{x_campfire_backing: Pop}")
+            .replace("{x_campfire_groove: Rock}", "{x_campfire_groove: Pop}")
             .replace("label=\"Rock\" time=\"4/4\"", "label=\"Pop\" time=\"4/4\"")
             .replace("label=\"Rock\" part=\"chorus\"", "label=\"Pop\" part=\"chorus\"")
         assertEquals(expected, ChordProBacking.withStyleRenamed(twice, "Rock", "Pop"))
@@ -135,7 +135,7 @@ class ChordProBackingStyleWritersTest {
 
     @Test
     fun `a removed style takes its lines and the backing line naming it`() {
-        val expected = song.replace("{x_campfire_backing: Rock}\n", "")
+        val expected = song.replace("{x_campfire_groove: Rock}\n", "")
             .replace("{x_campfire_start_of_groove: label=\"Rock\" time=\"4/4\" part='verse'}\n$kick\n$comment\n$bass\n$pad\n{x_campfire_end_of_groove}\n", "")
         assertWritesOnce(expected) { ChordProBacking.withoutStyle(it, "Rock") }
         val removed = ChordProBacking.withoutStyle(song, "Rock")

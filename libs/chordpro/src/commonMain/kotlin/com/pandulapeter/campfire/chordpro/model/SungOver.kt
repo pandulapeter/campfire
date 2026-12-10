@@ -17,7 +17,10 @@ package com.pandulapeter.campfire.chordpro.model
 public data class SungOver(
     /** The name the directive gives, trimmed: a grid's label, or the name of the section an unlabelled grid stands in. */
     val name: String,
-    /** The groove the directive's `backing` names, as a writer writes a style's name, or null where it names none. */
+    /**
+     * The groove the section's own groove line names (`{x_campfire_groove}`, beside its directive or inside its block), as a
+     * writer writes a style's name, or null where it names none: then it plays its grid's.
+     */
     val groove: String?,
     /**
      * Which of the song's directives that took effect this is, counted from 0 in the order the file writes them: what

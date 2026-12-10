@@ -34,7 +34,7 @@ class SongGrooveEditingTest {
 
     private val text = listOf(
         "{title: Invented}",
-        "{x_campfire_backing: Kick}",
+        "{x_campfire_groove: Kick}",
         "{x_campfire_start_of_groove: label=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_end_of_groove}",
@@ -44,7 +44,7 @@ class SongGrooveEditingTest {
         "{start_of_grid: Verse}",
         "| C . . . | G . . . |",
         "{end_of_grid}",
-        "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Pad\"}",
+        "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: Pad}",
         "| F . . . |",
         "{end_of_grid}",
     ).joinToString("\n")
