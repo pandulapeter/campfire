@@ -27,8 +27,11 @@ import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.dsl.module
+import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_network
 import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
 import kotlin.test.Test
@@ -36,7 +39,7 @@ import kotlin.test.assertEquals
 
 /**
  * The export screen's Link without an account: its Connect waits for the consent page, and Cancel gives up on it; a build
- * offering both services offers each in the preview instead.
+ * offering both services offers each in the preview instead, and again under why a connection failed.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class LinkExportFlowTest {
@@ -81,6 +84,12 @@ internal class LinkExportFlowTest {
 
             waitUntilShown(hasContentDescription(string(Res.string.cancel)) and hasClickAction())
             assertEquals(listOf(SyncProviderId.GOOGLE_DRIVE), repository.connectedProviders)
+
+            // A connection that fails without being stored leaves the preview offering both services again, under why.
+            repository.syncState.value = SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.NETWORK, isStored = false)
+            waitUntilShown(hasText(string(Res.string.settings_sync_connection_failed_network)))
+            onNode(connectDrive).assertExists()
+            onNode(hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()).assertExists()
         }
     }
 
