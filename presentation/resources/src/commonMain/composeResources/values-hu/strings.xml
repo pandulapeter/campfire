@@ -863,6 +863,7 @@
     <string name="backing_hidden">Nem látszik a dalban</string>
     <string name="backing_hidden_note">Rejtett ütemek, csak az általuk kísért részek alatt szólnak</string>
     <string name="backing_hidden_unsung">Még egy részt sem kísérnek</string>
+    <string name="backing_played_under">Ezeket kíséri: %1$s</string>
     <string name="backing_show_in_song">Látszik a dalban</string>
     <string name="backing_show_in_song_off">Kikapcsolva ezek az ütemek rejtve vannak, és csak az általuk kísért részek alatt szólnak.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

@@ -25,7 +25,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.presentation.ui.chart.LocalGridMarks
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -161,7 +160,6 @@ private fun VisualLyricPartContent(
         },
         progress = rememberSectionFill(place),
         place = place,
-        mark = backing?.grid?.takeIf { isSungOver }?.let(LocalGridMarks.current::get),
         onEdit = { actions.onPartClicked(part.block) },
     )
     val ordinal = backing?.ordinal

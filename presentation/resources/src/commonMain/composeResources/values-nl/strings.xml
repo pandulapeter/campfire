@@ -863,6 +863,7 @@
     <string name="backing_hidden">Niet getoond in het lied</string>
     <string name="backing_hidden_note">Verborgen maten, alleen te horen onder de delen die erover worden gespeeld</string>
     <string name="backing_hidden_unsung">Er wordt nog geen deel over gespeeld</string>
+    <string name="backing_played_under">Gespeeld onder %1$s</string>
     <string name="backing_show_in_song">Tonen in het lied</string>
     <string name="backing_show_in_song_off">Uit: deze maten zijn verborgen en klinken alleen onder de delen die erover worden gespeeld.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

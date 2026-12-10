@@ -24,9 +24,11 @@ import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_unsung
+import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.ui.songView.GridBarProgress
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
@@ -75,7 +77,8 @@ internal fun LaneSection(
     }
     LaunchedEffect(barProgress) { barProgress.follow(litBar = { litBar }, heardBeat = { currentReadBeat() }) }
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
-    val isUnsung = songParts == null || section.environment !in songParts.sungGrids
+    val sungOver = songParts?.sungOver?.get(section.environment).orEmpty()
+    val isUnsung = sungOver.isEmpty()
     Column(modifier = Modifier.fillMaxWidth().dimmedOncePlayed(isPlayed)) {
         SectionHead(
             modifier = headModifier,
@@ -89,14 +92,13 @@ internal fun LaneSection(
             isReorderable = isReorderable,
             isHidden = section.isHidden,
             notes = if (section.isHidden) {
-                hiddenNotesOf(isUnsung = isBackingShown && isUnsung)
+                hiddenNotesOf(playedUnder = if (isBackingShown) songParts?.let { parts -> sungOver.map { sungPartTitleOf(parts, it) } }.orEmpty() else null)
             } else {
                 emptyList()
             },
             progress = progress,
             // A hidden grid nothing is played over is heard nowhere, so it has nothing to play.
             place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown && !(section.isHidden && isUnsung) },
-            mark = LocalGridMarks.current[index].takeIf { isBackingShown },
             onEdit = { onSectionClicked(index) },
         )
         SectionBars(
@@ -111,11 +113,18 @@ internal fun LaneSection(
     }
 }
 
-/** What a hidden grid's head says: that the song does not show it, and where nothing is sung over it ([isUnsung]), that too. */
+/**
+ * What a hidden grid's head says: that the song does not show it, and the parts played over it by their titles
+ * ([playedUnder]), or that there are none yet; neither where the backing is not shown ([playedUnder] null).
+ */
 @Composable
-private fun hiddenNotesOf(isUnsung: Boolean) = listOfNotNull(
+private fun hiddenNotesOf(playedUnder: List<String>?) = listOfNotNull(
     stringResource(Res.string.backing_hidden_note),
-    stringResource(Res.string.backing_hidden_unsung).takeIf { isUnsung },
+    when {
+        playedUnder == null -> null
+        playedUnder.isEmpty() -> stringResource(Res.string.backing_hidden_unsung)
+        else -> textResource(Res.string.backing_played_under, playedUnder.joinIsolated(", "))
+    },
 )
 
 /**

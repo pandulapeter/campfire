@@ -34,9 +34,9 @@ workbench's `VisualSongHost`.
 - **The pane's rhythm is the song view's**: a part's head stands a section's gap (`SECTION_GAP`) below whatever comes
   before it (lines, a grid's bars, a comment, a quiet row) and a header's gap (`HEADER_GAP`) above its content, as
   `SectionHead` lays it out; Add section stands a section's gap below the last part.
-- **A grid and the sections sung over it share a mark** (`ui/chart`'s `gridMarksOf`, tested, and `GridMark`: a dot in
-  the theme's accents, in turn, leading the pill of each of their heads, with the backing), so which sections share a
-  grid's bars is seen at a glance; the "Sung over" line names it.
+- **Which parts share a grid's bars is said in words, never by color**: a part played over a grid names it ("Played
+  over the bars of Verse"), and a hidden grid names the parts played over it ("Played under Verse 1, Verse 2",
+  `SongChartParts.sungOver`, joined by `joinIsolated`). Plain text, not links.
 - **Every part the backing plays has song details' play button after its pencil** (`BackingPlayChip`, with the
   backing; a grid, a lyric section sung over one): the song from its first bar on the pane's transport
   (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`), or moved there where it plays. It stops with the pane.

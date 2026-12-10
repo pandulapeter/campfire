@@ -867,6 +867,7 @@
     <string name="backing_hidden">Not shown in the song</string>
     <string name="backing_hidden_note">Hidden bars, heard only under the parts played over them</string>
     <string name="backing_hidden_unsung">No part is played over them yet</string>
+    <string name="backing_played_under">Played under %1$s</string>
     <string name="backing_show_in_song">Show in the song</string>
     <string name="backing_show_in_song_off">Off, these bars are hidden and heard only under the parts played over them.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

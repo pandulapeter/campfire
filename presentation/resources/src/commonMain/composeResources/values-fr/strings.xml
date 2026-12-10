@@ -866,6 +866,7 @@
     <string name="backing_hidden">Non affichée dans la chanson</string>
     <string name="backing_hidden_note">Mesures masquées, jouées seulement sous les parties jouées dessus</string>
     <string name="backing_hidden_unsung">Aucune partie n’est encore jouée dessus</string>
+    <string name="backing_played_under">Jouée sous %1$s</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
     <string name="backing_show_in_song_off">Désactivé, ces mesures sont masquées et ne jouent que sous les parties jouées dessus.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

@@ -906,6 +906,7 @@
     <string name="backing_hidden">לא מוצג בשיר</string>
     <string name="backing_hidden_note">תיבות מוסתרות, נשמעות רק מתחת לחלקים המנוגנים עליהן</string>
     <string name="backing_hidden_unsung">עדיין אף חלק לא מנוגן עליהן</string>
+    <string name="backing_played_under">נשמעות מתחת לחלקים: %1$s</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
     <string name="backing_show_in_song_off">כשהאפשרות כבויה, התיבות האלה מוסתרות ונשמעות רק מתחת לחלקים המנוגנים עליהן.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

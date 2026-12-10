@@ -863,6 +863,7 @@
     <string name="backing_hidden">Non mostrata nella canzone</string>
     <string name="backing_hidden_note">Battute nascoste, suonate solo sotto le parti suonate su di esse</string>
     <string name="backing_hidden_unsung">Ancora nessuna parte vi è suonata sopra</string>
+    <string name="backing_played_under">Suonata sotto %1$s</string>
     <string name="backing_show_in_song">Mostra nella canzone</string>
     <string name="backing_show_in_song_off">Se disattivato, queste battute sono nascoste e suonano solo sotto le parti suonate su di esse.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

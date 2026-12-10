@@ -907,6 +907,7 @@
     <string name="backing_hidden">Nu apare în cântec</string>
     <string name="backing_hidden_note">Măsuri ascunse, se aud doar sub părțile acompaniate de ele</string>
     <string name="backing_hidden_unsung">Încă nicio parte nu e acompaniată de ele</string>
+    <string name="backing_played_under">Se aude sub %1$s</string>
     <string name="backing_show_in_song">Afișează în cântec</string>
     <string name="backing_show_in_song_off">Când e dezactivat, aceste măsuri sunt ascunse și se aud doar sub părțile acompaniate de ele.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's

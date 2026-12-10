@@ -105,8 +105,7 @@ internal fun DraggedSection(
  * pencil that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars, and
  * so that in a window of any width it is found by the name it edits rather than at the far edge. Lit while one of its
  * bars is heard. After the pencil, where the song's backing plays from it ([place], the song editor's Visual pane), song
- * details' play button ([BackingPlayChip]), its stop mark while the backing plays from it. The pill leads with the
- * [mark] of the grid the section is, or is sung over ([gridMarksOf]), shared by every head of that grid's bars.
+ * details' play button ([BackingPlayChip]), its stop mark while the backing plays from it.
  */
 @Composable
 internal fun SectionHead(
@@ -124,7 +123,6 @@ internal fun SectionHead(
     progress: State<Float?>?,
     onEdit: () -> Unit,
     place: BackingPlace? = null,
-    mark: Int? = null,
 ) = Row(
     // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
     // that a part's head never crowds the lines, grid, or comment above it, nor the bars under it.
@@ -154,7 +152,6 @@ internal fun SectionHead(
         isHidden = isHidden,
         notes = notes,
         progress = progress,
-        mark = mark,
         pencil = {
             CampfireIconButton(
                 // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil
@@ -198,7 +195,6 @@ internal fun SectionName(
     timing: String? = null,
     progress: State<Float?>? = null,
     isMerged: Boolean = true,
-    mark: Int? = null,
     pencil: (@Composable () -> Unit)? = null,
 ) = Column(
     modifier = modifier.then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier),
@@ -218,7 +214,7 @@ internal fun SectionName(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden, mark = mark)
+                SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden)
             }
         }
         // The pencil stays on the head's top line, level with the handle, under a name that wraps.
@@ -232,8 +228,7 @@ internal fun SectionName(
 }
 
 /**
- * What a section's pill holds: the [mark] of the grid it is or is sung over ([GridMark]), the eye crossed out of a
- * hidden one, its name, and the times it plays, lit while heard.
+ * What a section's pill holds: the eye crossed out of a hidden one, its name, and the times it plays, lit while heard.
  */
 @Composable
 private fun RowScope.SectionPillContent(
@@ -242,12 +237,10 @@ private fun RowScope.SectionPillContent(
     litPass: Int?,
     isLit: Boolean,
     isHidden: Boolean,
-    mark: Int?,
 ) {
     val colors = MaterialTheme.colorScheme
     val color by animateColorAsState(if (isLit) colors.primary else colors.onSurface, MaterialTheme.motionScheme.defaultEffectsSpec())
     val timesPlayed = stringResource(Res.string.backing_section_times)
-    if (mark != null) GridMark(mark)
     if (isHidden) {
         Icon(
             modifier = Modifier.size(18.dp),

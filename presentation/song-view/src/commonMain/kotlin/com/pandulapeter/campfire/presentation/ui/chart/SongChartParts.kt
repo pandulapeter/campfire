@@ -23,15 +23,16 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 /**
  * The editor's Visual pane's song: its [parts] in order ([songPartsOf]), what names each lyric section ([titles], by
  * [LyricSection.section]), what names each unlabelled grid where the song section holding it is named ([gridTitles], by
- * environment, [gridTitlesOf]), the grids some section is sung over ([sungGrids], by environment), which a hidden grid's
- * head reads, and the one-press [suggestions] above the parts.
+ * environment, [gridTitlesOf]), the lyric sections sung over each grid ([sungOver], their [LyricSection.section]s in the
+ * song's order, by the grid's environment), which a hidden grid's head names, and the one-press [suggestions] above the
+ * parts.
  */
 @Immutable
 data class SongChartParts(
     val parts: List<SongPart>,
     val titles: Map<Int, SungPartTitle>,
     val gridTitles: Map<Int, String>,
-    val sungGrids: Set<Int>,
+    val sungOver: Map<Int, List<Int>>,
     val suggestions: List<SungSuggestion>,
 ) {
 
@@ -51,7 +52,7 @@ fun songChartPartsOf(
     parts = songPartsOf(blocks, lane, lyrics),
     titles = sungPartTitlesOf(song, lyrics, labels),
     gridTitles = gridTitlesOf(song, labels),
-    sungGrids = lyrics.mapNotNull { it.grid }.toSet(),
+    sungOver = lyrics.filter { it.grid != null }.groupBy({ it.grid!! }, { it.section }).mapValues { (_, sections) -> sections.distinct() },
     suggestions = suggestions,
 )
 
