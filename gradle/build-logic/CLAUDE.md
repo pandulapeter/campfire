@@ -30,6 +30,7 @@ invalidate the main build.
   warnings errors: with most compilations restored from the build cache, a warning is printed once and never again.
   It also turns on the compiler's extra checks (`extraWarnings`: an unused variable, a `var` or `lateinit` that can be a
   `val`, a redundant modifier or template), which only `:presentation:resources` narrows, for its generated accessors.
+  The `var` check is off while Kotlin 2.5.0 flags a `var` written only inside an init block or a property's initializer.
   Fix the warning; a `@Suppress` only where the code cannot avoid it, saying why. ktlint's `no-unused-imports` is
   enabled here: it runs only when named, and the root `.editorconfig` does not reach that check through Spotless.
 
