@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockPa
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockPagerBarTempo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockSidePanel
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.dockCornerBeside
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.PaddingBesidePanel
+import com.pandulapeter.campfire.presentation.ui.components.PaddingBesidePanel
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDock
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememberDockMetronome

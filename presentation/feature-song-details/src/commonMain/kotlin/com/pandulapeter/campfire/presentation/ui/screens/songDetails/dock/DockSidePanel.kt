@@ -15,32 +15,25 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.SlidingSidePanel
 import com.pandulapeter.campfire.presentation.ui.components.fadingOverNavigationBar
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
@@ -78,86 +71,82 @@ internal fun DockSidePanel(
     // Gone once it has shrunk away, so that nothing of it is still read or found beside the song.
     if (dock.panelLayout == null && dock.panelWidth == 0.dp) return
     val layout = last.layout ?: return
-    Box(modifier = modifier.fillMaxHeight().width(dock.panelWidth).clipToBounds()) {
+    SlidingSidePanel(
+        modifier = modifier,
+        width = dock.panelWidth,
+        fullWidth = last.width,
+        corner = DOCK_CORNER,
+        panelModifier = Modifier
+            .dockHold(hold)
+            .semantics {
+                isTraversalGroup = true
+                traversalIndex = DOCK_TRAVERSAL_INDEX
+            },
+    ) {
+        val endInset = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
+        val bottomInset = if (hasPagerBar) 0.dp else contentPadding.calculateBottomPadding()
+        val hasTempo = dock.rows.hasTempo
+        PanelInstrumentPill(
+            modifier = Modifier
+                .padding(end = endInset)
+                .padding(horizontal = DOCK_PANEL_PADDING)
+                .padding(top = DOCK_VERTICAL_PADDING),
+            content = dock.contents[targetPage],
+            height = layout.tallTempoChipHeight,
+            tuner = dock.tuner,
+        )
+        val scrollState = rememberScrollState()
+        val background = MaterialTheme.colorScheme.surfaceContainer
         Column(
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .wrapContentWidth(align = Alignment.End, unbounded = true)
-                .width(last.width)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(topStart = DOCK_CORNER))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .dockHold(hold)
-                .semantics {
-                    isTraversalGroup = true
-                    traversalIndex = DOCK_TRAVERSAL_INDEX
-                },
+                .weight(1f)
+                .fillMaxWidth()
+                .then(
+                    if (hasTempo) {
+                        Modifier.fadingVerticalEdges(scrollState = scrollState, backgroundColor = background)
+                    } else {
+                        Modifier.fadingOverNavigationBar(scrollState = scrollState, backgroundColor = background, bottomInset = bottomInset)
+                    },
+                )
+                .verticalScroll(scrollState)
+                .padding(end = endInset, bottom = if (hasTempo) 0.dp else bottomInset),
         ) {
-            val endInset = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
-            val bottomInset = if (hasPagerBar) 0.dp else contentPadding.calculateBottomPadding()
-            val hasTempo = dock.rows.hasTempo
-            PanelInstrumentPill(
-                modifier = Modifier
-                    .padding(end = endInset)
-                    .padding(horizontal = DOCK_PANEL_PADDING)
-                    .padding(top = DOCK_VERTICAL_PADDING),
-                content = dock.contents[targetPage],
-                height = layout.tallTempoChipHeight,
-                tuner = dock.tuner,
-            )
-            val scrollState = rememberScrollState()
-            val background = MaterialTheme.colorScheme.surfaceContainer
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .then(
-                        if (hasTempo) {
-                            Modifier.fadingVerticalEdges(scrollState = scrollState, backgroundColor = background)
-                        } else {
-                            Modifier.fadingOverNavigationBar(scrollState = scrollState, backgroundColor = background, bottomInset = bottomInset)
-                        },
-                    )
-                    .verticalScroll(scrollState)
-                    .padding(end = endInset, bottom = if (hasTempo) 0.dp else bottomInset),
-            ) {
-                Crossfade(targetState = targetPage) { page ->
-                    DockPanelRows(
-                        // As far from the panel's top and the tempo chip as the rows under the song are from their
-                        // surface's edge, and as the panel's sides are (DOCK_PANEL_PADDING).
-                        modifier = Modifier.padding(vertical = DOCK_VERTICAL_PADDING),
-                        content = dock.contents[page],
-                        stepper = dock.steppers[page],
-                        isHeld = { hold.isHeld || scrollState.isScrollInProgress },
-                        scrollState = scrollState,
-                        layout = layout,
-                    )
-                }
+            Crossfade(targetState = targetPage) { page ->
+                DockPanelRows(
+                    // As far from the panel's top and the tempo chip as the rows under the song are from their
+                    // surface's edge, and as the panel's sides are (DOCK_PANEL_PADDING).
+                    modifier = Modifier.padding(vertical = DOCK_VERTICAL_PADDING),
+                    content = dock.contents[page],
+                    stepper = dock.steppers[page],
+                    isHeld = { hold.isHeld || scrollState.isScrollInProgress },
+                    scrollState = scrollState,
+                    layout = layout,
+                )
             }
-            // The tempo chip grows in and out at the panel's foot, the diagrams' room giving way to it or taking it back.
-            AnimatedVisibility(
-                visible = hasTempo,
-                enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.Top),
-                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Top),
-            ) {
-                Crossfade(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = endInset, bottom = bottomInset)
-                        .padding(horizontal = DOCK_PANEL_PADDING)
-                        .padding(bottom = DOCK_VERTICAL_PADDING),
-                    targetState = targetPage,
-                ) { page ->
-                    rememberLastOf(dock.contents[page]?.tempo)?.let { tempo ->
-                        // As wide as the instrument pill over the diagrams, so that the panel's controls make one column.
-                        DockTempoChip(
-                            modifier = Modifier.fillMaxWidth(),
-                            tempo = tempo,
-                            metronome = metronome,
-                            height = layout.tallTempoChipHeight,
-                            isTall = true,
-                        )
-                    }
+        }
+        // The tempo chip grows in and out at the panel's foot, the diagrams' room giving way to it or taking it back.
+        AnimatedVisibility(
+            visible = hasTempo,
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.Top),
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Top),
+        ) {
+            Crossfade(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = endInset, bottom = bottomInset)
+                    .padding(horizontal = DOCK_PANEL_PADDING)
+                    .padding(bottom = DOCK_VERTICAL_PADDING),
+                targetState = targetPage,
+            ) { page ->
+                rememberLastOf(dock.contents[page]?.tempo)?.let { tempo ->
+                    // As wide as the instrument pill over the diagrams, so that the panel's controls make one column.
+                    DockTempoChip(
+                        modifier = Modifier.fillMaxWidth(),
+                        tempo = tempo,
+                        metronome = metronome,
+                        height = layout.tallTempoChipHeight,
+                        isTall = true,
+                    )
                 }
             }
         }

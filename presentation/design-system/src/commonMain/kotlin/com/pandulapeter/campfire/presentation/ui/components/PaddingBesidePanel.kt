@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
+package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -17,13 +17,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
- * The screen's [source] padding for what stands beside the side panel ([DockSidePanel]): its end inset less what of it
+ * The screen's [source] padding for what stands beside a side panel (song details' dock): its end inset less what of it
  * the panel covers as it is [panelWidth] wide, so that the song's end moves with the panel sliding in rather than by the
  * whole inset at once. Read at use, as the screen's padding is, so a panel moving lays out what stands beside it without
  * composing it again.
  */
 @Stable
-internal class PaddingBesidePanel(
+class PaddingBesidePanel(
     private val source: PaddingValues,
     private val panelWidth: () -> Dp,
 ) : PaddingValues {
