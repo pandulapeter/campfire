@@ -53,7 +53,8 @@ stands, is one of its tracks. A track line before every groove line belongs to n
 | `swing` | How far every second step of a beat is moved later, as a share of a triplet's delay: a decimal from 0 to 1, read to hundredths (`swing="0.35"`); written only where it is not 0. | `0` |
 | `requires` | The features a reader must know to play the groove, comma-separated (`requires="tuplets"`). | none |
 
-A value is quoted (either quote) or bare up to the next whitespace; writers quote every value. A value that is neither
+A value is quoted (either quote) or bare up to the next whitespace. A writer quotes every value it writes itself, and
+keeps an attribute it did not write as it was written (a bare `requires=tuplets` stays bare). A value that is neither
 all quoted attributes nor holds a `name` is the name itself: `{x_campfire_groove: Driving rock}`. A value that is no
 meter is 4/4, and a `swing` that is no such decimal is 0.
 
@@ -70,9 +71,11 @@ One track of the groove: a header ending in a colon, then its steps, then, after
   `fill` are the header of the track it fills in for. Its first bar plays in place of that track's bar in a section's
   last bar. `fill` is never an instrument.
 - **The steps** are tokens separated by whitespace, `|` between the bars of a pattern longer than one bar. A bar's step
-  count is its subdivision: eight steps in 4/4 are eighths. The word `strum` alone is the grid's own strum row.
+  count is its subdivision: eight steps in 4/4 are eighths. A `|` inside a group's parentheses does not split bars. The
+  word `strum` alone, in any case, is the grid's own strum row.
 - **The attributes** after the `;` are the track's own settings in `key="value"` form (`; octave="-1" volume="0.8"`).
-  Version 1 reads none of them and keeps them verbatim; they are never steps.
+  Version 1 reads none of them and keeps them verbatim, through a step edit too; they are never steps. A groove holding
+  one is never written as the id of a built-in groove equal to it, which would drop them.
 - A value opening with `#` is a track put aside, and one with no colon is none.
 
 | Step | What it plays |
@@ -88,8 +91,10 @@ One track of the groove: a header ending in a colon, then its steps, then, after
 A step token is one of these heads, optionally followed by **modifiers**, each opening with one of `'` `^` `!` `?` `@`
 `>`: `x@60`, `X?`, `R'`. Version 1 plays the head and keeps the whole token. **A group** in parentheses, `(x x x)`, is
 one step whatever stands inside it (room for a tuplet): version 1 plays it as a rest and keeps it. Any other token is a
-step version 1 cannot read: it plays as a rest and is kept as written. A track holding a modifier, a group, or an
-unknown token cannot be edited in Campfire's step grid; it is played and written back as it is.
+step version 1 cannot read: it plays as a rest and is kept as written. Campfire's step grid cannot edit a track holding
+a modifier, a group, or an unknown token, the strum row, a track of an instrument it does not play, one whose bars do
+not divide into the grid's steps, or any track of a groove that `requires` a feature it does not know; such a track is
+played and written back as it is. A track's attributes do not keep it from being edited.
 
 ### `x_campfire_backing="<name>"` on `{start_of_grid}`
 
@@ -111,7 +116,8 @@ it at the section's place.
 | `backing` | The groove it plays, as `x_campfire_backing` names one. | the grid's groove |
 | `times` | How many times the grid plays: 1 to 16. | `1` |
 
-A value that is not attributes is the name: `{x_campfire_over: Intro}`. A section's first readable one counts, and one in
+A value that is not attributes is the name: `{x_campfire_over: Intro}`, which is how a writer writes one that holds only
+a plain name. A section's first readable one counts, and one in
 a section holding grid lines is passed over.
 
 ## How a groove name resolves
