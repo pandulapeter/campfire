@@ -877,7 +877,8 @@
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Ütemeinek használata</string>
-    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
+         at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akkordok a dalból</string>
@@ -887,6 +888,7 @@
     <string name="chart_from_chords_show">A rács látszik a dalban</string>
     <string name="chart_from_chords_hidden">Kikapcsolva az ugyanolyan akkordú részek egy közös, a dalban nem látszó rácsot kapnak kíséretnek.</string>
     <string name="chart_from_chords_shared">%1$s ütemei kísérik</string>
+    <string name="chart_from_chords_suggestion">A dal akkordjaiból ütemek készülhetnek a kísérethez.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Szünet</string>
     <string name="backing_step_hit">Ütés</string>

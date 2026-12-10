@@ -49,7 +49,8 @@ them to its draft and player); they live here so that an interactive editor of a
   Groove while sung over one, Bars of its own where it has chords (a hidden grid named for it, a bar per chord, sung by
   it and every part of its chords with no backing). Its parts are `SongPart`s (`songPartsOf`), named as the song view
   names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
-  words), lit with the pass heard (`litSungOf`).
+  words), lit with the pass heard (`litSungOf`). An edit the chart offers rather than makes is a `SuggestionRow` (a
+  quiet line and its button): a grid's chords some lyric parts have (`SungSuggestionRow`), Chart from chords.
 - **A hidden grid's head** has an eye crossed out, "Not shown in the song", and "Nothing is sung over it" where nothing
   is; its sheet's Show in the song (a song only, `isShown`) says when off that it plays only under the parts sung over it.
 - Removing a section's last bar removes the section (never the lane's last bar).

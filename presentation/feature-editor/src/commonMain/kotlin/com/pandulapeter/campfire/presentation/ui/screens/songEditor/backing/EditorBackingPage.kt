@@ -9,20 +9,31 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.chart_from_chords
+import com.pandulapeter.campfire.presentation.resources.chart_from_chords_suggestion
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
@@ -99,12 +110,13 @@ internal fun EditorBackingPage(
             )
         },
         contentPadding = contentPadding,
+        chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
     )
 }
 
 /**
  * What only the backing needs: the controller's keys, the player stopped as the pane is left, Save as new's sheet, and
- * Chart from chords, which writes a backing grid.
+ * Chart from chords' sheet, which writes a backing grid, while the offer's button has it open.
  */
 @Composable
 private fun BackingHosts(
@@ -114,7 +126,6 @@ private fun BackingHosts(
     userPreferences: StateFlow<UserPreferences?>,
 ) {
     val session = backing.session
-    LaunchedEffect(backing) { backing.offerChartFromChords() }
     DisposableEffect(session) {
         controller.editorBackingSession = session
         onDispose {
@@ -124,6 +135,34 @@ private fun BackingHosts(
     }
     GrooveSavingHost(grooves = grooves)
     ChartFromChordsHost(backing = backing, userPreferences = userPreferences)
+}
+
+/**
+ * Chart from chords offered at the head of the chart, never opened by itself: a line saying a chart can be made of the
+ * song's chords and a button opening the sheet, while the song has chords and no grid ([chartFromChordsSectionsOf],
+ * read from the settled draft). It goes once the song has a grid.
+ */
+@Composable
+private fun ChartFromChordsOffer(
+    backing: EditorBacking,
+) {
+    val draft = backing.session.draft
+    val text by draft.text.collectAsStateWithLifecycle()
+    val settled by draft.settled.collectAsStateWithLifecycle()
+    val read = settled ?: text
+    val sections = remember(read) { read?.let { chartFromChordsSectionsOf(draft.readingOf(it)) } }
+    AnimatedVisibility(
+        visible = sections != null,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        LaunchedEffect(Unit) { backing.noteChartFromChordsOffered() }
+        SuggestionRow(
+            text = stringResource(Res.string.chart_from_chords_suggestion),
+            action = stringResource(Res.string.chart_from_chords),
+            onAction = { sections?.let(backing::openChartFromChords) },
+        )
+    }
 }
 
 /** Chart from chords over the Visual pane of a song with chords but no grid, while it waits on an answer. */

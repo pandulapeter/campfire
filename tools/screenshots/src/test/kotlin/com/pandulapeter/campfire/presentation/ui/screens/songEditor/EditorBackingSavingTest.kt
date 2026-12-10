@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_show
+import com.pandulapeter.campfire.presentation.resources.chart_from_chords_suggestion
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
@@ -43,7 +44,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Chart from chords, one
+ * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Chart from chords at the head
+ * of its chart, never opened by itself, one
  * section per sung section shown in the song, or one hidden grid per chord sequence, which only Save writes into the
  * file; and Save as new keeps a groove of it.
  */
@@ -53,11 +55,26 @@ internal class EditorBackingSavingTest {
     private val inSheet = hasAnyAncestor(isDialog())
 
     @Test
+    fun `Visual opens with no sheet on a song with chords and no grid and offers Chart from chords at the head of its chart`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to CHORDS_ONLY.encodeToByteArray()),
+    ) {
+        openEditBacking()
+        waitForIdle()
+        assertTrue(onAllNodes(inSheet).fetchSemanticsNodes().isEmpty(), "A sheet opened by itself over the Visual pane.")
+        onNode(hasText(string(Res.string.chart_from_chords_suggestion))).assertExists("Chart from chords was not offered.")
+        openChartFromChords()
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertEquals(CHORDS_ONLY, songFile().readText())
+        onNode(hasText(string(Res.string.chart_from_chords_suggestion))).assertExists("The offer left with the sheet put away.")
+    }
+
+    @Test
     fun `Chart from chords makes a section of each sung section and only Save writes them`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to CHORDS_ONLY.encodeToByteArray()),
     ) {
         openEditBacking()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.chart_from_chords)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        openChartFromChords()
         tap(hasText(string(Res.string.chart_from_chords_show)) and inSheet)
         tap(hasText(string(Res.string.create)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
@@ -77,7 +94,7 @@ internal class EditorBackingSavingTest {
         libraryFiles = mapOf(SONG_PATH to REPEATED_VERSES.encodeToByteArray()),
     ) {
         openEditBacking()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.chart_from_chords)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        openChartFromChords()
         tap(hasText(string(Res.string.create)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -111,6 +128,14 @@ internal class EditorBackingSavingTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Opens Chart from chords from the line offering it at the head of the chart, never opened by itself. */
+    private fun AppTestScope.openChartFromChords() {
+        val offer = hasText(string(Res.string.chart_from_chords)) and hasClickAction() and !inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer).fetchSemanticsNodes().isNotEmpty() }
+        tap(offer)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.chart_from_chords)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.saveButton() = hasContentDescription(string(Res.string.save)) and hasClickAction() and !inSheet

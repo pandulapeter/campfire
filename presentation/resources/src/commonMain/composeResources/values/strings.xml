@@ -881,7 +881,8 @@
         <item quantity="other">%1$d parts have %2$s’s chords</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Use its bars</string>
-    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
+         at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
     <string name="chart_from_chords">Chart from chords</string>
@@ -891,6 +892,7 @@
     <string name="chart_from_chords_show">Show the chart in the song</string>
     <string name="chart_from_chords_hidden">Off, the parts with the same chords share one grid of bars, not shown in the song, which they are sung over.</string>
     <string name="chart_from_chords_shared">Sung over the bars of %1$s</string>
+    <string name="chart_from_chords_suggestion">A chart of bars for the backing can be made from this song’s chords.</string>
     <!-- What a step of the Backing screen's grid can hold, as its dropdown lists it: a name, then the style's token. -->
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Rest</string>

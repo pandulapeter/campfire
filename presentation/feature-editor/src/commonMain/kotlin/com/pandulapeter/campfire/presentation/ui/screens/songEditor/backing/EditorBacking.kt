@@ -40,7 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 /**
  * The editor's Visual pane as the editor keeps it while its panes change places: the [session] editing and playing
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
- * scrolled to, and whether Chart from chords has been offered yet.
+ * scrolled to, and Chart from chords' sheet while it is open.
  */
 @Stable
 internal class EditorBacking(
@@ -52,24 +52,24 @@ internal class EditorBacking(
 
     private var isChartFromChordsOffered = false
 
-    /**
-     * The sections of a song with chords but no grid, which Chart from chords offers the first time the Visual pane
-     * opens on it ([offerChartFromChords]), null once answered and where it is not offered.
-     */
+    /** The sections Chart from chords' sheet charts while it is open ([openChartFromChords]), null while it is not. */
     var chartFromChords by mutableStateOf<List<SungSection>?>(null)
         private set
 
     /** Makes the draft what the field holds now, heard from the next beat where it changed, the session's mix kept in step. */
     fun follow(text: String) = session.follow(field.draftTextOf(text))
 
-    /** Offers Chart from chords, once per editor, where the song has chords but no grid. */
-    fun offerChartFromChords() {
+    /** Notes the first time this editor offers Chart from chords, so that the offer is counted once, not per pane shown. */
+    fun noteChartFromChordsOffered() {
         if (isChartFromChordsOffered) return
         isChartFromChordsOffered = true
-        val text = session.draft.current ?: return
-        if (ChordProGridSections.sectionsOf(text).isNotEmpty()) return
-        chartFromChords = ChordProChartFromChords.sungSectionsOf(BackingDraftReading(text).song).takeIf { it.isNotEmpty() }
-            ?.also { println("Chart from chords offered") }
+        println("Chart from chords offered")
+    }
+
+    /** Opens Chart from chords' sheet on [sections], the song's sung ones ([chartFromChordsSectionsOf]). */
+    fun openChartFromChords(sections: List<SungSection>) {
+        println("Chart from chords opened")
+        chartFromChords = sections
     }
 
     /**
@@ -94,13 +94,24 @@ internal class EditorBacking(
         }?.let(session::heard)
     }
 
-    /** Chart from chords put away without Create: the song keeps no grid, its chart starting from Add section. */
+    /** Chart from chords put away without Create: the song keeps no grid, and the offer stays over its chart. */
     fun skipChart() {
         if (chartFromChords == null) return
         println("Chart from chords skipped")
         chartFromChords = null
     }
 }
+
+/**
+ * The sections Chart from chords would chart of the draft [reading]: its sung sections where it has chords and no grid
+ * yet, else null, and the pane offers nothing.
+ */
+internal fun chartFromChordsSectionsOf(reading: BackingDraftReading): List<SungSection>? =
+    if (ChordProGridSections.sectionsOf(reading.text).isNotEmpty()) {
+        null
+    } else {
+        ChordProChartFromChords.sungSectionsOf(reading.song).takeIf { it.isNotEmpty() }
+    }
 
 /**
  * The editor's Visual pane over [textFieldState], whose [text] it follows, null until the built-in grooves have been

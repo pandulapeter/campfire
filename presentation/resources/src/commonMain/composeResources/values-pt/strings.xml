@@ -878,7 +878,8 @@
         <item quantity="other">%1$d partes têm os acordes de %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Usar os compassos dela</string>
-    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
+         at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
     <string name="chart_from_chords">Acordes da música</string>
@@ -888,6 +889,7 @@
     <string name="chart_from_chords_show">Mostrar a grade na música</string>
     <string name="chart_from_chords_hidden">Desativado, as partes com os mesmos acordes compartilham uma grade de compassos, que não aparece na música, sobre a qual são cantadas.</string>
     <string name="chart_from_chords_shared">Cantada sobre os compassos de %1$s</string>
+    <string name="chart_from_chords_suggestion">Os acordes da música podem virar compassos para o acompanhamento.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pausa</string>
     <string name="backing_step_hit">Batida</string>

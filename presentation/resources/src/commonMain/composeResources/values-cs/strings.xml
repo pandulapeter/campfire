@@ -919,7 +919,8 @@
         <item quantity="other">%1$d částí má akordy mřížky %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Použít její takty</string>
-    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
+         at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akordy z písně</string>
@@ -929,6 +930,7 @@
     <string name="chart_from_chords_show">Zobrazit mřížku v písni</string>
     <string name="chart_from_chords_hidden">Když je vypnuto, části se stejnými akordy sdílejí jednu mřížku taktů, v písni nezobrazenou, na kterou se zpívají.</string>
     <string name="chart_from_chords_shared">Zpívá se na takty části %1$s</string>
+    <string name="chart_from_chords_suggestion">Z akordů písně lze udělat takty pro doprovod.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pauza</string>
     <string name="backing_step_hit">Úder</string>

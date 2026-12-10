@@ -923,7 +923,8 @@
         <item quantity="other">%1$d частин мають акорди %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Використати її такти</string>
-    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
+         at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
     <string name="chart_from_chords">Акорди з пісні</string>
@@ -933,6 +934,7 @@
     <string name="chart_from_chords_show">Показувати сітку в пісні</string>
     <string name="chart_from_chords_hidden">Якщо вимкнено, частини з тими самими акордами ділять одну сітку тактів, не показану в пісні, на яку вони співаються.</string>
     <string name="chart_from_chords_shared">Співається на такти частини %1$s</string>
+    <string name="chart_from_chords_suggestion">З акордів пісні можна зробити такти для супроводу.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Пауза</string>
     <string name="backing_step_hit">Удар</string>

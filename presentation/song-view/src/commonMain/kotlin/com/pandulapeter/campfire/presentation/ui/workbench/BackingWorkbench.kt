@@ -65,6 +65,7 @@ import kotlinx.coroutines.flow.StateFlow
  * pill has no Undo or Redo, the editor's text and history being the song editor's own; the key is shown, not moved, and
  * the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
  * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
+ * The [chartLead] heads the chart's sections (the song editor's offer of Chart from chords); the Backing screen has none.
  */
 @Composable
 fun BackingWorkbench(
@@ -79,6 +80,7 @@ fun BackingWorkbench(
     tempoPart: @Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit,
     menu: @Composable () -> Unit,
     contentPadding: PaddingValues,
+    chartLead: @Composable () -> Unit = {},
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
@@ -168,6 +170,7 @@ fun BackingWorkbench(
                     userPreferences = userPreferences,
                     onTrackHeadClicked = { openedTrack = it },
                     contentPadding = contentPadding,
+                    chartLead = chartLead,
                 )
             }
         }
@@ -196,6 +199,7 @@ private fun BackingVisualPage(
     userPreferences: StateFlow<UserPreferences?>,
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
+    chartLead: @Composable () -> Unit,
 ) = Column(
     modifier = Modifier
         .fillMaxSize()
@@ -229,6 +233,7 @@ private fun BackingVisualPage(
         session = session,
         userPreferences = userPreferences,
         contentPadding = contentPadding.only(start = true, end = true),
+        lead = chartLead,
     )
 }
 

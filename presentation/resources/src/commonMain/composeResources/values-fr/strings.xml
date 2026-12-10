@@ -880,7 +880,8 @@
         <item quantity="other">%1$d parties ont les accords de %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Utiliser ses mesures</string>
-    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
+         at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
     <string name="chart_from_chords">Grille à partir des accords</string>
@@ -890,6 +891,7 @@
     <string name="chart_from_chords_show">Afficher la grille dans la chanson</string>
     <string name="chart_from_chords_hidden">Désactivé, les parties aux mêmes accords partagent une grille de mesures, non affichée dans la chanson, sur laquelle elles sont chantées.</string>
     <string name="chart_from_chords_shared">Chantée sur les mesures de %1$s</string>
+    <string name="chart_from_chords_suggestion">Les accords de la chanson peuvent donner une grille de mesures pour l’accompagnement.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Silence</string>
     <string name="backing_step_hit">Frappe</string>

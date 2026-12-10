@@ -877,7 +877,8 @@
         <item quantity="other">%1$d Teile haben die Akkorde von %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Seine Takte verwenden</string>
-    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
+         at the head of its chart, and the editor's Grid menu entry
          that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akkorde aus dem Lied</string>
@@ -887,6 +888,7 @@
     <string name="chart_from_chords_show">Raster im Lied anzeigen</string>
     <string name="chart_from_chords_hidden">Aus: Teile mit denselben Akkorden teilen sich ein Raster aus Takten, das im Lied nicht angezeigt wird und über das sie gesungen werden.</string>
     <string name="chart_from_chords_shared">Gesungen über die Takte von %1$s</string>
+    <string name="chart_from_chords_suggestion">Aus den Akkorden des Lieds lassen sich Takte für die Begleitung machen.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pause</string>
     <string name="backing_step_hit">Schlag</string>

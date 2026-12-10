@@ -101,14 +101,15 @@ key leaves numbers nothing to count from.
   groove picker's Edit backing (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last
   picked.
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
-  grids as the chord lane's. A song with chords and no grid is offered **Chart from chords** once per
-  editor (`ChartFromChordsSheet`): Show the chart in the song (off), its sung sections, recalls included, each a switch,
-  each line's chords with a bars stepper (1 to 8) from bars per chord (1, 2, or 4). Create writes a hidden grid per
-  chord sequence before its first section, every section of it sung over it (`hiddenChartOf`,
-  `openedTextWithHiddenChart`; a later one says whose bars it shares), or the shown chart above the first section;
-  dismissing writes nothing. Breadcrumbs: the pane picked, Edit backing opened from the groove picker, the sheet
-  offered, its Show switch, bars per chord, a section kept or left out, and a chord's bars stepped, then created (shown
-  or hidden, with counts) or skipped.
+  grids as the chord lane's. A song with chords and no grid is offered **Chart from chords** at the head of its chart, a
+  line and a button (`SuggestionRow`, `chartFromChordsSectionsOf`), never a sheet opened by itself: the player came to
+  edit the song. The offer stays until the song has a grid. The button opens `ChartFromChordsSheet`: Show the chart in
+  the song (off), its sung sections, recalls included, each a switch, each line's chords with a bars stepper (1 to 8)
+  from bars per chord (1, 2, or 4). Create writes a hidden grid per chord sequence before its first section, every
+  section of it sung over it (`hiddenChartOf`, `openedTextWithHiddenChart`; a later one says whose bars it shares), or
+  the shown chart above the first section; dismissing writes nothing. Breadcrumbs: the pane picked, Edit backing opened
+  from the groove picker, the offer shown (once per editor), the sheet opened, its Show switch, bars per chord, a
+  section kept or left out, and a chord's bars stepped, then created (shown or hidden, with counts) or skipped.
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no transport,
   menu, groove, or tempo, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),
   and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same whichever way the switch
