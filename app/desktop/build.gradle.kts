@@ -145,6 +145,11 @@ compose.desktop {
                 "--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED",
             )
         }
+        // The one place that names the QuickJS library file: `main` points the loader at the app resources only where
+        // the file it is told of is there. A host with no library packages none, so it is told of none.
+        if (quickJsHostFolder != null) {
+            jvmArgs("-Dcampfire.quickJsLibraryName=$quickJsLibraryName")
+        }
         buildTypes.release.proguard {
             configurationFiles.from(project.file("proguard-rules.pro"))
             // One jar instead of a hundred. Windows Defender scans every file the app opens again whenever its
@@ -590,8 +595,8 @@ val quickJsHostFolder: String?
     }
 
 /**
- * The file name quickjs-kt's loader looks for in `com.dokar.quickjs.library.path` (`main` names it too): Windows's has no
- * `lib` prefix.
+ * The file name quickjs-kt's loader looks for in `com.dokar.quickjs.library.path`, handed to `main` as the
+ * `campfire.quickJsLibraryName` system property: Windows's has no `lib` prefix.
  */
 val quickJsLibraryName: String
     get() = when {

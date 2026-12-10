@@ -119,7 +119,8 @@ only.
   the classpath, where ProGuard would join them into the jar. `SKIKO_RENDER_API=DIRECT3D` is the user's escape hatch.
 - The app resources' `common/` folder holds the native libraries for the host (`collectNativeLibraries`), so each is
   inside the image and signed with the bundle on macOS:
-  - QuickJS's, loaded through `com.dokar.quickjs.library.path` (set in `main`), and the release jar's `jni/` is
+  - QuickJS's, loaded through `com.dokar.quickjs.library.path` (set in `main`, which gets the file's name from the
+    build as `campfire.quickJsLibraryName`), and the release jar's `jni/` is
     stripped: otherwise the loader unpacks it into the temporary folder on every launch (left behind on Windows,
     outside the signed bundle on the Mac App Store).
   - The web view helper pages are read in (`compileWebViewHelper`; how it works: `data/source/remote/implementation`),
