@@ -256,12 +256,15 @@ public object ChordProSongBlocks {
         return lead
     }
 
-    /** The lines of [group] that are its own (its start and end lines, or its heading), none of its contents. */
+    /**
+     * The lines of [group] that are its own (its start, end, or heading, and its sung-over and groove lines, which its head
+     * shows and its part's sheet edits, an unreadable `{x_campfire_over}` included), none of its contents.
+     */
     private fun ownLinesOf(group: SectionGroup, lines: List<String>): Set<Int> = when {
         group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { isEndLine(lines[it]) })
         group.isParagraph -> emptySet()
         else -> setOf(group.startLine)
-    }
+    } + group.directiveLines + group.grooveLines
 
     /**
      * Where a line put first among the lines of the section [block] goes (before the written line returned): right after

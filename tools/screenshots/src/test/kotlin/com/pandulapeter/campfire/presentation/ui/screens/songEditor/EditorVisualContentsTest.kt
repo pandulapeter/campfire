@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_content_other
 import com.pandulapeter.campfire.presentation.resources.visual_edit_on_text
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
@@ -122,6 +123,12 @@ internal class EditorVisualContentsTest {
         assertDrawn(hasContentDescription(text(Res.string.backing_section_edit, string(Res.string.backing_section_untitled, 5))))
     }
 
+    @Test
+    fun `a verse sung over a hidden grid shows its own sung-over and groove lines as no other content`() = runContentsTest(SUNG_SONG) {
+        assertDrawn(hasContentDescription(VERSE_LINE))
+        assertEquals(0, onAllNodes(hasText(string(Res.string.visual_content_other)) and !inSheet).fetchSemanticsNodes().size)
+    }
+
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
 
     private fun AppTestScope.typedLine(): SemanticsNodeInteraction {
@@ -140,8 +147,8 @@ internal class EditorVisualContentsTest {
 
     private fun AppTestScope.songFile() = File(library, SONG_PATH)
 
-    private fun runContentsTest(block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runContentsTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
@@ -168,5 +175,8 @@ internal class EditorVisualContentsTest {
             "{chorus}\n\n" +
             "Just some words\nwith no section\n\n" +
             "{start_of_abc}\nX:1\nK:G\nGABc|\n{end_of_abc}\n"
+        val SUNG_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
+            "{start_of_grid: Verse 1}\n{x_campfire_hidden}\n| G . . . | C . . . |\n{end_of_grid}\n\n" +
+            "{start_of_verse: Verse 1}\n{x_campfire_over: Verse 1}\n{x_campfire_groove: folk}\n$VERSE_LINE\n[C]Drifting down\n{end_of_verse}\n"
     }
 }

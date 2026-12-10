@@ -170,8 +170,8 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
   environment: in a paragraph it would end the block. A line removed goes with every written line of it; a stanza gap
   with its run of blank lines; a paragraph's or heading's only line with its block.
 
-`SongBlock.contents` (`ChordProSongBlockContents`) names everything a block holds in order, its own start, end, and
-heading lines aside: each of its `lines`, each comment, and a run of one kind of anything else, so the pane draws what
+`SongBlock.contents` (`ChordProSongBlockContents`) names everything a block holds in order, its own start, end,
+heading, sung-over, and groove lines aside: each of its `lines`, each comment, and a run of one kind of anything else, so the pane draws what
 it cannot edit; `lines` stays as it is, its indices what every caller means by a line.
 `ChordProBlockComments` writes, adds, and removes those comments, each on one line in its own directive, so its style
 stays.
