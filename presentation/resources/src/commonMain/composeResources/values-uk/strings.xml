@@ -923,6 +923,8 @@
     <string name="visual_merge_above">Об’єднати з частиною вище</string>
     <string name="visual_use_chords_of">Узяти акорди з…</string>
     <string name="visual_add_chord">Додати акорд</string>
+    <string name="visual_new_section_here">Нова частина звідси</string>
+    <string name="visual_delete_line">Видалити рядок</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d частина має акорди %2$s</item>
         <item quantity="few">%1$d частини мають акорди %2$s</item>

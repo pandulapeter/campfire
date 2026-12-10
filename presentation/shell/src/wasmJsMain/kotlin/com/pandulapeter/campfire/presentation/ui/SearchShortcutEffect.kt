@@ -25,9 +25,9 @@ import kotlin.js.unsafeCast
  * Opens the search of the list screen that is on top on Ctrl / Cmd + F (`ScreenSearches.openCurrentSearch`), and
  * keeps the browser's own find bar shut when it does: that bar searches the page's text, and the whole of this page is
  * one canvas with none. With the song editor on top, Ctrl / Cmd + F and R are the editor's Find and Find and replace
- * (`editorSearchShortcuts`), and B, I, and U its Bold, Italic, and Underline (`editorFormattingShortcuts`), Y its redo, and
- * F3 its search's steps, so there the browser is kept from its find bar, from reloading the page under the text being
- * typed, from its bookmarks, page info, page source, and history, and the key goes on to Compose. The Backing screen's
+ * (`editorSearchShortcuts`), and B, I, and U its Bold, Italic, and Underline (`editorFormattingShortcuts`), Y its redo, K the
+ * Visual pane's Add chord, and F3 its search's steps, so there the browser is kept from its find bar, from reloading the
+ * page under the text being typed, from its bookmarks, page info, page source, history, and address bar search, and the key goes on to Compose. The Backing screen's
  * Ctrl / Cmd + Y, its redo while no value is typed, is kept from the history too. Everywhere else - another screen, a dialog - the key is left alone and
  * the browser opens its bar as it always does.
  *
@@ -73,6 +73,7 @@ private val EDITOR_SHORTCUTS = listOf(
     KeyShortcut.ITALIC,
     KeyShortcut.UNDERLINE,
     KeyShortcut.REDO_ALTERNATE,
+    KeyShortcut.ADD_CHORD,
     KeyShortcut.FIND_NEXT,
     KeyShortcut.FIND_PREVIOUS,
 )

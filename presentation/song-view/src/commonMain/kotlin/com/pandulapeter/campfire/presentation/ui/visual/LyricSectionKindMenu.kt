@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
@@ -31,7 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
  * The popup of kinds a lyric section is added in on the Visual pane, opened by [button]: Intro to Outro, each written
  * as its environment with no label of its own so the song view names it in the reader's language, then Other…, the
  * shared picker, a name typed being its label in the kind picked with it, else a verse ([onPicked]). Where a chorus
- * stands before the place ([onChorusRepeated] given), Repeat chorus too, a `{chorus}` there.
+ * stands before the place ([onChorusRepeated] given), Repeat chorus too, a `{chorus}` there. Not [isFocusable] under
+ * a line typed into, as the Text toolbar's menus are not: a menu taking the focus would end its typing.
  */
 @Composable
 internal fun LyricSectionKindMenu(
@@ -39,6 +41,7 @@ internal fun LyricSectionKindMenu(
     button: @Composable (open: () -> Unit) -> Unit,
     onPicked: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
+    isFocusable: Boolean = true,
 ) {
     val names = sectionKindNames()
     var isNaming by remember { mutableStateOf(false) }
@@ -52,11 +55,12 @@ internal fun LyricSectionKindMenu(
             onDismiss = { isNaming = false },
         )
     }
-    OverflowMenu(modifier = modifier, button = button) { select ->
+    val item = Modifier.focusProperties { canFocus = isFocusable }
+    OverflowMenu(modifier = modifier, isFocusable = isFocusable, button = button) { select ->
         names.forEach { (kind, name) ->
-            CampfireMenuItem(text = { Text(name) }, onClick = { select { onPicked(kind.environment, null) } })
+            CampfireMenuItem(modifier = item, text = { Text(name) }, onClick = { select { onPicked(kind.environment, null) } })
         }
-        CampfireMenuItem(text = { Text(stringResource(Res.string.backing_section_other_name)) }, onClick = { select { isNaming = true } })
+        CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.backing_section_other_name)) }, onClick = { select { isNaming = true } })
         if (onChorusRepeated != null) {
             CampfireMenuItem(text = { Text(stringResource(Res.string.song_editor_insert_chorus_recall)) }, onClick = { select(onChorusRepeated) })
         }

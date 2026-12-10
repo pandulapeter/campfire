@@ -878,6 +878,8 @@
     <string name="visual_merge_above">Mit dem Abschnitt darüber zusammenführen</string>
     <string name="visual_use_chords_of">Akkorde übernehmen von…</string>
     <string name="visual_add_chord">Akkord hinzufügen</string>
+    <string name="visual_new_section_here">Neuer Abschnitt ab hier</string>
+    <string name="visual_delete_line">Zeile löschen</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>
         <item quantity="other">%1$d Teile haben die Akkorde von %2$s</item>

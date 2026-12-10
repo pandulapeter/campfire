@@ -38,6 +38,9 @@ internal class OpenedLyricSheets {
     var chordSheetCovered by mutableFloatStateOf(0f)
         private set
 
+    /** The place a chord is being added at from the line typed into (its Chord), where typing goes on as the sheet closes. */
+    private var typedAt: LyricChordPlace? = null
+
     /** The chord sheet opened on [place], or closed where it is null. */
     fun chordOpened(place: LyricChordPlace?) {
         chord = place
@@ -47,6 +50,18 @@ internal class OpenedLyricSheets {
         }
     }
 
+    /** The chord sheet opened on [place] from the line typed into, at its caret. */
+    fun chordOpenedWhileTyping(place: LyricChordPlace) {
+        chordOpened(place)
+        typedAt = place
+    }
+
+    /** The chord sheet closed: the place typing goes on at, where it was opened from the line typed into. */
+    fun chordClosed(): LyricChordPlace? {
+        chordOpened(null)
+        return typedAt.also { typedAt = null }
+    }
+
     /** The place the chord sheet is open on, for its line; the place marked only for a chord being added. */
     fun pickedPlace() = chord?.let { place ->
         PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null }, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
@@ -54,6 +69,7 @@ internal class OpenedLyricSheets {
 
     fun close() {
         part = null
+        typedAt = null
         chordOpened(null)
     }
 }

@@ -878,6 +878,8 @@
     <string name="visual_merge_above">Samenvoegen met de sectie erboven</string>
     <string name="visual_use_chords_of">Akkoorden overnemen van…</string>
     <string name="visual_add_chord">Akkoord toevoegen</string>
+    <string name="visual_new_section_here">Nieuwe sectie vanaf hier</string>
+    <string name="visual_delete_line">Regel verwijderen</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>

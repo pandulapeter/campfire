@@ -37,7 +37,11 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   (`rememberKeptAboveKeyboard`). Each chord stays over its letters (`ChordProLyricWords`); brackets and a zero width
   space typed are left out. Enter splits the line; Backspace at the start (a zero width space before the words,
   `VisualLineFieldState`) joins it to the lyric line above in its part, or takes out the stanza gap above
-  (`joinedLineOf`); a forward Delete there joins nothing.
+  (`joinedLineOf`); a forward Delete there joins nothing. Under a written line typed into stand its actions
+  (`TypedLineActions`, the part sheet's pills, taking no focus, counted as the line for a press and the keyboard): Chord
+  at the caret (also Ctrl / Cmd + K; typing goes on there once its sheet closes), Delete line (typing going on above,
+  else below, `typedAfterDeletionOf`), and New section from here (`withBlockSplit`, not on a part's first line). No
+  right-click menu: a line pressed shows them.
 - **An empty line exists only on the screen** (`VisualLineEditing.pending`): a blank line would end a paragraph, and the
   text never holds one the player did not ask for. Add line, Enter at the end of a line's words (at their start: before
   it), and a part with no line ("Type the words", `EmptyPartLine`) start one; its first character writes it
@@ -47,7 +51,7 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`) so its keys are heard. The field
   draws the line as typed until the draft catches up; a change from elsewhere is followed, and one that moves the
   text's lines ends the typing, since a line is named by its index (`OutsideLineMoves`).
-- **A line's gestures are one detector** (`lyricLineGestures`), so a tap and a drag never both take a press, and a press
+- **A line's gestures are one detector** (`lyricLineGestures`): a tap and a drag never both take a press, and a press
   moved more up or down than sideways is the page's scroll. Where they landed is read from the drawing
   (`LyricLinePlacement`, never in composition), mapped back to the written words (`writtenPositionOf`).
   - **A chord selected** opens its sheet (`LyricChordSheet`: `ui/chart`'s `ChordPicker`, Remove); a pick is written at
@@ -68,4 +72,4 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /
   `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line added`, `Visual line edited` (once per
-  line typed into) / `split`, `Visual line removed: emptied`, `Visual lines joined`.
+  line typed into) / `split`, `Visual line removed` (`: emptied` by typing), `Visual section split`, `Visual lines joined`.

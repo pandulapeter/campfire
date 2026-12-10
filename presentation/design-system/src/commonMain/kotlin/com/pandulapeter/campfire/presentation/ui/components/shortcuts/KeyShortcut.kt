@@ -75,6 +75,12 @@ enum class KeyShortcut(
      */
     INSERT_IMAGE(KeyChord.command(Key.I, "I", shift = KeyChord.Shift.REQUIRED), ShortcutScope.EDITOR, ShortcutPlatforms.NOT_WEB),
 
+    /**
+     * Adds a chord at the caret of the line typed into on the editor's Visual pane, as its Chord button does: K, the key
+     * text editors add a link by, being the one the editor's letters leave free.
+     */
+    ADD_CHORD(KeyChord.command(Key.K, "K", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR),
+
     /** The New song and New setlist entries of the list screens' New menu. */
     NEW(KeyChord.command(Key.N, "N", shift = KeyChord.Shift.ABSENT), ShortcutScope.LISTS, ShortcutPlatforms.NOT_WEB),
 

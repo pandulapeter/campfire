@@ -132,7 +132,7 @@ internal fun VisualSongHost(
         keys = keys,
         notation = notation,
         changeText = edits::changeLine,
-        onOpened = sheets::chordOpened,
+        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
         onTopMoved = { sheets.chordSheetTop = it },
     )
     val gridBacking = rememberGridBacking(reading, beat)
@@ -206,6 +206,9 @@ private fun rememberVisualSongActions(
                 onLineJoined = edits::lineJoined,
                 onLinesAdded = edits::linesAdded,
                 onLineRemoved = edits::lineEmptied,
+                onChordAdded = sheets::chordOpenedWhileTyping,
+                onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
+                onLineDeleted = edits::lineDeleted,
             ),
             onBarClicked = { currentOnBarOpened(it) },
             onBarAdded = edits::barAdded,

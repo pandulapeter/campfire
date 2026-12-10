@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChords
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
+import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 
 /** An empty lyric section of [environment] labelled [label] after the block [after] (null: before the first), where it stands. */
 internal fun LaneEdits.sectionInserted(after: Int?, environment: String, label: String?, breadcrumb: String): Int? =
@@ -24,9 +26,25 @@ internal fun LaneEdits.chorusRepeated(after: Int) {
     changeText { current -> ChordProSongBlocks.withChorusRecalled(current, after) }
 }
 
-/** The block [block] cut before its line [line], the rest a section of [environment] labelled [label], where it stands. */
-internal fun LaneEdits.sectionSplit(block: Int, line: Int, environment: String, label: String?): Int? =
-    blocksAdded("Visual section split") { current -> ChordProBlockSections.withBlockSplit(current, block, line, environment, label) }
+/**
+ * The block [block] cut before its line [line], the rest a section of [environment] labelled [label]: the index in the
+ * text written of the line it was cut before, now the new section's first, or null where nothing was cut.
+ */
+internal fun LaneEdits.sectionSplit(block: Int, line: Int, environment: String, label: String?): Int? {
+    var first: Int? = null
+    blocksAdded("Visual section split") { current ->
+        ChordProBlockSections.withBlockSplit(current, block, line, environment, label)?.also { edit ->
+            first = edit.blocks.firstOrNull()?.let { ChordProSongBlocks.blocksOf(edit.text).getOrNull(it) }?.lines?.firstOrNull()?.line
+        }
+    }
+    return first
+}
+
+/** The line at [place] deleted, with its words and chords. */
+internal fun LaneEdits.lineDeleted(place: PendingLine) {
+    println("Visual line removed")
+    changeText { current -> ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text ?: current }
+}
 
 /** The block [block] merged into the one above it. */
 internal fun LaneEdits.sectionMerged(block: Int) {

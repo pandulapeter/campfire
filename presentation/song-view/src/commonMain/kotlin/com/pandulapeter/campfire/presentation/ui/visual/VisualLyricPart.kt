@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -108,6 +109,7 @@ internal fun VisualLyricPart(
                 styles = styles,
                 editing = editing,
                 typing = { words -> WrittenLineTyping(editing, actions.lines, endTyping, PendingLine(part.block, index), line, joinedLineOf(lines, index), words) },
+                edits = typedLineEditsOf(editing, actions.lines, endTyping, lines, PendingLine(part.block, index)),
                 onChordClicked = actions.lines.onChordClicked,
                 onChordMoved = { bracket, position -> actions.lines.onChordMoved(line.line, bracket, position) },
             )
@@ -125,4 +127,34 @@ internal fun VisualLyricPart(
             Text(stringResource(Res.string.visual_add_line))
         }
     }
+}
+
+/**
+ * What the actions under the line at [place] among [lines] do: a chord at the caret, its sheet opened
+ * ([VisualLineActions.onChordAdded]); its part cut before it, but for its first line, typing going on in it at the same
+ * caret; and the line deleted, typing going on at the end of the line above, else at the start of the one below
+ * ([typedAfterDeletionOf]), else ending.
+ */
+private fun typedLineEditsOf(
+    editing: VisualLineEditing,
+    actions: VisualLineActions,
+    endTyping: () -> Unit,
+    lines: List<SongBlockLine>,
+    place: PendingLine,
+): TypedLineEdits {
+    val line = lines[place.at]
+    return TypedLineEdits(
+        onChord = { caret -> actions.onChordAdded(LyricChordPlace(line.line, null, caret, null)) },
+        onSectionSplit = if (place.at == 0) {
+            null
+        } else {
+            { caret, environment, label -> actions.onSectionSplit(place, environment, label)?.let { editing.start(it, caret) } }
+        },
+        onDeleted = {
+            val next = typedAfterDeletionOf(lines, place.at)
+            if (next == null) endTyping()
+            actions.onLineDeleted(place)
+            next?.let { (written, caret) -> editing.start(written, caret) }
+        },
+    )
 }

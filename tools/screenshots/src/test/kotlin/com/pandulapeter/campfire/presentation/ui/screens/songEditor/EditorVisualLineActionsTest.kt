@@ -1,0 +1,177 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_chord
+import com.pandulapeter.campfire.presentation.resources.visual_delete_line
+import com.pandulapeter.campfire.presentation.resources.visual_new_section_here
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import java.io.File
+import org.jetbrains.compose.resources.StringResource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The actions under the line typed into on the editor's Visual pane: Chord adds a chord at the caret, typing going on
+ * in the line once its sheet closes (Ctrl + K opens it too); New section from here cuts the part before the line; and
+ * Delete line takes the line with its chords, typing going on in the line above.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorVisualLineActionsTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+    private val inMenu = hasAnyAncestor(isPopup())
+
+    @Test
+    fun `Chord adds a chord at the caret and typing goes on once its sheet closes`() = runLineActionsTest {
+        startTyping(PLAIN_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Plain ".length))
+        tap(action(Res.string.song_editor_insert_chord))
+        pickTypedChord("D")
+        assertDrawn(hasContentDescription("Plain [D]words"))
+        typedLine()
+        save()
+        assertEquals(listOf(VERSE_LINE, SECOND_LINE, "Plain [D]words"), linesOf(songFile().readText(), "verse"))
+    }
+
+    @Test
+    fun `Ctrl + K opens the chord sheet at the caret`() = runLineActionsTest {
+        startTyping(PLAIN_LINE)
+        typedLine().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.K) } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_chord)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `New section from here cuts the part before the line typed into`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        tap(action(Res.string.visual_new_section_here))
+        tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inMenu)
+        typedLine()
+        save()
+        val text = songFile().readText()
+        assertEquals(listOf(VERSE_LINE), linesOf(text, "verse"))
+        assertEquals(listOf(SECOND_LINE, PLAIN_LINE), linesOf(text, "chorus"))
+    }
+
+    @Test
+    fun `Delete line takes the line with its chords and typing goes on above`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        tap(action(Res.string.visual_delete_line))
+        typedLine()
+        save()
+        assertEquals(listOf(VERSE_LINE, PLAIN_LINE), linesOf(songFile().readText(), "verse"))
+    }
+
+    private val typedField = hasSetTextAction() and isFocused() and !inSheet
+
+    private fun AppTestScope.action(label: StringResource) =
+        hasText(string(label)) and hasClickAction() and !inSheet and !inMenu
+
+    /** Writes [name] through the chord sheet's typed name, Enter writing it and closing the sheet. */
+    private fun AppTestScope.pickTypedChord(name: String) {
+        val field = hasSetTextAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+        onNode(field).performScrollTo()
+        onNode(field).performTextInput(name)
+        onNode(field).performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** Starts typing into the line drawn as [line], at the start of its words. */
+    private fun AppTestScope.startTyping(line: String) {
+        onNode(hasContentDescription(line)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        typedLine()
+    }
+
+    /** The line being typed into. */
+    private fun AppTestScope.typedLine(): SemanticsNodeInteraction {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isNotEmpty() }
+        return onNode(typedField)
+    }
+
+    private fun AppTestScope.assertDrawn(matcher: SemanticsMatcher) =
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher and !inSheet).fetchSemanticsNodes().isNotEmpty() }
+
+    /** Saves the working text and waits for the song's file to hold it. */
+    private fun AppTestScope.save() {
+        val before = songFile().readText()
+        tap(hasContentDescription(string(Res.string.save)) and hasClickAction() and isEnabled() and !inSheet)
+        waitForLibrary { songFile().readText() != before }
+    }
+
+    private fun AppTestScope.songFile() = File(library, SONG_PATH)
+
+    /** The lines of the [environment] section of [text]. */
+    private fun linesOf(text: String, environment: String) =
+        text.lines().dropWhile { it != "{start_of_$environment}" }.drop(1).takeWhile { it != "{end_of_$environment}" }
+
+    private fun runLineActionsTest(block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+        block()
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val CHORD_INSET = 4f
+
+        /** The character the field of a line typed into holds before its words, which hears Backspace at their start. */
+        const val FIELD_WORDS_START = 1
+        const val TITLE = "Campfire line actions test"
+        const val SONG_PATH = "songs/campfire_tests-editor_visual_line_actions.cho"
+        const val VERSE_LINE = "[G]Paper boat on the river"
+        const val SECOND_LINE = "[C]Drifting down to the sea"
+        const val PLAIN_LINE = "Plain words"
+        val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n$PLAIN_LINE\n{end_of_verse}\n"
+    }
+}

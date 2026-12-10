@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 
 /**
@@ -46,7 +47,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
  * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
  * to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its keys are
- * heard again. What is typed goes to [typing].
+ * heard again. What is typed goes to [typing]. The line's actions under it ([row]) count as the line for both the press
+ * and the keyboard; Ctrl / Cmd + K presses their Chord ([onChordShortcut]).
  */
 @Composable
 internal fun rememberLyricLineField(
@@ -54,6 +56,8 @@ internal fun rememberLyricLineField(
     written: ChordProLine.Lyrics,
     editing: VisualLineEditing,
     typing: LineTyping,
+    row: TypedLineRow? = null,
+    onChordShortcut: (() -> Unit)? = null,
 ): LyricLineField {
     val session = remember(state) { editing.session }
     val focusRequester = remember { FocusRequester() }
@@ -68,7 +72,10 @@ internal fun rememberLyricLineField(
     }
     DisposableEffect(overlayState, state) {
         overlayState.onValueTypingStarted(
-            bounds = { coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero },
+            bounds = {
+                val field = coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero
+                row?.boundsInRoot()?.let { Rect(minOf(field.left, it.left), minOf(field.top, it.top), maxOf(field.right, it.right), maxOf(field.bottom, it.bottom)) } ?: field
+            },
             onEnd = endTyping,
         )
         onDispose { overlayState.onValueTypingEnded() }
@@ -81,7 +88,8 @@ internal fun rememberLyricLineField(
         if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) endTyping()
     }
     val currentTyping by rememberUpdatedState(typing)
-    val keptAboveKeyboard = rememberKeptAboveKeyboard()
+    val currentOnChordShortcut by rememberUpdatedState(onChordShortcut)
+    val keptAboveKeyboard = rememberKeptAboveKeyboard(below = { row?.boundsInRoot()?.bottom })
     val modifier = remember(state) {
         Modifier
             .then(keptAboveKeyboard)
@@ -91,6 +99,12 @@ internal fun rememberLyricLineField(
                 if (it.isFocused) state.hasBeenFocused = true else if (state.hasBeenFocused) editing.end(session)
             }
             .onPreviewKeyEvent { keyEvent ->
+                val chord = currentOnChordShortcut?.takeIf { KeyShortcut.ADD_CHORD.matches(keyEvent) }
+                if (chord != null) {
+                    // The key-up is taken too, as the editor's other shortcuts take it.
+                    if (keyEvent.type == KeyEventType.KeyDown) chord()
+                    return@onPreviewKeyEvent true
+                }
                 // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
                 // which would leave the editor rather than the line.
                 if (keyEvent.key != Key.Escape) return@onPreviewKeyEvent false

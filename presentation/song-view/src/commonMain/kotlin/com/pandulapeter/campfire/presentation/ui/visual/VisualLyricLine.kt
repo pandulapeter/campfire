@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
@@ -46,8 +47,8 @@ import kotlin.math.roundToInt
  * chord opens it ([onChordClicked] with its bracket), selecting the chord row anywhere else a
  * place to add one there (its bracket null), and a chord dragged sideways ([lyricLineGestures]) leaves its place,
  * following the finger, and is dropped where its first character then stands ([onChordMoved]), so it keeps its column
- * over the syllable it lands on. A line the text continues over several ([SongBlockLine.isContinued]) is drawn alone, and
- * a chord row's marks are typed on Text.
+ * over the syllable it lands on. While typed into, its actions stand under it ([TypedLineActions], [edits]). A line
+ * the text continues over several ([SongBlockLine.isContinued]) is drawn alone, and a chord row's marks are typed on Text.
  */
 @Composable
 internal fun VisualLyricLine(
@@ -58,6 +59,7 @@ internal fun VisualLyricLine(
     styles: VisualLineStyles,
     editing: VisualLineEditing,
     typing: (words: () -> String) -> LineTyping,
+    edits: TypedLineEdits,
     onChordClicked: (LyricChordPlace) -> Unit,
     onChordMoved: (bracket: Int, position: Int) -> Unit,
 ) {
@@ -68,7 +70,17 @@ internal fun VisualLyricLine(
     } else {
         null
     }
-    val field = fieldState?.let { state -> rememberLyricLineField(state = state, written = lyrics, editing = editing, typing = typing { state.lyrics.text }) }
+    val row = remember(fieldState) { fieldState?.let { TypedLineRow() } }
+    val field = fieldState?.let { state ->
+        rememberLyricLineField(
+            state = state,
+            written = lyrics,
+            editing = editing,
+            typing = typing { state.lyrics.text },
+            row = row,
+            onChordShortcut = { edits.onChord(state.caret) },
+        )
+    }
     val drawn = fieldState?.lyrics ?: lyrics
     val shown = remember(drawn, notation) {
         drawn.copy(chords = drawn.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })
@@ -88,57 +100,67 @@ internal fun VisualLyricLine(
     val currentOnChordMoved by rememberUpdatedState(onChordMoved)
     val chordAt = { point: Offset -> placement.chordAt(point, slop)?.takeIf { isEditableChord(currentLyrics, it) } }
     val isOverWords = { point: Offset -> placement.isOverWords(point) == true }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .pickedChordPlace(line.line, placement)
-            .then(
-                if (isEditable) {
-                    Modifier.lyricLineGestures(
-                        placement = placement,
-                        chordAt = chordAt,
-                        isLeftToField = { point -> isTypedInto && isOverWords(point) },
-                        onTap = { point ->
-                            val chord = chordAt(point)
-                            if (currentAreWordsEditable && isOverWords(point)) {
-                                placement.positionAt(point)?.let { editing.start(currentLine, it) }
-                            } else if (chord != null) {
-                                val written = currentLyrics.chords[chord]
-                                currentOnChordClicked(LyricChordPlace(currentLine, ChordProLyricChords.bracketOf(currentLyrics, chord), written.position, written.name))
-                            } else {
-                                placement.positionAt(point)?.let { currentOnChordClicked(LyricChordPlace(currentLine, null, it, null)) }
-                            }
-                        },
-                        onDragStarted = { chord ->
-                            dragged = placement.boundsOf(chord)?.let { DraggedChord(chord, it.topLeft, 0f, currentLyrics) }
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                        },
-                        onDrag = { distance -> dragged = dragged?.copy(distance = distance) },
-                        onDrop = { distance ->
-                            val chord = dragged
-                            dragged = null
-                            if (chord != null && distance != null && chord.lyrics == currentLyrics) {
-                                hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                droppedChordOf(placement, currentLyrics, chord, distance)?.let { (bracket, position) -> currentOnChordMoved(bracket, position) }
-                            }
-                        },
-                    )
-                } else {
-                    Modifier
-                },
-            ),
-    ) {
-        SongLineWithChords(
-            line = shown,
-            lyricsStyle = styles.lyrics,
-            textMeasurements = styles.measurements,
-            sung = sung,
-            placement = placement,
-            liftedChord = lifted?.index,
-            emptyChordRowHeight = styles.chordRowHeight,
-            field = field,
-        )
-        lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .pickedChordPlace(line.line, placement)
+                .then(
+                    if (isEditable) {
+                        Modifier.lyricLineGestures(
+                            placement = placement,
+                            chordAt = chordAt,
+                            isLeftToField = { point -> isTypedInto && isOverWords(point) },
+                            onTap = { point ->
+                                val chord = chordAt(point)
+                                if (currentAreWordsEditable && isOverWords(point)) {
+                                    placement.positionAt(point)?.let { editing.start(currentLine, it) }
+                                } else if (chord != null) {
+                                    val written = currentLyrics.chords[chord]
+                                    currentOnChordClicked(LyricChordPlace(currentLine, ChordProLyricChords.bracketOf(currentLyrics, chord), written.position, written.name))
+                                } else {
+                                    placement.positionAt(point)?.let { currentOnChordClicked(LyricChordPlace(currentLine, null, it, null)) }
+                                }
+                            },
+                            onDragStarted = { chord ->
+                                dragged = placement.boundsOf(chord)?.let { DraggedChord(chord, it.topLeft, 0f, currentLyrics) }
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                            },
+                            onDrag = { distance -> dragged = dragged?.copy(distance = distance) },
+                            onDrop = { distance ->
+                                val chord = dragged
+                                dragged = null
+                                if (chord != null && distance != null && chord.lyrics == currentLyrics) {
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                    droppedChordOf(placement, currentLyrics, chord, distance)?.let { (bracket, position) -> currentOnChordMoved(bracket, position) }
+                                }
+                            },
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
+            SongLineWithChords(
+                line = shown,
+                lyricsStyle = styles.lyrics,
+                textMeasurements = styles.measurements,
+                sung = sung,
+                placement = placement,
+                liftedChord = lifted?.index,
+                emptyChordRowHeight = styles.chordRowHeight,
+                field = field,
+            )
+            lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
+        }
+        if (fieldState != null && row != null) {
+            TypedLineActions(
+                modifier = row.modifier,
+                onChord = { edits.onChord(fieldState.caret) },
+                onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(fieldState.caret, environment, label) } },
+                onDeleted = edits.onDeleted,
+            )
+        }
     }
 }
 

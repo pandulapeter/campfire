@@ -79,3 +79,17 @@ internal fun sectionAfterMove(parts: List<SongPart>, section: Int, offset: Int):
 
 /** Whether [this] is a chorus a `{chorus}` after it recalls: one written out, never a recall itself. */
 internal fun SongBlock.isChorus(): Boolean = type == SectionType.Chorus && recall == null && isLyricSection
+
+/**
+ * Where typing goes on once the line at [index] of [lines] is deleted, as a written line and the caret's place in its
+ * words: at the end of the nearest line above it in its part that is typed into in place ([lineAboveOf]), else at the
+ * start of the nearest one below it, its index moved up by the written lines taken out; null where there is neither.
+ */
+internal fun typedAfterDeletionOf(lines: List<SongBlockLine>, index: Int): Pair<Int, Int>? {
+    lineAboveOf(lines, index)?.let { above -> return above.line to (above.lyrics?.text?.length ?: 0) }
+    val deleted = lines.getOrNull(index) ?: return null
+    val below = lines.drop(index + 1).firstOrNull { line ->
+        line.lyrics?.let { !line.isContinued && it.chords.none { chord -> chord.isMark } } == true
+    }
+    return below?.let { it.line - (deleted.lastLine - deleted.line + 1) to 0 }
+}

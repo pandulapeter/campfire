@@ -23,6 +23,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -36,10 +37,11 @@ import kotlinx.coroutines.flow.collectLatest
  * view with the keyboard's height added below it. The pane runs on under the keyboard to the window's bottom edge, the
  * room the keyboard takes being the editor's content padding under the song, so a request reaching the window's bottom
  * scrolls the line just above the keyboard; one that only brought the line itself into view would leave it under the
- * keyboard, the pane seeing it within its bounds.
+ * keyboard, the pane seeing it within its bounds. What stands under the line and goes with it (its actions), whose
+ * bottom in the root [below] answers while it is placed, is kept above the keyboard too.
  */
 @Composable
-internal fun rememberKeptAboveKeyboard(): Modifier {
+internal fun rememberKeptAboveKeyboard(below: () -> Float?): Modifier {
     val requester = remember { BringIntoViewRequester() }
     val placed = remember { PlacedField() }
     // Some platforms hand out a new insets object on every composition: read through the latest.
@@ -47,6 +49,7 @@ internal fun rememberKeptAboveKeyboard(): Modifier {
     val density = LocalDensity.current
     val windowHeight = LocalWindowInfo.current.containerSize.height
     val margin = with(density) { KEYBOARD_MARGIN.toPx() }
+    val currentBelow by rememberUpdatedState(below)
     LaunchedEffect(requester, windowHeight) {
         snapshotFlow { ime.getBottom(density) }.collectLatest { keyboard ->
             if (keyboard <= 0) return@collectLatest
@@ -55,8 +58,10 @@ internal fun rememberKeptAboveKeyboard(): Modifier {
             repeat(2) { withFrameNanos { } }
             val coordinates = placed.value?.takeIf { it.isAttached } ?: return@collectLatest
             val keyboardTop = windowHeight - keyboard
-            if (coordinates.positionInWindow().y + coordinates.size.height + margin <= keyboardTop) return@collectLatest
-            requester.bringIntoView(Rect(0f, 0f, coordinates.size.width.toFloat(), coordinates.size.height + keyboard + margin))
+            val top = coordinates.positionInWindow().y
+            val height = maxOf(coordinates.size.height.toFloat(), (currentBelow() ?: 0f) - coordinates.boundsInRoot().top)
+            if (top + height + margin <= keyboardTop) return@collectLatest
+            requester.bringIntoView(Rect(0f, 0f, coordinates.size.width.toFloat(), height + keyboard + margin))
         }
     }
     return remember(requester) { Modifier.bringIntoViewRequester(requester).onGloballyPositioned { placed.value = it } }

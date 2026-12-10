@@ -53,6 +53,14 @@ class VisualLinesTest {
     }
 
     @Test
+    fun `typing goes on above a line deleted or else below it where it moves up or else ends`() {
+        val lines = (parts[0] as SongPart.Lyrics).songBlock.lines
+        assertEquals(3 to "One two".length, typedAfterDeletionOf(lines, 2))
+        assertEquals(4 to 0, typedAfterDeletionOf(lines, 0))
+        assertEquals(null, typedAfterDeletionOf((parts[2] as SongPart.Lyrics).songBlock.lines, 0))
+    }
+
+    @Test
     fun `each line is named by its index among its section’s lines as read and a blank line by none`() {
         val verse = parts[0].songBlock
         assertEquals(listOf(0, null, 2), sungLineIndicesOf(verse, ChordProParser.parse(song)))
