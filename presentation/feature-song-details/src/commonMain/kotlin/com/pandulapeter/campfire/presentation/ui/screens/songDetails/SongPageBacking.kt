@@ -74,13 +74,16 @@ internal class SongBackingControls(
     var grooveSheet by mutableStateOf<SongGrooveOpening?>(null)
 
     /**
-     * Opens the groove sheet as [opening] says, stopping a backing its song plays, which the sheet's loop would cut, and
-     * the song's click, which the sheet covers the dock of and has no control to stop.
+     * Opens the groove sheet as [opening] says. A backing its song plays on the engine is handed over to the sheet, whose
+     * loop plays on from the next bar line ([SongBackingPlayback.handOver]); otherwise that backing (one still being
+     * arranged) and the song's click, which the sheet covers the dock of and has no control to stop, are stopped.
      */
     fun openGrooveSheet(opening: SongGrooveOpening) {
         println(if (opening.start == null) "Song groove sheet opened" else "Song groove sheet opened on a new groove")
-        playback.stop(opening.pick.fileName)
-        stopSound()
+        if (!playback.handOver(opening.pick.fileName)) {
+            playback.stop(opening.pick.fileName)
+            stopSound()
+        }
         grooveSheet = opening
     }
 

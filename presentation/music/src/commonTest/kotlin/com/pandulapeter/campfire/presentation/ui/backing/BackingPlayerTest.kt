@@ -456,6 +456,70 @@ class BackingPlayerTest {
         }
 
     @Test
+    fun `a backing taken over plays its next source looped from the next bar line at its first bar`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(BackingSource(text = draft("C . . .", "G . . .", "F . . .")), startBar = 2, isPlayedOnce = true, isTrackMixed = false)
+        player.takeOver()
+        player.update(BackingSource(text = draft("Am . . .")))
+        val (taken, fromNextBar) = metronome.updates.last()
+        assertTrue(fromNextBar)
+        assertEquals(0, taken.accompaniment?.startBar)
+        assertEquals(false, taken.accompaniment?.isPlayedOnce)
+        assertEquals(1, metronome.starts.size)
+        player.update(BackingSource(text = draft("Dm . . .")))
+        assertFalse(metronome.updates.last().second)
+    }
+
+    @Test
+    fun `a take over with nothing on the engine does nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val idle = player()
+        idle.takeOver()
+        assertTrue(metronome.updates.isEmpty())
+        val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler))
+        player.start(draft("C . . ."))
+        player.takeOver()
+        runCurrent()
+        assertEquals(1, metronome.starts.size)
+        player.update(draft("G . . ."))
+        runCurrent()
+        assertFalse(metronome.updates.last().second)
+    }
+
+    @Test
+    fun `a taken over backing’s heard beat waits for its own loop`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        val beat = MetronomeBeat(beatIndex = 1, barIndex = 2, level = BeatLevel.NORMAL, isSubdivision = false, accompanimentBar = 0)
+        metronome.beats.emit(beat)
+        assertEquals(beat, player.heardBeat.value)
+        player.takeOver()
+        assertNull(player.heardBeat.value)
+        metronome.beats.emit(beat)
+        assertNull(player.heardBeat.value, "A beat of the loop taken over was heard as the new one's.")
+        player.update(draft("G . . ."))
+        val handed = metronome.updates.last().first
+        metronome.playback.value = MetronomePlayback.Playing(pattern = click, pendingPattern = handed)
+        metronome.beats.emit(beat)
+        assertNull(player.heardBeat.value, "A beat before the bar line the new loop waits for was heard.")
+        metronome.playback.value = MetronomePlayback.Playing(handed)
+        metronome.beats.emit(beat)
+        assertEquals(beat, player.heardBeat.value)
+    }
+
+    @Test
+    fun `a taken over backing that joined a click stops the engine with its stop`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        metronome.start(click)
+        player.start(draft("C . . ."))
+        player.takeOver()
+        player.update(draft("G . . ."))
+        val updates = metronome.updates.size
+        player.stop()
+        assertEquals(1, metronome.stops)
+        assertEquals(updates, metronome.updates.size, "The stop handed the engine the click's pattern back.")
+    }
+
+    @Test
     fun `a backing moved while it is still being arranged starts at the bar moved to`() = runTest(UnconfinedTestDispatcher()) {
         val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler))
         player.start(draft("C . . .", "G . . ."))

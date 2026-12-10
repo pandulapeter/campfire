@@ -37,8 +37,14 @@ import com.pandulapeter.campfire.screenshots.tap
  * the start-from picker), the name it is offered kept, and its groove sheet closed once it is up, which writes it into
  * the song as the section's.
  */
-@OptIn(ExperimentalTestApi::class)
 internal fun AppTestScope.startGrooveFrom(startingPoint: String) {
+    openNewGrooveSheetFrom(startingPoint)
+    tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog()))
+}
+
+/** As [startGrooveFrom], the groove sheet left open once it is up alone. */
+@OptIn(ExperimentalTestApi::class)
+internal fun AppTestScope.openNewGrooveSheetFrom(startingPoint: String) {
     tap(hasText(string(Res.string.backing_new_groove)) and hasClickAction() and hasAnyAncestor(isDialog()))
     val row = hasText(startingPoint) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
@@ -54,7 +60,6 @@ internal fun AppTestScope.startGrooveFrom(startingPoint: String) {
         onAllNodes(hasText(string(Res.string.groove_starting_point)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
             onAllNodes(close).fetchSemanticsNodes().size == 1
     }
-    tap(close)
 }
 
 /**

@@ -53,7 +53,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 - **A song's backing on its screen** (`SongBackingPlayback`, the controller's): one song at a time by file name, its
   text at the song's pitch and per-device tempo (`sourceOf`, `BackingSource.tempo`: every later tempo scaled by the
   same ratio, `ui/playing`'s `withTempo`, as the click's), updated from the next beat, let go of however the player
-  stops. **A song is played once** (`BackingPlayer.start`'s `isPlayedOnce`, kept on every pattern as `startBar` is):
+  stops, or handed to the groove sheet opened over it (`handOver`, the player's `takeOver`: looped, mixed, from the next
+  bar line at bar zero, the song let go, the heard beat null until the sheet's loop is heard). **A song is played once** (`BackingPlayer.start`'s `isPlayedOnce`, kept on every pattern as `startBar` is):
   the engine ends it after its last bar and the player ends with it (`Backing ended by itself`), as a stop on that bar
   line; the groovebox's draft and the editor's Backing pane loop. A section plays it from its first bar (`BackingPlayer.start`'s
   `startBar`, the engine's `Accompaniment.startBar`),
@@ -73,7 +74,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   that play's `SungPlayKey`): `heardAt` names the next section there, so the page moves on as they are sung. The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 
-- **A song's groove sheet** (song details', `SongGrooveEditing`): a `BackingSession` of its own over the song's file as the
+- **A song's groove sheet** (song details', `SongGrooveEditing`; opened over the song's backing it takes that backing
+  over, `takeOver`): a `BackingSession` of its own over the song's file as the
   editor opens it (`openedTextOf`, built-ins named by id read as copies, `builtInCopiesOf`: named apart where the song
   holds a groove of the built-in's name), with a history of its own (no field, nothing stored; each step keeps the groove
   edited at it, `BackingDraft.editedGroove`, so an undo or a redo edits that groove again, a renamed one's mix following

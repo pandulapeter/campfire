@@ -31,7 +31,8 @@ import kotlinx.coroutines.sync.withLock
  * (the player's is put back as it closes, so that what the sheet mutes never reaches the Backing screen's or the editor's
  * grooves of the same name). It opens editing [groove], a groove of the song by its name, the song's where null, or,
  * where [startingPoint] is given (New groove), a new groove made from it for [target], the section it was opened for
- * ([create]), as the first step of its history.
+ * ([create]), as the first step of its history. Opened over the song's backing playing, it takes the backing over
+ * ([BackingPlayer.takeOver]): the sheet's loop from the next bar line.
  *
  * Built in composition and started from an effect ([start]): building it does nothing.
  */
@@ -87,10 +88,14 @@ class SongGrooveEditing(
         player.updateTrackMix { BackingTrackMixes() }
         val songs = BackingDraftReading(openedText).style?.name
         session.edit(groove?.takeUnless { it == songs })
-        startingPoint?.let { start ->
+        // Only a song's backing handed over can be playing as the sheet opens: opening it stopped anything else.
+        val isHandedOver = player.isPlaying.value
+        if (isHandedOver || startingPoint != null) {
             scope.launch {
                 draft.text.first { it != null }
-                create(start)
+                // The song's backing handed over plays the groove edited from the next bar line ([BackingPlayer.takeOver]).
+                if (isHandedOver) draft.current?.let(session::heard)
+                startingPoint?.let(::create)
             }
         }
         stopFlushing = writer.whileOpen { write(writer) }

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -24,6 +25,7 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
@@ -93,6 +95,27 @@ internal class SongBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasContentDescription(text(Res.string.song_details_backing_groove, FOLK))).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun `a new groove started while the song’s backing plays goes on playing in its groove sheet`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        tap(playButton())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        fun accompaniment() = (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { accompaniment() != null }
+        val starts = metronome.starts
+        tap(grooveChip())
+        openNewGrooveSheetFrom(FOLK)
+        assertTrue(accompaniment() != null, "Opening the groove sheet stopped the song's backing.")
+        assertEquals(starts, metronome.starts, "The backing was stopped and started again rather than handed over.")
+        assertTrue(true in metronome.updatesFromNextBar, "The sheet's loop did not wait for the next bar line.")
+        val stop = hasContentDescription(string(Res.string.metronome_stop)) and hasClickAction() and hasAnyAncestor(isDialog())
+        onNode(stop).assertExists("The sheet's transport does not offer Stop over the backing handed over.")
+        tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
     @Test

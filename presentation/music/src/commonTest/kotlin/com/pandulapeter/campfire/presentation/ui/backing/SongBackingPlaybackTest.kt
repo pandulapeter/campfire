@@ -13,17 +13,21 @@ import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -138,9 +142,34 @@ class SongBackingPlaybackTest {
 
     private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
 
+    @Test
+    fun `handing the song’s backing over lets go of the song and keeps it playing`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        val songBacking = songBacking(player)
+        assertFalse(songBacking.handOver("song.cho"))
+        songBacking.play("song.cho", text, playback, chorus)
+        assertFalse(songBacking.handOver("other.cho"))
+        assertEquals("song.cho", songBacking.song.value)
+        assertTrue(songBacking.handOver("song.cho"))
+        assertNull(songBacking.song.value)
+        assertNull(songBacking.pending.value)
+        assertTrue(player.isPlaying.value)
+        assertEquals(0, metronome.stops)
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing)
+    }
+
+    @Test
+    fun `a song’s backing still being arranged is not handed over`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler))
+        val songBacking = songBacking(player)
+        songBacking.play("song.cho", text, playback, chorus)
+        assertFalse(songBacking.handOver("song.cho"))
+        assertEquals("song.cho", songBacking.song.value)
+    }
+
     private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player)
 
-    private fun TestScope.player() = BackingPlayer(
+    private fun TestScope.player(arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler)) = BackingPlayer(
         scope = backgroundScope,
         metronome = metronome,
         userPreferences = MutableStateFlow(testPreferences()),
@@ -148,7 +177,7 @@ class SongBackingPlaybackTest {
         clickPattern = { MetronomePattern(bpm = 100) },
         isClickOfItsOwn = { true },
         beatLevelsOf = { it.defaultBeatLevels() },
-        arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
+        arrangingDispatcher = arrangingDispatcher,
         arrange = ::backingLoopOf,
         onNothingToPlay = {},
     )

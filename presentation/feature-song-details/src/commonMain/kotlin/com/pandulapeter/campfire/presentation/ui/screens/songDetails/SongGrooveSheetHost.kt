@@ -74,6 +74,8 @@ internal fun SongGrooveSheetHost(
         // The page's text is read before its groove chips are drawn, so this is a song whose file went meanwhile.
         LaunchedEffect(opening) {
             println("Song groove sheet not opened: the song's text is not read")
+            // A backing handed over to the sheet would otherwise play on behind no sheet; nothing else can be playing.
+            if (controller.backingPlayer.isPlaying.value) controller.backingPlayer.stop()
             controls.grooveSheet = null
         }
         return

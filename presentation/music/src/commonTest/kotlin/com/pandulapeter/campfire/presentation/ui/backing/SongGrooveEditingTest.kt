@@ -286,15 +286,43 @@ class SongGrooveEditingTest {
         assertEquals("New groove", songs.naming.value)
     }
 
+    @Test
+    fun `a sheet opened over the song’s backing playing takes it over from the next bar line`() = runTest(UnconfinedTestDispatcher()) {
+        val player = songPlayingFromItsChorus(text)
+        editing(groove = "Pad", player = player)
+        assertEquals(1, metronome.starts.size)
+        // The sheet's loop comes in at the next bar line; a request of the same text after it is an update of the loop
+        // the engine is already waiting to play, which leaves the wait as it is.
+        assertEquals(1, metronome.updates.count { (_, fromNextBar) -> fromNextBar })
+        val taken = metronome.updates.last().first
+        assertEquals(1, taken.accompaniment?.bars)
+        assertEquals(false, taken.accompaniment?.isPlayedOnce)
+        assertEquals(true, player.isPlaying.value)
+    }
+
+    @Test
+    fun `a new groove started over the automatic song’s backing playing goes on in the new groove`() = runTest(UnconfinedTestDispatcher()) {
+        val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
+        val player = songPlayingFromItsChorus(plain)
+        val pad = ChordProBacking.styleIn(text, "Pad")!!
+        val start = GrooveStart.StartingPoint(GrooveChoice(pad, origin = null, description = null), GroovePickerTab.BUILT_IN)
+        editing(groove = null, text = plain, start = start, isAutomatic = true, player = player)
+        assertEquals(1, metronome.starts.size)
+        assertEquals(true, player.isPlaying.value)
+        assertEquals(1, metronome.updates.last().first.accompaniment?.tracks?.size, "The loop handed over is not the new groove's, a pad alone.")
+    }
+
+    /** A player playing the song [text] once from a later bar, as its page plays it, then handed over ([BackingPlayer.takeOver]). */
+    private fun TestScope.songPlayingFromItsChorus(text: String) = player().also { player ->
+        player.start(SongBackingPlayback.sourceOf(text, songPlayback), startBar = 0, isPlayedOnce = true, isTrackMixed = false)
+        player.takeOver()
+    }
+
     private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false, target: SongGrooveTarget? = null, player: BackingPlayer? = null, sectionGrooveName: String? = null) = SongGrooveEditing(
         scope = backgroundScope,
         fileName = "song.cho",
         fileText = text,
-        playback = SongPlayback(
-            transposition = 0,
-            capo = EffectiveCapo(fret = 0, songFret = 0),
-            tempo = EffectiveTempo(bpm = 140, source = EffectiveTempo.Source.LIBRARY_OVERRIDE, songBpm = 90),
-        ),
+        playback = songPlayback,
         builtIns = emptyList(),
         player = player ?: player(),
         groove = groove,
@@ -305,6 +333,12 @@ class SongGrooveEditingTest {
         writer.scope = backgroundScope
         it.start(writer)
     }
+
+    private val songPlayback = SongPlayback(
+        transposition = 0,
+        capo = EffectiveCapo(fret = 0, songFret = 0),
+        tempo = EffectiveTempo(bpm = 140, source = EffectiveTempo.Source.LIBRARY_OVERRIDE, songBpm = 90),
+    )
 
     private fun TestScope.player() = BackingPlayer(
         scope = backgroundScope,

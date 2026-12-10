@@ -184,8 +184,11 @@ style or a groove of the library.
   Starting point picker (`SongGrooveStartHost`, `GrooveStartSheet`: From scratch first on every tab, then the starting
   points, none marked, browsed with no caret in the search); a start picked opens the groove sheet on a copy that is the
   song's own (below). Both are disabled, not left out, until the built-ins are read. Every one of these sheets names the
-  song under its title (`songLabel`). Opening the groove sheet stops a backing the song plays. Breadcrumbs: `Song grooves
-  sheet opened` (grid or lyric section), `Song groove sheet opened` (`… on a new groove`).
+  song under its title (`songLabel`). Opening the groove sheet over the song's playing backing hands it over
+  (`SongBackingPlayback.handOver`): the sheet's loop takes over from the next bar line at its first bar, and the page
+  lights nothing; anything else playing (a click alone, a backing still being arranged) stops. Breadcrumbs: `Song grooves
+  sheet opened` (grid or lyric section), `Song groove sheet opened` (`… on a new groove`), `Song backing handed to the
+  groove sheet`.
 
 ### The groove sheet
 
@@ -214,7 +217,8 @@ style or a groove of the library.
   the song names it (`SongGrooveEditing.rename`, `withGrooveRenamed`, tested; a built-in named by id becomes a block of
   the song's own), one undo step, still the groove edited, its loop, mix, and origin following it. Breadcrumb:
   `Backing groove renamed`.
-- **It loops only the plays of the groove edited** (`SongGrooveEditing`, `ui/backing`), in song order, at the song's
+- **It loops only the plays of the groove edited** (`SongGrooveEditing`, `ui/backing`; opened over the song's backing,
+  it plays on without a stop), in song order, at the song's
   pitch and per-device tempo, the session's track mix heard; another groove picked on its chips moves the loop there
   from the next beat, and every edit is heard from the next beat. The page behind lights nothing (it lights only for
   `SongBackingPlayback.song`), and Space plays and stops the sheet's loop, never the song's backing under it (the screen
