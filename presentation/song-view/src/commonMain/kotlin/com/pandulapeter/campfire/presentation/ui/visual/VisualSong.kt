@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -21,6 +22,8 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
+import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LocalGridMarks
 import com.pandulapeter.campfire.presentation.ui.chart.gridMarksOf
@@ -93,6 +96,10 @@ internal fun VisualSong(
     val typedLines = remember(shown) { typedLinesOf(shown) }
     LocalVisualHint.current?.let { hint -> VisualPaneNotes(hint = hint) }
     val gridMarks = remember(parts, lane) { gridMarksOf(lane?.sections?.map { it.environment }.orEmpty(), parts.sungGrids) }
+    val follower = LocalBackingFollower.current
+    val heard = LocalGridBacking.current?.heardBars.orEmpty()
+    val playOrder = remember(parts, lane, song, heard) { visualPlayOrderOf(parts.parts, lane, song, heard) }
+    if (follower != null) SideEffect { follower.order = playOrder }
     CompositionLocalProvider(LocalGridMarks provides gridMarks) {
         ReorderableSections(
             items = shown,
@@ -147,6 +154,7 @@ internal fun VisualSong(
                         actions = actions,
                         isPasteOffered = part.block == pasteTarget,
                         typedLines = typedLines,
+                        playOrder = playOrder,
                     )
                 }
             }

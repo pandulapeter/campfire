@@ -39,8 +39,11 @@ workbench's `VisualSongHost`.
   grid's bars is seen at a glance; the "Sung over" line names it.
 - **Every part the backing plays has song details' play button after its pencil** (`BackingPlayChip`, with the
   backing; a grid, a lyric section sung over one): the song from its first bar on the pane's transport
-  (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`), or moved there where it plays; its stop mark while
-  it plays from that part, the part's head lit while its bars are heard. It stops with the pane.
+  (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`), or moved there where it plays. It stops with the pane.
+- **The backing is followed as song details follows it** (`songView`'s `BackingFollower`, provided by `VisualSongHost`
+  over `visualGridBackingOf`), however it was started: the part heard shows stop and its pill fills, the chord and the
+  words heard are lit, and what was played is dimmed by song details' rules (`visualPlayOrderOf`: a part, or a line sung
+  while its part has lines ahead). A grid's bars are the chord lane's, lit and dimmed by the lane (`ui/chart`).
 - **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written
   as the environment with no label so the song view names it in the reader's language, and Other), Repeat for a chorus,
   Add section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding

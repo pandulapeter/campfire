@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -34,7 +35,10 @@ import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 
-/** The editor's Visual pane opened while nothing plays lights the line sung once the backing is started from it. */
+/**
+ * The editor's Visual pane follows the backing as song details does: the line sung lit once the backing is started from a
+ * pane opened while stopped, the part heard showing stop, and what was played dimmed.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualPlayingTest {
 
@@ -64,6 +68,35 @@ internal class EditorVisualPlayingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(line) != unlit }
     }
 
+    @Test
+    fun `the part heard shows stop and a part played is dimmed as on song details while the transport plays`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        val line = hasContentDescription(VERSE_LINE)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(line).fetchSemanticsNodes().isNotEmpty() }
+        onNode(line).performScrollTo()
+        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        // The verse's first bar: its play chip, not pressed, shows stop as the part heard, as song details' does.
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 1 }
+        val sung = pixelsOf(line)
+        // The second verse's first bar: the first one, sung, is dimmed.
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS * 2)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 1 && pixelsOf(line) != sung }
+    }
+
     private fun AppTestScope.pixelsOf(matcher: SemanticsMatcher) = onNode(matcher).captureToImage().toPixelMap().let { pixels ->
         IntArray(pixels.width * pixels.height) { pixels.buffer[it] }.toList()
     }
@@ -86,6 +119,11 @@ internal class EditorVisualPlayingTest {
             {start_of_verse}
             {x_campfire_over: $INTRO}
             $VERSE_LINE
+            {end_of_verse}
+
+            {start_of_verse}
+            {x_campfire_over: $INTRO}
+            [G]Lanterns on the [C]water
             {end_of_verse}
 
         """.trimIndent()

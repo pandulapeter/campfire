@@ -51,7 +51,7 @@ internal class SectionPlays(private val follower: BackingFollower, private val o
     fun sungLineDimming(line: SungLine) = follower.dimmingOf(PlayedPart.Sung(section, line), order)
 }
 
-/** What the backing has played of the section a chunk draws, provided around each chunk on song details alone. */
+/** What the backing has played of the section a chunk draws, provided around each chunk, and each part of the Visual pane. */
 internal val LocalSectionPlays = staticCompositionLocalOf<SectionPlays?> { null }
 
 /** A part of the page that is dimmed once the backing has played it ([SongPlayOrder]): a section's chunk, or one of its lines. */

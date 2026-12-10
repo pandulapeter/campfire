@@ -22,48 +22,72 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
-import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
+import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
+import com.pandulapeter.campfire.presentation.ui.backing.songSectionPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 
 /**
  * The play buttons of the song editor's Visual pane, one a part's head as song details has one a heading: the song's
  * backing played from the part pressed, on the pane's own transport ([BackingSession.playFrom]), which keeps playing
- * through the song, or moved there from the next bar line where it plays already. The part pressed shows the stop mark
- * while the backing plays ([playedFrom], forgotten once it stops however it stops); its head is lit while its bars are
- * heard, as every part's is. The transport stops with the pane, so no click outlives it.
+ * through the song, or moved there from the next bar line where it plays already. As on song details
+ * ([songSectionPlayStateOf]), the part heard shows the stop mark, however the backing was started (the transport too), and
+ * the part pressed shows the wait for its first bar ([pending]) until that bar is heard. The transport stops with the
+ * pane, so no click outlives it.
  */
 @Stable
 internal class VisualSectionPlay(
     private val session: BackingSession,
     private val isPlaying: State<Boolean>,
 ) {
-    var playedFrom by mutableStateOf<BackingPlace?>(null)
+    /** The part pressed last, until the loop's bar it plays from is heard, or the backing stops. */
+    var pending by mutableStateOf<SongBackingSection?>(null)
 
-    /** What the play button of [place] shows, the [beat] heard last naming the count-in. */
-    fun stateOf(place: BackingPlace, beat: MetronomeBeat?): BackingPlayState =
-        if (place == playedFrom) backingPlayStateOf(isPlaying.value, beat) else BackingPlayState.Stopped
+    /** What the play button of [place] shows, the [beat] heard last naming the count-in, and [heard] the bar it is in. */
+    fun stateOf(place: BackingPlace, beat: MetronomeBeat?, heard: SongHeardBar?): BackingPlayState = songSectionPlayStateOf(
+        environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
+        isThisSong = true,
+        isPlaying = isPlaying.value,
+        heardBeat = beat,
+        heard = heard,
+        pending = pending,
+        sung = (place as? BackingPlace.Sung)?.ordinal,
+    )
 
-    /** Plays the song from [place], from the loop's bar [firstBar] (nothing where it plays nothing), or stops it there. */
-    fun toggle(place: BackingPlace, firstBar: Int?) {
-        if (isPlaying.value && place == playedFrom) {
+    /**
+     * Plays the song from [place], from the loop's bar [firstBar] (nothing where it plays nothing), or stops it where the
+     * button shows stop ([state]).
+     */
+    fun toggle(place: BackingPlace, firstBar: Int?, state: BackingPlayState) {
+        if (state.isStoppable) {
             println("Visual part's backing stopped")
             session.player.stop()
             return
         }
         if (firstBar == null) return
         println("Visual part's backing played")
-        playedFrom = place
+        pending = SongBackingSection(
+            environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
+            firstBar = firstBar,
+            sung = (place as? BackingPlace.Sung)?.ordinal,
+        )
         session.playFrom(firstBar)
     }
 }
 
-/** The [VisualSectionPlay] of [session], its part forgotten as the backing stops. */
+/** The [VisualSectionPlay] of [session], its pending part forgotten as its first bar is heard or the backing stops. */
 @Composable
 internal fun rememberVisualSectionPlay(session: BackingSession): VisualSectionPlay {
     val isPlaying = session.player.isPlaying.collectAsStateWithLifecycle()
     val play = remember(session) { VisualSectionPlay(session, isPlaying) }
     LaunchedEffect(play) {
-        snapshotFlow { isPlaying.value }.collect { if (!it) play.playedFrom = null }
+        session.player.heardBeat.collect { beat ->
+            val pending = play.pending ?: return@collect
+            if (beat?.accompanimentBar == pending.firstBar) play.pending = null
+        }
+    }
+    LaunchedEffect(play) {
+        snapshotFlow { isPlaying.value }.collect { if (!it) play.pending = null }
     }
     return play
 }

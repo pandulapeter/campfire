@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
@@ -22,14 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
  */
 @Composable
 internal fun rememberSungChordLight(sung: SungLine?): GridBarLight<Int>? {
-    val backing = LocalGridBacking.current
-    if (backing == null || sung == null) return null
-    LocalBackingFollower.current?.let { follower -> return remember(follower, sung) { follower.sungChordOf(sung) } }
-    // The editor's Visual pane draws its lines outside a page that follows the backing, so each follows it by itself.
-    val light = remember(backing, sung) { GridBarLight<Int>() }
-    LaunchedEffect(light) {
-        snapshotFlow { backing.heardSung()?.takeIf { it.sung == sung.ordinal && it.line == sung.line }?.chord }
-            .collect { light.moveTo(it) }
-    }
-    return light
+    val follower = LocalBackingFollower.current
+    if (follower == null || sung == null) return null
+    return remember(follower, sung) { follower.sungChordOf(sung) }
 }

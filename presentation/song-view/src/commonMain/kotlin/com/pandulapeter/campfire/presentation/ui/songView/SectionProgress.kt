@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -29,9 +30,7 @@ import androidx.compose.ui.unit.LayoutDirection
  */
 @Composable
 internal fun Modifier.sectionProgress(place: BackingPlace?): Modifier {
-    val follower = LocalBackingFollower.current
-    if (follower == null || place == null) return this
-    val progress = remember(follower, place) { derivedStateOf { follower.sectionFillOf(place) } }
+    val progress = rememberSectionFill(place) ?: return this
     val color = MaterialTheme.colorScheme.secondaryContainer
     return drawBehind {
         val fraction = progress.value ?: return@drawBehind
@@ -39,4 +38,17 @@ internal fun Modifier.sectionProgress(place: BackingPlace?): Modifier {
         val start = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
         drawRect(color = color, topLeft = Offset(start, 0f), size = Size(width, size.height))
     }
+}
+
+/**
+ * How far the section headed by [place] has played, from 0 to 1, as the page follows the backing
+ * ([BackingFollower.sectionFillOf]): null while another section plays, and no state at all where nothing follows the
+ * backing or the heading plays nothing. What [sectionProgress] draws, and the song editor's Visual pane fills its parts'
+ * pills with.
+ */
+@Composable
+internal fun rememberSectionFill(place: BackingPlace?): State<Float?>? {
+    val follower = LocalBackingFollower.current
+    if (follower == null || place == null) return null
+    return remember(follower, place) { derivedStateOf { follower.sectionFillOf(place) } }
 }

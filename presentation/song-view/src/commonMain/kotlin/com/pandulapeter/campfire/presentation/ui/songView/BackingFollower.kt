@@ -135,7 +135,10 @@ internal class BackingFollower(private val backing: GridBacking) {
     private fun PlayedPart.isDimmedAt(order: SongPlayOrder, at: Int?, sung: SungHeard? = backing.heardSung()) = at != null && isDimmed(order, at, sung)
 }
 
-/** The page's [BackingFollower], provided around its sections where the song drawn has a backing ([LocalGridBacking]). */
+/**
+ * The page's [BackingFollower], provided around its sections where the song drawn has a backing ([LocalGridBacking]): song
+ * details' and the preview's, and the song editor's Visual pane's.
+ */
 internal val LocalBackingFollower = staticCompositionLocalOf<BackingFollower?> { null }
 
 /** The words of [words] on the line [line] of [length] characters, or null where they take none of it. */

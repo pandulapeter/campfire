@@ -14,21 +14,28 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
+import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 
 /**
- * The backing the Visual pane's lines are drawn under: its [GridBacking.heardSung], the chord heard over a sung
- * syllable of the draft [reading] reads at the last [beat] heard (null while nothing plays), as song details finds it,
- * and the play buttons of the parts' heads ([play], none without the backing), each playing the song from its part's
- * first bar. The groove chips are song details' alone: the pane's parts open their grooves from their sheets.
+ * The backing the Visual pane's song is drawn under, read as song details reads its own (`rememberGridBacking`) from the
+ * draft [reading] at the last [beat] heard (null while nothing plays), so that the page follows it with song details'
+ * own machinery (`BackingFollower`): the bars in the order the loop hears them ([GridBacking.heardBars], by which what was
+ * played is dimmed), the chord and the words heard over a sung syllable ([GridBacking.heardSung]), how far the part heard
+ * has played ([GridBacking.progressOf]), and the play buttons of the parts' heads ([play], none without the backing), each
+ * playing the song from its part's first bar and showing stop on the part heard. The grid lines' own light is the chord
+ * lane's, which draws the pane's grids. The groove chips are song details' alone: the pane's parts open their grooves
+ * from their sheets.
  */
 internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?): GridBacking? {
     // Grooves are not drawn here, so the built-ins need not be read: a name the text does not define stands for one.
     val grids = songGridBackingOf(reading.song, reading.text, builtIns = null) ?: return null
+    fun heardBar() = beat()?.accompanimentBar?.let(grids::heardAt)
+    fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()) ?: BackingPlayState.Stopped
     return GridBacking(
-        playStateOf = { place -> play?.stateOf(place, beat()) ?: BackingPlayState.Stopped },
-        heardBars = emptyList(),
+        playStateOf = ::playStateOf,
+        heardBars = grids.heard,
         litBar = { null },
         heardBeat = beat,
         heardSung = {
@@ -38,7 +45,15 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
                 }
             }
         },
-        progressOf = { _, _ -> null },
+        progressOf = { place, barFraction ->
+            songSectionProgressOf(
+                heard = grids.heard,
+                loopBar = beat()?.accompanimentBar,
+                environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
+                sung = (place as? BackingPlace.Sung)?.ordinal,
+                barFraction = barFraction,
+            )
+        },
         grooveOf = { null },
         isPressedBySpace = { false },
         onPlayStop = { place ->
@@ -48,6 +63,7 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
                     is BackingPlace.Grids -> grids.firstBarOf(place.environments)
                     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
                 },
+                state = playStateOf(place),
             )
         },
         onGrooveSelected = null,

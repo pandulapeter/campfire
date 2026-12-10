@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +21,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.ui.chart.LocalGridMarks
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
@@ -44,6 +47,12 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
+import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
+import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
+import com.pandulapeter.campfire.presentation.ui.songView.SectionPlays
+import com.pandulapeter.campfire.presentation.ui.songView.SongPlayOrder
+import com.pandulapeter.campfire.presentation.ui.songView.dimmedBy
+import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import org.jetbrains.compose.resources.painterResource
 
@@ -59,6 +68,7 @@ import org.jetbrains.compose.resources.painterResource
  * @param backing What plays under it, with the name of the grid it is sung over ([gridTitle]); null where the song has
  *   no grid to sing over, which leaves it no note.
  * @param sungLines Each of its lines' index among its section's as the backing names them (`sungLineIndicesOf`).
+ * @param playOrder The order the pane dims what the backing has played by (`visualPlayOrderOf`), null while it plays nothing.
  */
 @Composable
 internal fun VisualLyricPart(
@@ -78,8 +88,61 @@ internal fun VisualLyricPart(
     actions: VisualSongActions,
     isPasteOffered: Boolean,
     typedLines: List<Int>,
-) = Column(modifier = Modifier.fillMaxWidth()) {
+    playOrder: SongPlayOrder?,
+) {
+    // What the backing has played of the part is dimmed as song details dims a section: the whole part once it is played,
+    // else each line sung.
+    val follower = LocalBackingFollower.current
+    val plays = remember(playOrder, follower, part.block) {
+        if (playOrder == null || follower == null) null else SectionPlays(follower, playOrder, part.block)
+    }
+    val dimming = remember(plays) { plays?.sectionDimming() }
+    CompositionLocalProvider(LocalSectionPlays provides plays) {
+        Column(modifier = Modifier.fillMaxWidth().then(if (dimming == null) Modifier else Modifier.dimmedBy(dimming))) {
+            VisualLyricPartContent(
+                part = part,
+                title = title,
+                backing = backing,
+                gridTitle = gridTitle,
+                sungLines = sungLines,
+                litPass = litPass,
+                isLit = isLit,
+                head = head,
+                handle = handle,
+                isReorderable = isReorderable,
+                notation = notation,
+                styles = styles,
+                editing = editing,
+                actions = actions,
+                isPasteOffered = isPasteOffered,
+                typedLines = typedLines,
+            )
+        }
+    }
+}
+
+/** What [VisualLyricPart] draws: its head, its lines, and what it offers. */
+@Composable
+private fun VisualLyricPartContent(
+    part: SongPart.Lyrics,
+    title: String,
+    backing: SungBacking?,
+    gridTitle: String?,
+    sungLines: List<Int?>,
+    litPass: Int?,
+    isLit: Boolean,
+    head: Modifier,
+    handle: Modifier,
+    isReorderable: Boolean,
+    notation: ChordNotation,
+    styles: VisualLineStyles,
+    editing: VisualLineEditing,
+    actions: VisualSongActions,
+    isPasteOffered: Boolean,
+    typedLines: List<Int>,
+) {
     val isSungOver = backing != null && gridTitle != null
+    val place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung)
     SectionHead(
         modifier = head,
         handleModifier = handle,
@@ -96,8 +159,8 @@ internal fun VisualLyricPart(
             gridTitle == null -> listOf(stringResource(Res.string.backing_no_backing))
             else -> listOf(textResource(Res.string.backing_sung_over, gridTitle))
         },
-        progress = null,
-        place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung),
+        progress = rememberSectionFill(place),
+        place = place,
         mark = backing?.grid?.takeIf { isSungOver }?.let(LocalGridMarks.current::get),
         onEdit = { actions.onPartClicked(part.block) },
     )
@@ -191,25 +254,31 @@ private fun PartLine(
     if (lyrics == null) {
         Spacer(modifier = Modifier.height(with(LocalDensity.current) { styles.measurements.lyricsLineHeight.toDp() }))
     } else {
-        VisualLyricLine(
-            line = line,
-            lyrics = lyrics,
-            sung = sung,
-            notation = notation,
-            styles = styles,
-            editing = editing,
-            typing = { words ->
-                if (line == null) {
-                    PendingLineTyping(editing, actions, endTyping, place, lineAboveOf(lines, place.at), words)
-                } else {
-                    WrittenLineTyping(editing, actions, endTyping, place, line, joinedLineOf(lines, place.at), words)
-                }
-            },
-            edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment) },
-            onChordClicked = actions.onChordClicked,
-            onChordMoved = { bracket, position -> line?.let { actions.onChordMoved(it.line, bracket, position) } },
-            onChordRemoved = { bracket -> line?.let { actions.onChordRemoved(it.line, bracket) } },
-        )
+        // Always in this box, dimmed or not, so that a pending line written (and sung from then on) keeps its place in the
+        // composition, and its field the text input session.
+        val plays = LocalSectionPlays.current
+        val dimming = remember(plays, sung) { sung?.let { plays?.sungLineDimming(it) } }
+        Box(modifier = if (dimming == null) Modifier else Modifier.dimmedBy(dimming)) {
+            VisualLyricLine(
+                line = line,
+                lyrics = lyrics,
+                sung = sung,
+                notation = notation,
+                styles = styles,
+                editing = editing,
+                typing = { words ->
+                    if (line == null) {
+                        PendingLineTyping(editing, actions, endTyping, place, lineAboveOf(lines, place.at), words)
+                    } else {
+                        WrittenLineTyping(editing, actions, endTyping, place, line, joinedLineOf(lines, place.at), words)
+                    }
+                },
+                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment) },
+                onChordClicked = actions.onChordClicked,
+                onChordMoved = { bracket, position -> line?.let { actions.onChordMoved(it.line, bracket, position) } },
+                onChordRemoved = { bracket -> line?.let { actions.onChordRemoved(it.line, bracket) } },
+            )
+        }
     }
 }
 

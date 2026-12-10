@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +39,9 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.BackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsPageScrolling
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
@@ -60,7 +63,8 @@ import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
  * ([VisualSectionSheetHost]), a note's ([VisualNoteSheetHost]), and a chord's ([LyricChordSheetHost]). Every edit is written
  * into the draft's text as it is when it runs ([edits], one undo step), a part found by its place among the song's
  * blocks (`ChordProSongBlocks`) and a chord by its line and bracket (`ChordProLyricChords`). The chord heard over a
- * sung syllable is lit as on song details, through a backing that only lights ([visualGridBackingOf]). Without the
+ * sung syllable is lit, the part heard filled, and what was played dimmed as on song details, the page following the
+ * backing once ([BackingFollower], over [visualGridBackingOf]). Without the
  * backing ([isBackingShown] false) only the song's own editing is offered: no suggestions, Add section, grooves, or
  * timings, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
  */
@@ -137,6 +141,9 @@ internal fun VisualSongHost(
     )
     VisualNoteSheetHost(opened = sheets.note, edits = edits, onDismiss = { sheets.note = null })
     val gridBacking = rememberGridBacking(reading, beat, rememberVisualSectionPlay(session).takeIf { isBackingShown })
+    // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
+    val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
+    if (follower != null) LaunchedEffect(follower) { follower.follow() }
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLine = { editing.line })
     val actions = rememberVisualSongActions(
@@ -150,7 +157,7 @@ internal fun VisualSongHost(
         onSectionOpened = { openedSection = it },
     )
     val isPageScrolling = remember(sectionDragScroll) { { sectionDragScroll.isScrolling } }
-    CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace, LocalIsPageScrolling provides isPageScrolling) {
+    CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalBackingFollower provides follower, LocalPickedChordPlace provides pickedPlace, LocalIsPageScrolling provides isPageScrolling) {
         VisualSong(
             modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,

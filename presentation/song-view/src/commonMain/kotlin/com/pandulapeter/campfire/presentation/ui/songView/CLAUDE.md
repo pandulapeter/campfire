@@ -84,8 +84,8 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 - **The page follows the backing once** (`BackingFollower`, from `SongSectionChildren`), never a collector per line:
   each line takes its own light, fill, or dimming from it and reads it only in its drawing, so a page with a backing
   does no work per frame while nothing plays, and a bar heard redraws only the lines it moves between. A line's light
-  moves one crossfade at a time, what is heard meanwhile conflated into the last. The editor's Visual pane draws its
-  lines outside such a page, so its sung lines follow the backing each by itself.
+  moves one crossfade at a time, what is heard meanwhile conflated into the last. The editor's Visual pane follows it
+  the same way (`ui/visual`), its parts' order of play built of its own blocks (`SongPlayOrder`'s maps).
 - **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
   `GridBarLight`; `GridBacking.heardSung`), and the words sung to it are drawn in its colour over the same light, which reads on any theme where the colour
   alone may not (`SungWordsLight`, from it
