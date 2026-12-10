@@ -174,21 +174,26 @@ context a groove is the song's own and what the picker's tabs list are starting 
 style or a groove of the library.
 
 - **A groove chip opens this song's grooves** (`SongGroovesHost`, rows by `songGrooveRowsOf`, tested): "Song's groove"
-  first (what it plays beneath; a lyric section's is its grid's), which takes the section's own away, then the file's
-  other grooves of the section's meter by name (`songGroovesOf`), the one played marked. A row picked is named on the
-  section, written at once (`SongSectionGrooves.pick` / `pickSung`), nothing copied. Each row's Edit groove (none for the
-  automatic style) opens the groove sheet on it, and New groove, always last, the Starting point picker
-  (`SongGrooveStartHost`, `GrooveStartSheet`: From scratch first on every tab, then the starting points, none marked); a
-  start picked opens the groove sheet on a copy that is the song's own (below). Both wait for the built-ins to be read. Opening
-  the groove sheet stops a backing the song plays. Breadcrumbs: `Song groove sheet opened` (`… on a new groove`).
+  first (what it plays beneath), or for a lyric section "Grid's groove" (its grid's, `SongGroovePick.gridGroove`: the
+  grid's own, else the song's), which takes the section's own away, then the file's other grooves of the section's meter
+  by name (`songGroovesOf`; a built-in named by id under its copy's name, `builtInCopiesOf`), the one played marked. A
+  row picked is named on the section, written at once (`SongSectionGrooves.pick` / `pickSung`), nothing copied. Each
+  row's Edit groove (none for the automatic style) opens the groove sheet on it, and New groove, always last, the
+  Starting point picker (`SongGrooveStartHost`, `GrooveStartSheet`: From scratch first on every tab, then the starting
+  points, none marked, browsed with no caret in the search); a start picked opens the groove sheet on a copy that is the
+  song's own (below). Both are disabled, not left out, until the built-ins are read. Every one of these sheets names the
+  song under its title (`songLabel`). Opening the groove sheet stops a backing the song plays. Breadcrumbs: `Song grooves
+  sheet opened` (grid or lyric section), `Song groove sheet opened` (`… on a new groove`).
 
 ### The groove sheet
 
-- **Only the song's groove(s), over its own grids**, titled by the groove's name alone (no `*`, no starting point named):
+- **Only the song's groove(s), over its own grids**, titled by the groove's name alone (no `*`, no starting point named;
+  "Song's groove" on the automatic style), its pencil renaming it (`rename_groove`, a refused name saying it is taken):
   pinned, the workbench's transport (play and stop with the wait and the count-in, the click, Undo, and Redo of a history
-  of its own); scrolling, the groove part alone: Start over (a starting point poured into the groove, From scratch
-  emptying it, its name kept, one undo step, `SongGrooveEditing.pour`, tested) beside the swing, the chips of the song's grooves (always shown) ending in New groove, the
-  step grid, a track's sheet. No meter, tempo, key, chart, or saves to the library: those are the song editor's and the
+  of its own); scrolling, the groove part alone, with no heading of its own: the Starting point pill (a starting point
+  poured into the groove, From scratch emptying it, its name kept, one undo step, `BackingSession.pour`, tested; on the
+  automatic style it gives the song a groove) beside the swing, the chips of the song's grooves (always shown) ending in
+  New groove, the step grid, a track's sheet. No meter, tempo, key, chart, or saves to the library: those are the song editor's and the
   Backing screen's.
 - **A new groove is made in the sheet's draft** (`SongGrooveEditing.create`, tested), as its history's first step: a
   copy of the start, named apart from the song's grooves (`numberedGrooveName`: "Folk 2"), made the groove of the

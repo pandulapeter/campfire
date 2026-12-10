@@ -815,7 +815,7 @@
     <string name="backing_plucked_strings">Щипкові інструменти</string>
     <string name="backing">Акомпанемент</string>
     <string name="backing_style">Стиль</string>
-    <string name="backing_style_none_for_meter">Жоден вбудований стиль не написаний у розмірі %1$s.</string>
+    <string name="backing_groove_none_for_meter">Жоден вбудований ритм не написаний у розмірі %1$s.</string>
     <string name="backing_kick">Бочка</string>
     <string name="backing_snare">Малий барабан</string>
     <string name="backing_open_hat">Відкритий хай-хет</string>
@@ -1933,12 +1933,12 @@
     <string name="backing_style_built_in">Вбудовані</string>
     <string name="backing_style_yours">Ваші</string>
     <string name="backing_style_from_songs">З пісень</string>
-    <string name="backing_style_yours_empty">Ще немає збережених ритмів. Збережіть ритм із меню, щоб знайти його тут.</string>
+    <string name="backing_groove_yours_empty">Ще немає збережених ритмів. Ритми, збережені на екрані «Акомпанемент», з’являються тут.</string>
     <string name="backing_style_yours_none_for_meter">Жоден із ваших ритмів не написаний у розмірі %1$s.</string>
-    <string name="backing_style_songs_empty">Жодна пісня бібліотеки не має власного стилю.</string>
-    <string name="backing_style_songs_none_for_meter">Жоден стиль пісні не написаний у розмірі %1$s.</string>
-    <string name="backing_style_search">Знайти стиль</string>
-    <string name="backing_style_no_search_results">Жоден стиль не відповідає цьому пошуку.</string>
+    <string name="backing_groove_songs_empty">Жодна пісня бібліотеки не має власного ритму.</string>
+    <string name="backing_groove_songs_none_for_meter">Жоден ритм пісні не написаний у розмірі %1$s.</string>
+    <string name="backing_groove_search">Знайти ритм</string>
+    <string name="backing_groove_no_search_results">Жоден ритм не відповідає цьому пошуку.</string>
     <string name="backing_save_as_new">Зберегти як новий…</string>
     <string name="backing_save_as_song">Зберегти як пісню…</string>
     <string name="backing_start_over">Почати спочатку</string>

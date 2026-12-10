@@ -56,18 +56,28 @@ class SongGrooveRowsTest {
     }
 
     @Test
-    fun `a lyric section playing a groove of its own does not guess its grid’s`() {
+    fun `a lyric section’s first row describes and edits its grid’s own groove`() {
+        val grid = SongGridGroove(name = "Folk", isOwn = true, style = folk, origin = GrooveOrigin.BuiltIn("folk"))
         val rows = songGrooveRowsOf(
-            pick(SongGridGroove(name = "Pad", isOwn = true, style = null, origin = null), place = BackingPlace.Sung(0)),
+            pick(SongGridGroove(name = "Pad", isOwn = true, style = null, origin = null), place = BackingPlace.Sung(0), gridGroove = grid),
             builtIns,
             AUTOMATIC,
         )
         assertEquals("Pad", rows.played)
-        assertEquals(null, rows.defaultDescription)
-        assertEquals(null, rows.defaultEdited)
+        assertEquals("Folk", rows.defaultDescription)
+        assertEquals("Folk", rows.defaultEdited)
     }
 
-    private fun pick(groove: SongGridGroove, place: BackingPlace = BackingPlace.Grids(listOf(0))) = SongGroovePick(
+    @Test
+    fun `a lyric section over a grid playing the song’s groove describes the song’s`() {
+        val grid = SongGridGroove(name = "Kick", isOwn = false, style = null, origin = null)
+        val rows = songGrooveRowsOf(pick(grid.copy(), place = BackingPlace.Sung(0), gridGroove = grid), builtIns, AUTOMATIC)
+        assertEquals(true, rows.isDefaultPlayed)
+        assertEquals("Kick", rows.defaultDescription)
+        assertEquals("Kick", rows.defaultEdited)
+    }
+
+    private fun pick(groove: SongGridGroove, place: BackingPlace = BackingPlace.Grids(listOf(0)), gridGroove: SongGridGroove? = null) = SongGroovePick(
         fileName = "song.cho",
         text = text,
         place = place,
@@ -78,6 +88,7 @@ class SongGrooveRowsTest {
             capo = EffectiveCapo(fret = 0, songFret = 0),
             tempo = EffectiveTempo(bpm = 120, source = EffectiveTempo.Source.LIBRARY_OVERRIDE, songBpm = 120),
         ),
+        gridGroove = gridGroove,
     )
 
     private companion object {

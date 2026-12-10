@@ -72,7 +72,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
-import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_groove_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_track_level
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_muted
@@ -478,7 +478,7 @@ internal class BackingFlowTest {
     fun `the style picker says no built-in fits in two four`() = runAppTest {
         openBacking()
         val inSheet = hasAnyAncestor(isDialog())
-        val noneFits = hasText(string(Res.string.backing_style_none_for_meter, "2/4")) and inSheet
+        val noneFits = hasText(string(Res.string.backing_groove_none_for_meter, "2/4")) and inSheet
         tap(hasText("4/4") and hasClickAction())
         tap(hasText("2/4") and hasClickAction() and inSheet)
         pressBack()
@@ -495,7 +495,7 @@ internal class BackingFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         tap(stylePill(BOOM_CHUCK))
         onNode(hasText(FOLK) and inSheet).assertExists()
-        assertTrue(onAllNodes(hasText(string(Res.string.backing_style_none_for_meter, "4/4"))).fetchSemanticsNodes().isEmpty())
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_groove_none_for_meter, "4/4"))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

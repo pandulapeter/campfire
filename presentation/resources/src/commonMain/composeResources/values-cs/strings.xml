@@ -811,7 +811,7 @@
     <string name="backing_plucked_strings">Drnkací nástroje</string>
     <string name="backing">Doprovod</string>
     <string name="backing_style">Styl</string>
-    <string name="backing_style_none_for_meter">Žádný vestavěný styl není napsaný v taktu %1$s.</string>
+    <string name="backing_groove_none_for_meter">Žádný vestavěný rytmus není napsaný v taktu %1$s.</string>
     <string name="backing_kick">Kopák</string>
     <string name="backing_snare">Malý buben</string>
     <string name="backing_open_hat">Otevřený hi-hat</string>
@@ -1926,12 +1926,12 @@
     <string name="backing_style_built_in">Vestavěné</string>
     <string name="backing_style_yours">Vaše</string>
     <string name="backing_style_from_songs">Z písní</string>
-    <string name="backing_style_yours_empty">Zatím nemáte uložený žádný rytmus. Uložte ho z nabídky a najdete ho tady.</string>
+    <string name="backing_groove_yours_empty">Zatím nemáte uložený žádný rytmus. Rytmy uložené na obrazovce Doprovod najdete tady.</string>
     <string name="backing_style_yours_none_for_meter">Žádný z vašich rytmů není napsaný v taktu %1$s.</string>
-    <string name="backing_style_songs_empty">Žádná píseň v knihovně nemá vlastní styl.</string>
-    <string name="backing_style_songs_none_for_meter">Žádný styl písně není napsaný v taktu %1$s.</string>
-    <string name="backing_style_search">Najít styl</string>
-    <string name="backing_style_no_search_results">Tomuto hledání neodpovídá žádný styl.</string>
+    <string name="backing_groove_songs_empty">Žádná píseň v knihovně nemá vlastní rytmus.</string>
+    <string name="backing_groove_songs_none_for_meter">Žádný rytmus písně není napsaný v taktu %1$s.</string>
+    <string name="backing_groove_search">Najít rytmus</string>
+    <string name="backing_groove_no_search_results">Tomuto hledání neodpovídá žádný rytmus.</string>
     <string name="backing_save_as_new">Uložit jako nový…</string>
     <string name="backing_save_as_song">Uložit jako píseň…</string>
     <string name="backing_start_over">Začít znovu</string>

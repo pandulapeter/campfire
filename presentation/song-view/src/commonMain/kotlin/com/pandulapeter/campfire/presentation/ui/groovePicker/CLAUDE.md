@@ -14,7 +14,9 @@ of a meter, in three tabs, with a search.
 
 - **Two vocabularies.** On the Backing screen (the groovebox) it is the Style picker: the groove the draft plays is
   marked, and New groove sits in the header. **In a song's context** a groove is the song's own and the tabs list
-  **starting points**, titled Starting point and marking nothing (a pick is a copy that is the song's): the song
-  editor's style pill (which keeps the header's New groove) and song details' sheets (`GrooveStartSheet`), which lead
-  every tab with **From scratch** in place of the header's button, a row like the others (shown, as a section picker's
-  Song's groove row is, while a search finds its name).
+  **starting points**, titled Starting point, the song named under it where the sheet is about one song (song details'),
+  and marking nothing (a pick is a copy that is the song's): the song editor's style pill and song details' sheets
+  (`GrooveStartSheet`). Each leads every tab with **From scratch** (`ActionListItem`, `ic_add`, as the grooves sheet's
+  New groove) in place of the header's button: an action, not a result, so it stays while a search narrows the list. A
+  starting point is browsed for, so the search takes no caret as the sheet opens there; elsewhere it does. A sheet
+  closed without a pick leaves a breadcrumb.

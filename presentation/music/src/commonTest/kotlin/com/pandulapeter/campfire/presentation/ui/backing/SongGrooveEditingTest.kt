@@ -99,7 +99,7 @@ class SongGrooveEditingTest {
     fun `a preset poured into the groove edited keeps its name`() = runTest(UnconfinedTestDispatcher()) {
         val editing = editing(groove = "Pad")
         val kick = ChordProBacking.styleIn(text, "Kick")!!
-        editing.pour(GrooveStart.Preset(GrooveChoice(kick, origin = null, description = null), GroovePickerTab.BUILT_IN))
+        editing.session.pour(GrooveStart.Preset(GrooveChoice(kick, origin = null, description = null), GroovePickerTab.BUILT_IN))
         val reading = BackingDraftReading(editing.session.draft.current!!)
         assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(reading.text))
         assertEquals(kick.tracks, reading.grooveNamed("Pad")?.tracks)
@@ -108,7 +108,7 @@ class SongGrooveEditingTest {
     @Test
     fun `From scratch poured into the groove edited empties it and keeps its name`() = runTest(UnconfinedTestDispatcher()) {
         val editing = editing(groove = "Pad")
-        editing.pour(GrooveStart.Blank("New groove"))
+        editing.session.pour(GrooveStart.Blank("New groove"))
         val reading = BackingDraftReading(editing.session.draft.current!!)
         assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(reading.text))
         assertEquals(emptyList(), reading.grooveNamed("Pad")?.tracks)
@@ -186,7 +186,7 @@ class SongGrooveEditingTest {
         val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
         val pad = ChordProBacking.styleIn(text, "Pad")!!
         val editing = editing(groove = null, text = plain)
-        editing.pour(GrooveStart.Preset(GrooveChoice(pad, origin = null, description = null), GroovePickerTab.BUILT_IN))
+        editing.session.pour(GrooveStart.Preset(GrooveChoice(pad, origin = null, description = null), GroovePickerTab.BUILT_IN))
         assertEquals("Pad", BackingDraftReading(editing.session.draft.current!!).style?.name)
     }
 

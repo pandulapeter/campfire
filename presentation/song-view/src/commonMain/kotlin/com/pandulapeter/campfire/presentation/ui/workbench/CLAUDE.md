@@ -19,10 +19,12 @@ screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEdi
 
 - **Song details' groove sheet** (`SongGrooveSheet`, its rules in `ui/screens/songDetails/CLAUDE.md`) is built of the
   same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and
-  the groove part with its track sheet (`BackingEditedGroove` given the sheet's `SongGrooveEditing`: no style or time
-  signature pill, Start over beside the swing pouring a starting point in, the chips always shown and ending in New
-  groove), over a session of its own, its title renaming the groove. A song's grooves (`isSongsOwn`: the sheet's, the
-  song editor's) carry no `*` and mark no row of the picker, which the song editor's style pill calls Starting point. Space plays and stops it (the sheet's `keyShortcut`); its
+  the groove part with its track sheet (`BackingEditedGroove`, whose slots the sheet fills: no heading, the Starting point
+  pill beside the swing pouring a starting point in in place of `BackingStyleControls`, the chips always shown and ending
+  in New groove), over a session of its own, its title renaming the groove. A song's grooves (`isSongs`: the sheet's, the
+  song editor's) carry no `*` and mark no row of the picker, which the song editor's style pill calls Starting point; a
+  pick there pours into the groove, keeping its name, and From scratch empties it (`BackingSession.pour`), as song
+  details' sheet does, the pill still naming the groove. Space plays and stops it (the sheet's `keyShortcut`); its
   Undo and Redo keys are not heard, the sheet taking one key of its own.
 
 - **The song editor folds the groove and tempo** (`GrooveFold`, held by the editor so it lasts while the editor is open,

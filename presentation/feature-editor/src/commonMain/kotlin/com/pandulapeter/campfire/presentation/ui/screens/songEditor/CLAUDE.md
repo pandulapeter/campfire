@@ -102,7 +102,8 @@ key leaves numbers nothing to count from.
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
   next beat and stops when the page is left; `Backing tempo set` is logged once a run of its changes
   (`EditorBackingField.continues`). Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
-  song untouched), New groove, and Preferences; the sections unmoved, and no key pill of the chart's, the control row's
+  song untouched), New groove, and Preferences; its style pill opens the Starting point picker, which pours into the
+  groove edited, keeping its name (From scratch in place of the picker's New groove, `ui/workbench`); the sections unmoved, and no key pill of the chart's, the control row's
   stepper being the song's key, never shown twice. Opened on Visual by the retired Edit backing's route
   (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last picked; song details' groove
   picker edits a groove in a sheet of its own instead (`ui/screens/songDetails`).

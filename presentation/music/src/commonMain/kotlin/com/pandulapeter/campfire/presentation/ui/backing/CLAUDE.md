@@ -83,8 +83,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   edited (`OnlyGroove`, by the name `grooveNamed` gives it), so `BackingSession.edit` moves a playing loop to another
   groove's plays from the next beat, and a pick renames the groove edited before the text is heard. A groove created
   there (`create`, from a `GrooveStart`) is a copy named apart (`numberedGrooveName`, tested), given the section it was
-  opened for (`SongGrooveTarget`), or the song where it plays the automatic style; a starting point poured in (`pour`,
-  From scratch a blank one) keeps the groove's name. A rename (`rename`, `BackingSession.rename`, `BackingDraft.renamed`)
+  opened for (`SongGrooveTarget`), or the song where it plays the automatic style; a starting point poured in (`BackingSession.pour`,
+  shared with the song editor's style pill; From scratch a blank one) keeps the groove's name. A rename (`rename`, `BackingSession.rename`, `BackingDraft.renamed`)
   is one undo step naming the groove anew wherever the song names it (`withGrooveRenamed`, refused where
   `isGrooveNameFree` says no, also to a built-in's title a row is shown under, tested), its origin, session mix, and loop
   limit moved with it. Closing stops its loop and writes once (`SongGrooveWriter.writeEdited`, `SongSectionGrooves`,

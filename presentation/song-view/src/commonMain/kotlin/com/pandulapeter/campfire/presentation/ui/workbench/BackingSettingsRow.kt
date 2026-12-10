@@ -9,13 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -37,7 +31,6 @@ import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
-import com.pandulapeter.campfire.presentation.ui.backing.canSwing
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 
@@ -48,9 +41,9 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
  * draft, never a link); the song's time signature, on a pill opening the shared picker in a sheet, every pick of one
  * opening passed with it
  * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
- * ([canSwing]), folding away where it cannot. The style pill gives up its width first. A song's own grooves
- * ([isPickedMarked] false, the song editor's) mark no row of the picker, which they call Starting point: a pick is a copy
- * that is the song's. The tempo and the key are the song's
+ * ([GrooveSwing]), folding away where it cannot. The style pill gives up its width first. A song's own grooves
+ * ([isSongs], the song editor's) mark no row of the picker, which they call Starting point, led by From scratch
+ * ([onFromScratch]) in place of New groove ([onNewGroove]): a pick is a copy that is the song's. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
@@ -64,23 +57,25 @@ internal fun BackingSettingsRow(
     grooveTimeSignature: TimeSignature,
     normalizeForSearch: (String) -> String,
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
-    onNewGroove: () -> Unit,
+    onNewGroove: (() -> Unit)?,
+    onFromScratch: (() -> Unit)?,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
     onSwingChanged: (Int) -> Unit,
-    isPickedMarked: Boolean,
+    isSongs: Boolean,
 ) {
     var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
     var isPickerOpen by remember { mutableStateOf(false) }
     if (isPickerOpen) {
         GroovePickerSheet(
             choices = choices,
-            style = style.takeIf { isPickedMarked },
-            origin = origin.takeIf { isPickedMarked },
+            style = style.takeUnless { isSongs },
+            origin = origin.takeUnless { isSongs },
             timeSignature = grooveTimeSignature,
             normalizeForSearch = normalizeForSearch,
             onPicked = onGroovePicked,
             onNewGroove = onNewGroove,
-            title = if (isPickedMarked) null else stringResource(Res.string.groove_starting_point),
+            title = if (isSongs) stringResource(Res.string.groove_starting_point) else null,
+            onFromScratch = onFromScratch,
             onDismiss = { isPickerOpen = false },
         )
     }
@@ -96,7 +91,7 @@ internal fun BackingSettingsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // A song's groove is its own, so what its pill opens is a starting point, not a style it is.
-        val title = stringResource(if (isPickedMarked) Res.string.backing_style else Res.string.groove_starting_point)
+        val title = stringResource(if (isSongs) Res.string.groove_starting_point else Res.string.backing_style)
         PickerChip(
             modifier = Modifier.weight(1f, fill = false),
             text = style?.name ?: title,
@@ -109,16 +104,6 @@ internal fun BackingSettingsRow(
             onClickLabel = stringResource(Res.string.metronome_time_signature),
             onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
         )
-        AnimatedVisibility(
-            visible = style != null && canSwing(style),
-            enter = fadeIn() + expandHorizontally(),
-            exit = fadeOut() + shrinkHorizontally(),
-        ) {
-            SwingStepper(
-                modifier = Modifier.padding(start = 8.dp),
-                swing = style?.swing ?: BackingStyle.STRAIGHT,
-                onSwingChanged = onSwingChanged,
-            )
-        }
+        GrooveSwing(style = style, onSwingChanged = onSwingChanged)
     }
 }

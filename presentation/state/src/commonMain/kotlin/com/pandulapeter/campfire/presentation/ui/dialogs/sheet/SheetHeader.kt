@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.ic_edit
+import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -77,20 +78,22 @@ internal fun SheetHeader(
         if (titleEdit == null) {
             SheetTitle(title = title, titleMaxLines = titleMaxLines)
         } else {
-            Row(
-                modifier = Modifier
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(onClickLabel = titleEdit.label, role = Role.Button, onClick = titleEdit.onClick)
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SheetTitle(modifier = Modifier.weight(1f, fill = false), title = title, titleMaxLines = titleMaxLines)
-                Icon(
-                    modifier = Modifier.padding(start = 6.dp).size(18.dp),
-                    painter = painterResource(Res.drawable.ic_edit),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            CampfireTooltip(label = titleEdit.label) {
+                Row(
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(onClickLabel = titleEdit.label, role = Role.Button, onClick = titleEdit.onClick)
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SheetTitle(modifier = Modifier.weight(1f, fill = false), title = title, titleMaxLines = titleMaxLines)
+                    Icon(
+                        modifier = Modifier.padding(start = 6.dp).size(18.dp),
+                        painter = painterResource(Res.drawable.ic_edit),
+                        contentDescription = titleEdit.label,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         if (subtitle.isNotBlank()) {

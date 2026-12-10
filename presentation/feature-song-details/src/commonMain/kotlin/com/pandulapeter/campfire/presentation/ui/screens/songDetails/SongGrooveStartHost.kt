@@ -20,11 +20,12 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
  * ([SongGrooveOpening.start]), so nothing is written before the sheet closes and its Undo takes it back.
  */
 @Composable
-internal fun SongGrooveStartHost(controls: SongBackingControls?, grooves: BackingGrooves) {
+internal fun SongGrooveStartHost(controls: SongBackingControls?, grooves: BackingGrooves, subtitle: String) {
     val pick = controls?.startFrom ?: return
     GrooveStartSheet(
         grooves = grooves,
         timeSignature = pick.timeSignature,
+        subtitle = subtitle,
         onPicked = { choice, tab -> controls.openGrooveSheet(SongGrooveOpening(pick, groove = null, start = GrooveStart.Preset(choice, tab))) },
         onBlank = { name -> controls.openGrooveSheet(SongGrooveOpening(pick, groove = null, start = GrooveStart.Blank(name))) },
         onDismiss = { controls.startFrom = null },

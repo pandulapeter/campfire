@@ -113,26 +113,6 @@ class SongGrooveEditing(
         }
     }
 
-    /**
-     * A starting point poured into the groove edited (Start over): its content replaced by a copy of [start] that keeps the
-     * groove's name (the song's sections naming it keep playing it), one undo step, From scratch emptying it to a blank
-     * groove of its meter; where the song plays the automatic style, a groove of the starting point's name becomes the
-     * song's.
-     */
-    fun pour(start: GrooveStart) {
-        val text = draft.current ?: return
-        val reading = draft.readingOf(text)
-        val startName = when (start) {
-            is GrooveStart.Blank -> start.name
-            is GrooveStart.Preset -> start.choice.style.name
-        }
-        val name = session.editedStyle()?.name ?: numberedGrooveName(startName, reading.grooves.map { it.name } + reading.referencedGrooves)
-        when (start) {
-            is GrooveStart.Blank -> session.newGroove(name)
-            is GrooveStart.Preset -> session.pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)
-        }
-    }
-
     /** Whether the groove edited, named [from], may be named [name] in the song ([isGrooveNameFree]). */
     fun canRename(from: String, name: String) = draft.current?.let { isGrooveNameFree(draft.readingOf(it), from, name, builtIns) } == true
 

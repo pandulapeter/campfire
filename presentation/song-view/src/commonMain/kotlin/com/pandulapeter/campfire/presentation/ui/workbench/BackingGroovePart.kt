@@ -29,8 +29,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 
 /**
- * The groove, the page's first part: the step grid of the groove edited, headed by its name, `*` beside it while it
- * differs from the version picked or saved ([grooveName]); under the name, at the grid's margins, the pills picking its
+ * The groove, the page's first part: the step grid of the [groove] edited, headed by [title] ([grooveTitleOf] on the
+ * workbench, none on song details' groove sheet, whose own title names it); under the title, at the grid's margins, the pills picking its
  * style and setting the time signature ([styleControls], a [BackingSettingsRow] given its padding), then the chart's
  * grooves to pick the one edited from where sections play more than one ([grooveChips]), scrolling with the page rather than
  * pinned, so the pinned height is the transport's alone. A head opens its track's sheet, which the screen hosts
@@ -39,7 +39,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 @Composable
 internal fun BackingGroovePart(
     modifier: Modifier = Modifier,
-    grooveName: GrooveName?,
+    title: String?,
+    groove: String?,
     grooveChips: @Composable (startPadding: Dp, endPadding: Dp) -> Unit,
     styleControls: @Composable (Modifier) -> Unit,
     grid: StepGrid?,
@@ -49,11 +50,7 @@ internal fun BackingGroovePart(
     contentPadding: PaddingValues,
 ) = BackingPart(
     modifier = modifier,
-    title = when {
-        grooveName == null -> stringResource(Res.string.backing_groove)
-        grooveName.isEdited -> textResource(Res.string.backing_groove_edited, grooveName.name)
-        else -> textResource(Res.string.backing_groove_titled, grooveName.name)
-    },
+    title = title,
     contentPadding = contentPadding,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -71,7 +68,7 @@ internal fun BackingGroovePart(
     if (grid != null) {
         BackingGrooveGrid(
             grid = grid,
-            groove = grooveName?.name,
+            groove = groove,
             player = player,
             edits = edits,
             onTrackHeadClicked = onTrackHeadClicked,
@@ -120,4 +117,15 @@ private fun BackingGrooveGrid(
         },
         contentPadding = contentPadding,
     )
+}
+
+/**
+ * The workbench's heading of the groove: its name ([grooveName]), `*` beside it while it differs from the version picked
+ * or saved, else Groove.
+ */
+@Composable
+internal fun grooveTitleOf(grooveName: GrooveName?) = when {
+    grooveName == null -> stringResource(Res.string.backing_groove)
+    grooveName.isEdited -> textResource(Res.string.backing_groove_edited, grooveName.name)
+    else -> textResource(Res.string.backing_groove_titled, grooveName.name)
 }

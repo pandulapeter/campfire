@@ -13,13 +13,22 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
-import com.pandulapeter.campfire.presentation.resources.backing_start_over
+import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.resources.close
+import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.edit_groove
+import com.pandulapeter.campfire.presentation.resources.rename_groove
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.tap
 
@@ -34,11 +43,38 @@ internal fun AppTestScope.startGrooveFrom(preset: String) {
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
     onNode(row).performScrollTo()
     tap(row)
-    // The groove sheet is up once its Start over button is, and alone once the picker has slid away.
+    // The groove sheet is up once its Starting point pill is, and alone once the picker has slid away.
     val close = hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-        onAllNodes(hasContentDescription(string(Res.string.backing_start_over)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
+        onAllNodes(hasText(string(Res.string.groove_starting_point)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
             onAllNodes(close).fetchSemanticsNodes().size == 1
+    }
+    tap(close)
+}
+
+/**
+ * From the song's screen, the groove [from] a section plays opened through its grooves sheet's pencil, renamed [to]
+ * through the groove sheet's title, and the sheet closed, which writes the rename into the song.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal fun AppTestScope.renameGroove(from: String, to: String) {
+    val chip = hasContentDescription(text(Res.string.song_details_backing_groove, from)) and hasClickAction()
+    waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chip).fetchSemanticsNodes().isNotEmpty() }
+    onAllNodes(chip)[0].performClick()
+    val pencil = hasContentDescription(string(Res.string.edit_groove)) and hasClickAction() and hasAnyAncestor(isDialog())
+    waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencil).fetchSemanticsNodes().any { it.config.getOrNull(SemanticsProperties.Disabled) == null } }
+    tap(pencil)
+    val title = hasContentDescription(string(Res.string.rename_groove)) and hasClickAction() and hasAnyAncestor(isDialog())
+    waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+    tap(title)
+    val field = hasSetTextAction() and hasAnyAncestor(isDialog())
+    waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+    onNode(field).performTextReplacement(to)
+    tap(hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog()))
+    // The groove sheet is alone again, titled by the new name, once the name sheet has slid away.
+    val close = hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog())
+    waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        onAllNodes(hasText(to) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() && onAllNodes(close).fetchSemanticsNodes().size == 1
     }
     tap(close)
 }

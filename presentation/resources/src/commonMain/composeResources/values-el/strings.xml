@@ -773,7 +773,7 @@
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing">Συνοδεία</string>
     <string name="backing_style">Στυλ</string>
-    <string name="backing_style_none_for_meter">Κανένα ενσωματωμένο στυλ δεν είναι γραμμένο σε %1$s.</string>
+    <string name="backing_groove_none_for_meter">Κανένας ενσωματωμένος ρυθμός δεν είναι γραμμένος σε %1$s.</string>
     <string name="backing_kick">Μπότα</string>
     <string name="backing_snare">Ταμπούρο</string>
     <string name="backing_open_hat">Ανοιχτό hi-hat</string>
@@ -1870,12 +1870,12 @@
     <string name="backing_style_built_in">Ενσωματωμένα</string>
     <string name="backing_style_yours">Δικά σας</string>
     <string name="backing_style_from_songs">Από τραγούδια</string>
-    <string name="backing_style_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένοι ρυθμοί. Αποθηκεύστε έναν από το μενού για να τον βρείτε εδώ.</string>
+    <string name="backing_groove_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένοι ρυθμοί. Οι ρυθμοί που αποθηκεύονται στην οθόνη Συνοδεία εμφανίζονται εδώ.</string>
     <string name="backing_style_yours_none_for_meter">Κανένας από τους ρυθμούς σας δεν είναι γραμμένος σε %1$s.</string>
-    <string name="backing_style_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του στυλ.</string>
-    <string name="backing_style_songs_none_for_meter">Κανένα στυλ τραγουδιού δεν είναι γραμμένο σε %1$s.</string>
-    <string name="backing_style_search">Εύρεση στυλ</string>
-    <string name="backing_style_no_search_results">Κανένα στυλ δεν ταιριάζει με αυτή την αναζήτηση.</string>
+    <string name="backing_groove_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του ρυθμό.</string>
+    <string name="backing_groove_songs_none_for_meter">Κανένας ρυθμός τραγουδιού δεν είναι γραμμένος σε %1$s.</string>
+    <string name="backing_groove_search">Εύρεση ρυθμού</string>
+    <string name="backing_groove_no_search_results">Κανένας ρυθμός δεν ταιριάζει με αυτή την αναζήτηση.</string>
     <string name="backing_save_as_new">Αποθήκευση ως νέου…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>

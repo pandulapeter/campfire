@@ -164,6 +164,27 @@ class BackingSession(
         }
     }
 
+    /**
+     * A starting point ([start]) poured into the groove edited, a song's way of starting a groove over: its tracks and
+     * swing, keeping the groove's name and its place wherever it plays; From scratch ([GrooveStart.Blank]) empties it. A
+     * song on the automatic style, which has no groove to keep the name of, takes the starting point's, numbered apart
+     * from every name of the song ([numberedGrooveName]). One undo step. Breadcrumb: the tab poured from, or blank.
+     */
+    fun pour(start: GrooveStart) {
+        val text = draft.current ?: return
+        val reading = draft.readingOf(text)
+        val startName = when (start) {
+            is GrooveStart.Blank -> start.name
+            is GrooveStart.Preset -> start.choice.style.name
+        }
+        println("Backing starting point poured: ${(start as? GrooveStart.Preset)?.tab?.name?.lowercase() ?: "blank"}")
+        val name = editedStyle()?.name ?: numberedGrooveName(startName, reading.grooves.map { it.name } + reading.referencedGrooves)
+        when (start) {
+            is GrooveStart.Blank -> newGroove(name)
+            is GrooveStart.Preset -> pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)
+        }
+    }
+
     /** Undoes the last edit, from its button or its keys; answers whether there was one. */
     fun undo() = move(move = draft::undo, breadcrumb = "Backing edit undone", alignsMix = true)
 

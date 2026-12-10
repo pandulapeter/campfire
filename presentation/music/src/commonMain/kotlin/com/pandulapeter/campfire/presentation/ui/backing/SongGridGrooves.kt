@@ -56,6 +56,9 @@ data class SongGridBacking(
 
     /** The groove the section whose directive is [sung] plays, or null where it plays nothing. */
     fun grooveOfSung(sung: Int): SongGridGroove? = sungGrooves[sung]
+
+    /** The groove of the grid the section whose directive is [sung] is sung over, which it plays unless it names its own. */
+    fun gridGrooveOfSung(sung: Int): SongGridGroove? = heard.firstOrNull { it.sung == sung }?.environment?.let(grooves::get)
 }
 
 /**

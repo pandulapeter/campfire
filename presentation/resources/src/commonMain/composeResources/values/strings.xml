@@ -773,7 +773,7 @@
     <string name="backing_plucked_strings">Plucked strings</string>
     <string name="backing">Backing</string>
     <string name="backing_style">Style</string>
-    <string name="backing_style_none_for_meter">No built-in style is written in %1$s.</string>
+    <string name="backing_groove_none_for_meter">No built-in groove is written in %1$s.</string>
     <string name="backing_kick">Kick</string>
     <string name="backing_snare">Snare</string>
     <string name="backing_open_hat">Open hi-hat</string>
@@ -1878,12 +1878,12 @@
     <string name="backing_style_built_in">Built-in</string>
     <string name="backing_style_yours">Yours</string>
     <string name="backing_style_from_songs">From songs</string>
-    <string name="backing_style_yours_empty">No grooves saved yet. Save one from the menu to find it here.</string>
+    <string name="backing_groove_yours_empty">No grooves saved yet. Grooves saved on the Backing screen are found here.</string>
     <string name="backing_style_yours_none_for_meter">None of your grooves is written in %1$s.</string>
-    <string name="backing_style_songs_empty">No song in the library has a style of its own.</string>
-    <string name="backing_style_songs_none_for_meter">No song\'s style is written in %1$s.</string>
-    <string name="backing_style_search">Find a style</string>
-    <string name="backing_style_no_search_results">No style matches this search.</string>
+    <string name="backing_groove_songs_empty">No song in the library has a groove of its own.</string>
+    <string name="backing_groove_songs_none_for_meter">No song\'s groove is written in %1$s.</string>
+    <string name="backing_groove_search">Find a groove</string>
+    <string name="backing_groove_no_search_results">No groove matches this search.</string>
     <string name="backing_save_as_new">Save as new…</string>
     <string name="backing_save_as_song">Save as song…</string>
     <string name="backing_start_over">Start over</string>

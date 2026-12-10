@@ -16,7 +16,9 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -88,6 +90,20 @@ internal class SongBackingTest {
     }
 
     @Test
+    fun `a groove renamed through its sheet’s title is renamed wherever the song names it`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to RENAMED_SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        renameGroove(from = "Pad", to = "Strings")
+        waitForLibrary {
+            songFile().readText().let { file ->
+                ChordProBacking.styleIn(file, "Strings") != null && ChordProBacking.styleIn(file, "Pad") == null &&
+                    ChordProGridSections.groovesOf(file) == listOf("Strings") && ChordProSungSections.groovesOf(file) == listOf("Strings")
+            }
+        }
+    }
+
+    @Test
     fun `read only mode keeps the play button and leaves the groove unpicked`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true)),
@@ -134,6 +150,22 @@ internal class SongBackingTest {
             {start_of_grid: label="Chorus"}
             | D . . . | G . . . |
             {end_of_grid}
+        """.trimIndent() + "\n"
+
+        /** A song whose grid and the section sung over it both play its own groove, Pad. */
+        val RENAMED_SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {key: G}
+            {x_campfire_groove: name="Pad"}
+            {x_campfire_track: pad: ~}
+
+            {start_of_grid: label="Chorus" x_campfire_backing="Pad"}
+            | D . . . | G . . . |
+            {end_of_grid}
+
+            {x_campfire_over: name="Chorus" backing="Pad"}
+            [D]Down by the [G]water
         """.trimIndent() + "\n"
     }
 }

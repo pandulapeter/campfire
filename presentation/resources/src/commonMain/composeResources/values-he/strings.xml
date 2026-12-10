@@ -814,7 +814,7 @@
     <string name="backing_plucked_strings">כלי פריטה</string>
     <string name="backing">ליווי</string>
     <string name="backing_style">סגנון</string>
-    <string name="backing_style_none_for_meter">אין סגנון מובנה שנכתב במשקל %1$s.</string>
+    <string name="backing_groove_none_for_meter">אין קצב מובנה שנכתב במשקל %1$s.</string>
     <string name="backing_kick">תוף בס</string>
     <string name="backing_snare">תוף סנר</string>
     <string name="backing_open_hat">הייהט פתוח</string>
@@ -1930,12 +1930,12 @@
     <string name="backing_style_built_in">מובנים</string>
     <string name="backing_style_yours">שלך</string>
     <string name="backing_style_from_songs">משירים</string>
-    <string name="backing_style_yours_empty">עדיין לא נשמרו קצבים. שמירת קצב מהתפריט תציג אותו כאן.</string>
+    <string name="backing_groove_yours_empty">עדיין לא נשמרו קצבים. קצבים שנשמרו במסך הליווי מופיעים כאן.</string>
     <string name="backing_style_yours_none_for_meter">אף אחד מהקצבים שלך לא כתוב במשקל %1$s.</string>
-    <string name="backing_style_songs_empty">לאף שיר בספרייה אין סגנון משלו.</string>
-    <string name="backing_style_songs_none_for_meter">אף סגנון של שיר לא כתוב במשקל %1$s.</string>
-    <string name="backing_style_search">חיפוש סגנון</string>
-    <string name="backing_style_no_search_results">אף סגנון לא תואם לחיפוש הזה.</string>
+    <string name="backing_groove_songs_empty">לאף שיר בספרייה אין קצב משלו.</string>
+    <string name="backing_groove_songs_none_for_meter">אף קצב של שיר לא כתוב במשקל %1$s.</string>
+    <string name="backing_groove_search">חיפוש קצב</string>
+    <string name="backing_groove_no_search_results">אף קצב לא תואם לחיפוש הזה.</string>
     <string name="backing_save_as_new">שמירה כחדש…</string>
     <string name="backing_save_as_song">שמירה כשיר…</string>
     <string name="backing_start_over">התחלה מחדש</string>

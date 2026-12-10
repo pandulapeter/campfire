@@ -25,12 +25,13 @@ import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
  * The starting points of a song's groove ([GroovePickerSheet] in a song's context, titled Starting point): From scratch
  * first on every tab ([onBlank], a blank groove named as the workbench names a new one), then the built-ins, the library's
  * grooves, and the songs' styles of [timeSignature], none of them marked, since whatever is picked becomes a copy that is
- * the song's own groove and no longer the starting point.
+ * the song's own groove and no longer the starting point. The song is named under the title ([subtitle]).
  */
 @Composable
 fun GrooveStartSheet(
     grooves: BackingGrooves,
     timeSignature: TimeSignature,
+    subtitle: String,
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onBlank: (name: String) -> Unit,
     onDismiss: () -> Unit,
@@ -46,6 +47,7 @@ fun GrooveStartSheet(
         onPicked = onPicked,
         onNewGroove = null,
         title = stringResource(Res.string.groove_starting_point),
+        subtitle = subtitle,
         onFromScratch = { onBlank(blankName) },
         onDismiss = onDismiss,
     )

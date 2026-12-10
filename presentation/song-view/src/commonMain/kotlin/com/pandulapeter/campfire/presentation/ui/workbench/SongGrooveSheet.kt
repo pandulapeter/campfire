@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,18 +20,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name
 import com.pandulapeter.campfire.presentation.resources.done
-import com.pandulapeter.campfire.presentation.resources.edit_groove
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
+import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.resources.rename_groove
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.GrooveStart
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
+import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
@@ -40,23 +47,27 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConten
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TitleEdit
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 
 /**
  * Song details' groove sheet: the groove a song's [editing] edits, over the song's own grids, and nothing else of the
- * song, titled by the groove's name alone (a song's groove is no preset's, so there is no `*`), which a press renames
- * wherever the song names it ([GrooveNameSheet], [SongGrooveEditing.rename]). Pinned under its header,
- * the workbench's transport ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and
- * no Visual / Text choice; scrolling under it, the groove part alone ([BackingEditedGroove]): the song's grooves as chips
- * ending in New groove, the swing beside Start over (a starting point poured in), and the step grid; no time signature (the chart's,
- * edited in the song editor), tempo, key, or chart. Space plays and stops the loop, as on the song's screen. What the
- * session writes stays in it until the sheet closes, which its host writes ([onDismiss]).
+ * song, titled by the groove's name alone (a song's groove is no preset's, so there is no `*`; the automatic style, which
+ * has none, is the song's groove), which a press renames wherever the song names it ([GrooveNameSheet],
+ * [SongGrooveEditing.rename]), the song named under it ([subtitle]). Pinned under its header, the workbench's transport
+ * ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and no Visual / Text choice;
+ * scrolling under it, the groove part alone ([BackingEditedGroove], no heading of its own): the song's grooves as chips
+ * ending in New groove ([SongGrooveEditing.create]), the Starting point pill (a starting point poured in,
+ * [BackingSession.pour], which gives the automatic style's song a groove) beside the swing, and the step grid; no time
+ * signature (the chart's, edited in the song editor), tempo, key, or chart. Space plays and stops the loop, as on the
+ * song's screen. What the session writes stays in it until the sheet closes, which its host writes ([onDismiss]).
  */
 @Composable
 fun SongGrooveSheet(
     editing: SongGrooveEditing,
     grooves: BackingGrooves,
     controller: MetronomeController,
+    subtitle: String,
     onDismiss: () -> Unit,
 ) {
     val session = editing.session
@@ -67,7 +78,8 @@ fun SongGrooveSheet(
     var renamed by remember { mutableStateOf<String?>(null) }
     val renameLabel = stringResource(Res.string.rename_groove)
     CampfireBottomSheet(
-        title = name ?: stringResource(Res.string.edit_groove),
+        title = name ?: stringResource(Res.string.backing_songs_groove),
+        subtitle = subtitle,
         keyShortcut = KeyShortcut.PLAY to session::toggle,
         // The automatic style has no groove to name.
         titleEdit = name?.let { TitleEdit(label = renameLabel, onClick = { renamed = it }) },
@@ -96,6 +108,7 @@ fun SongGrooveSheet(
                 editedGroove = editedGroove,
                 grooves = grooves,
                 controller = controller,
+                subtitle = subtitle,
                 contentPadding = contentPadding,
             )
         }
@@ -110,6 +123,7 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
     editedGroove: String?,
     grooves: BackingGrooves,
     controller: MetronomeController,
+    subtitle: String,
     contentPadding: PaddingValues,
 ) {
     val session = editing.session
@@ -120,6 +134,7 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
     val edits = remember(session) { BackingEdits(session) }
     val style = reading.grooveNamed(editedGroove)
     val grid = remember(style) { style?.let(::stepGridOf) }
+    var isNewGroovePicked by remember { mutableStateOf(false) }
     BackingTopControls(
         session = session,
         isPlaying = isPlaying,
@@ -147,9 +162,60 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
             style = style,
             grid = grid,
             edits = edits,
-            isSongsOwn = true,
-            songEditing = editing,
+            isSongs = true,
+            // The sheet's own title names the groove.
+            title = { null },
+            styleControls = { modifier, _ ->
+                StartingPointControls(modifier = modifier, style = style, editing = editing, grooves = grooves, subtitle = subtitle, edits = edits)
+            },
+            onNewGroove = { isNewGroovePicked = true },
             contentPadding = PaddingValues(),
         )
+    }
+    if (isNewGroovePicked) {
+        GrooveStartSheet(
+            grooves = grooves,
+            timeSignature = editing.target.timeSignature,
+            subtitle = subtitle,
+            onPicked = { choice, tab -> editing.create(GrooveStart.Preset(choice, tab)) },
+            onBlank = { name -> editing.create(GrooveStart.Blank(name)) },
+            onDismiss = { isNewGroovePicked = false },
+        )
+    }
+}
+
+/**
+ * The head of the groove edited: Starting point, opening the starting points to pour one into it ([BackingSession.pour],
+ * From scratch emptying it; one undo step, its name kept), and the swing where the groove can swing.
+ */
+@Composable
+private fun StartingPointControls(
+    modifier: Modifier,
+    style: BackingStyle?,
+    editing: SongGrooveEditing,
+    grooves: BackingGrooves,
+    subtitle: String,
+    edits: BackingEdits,
+) {
+    var isPickerOpen by remember { mutableStateOf(false) }
+    if (isPickerOpen) {
+        GrooveStartSheet(
+            grooves = grooves,
+            timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: editing.target.timeSignature,
+            subtitle = subtitle,
+            onPicked = { choice, tab -> editing.session.pour(GrooveStart.Preset(choice, tab)) },
+            onBlank = { name -> editing.session.pour(GrooveStart.Blank(name)) },
+            onDismiss = { isPickerOpen = false },
+        )
+    }
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        val label = stringResource(Res.string.groove_starting_point)
+        PickerChip(
+            modifier = Modifier.weight(1f, fill = false),
+            text = label,
+            onClickLabel = label,
+            onClick = { isPickerOpen = true },
+        )
+        GrooveSwing(style = style, onSwingChanged = edits::changeSwing)
     }
 }

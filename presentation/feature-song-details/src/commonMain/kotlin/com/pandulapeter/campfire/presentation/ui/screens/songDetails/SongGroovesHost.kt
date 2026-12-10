@@ -17,6 +17,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
+import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -52,18 +54,20 @@ import org.jetbrains.compose.resources.painterResource
  * where they live. The song's groove first (a lyric section's, its grid's), which takes the section's own away, then the
  * file's other grooves of the section's meter by name ([songGrooveRowsOf]), the one the section plays marked; one picked
  * is named on the section, written at once ([SongSectionGrooves]), nothing copied. Each row's Edit groove opens the
- * groove sheet on it, and New groove, always last, the start-from picker ([SongBackingControls.startFrom]); both wait for
- * the built-ins, which the groove sheet reads the song with.
+ * groove sheet on it (a lyric section's first row, Grid's groove, the grid's), and New groove, always last, the
+ * start-from picker ([SongBackingControls.startFrom]); both wait, disabled, for the built-ins, which the groove sheet reads
+ * the song with. The song is named under the title ([subtitle]).
  */
 @Composable
-internal fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: SongSectionGrooves) {
+internal fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: SongSectionGrooves, subtitle: String) {
     val pick = controls?.pick ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val automatic = stringResource(Res.string.backing_groove_automatic)
     val rows = remember(pick, builtIns, automatic) { songGrooveRowsOf(pick, builtIns.orEmpty(), automatic) }
     val isRead = builtIns != null
+    LaunchedEffect(pick) { println("Song grooves sheet opened: ${if (pick.place is BackingPlace.Sung) "lyric section" else "grid"}") }
     // Each choice closes the sheet, which clears its own pick once it has slid away, as for any other way it closes.
-    CampfireBottomSheet(title = stringResource(Res.string.backing_groove), onDismiss = { controls.pick = null }) { contentPadding ->
+    CampfireBottomSheet(title = stringResource(Res.string.backing_groove), subtitle = subtitle, onDismiss = { controls.pick = null }) { contentPadding ->
         CountAsOverlay()
         val sheet = this
         fun edit(groove: String?) = { controls.openGrooveSheet(SongGrooveOpening(pick, groove, start = null)).also { sheet.close() } }
@@ -78,14 +82,15 @@ internal fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: Son
                 .padding(vertical = 8.dp),
         ) {
             SongGrooveRow(
-                title = stringResource(Res.string.backing_songs_groove),
+                title = stringResource(if (pick.place is BackingPlace.Sung) Res.string.backing_grids_groove else Res.string.backing_songs_groove),
                 description = rows.defaultDescription,
                 isSelected = rows.isDefaultPlayed,
                 onPicked = {
                     pick.picked(sectionGrooves, groove = null)
                     sheet.close()
                 },
-                onEdit = rows.defaultEdited?.takeIf { isRead }?.let(::edit),
+                onEdit = rows.defaultEdited?.let(::edit),
+                isEditable = isRead,
             )
             rows.grooves.forEach { groove ->
                 SongGrooveRow(
@@ -96,7 +101,8 @@ internal fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: Son
                         pick.picked(sectionGrooves, groove = groove.name)
                         sheet.close()
                     },
-                    onEdit = if (isRead) edit(groove.title) else null,
+                    onEdit = edit(groove.title),
+                    isEditable = isRead,
                 )
             }
             ActionListItem(
@@ -113,7 +119,10 @@ internal fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: Son
     }
 }
 
-/** A groove of the song: a radio row picking it for the section, with an Edit groove button where it can be edited. */
+/**
+ * A groove of the song: a radio row picking it for the section, with an Edit groove button where it can be edited,
+ * disabled until it can be opened ([isEditable]) rather than popping in.
+ */
 @Composable
 private fun SongGrooveRow(
     title: String,
@@ -121,6 +130,7 @@ private fun SongGrooveRow(
     isSelected: Boolean,
     onPicked: () -> Unit,
     onEdit: (() -> Unit)?,
+    isEditable: Boolean,
 ) = CampfireListItem(
     modifier = Modifier.padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -132,6 +142,7 @@ private fun SongGrooveRow(
             CampfireIconButton(
                 icon = painterResource(Res.drawable.ic_edit),
                 label = stringResource(Res.string.edit_groove),
+                enabled = isEditable,
                 onClick = edit,
             )
         }

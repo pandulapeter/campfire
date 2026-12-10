@@ -776,7 +776,7 @@
     <string name="backing_plucked_strings">Cordes pincées</string>
     <string name="backing">Accompagnement</string>
     <string name="backing_style">Style musical</string>
-    <string name="backing_style_none_for_meter">Aucun style intégré n\'est écrit en %1$s.</string>
+    <string name="backing_groove_none_for_meter">Aucun rythme intégré n\'est écrit en %1$s.</string>
     <string name="backing_kick">Grosse caisse</string>
     <string name="backing_snare">Caisse claire</string>
     <string name="backing_open_hat">Charleston ouvert</string>
@@ -1876,12 +1876,12 @@
     <string name="backing_style_built_in">Intégrés</string>
     <string name="backing_style_yours">Les vôtres</string>
     <string name="backing_style_from_songs">Des chansons</string>
-    <string name="backing_style_yours_empty">Aucun rythme enregistré pour l\'instant. Enregistrez-en un depuis le menu pour le retrouver ici.</string>
+    <string name="backing_groove_yours_empty">Aucun rythme enregistré pour l\'instant. Les rythmes enregistrés sur l\'écran Accompagnement se retrouvent ici.</string>
     <string name="backing_style_yours_none_for_meter">Aucun de vos rythmes n\'est écrit en %1$s.</string>
-    <string name="backing_style_songs_empty">Aucune chanson de la bibliothèque n\'a de style à elle.</string>
-    <string name="backing_style_songs_none_for_meter">Aucun style de chanson n\'est écrit en %1$s.</string>
-    <string name="backing_style_search">Trouver un style</string>
-    <string name="backing_style_no_search_results">Aucun style ne correspond à cette recherche.</string>
+    <string name="backing_groove_songs_empty">Aucune chanson de la bibliothèque n\'a de rythme à elle.</string>
+    <string name="backing_groove_songs_none_for_meter">Aucun rythme de chanson n\'est écrit en %1$s.</string>
+    <string name="backing_groove_search">Trouver un rythme</string>
+    <string name="backing_groove_no_search_results">Aucun rythme ne correspond à cette recherche.</string>
     <string name="backing_save_as_new">Enregistrer comme nouveau…</string>
     <string name="backing_save_as_song">Enregistrer comme chanson…</string>
     <string name="backing_start_over">Recommencer</string>

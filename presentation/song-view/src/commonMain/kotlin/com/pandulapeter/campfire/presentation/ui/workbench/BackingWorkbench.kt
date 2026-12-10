@@ -245,8 +245,21 @@ private fun BackingGrooveAndTempo(
         style = style,
         grid = grid,
         edits = edits,
-        isSongsOwn = isSong,
-        songEditing = null,
+        isSongs = isSong,
+        title = { grooveTitleOf(it) },
+        styleControls = { modifier, origin ->
+            BackingStyleControls(
+                modifier = modifier,
+                style = style,
+                reading = reading,
+                origin = origin,
+                grooves = grooves,
+                isSongs = isSong,
+                session = session,
+                edits = edits,
+            )
+        },
+        onNewGroove = null,
         contentPadding = contentPadding.only(start = true, end = true),
     )
     tempoPart(reading, contentPadding.only(start = true, end = true))

@@ -99,6 +99,7 @@ internal data class SongGroovePick(
     val groove: SongGridGroove,
     val timeSignature: TimeSignature,
     val playback: SongPlayback,
+    val gridGroove: SongGridGroove?,
 )
 
 /**
@@ -244,7 +245,12 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
                 }
             },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, currentPage.text, place, it, timeSignatureOf(place), currentPage.playback) } }
+                { place ->
+                    grooveOf(place)?.let {
+                        val gridGroove = (place as? BackingPlace.Sung)?.let { sung -> grids.gridGrooveOfSung(sung.ordinal) }
+                        controls.pick = SongGroovePick(page.fileName, currentPage.text, place, it, timeSignatureOf(place), currentPage.playback, gridGroove)
+                    }
+                }
             } else {
                 null
             },

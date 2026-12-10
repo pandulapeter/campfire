@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.backing.SongGroove
 import com.pandulapeter.campfire.presentation.ui.backing.songGroovesOf
 import com.pandulapeter.campfire.presentation.ui.backing.songsGrooveOf
@@ -19,14 +21,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 
 /**
  * What the sheet of a section's grooves lists ([SongGroovesHost]), under the default row (the song's groove, a lyric
- * section's grid's): what that row says it plays ([defaultDescription], null where that is not known here), whether the
+ * section's grid's, [SongGroovePick.gridGroove]): what that row says it plays ([defaultDescription]), whether the
  * section plays it ([isDefaultPlayed]), and the groove its Edit opens ([defaultEdited], none for the automatic style);
  * then the song's other grooves of the section's meter ([grooves]), the one the section plays named [played] as its file
  * names it.
  */
 @Immutable
 internal data class SongGrooveRows(
-    val defaultDescription: String?,
+    val defaultDescription: String,
     val isDefaultPlayed: Boolean,
     val defaultEdited: String?,
     val grooves: List<SongGroove>,
@@ -35,20 +37,26 @@ internal data class SongGrooveRows(
 
 /** The [SongGrooveRows] of [pick]'s section, the automatic style described as [automatic]. */
 internal fun songGrooveRowsOf(pick: SongGroovePick, builtIns: List<Pair<String, BackingStyle>>, automatic: String): SongGrooveRows {
-    val groove = pick.groove
-    val default = when {
-        !groove.isOwn -> groove.name
-        // A lyric section's default is its grid's groove, which the chip that opened the sheet does not name.
-        pick.place is BackingPlace.Sung -> return rowsOf(pick, builtIns, description = null, edited = null)
-        else -> songsGrooveOf(pick.text, builtIns)?.title
+    val songs = songsGrooveOf(pick.text, builtIns)?.title
+    val default = when (pick.place) {
+        // A lyric section's default is its grid's groove: the grid's own, else the song's.
+        is BackingPlace.Sung -> pick.gridGroove?.takeIf { it.isOwn }?.let { grid -> titleOf(pick.text, grid, builtIns) } ?: songs
+        // A section playing the song's groove plays nothing where the song plays the automatic style.
+        is BackingPlace.Grids -> if (pick.groove.isOwn) songs else pick.groove.name?.let { songs ?: it }
     }
     return rowsOf(pick, builtIns, description = default ?: automatic, edited = default)
 }
 
-private fun rowsOf(pick: SongGroovePick, builtIns: List<Pair<String, BackingStyle>>, description: String?, edited: String?) = SongGrooveRows(
+private fun rowsOf(pick: SongGroovePick, builtIns: List<Pair<String, BackingStyle>>, description: String, edited: String?) = SongGrooveRows(
     defaultDescription = description,
     isDefaultPlayed = !pick.groove.isOwn,
     defaultEdited = edited,
     grooves = songGroovesOf(pick.text, builtIns, pick.timeSignature),
     played = pick.groove.takeIf { it.isOwn }?.let { (it.origin as? GrooveOrigin.BuiltIn)?.id ?: it.name },
 )
+
+/** The title the grooves sheet lists [groove], a grid's own, under ([songGroovesOf]): a built-in's by its copy's name. */
+private fun titleOf(text: String, groove: SongGridGroove, builtIns: List<Pair<String, BackingStyle>>): String? {
+    val id = (groove.origin as? GrooveOrigin.BuiltIn)?.id ?: return groove.name
+    return SongBackingText.builtInCopiesOf(text, builtIns)[id] ?: groove.name
+}

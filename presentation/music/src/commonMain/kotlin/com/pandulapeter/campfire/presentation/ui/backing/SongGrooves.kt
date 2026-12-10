@@ -23,27 +23,29 @@ data class SongGroove(val name: String, val title: String)
 
 /**
  * The grooves the song [text] holds besides the song's own, of [timeSignature]'s meter, by title: each block it defines,
- * and each built-in ([builtIns]) a section names by its id alone. What a section's groove chip offers on song details,
- * under the song's own: the song's file is where its grooves live, so nothing of the library is listed.
+ * and each built-in ([builtIns]) a section names by its id alone, titled as the groove sheet opens its copy
+ * ([SongBackingText.builtInCopiesOf]: apart from a block of the built-in's name). What a section's groove chip offers on
+ * song details, under the song's own: the song's file is where its grooves live, so nothing of the library is listed.
  */
 fun songGroovesOf(text: String, builtIns: List<Pair<String, BackingStyle>>, timeSignature: TimeSignature): List<SongGroove> {
     val reading = BackingDraftReading(text)
     val songs = ChordProBacking.styleNameOf(reading.song.metadata)
     val own = ChordProBacking.stylesIn(text).filter { it.name != songs && it.fits(timeSignature) }
     val ownNames = own.map { it.name }.toSet()
+    val copies = SongBackingText.builtInCopiesOf(text, builtIns)
     val named = reading.referencedGrooves.filter { it != songs && it !in ownNames }.mapNotNull { id ->
-        builtIns.firstOrNull { it.first == id }?.second?.takeIf { it.fits(timeSignature) }?.let { SongGroove(name = id, title = it.name) }
+        builtIns.firstOrNull { it.first == id }?.second?.takeIf { it.fits(timeSignature) }?.let { SongGroove(name = id, title = copies[id] ?: it.name) }
     }
     return (own.map { SongGroove(name = it.name, title = it.name) } + named).sortedBy { it.title.lowercase() }
 }
 
 /**
- * The groove the song [text] plays by its own `{x_campfire_backing}`, as [songGroovesOf] names one (a built-in by its
- * style's name, through [builtIns]), or null where it plays the automatic style.
+ * The groove the song [text] plays by its own `{x_campfire_backing}`, as [songGroovesOf] names one (a built-in by the
+ * name of its copy, through [builtIns]), or null where it plays the automatic style.
  */
 fun songsGrooveOf(text: String, builtIns: List<Pair<String, BackingStyle>>): SongGroove? {
     val name = ChordProBacking.styleNameOf(BackingDraftReading(text).song.metadata) ?: return null
-    val title = ChordProBacking.styleIn(text, name)?.name ?: builtIns.firstOrNull { it.first == name }?.second?.name ?: name
+    val title = ChordProBacking.styleIn(text, name)?.name ?: SongBackingText.builtInCopiesOf(text, builtIns)[name] ?: name
     return SongGroove(name = name, title = title)
 }
 

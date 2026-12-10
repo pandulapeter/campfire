@@ -773,7 +773,7 @@
     <string name="backing_plucked_strings">Corde pizzicate</string>
     <string name="backing">Basi</string>
     <string name="backing_style">Stile</string>
-    <string name="backing_style_none_for_meter">Nessuno stile incluso è scritto in %1$s.</string>
+    <string name="backing_groove_none_for_meter">Nessun ritmo incluso è scritto in %1$s.</string>
     <string name="backing_kick">Cassa</string>
     <string name="backing_snare">Rullante</string>
     <string name="backing_open_hat">Charleston aperto</string>
@@ -1870,12 +1870,12 @@
     <string name="backing_style_built_in">Inclusi</string>
     <string name="backing_style_yours">Tuoi</string>
     <string name="backing_style_from_songs">Dalle canzoni</string>
-    <string name="backing_style_yours_empty">Nessun ritmo salvato finora. Salvane uno dal menu per trovarlo qui.</string>
+    <string name="backing_groove_yours_empty">Nessun ritmo salvato finora. I ritmi salvati nella schermata Basi si trovano qui.</string>
     <string name="backing_style_yours_none_for_meter">Nessuno dei tuoi ritmi è scritto in %1$s.</string>
-    <string name="backing_style_songs_empty">Nessuna canzone della libreria ha uno stile proprio.</string>
-    <string name="backing_style_songs_none_for_meter">Nessuno stile delle canzoni è scritto in %1$s.</string>
-    <string name="backing_style_search">Trova uno stile</string>
-    <string name="backing_style_no_search_results">Nessuno stile corrisponde a questa ricerca.</string>
+    <string name="backing_groove_songs_empty">Nessuna canzone della libreria ha un ritmo proprio.</string>
+    <string name="backing_groove_songs_none_for_meter">Nessun ritmo delle canzoni è scritto in %1$s.</string>
+    <string name="backing_groove_search">Trova un ritmo</string>
+    <string name="backing_groove_no_search_results">Nessun ritmo corrisponde a questa ricerca.</string>
     <string name="backing_save_as_new">Salva come nuovo…</string>
     <string name="backing_save_as_song">Salva come canzone…</string>
     <string name="backing_start_over">Ricomincia</string>
