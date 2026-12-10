@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretDirectives.Kind
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.Written
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
-import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.GridFinder
 import com.pandulapeter.campfire.chordpro.grid.GridEnvironmentSpan
