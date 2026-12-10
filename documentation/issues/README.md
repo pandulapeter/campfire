@@ -120,7 +120,9 @@ F lands.
 
 ## Decisions
 
-All awaiting the owner; the recommended default is the one the plan carries out.
+The owner answered 16, 35, 36, and 47 on 2026-12-10: the recommended option each time (a bar's opening hold continues
+the bar before; a row in the Tempo sheet; a menu on the picker's Yours rows; the value strip, a tap stamping at once).
+The others await the owner; the recommended default is the one the plan carries out.
 
 | Plan | Question | Recommended |
 |---|---|---|
