@@ -74,7 +74,9 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   item whole at the reader's text size (`railCapacityIn` repeats Material's item heights, paddings, and gaps per rail,
   so a rail spreads the tools out the moment they fit). Five or fewer screens never group, nor does a lone tool.
 - The tools are switched by a connected button group (`ToolsButtonGroup`), not tabs, so it does not read as pages to
-  swipe; only the selected button is named and wider, or "Metronome" is cut at 360dp. **The tools switch, never page**,
+  swipe; only the selected button is named and wider, or the names are cut at 360dp. It takes what its name needs, never
+  less than 2.5 times the others (so wide windows keep that), the others narrowing to 40dp for it, its name shrinking a
+  quarter at most from the width it is headed for (`selectedToolSizing`). **The tools switch, never page**,
   so a swipe never brings the tuner (and its microphone) on screen in passing.
 - The tools stay top level destinations (addresses, restored stack, tuner listening unchanged). The item opens the tool
   on top, else `Navigator.lastTool`, else the first enabled; pressed again it scrolls to top, then goes to the first

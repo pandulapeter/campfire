@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,12 +33,15 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -57,8 +61,9 @@ import com.pandulapeter.campfire.presentation.ui.navigation.label
  * sliding. It is capped at the settings tabs' width and starts where the lists start, at the bottom of the tool screens.
  *
  * Each button carries its tool's icon, the one its navigation item would have ([DestinationIcon]), since the chrome's
- * own item shows only the wrench; only the selected one also shows its name, widening as it does, since four names
- * side by side would cut "Metronome" short on a 360dp phone. The others are named for accessibility services and by a
+ * own item shows only the wrench; only the selected one also shows its name, widening as it does, since five names
+ * side by side would cut each short on a 360dp phone. It takes what its name needs ([selectedToolSizing]), the others
+ * narrowing to a square for it. The others are named for accessibility services and by a
  * tooltip instead, which also names the keys that select it, as the chrome's items do ([destinations] number them).
  * Each button is a top level screen of its own, selected as its item would be, so the one already open scrolls its
  * screen to the top.
@@ -76,56 +81,76 @@ internal fun ToolsButtonGroup(
     metronomeBeat: MetronomeIconBeat,
     isKeyboard: Boolean,
     onSelected: (CampfireDestination.TopLevel) -> Unit,
-) = Row(
+): Unit = BoxWithConstraints(
     modifier = modifier
         .widthIn(max = SETTINGS_TAB_ROW_MAX_WIDTH)
         .height(TOOLS_BUTTON_GROUP_HEIGHT)
         .background(MaterialTheme.colorScheme.background)
         // The tabs carried the gutter in their own padding; the buttons' containers reach their edges, so the group
         // keeps the one every list of the app keeps.
-        .padding(horizontal = 16.dp)
-        .selectableGroup(),
-    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    verticalAlignment = Alignment.CenterVertically,
+        .padding(horizontal = 16.dp),
+    contentAlignment = Alignment.Center,
 ) {
-    tools.forEachIndexed { index, tool ->
-        val isSelected = tool == selected
-        val label = stringResource(tool.label)
-        val weight by animateFloatAsState(
-            targetValue = if (isSelected) SELECTED_BUTTON_WEIGHT else 1f,
-            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-        )
-        // The tooltip's anchor stands between the row and the button, so it takes the weight and the button fills it.
-        // The selected button shows its name, so its tooltip is its keys alone.
-        CampfireTooltip(modifier = Modifier.weight(weight), label = label.takeUnless { isSelected }, shortcut = screenShortcutOf(tool, destinations)) {
-            ToggleButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ToggleButtonDefaults.MinHeight)
-                    // One choice of several, as Material's single-select group reads, not a checkbox each.
-                    .semantics {
-                        role = Role.RadioButton
-                        if (!isSelected) contentDescription = label
-                    },
-                checked = isSelected,
-                onCheckedChange = { onSelected(tool) },
-                shapes = connectedButtonShapes(index = index, count = tools.size, isSelected = isSelected),
-                contentPadding = BUTTON_CONTENT_PADDING,
-            ) {
-                DestinationIcon(destination = tool, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard)
-                AnimatedVisibility(
-                    visible = isSelected,
-                    enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                        expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                    exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                        shrinkHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val selectedLabel = selected?.takeIf { it in tools }?.let { stringResource(it.label) }.orEmpty()
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelWidth = remember(selectedLabel, labelStyle, density) {
+        with(density) { textMeasurer.measure(selectedLabel, labelStyle, softWrap = false, maxLines = 1).size.width.toDp() }
+    }
+    val sizing = selectedToolSizing(
+        rowWidth = maxWidth - ButtonGroupDefaults.ConnectedSpaceBetween * (tools.size - 1).coerceAtLeast(0),
+        others = tools.size - 1,
+        labelWidth = labelWidth,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tools.forEachIndexed { index, tool ->
+            val isSelected = tool == selected
+            val label = stringResource(tool.label)
+            val weight by animateFloatAsState(
+                targetValue = if (isSelected) sizing.weight else 1f,
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            )
+            // The tooltip's anchor stands between the row and the button, so it takes the weight and the button fills it.
+            // The selected button shows its name, so its tooltip is its keys alone.
+            CampfireTooltip(modifier = Modifier.weight(weight), label = label.takeUnless { isSelected }, shortcut = screenShortcutOf(tool, destinations)) {
+                ToggleButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(ToggleButtonDefaults.MinHeight)
+                        // One choice of several, as Material's single-select group reads, not a checkbox each.
+                        .semantics {
+                            role = Role.RadioButton
+                            if (!isSelected) contentDescription = label
+                        },
+                    checked = isSelected,
+                    onCheckedChange = { onSelected(tool) },
+                    shapes = connectedButtonShapes(index = index, count = tools.size, isSelected = isSelected),
+                    contentPadding = PaddingValues(horizontal = if (isSelected) SELECTED_BUTTON_PADDING else UNSELECTED_BUTTON_PADDING),
                 ) {
-                    Text(
-                        modifier = Modifier.padding(start = ToggleButtonDefaults.IconSpacing),
-                        text = label,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    DestinationIcon(destination = tool, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard)
+                    AnimatedVisibility(
+                        visible = isSelected,
+                        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                            expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                            shrinkHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                    ) {
+                        // Sized once for the width the button is headed for, never refitted to the width it passes
+                        // through, which would grow the name as the button widens.
+                        Text(
+                            modifier = Modifier.padding(start = ToggleButtonDefaults.IconSpacing),
+                            text = label,
+                            style = labelStyle.copy(fontSize = labelStyle.fontSize * sizing.labelScale),
+                            softWrap = false,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
@@ -137,15 +162,3 @@ internal fun ToolsButtonGroup(
  * group takes, whatever the text size.
  */
 internal val TOOLS_BUTTON_GROUP_HEIGHT = 56.dp
-
-/**
- * How much wider than each of the others the selected button is: enough for "Metronome" beside its icon on a 360dp
- * phone, the widest of the names.
- */
-private const val SELECTED_BUTTON_WEIGHT = 2.5f
-
-/**
- * Material's 16dp at each side of a small button's content, with four buttons in 328dp, left the selected one's name
- * too little room. The vertical padding is dropped as the button's height is fixed.
- */
-private val BUTTON_CONTENT_PADDING = PaddingValues(horizontal = 12.dp)
