@@ -91,7 +91,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   limit moved with it. Closing stops its loop and writes once (`SongGrooveWriter.writeEdited`, `SongSectionGrooves`,
   `songGrooveWriteOf`, tested), as the app's pause or exit does meanwhile (`whileOpen`, `PendingWrites.whileOpen`), the
   text written then the baseline the next write compares with: nothing where the draft is as last written or saves back
-  as the file was (`savedTextOf`, copies named apart by id again too), nothing and a message (`SongGrooveNotWritten`,
+  as the file was (`savedTextOf`: in full, but the built-ins the file named by id, unchanged, by their id again), nothing and a message (`SongGrooveNotWritten`,
   `songGrooveOutcomeOf`, tested) where the file no longer holds that text or is gone, else the saved text over it.
 
 ## The draft
@@ -114,7 +114,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   own (no `{key}` written) whose every edit goes into the editor's field (`BackingDraftField`): the field's history is
   the only one, its Save the only write, its draft what a second start keeps, and the draft follows the field
   (`BackingDraft.follow`). A built-in a song or section names alone is read as a copy and named alone again while
-  unchanged (`SongBackingText`); Chart from chords is offered once where the song has chords and no grid, its hidden
+  unchanged (`SongBackingText.savedTextOf`, given the copies the file opened with, `builtInCopiesOf`), so a file is not
+  rewritten until its grooves are edited; **a groove made in a song is always written in full**, a starting point
+  copied included, never as a built-in's id (the song editor's Save and song details' groove sheet alike; the Backing
+  screen's Save as song still names a built-in it plays unchanged by its id, `asSong`); Chart from chords is offered once where the song has chords and no grid, its hidden
   chart written by `openedTextWithHiddenChart`, which falls back to the shown one where the sheet's sections and the
   song's lyric sections do not line up. Its tempo is the song's `{tempo}`, written like any other edit.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
@@ -153,7 +156,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 
 - `BuiltInBackingStyles` lists the shipped styles in the picker's order, each a `files/backing/<id>.cho` read like a
   song's own style. The id is the file name and what `{x_campfire_backing}` stores: never renamed or reused.
-- **A built-in is permanent once released**: a song names it by its id alone, so it sounds as the app's copy does. Its
+- **A built-in is permanent once released**: a song that names it by its id alone (one written so before, or saved as a
+  song from the Backing screen) sounds as the app's copy does. Its
   content never changes (only the shown `name` may); an improved one is a new id. `BuiltInBackingStylesTest` pins the
   released ids and a checksum of each file.
 - Adding a built-in means a file plus an entry in `ids` (and in the test's released lists once it ships);

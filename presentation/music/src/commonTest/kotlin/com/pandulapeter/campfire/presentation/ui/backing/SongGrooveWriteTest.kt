@@ -32,35 +32,36 @@ class SongGrooveWriteTest {
     ).joinToString("\n")
 
     private val opened = SongBackingText.openedTextOf(file, builtIns, startingChart = emptyList())
+    private val copies = SongBackingText.builtInCopiesOf(file, builtIns)
 
     private fun edited() = BackingDraftText.withEditedStyle(opened, builtIn.copy(swing = 60))
 
     @Test
     fun `a draft left as it opened writes nothing`() {
-        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = opened, file = file, builtIns))
+        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = opened, file = file, builtIns, copies))
     }
 
     @Test
     fun `a draft left as it opened writes nothing even where the file changed meanwhile`() {
-        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = opened, file = "$file\nchanged", builtIns))
+        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = opened, file = "$file\nchanged", builtIns, copies))
     }
 
     @Test
     fun `an edited groove is written as the editor saves it`() {
-        val write = assertIs<SongGrooveWrite.Write>(songGrooveWriteOf(file, opened, draft = edited(), file = file, builtIns))
-        assertEquals(SongBackingText.savedTextOf(edited(), builtIns), write.text)
+        val write = assertIs<SongGrooveWrite.Write>(songGrooveWriteOf(file, opened, draft = edited(), file = file, builtIns, copies))
+        assertEquals(SongBackingText.savedTextOf(edited(), builtIns, copies), write.text)
         assertEquals(60, BackingDraftReading(write.text).style?.swing)
     }
 
     @Test
     fun `an edit taken back to the built-in names it by its id again and writes nothing`() {
         val back = BackingDraftText.withEditedStyle(edited(), builtIn)
-        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = back, file = file, builtIns))
+        assertEquals(SongGrooveWrite.Unchanged, songGrooveWriteOf(file, opened, draft = back, file = file, builtIns, copies))
     }
 
     @Test
     fun `an edited groove over a file that changed meanwhile writes nothing`() {
-        assertEquals(SongGrooveWrite.FileChanged, songGrooveWriteOf(file, opened, draft = edited(), file = "$file\n{comment: synced}", builtIns))
+        assertEquals(SongGrooveWrite.FileChanged, songGrooveWriteOf(file, opened, draft = edited(), file = "$file\n{comment: synced}", builtIns, copies))
     }
 
     @Test

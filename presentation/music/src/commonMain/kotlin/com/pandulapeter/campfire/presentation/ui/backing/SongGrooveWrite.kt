@@ -28,7 +28,7 @@ sealed interface SongGrooveWrite {
  * What closing the groove sheet writes into a song's file, which held [fileText] as it opened, the sheet's draft having
  * opened as [openedText] ([SongBackingText.openedTextOf]) and closing as [draft], the file holding [file] now. Nothing
  * where the draft is as it opened, or is written back as the file was ([SongBackingText.savedTextOf], as the editor
- * saves, a built-in copy left unchanged named by its id alone again, [copies] those named apart as it opened); nothing either where the file changed meanwhile
+ * saves: every groove in full, but a built-in the file named by its id, [copies], left unchanged and named so again); nothing either where the file changed meanwhile
  * (sync, another write), which the edits are not written over; else the draft as Save would write it.
  */
 fun songGrooveWriteOf(
@@ -37,7 +37,7 @@ fun songGrooveWriteOf(
     draft: String,
     file: String,
     builtIns: List<Pair<String, BackingStyle>>,
-    copies: Map<String, String> = emptyMap(),
+    copies: Map<String, String>,
 ): SongGrooveWrite {
     if (draft == openedText) return SongGrooveWrite.Unchanged
     val saved = SongBackingText.savedTextOf(draft, builtIns, copies)

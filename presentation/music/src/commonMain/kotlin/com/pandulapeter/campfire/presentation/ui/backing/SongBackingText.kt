@@ -89,19 +89,17 @@ object SongBackingText {
     fun startingChartOf(label: String?) = listOf(NewGridSection(label = label, bars = List(STARTING_BARS) { emptyList() }))
 
     /**
-     * What Save writes of [text], the working text: each groove (the song's and its sections') equal to a built-in
-     * ([builtIns], compared as read) named alone by the built-in's id (`{x_campfire_backing: <id>}`, or the start line's
-     * attribute), as a built-in picked in a song is named, its copy taken out, a copy named apart as it was opened
-     * ([copies], [builtInCopiesOf]) too while its content is the built-in's; every other line as it is
-     * ([BackingDraftText.withBuiltInsNamed]).
+     * What Save writes of [text], the working text: every groove as its full definition, a groove made in a song from a
+     * starting point included, so a song's file names no built-in by its id for a groove of its own. Only the built-ins
+     * the file already named by id, opened as copies ([copies], [builtInCopiesOf]), go back to their id while each is
+     * still the built-in under the name it was opened with (`{x_campfire_backing: <id>}`, or the start line's attribute),
+     * so that a file is not rewritten until its grooves are edited; every other line as it is.
      */
-    fun savedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>, copies: Map<String, String> = emptyMap()) =
-        BackingDraftText.withBuiltInsNamed(text) { style ->
-            val normalized = style.normalized()
-            builtIns.firstOrNull { (_, builtIn) -> builtIn.normalized() == normalized }?.first
-                ?: copies.entries.firstOrNull { (id, name) ->
-                    name == normalized.name && builtIns.firstOrNull { it.first == id }?.second?.copy(name = name)?.normalized() == normalized
-                }?.key
+    fun savedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>, copies: Map<String, String>) =
+        copies.entries.fold(text) { written, (id, name) ->
+            val style = ChordProBacking.styleIn(written, name)?.normalized()
+            val builtIn = builtIns.firstOrNull { it.first == id }?.second?.copy(name = name)?.normalized()
+            if (style != null && style.isFullyRead && style == builtIn) ChordProBacking.withStyleReferenced(written, name, id) else written
         }
 
     /**

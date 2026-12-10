@@ -98,7 +98,8 @@ key leaves numbers nothing to count from.
   song first; a pill unfolds them (`ui/workbench`'s rules). Each edit is written into the field as the stretch that
   changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's
   Undo, Save, and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo
-  step. A built-in groove is written by its name alone, never expanded into the song.
+  step. A groove made in the song, from a starting point too, is written in full; a built-in the song already names by
+  its id stays so while unchanged (`ui/backing`).
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
   next beat and stops when the page is left; `Backing tempo set` is logged once a run of its changes
   (`EditorBackingField.continues`). Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the

@@ -63,7 +63,7 @@ class SongBackingTextTest {
         val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}", "", "Words")
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         assertEquals(folk.normalized(), BackingDraftText.styleOf(opened))
-        assertEquals(song, SongBackingText.savedTextOf(opened, builtIns))
+        assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
     }
 
     @Test
@@ -71,7 +71,7 @@ class SongBackingTextTest {
         val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         val edited = BackingDraftText.withEditedStyle(opened, folk.copy(tracks = folk.tracks.take(1)))
-        val saved = SongBackingText.savedTextOf(edited, builtIns)
+        val saved = SongBackingText.savedTextOf(edited, builtIns, SongBackingText.builtInCopiesOf(song, builtIns))
         assertEquals(edited, saved)
         assertTrue("x_campfire_groove" in saved)
     }
@@ -86,7 +86,7 @@ class SongBackingTextTest {
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(opened))
         assertEquals(folk.normalized(), BackingDraftReading(opened).grooveNamed("Folk"))
-        assertEquals(song, SongBackingText.savedTextOf(opened, builtIns))
+        assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
     }
 
     @Test
@@ -94,13 +94,22 @@ class SongBackingTextTest {
         val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         val opened = SongBackingText.openedTextOf(song, builtIns, chart)
         val later = opened.replace("time=\"4/4\"", "time=\"4/4\" humanize=\"0.2\"")
-        assertEquals(later, SongBackingText.savedTextOf(later, builtIns))
+        assertEquals(later, SongBackingText.savedTextOf(later, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
+    }
+
+    @Test
+    fun `a groove made from a built in is saved in full and never by the id`() {
+        val song = text("{title: Song}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
+        val made = BackingDraftText.withStyle(song, folk)
+        val saved = SongBackingText.savedTextOf(made, builtIns, SongBackingText.builtInCopiesOf(song, builtIns))
+        assertEquals(made, saved)
+        assertEquals(folk.normalized(), BackingDraftText.styleOf(saved))
     }
 
     @Test
     fun `a song with no style is saved as it is`() {
         val song = text("{title: Song}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
-        assertEquals(song, SongBackingText.savedTextOf(song, builtIns))
+        assertEquals(song, SongBackingText.savedTextOf(song, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
     }
 
     @Test

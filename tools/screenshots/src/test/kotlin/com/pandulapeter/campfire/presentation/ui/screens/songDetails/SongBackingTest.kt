@@ -83,7 +83,12 @@ internal class SongBackingTest {
         openSong()
         tap(grooveChip())
         startGrooveFrom(FOLK)
-        waitForLibrary { songFile().readText().let { "{x_campfire_backing: $FOLK_ID}" in it && ChordProGridSections.groovesOf(it) == listOf(null) } }
+        // A groove made from a starting point is the song's own, written in full rather than by the built-in's id.
+        waitForLibrary {
+            songFile().readText().let {
+                "{x_campfire_backing: $FOLK}" in it && ChordProBacking.styleIn(it, FOLK) != null && ChordProGridSections.groovesOf(it) == listOf(null)
+            }
+        }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasContentDescription(text(Res.string.song_details_backing_groove, FOLK))).fetchSemanticsNodes().isNotEmpty()
         }
@@ -137,7 +142,6 @@ internal class SongBackingTest {
         const val TITLE = "Campfire song backing test"
         const val SONG_PATH = "songs/campfire_tests-song_backing.cho"
         const val FOLK = "Folk"
-        const val FOLK_ID = "folk"
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}

@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.presentation.ui.screens.songEditor.replaceChang
 /**
  * The editor's field as the Visual pane's draft sees it. The draft is the song's text in the standard notation, a
  * built-in the song or a section names by its id alone opened as a copy the step grid edits ([draftTextOf],
- * `SongBackingText.openedTextOf`); the field is the reader's notation, a groove equal to a built-in named by its id again
- * ([fieldTextOf], `SongBackingText.savedTextOf`), as a song names one.
+ * `SongBackingText.openedTextOf`); the field is the reader's notation, every groove written in full but the built-ins the
+ * field named by id, still unchanged, named so again ([fieldTextOf], `SongBackingText.savedTextOf`).
  *
  * Every edit is written into the field as the stretch of it that changed, keeping the caret, one step of the field's
  * undo history however long the song. An edit naming the [merge] of the one before it, with nothing else written in
@@ -42,8 +42,11 @@ internal class EditorBackingField(
     /** The draft the Visual pane edits of the field's [text]. */
     fun draftTextOf(text: String) = SongBackingText.openedTextOf(songRenderer.fileTextOf(text, notation), builtIns, startingChart = emptyList())
 
-    /** What the field holds of the draft's [text]. */
-    fun fieldTextOf(text: String) = songRenderer.editorTextOf(SongBackingText.savedTextOf(text, builtIns), notation)
+    /** What the field holds of the draft's [text], the built-ins the field names by id now read off it. */
+    fun fieldTextOf(text: String): String {
+        val copies = SongBackingText.builtInCopiesOf(songRenderer.fileTextOf(textFieldState.text.toString(), notation), builtIns)
+        return songRenderer.editorTextOf(SongBackingText.savedTextOf(text, builtIns, copies), notation)
+    }
 
     /** Whether an edit naming [merge] would be one undo step with the last one written, so that a run is logged once. */
     fun continues(merge: Any?) = merge != null && merge == lastMerge && textFieldState.text.toString() == lastWritten
