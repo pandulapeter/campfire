@@ -78,7 +78,7 @@ class ChordProParserBackingTest {
     fun `prettify moves a backing style written in a paragraph to the top and closes the paragraph around it`() {
         val text = "{title: Song}\n{x_campfire_groove: Am groove}\n$style\n\n[C]One\n$style\n[D]Two\n"
 
-        assertEquals("{title: Song}\n{x_campfire_groove: Am groove}\n$style\n$style\n\n[C]One\n[D]Two\n", ChordProPrettifier.prettify(text))
+        assertEquals("{title: Song}\n{x_campfire_groove: Am groove}\n\n$style\n\n$style\n\n[C]One\n[D]Two\n", ChordProPrettifier.prettify(text))
         assertEquals(1, ChordProParser.parse(ChordProPrettifier.prettify(text)).blocks.size)
     }
 }

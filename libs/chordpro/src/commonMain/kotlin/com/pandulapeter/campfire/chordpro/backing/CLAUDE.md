@@ -100,7 +100,7 @@ body's start, and it splits no section wherever it stands.
   reaches to the next start line), when it moves before that block's start line; an edited style stays where it stands,
   so no unrelated edit moves a block. Only the editor's prettify (`ChordProPrettifier`, through `withGroovesAtTop`,
   tested in `GroovePlacementTest`) moves the blocks written further down up there, in their order, closing one left
-  open so that it takes no line at its new place.
+  open so that it takes no line at its new place, and sets every block at the top apart by a blank line.
 
 ## Later versions
 

@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEMPO
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TIME
 
 /** Formats raw ChordPro without a model round trip, which would discard unsupported directives and comments. */
@@ -26,7 +28,7 @@ public object ChordProPrettifier {
 
     /**
      * Orders the opening metadata by the toolbar's header order, moves every groove up among it
-     * ([ChordProBacking.withGroovesAtTop]), separates the header and sections, and uses LF
+     * ([ChordProBacking.withGroovesAtTop]), each block set apart by a blank line, separates the header and sections, and uses LF
      * with a final newline. Repeated directives keep their relative order. Source comments and settings anchor
      * metadata groups; body directives (including key changes) stay where they were written. Lyrics and the inside
      * of environments retain their whitespace, including blank lines in tabs, grids and delegated notation, except for
@@ -112,7 +114,10 @@ public object ChordProPrettifier {
                             ?: ChordProHeaderLayout.metadataOrder.size) to trimmed
                     } else {
                         flushMetadata()
+                        // A groove's block is set apart from the metadata and from the next block, as a section is.
+                        if (directive.name == GROOVE_START) gap()
                         output += trimmed
+                        if (directive.name == GROOVE_END) output += ""
                     }
                     continue
                 }

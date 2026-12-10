@@ -78,7 +78,16 @@ class GroovePlacementTest {
     @Test
     fun `prettify moves the grooves to the top`() {
         val prettified = ChordProPrettifier.prettify("{title: A}\n\n[G]Words\n\n$folk\n")
-        assertEquals("{title: A}\n$folk\n\n[G]Words\n", prettified)
+        assertEquals("{title: A}\n\n$folk\n\n[G]Words\n", prettified)
+        assertEquals(prettified, ChordProPrettifier.prettify(prettified))
+    }
+
+    @Test
+    fun `prettify sets every groove block apart by a blank line`() {
+        val other = folk.replace("Folk", "Rock")
+        val prettified = ChordProPrettifier.prettify("{title: A}\n$folk\n$other\n{key: G}\n[G]Words\n")
+        assertEquals("{title: A}\n\n$folk\n\n$other\n\n{key: G}\n\n[G]Words\n", prettified)
+        assertEquals(prettified, ChordProPrettifier.prettify(prettified))
     }
 
     @Test
