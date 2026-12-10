@@ -899,6 +899,8 @@
     <string name="visual_chord_change">Change %1$s</string>
     <string name="visual_chord_move_left">Move %1$s left</string>
     <string name="visual_chord_move_right">Move %1$s right</string>
+    <string name="visual_hint">Select above a word to add a chord, or the words to type. Drag a chord to move it, or a section by its handle.</string>
+    <string name="visual_hint_dismiss">Hide this tip</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d part has %2$s’s chords</item>
         <item quantity="other">%1$d parts have %2$s’s chords</item>

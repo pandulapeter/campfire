@@ -17,6 +17,8 @@ workbench's `VisualSongHost`.
   as a head over what it holds (`SongBlock.contents`). A head's title (`visualPartTitleOf`): a section's name, else its
   place ("Section 2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or
   text block what it is. With grids it also says what it is sung over, its times, and its groove.
+- **A hint** (`VisualHintCard`) stands above the first part until its close button, remembered per device
+  (`UserPreferences.isVisualHintDismissed`, the editor's `LocalVisualHint`); never in read only mode.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**
@@ -33,7 +35,8 @@ workbench's `VisualSongHost`.
 - **Lines are drawn as the song view draws them** (`SongLineWithChords`), the chord heard lit; a chordless line keeps
   a chord row's room; a chord row's marks are typed on Text.
 - **A line's words selected are typed into in place** (`VisualLineEditing`, one line at a time): the line becomes
-  `SongLineWithChords`' field, laid out as drawn, kept above the touch keyboard. Each chord stays over its letters (`ChordProLyricWords`); brackets and a zero width space typed are left out. Enter
+  `SongLineWithChords`' field, laid out as drawn, a quiet container drawn behind it (`typedLineBackdrop`, moving
+  nothing), kept above the touch keyboard. Each chord stays over its letters (`ChordProLyricWords`); brackets and a zero width space typed are left out. Enter
   splits the line; Backspace at the start (a zero width space before the words, `VisualLineFieldState`) joins it to the
   lyric line above in its part, or takes out the stanza gap above. Under it stand
   its actions (`TypedLineActions`, pills taking no focus): Chord at the caret (also Ctrl / Cmd + K), Note (a comment
@@ -74,4 +77,4 @@ workbench's `VisualSongHost`.
   `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`, `Visual line edited` (once per
   line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual section split`, `Visual lines joined`,
   `Visual lyrics pasted` (`: converted`, `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note
-  edited` / `removed` / `added`, `Visual edit on Text: <kind>`.
+  edited` / `removed` / `added`, `Visual edit on Text: <kind>`, `Visual hint dismissed`.

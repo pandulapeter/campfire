@@ -109,6 +109,7 @@ internal fun VisualLyricLine(
             modifier = Modifier
                 .fillMaxWidth()
                 .pickedChordPlace(line.line, placement)
+                .typedLineBackdrop(isTypedInto = field != null)
                 .then(
                     if (field != null || !isEditable) {
                         Modifier

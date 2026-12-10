@@ -48,7 +48,10 @@ internal class EditorVisualKeyboardTest {
         val keyboardTop = TestWindow.PHONE.height.value - KEYBOARD_HEIGHT.value
         // The lowest line drawn whole in the window, under where the keyboard will reach.
         val low = (1..LINES).map { hasContentDescription(lineOf(it)) }.last { matcher ->
-            onAllNodes(matcher).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.let { it.bottom in keyboardTop..TestWindow.PHONE.height.value } == true
+            // Bounds are clipped to the window, so a line cut by its bottom edge is shorter than its own size.
+            onAllNodes(matcher).fetchSemanticsNodes().firstOrNull()?.let { node ->
+                node.boundsInRoot.bottom in keyboardTop..TestWindow.PHONE.height.value && node.boundsInRoot.height >= node.size.height
+            } == true
         }
         onNode(low).performTouchInput { click(Offset(width / 2f, height - 4f)) }
         val field = hasSetTextAction() and isFocused() and !inSheet

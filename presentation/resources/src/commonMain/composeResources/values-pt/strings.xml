@@ -893,6 +893,8 @@
     <string name="visual_chord_change">Alterar %1$s</string>
     <string name="visual_chord_move_left">Mover %1$s para a esquerda</string>
     <string name="visual_chord_move_right">Mover %1$s para a direita</string>
+    <string name="visual_hint">Selecione acima de uma palavra para adicionar um acorde, ou a letra para escrever. Arraste um acorde para o mover, ou uma secção pela sua pega.</string>
+    <string name="visual_hint_dismiss">Ocultar esta dica</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte tem os acordes de %2$s</item>
         <item quantity="other">%1$d partes têm os acordes de %2$s</item>

@@ -193,6 +193,8 @@ data class UserPreferences(
     val isBackingTextShown: Boolean = false,
     /** Whether the song editor opens on Visual rather than Text, whichever was last picked. Never exported or synced. */
     val isEditorVisualShown: Boolean = false,
+    /** Whether the hint over the song editor's Visual pane was dismissed, which it is once per device. Never exported or synced. */
+    val isVisualHintDismissed: Boolean = false,
     /**
      * Whether song details' dock holds a way to the tuner (its tuner pill, or its tuner button). Off, the tuner is still
      * reached from the song's menu and the Playing sheet; the Tuner tab is [isTunerEnabled]'s.
@@ -450,9 +452,8 @@ data class UserPreferences(
     }
 
     /**
-     * The spelling of the black keys the viewer writes. [ORIGINAL] leaves it to the song — its key, or the accidentals
-     * its chords are already written with — which is what a reader who never thought about it wants; the other two
-     * are for the one who always reads the same one, and hold even for a song that is not transposed at all.
+     * The spelling of the black keys the viewer writes: [ORIGINAL] leaves it to the song (its key, or its chords'
+     * accidentals); the other two hold for every song, transposed or not, for a reader who always reads the same one.
      */
     enum class Accidentals(val id: String) {
         ORIGINAL("original"),

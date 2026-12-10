@@ -420,6 +420,13 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `the Visual pane’s hint shows until dismissed and stays dismissed after reloading`() {
+        assertEquals(false, UserPreferencesDocumentFormat.decode("{}").document.toModel().isVisualHintDismissed)
+        val preferences = UserPreferencesDocument().toModel().copy(isVisualHintDismissed = true)
+        assertEquals(true, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel().isVisualHintDismissed)
+    }
+
+    @Test
     fun `the song editor starts on Text and its Visual survives saving and reloading`() {
         assertEquals(false, UserPreferencesDocumentFormat.decode("{}").document.toModel().isEditorVisualShown)
         val preferences = UserPreferencesDocument().toModel().copy(isEditorVisualShown = true)

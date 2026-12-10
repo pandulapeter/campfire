@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,6 +84,9 @@ internal fun VisualSong(
     val shown = remember(parts, shownBlocks) { shownBlocks.map(parts.parts::get) }
     val pasteTarget = remember(parts) { pasteTargetOf(parts.parts) }
     val typedLines = remember(shown) { typedLinesOf(shown) }
+    LocalVisualHint.current?.let { hint ->
+        AnimatedVisibility(visible = hint.isShown) { VisualHintCard(onDismiss = hint.onDismissed) }
+    }
     ReorderableSections(
         items = shown,
         sectionDragScroll = sectionDragScroll,
