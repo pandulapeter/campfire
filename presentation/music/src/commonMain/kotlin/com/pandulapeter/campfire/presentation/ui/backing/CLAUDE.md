@@ -121,7 +121,11 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 
 - `BuiltInBackingStyles` lists the shipped styles in the picker's order, each a `files/backing/<id>.cho` read like a
   song's own style. The id is the file name and what `{x_campfire_backing}` stores: never renamed or reused.
-- Adding a built-in means a file plus an entry in `ids`; `BuiltInBackingStylesTest` refuses either alone.
+- **A built-in is permanent once released**: a song names it by its id alone, so it sounds as the app's copy does. Its
+  content never changes (only the shown `name` may); an improved one is a new id. `BuiltInBackingStylesTest` pins the
+  released ids and a checksum of each file.
+- Adding a built-in means a file plus an entry in `ids` (and in the test's released lists once it ships);
+  `BuiltInBackingStylesTest` refuses either alone.
 
 ## Pitch
 
