@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Sync in a build offering [availableProviders], connected to Dropbox or not as [isConnected] says, or in [initialState]
@@ -79,7 +80,13 @@ internal class ConnectingSyncRepository(
 
     override suspend fun forgetStoredConnection() = Unit
 
-    override fun synchronize(deletionPolicy: SyncDeletionPolicy) = false
+    /** The answers runs were started with, in order: what the user chose about a run that stopped to ask. */
+    val deletionPolicies = CopyOnWriteArrayList<SyncDeletionPolicy>()
+
+    override fun synchronize(deletionPolicy: SyncDeletionPolicy): Boolean {
+        deletionPolicies += deletionPolicy
+        return false
+    }
 
     override fun scheduleSynchronization() = Unit
 
