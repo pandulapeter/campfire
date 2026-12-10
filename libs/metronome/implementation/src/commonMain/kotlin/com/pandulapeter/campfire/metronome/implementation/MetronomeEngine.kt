@@ -139,7 +139,7 @@ internal class MetronomeEngine(
             activeOutput = null
             MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED)
         }
-        if (_playback.value is MetronomePlayback.Playing) releaseJob = releaseHeard()
+        if (_playback.value is MetronomePlayback.Playing) releaseJob = releaseHeard() else releaseRendererLater()
     }
 
     override fun update(pattern: MetronomePattern, fromNextBar: Boolean) = onEngine { updatePlaying(pattern, fromNextBar) }

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -175,6 +176,20 @@ class MetronomeAccompanimentTest {
         val first = soundsOfSession(engine, backing)
         advanceTimeBy(60_000)
         runCurrent()
+        val second = soundsOfSession(engine, backing)
+        assertTrue(first.zip(second).none { (earlier, later) -> earlier === later }, "The sounds were kept past a minute.")
+    }
+
+    @Test
+    fun `the rendered sounds are let go a minute after a start the output refused`() = runTest {
+        val engine = engine()
+        val first = soundsOfSession(engine, backing)
+        output.result = AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
+        engine.start(backing)
+        runCurrent()
+        advanceTimeBy(60_000)
+        runCurrent()
+        output.result = AudioOutputStart.Started()
         val second = soundsOfSession(engine, backing)
         assertTrue(first.zip(second).none { (earlier, later) -> earlier === later }, "The sounds were kept past a minute.")
     }
