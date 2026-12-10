@@ -36,11 +36,12 @@ import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
+import com.pandulapeter.campfire.presentation.ui.workbench.GrooveFold
 
 /**
  * The editor's Visual pane as the editor keeps it while its panes change places: the [session] editing and playing
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
- * scrolled to, and Chart from chords' sheet while it is open.
+ * scrolled to, whether the groove and tempo are folded, and Chart from chords' sheet while it is open.
  */
 @Stable
 internal class EditorBacking(
@@ -49,6 +50,9 @@ internal class EditorBacking(
     private val builtIns: List<Pair<String, BackingStyle>>,
 ) {
     val scrollState = ScrollState(0)
+
+    /** Whether the groove and tempo are folded into one row, kept while the editor is open, starting folded. */
+    val grooveFold = GrooveFold()
 
     private var isChartFromChordsOffered = false
 

@@ -799,6 +799,8 @@
     <string name="backing_track_locked">non modifiable ici</string>
     <string name="backing_groove">Rythme</string>
     <string name="backing_chart">Grille</string>
+    <string name="backing_groove_and_tempo_show">Afficher le rythme et le tempo</string>
+    <string name="backing_groove_and_tempo_hide">Masquer le rythme et le tempo</string>
     <string name="backing_view_visual">Visuel</string>
     <string name="backing_view_text">Texte</string>
     <string name="backing_count_in">Décompte</string>

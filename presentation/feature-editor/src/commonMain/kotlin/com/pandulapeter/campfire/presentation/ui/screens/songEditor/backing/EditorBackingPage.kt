@@ -111,6 +111,7 @@ internal fun EditorBackingPage(
         },
         contentPadding = contentPadding,
         chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
+        grooveFold = backing.grooveFold,
     )
 }
 

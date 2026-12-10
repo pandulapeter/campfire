@@ -66,6 +66,8 @@ import kotlinx.coroutines.flow.StateFlow
  * editor's stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
  * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Chart from chords); the Backing screen has none.
+ * Where a [grooveFold] is given (the song editor's) the groove and tempo fold into one row of pills, so the song comes
+ * first; the Backing screen gives none, and shows them whole.
  */
 @Composable
 fun BackingWorkbench(
@@ -81,6 +83,7 @@ fun BackingWorkbench(
     menu: @Composable () -> Unit,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
+    grooveFold: GrooveFold? = null,
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
@@ -171,6 +174,7 @@ fun BackingWorkbench(
                     onTrackHeadClicked = { openedTrack = it },
                     contentPadding = contentPadding,
                     chartLead = chartLead,
+                    grooveFold = grooveFold,
                 )
             }
         }
@@ -180,7 +184,8 @@ fun BackingWorkbench(
 /**
  * The Visual side, one page: the groove (the [style] edited, the song's or a section's, and where it came from), the
  * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
- * together; the chart alone where the backing is not shown ([isBackingShown]).
+ * together; the chart alone where the backing is not shown ([isBackingShown]). With a [grooveFold] the groove and tempo
+ * are under its row ([GrooveFoldRow]), shown only while it is unfolded.
  */
 @Composable
 private fun BackingVisualPage(
@@ -200,6 +205,7 @@ private fun BackingVisualPage(
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit,
+    grooveFold: GrooveFold?,
 ) = Column(
     modifier = Modifier
         .fillMaxSize()
@@ -208,7 +214,15 @@ private fun BackingVisualPage(
         .bounceVerticalScroll(scrollState)
         .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
 ) {
-    if (isBackingShown) {
+    if (isBackingShown && grooveFold != null) GrooveFoldRow(
+        isFolded = grooveFold.isFolded,
+        grooveName = style?.name,
+        timeSignature = reading.timeSignature.toString(),
+        bpm = reading.tempo,
+        onFoldChanged = grooveFold::fold,
+        contentPadding = contentPadding,
+    )
+    if (isBackingShown && grooveFold?.isFolded != true) {
         BackingGrooveAndTempo(
             session = session,
             grooves = grooves,

@@ -839,6 +839,8 @@
     <string name="backing_track_locked">nu se poate edita aici</string>
     <string name="backing_groove">Ritm</string>
     <string name="backing_chart">Acorduri</string>
+    <string name="backing_groove_and_tempo_show">Arată ritmul și tempoul</string>
+    <string name="backing_groove_and_tempo_hide">Ascunde ritmul și tempoul</string>
     <string name="backing_view_visual">Vizual</string>
     <string name="backing_view_text">Text</string>
     <string name="backing_count_in">Numărătoare</string>

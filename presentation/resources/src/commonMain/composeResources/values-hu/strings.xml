@@ -796,6 +796,8 @@
     <string name="backing_track_locked">itt nem szerkeszthető</string>
     <string name="backing_groove">Ritmus</string>
     <string name="backing_chart">Akkordok</string>
+    <string name="backing_groove_and_tempo_show">Ritmus és tempó megjelenítése</string>
+    <string name="backing_groove_and_tempo_hide">Ritmus és tempó elrejtése</string>
     <string name="backing_view_visual">Vizuális</string>
     <string name="backing_view_text">Szöveg</string>
     <string name="backing_count_in">Beszámolás</string>

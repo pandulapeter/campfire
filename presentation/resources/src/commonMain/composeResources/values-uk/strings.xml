@@ -839,6 +839,8 @@
     <string name="backing_track_locked">тут не редагується</string>
     <string name="backing_groove">Ритм</string>
     <string name="backing_chart">Акорди</string>
+    <string name="backing_groove_and_tempo_show">Показати ритм і темп</string>
+    <string name="backing_groove_and_tempo_hide">Сховати ритм і темп</string>
     <string name="backing_view_visual">Візуально</string>
     <string name="backing_view_text">Текст</string>
     <string name="backing_count_in">Відлік</string>

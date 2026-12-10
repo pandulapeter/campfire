@@ -9,20 +9,22 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 
 /**
  * A quiet line in a chart offering one edit it can make, never made by itself: what it would do ([text]) and the one
- * press that does it or opens its sheet ([action], [onAction]).
+ * press that does it or opens its sheet ([action], [onAction]), beside it while the text's longest word still fits there,
+ * else under it, so a large text size never squeezes the text to a letter a line. At most [SUGGESTION_MAX_WIDTH] wide,
+ * so on a wide window the button stays by the words it answers.
  */
 @Composable
 fun SuggestionRow(
@@ -30,17 +32,20 @@ fun SuggestionRow(
     text: String,
     action: String,
     onAction: () -> Unit,
-) = Row(
-    modifier = modifier.fillMaxWidth().padding(top = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
+) = LabeledControlRow(
+    modifier = modifier.padding(top = 8.dp).widthIn(max = SUGGESTION_MAX_WIDTH).fillMaxWidth(),
+    label = {
+        Text(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    },
 ) {
-    Text(
-        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     TextButton(onClick = onAction) {
         Text(action)
     }
 }
+
+private val SUGGESTION_MAX_WIDTH = 640.dp

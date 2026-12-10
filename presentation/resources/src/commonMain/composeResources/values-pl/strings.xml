@@ -830,6 +830,8 @@
     <string name="backing_track_locked">nie do edycji tutaj</string>
     <string name="backing_groove">Rytm</string>
     <string name="backing_chart">Akordy</string>
+    <string name="backing_groove_and_tempo_show">Pokaż rytm i tempo</string>
+    <string name="backing_groove_and_tempo_hide">Ukryj rytm i tempo</string>
     <string name="backing_view_visual">Wizualnie</string>
     <string name="backing_view_text">Tekst</string>
     <string name="backing_count_in">Odliczanie</string>
