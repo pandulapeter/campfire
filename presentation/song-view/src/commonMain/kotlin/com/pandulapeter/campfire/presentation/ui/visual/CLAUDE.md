@@ -37,7 +37,8 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   the lyric line right above in its part (`joinedLineOf`); a forward Delete there joins nothing. Typing ends at a press
   outside the line, Escape, or the touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`)
   so its keys (Undo) are heard. The field draws the line as typed until the draft catches up, so nothing typed is put
-  back; a change from elsewhere (an undo) is followed.
+  back; a change from elsewhere (an undo) is followed, and one that moves the text's lines (an undo of a split) ends the
+  typing, since a line is named by its index (`OutsideLineMoves`).
 - **A line's gestures are one detector** (`lyricLineGestures`), so a tap and a drag never both take a press, and a
   press moved more up or down than sideways is the page's scroll. It hears a press before a field does, so a typed
   line's chord row stays its own, its words the field's. Where they landed is read from the drawing (`songView`'s

@@ -9,10 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
 /**
@@ -39,8 +41,41 @@ internal class VisualLineEditing {
         this.line = line
     }
 
+    /** Ends whatever typing goes on. */
+    fun stop() {
+        session++
+        line = null
+    }
+
     /** Ends the typing of [session], unless another has started since. */
     fun end(session: Int) {
         if (session == this.session) line = null
     }
+}
+
+/**
+ * How many times the draft's text has changed from outside the Visual pane (an undo or a redo of the editor's field, a
+ * sync followed; [of]'s `isOwn` false) into a different number of lines. A line typed into is named by its index in the
+ * text, so after such a change it may be another line, which typing must not go on in: an undo of a split would
+ * otherwise move the caret into the line after the one split.
+ */
+internal class OutsideLineMoves {
+
+    private var lines = -1
+    private var moves = 0
+
+    /** The count once the draft's text is [text], which [isOwn] tells whether the pane wrote. */
+    fun of(text: String, isOwn: (String) -> Boolean): Int {
+        val count = text.count { it == '\n' }
+        if (lines >= 0 && count != lines && !isOwn(text)) moves++
+        lines = count
+        return moves
+    }
+}
+
+/** [OutsideLineMoves]' count for the draft's [text], which [isOwn] tells whether the pane wrote. */
+@Composable
+internal fun rememberLinesMovedFromOutside(text: String, isOwn: (String) -> Boolean): Int {
+    val moves = remember { OutsideLineMoves() }
+    return remember(text) { moves.of(text, isOwn) }
 }

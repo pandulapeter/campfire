@@ -25,9 +25,11 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -39,8 +41,12 @@ import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
+import kotlin.test.fail
 
-/** Typing into a line of the editor's Visual pane hands the editor its keys back once it ends. */
+/**
+ * Typing into a line of the editor's Visual pane hands the editor its keys back once it ends, and ends where an Undo
+ * takes away the line it went on in.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualTypingTest {
 
@@ -56,6 +62,22 @@ internal class EditorVisualTypingTest {
         // Sent where the focus now is, as a keyboard's key goes.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
         assertDrawn(hasContentDescription(VERSE_LINE))
+    }
+
+    @Test
+    fun `Undo of a line split ends the typing rather than moving it into the next line`() = runTypingTest {
+        startTyping(VERSE_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Paper ".length))
+        typedLine().performKeyInput { pressKey(Key.Enter) }
+        assertDrawn(hasContentDescription("boat on the river"))
+        typedLine()
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        assertDrawn(hasContentDescription(VERSE_LINE))
+        waitForIdle()
+        onAllNodes(typedField).fetchSemanticsNodes().singleOrNull()?.let { field ->
+            fail("The line after the one split is typed into after Undo: ${field.config}")
+        }
+        assertDrawn(hasContentDescription(SECOND_LINE))
     }
 
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
@@ -97,6 +119,9 @@ internal class EditorVisualTypingTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
+
+        /** The character the field of a line typed into holds before its words, which hears Backspace at their start. */
+        const val FIELD_WORDS_START = 1
         const val TITLE = "Campfire visual typing test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_typing.cho"
         const val VERSE_LINE = "[G]Paper boat on the river"

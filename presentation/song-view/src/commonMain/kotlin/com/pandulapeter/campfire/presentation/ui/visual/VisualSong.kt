@@ -13,6 +13,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
@@ -39,7 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * are lit, read here ([readLitBar], [readLitPass], [readLitSung]) so that a beat recomposes this alone. Without the
  * backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add section (a new section is a grid),
  * no head names a groove, a timing, or what is sung over what, and only the parts at [shownBlocks] are drawn, a grid
- * hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it ([blockOffsetOf]).
+ * hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it ([blockOffsetOf]). Typing into a
+ * line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
  */
 @Composable
 fun VisualSong(
@@ -56,9 +58,17 @@ fun VisualSong(
     isBackingShown: Boolean,
     shownBlocks: List<Int>,
     actions: VisualSongActions,
+    linesMovedFromOutside: Int,
 ) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
     val styles = rememberVisualLineStyles(song.textDirection)
     val editing = remember { VisualLineEditing() }
+    val typingEndFocus = LocalTypingEndFocus.current
+    LaunchedEffect(linesMovedFromOutside) {
+        // The line typed into is named by its index, which may now be another line's: typing ends, the focus going back
+        // to the editor as at Escape, which ends it too.
+        if (editing.line != null) typingEndFocus?.requestFocus()
+        editing.stop()
+    }
     if (lane != null && isBackingShown) {
         parts.suggestions.forEach { suggestion ->
             val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }

@@ -36,9 +36,11 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.visual.AddLineSheet
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
+import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
@@ -131,11 +133,9 @@ internal fun VisualSongHost(
     addingLineTo?.let { block ->
         AddLineSheetHost(parts = parts.parts, block = block, edits = edits, onDismiss = { addingLineTo = null })
     }
-    // The beat read through the latest lambda, which names the loop playing now: the first would light nothing for good
-    // where the pane was opened while stopped.
-    val currentBeat by rememberUpdatedState(beat)
-    val gridBacking = remember(reading) { visualGridBackingOf(reading) { currentBeat() } }
+    val gridBacking = rememberGridBacking(reading, beat)
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
+    val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, edits::isOwn)
     CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace) {
         VisualSong(
             modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
@@ -150,6 +150,7 @@ internal fun VisualSongHost(
             notation = notation,
             isBackingShown = isBackingShown,
             shownBlocks = shownBlocks,
+            linesMovedFromOutside = linesMovedFromOutside,
             actions = VisualSongActions(
                 onPartClicked = { block ->
                     sheets.part = block
@@ -235,6 +236,16 @@ private fun GridSheetHosts(
         canMove = { section, offset -> partOfSection(parts.parts, section)?.let { blockOffsetOf(shownBlocks, it.block, offset) } != null },
         onDismiss = { onSectionOpened(null) },
     )
+}
+
+/**
+ * The backing the lines are lit by ([visualGridBackingOf]), reading the beat through the latest [beat], which names the
+ * loop playing now: the first would light nothing for good where the pane was opened while stopped.
+ */
+@Composable
+private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?): GridBacking? {
+    val currentBeat by rememberUpdatedState(beat)
+    return remember(reading) { visualGridBackingOf(reading) { currentBeat() } }
 }
 
 /** Add line under the part at [block], its words written as a line after its last ([lineAddedAfter]). */
