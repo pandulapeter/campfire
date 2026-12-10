@@ -23,7 +23,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
   its `BackingPitch`), read by `backingLoopOf`: the text's plays (`ChordProPlays`: each shown grid, and each lyric
-  section sung over a grid that grid at its place, `times` over) one after another (one where no chord sounds with the
+  section sung over a grid that grid at its place, `times` passes of it) one after another (one where no chord sounds with the
   drums alone; nothing where no chord sounds anywhere), then round, each in its grid's `{time}` and the `{tempo}` in
   force where it is heard (`SongPlay.tempo`; 120 and 4/4 where none), reaching the engine as a span at its first bar
   where either changes (`BackingSectionTiming`, `Accompaniment.spans`), in the style `{x_campfire_backing}` names (the
@@ -63,7 +63,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   play heard, `SongHeardBar.occurrence`). What is heard in a sung section (`SongSungLines.heardAt`: its line, its chord
   by the beat, which play of it, and the words sung to the chord, `SungWords`: from it to the next chord heard, a line's
   words before its first chord the chord's before) is matched once per song (`SongGridBacking.sungLines`,
-  `ChordProSungBars`). The play mark
+  `ChordProSungBars`). A section's pickups are heard over the end of the play before it (`SungPickupsHeard`, keyed by
+  that play's `SungPlayKey`): `heardAt` names the next section there, so the page moves on as they are sung. The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 
 ## The draft

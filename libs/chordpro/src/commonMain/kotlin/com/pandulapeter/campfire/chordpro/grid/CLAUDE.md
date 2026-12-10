@@ -56,18 +56,33 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 - **`ChordProPlays.playsOf` is the one heard order** (the loop, the song's screen, the chord lane): each grid not hidden
   at its first line, each section's `SungOver` grid again at the section's first piece, a recall of a sung chorus once
   more. A play is named by its grid's `environment` and `sung` (the directive's ordinal, null at the grid's own place);
-  its `bars` (the grid's `times` times, at most 4,096) are what every consumer reads, never `grid.bars`.
+  its `bars` (at its place the grid as written; sung, `times` of its passes, `PlayableGrid.pass`, at most 4,096) are
+  what every consumer reads, never `grid.bars`. A pass is one round of `GridSectionPasses.passesOf`, a grid whose
+  repeats are its own being one; `SongPlay.times` is resolved (`ChordProPlays.timesOf`): the directive's, else the fewest
+  passes (1 to `MatchingGrid.MAX_TIMES`) the section's chords match, else 1, as `LyricSection.times` and the lighting
+  read it. Writers write no `times` the chords imply (a suggestion, a matching pick); the editor's Auto is none.
 - **`{x_campfire_over}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
   opened (`SectionGroup`); the first readable one counts; ignored (no `SungOver`, no ordinal) in a section holding a
-  grid line. Ordinals count the directives that took effect, in file order. `times` is 1 to 16, 1 where unreadable. A
-  name is a grid's label, else for an unlabelled one its section's label, else its kind (`intro`); first match, any
-  case, trimmed; none plays nothing.
+  grid line. Ordinals count the directives that took effect, in file order. `times` is 1 to 16, null (automatic) where
+  absent or unreadable. A name is a grid's label, else for an unlabelled one its section's label, else its kind
+  (`intro`); first match, any case, trimmed; none plays nothing.
+- **A section with no directive line binds by label** (`SectionGroup.applied`, `SungOver.isImplicit`): to the first
+  hidden grid whose label is its label or kind's name, ignoring case, spaces, `-`, and `_` (`bindsByLabel`); never a
+  shown grid, never a section holding a grid line. Its ordinals follow every directive's, so a binding coming or going
+  renumbers none. No directive is written for it unless something is picked for it; a relabelled grid's following
+  writes none, and No backing cannot end it (only the grid's label or hiding can). The parser records sections when
+  the text names the directive or `x_campfire_hidden`.
 - **`x_campfire_hidden="true"`** on a grid's start line (`GridSectionHiding`): any other value is shown.
 - `ChordProSungBars` matches a section's chords to a play's changes, every pass (neighbours of one name merged on both
   sides; silence inside the grid a change), for display alone. A run the grid states more often than the lyrics is cut
   where a lyric line's first chord restates it, at the last statement opening a written row (a pass opens one) that
   leaves one for each chord after it. The grid's last change, struck after its last bar's downbeat, may go unwritten (a
-  turnaround the next section writes) and is lit nowhere.
+  turnaround the next section writes) and is lit nowhere. Where that fails, the chords before the first one named as
+  the play opens, on its line, are `pickups` and the rest must match; `pickupsHeard` places them over the previous
+  play's last changes (same names in order, all in its last bar), else nowhere.
+- `edit/ChordProProblems` marks a section whose chords do not match the bars it plays (`LyricSection.isMatched`, at its
+  directive, else its start line) and a timed grid bar of another cell count than most of its grid's that neither
+  divides the `{time}` in force's beats nor is a multiple of them (`GridProblems`).
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
   unnamed paragraph's first line. Relabelling a grid renames the directives that found it; removing it removes them; a

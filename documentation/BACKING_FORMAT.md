@@ -105,6 +105,12 @@ The groove one grid section plays instead of the song's: `{start_of_grid: label=
 The grid is neither shown nor played at its own place, only where a section is sung over it. Any other value is
 shown.
 
+A lyric section that writes no `{x_campfire_over}` (and holds no grid line) is sung over the first hidden grid whose
+label names it: the section's label, else its kind's name (`{start_of_prechorus}` is `prechorus`), compared ignoring
+case, spaces, hyphens, and underscores, so `label="Pre-chorus"` binds `{start_of_prechorus}` and `{start_of_verse: Pre
+chorus}`. Only a hidden grid binds so, never a shown one, which would play twice. A recalled chorus follows its chorus.
+A section writing a directive, even one naming nothing, is never bound by a label.
+
 ### `{x_campfire_over: <attributes>}`
 
 Inside a lyric section (or heading the paragraph after it), names what the section is sung over, so the backing plays
@@ -114,11 +120,27 @@ it at the section's place.
 |---|---|---|
 | `name` | The grid it is sung over: its label, or for a grid with none the label of the section it stands in (any case). | none |
 | `backing` | The groove it plays, as `x_campfire_backing` names one. | the grid's groove |
-| `times` | How many times the grid plays: 1 to 16. | `1` |
+| `times` | How many passes of the grid play: 1 to 16. | as many as the section's chords take |
 
 A value that is not attributes is the name: `{x_campfire_over: Intro}`, which is how a writer writes one that holds only
 a plain name. A section's first readable one counts, and one in
 a section holding grid lines is passed over.
+
+**A pass** is one round of the grid's outer repeat: a grid written `|: … :|` is two passes, `|: … :| x3` (or a one-line
+grid with a count and no signs) three, each pass its bars once. A grid writing its repeats otherwise (one inside it, a
+volta, a count on another line) is one pass as written. At its own place a grid plays as written, every pass; sung over,
+it plays `times` passes. Where `times` is left out (or unreadable) the section plays the fewest passes, 1 to 8, whose
+chord changes the chords over its lyrics match, else 1, so a writer writes `times` only to play otherwise than the
+chords say.
+
+**The chords over the lyrics** are matched to the passes' chord changes in order, neighbours of one name merged on both
+sides: they light while heard, and play nothing. Two leniencies keep a part written as it is sung:
+
+- The grid's last change struck after its last bar's downbeat may go unwritten: a turnaround into the next section.
+- **Pickups**: where the chords do not match as written, those before the first chord named as the play opens, on that
+  chord's line, may be left over (`She [D]was a [G]fast machine` over a grid opening on G). They light over the end of
+  the play heard before the section, where that play's last changes, all in its last bar, are their names in order;
+  otherwise nowhere.
 
 ## How a groove name resolves
 
