@@ -24,7 +24,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
  * own machinery (`BackingFollower`): the bars in the order the loop hears them ([GridBacking.heardBars], by which what was
  * played is dimmed), the chord and the words heard over a sung syllable ([GridBacking.heardSung]), how far the part heard
  * has played ([GridBacking.progressOf]), and the play buttons of the parts' heads ([play], none without the backing), each
- * playing the song from its part's first bar and showing stop on the part heard. The grid lines' own light is the chord
+ * playing the song from its part's first bar (a hidden grid's: the first it is heard under a part played over it) and
+ * showing stop on the part heard. The grid lines' own light is the chord
  * lane's, which draws the pane's grids. The groove chips are song details' alone: the pane's parts open their grooves
  * from their sheets.
  */
@@ -60,7 +61,8 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
             play?.toggle(
                 place = place,
                 firstBar = when (place) {
-                    is BackingPlace.Grids -> grids.firstBarOf(place.environments)
+                    // A hidden grid plays at no place of its own: from the first bar it is heard under a part played over it.
+                    is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.heard.indexOfFirst { it.environment in place.environments }.takeIf { it >= 0 }
                     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
                 },
                 state = playStateOf(place),

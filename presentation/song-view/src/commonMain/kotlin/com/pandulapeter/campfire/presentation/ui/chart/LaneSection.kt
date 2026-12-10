@@ -75,6 +75,7 @@ internal fun LaneSection(
     }
     LaunchedEffect(barProgress) { barProgress.follow(litBar = { litBar }, heardBeat = { currentReadBeat() }) }
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
+    val isUnsung = songParts == null || section.environment !in songParts.sungGrids
     Column(modifier = Modifier.fillMaxWidth().dimmedOncePlayed(isPlayed)) {
         SectionHead(
             modifier = headModifier,
@@ -88,12 +89,13 @@ internal fun LaneSection(
             isReorderable = isReorderable,
             isHidden = section.isHidden,
             notes = if (section.isHidden) {
-                hiddenNotesOf(isUnsung = isBackingShown && (songParts == null || section.environment !in songParts.sungGrids))
+                hiddenNotesOf(isUnsung = isBackingShown && isUnsung)
             } else {
                 emptyList()
             },
             progress = progress,
-            place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown },
+            // A hidden grid nothing is played over is heard nowhere, so it has nothing to play.
+            place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown && !(section.isHidden && isUnsung) },
             mark = LocalGridMarks.current[index].takeIf { isBackingShown },
             onEdit = { onSectionClicked(index) },
         )

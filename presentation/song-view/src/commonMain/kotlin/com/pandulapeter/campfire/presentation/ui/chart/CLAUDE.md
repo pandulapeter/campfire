@@ -62,6 +62,7 @@ them to its draft and player); they live here so that an interactive editor of a
 - **A hidden grid's head** has an eye crossed out, "Hidden bars, heard only under the parts played over them"
   (`backing_hidden_note`; `backing_hidden` stays Text's action), and "No part is played over them yet" where nothing is;
   its sheet's Show in the song (a song only, `isShown`) says when off that it is heard only under the parts played over it.
+  Its play chip plays the song from the first bar it is heard under a part played over it; one heard nowhere has none.
 - Removing a section's last bar removes the section (never the lane's last bar).
 - **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
   only one wider than a row shrinks its text (to ¾), then wraps it. A name is never ellipsized.
