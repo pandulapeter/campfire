@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
+import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
@@ -33,7 +35,7 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
     // Grooves are not drawn here, so the built-ins need not be read: a name the text does not define stands for one.
     val grids = songGridBackingOf(reading.song, reading.text, builtIns = null) ?: return null
     fun heardBar() = beat()?.accompanimentBar?.let(grids::heardAt)
-    fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()) ?: BackingPlayState.Stopped
+    fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()?.asHeardBy(place, grids)) ?: BackingPlayState.Stopped
     return GridBacking(
         playStateOf = ::playStateOf,
         heardBars = grids.heard,
@@ -71,3 +73,10 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
         onGrooveSelected = null,
     )
 }
+
+/**
+ * This bar as the play button of [place] reads it: a hidden grid, played at no place of its own, is heard under the
+ * parts played over it, so its button shows stop while they play its bars as a grid's shows stop at its own place.
+ */
+private fun SongHeardBar.asHeardBy(place: BackingPlace, grids: SongGridBacking) =
+    if (place is BackingPlace.Grids && environment in place.environments && grids.firstBarOf(place.environments) == null) copy(sung = null) else this

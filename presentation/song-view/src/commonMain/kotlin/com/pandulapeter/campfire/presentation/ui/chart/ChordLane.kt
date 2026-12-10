@@ -53,11 +53,12 @@ data class ChordLane(
 
     /**
      * The index among [bars] of each heard bar: a bar a `%` or a `%%` plays again is the sign's, and one heard while a
-     * lyric section is sung over its grid, which the lane does not show, is none.
+     * lyric section is sung over its grid is none, the section showing it, unless the grid is hidden: heard only under
+     * the sections sung over it, it shows them being played through its bars.
      */
     private val heardLaneBars: List<Int?> = heard.map { played ->
-        if (played.sung != null) return@map null
         val section = sections.indexOfFirst { it.environment == played.environment }.takeIf { it >= 0 } ?: return@map null
+        if (played.sung != null && !sections[section].isHidden) return@map null
         val index = sections[section].bars.indexOfFirst { it.line == played.line && it.bar == played.bar }.takeIf { it >= 0 } ?: return@map null
         firstBarOf(section) + index
     }
@@ -70,7 +71,7 @@ data class ChordLane(
     /**
      * The index among [bars] of the bar heard at the loop's bar [loopBar]: the arranger plays the heard bars round from
      * the loop's first, and a bar a `%` or a `%%` plays again is the sign's, so the sign's bar is lit. Null where nothing
-     * is heard, and while a lyric section is sung over the bar's grid, which the lane does not show.
+     * is heard, and while a lyric section is sung over the bar's grid, unless that grid is hidden.
      */
     fun litBarOf(loopBar: Int): Int? = if (heard.isEmpty()) null else heardLaneBars[loopBar.mod(heard.size)]
 

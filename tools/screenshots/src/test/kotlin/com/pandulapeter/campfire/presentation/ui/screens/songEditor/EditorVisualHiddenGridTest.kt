@@ -19,7 +19,9 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -34,7 +36,8 @@ import kotlin.test.assertEquals
 
 /**
  * A hidden grid on the editor's Visual pane, heard only under the parts played over it: its play chip plays the song from
- * the first bar it is heard under one, and one nothing is played over has no chip, having nothing to play.
+ * the first bar it is heard under one, and one nothing is played over has no chip, having nothing to play; while a part
+ * played over it is heard, it shows that part being played through its bars, its chip showing stop.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualHiddenGridTest {
@@ -47,6 +50,17 @@ internal class EditorVisualHiddenGridTest {
         onAllNodes(play)[0].performClick()
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+    }
+
+    @Test
+    fun `a hidden grid shows stop while a part played over it is heard`() = runHiddenGridTest {
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        // The first verse's first bar, the grid's first: the verse and the grid it is played over both show stop.
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 2 }
     }
 
     private fun runHiddenGridTest(block: AppTestScope.() -> Unit) = runAppTest(
