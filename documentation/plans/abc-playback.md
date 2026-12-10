@@ -15,8 +15,13 @@ backing, as a grid does: the band on its chord symbols, and its notes on a melod
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
 `CLAUDE.md`.
 
-**Since written:** the backing's tempo and meter per section (its meter map), fills, and swing are built, so what this
-plan says waits for them applies from the start; Edit backing is now the song editor's Visual pane.
+**Since written** (checked again against c8442c97b, 2026-12-10): the backing's tempo and meter per section (its meter
+map), fills, and swing are built, so what this plan said waits for them applies from the start, and the decisions on
+tempo and meter below are rewritten for it; Edit backing is now the song editor's Visual pane. A song's backing plays
+once to the end of its last bar and stops (`Accompaniment.isPlayedOnce`), while the Backing screen loops. The engine
+renders a sound keyed by its voice and notes only, a hit's level and length applied as it is mixed, an update's sounds
+one at a time while the old loop plays on, kept in 16 bits. The melody is played on the engine's existing held `TONE`
+voice first (below), not a new one. The plan for picking which sections From a song takes (issue 49) takes grids only.
 
 ## Feasibility: feasible, no blocker
 
@@ -39,9 +44,17 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 - **Every platform has the engine** (`AbcScriptEngine`: QuickJS on Android and the desktop, JavaScriptCore on iOS, the
   page's own on the web), so no platform plays less. A tune the engine refuses (too long, too many voices, a failed
   start) plays nothing, as a grid with no bar is no play.
+- **The sound is the backing's own engine, never abc2svg's.** `sndgen-1.js` only turns the tune into a list of notes
+  (pitch, start, length, in the order heard); abc2svg's Web Audio, Web MIDI, and SoundFont players are never bundled.
+  The notes become hits on the metronome engine, so a tune is timed by sample count with the click and the band, on
+  every platform alike, and mixed, muted, and stopped as every other track is.
 - **The engine already plays arbitrary notes at arbitrary ticks**: an `AccompanimentHit` is an `InstrumentHit` (MIDI
-  notes, a duration in milliseconds, a level, a voice) at a tick of `TICKS_PER_BEAT` = 480 a click, and
-  `Accompaniment.shortBars` already plays a bar of fewer beats (a pickup, a tune's last bar). A melody is one more track.
+  notes, a duration in milliseconds, a level, a voice) at a tick of `TICKS_PER_BEAT` = 480 a click,
+  `Accompaniment.shortBars` already plays a bar of fewer beats (a pickup, a tune's last bar), and `Accompaniment.spans`
+  switches tempo and meter at a play's first bar. A held voice exists (`InstrumentVoice.TONE`, a fundamental with three
+  falling harmonics held for its hit's duration, the phrases' voice for an instrument the app has no voice for). A
+  sound is rendered once per pitch, whatever the note lengths and the tempo (held voices up to 16 s), so a melody adds
+  one small sound per pitch it uses. A melody is one more track.
 - **What is not there**: `:libs:chordpro` reads no note lengths (`AbcBars` reads chord symbols and bar lines for the
   importer's grids, on purpose), and the drawn notation is a list of shapes with no link to the text
   (`NotationDrawing`); abc2svg's `anno_start` / `anno_stop` hooks give each drawn symbol's box with its `istart`, which
@@ -68,18 +81,21 @@ plan says waits for them applies from the start; Edit backing is now the song ed
   symbols are read from the first voice holding any, as `AbcBars` reads them. A score of several parts is played whole
   whatever part is drawn (the part shown is the reader's view, not the music); its notes in a part not drawn are not
   lit.
-- **Bars are read from the bar lines heard**, in the song's meter: a bar of the meter plays as written; a **pickup**
+- **Bars are read from the bar lines heard**, in the tune's meter: a bar of the meter plays as written; a **pickup**
   (`D |` in Amazing Grace) or a last bar shorter than the meter (`d2 |]`) is a short bar of its beats rounded up, a
   pickup's notes placed at its end and a last bar's from its start; a bar longer than the meter is split at the meter's
   length. **A pickup is the end of a bar**: the engine clicks it as the signature's last beats, unaccented, so a tune's
   last short bar and its next pass's pickup read as one bar, and a count-in before a loop starting on a pickup is that
   many beats shorter, the pickup landing on the count's last beat ("1, 2, A-maz-ing"). This is the one engine change
   (step 2), and charts get it too.
-- **Tempo and meter stay the song's** in the first version: the tune plays at the loop's one tempo (the song's `{tempo}` and
-  its per-device override; the tune's first `Q:` only where the song names no tempo, converted to the click's beat), and
-  only in the loop's meter: a tune whose `M:` is another, `M:none`, or one that changes `M:` inside is no play yet (no
-  chip, nothing heard), as a groove of another meter is not offered. A `Q:` inside the tune changes nothing heard; the
-  host fixes the walk's rate, so an event's time is a position in whole notes, never in seconds.
+- **A tune is a span of the meter map, as a section is**: it plays in its own `M:` (a 6/8 jig inside a 4/4 song
+  switches the click at its first bar and back after it), at the tempo in force at its place (the `{tempo}` before it,
+  else the song's, with the per-device override; the tune's first `Q:` only where no `{tempo}` is in force, converted
+  to the click's beat). Its groove is a grid's: its own, else the song's, each only where it fits the tune's meter,
+  else the automatic one. Unlike a grid, a tune carries no `{time}` or `{tempo}` lines through the section edits: its
+  own fields travel with it. **Still no play** (no chip, nothing heard): `M:none`, and a tune changing `M:` inside it
+  (one span a play; several are later). A `Q:` inside the tune changes nothing heard; the host fixes the walk's rate,
+  so an event's time is a position in whole notes, never in seconds.
 - **Not followed, as abc2svg's own player does not follow them**: D.C., D.S., Coda, and Fine; dynamics and
   articulations (every note at one level, humanized as the arranger humanizes, only later); `%%MIDI` programs,
   `%%MIDI gchord`, `%%playbeats`, and `%%playswing` (the band is the groove's; `chord-1.js`, `drum-1.js`, and `swing`
@@ -88,11 +104,13 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 
 ### The melody voice
 
-- **A new voice, `LEAD`**: a held tone in the tuner's `ToneSynthesizer` family, a soft attack, a delayed gentle vibrato,
-  a short release, and a reverb send, golden-checksummed and judged by ear on the groovebox's speakers: a guide melody
-  must stand apart from the band, and the keys, the vibraphone, and the plucked strings are the styles' own (a melody on
-  the keys under Soul's keys is mush). Synthesis does a whistle, an ocarina, or a recorder well; it is never a piano or
-  a violin, by the backing plan's rule.
+- **The engine's existing held voice, `TONE`**, plays the melody: no new synthesis, no new golden checksum, and nothing
+  more to render. A guide melody must stand apart from the band, and the keys, the vibraphone, and the plucked strings
+  are the styles' own (a melody on the keys under Soul's keys is mush); a plain held tone already does. Two voices of
+  the tune on one pitch at once sound one note (a held tone struck twice beats against itself, `ChordPhrase`'s rule).
+  **A voice of its own (`LEAD`)** in the same `ToneSynthesizer` family (a soft attack, a delayed gentle vibrato, a
+  reverb send: a whistle or an ocarina, never a piano or a violin, by the backing plan's rule) comes only if the owner
+  hears `TONE` lost under a style's `PAD` or `ORGAN`.
 - **A mixer row of its own**, `BackingMixKind.MELODY` (`melody`, a stored id: never renamed), its volume and mute per
   device like the others, so the player who sings or plays the melody turns it off; on the Preferences' Backing page
   only while the library holds a tune (or always: the owner's, below).
@@ -136,9 +154,11 @@ Each as recommended:
 
 1. **Sung over a tune is in the first version**, as the last step: a verse's lit chord and line are matched as today,
    while its notes are lit only in the tune drawn above.
-2. **The melody voice is a new `LEAD`**; a tune's `%%MIDI program` picks nothing in the first version.
+2. **The melody voice is a new `LEAD`**; a tune's `%%MIDI program` picks nothing in the first version. *Revised
+   2026-12-10:* the existing `TONE` voice first, `LEAD` only if it does not stand apart (the melody voice, above).
 3. **The melody is on by default**, at a level under the band's (0.7), its row shown always while Backing tracks is on.
-4. **A tune of another meter than the song's is silent** until the meter map serves it (below).
+4. **A tune of another meter than the song's is silent** until the meter map serves it. *Since built:* it plays in its
+   own meter; only `M:none` and a meter changing inside a tune stay silent.
 5. **The pickup falls on the count-in's last beats** (the engine change of step 2).
 
 ## Where it hooks in today
@@ -199,27 +219,28 @@ Each as recommended:
 - `tuneBarsOf(performance, timeSignature)`: the heard bars as `GridPlayedBar`s (cells: the bar's length in the tune's
   units; each chord symbol's run until the next, as cells; a bar before the first symbol chordless), with the short
   bars and pickups, the overlong bars split, and the melody's notes per bar (fractions of the bar, MIDI notes, lengths,
-  `istart`, voice). Null for a tune of another meter or one changing it. Chord names through `:libs:chordpro`'s chord
+  `istart`, voice). Null for `M:none` or a tune changing its meter. Chord names through `:libs:chordpro`'s chord
   reader; an annotation (`"^Fine"`) is none.
-- Tests: Amazing Grace in 3/4 (eight bars: a pickup, six whole, and a short last), a chord changing mid-bar, a tune
-  with no chord symbols, a repeat, a 6/8 tune in a 4/4 song (null), a half-beat pickup in 4/4.
+- Tests: Amazing Grace in 3/4 (eight bars: a pickup, six whole, and a short last), a chord changing mid-bar, a tune with
+  no chord symbols, a repeat, a 6/8 tune in a 4/4 song (its bars in 6/8), a tune changing `M:` (null), a half-beat
+  pickup in 4/4.
 
 ### 4. Plays and the loop
 
 - `:libs:chordpro`: the parser numbers abc environments as it numbers grids (an ordinal on `ChordProLine.Verbatim`, or
   the section's); `ChordProPlays.playsOf(song, tuneBars)` takes the caller's bars per tune (a function, so the library
-  stays engine-free) and puts each tune's play at its place, `SongPlay.tune` naming it, its `bars` the tune's (so spans,
-  `shortBarsOf`, and the matching read it unchanged). The tune's name for the directive is read natively (`label`,
-  else the first `T:`, through `AbcFieldValues`), grids answering first. Writers: `withSectionGroove` on
-  `{start_of_abc}`.
+  stays engine-free) and puts each tune's play at its place, a `PlayedTune` source naming it (the sealed source the tab
+  plan makes, whichever lands first), its `bars` the tune's (so spans, `shortBarsOf`, and the matching read it
+  unchanged). The tune's name for the directive is read natively (`label`, else the first `T:`, through
+  `AbcFieldValues`), grids answering first. Writers: `withSectionGroove` on `{start_of_abc}`.
 - `backingLoopOf` asks the performer (an app-wide LRU cache of performances, keyed by tune, offset, and transposition,
-  which the song's screen shares), arranges a tune's bars as a grid's, and adds the melody track: each note a `LEAD`
-  hit at its tick, its length in milliseconds at the loop's tempo, humanized only later. `BackingMixKind.MELODY`, the
-  Preferences' row, and the `LEAD` voice (golden checksum, render cost noted beside step 1's of the backing plan).
-- Tests: the Amazing Grace song (the tune, a tab, a hidden "Verse" of sixteen bars, two verses sung over it) gives
-  plays tune, verse, verse; the loop's spans, short bars, and melody hits; a chordless tune alone plays; the melody
-  pitch equals the band's for a capo with and without Capo keeps the key; breadcrumbs (a tune played, its notes and
-  bars counted, why one was left out: meter, refused, empty).
+  which the song's screen shares), arranges a tune's bars as a grid's, its timing (`BackingSectionTiming`) from its
+  `M:` and the tempo in force, and adds the melody track: each note a `TONE` hit at its tick, its length in
+  milliseconds at its span's tempo, humanized only later. `BackingMixKind.MELODY` and the Preferences' row.
+- Tests: the Amazing Grace song (the tune, a tab, a hidden "Verse" of sixteen bars, two verses sung over it) gives plays
+  tune, verse, verse; the loop's spans, short bars, and melody hits; a 6/8 tune's span between two 4/4 sections; a
+  chordless tune alone plays; the melody pitch equals the band's for a capo with and without Capo keeps the key;
+  breadcrumbs (a tune played, its notes and bars counted, why one was left out: meter, refused, empty).
 
 ### 5. On the song's screen
 
@@ -240,32 +261,36 @@ Each as recommended:
 
 ### 7. Sung over a tune
 
-- The directive's name lookup gains tunes after grids; the sung section plays the tune's bars and melody `times` times;
-  Edit backing's lyric row offers tunes among the grids to sing over. Tests: a verse sung over Amazing Grace's tune
+- The directive's name lookup gains tunes after grids; the sung section plays the tune's bars and melody `times` times,
+  or as many passes as its chords take where it writes none (the automatic times grids have); Edit backing's lyric row
+  offers tunes among the grids to sing over. A section is bound by its label alone only to a hidden grid, never to a
+  tune; a tune labelled `none` is never sung over (the name is reserved); the editor's problem for a name that finds
+  no grid or groove finds tunes too. Tests: a verse sung over Amazing Grace's tune
   plays it, its chords lit over the syllables as today; a grid and a tune of one name play the grid.
 
-## Effect of the backing's meter map
+## With the backing's meter map (built)
 
-- **The tempo and meter map serves tunes for free**: a tune's `M:` and `Q:` (and their changes inside it, which the
-  performance already reports) become the map's spans at the tune's place, lifting decision "tempo and meter stay the
-  song's" and question 4. Unlike a grid, a tune needs no `{tempo}` or `{time}` lines carried by the section edits: its
-  own fields travel with it.
+- A tune's `M:` and tempo are its span (decisions, above). Later: a tune changing `M:` or `Q:` inside it as several
+  spans, which the performance already reports.
 - The pickup (step 2 here) is the first non-default bar shape the map must keep (a span's first bar can be a pickup).
+  A song's backing now plays once and stops, so a last short bar meeting the next pass's pickup happens only where a
+  play repeats: a tune sung over `times` times, and the Backing screen's loop.
 - Fills: a tune's last bar takes a fill as a section's does. Swing: a tune's notes are not swung by the groove (its
   rhythm is written); only the band is.
 
 ## Estimate
 
 In agent time, calibrated as the backing plan's (pure library code with tests about 20 to 30 minutes a step; UI steps
-more, with strings in every language and UI tests). The owner's listening to the `LEAD` voice comes on top.
+more, with strings in every language and UI tests). The owner's listening to the melody on `TONE` comes on top.
 
 - Step 1, the performance on four engines with the bundled module: 1.25 to 2 hours (three engines' tests, the
   update script's own rule, the timing).
 - Step 2, the pickup in the engine: 30 to 45 minutes.
 - Step 3, a tune's bars: 30 to 45 minutes.
-- Step 4, plays, the loop, the melody voice, and the mixer row: 1.25 to 1.75 hours.
+- Step 4, plays, the loop, the tune's span, and the mixer row: 1 to 1.5 hours (no new voice).
 - Step 5, the song's screen: 1 to 1.5 hours.
 - Step 6, the lit note and following: 1 to 1.75 hours (mapping offsets through the part cut is the risk).
 - Step 7, sung over a tune: 30 to 60 minutes.
-- **In all**: 6 to 9.5 hours; 4.5 to 6.75 for a first slice without steps 6 and 7 (the tune heard and its chip, nothing
-  lit in it).
+- Fixes after the owner's hand check: 30 to 60 minutes.
+- **In all**: 6.25 to 10.25 hours; 4.75 to 7.25 for a first slice without steps 6 and 7 (the tune heard and its chip,
+  nothing lit in it). The biggest unknown is step 1: `sndgen-1.js` on QuickJS and JavaScriptCore is untried.

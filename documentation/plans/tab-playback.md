@@ -15,8 +15,13 @@ Builds on the backing (`ui/backing`), whose song playback and sung sections it e
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
 `CLAUDE.md`.
 
-**Since written:** the backing's tempo and meter per section (its meter map), fills, and swing are built, so what this
-plan says waits for them applies from the start; Edit backing is now the song editor's Visual pane.
+**Since written** (checked again against c8442c97b, 2026-12-10): the backing's tempo and meter per section (its meter
+map), fills, and swing are built, so what this plan said waits for them applies from the start, and a tab of another
+meter than the song's plays in its own (below); Edit backing is now the song editor's Visual pane. A song's backing
+plays once to the end of its last bar and stops (`Accompaniment.isPlayedOnce`), while a tab's chip off the song's order
+still loops it. A sung section takes as many passes as its chords where it writes no `times`, a section is bound by its
+label alone to a hidden grid, and `none` is a reserved name. The ABC plan (`abc-playback.md`) changes `SongPlay` too:
+whichever lands first makes its source sealed (step 2), and the other adds its case to it.
 
 ## Feasibility
 
@@ -27,8 +32,10 @@ plan says waits for them applies from the start; Edit backing is now the song ed
   milliseconds, a level, an `InstrumentVoice`) at a tick of `Accompaniment.TICKS_PER_BEAT` = 480 a click
   (`:libs:metronome:api`, `model/`), so eighths, triplets, and sixteenths of any meter land exactly. The plucked voices
   a tab is written for are there (`GUITAR`, `BASS`, `UKULELE`, `MANDOLIN` with its course partners, `BANJO`). A single
-  note is one distinct sound rendered once (0.1 to 0.5 ms on the desktop, step 1's note), so a solo of thirty pitches
-  adds little to the render at start. **Nothing new in the engine.**
+  note is one distinct sound rendered once (0.1 to 0.5 ms on the desktop, step 1's note), whatever its lengths and the
+  tempo (a sound is keyed by voice and notes; level and length are applied as it is mixed, and an update renders its new
+  sounds one at a time while the old loop plays on), so a solo of thirty pitches adds little. **Nothing new in the
+  engine.**
 - **A tab's pitch is already read**: staff lines (`ChordProTokens.isStaffLine`), systems (`ChordProTabWrapper.systems`,
   `barColumns`), fret positions (`ChordProTabTransposer.fretRanges`, ASCII digits only, repeat counts left out), string
   names (`ChordProStaffNames.staffPrefix`), and each system's tuning in real octaves (`ChordProTabRetuner.readSystem`,
@@ -129,7 +136,6 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 - Bends, slides, and vibrato as glides; harmonics; palm-muting and let-ring lines; rhythm written under the staff
   (stems, `q e s` letters, counts) and tabs whose spacing is not even: all silent where they decide timing, played
   plain where they only colour a note.
-- A tab's own tempo or meter: through the backing's meter map (below).
 - Editing a tab's notes on the Backing screen: the editor's text and Tab button stay its way in.
 
 ## Where it hooks in today
@@ -170,7 +176,8 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 
 ### 2. The plays (`:libs:chordpro`, `grid/`)
 
-- `SongPlay` plays a grid or a tab (a sealed source: `PlayedGrid` / `PlayedTab`, `bars` the band's chords either way,
+- `SongPlay` plays a grid or a tab (a sealed source: `PlayedGrid` / `PlayedTab`, which the ABC plan's tunes join as
+  `PlayedTune`, `bars` the band's chords either way,
   a tab's notes beside them), in `playsOf(song, selectors)`: a played tab at its place, of a group only the one
   `select` keeps. Every consumer reads `bars` as today; `shortBarsOf` never shortens a tab's bar.
 - Tests: Amazing Grace's tab (not played) and its hidden grid's verses give the verses alone; with `play="true"` the
@@ -183,9 +190,9 @@ plan says waits for them applies from the start; Edit backing is now the song ed
   humanized as every track (later only); the band from `arrangeBacking` over the tab's chord bars in its own groove, or
   none. `backingLoopOf` takes the reader's selectors in `BackingSource`, and a source of one tab alone (its chip off the
   song's order). `BackingMixKind.TAB` and its row in `BackingSection` (strings in every language).
-- Tests: Amazing Grace's first bar's six hits at ticks 0, 240, …, 1200 of 3/4 at the right pitches; capo and
-  transposition; a mandolin's partners; no band without a groove; drums alone over a nameless tab with one; the Tabs
-  fader touching only the tab's track; the same input giving the same hits.
+- Tests: Amazing Grace's first bar's six hits at ticks 0, 240, …, 1200 of 3/4 at the right pitches; a 6/8 tab's span
+  between two 4/4 sections; capo and transposition; a mandolin's partners; no band without a groove; drums alone over a
+  nameless tab with one; the Tabs fader touching only the tab's track; the same input giving the same hits.
 
 ### 4. Writers and problems (`:libs:chordpro`, `edit/`)
 
@@ -213,8 +220,10 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 
 - The chart lists a tab at its place: its name, "tab", its bars drawn as a grid section's (the chords named, notes not
   edited), its sheet the groove, **Play in the song**, and nothing that would write its notes.
-- `gridNamed` falls to a tab of the name; the sung matching reads the tab's named chords; the sung section's sheet lists
-  tabs among the grids to be sung over.
+- `gridNamed` falls to a tab of the name; the sung matching reads the tab's named chords, its automatic times
+  included; the sung section's sheet lists tabs among the grids to be sung over. A section is bound by its label alone
+  only to a hidden grid, never to a tab; a tab labelled `none` is never sung over; the editor's problem for a name that
+  finds no grid or groove finds tabs too.
 - Tests: the chart's row for each real tab; a verse of Poison sung over its riff plays it and lights its chords.
 
 ### 7. Documentation
@@ -222,11 +231,11 @@ plan says waits for them applies from the start; Edit backing is now the song ed
 - The root `CLAUDE.md`'s product rules (a tab plays where its file asks, as written, silent where its columns do not
   say when), `chordpro/tabs`, `grid/`, `ui/backing`, `ui/tabs`, and `songView` `CLAUDE.md`s.
 
-## With the backing's meter map
+## With the backing's meter map (built)
 
-- **The meter map** makes a tab a span like any play: read in the meter and tempo in force at its own first line, which
-  is already the reader's rule, so a tab in 6/8 inside a 4/4 song plays once the engine switches meter at a span's bar.
-  Until then a tab whose meter differs from the first play's plays nothing, as a groove of another meter does not.
+- **A tab is a span like any play**: read in the meter and tempo in force at its own first line (the `{time}` and
+  `{tempo}` before it, the reader's rule), so a tab in 6/8 inside a 4/4 song switches the click at its first bar and
+  back after it. Its groove, where it names one, plays only if it fits that meter, as a grid's. Tested in step 3.
 - **Swing**: a tab's off-beat moments swing with the groove under it (one feel for the band and the riff); a tab with
   no groove plays straight. The rule is written here, with the tab in its tests.
 - **Strum tokens**: none needed by a tab; the muted stroke's 40 ms chuck is the sound a muted `x` would take if it is
