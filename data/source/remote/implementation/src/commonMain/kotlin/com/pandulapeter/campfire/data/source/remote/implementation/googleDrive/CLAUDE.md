@@ -31,7 +31,8 @@ platform's keys are complete
   2026-12-08): a live file whose `supersededBy` chain (`SupersededChains`, through trashed versions asked by id) reaches
   a live file goes back to the trash; only one reaching nothing live is the user's restore (the owner's ruling,
   2026-12-08). A deletion's trash marks the file `deleted` in the same call, so a live file so marked goes back to the
-  trash too, and any version whose chain reaches it: else a deleted song would come back, and one deleted while another
+  trash too, and any version whose chain reaches it, live or back in the trash already; listed by the marks alone,
+  whether its repair is made, failed, or not tried: else a deleted song would come back, and one deleted while another
   device edited it (the edit a new file replacing nothing) would take the name from the edit, being older (measured
   2026-12-10). A file the user restores by hand from Drive's trash is not told apart, and stays deleted.
 - **Two live versions of a folder document with a merge** (`FolderDocumentMerges`, the engine's: `shared-links.json`

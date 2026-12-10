@@ -26,12 +26,15 @@ import com.pandulapeter.campfire.data.model.library.conflictCopyName
  *   its `supersededBy` (through the trashed versions the provider asked about, [supersededTrashed]) leads to a live
  *   file, it is **superseded** as well, and goes back to the trash in favour of the version standing at the chain's end
  *   (the owner's ruling, 2026-12-08): a restored folder lists its current versions under their names. Where it leads
- *   to nothing live, the user brought back a version nothing replaces now, and it is an ordinary file. Unless it is
- *   [DriveFile.isKeptBeside]: a writer outside Campfire changed it during an edit, and it stands beside the edit.
+ *   to nothing live nor deleted, the user brought back a version nothing replaces now, and it is an ordinary file.
+ *   Unless it is [DriveFile.isKeptBeside]: a writer outside Campfire changed it during an edit, and it stands beside the
+ *   edit.
  * - A live file marked [DriveFile.isDeleted] was trashed by a deletion and came back with its folder (or by hand): it
  *   goes back to the trash, and so does a version whose `supersededBy` leads to it, since the name was deleted after
- *   them. Unmarked, a deleted song would come back, and one deleted while another device edited it (whose edit is a new
- *   file replacing nothing, `DriveUploads`) would take the name from the edit, being older.
+ *   them, live or in the trash: another device's repair, or this one's, may have trashed the deleted one before the
+ *   versions it superseded, which then lead to nothing live. Unmarked, a deleted song would come back, and one deleted
+ *   while another device edited it (whose edit is a new file replacing nothing, `DriveUploads`) would take the name from
+ *   the edit, being older.
  * - Of the rest, **the oldest keeps the name** (Drive's creation time, then the id). One with the same bytes as an older
  *   one (checksum and size) is a resent create or two devices writing the same thing: trashed.
  * - Different bytes in a **document collection** are both versions of a conflict reached without a lock: each newer
@@ -63,6 +66,8 @@ internal object DriveListing {
      * @param supersededTrashed The trashed versions a live file's `supersededBy` passes through before a live file, by
      *   id, each with the id of the file that superseded it: what the provider asked about by id, the listing showing only
      *   live files.
+     * @param deletedTrashed The trashed versions a deletion trashed that a live file's `supersededBy` reached the same way:
+     *   that file is deleted too, whether or not the deleted version is still listed.
      * @param newestLibraryCreated The creation time of the newest library folder where there are several (null where
      *   there is one): the folder documents written since come first.
      * @param mergedNames The folder documents with a merge, by [LibraryFiles.identityKey].
@@ -70,6 +75,7 @@ internal object DriveListing {
     fun resolve(
         children: Map<DriveRole, List<DriveFile>>,
         supersededTrashed: Map<String, String>,
+        deletedTrashed: Set<String>,
         newestLibraryCreated: String?,
         mergedNames: Set<String>,
     ): Resolution {
@@ -81,7 +87,7 @@ internal object DriveListing {
                 CREATION_ORDER
             }
             val ordered = files.distinctBy { it.id }.sortedWith(order)
-            resolveRole(role, current(ordered, supersededTrashed, repairs), repairs, mergedNames.takeIf { role == DriveRole.Documents }.orEmpty())
+            resolveRole(role, current(ordered, supersededTrashed, deletedTrashed, repairs), repairs, mergedNames.takeIf { role == DriveRole.Documents }.orEmpty())
         }
         return Resolution(listed = listed, repairs = repairs)
     }
@@ -90,18 +96,27 @@ internal object DriveListing {
      * The files of a role that are neither superseded nor deleted, in their order; the others get their trash as a repair.
      * A deleted one stays among the live ones the chains follow, so that a version it superseded leads to its deletion.
      */
-    private fun current(ordered: List<DriveFile>, supersededTrashed: Map<String, String>, repairs: MutableList<DriveRepair>): List<DriveFile> {
+    private fun current(
+        ordered: List<DriveFile>,
+        supersededTrashed: Map<String, String>,
+        deletedTrashed: Set<String>,
+        repairs: MutableList<DriveRepair>,
+    ): List<DriveFile> {
         val replacedBy = HashMap<String, DriveFile>()
         ordered.forEach { file -> file.replaces?.let { replaced -> replacedBy.getOrPut(replaced) { file } } }
-        val chains = SupersededChains(live = ordered.associateBy { it.id }, supersededTrashed = supersededTrashed)
+        val chains = SupersededChains(live = ordered.associateBy { it.id }, supersededTrashed = supersededTrashed, deletedTrashed = deletedTrashed)
         return ordered.filter { file ->
             val replacement = if (file.supersededBy == null) replacedBy[file.id] else chains.nextLive(file)
-            val standing = if (file.isDeleted) file else replacement?.let(chains::standing)?.takeIf { it.id != file.id }
+            val standing = if (file.isDeleted) file else replacement?.let(chains::standing) ?: file
+            // Decided by the marks alone, never by whether a repair has been made: the listing that asks for the trash is
+            // not the last one to find the file live while it is not made yet, failed, or another device's trash of the
+            // deleted head has already taken that head out of the listing.
+            val isDeleted = standing.isDeleted || chains.endsInDeletion(standing)
             when {
-                standing?.isDeleted == true -> repairs += DriveRepair.TrashDeleted(id = file.id)
-                standing != null -> repairs += DriveRepair.Trash(id = file.id, supersededBy = standing.id)
+                isDeleted -> repairs += DriveRepair.TrashDeleted(id = file.id)
+                standing.id != file.id -> repairs += DriveRepair.Trash(id = file.id, supersededBy = standing.id)
             }
-            standing == null
+            !isDeleted && standing.id == file.id
         }
     }
 

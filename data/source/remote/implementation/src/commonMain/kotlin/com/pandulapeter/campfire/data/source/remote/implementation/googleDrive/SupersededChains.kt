@@ -16,10 +16,12 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
  *
  * @param live The role's live files, by id.
  * @param supersededTrashed The trashed versions between them, by id, each with the id of the file that superseded it.
+ * @param deletedTrashed The trashed versions a chain reached that a deletion trashed, which end it.
  */
 internal class SupersededChains(
     private val live: Map<String, DriveFile>,
     private val supersededTrashed: Map<String, String>,
+    private val deletedTrashed: Set<String>,
 ) {
 
     private val standing = HashMap<String, DriveFile>()
@@ -36,6 +38,21 @@ internal class SupersededChains(
             id = supersededTrashed[id] ?: return null
         }
         return null
+    }
+
+    /**
+     * Whether [file]'s `supersededBy` leads, through trashed versions alone, to a version a deletion trashed: a version
+     * restored with its folder after another device, or this one, already put the deleted head back into the trash.
+     */
+    fun endsInDeletion(file: DriveFile): Boolean {
+        if (file.isKeptBeside) return false
+        var id = file.supersededBy ?: return false
+        repeat(MAXIMUM_VERSIONS_FOLLOWED) {
+            if (id in deletedTrashed) return true
+            if (id in live) return false
+            id = supersededTrashed[id] ?: return false
+        }
+        return false
     }
 
     /** The live version standing for [file]: itself, where nothing live supersedes it, else the one standing for that. */

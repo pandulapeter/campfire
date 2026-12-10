@@ -14,11 +14,14 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveCredentials
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -225,6 +228,53 @@ class GoogleDriveFoldersTest {
             current.forEach { (name, bytes) -> assertEquals(expected = bytes, actual = reader.download(SONGS, name, maxSize = 100).bytes.decodeToString()) }
         }
         assertEquals(expected = current.keys, actual = drive.provider().list().files.map { it.name }.toSet())
+    }
+
+    @Test
+    fun `a restored library never lists a deleted song whose head is back in the trash while its own repair fails`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "kept.cho", "kept".encodeToByteArray(), expectedRevision = null))
+        val first = written(device.upload(SONGS, "song.cho", "first".encodeToByteArray(), expectedRevision = null))
+        val head = written(device.upload(SONGS, "song.cho", "second".encodeToByteArray(), expectedRevision = first))
+        device.delete(listOf(RemoteDeletion(SONGS, "song.cho", head)))
+        val library = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(library.id, trashed = true)
+        drive.update(library.id, trashed = false)
+        // Another device's repair has put the deleted head back already, and every trash this device asks for is refused.
+        drive.update(DriveRevision.idOf(head), trashed = true)
+        drive.answerInstead = { request -> FakeDriveError(403, "insufficientFilePermissions").takeIf { request.method == "PATCH" } }
+        val reader = drive.provider()
+        repeat(2) { assertEquals(expected = listOf("kept.cho"), actual = reader.list().files.map { it.name }) }
+        drive.answerInstead = { null }
+        assertEquals(expected = listOf("kept.cho"), actual = reader.list().files.map { it.name })
+        assertTrue(drive.file(DriveRevision.idOf(first))!!.trashed)
+    }
+
+    @Test
+    fun `devices repairing a restored library at once never list what was deleted from it`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "kept.cho", "kept".encodeToByteArray(), expectedRevision = null))
+        val firsts = mutableSetOf<String>()
+        val heads = List(8) { index ->
+            val name = "song$index.cho"
+            val first = written(device.upload(SONGS, name, "first".encodeToByteArray(), expectedRevision = null)).also { firsts += DriveRevision.idOf(it) }
+            RemoteDeletion(SONGS, name, written(device.upload(SONGS, name, "second $index".encodeToByteArray(), expectedRevision = first)))
+        }
+        device.delete(heads)
+        val library = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(library.id, trashed = true)
+        drive.update(library.id, trashed = false)
+        drive.trashListingLag = 4
+        // The heads go back into the trash, the older versions' trash is refused until the end: each device's second
+        // listing finds them live beside heads that its own repair, or another device's, has trashed already.
+        drive.answerInstead = { request -> FakeDriveError(403, "insufficientFilePermissions").takeIf { request.method == "PATCH" && request.fileId in firsts } }
+        val listings = coroutineScope {
+            List(3) { drive.provider() }.map { reader -> async { List(2) { reader.list().files.map { it.name } } } }.awaitAll().flatten()
+        }
+        listings.forEach { assertEquals(expected = listOf("kept.cho"), actual = it) }
+        drive.answerInstead = { null }
+        drive.provider().list()
+        assertEquals(expected = listOf("kept.cho"), actual = drive.allFiles().filter { !it.trashed && !it.isFolder }.map { it.name })
     }
 
     @Test

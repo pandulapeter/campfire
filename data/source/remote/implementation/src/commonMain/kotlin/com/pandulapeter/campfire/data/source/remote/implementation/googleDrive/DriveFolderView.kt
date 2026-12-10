@@ -210,9 +210,10 @@ internal class DriveFolderView(
         }
         // A name listed more than once may be a file trashed seconds ago that the listing still shows as it was (S6),
         // which would keep the name from the version that stands, or number that one aside for good: each is asked by id.
-        // Two devices that connected with one library list every name twice.
+        // Two devices that connected with one library list every name twice. A file a deletion marked is left out whether it
+        // is live or not, so it is not asked about: a restored folder holds hundreds.
         files.forEach { (role, roleFiles) ->
-            val repeated = roleFiles.values.groupBy { LibraryFiles.identityKey(it.name) }.values.filter { it.size > 1 }.flatten()
+            val repeated = roleFiles.values.filterNot { it.isDeleted }.groupBy { LibraryFiles.identityKey(it.name) }.values.filter { it.size > 1 }.flatten()
             val confirmed = coroutineScope {
                 repeated.map { listed ->
                     async {
@@ -224,9 +225,11 @@ internal class DriveFolderView(
             confirmed.forEach { (id, current) -> if (current == null) roleFiles.remove(id) else roleFiles[id] = current }
         }
         val libraries = found.folders[DriveRole.Documents].orEmpty()
+        val superseded = supersededTrashed(files.values.flatMap { it.values })
         val resolution = DriveListing.resolve(
             children = files.mapValues { it.value.values.toList() },
-            supersededTrashed = supersededTrashed(files.values.flatMap { it.values }),
+            supersededTrashed = superseded.trashed,
+            deletedTrashed = superseded.deleted,
             newestLibraryCreated = libraries.takeIf { it.size > 1 }?.maxOf { it.createdTime },
             mergedNames = merger.mergedNames,
         )
@@ -251,27 +254,38 @@ internal class DriveFolderView(
     /**
      * The trashed versions between a live file carrying `supersededBy` and the live file its chain leads to, asked by id
      * where the listing does not show its replacement live: a version the user took back out of the trash whose
-     * replacement was edited since ([DriveListing]). Costs a request per listing for each version restored by hand whose
-     * chain leads to nothing live, which stays an ordinary file.
+     * replacement was edited since ([DriveListing]), or one a restored folder brought back whose deleted head a repair
+     * has put back into the trash already. Costs a request per listing for each version restored by hand whose chain
+     * leads to nothing live, which stays an ordinary file.
      */
-    private suspend fun supersededTrashed(listed: List<DriveFile>): Map<String, String> = coroutineScope {
+    private suspend fun supersededTrashed(listed: List<DriveFile>): Superseded = coroutineScope {
         val liveIds = listed.mapTo(hashSetOf()) { it.id }
         val permits = Semaphore(DriveFolders.PARALLEL_CHANGES)
-        listed.filter { !it.isKeptBeside }.mapNotNull { it.supersededBy }.filter { it !in liveIds }.distinct().map { start ->
+        val chains = listed.filter { !it.isKeptBeside }.mapNotNull { it.supersededBy }.filter { it !in liveIds }.distinct().map { start ->
             async {
                 val found = mutableListOf<Pair<String, String>>()
                 var id = start
                 repeat(SupersededChains.MAXIMUM_VERSIONS_FOLLOWED) {
-                    if (id in liveIds) return@async found
-                    val version = permits.withPermit { requests.get(id) }?.takeIf { it.trashed } ?: return@async found
-                    val next = version.appProperties[DriveRequests.SUPERSEDED_BY] ?: return@async found
+                    if (id in liveIds) return@async found to null
+                    val version = permits.withPermit { requests.get(id) } ?: return@async found to null
+                    // A deletion's mark ends the chain, live or trashed: the listing may not show it live any more.
+                    if (version.appProperties[DriveRequests.DELETED] != null) return@async found to id
+                    if (!version.trashed) return@async found to null
+                    val next = version.appProperties[DriveRequests.SUPERSEDED_BY] ?: return@async found to null
                     found += id to next
                     id = next
                 }
-                found
+                found to null
             }
-        }.awaitAll().flatten().toMap()
+        }.awaitAll()
+        Superseded(trashed = chains.flatMap { it.first }.toMap(), deleted = chains.mapNotNullTo(hashSetOf()) { it.second })
     }
+
+    /** What [supersededTrashed] found: the trashed versions, each with its replacement, and the deleted versions reached. */
+    private class Superseded(
+        val trashed: Map<String, String>,
+        val deleted: Set<String>,
+    )
 
     /**
      * Each repair made is recorded as this process's own write, so that its next listing, inside Drive's lag, does not

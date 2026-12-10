@@ -132,6 +132,34 @@ class DriveListingTest {
     }
 
     @Test
+    fun `a version whose deleted head is back in the trash already goes back to the trash and is never listed`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("v1", "song.cho", time = 1, bytes = "1", supersededBy = "v2"),
+                file("w1", "other.cho", time = 1, bytes = "w1", supersededBy = "w2"),
+                file("kept", "kept.cho", time = 1),
+            ),
+            supersededTrashed = mapOf("w2" to "w3"),
+            deletedTrashed = setOf("v2", "w3"),
+        )
+        assertEquals(expected = listOf("kept.cho" to "kept"), actual = resolution.songs())
+        assertEquals(expected = setOf<DriveRepair>(DriveRepair.TrashDeleted(id = "v1"), DriveRepair.TrashDeleted(id = "w1")), actual = resolution.repairs.toSet())
+    }
+
+    @Test
+    fun `a version superseded by a live one whose deleted head is back in the trash goes back to the trash with it`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("v1", "song.cho", time = 1, bytes = "1", supersededBy = "v2"),
+                file("v2", "song.cho", time = 2, bytes = "2", replaces = "v1", supersededBy = "v3"),
+            ),
+            deletedTrashed = setOf("v3"),
+        )
+        assertEquals(expected = emptyList(), actual = resolution.songs())
+        assertEquals(expected = setOf<DriveRepair>(DriveRepair.TrashDeleted(id = "v1"), DriveRepair.TrashDeleted(id = "v2")), actual = resolution.repairs.toSet())
+    }
+
+    @Test
     fun `a version a writer outside Campfire changed during an edit stands beside the edit`() {
         val resolution = resolve(
             songs = listOf(
@@ -238,6 +266,7 @@ class DriveListingTest {
         val resolution = DriveListing.resolve(
             mapOf(DriveRole.Documents to listOf(file("late", "shared-links.json", time = 2, bytes = "b"), file("early", "shared-links.json", time = 1, bytes = "a"))),
             supersededTrashed = emptyMap(),
+            deletedTrashed = emptySet(),
             newestLibraryCreated = null,
             mergedNames = emptySet(),
         )
@@ -326,7 +355,7 @@ class DriveListingTest {
                 },
             )
         },
-        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), newestLibraryCreated = null, mergedNames = emptySet()) },
+        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), deletedTrashed = emptySet(), newestLibraryCreated = null, mergedNames = emptySet()) },
     )
 
     @Test
@@ -337,7 +366,7 @@ class DriveListingTest {
                 SONGS to List(size) { index -> file(id = "id$index", name = "song.cho", time = index.toLong(), bytes = "${index / 2}") },
             )
         },
-        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), newestLibraryCreated = null, mergedNames = emptySet()) },
+        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), deletedTrashed = emptySet(), newestLibraryCreated = null, mergedNames = emptySet()) },
     )
 
     @Test
@@ -357,7 +386,7 @@ class DriveListingTest {
                 },
             )
         },
-        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), newestLibraryCreated = null, mergedNames = emptySet()) },
+        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), deletedTrashed = emptySet(), newestLibraryCreated = null, mergedNames = emptySet()) },
     )
 
     private fun resolve(
@@ -365,9 +394,11 @@ class DriveListingTest {
         setlists: List<DriveFile> = emptyList(),
         files: List<DriveFile> = emptyList(),
         supersededTrashed: Map<String, String> = emptyMap(),
+        deletedTrashed: Set<String> = emptySet(),
     ) = DriveListing.resolve(
         children = mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files),
         supersededTrashed = supersededTrashed,
+        deletedTrashed = deletedTrashed,
         newestLibraryCreated = null,
         mergedNames = emptySet(),
     )
@@ -375,6 +406,7 @@ class DriveListingTest {
     private fun resolveDocuments(documents: List<DriveFile>, newestLibraryCreated: Long?, mergedNames: Set<String> = emptySet()) = DriveListing.resolve(
         children = mapOf(DriveRole.Documents to documents),
         supersededTrashed = emptyMap(),
+        deletedTrashed = emptySet(),
         newestLibraryCreated = newestLibraryCreated?.let(::timeOf),
         mergedNames = mergedNames,
     )
