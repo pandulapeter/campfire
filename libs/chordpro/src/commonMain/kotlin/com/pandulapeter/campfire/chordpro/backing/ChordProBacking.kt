@@ -57,11 +57,20 @@ public object ChordProBacking {
         blocksIn(text).firstOrNull { it.name == normalized }?.style
     }
 
+    /**
+     * Every line of [text] outside its styles (their style and track lines), trimmed, blank ones left out: what tells
+     * apart two files of equal styles, a line a later version wrote among them included.
+     */
+    public fun linesBesideStyles(text: String): List<String> {
+        val inStyles = blocksIn(text).flatMap { block -> (listOf(block.styleLine) + block.trackLines).map { it.index } }.toSet()
+        return ChordProLineScanner.read(text).filter { it.index !in inStyles }.flatMap { it.writtenLines }.map { it.trim() }.filter { it.isNotEmpty() }.toList()
+    }
+
     /** [style] as the lines of a new style, normalized, its steps aligned in one column. */
     public fun linesOf(style: BackingStyle): List<String> {
         val normalized = style.normalized()
         val column = (normalized.tracks.maxOfOrNull(BackingTrackLines::headerEnd) ?: 0) + 1
-        return listOf(BackingStyleLines.write(normalized, written = null)) + normalized.tracks.map { BackingTrackLines.write(it, column) }
+        return listOf(BackingStyleLines.write(normalized)) + normalized.tracks.map { BackingTrackLines.write(it, column) }
     }
 
     /**
@@ -81,8 +90,9 @@ public object ChordProBacking {
         val block = blocks.firstOrNull { it.name == normalized.name } ?: return withNewStyle(text, normalized, blocks)
         if (block.style == normalized) return text
         val edit = BackingEdit()
-        if (block.header.beats != normalized.beats || block.header.unit != normalized.unit || block.header.swing != normalized.swing) {
-            edit.replace(block.styleLine, BackingStyleLines.write(normalized, block.header))
+        val header = block.style
+        if (header.beats != normalized.beats || header.unit != normalized.unit || header.swing != normalized.swing || header.attributes != normalized.attributes) {
+            edit.replace(block.styleLine, BackingStyleLines.write(normalized))
         }
         val written = block.trackLines.mapNotNull { line -> BackingTrackLines.read(line.directive?.value)?.let { line to it } }
         val matches = matchTracks(written.map { it.second }, normalized.tracks)
@@ -286,6 +296,7 @@ public object ChordProBacking {
             beats = header.beats,
             unit = header.unit,
             swing = header.swing,
+            attributes = header.otherAttributes,
         )
     }
 

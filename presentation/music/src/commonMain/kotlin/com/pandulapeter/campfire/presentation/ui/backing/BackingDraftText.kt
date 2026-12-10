@@ -129,10 +129,11 @@ object BackingDraftText {
     /**
      * [text] with each groove equal to a built-in, which [builtInIdOf] names, named by that one's id alone: its copy
      * taken out, and the song (`{x_campfire_backing: <id>}`) and its sections naming the id, as a built-in picked in a
-     * song is named; every other line as it is.
+     * song is named; every other line as it is. A groove holding anything this version cannot read
+     * ([BackingStyle.isFullyRead]) is kept as a copy whatever it equals, since the id would keep none of that.
      */
     fun withBuiltInsNamed(text: String, builtInIdOf: (BackingStyle) -> String?) = BackingDraftReading(text).grooves.fold(text) { written, groove ->
-        builtInIdOf(groove)?.let { ChordProBacking.withStyleReferenced(written, groove.name, it) } ?: written
+        groove.takeIf { it.isFullyRead }?.let(builtInIdOf)?.let { ChordProBacking.withStyleReferenced(written, groove.name, it) } ?: written
     }
 
     /** [text] with [style] written over its own copy of the style of that name, every other line kept as written. */

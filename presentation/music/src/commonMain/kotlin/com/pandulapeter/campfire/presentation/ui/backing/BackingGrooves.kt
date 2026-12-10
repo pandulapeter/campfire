@@ -198,7 +198,9 @@ class BackingGrooves(
     private fun saveAsSongTitled(title: String) {
         val text = draft.current ?: return
         val builtIns = builtIns.value.orEmpty()
-        val builtInIdOf = { style: BackingStyle -> builtIns.firstOrNull { (_, builtIn) -> builtIn.normalized() == style.normalized() }?.first }
+        val builtInIdOf = { style: BackingStyle ->
+            builtIns.firstOrNull { (_, builtIn) -> style.isFullyRead && builtIn.normalized() == style.normalized() }?.first
+        }
         val song = BackingDraftText.asSong(text, title, builtInIdOf)
         val isBuiltIn = draft.readingOf(text).style?.let(builtInIdOf) != null
         messageSink.launchLibraryChange("Groove saved as song") {

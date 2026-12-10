@@ -19,7 +19,9 @@ interface SaveGrooveUseCase {
      * [fileName] it is written over that groove (Save, or Replace); without one it is a new groove (Save as new), its
      * file named by the style's name, normalized, and numbered beside a taken name: a new groove's [style] must have a
      * name, or this throws [IllegalArgumentException]. One saved over a file may have none, since the library lists a
-     * groove whose style names nothing by its file's name.
+     * groove whose style names nothing by its file's name. Written over a file holding a style of its name ([expectedText],
+     * else what the file holds now), only the lines that differ change, every other line and every attribute this version
+     * cannot read kept as the file holds them.
      *
      * @param expectedText With [fileName], the text the groove was opened with: it is written only over a file still
      *   holding exactly that (`GrooveRepository.saveGroove`), and null comes back, nothing written, where the file

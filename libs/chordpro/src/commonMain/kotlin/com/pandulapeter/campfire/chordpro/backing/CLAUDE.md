@@ -46,9 +46,9 @@ body's start, and it splits no section wherever it stands.
   `time` is the meter the pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or
   unreadable. `swing` is how far the off-beat steps are moved later, as a share of a triplet's delay (`swing="0.6"`, a
   decimal from 0 to 1, `BackingStyle.swing` in hundredths), written after `time` only where the style swings; one that
-  is no such number is straight. Any other attribute (a later version's), and a bare word among them, is kept as written when the
-  line is rewritten, which happens only for a changed meter or swing or a rename; every value the writer writes is
-  quoted.
+  is no such number is straight. Any other attribute (a later version's), and a bare word among them, is
+  `BackingStyle.attributes`, as written: every writer and every copy writes it back. The line is rewritten only for a
+  changed meter, swing, or attributes, or a rename; every value the writer writes is quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track.
 - Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap`, `lowtom`, `midtom`,
@@ -115,7 +115,11 @@ body's start, and it splits no section wherever it stands.
 The first release reads every file a version after it writes, so **an app never rewrites what it cannot fully read**:
 an unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
 `kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
-track's. A change that a reader of the first release could not degrade to "plays less, loses nothing" takes a new
+track's (a refit fills it with holds, which cost a drum nothing). Since the model carries all of it, a copy (a groove
+picked into a song, a song's groove offered in the picker) keeps it, a save over a groove file changes only the lines
+that differ (`withStyle` over the file's text, so a line of a later version beside the style stays), and only a style
+that is `isFullyRead` is ever replaced by a built-in's id; an import tells grooves apart by it and by
+`linesBesideStyles`. A change that a reader of the first release could not degrade to "plays less, loses nothing" takes a new
 directive name, which that reader ignores; there is no version marker. The pre-release names `x_campfire_style` and
 `x_campfire_bars` are read as `x_campfire_groove` and `x_campfire_over` (`ChordProVocabulary.preReleaseAliases`,
 applied where every directive name is read), never written: a line rewritten takes the released name. Fills, the strum strokes, and swing were added

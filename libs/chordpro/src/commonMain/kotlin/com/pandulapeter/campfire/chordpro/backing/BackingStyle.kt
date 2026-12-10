@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 /**
- * A backing style: the [tracks] that play along with a grid, as one `{x_campfire_style}` line and the
+ * A backing style: the [tracks] that play along with a grid, as one `{x_campfire_groove}` line and the
  * `{x_campfire_track}` lines after it write them, named by its `name` attribute and written for a bar of [beats] beats
  * of a [unit] note (its `time` attribute, as `{time}` writes one; 4/4 where it has none). See [ChordProBacking].
  *
@@ -18,6 +18,9 @@ package com.pandulapeter.campfire.chordpro.backing
  *   (its `swing` attribute, written as that share: `swing="0.6"`): 0 is straight, 100 the triplet's long-short. The
  *   off-beat is every second step of the style's [resolution] where a beat holds an even number of them (eighths or
  *   sixteenths); a resolution of none (quarters, triplets) plays straight whatever it says.
+ * @param attributes Every other item of the style line (a later version's attribute, a bare word among them), as written
+ *   and in order: kept unread, and written back by every writer and every copy, so that no edit of this version destroys
+ *   what a later one wrote.
  */
 public data class BackingStyle(
     val name: String,
@@ -25,7 +28,15 @@ public data class BackingStyle(
     val beats: Int = DEFAULT_BEATS,
     val unit: Int = DEFAULT_UNIT,
     val swing: Int = STRAIGHT,
+    val attributes: List<String> = emptyList(),
 ) {
+
+    /**
+     * Whether this version reads every part of the style: no attribute of the style line ([attributes]), instrument, or
+     * step it keeps unread. Only such a style may be replaced by the id of a built-in equal to it, since the id keeps
+     * nothing of what this version could not read.
+     */
+    val isFullyRead: Boolean get() = attributes.isEmpty() && tracks.all { it.isFullyRead }
 
     /**
      * The style as the file holds it once written: what [ChordProBacking.stylesIn] reads back from what
@@ -107,6 +118,10 @@ public data class BackingTrack(val name: String?, val instrument: String, val pa
 
     /** The instrument Campfire plays the track on, or null for one it does not know, whose track is muted. */
     val kind: BackingInstrument? get() = BackingInstrument.of(playedInstrument)
+
+    /** Whether this version reads every part of the track: an instrument it plays and steps it reads. */
+    val isFullyRead: Boolean
+        get() = kind != null && (pattern as? BackingPattern.Steps)?.bars.orEmpty().none { bar -> bar.any { it is BackingStep.Unknown } }
 
     /** Whether this is a fill ([isFill]) of [track]: its header's words before `fill` are [track]'s whole header. */
     public fun fills(track: BackingTrack): Boolean =

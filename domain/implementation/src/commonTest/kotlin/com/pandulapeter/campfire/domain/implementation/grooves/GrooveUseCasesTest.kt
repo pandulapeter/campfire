@@ -21,6 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** A groove saved, listed, renamed, and deleted through the use cases the Backing screen calls. */
 class GrooveUseCasesTest {
@@ -75,6 +76,24 @@ class GrooveUseCasesTest {
         SaveGrooveUseCaseImpl(repository)(FOLK.copy(name = ""), fileName = "notes.groove", expectedText = null)
 
         assertEquals(listOf(""), ChordProBacking.stylesIn(repository.files.getValue("notes.groove")).map { it.name })
+    }
+
+    @Test
+    fun `a step edit saved over a groove keeps every line and attribute this version cannot read`() = runTest {
+        val text = "{x_campfire_groove: name=\"Later\" time=\"4/4\" humanize=\"0.2\"}\n" +
+            "{x_campfire_track: kick:  x . Q .}\n" +
+            "{x_campfire_track: sitar: R . 5 .}\n" +
+            "{x_campfire_future: 1}\n"
+        repository.files["later.groove"] = text
+        val style = ChordProBacking.stylesIn(text).single()
+        val edited = style.copy(tracks = style.tracks + BackingTrack(name = null, instrument = "bass", pattern = BackingPattern.Steps(emptyList())))
+
+        assertNotNull(SaveGrooveUseCaseImpl(repository)(edited, fileName = "later.groove", expectedText = text))
+
+        val saved = repository.files.getValue("later.groove")
+        assertEquals(edited.normalized(), ChordProBacking.stylesIn(saved).single())
+        assertEquals(listOf("{x_campfire_future: 1}"), ChordProBacking.linesBesideStyles(saved))
+        assertTrue(saved.startsWith(text.lines().take(3).joinToString("\n")))
     }
 
     @Test

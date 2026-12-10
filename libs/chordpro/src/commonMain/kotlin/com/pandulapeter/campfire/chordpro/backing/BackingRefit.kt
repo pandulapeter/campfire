@@ -15,7 +15,9 @@ internal object BackingRefit {
     fun style(style: BackingStyle, beats: Int, unit: Int): BackingStyle = style.copy(
         tracks = style.tracks.map { track ->
             val pattern = track.pattern as? BackingPattern.Steps ?: return@map track
-            val isDrum = track.kind?.isDrum ?: true
+            // A track of an instrument this version does not play is filled with holds, which keep a melodic step
+            // sounding as long as it did, and cost a drum nothing, its hits ignoring how long they last.
+            val isDrum = track.kind?.isDrum ?: false
             track.copy(pattern = BackingPattern.Steps(pattern.bars.map { bar -> bar(bar, style.beats, beats, isDrum) }))
         },
         beats = beats,

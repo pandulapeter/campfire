@@ -28,6 +28,7 @@ internal object BackingNormalization {
             beats = if (isReadableTime) style.beats else BackingStyle.DEFAULT_BEATS,
             unit = if (isReadableTime) style.unit else BackingStyle.DEFAULT_UNIT,
             swing = style.swing.coerceIn(BackingStyle.STRAIGHT, BackingStyle.MAX_SWING),
+            attributes = style.attributes.map { it.trim() }.filter { it.isNotEmpty() },
         )
     }
 

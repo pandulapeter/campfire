@@ -57,13 +57,13 @@ internal object BackingStyleLines {
         return (offset + time.start until offset + time.start + time.written.length) to (ChordProTime.parse(time.value) != null)
     }
 
-    /** The line opening [style], already normalized, in place of the one [written] was read from, if any. */
-    fun write(style: BackingStyle, written: Header?): String = line(
+    /** The line opening [style], already normalized, its other [BackingStyle.attributes] after the ones it reads. */
+    fun write(style: BackingStyle): String = line(
         listOfNotNull(
             nameAttribute(style.name),
             "$TIME=\"${style.beats}/${style.unit}\"",
             style.swing.takeIf { it != BackingStyle.STRAIGHT }?.let { "$SWING=\"${swingText(it)}\"" },
-        ) + written?.otherAttributes.orEmpty(),
+        ) + style.attributes,
     )
 
     /** The hundredths a `swing` [value] names (a decimal from 0 to 1, rounded), or straight where it names none. */

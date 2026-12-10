@@ -90,6 +90,22 @@ class SongBackingTextTest {
     }
 
     @Test
+    fun `a copy of a built in holding what this version cannot read is never saved by the id alone`() {
+        val song = text("{title: Song}", "{x_campfire_backing: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
+        val opened = SongBackingText.openedTextOf(song, builtIns, chart)
+        val later = opened.replace("time=\"4/4\"", "time=\"4/4\" humanize=\"0.2\"")
+        assertEquals(later, SongBackingText.savedTextOf(later, builtIns))
+    }
+
+    @Test
+    fun `a groove picked into a song keeps what this version cannot read`() {
+        val song = text("{title: Song}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}")
+        val later = folk.copy(attributes = listOf("humanize=\"0.2\""))
+        val picked = SongBackingText.withSectionGroove(song, environment = 0, choice = GrooveChoice(later, origin = null, description = null))
+        assertEquals(later.normalized(), BackingDraftReading(picked).grooveNamed("Folk"))
+    }
+
+    @Test
     fun `a song with no style is saved as it is`() {
         val song = text("{title: Song}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         assertEquals(song, SongBackingText.savedTextOf(song, builtIns))

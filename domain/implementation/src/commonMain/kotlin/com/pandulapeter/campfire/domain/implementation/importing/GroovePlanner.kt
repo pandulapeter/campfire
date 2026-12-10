@@ -77,6 +77,12 @@ internal object GroovePlanner {
         sourceFileName = file.name,
     )
 
-    /** The styles [groove] holds, normalized, or its text where it holds none. */
-    private fun identityOf(groove: Groove): Any = ChordProBacking.stylesIn(groove.text).map { it.normalized() }.ifEmpty { groove.text }
+    /**
+     * The styles [groove] holds, normalized, with every other line of its file, or its text where it holds none: two
+     * grooves differing only in what this version cannot read (an attribute, a step, a line of a later version) are two.
+     */
+    private fun identityOf(groove: Groove): Any = ChordProBacking.stylesIn(groove.text).map { it.normalized() }
+        .takeIf { it.isNotEmpty() }
+        ?.let { it to ChordProBacking.linesBesideStyles(groove.text) }
+        ?: groove.text
 }
