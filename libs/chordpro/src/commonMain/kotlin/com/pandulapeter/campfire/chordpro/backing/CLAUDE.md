@@ -45,8 +45,7 @@ body's start, and it splits no section wherever it stands.
   decimal from 0 to 1, `BackingStyle.swing` in hundredths), written after `time` only where the style swings; one that
   is no such number is straight. Which steps are the off-beats is the arranger's (`ui/backing`'s `swungStepsOf`). Any other attribute (a later version's), and a bare word among them, is
   `BackingStyle.attributes`, as written: every writer and every copy writes it back. The line is rewritten only for a
-  changed meter, swing, or attributes, or a rename; every value the writer writes is quoted. `{x_campfire_groove}` is no
-  part of the format yet, and nothing reads it.
+  changed meter, swing, or attributes, or a rename; every value the writer writes is quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track. Everything after the first `;` past the
   header is the track's attributes (`bass: R . 5 . ; octave="-1"`, `BackingTrack.attributes`): never steps, kept
