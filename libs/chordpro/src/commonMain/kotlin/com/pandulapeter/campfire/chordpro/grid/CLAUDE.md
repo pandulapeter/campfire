@@ -138,6 +138,8 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
   after a block's last line (before the next one's `{tempo}`), else before the first block's lead line.
 - A block split at a line: an environment ends before it (blank lines at the cut kept between, never doubled) and its
   end line ends the new one; a paragraph or heading is cut by the new start line, the new end after its last line.
+- A block merged into the one above follows on from its last line; the timing lines between stay where they stand.
+  Refused for a recall, a grid, notation, anything else between, or a paragraph that a stanza gap would end.
 - Lines added first go right after a start line (all its written lines) or heading, else before a paragraph's first
   line; any other after every written line of the one before. A blank line among them is kept only inside an
   environment: in a paragraph it would end the block. A line removed goes with every written line of it; a stanza gap

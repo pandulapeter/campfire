@@ -135,4 +135,39 @@ class ChordProBlockSectionsTest {
         assertNull(ChordProBlockSections.withBlockSplit(stanzas, block = 0, line = 4, environment = "chorus", label = null))
         assertNull(ChordProBlockSections.withBlockSplit(stanzas, block = 1, line = 1, environment = "chorus", label = null))
     }
+
+    private fun merged(text: String, block: Int) = ChordProBlockSections.withBlockMerged(text, block)?.text
+
+    @Test
+    fun `a block merged into the one above follows on from its last line and the tempo between stays put`() {
+        val two = text("{title: Song}", "{tempo: 90}", "", "{start_of_verse}", "One", "", "{end_of_verse}", "", "{tempo: 120}", "{start_of_chorus: Hook}", "", "Two", "", "Three", "{end_of_chorus}", "", "{chorus}")
+        val edit = ChordProBlockSections.withBlockMerged(two, block = 1)!!
+        assertEquals(text("{title: Song}", "{tempo: 90}", "", "{start_of_verse}", "One", "{tempo: 120}", "Two", "", "Three", "{end_of_verse}", "", "{chorus}"), edit.text)
+        assertEquals(listOf(0), edit.blocks)
+        assertEquals(listOf(90, 120), tempos(two).take(2))
+        assertEquals(listOf(90, 120), tempos(edit.text))
+    }
+
+    @Test
+    fun `a paragraph and an environment merge either way`() {
+        assertEquals(text("[G]One", "[C]Two", "Three"), merged(text("[G]One", "", "{start_of_chorus}", "[C]Two", "Three", "{end_of_chorus}"), block = 1))
+        assertEquals(text("{start_of_verse}", "One", "Two", "{end_of_verse}"), merged(text("{start_of_verse}", "One", "{end_of_verse}", "", "Two"), block = 1))
+        assertEquals("{comment: Verse}\r\nOne\r\nTwo", merged("{comment: Verse}\r\nOne\r\n\r\n{comment: Chorus}\r\nTwo", block = 1))
+    }
+
+    @Test
+    fun `an empty section merges into the one above and the one above can be empty`() {
+        assertEquals(text("{start_of_verse}", "One", "{end_of_verse}"), merged(text("{start_of_verse}", "One", "{end_of_verse}", "", "{start_of_chorus}", "", "{end_of_chorus}"), block = 1))
+        assertEquals(text("{start_of_verse}", "Two", "{end_of_verse}"), merged(text("{start_of_verse}", "{end_of_verse}", "{start_of_chorus}", "Two", "{end_of_chorus}"), block = 1))
+    }
+
+    @Test
+    fun `no merge with a recall a grid notation a paragraph gaining a gap or anything standing between`() {
+        assertNull(merged(stanzas, block = 1))
+        assertNull(merged(stanzas, block = 0))
+        assertNull(merged(text("{start_of_grid}", "| G |", "{end_of_grid}", "", "{start_of_verse}", "One", "{end_of_verse}"), block = 1))
+        assertNull(merged(text("{start_of_abc}", "X:1", "{end_of_abc}", "", "{start_of_verse}", "One", "{end_of_verse}"), block = 1))
+        assertNull(merged(text("One", "", "{start_of_verse}", "Two", "", "Three", "{end_of_verse}"), block = 1))
+        assertNull(merged(text("{start_of_verse}", "One", "{end_of_verse}", "{image: a.png}", "{start_of_verse}", "Two", "{end_of_verse}"), block = 1))
+    }
 }

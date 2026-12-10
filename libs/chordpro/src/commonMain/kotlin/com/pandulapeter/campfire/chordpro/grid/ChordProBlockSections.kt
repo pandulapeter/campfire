@@ -68,6 +68,35 @@ public object ChordProBlockSections {
         return SongBlockEdit(ChordProLines.joinLines(written, text), blocks = listOf(block + 1))
     }
 
+    /**
+     * [text] with the block [block] merged into the block right above it: its lines appended to that block's as lines
+     * that follow on (no blank line between), its start and end lines (or heading) taken out, the `{tempo}` and `{time}`
+     * lines between the two left where they stand. Null unless both are lyric sections holding no grid, nothing else
+     * stands between them, and, where the one above is a paragraph or a Campfire 3 heading (which a blank line ends),
+     * the merged block holds no stanza gap.
+     */
+    public fun withBlockMerged(text: String, block: Int): SongBlockEdit? {
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val (above, below) = listOf(blocks.getOrNull(block - 1), blocks.getOrNull(block)).map { found ->
+            found?.takeIf { it.isLyricSection && it.recall == null && it.grids.isEmpty() } ?: return null
+        }
+        val lines = ChordProLines.splitLines(text)
+        val between = lines.subList(above.lastLine + 1, below.firstLine)
+        if (between.any { it.isNotBlank() && ChordProSectionTimings.kindOf(it) == null }) return null
+        val opening = ChordProSongBlocks.openingLineOf(text, below)
+        val hasEnd = below.environment != null && ChordProSongBlocks.isEndLine(lines[below.lastLine])
+        val content = lines.subList(below.firstLine, ChordProSongBlocks.startLineOf(text, below)) +
+            lines.subList(opening, if (hasEnd) below.lastLine else below.lastLine + 1)
+        val joined = content.dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }
+        if (above.environment == null && joined.any { it.isBlank() }) return null
+        val aboveEnds = above.environment != null && ChordProSongBlocks.isEndLine(lines[above.lastLine])
+        val aboveLast = if (aboveEnds) above.lastLine - 1 else above.lastLine
+        val aboveLines = lines.subList(0, aboveLast + 1).dropLastWhile { it.isBlank() }
+        val written = aboveLines + between.filter { it.isNotBlank() } + joined + listOfNotNull(lines[above.lastLine].takeIf { aboveEnds }) +
+            lines.subList(below.lastLine + 1, lines.size)
+        return SongBlockEdit(ChordProLines.joinLines(written, text), blocks = listOf(block - 1))
+    }
+
     /** [lines] with [added] before the line [before], a blank line after them, and one before them where a line precedes. */
     internal fun withLinesBefore(lines: List<String>, before: Int, added: List<String>): List<String> {
         val leading = if (lines.getOrNull(before - 1)?.isNotBlank() == true) listOf("") else emptyList()
