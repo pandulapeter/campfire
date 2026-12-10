@@ -66,7 +66,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 - `ChordProSungBars` matches a section's chords to a play's changes, every pass (neighbours of one name merged on both
   sides; silence inside the grid a change), for display alone. A run the grid states more often than the lyrics is cut
   where a lyric line's first chord restates it, at the last statement opening a written row (a pass opens one) that
-  leaves one for each chord after it.
+  leaves one for each chord after it. The grid's last change, struck after its last bar's downbeat, may go unwritten (a
+  turnaround the next section writes) and is lit nowhere.
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
   unnamed paragraph's first line. Relabelling a grid renames the directives that found it; removing it removes them; a

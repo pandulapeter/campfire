@@ -55,6 +55,10 @@ public data class SungBars(val chords: List<SungChord>) {
  * A run the grid states more often than the lyrics write it is cut where a lyric line starts again on its chord: a verse
  * line restarting on `[D]` while the bars before it are still on D takes the D that opens a pass or a grid row (the
  * last such in the run that leaves a statement for each chord after it), and the chord before sounds up to there.
+ *
+ * A grid's last change, struck after the downbeat of its last bar, may be left unwritten over the lyrics: a turnaround
+ * into what follows, which songs write over the next section's first word. It is lit nowhere, the chord before ending
+ * where it starts. A whole bar is never one, so `| C | G |` is no grid for a line sung over C alone.
  */
 public object ChordProSungBars {
 
@@ -63,12 +67,15 @@ public object ChordProSungBars {
     /**
      * Each chord of [lines] (a section's lines, every piece of it in order; annotations and marks are no chords) with the
      * part of [bars] (a play's heard bars, every pass of it) it is heard over, or null where the two do not match one to
-     * one. A run of one chord written as often as the grid writes it pairs each with its own; one the grid states more
-     * often is first cut where a lyric line starts again on it; otherwise each chord takes the whole run (or piece).
+     * one, a turnaround ending the grid aside. A run of one chord written as often as the grid writes it pairs each with its
+     * own; one the grid states more often is first cut where a lyric line starts again on it; otherwise each chord takes
+     * the whole run (or piece).
      */
     public fun of(lines: List<ChordProLine>, bars: List<GridPlayedBar>): SungBars? {
         val sung = mergedRuns(lyricChordsOf(lines)) { it.name }
-        val heard = mergedRuns(changesOf(bars)) { it.name }
+        val heard = mergedRuns(changesOf(bars)) { it.name }.let { runs ->
+            if (runs.size == sung.size + 1 && runs.last().isTurnaroundOf(bars)) runs.dropLast(1) else runs
+        }
         if (sung.isEmpty() || sung.size != heard.size || sung.indices.any { sung[it].first().name != heard[it].first().name }) return null
         val chords = sung.indices.flatMap { index ->
             val written = sung[index]
@@ -139,6 +146,9 @@ public object ChordProSungBars {
         }
         return changes.dropWhile { it.name == NO_CHORD }.dropLastWhile { it.name == NO_CHORD }
     }
+
+    /** Whether this run is one change struck after the downbeat of [bars]' last bar, so its turnaround. */
+    private fun List<Change>.isTurnaroundOf(bars: List<GridPlayedBar>) = size == 1 && first().from.bar == bars.lastIndex && first().from.fraction > 0.0
 
     /** [items] in runs of one name, in order. */
     private fun <T> mergedRuns(items: List<T>, nameOf: (T) -> String): List<List<T>> {

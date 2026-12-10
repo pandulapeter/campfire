@@ -108,4 +108,18 @@ class ChordProSungBarsTest {
         val unsplit = assertNotNull(sungBars(grid + "[C]One [C]two [G]three"))
         assertEquals(listOf(listOf(0, 0, 0, 3), listOf(0, 1, 0, 3), listOf(0, 2, 3, 4)), unsplit.chords.map { it.named() })
     }
+
+    @Test
+    fun `a turnaround ending the grid may be left unwritten and lights nothing`() {
+        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| C | G . . D |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]two"))
+        assertEquals(SungBarPosition(1, 0.75), bars.chords[1].until)
+        assertNull(bars.chordAt(bar = 1, fraction = 0.8))
+        assertNotNull(sungBars("{start_of_grid: A}\n| C | G . . D |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]two [D]three"))
+    }
+
+    @Test
+    fun `a whole last bar or a change before the end is no turnaround`() {
+        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | G . . D | C |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]two [C]three"))
+    }
 }
