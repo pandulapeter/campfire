@@ -905,8 +905,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akkoorden uit het lied</string>
     <string name="chart_from_chords_bars_per_chord">Maten per akkoord</string>
-    <string name="chart_from_chords_fewer_bars">Minder maten voor %1$s</string>
-    <string name="chart_from_chords_more_bars">Meer maten voor %1$s</string>
+    <string name="chart_from_chords_shorter">%1$s korter</string>
+    <string name="chart_from_chords_longer">%1$s langer</string>
     <string name="chart_from_chords_show">Raster tonen in het lied</string>
     <string name="chart_from_chords_hidden">Uit: de maten blijven verborgen, en delen met dezelfde akkoorden delen ze.</string>
     <string name="chart_from_chords_shared">Gezongen over de maten van %1$s</string>

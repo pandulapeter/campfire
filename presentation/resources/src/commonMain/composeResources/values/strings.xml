@@ -912,8 +912,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Chart from chords</string>
     <string name="chart_from_chords_bars_per_chord">Bars per chord</string>
-    <string name="chart_from_chords_fewer_bars">Fewer bars of %1$s</string>
-    <string name="chart_from_chords_more_bars">More bars of %1$s</string>
+    <string name="chart_from_chords_shorter">Shorten %1$s</string>
+    <string name="chart_from_chords_longer">Lengthen %1$s</string>
     <string name="chart_from_chords_show">Show the chart in the song</string>
     <string name="chart_from_chords_hidden">Off, the bars stay hidden, and parts with the same chords share them.</string>
     <string name="chart_from_chords_shared">Sung over the bars of %1$s</string>

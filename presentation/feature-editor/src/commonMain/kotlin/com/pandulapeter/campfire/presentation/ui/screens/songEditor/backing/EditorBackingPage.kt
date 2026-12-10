@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -203,9 +204,14 @@ private fun ChartFromChordsHost(
     userPreferences: StateFlow<UserPreferences?>,
 ) {
     val preferences = userPreferences.collectAsStateWithLifecycle().value
+    val sections = backing.chartFromChords ?: return
+    val draft = backing.session.draft
+    // The song has no grid yet, so its chords are counted in the header's meter, which no line of the sheet changes.
+    val timeSignature = remember(sections) { draft.text.value?.let { draft.readingOf(it).timeSignature } ?: TimeSignature.COMMON_TIME }
     ChartFromChordsSheet(
-        sections = backing.chartFromChords ?: return,
+        sections = sections,
         notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
+        timeSignature = timeSignature,
         onCreate = backing::createChart,
         onDismiss = backing::skipChart,
     )

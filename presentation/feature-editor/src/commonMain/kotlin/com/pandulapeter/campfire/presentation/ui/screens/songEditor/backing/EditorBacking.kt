@@ -102,17 +102,17 @@ internal class EditorBacking(
     /**
      * Chart from chords' Create: [chart] above the song's first section, or, where [sungBy] names the sections (by their
      * index among the sheet's) each grid is sung over, the grids hidden, each before the first of its sections. One undo
-     * step of the field. [barsPerChord] only names the sheet's choice in the breadcrumb.
+     * step of the field. [beatsPerChord] only names the sheet's choice in the breadcrumb.
      */
-    fun createChart(chart: List<NewGridSection>, sungBy: List<List<Int>>?, barsPerChord: Int) {
+    fun createChart(chart: List<NewGridSection>, sungBy: List<List<Int>>?, beatsPerChord: Int) {
         val sections = chartFromChords ?: return
         chartFromChords = null
         if (chart.isEmpty()) return
         println(
             if (sungBy == null) {
-                "Chart from chords created shown: ${chart.size} sections, $barsPerChord bars per chord"
+                "Chart from chords created shown: ${chart.size} sections, $beatsPerChord beats per chord"
             } else {
-                "Chart from chords created hidden: ${chart.size} grids, ${sungBy.sumOf { it.size }} sections, $barsPerChord bars per chord"
+                "Chart from chords created hidden: ${chart.size} grids, ${sungBy.sumOf { it.size }} sections, $beatsPerChord beats per chord"
             },
         )
         session.draft.update { text ->

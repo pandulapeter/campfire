@@ -84,7 +84,7 @@ internal fun SungSectionBacking(
         onOwnBars = {
             val sections = ChordProOwnGrids.sharingChordsWith(reading.lyricSections, lyric)
             println("Backing part given bars of its own: ${sections.size} parts sung over them")
-            val grid = ChordProChartFromChords.sectionOf(label, lyric.lines.map { line -> line.map { ChartChord(name = it, bars = 1) } })
+            val grid = ChordProChartFromChords.sectionOf(label, lyric.lines.map { line -> line.map { ChartChord(name = it, beats = 1) } }, beatsPerBar = 1)
             changeText { current -> ChordProOwnGrids.withOwnGrids(current, listOf(OwnGrid(grid, sections))) }
             onOwnBars()
         },

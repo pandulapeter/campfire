@@ -905,8 +905,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akkordok a dalból</string>
     <string name="chart_from_chords_bars_per_chord">Ütem akkordonként</string>
-    <string name="chart_from_chords_fewer_bars">Kevesebb ütem: %1$s</string>
-    <string name="chart_from_chords_more_bars">Több ütem: %1$s</string>
+    <string name="chart_from_chords_shorter">Rövidebb: %1$s</string>
+    <string name="chart_from_chords_longer">Hosszabb: %1$s</string>
     <string name="chart_from_chords_show">A rács látszik a dalban</string>
     <string name="chart_from_chords_hidden">Kikapcsolva az ütemek rejtve maradnak, és az ugyanolyan akkordú részek közösen használják őket.</string>
     <string name="chart_from_chords_shared">%1$s ütemei kísérik</string>

@@ -950,8 +950,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Акорди з пісні</string>
     <string name="chart_from_chords_bars_per_chord">Тактів на акорд</string>
-    <string name="chart_from_chords_fewer_bars">Менше тактів для %1$s</string>
-    <string name="chart_from_chords_more_bars">Більше тактів для %1$s</string>
+    <string name="chart_from_chords_shorter">Скоротити %1$s</string>
+    <string name="chart_from_chords_longer">Подовжити %1$s</string>
     <string name="chart_from_chords_show">Показувати сітку в пісні</string>
     <string name="chart_from_chords_hidden">Якщо вимкнено, такти лишаються прихованими, а частини з тими самими акордами ділять їх.</string>
     <string name="chart_from_chords_shared">Співається на такти частини %1$s</string>

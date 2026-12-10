@@ -950,8 +950,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Acorduri din cântec</string>
     <string name="chart_from_chords_bars_per_chord">Măsuri pe acord</string>
-    <string name="chart_from_chords_fewer_bars">Mai puține măsuri pentru %1$s</string>
-    <string name="chart_from_chords_more_bars">Mai multe măsuri pentru %1$s</string>
+    <string name="chart_from_chords_shorter">Mai scurt pentru %1$s</string>
+    <string name="chart_from_chords_longer">Mai lung pentru %1$s</string>
     <string name="chart_from_chords_show">Afișează grila în cântec</string>
     <string name="chart_from_chords_hidden">Când e dezactivat, măsurile rămân ascunse, iar părțile cu aceleași acorduri le împart.</string>
     <string name="chart_from_chords_shared">Cântată peste măsurile din %1$s</string>

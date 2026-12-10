@@ -118,11 +118,13 @@ key leaves numbers nothing to count from.
   never in the address, `BrowserRoutes.validate` clearing it) the sheet opens once the draft has its first text, the
   player's own request (`EditorBacking.takeChartFromChordsRequest`, held in a `rememberSaveable`), nothing where the text
   has nothing to chart. The offer stays until the song has a grid. The button opens `ChartFromChordsSheet`: Show the chart in
-  the song (off), its sung sections, recalls included, each a switch, each line's chords with a bars stepper (1 to 8)
-  from bars per chord (1, 2, or 4). Create writes a hidden grid per chord sequence before its first section, every
+  the song (off), its sung sections, recalls included, each a switch, each line's chords with a length stepper (each beat
+  short of a bar, then 1 to 8 bars) from bars per chord (a beat, half a bar, 1, 2, or 4, as the meter has them:
+  `ChartFromChordsChoice.beatsPerChordChoices`), counted in the header's meter, a compound one's beats being its groups of
+  three (6/8 is two). Create writes a hidden grid per chord sequence before its first section, every
   section of it sung over it (`hiddenChartOf`, `openedTextWithHiddenChart`; a later one says whose bars it shares), or
   the shown chart above the first section; dismissing writes nothing. Breadcrumbs: the pane picked, the offer shown (once per editor), the sheet opened, its Show switch, bars per chord, a
-  section kept or left out, and a chord's bars stepped, then created (shown or hidden, with counts) or skipped.
+  section kept or left out, and a chord's length stepped, then created (shown or hidden, with counts) or skipped.
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no transport,
   menu, groove, tempo, or Chart heading, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),
   and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same whichever way the switch

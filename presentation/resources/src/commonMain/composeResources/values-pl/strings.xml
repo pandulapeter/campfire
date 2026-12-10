@@ -941,8 +941,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akordy z piosenki</string>
     <string name="chart_from_chords_bars_per_chord">Taktów na akord</string>
-    <string name="chart_from_chords_fewer_bars">Mniej taktów dla %1$s</string>
-    <string name="chart_from_chords_more_bars">Więcej taktów dla %1$s</string>
+    <string name="chart_from_chords_shorter">Skróć %1$s</string>
+    <string name="chart_from_chords_longer">Wydłuż %1$s</string>
     <string name="chart_from_chords_show">Pokaż siatkę w piosence</string>
     <string name="chart_from_chords_hidden">Gdy wyłączone, takty pozostają ukryte, a części o tych samych akordach je dzielą.</string>
     <string name="chart_from_chords_shared">Śpiewana na taktach części %1$s</string>

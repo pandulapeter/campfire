@@ -905,8 +905,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Acordes de la canción</string>
     <string name="chart_from_chords_bars_per_chord">Compases por acorde</string>
-    <string name="chart_from_chords_fewer_bars">Menos compases de %1$s</string>
-    <string name="chart_from_chords_more_bars">Más compases de %1$s</string>
+    <string name="chart_from_chords_shorter">Acortar %1$s</string>
+    <string name="chart_from_chords_longer">Alargar %1$s</string>
     <string name="chart_from_chords_show">Mostrar la cuadrícula en la canción</string>
     <string name="chart_from_chords_hidden">Desactivado, los compases quedan ocultos y las partes con los mismos acordes los comparten.</string>
     <string name="chart_from_chords_shared">Cantada sobre los compases de %1$s</string>

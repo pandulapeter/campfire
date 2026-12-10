@@ -949,8 +949,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">אקורדים מהשיר</string>
     <string name="chart_from_chords_bars_per_chord">תיבות לכל אקורד</string>
-    <string name="chart_from_chords_fewer_bars">פחות תיבות ל־%1$s</string>
-    <string name="chart_from_chords_more_bars">יותר תיבות ל־%1$s</string>
+    <string name="chart_from_chords_shorter">קיצור %1$s</string>
+    <string name="chart_from_chords_longer">הארכת %1$s</string>
     <string name="chart_from_chords_show">הצגת הגריד בשיר</string>
     <string name="chart_from_chords_hidden">כשהאפשרות כבויה, התיבות נשארות מוסתרות, וחלקים עם אותם אקורדים חולקים אותן.</string>
     <string name="chart_from_chords_shared">מושר על התיבות של %1$s</string>

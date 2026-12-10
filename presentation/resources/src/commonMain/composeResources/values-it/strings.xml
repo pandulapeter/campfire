@@ -905,8 +905,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Accordi dalla canzone</string>
     <string name="chart_from_chords_bars_per_chord">Battute per accordo</string>
-    <string name="chart_from_chords_fewer_bars">Meno battute di %1$s</string>
-    <string name="chart_from_chords_more_bars">Più battute di %1$s</string>
+    <string name="chart_from_chords_shorter">Accorcia %1$s</string>
+    <string name="chart_from_chords_longer">Allunga %1$s</string>
     <string name="chart_from_chords_show">Mostra la griglia nella canzone</string>
     <string name="chart_from_chords_hidden">Se disattivato, le battute restano nascoste e le parti con gli stessi accordi le condividono.</string>
     <string name="chart_from_chords_shared">Cantata sulle battute di %1$s</string>

@@ -71,12 +71,13 @@ internal class EditorBackingSavingTest {
     }
 
     @Test
-    fun `Chart from chords makes a section of each sung section and only Save writes them`() = runAppTest(
+    fun `Chart from chords makes a section of each sung section at half a bar a chord and only Save writes them`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to CHORDS_ONLY.encodeToByteArray()),
     ) {
         openEditBacking()
         openChartFromChords()
         tap(hasText(string(Res.string.chart_from_chords_show)) and inSheet)
+        tap(hasText("½") and hasClickAction() and inSheet)
         tap(hasText(string(Res.string.create)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -88,6 +89,7 @@ internal class EditorBackingSavingTest {
         val saved = songFile().readText()
         assertEquals(listOf(verse, chorus, chorus), ChordProGridSections.sectionsOf(saved).map { it.label }, saved)
         assertTrue(saved.indexOf("{start_of_grid") < saved.indexOf("{start_of_verse}"), "The chart is not above the song:\n$saved")
+        assertTrue("| G C |" in saved && "| D G |" in saved, "Two chords of half a bar do not share one:\n$saved")
     }
 
     @Test

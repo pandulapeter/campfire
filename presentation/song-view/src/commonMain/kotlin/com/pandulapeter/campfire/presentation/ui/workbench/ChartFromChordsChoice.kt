@@ -13,30 +13,54 @@ import com.pandulapeter.campfire.chordpro.grid.ChartChord
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.NewGridSection
 import com.pandulapeter.campfire.chordpro.grid.SungSection
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
- * What the Chart from chords sheet has been told: the bars every chord starts at ([barsPerChord]), the sections left out
- * ([leftOut], by their index among the sung ones), the chords stepped to bars of their own ([bars]), and whether the chart
- * is written above the song ([isShown]) or as hidden grids the sections are sung over.
+ * What the Chart from chords sheet has been told: the beats every chord starts at ([beatsPerChord]), the sections left out
+ * ([leftOut], by their index among the sung ones), the chords stepped to lengths of their own ([beats]), and whether the
+ * chart is written above the song ([isShown]) or as hidden grids the sections are sung over. Lengths are counted in the
+ * beats of a bar of [beatsPerBar] ([beatsPerBarOf]), so that a chord may last less than a bar: a beat, half a bar, or
+ * any beats short of one, then whole bars ([lengths]).
  */
 internal data class ChartFromChordsChoice(
-    val barsPerChord: Int = DEFAULT_BARS_PER_CHORD,
+    val beatsPerBar: Int,
+    val beatsPerChord: Int = DEFAULT_BARS_PER_CHORD * beatsPerBar,
     val leftOut: Set<Int> = emptySet(),
-    val bars: Map<ChordPlace, Int> = emptyMap(),
+    val beats: Map<ChordPlace, Int> = emptyMap(),
     val isShown: Boolean = false,
 ) {
 
     /** Where a chord stands in the sheet: its section's index among the sung ones, its line's, and its own on the line. */
     data class ChordPlace(val section: Int, val line: Int, val chord: Int)
 
-    /** The bars the chord at [place] lasts. */
-    fun barsOf(place: ChordPlace) = bars[place] ?: barsPerChord
+    /** The lengths a chord's stepper goes through, in beats: each beat short of a bar, then each bar up to [MAX_BARS]. */
+    val lengths: List<Int> = (1 until beatsPerBar) + (1..MAX_BARS).map { it * beatsPerBar }
 
-    /** Every chord at [barsPerChord] bars, each stepper starting there again. */
-    fun withBarsPerChord(barsPerChord: Int) = copy(barsPerChord = barsPerChord, bars = emptyMap())
+    /**
+     * The lengths every chord can start at, in beats: a beat where a bar holds more than one, half a bar where that is
+     * longer than a beat, then 1, 2, and 4 bars. A bar of three beats has no half, so 3/4 offers a beat; 6/8, felt in two, offers half a bar.
+     */
+    val beatsPerChordChoices: List<Int> =
+        listOfNotNull(1.takeIf { beatsPerBar > 1 }, (beatsPerBar / 2).takeIf { beatsPerBar > 2 && beatsPerBar % 2 == 0 }) +
+            STARTING_BARS.map { it * beatsPerBar }
 
-    /** The chord at [place] lasting [bars] bars, held to [BAR_RANGE]. */
-    fun withBars(place: ChordPlace, bars: Int) = copy(bars = this.bars + (place to bars.coerceIn(BAR_RANGE)))
+    /** The beats the chord at [place] lasts. */
+    fun beatsOf(place: ChordPlace) = beats[place] ?: beatsPerChord
+
+    /** Every chord at [beatsPerChord] beats, each stepper starting there again. */
+    fun withBeatsPerChord(beatsPerChord: Int) = copy(beatsPerChord = beatsPerChord, beats = emptyMap())
+
+    /** The chord at [place] lasting [steps] of [lengths] more (fewer, where negative) than it does, held to them. */
+    fun withStepped(place: ChordPlace, steps: Int): ChartFromChordsChoice {
+        val index = lengths.indexOfFirst { it >= beatsOf(place) }.takeIf { it >= 0 } ?: lengths.lastIndex
+        return copy(beats = beats + (place to lengths[(index + steps).coerceIn(lengths.indices)]))
+    }
+
+    /** Whether the chord at [place] can be stepped shorter. */
+    fun canShorten(place: ChordPlace) = beatsOf(place) > lengths.first()
+
+    /** Whether the chord at [place] can be stepped longer. */
+    fun canLengthen(place: ChordPlace) = beatsOf(place) < lengths.last()
 
     /** The section [index] kept in the chart where [isIncluded], else left out. */
     fun withSection(index: Int, isIncluded: Boolean) = copy(leftOut = if (isIncluded) leftOut - index else leftOut + index)
@@ -69,20 +93,27 @@ internal data class ChartFromChordsChoice(
 
     private fun sectionOf(sections: List<SungSection>, index: Int, labelOf: (index: Int) -> String?): NewGridSection {
         val lines = sections[index].lines.mapIndexed { line, chords ->
-            chords.mapIndexed { chord, name -> ChartChord(name = name, bars = barsOf(ChordPlace(index, line, chord))) }
+            chords.mapIndexed { chord, name -> ChartChord(name = name, beats = beatsOf(ChordPlace(index, line, chord))) }
         }
-        return ChordProChartFromChords.sectionOf(labelOf(index), lines)
+        return ChordProChartFromChords.sectionOf(labelOf(index), lines, beatsPerBar)
     }
 
     companion object {
 
-        /** The choices of bars per chord the sheet offers. */
-        val BARS_PER_CHORD = listOf(1, 2, 4)
+        /** The bars every chord can start at, besides those shorter than a bar. */
+        private val STARTING_BARS = listOf(1, 2, 4)
 
         /** A lyric line is most often two or four bars of one or two chords. */
         const val DEFAULT_BARS_PER_CHORD = 2
 
-        /** The bars a chord's stepper goes between. */
-        val BAR_RANGE = 1..8
+        /** The most bars a chord's stepper goes to. */
+        const val MAX_BARS = 8
+
+        /**
+         * The beats a chord's length is counted in for a bar of [timeSignature]: its beats, but a compound meter's groups of
+         * three (6/8 is two beats, 12/8 four), so that half a bar of 6/8 is a dotted quarter, never three eighths of
+         * the six counted alone.
+         */
+        fun beatsPerBarOf(timeSignature: TimeSignature) = if (timeSignature.isCompound) timeSignature.beats / 3 else timeSignature.beats
     }
 }

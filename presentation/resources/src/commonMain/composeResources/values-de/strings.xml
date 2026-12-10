@@ -905,8 +905,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akkorde aus dem Lied</string>
     <string name="chart_from_chords_bars_per_chord">Takte pro Akkord</string>
-    <string name="chart_from_chords_fewer_bars">Weniger Takte für %1$s</string>
-    <string name="chart_from_chords_more_bars">Mehr Takte für %1$s</string>
+    <string name="chart_from_chords_shorter">%1$s kürzer</string>
+    <string name="chart_from_chords_longer">%1$s länger</string>
     <string name="chart_from_chords_show">Raster im Lied anzeigen</string>
     <string name="chart_from_chords_hidden">Aus: Die Takte bleiben verborgen, und Teile mit denselben Akkorden teilen sie sich.</string>
     <string name="chart_from_chords_shared">Gesungen über die Takte von %1$s</string>

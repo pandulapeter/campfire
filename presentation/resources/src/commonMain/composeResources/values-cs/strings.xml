@@ -946,8 +946,8 @@
          grids the parts are sung over. -->
     <string name="chart_from_chords">Akordy z písně</string>
     <string name="chart_from_chords_bars_per_chord">Taktů na akord</string>
-    <string name="chart_from_chords_fewer_bars">Méně taktů pro %1$s</string>
-    <string name="chart_from_chords_more_bars">Více taktů pro %1$s</string>
+    <string name="chart_from_chords_shorter">Zkrátit %1$s</string>
+    <string name="chart_from_chords_longer">Prodloužit %1$s</string>
     <string name="chart_from_chords_show">Zobrazit mřížku v písni</string>
     <string name="chart_from_chords_hidden">Když je vypnuto, takty zůstanou skryté a části se stejnými akordy je sdílejí.</string>
     <string name="chart_from_chords_shared">Zpívá se na takty části %1$s</string>

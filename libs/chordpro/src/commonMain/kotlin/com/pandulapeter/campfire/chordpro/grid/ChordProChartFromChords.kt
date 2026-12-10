@@ -25,6 +25,11 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
  * line kept as a bar of its own, never merged with the one before, since the line it starts is where a player looks for
  * it; annotations and a chord row's marks (`x2`, `|`) are no chords. Lyrics lines only: a grid or a tab already says its
  * bars.
+ *
+ * A chord lasts whole beats, so a bar may hold several: a line's chords are packed into bars in order, each line starting
+ * a bar of its own, and the last chord of a line that ends inside a bar fills the rest of it, so a row never ends in half
+ * a bar nor carries its last beats into the next line's row. What a beat is stays the caller's (in 6/8 most often a
+ * dotted quarter, two to the bar), as this module knows no meter.
  */
 public object ChordProChartFromChords {
 
@@ -62,18 +67,45 @@ public object ChordProChartFromChords {
         return sections.filter { it.lines.isNotEmpty() }
     }
 
-    /** The chords of each line of [section], every chord [barsPerChord] bars long (at least one). */
-    public fun chordsOf(section: SungSection, barsPerChord: Int): List<List<ChartChord>> =
-        section.lines.map { line -> line.map { ChartChord(name = it, bars = barsPerChord.coerceAtLeast(1)) } }
+    /** The chords of each line of [section], every chord [beatsPerChord] beats long (at least one). */
+    public fun chordsOf(section: SungSection, beatsPerChord: Int): List<List<ChartChord>> =
+        section.lines.map { line -> line.map { ChartChord(name = it, beats = beatsPerChord.coerceAtLeast(1)) } }
 
     /**
-     * The section of a chart named [label] whose rows are [lines], each chord its bars (the chord written in each, so that
-     * every bar reads alone); a line of no bar takes no row.
+     * The section of a chart named [label] whose rows are [lines], their chords packed into bars of [beatsPerBar] beats
+     * ([barsOf]); a line of no beat takes no row.
      */
-    public fun sectionOf(label: String?, lines: List<List<ChartChord>>): NewGridSection {
-        val rows = lines.map { line -> line.flatMap { chord -> List(chord.bars.coerceAtLeast(0)) { listOf(listOf(chord.name)) } } }
-            .filter { it.isNotEmpty() }
+    public fun sectionOf(label: String?, lines: List<List<ChartChord>>, beatsPerBar: Int): NewGridSection {
+        val rows = lines.map { barsOf(it, beatsPerBar.coerceAtLeast(1)) }.filter { it.isNotEmpty() }
         return NewGridSection(label = label, bars = rows.flatten(), rows = rows.map { it.size })
+    }
+
+    /**
+     * The bars of a line of [chords], each [beatsPerBar] beats long, its last chord lasting to the end of its bar. A chord
+     * is written in every bar it sounds in, so that every bar reads alone. A bar whose chords last alike is a cell of each
+     * (`| C |`, `| C G |`); any other is a cell of each beat, a chord held over the beats after its own (`| C . . G |`), so
+     * that no bar holds fewer cells than beats with a chord held over several of them, which the backing would read as a
+     * bar cut short.
+     */
+    internal fun barsOf(chords: List<ChartChord>, beatsPerBar: Int): List<List<List<String>>> {
+        val sounding = chords.filter { it.beats > 0 }
+        val total = sounding.sumOf { it.beats }
+        if (total == 0) return emptyList()
+        val filled = (total + beatsPerBar - 1) / beatsPerBar * beatsPerBar
+        // Each beat of the line, the chord sounding on it and whether it is struck there.
+        val beats = sounding.flatMapIndexed { index, chord ->
+            val beats = if (index == sounding.lastIndex) chord.beats + filled - total else chord.beats
+            List(beats) { beat -> chord.name to (beat == 0) }
+        }
+        return beats.chunked(beatsPerBar).map { bar ->
+            val starts = bar.indices.filter { it == 0 || bar[it].second }
+            val lengths = (starts + bar.size).zipWithNext { start, end -> end - start }
+            if (lengths.distinct().size == 1) {
+                starts.map { listOf(bar[it].first) }
+            } else {
+                bar.indices.map { if (it in starts) listOf(bar[it].first) else emptyList() }
+            }
+        }
     }
 
     /**

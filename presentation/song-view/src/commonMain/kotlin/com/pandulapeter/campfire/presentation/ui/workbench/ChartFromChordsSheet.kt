@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.NewGridSection
 import com.pandulapeter.campfire.chordpro.grid.SungSection
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -42,14 +43,15 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_bars_per_chord
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords_fewer_bars
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_hidden
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords_more_bars
+import com.pandulapeter.campfire.presentation.resources.chart_from_chords_longer
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_shared
+import com.pandulapeter.campfire.presentation.resources.chart_from_chords_shorter
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_show
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_subtract
+import com.pandulapeter.campfire.presentation.resources.song_details_grid_beats
 import com.pandulapeter.campfire.presentation.ui.chords.model.shownChordName
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -70,28 +72,32 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Chart from chords, what the editor's Visual pane offers once on a song with chords but no grid: Show the chart in the song (off by
  * default), then the song's [sections] in the order they are sung, each named as the song names it and with a switch to
- * leave it out, its lines' chords under it, each with a stepper of its bars, which start at the bars per chord picked for
- * the whole sheet (1, 2, or 4). Off, the sections of one chord sequence share one hidden grid, so a section repeating an
+ * leave it out, its lines' chords under it, each with a stepper of its length, which starts at the bars per chord picked for
+ * the whole sheet (a beat, half a bar, 1, 2, or 4: [ChartFromChordsChoice.beatsPerChordChoices]), counted in the beats of
+ * [timeSignature] ([ChartFromChordsChoice.beatsPerBarOf]), so that a chord may last less than a bar. Off, the sections of one chord sequence share one hidden grid, so a section repeating an
  * earlier one's chords says so instead of offering steppers of its own. Create, in the header, hands over the chart: shown,
  * its sections ([ChartFromChordsChoice.chartOf]) and no `sungBy`; hidden, a grid per sequence and the sections each is
  * sung over by ([ChartFromChordsChoice.hiddenChartOf]). Only the header is pinned, the rest scrolls.
  *
  * @param notation The reader's notation, which the chords are shown in; they are written as the song writes them.
+ * @param timeSignature The song's, which a chord's beats are counted in.
  */
 @Composable
 fun ChartFromChordsSheet(
     sections: List<SungSection>,
     notation: ChordNotation,
-    onCreate: (chart: List<NewGridSection>, sungBy: List<List<Int>>?, barsPerChord: Int) -> Unit,
+    timeSignature: TimeSignature,
+    onCreate: (chart: List<NewGridSection>, sungBy: List<List<Int>>?, beatsPerChord: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var choice by remember(sections) { mutableStateOf(ChartFromChordsChoice()) }
+    val beatsPerBar = ChartFromChordsChoice.beatsPerBarOf(timeSignature)
+    var choice by remember(sections, beatsPerBar) { mutableStateOf(ChartFromChordsChoice(beatsPerBar)) }
     val names = sectionKindNames()
     val labels = remember(sections, names) { sections.map { sungSectionLabelOf(it, names) } }
     val titles = labels.mapIndexed { index, label -> label ?: stringResource(Res.string.backing_section_untitled, index + 1) }
     // Create is handed over once the sheet has slid away, so that it leaves as any sheet does rather than vanishing with
     // the offer it answers.
-    var created by remember(sections) { mutableStateOf<ChartFromChordsChoice?>(null) }
+    var created by remember(sections, beatsPerBar) { mutableStateOf<ChartFromChordsChoice?>(null) }
     CampfireBottomSheet(
         title = stringResource(Res.string.chart_from_chords),
         actions = { close ->
@@ -107,8 +113,8 @@ fun ChartFromChordsSheet(
             val answer = created
             when {
                 answer == null -> onDismiss()
-                answer.isShown -> onCreate(answer.chartOf(sections, labels::get), null, answer.barsPerChord)
-                else -> answer.hiddenChartOf(sections, titles::get).let { chart -> onCreate(chart.map { it.first }, chart.map { it.second }, answer.barsPerChord) }
+                answer.isShown -> onCreate(answer.chartOf(sections, labels::get), null, answer.beatsPerChord)
+                else -> answer.hiddenChartOf(sections, titles::get).let { chart -> onCreate(chart.map { it.first }, chart.map { it.second }, answer.beatsPerChord) }
             }
         },
     ) { contentPadding ->
@@ -132,7 +138,7 @@ fun ChartFromChordsSheet(
                     choice = choice.copy(isShown = it)
                 },
             )
-            BarsPerChordChoice(barsPerChord = choice.barsPerChord, onPicked = { choice = choice.withBarsPerChord(it) })
+            BarsPerChordChoice(choice = choice, onPicked = { choice = choice.withBeatsPerChord(it) })
             val sharedWith = if (choice.isShown) emptyMap() else choice.sharedWithOf(sections)
             sections.forEachIndexed { index, section ->
                 ChartFromChordsSection(
@@ -149,12 +155,12 @@ fun ChartFromChordsSheet(
     }
 }
 
-/** The bars every chord starts at, as chips: 1, 2, or 4. */
+/** The length every chord starts at, as chips: a beat, half a bar, 1, 2, or 4 bars, as the bar allows. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BarsPerChordChoice(
-    barsPerChord: Int,
-    onPicked: (Int) -> Unit,
+    choice: ChartFromChordsChoice,
+    onPicked: (beats: Int) -> Unit,
 ) = Column {
     SettingsSectionTitle(text = stringResource(Res.string.chart_from_chords_bars_per_chord))
     FlowRow(
@@ -162,18 +168,18 @@ private fun BarsPerChordChoice(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ChartFromChordsChoice.BARS_PER_CHORD.forEach { bars ->
+        choice.beatsPerChordChoices.forEach { beats ->
             SelectableChip(
-                isSelected = bars == barsPerChord,
+                isSelected = beats == choice.beatsPerChord,
                 role = Role.RadioButton,
                 onClick = {
-                    if (bars != barsPerChord) {
-                        println("Chart from chords: bars per chord picked")
-                        onPicked(bars)
+                    if (beats != choice.beatsPerChord) {
+                        println("Chart from chords: $beats beats per chord picked, ${choice.beatsPerBar} to the bar")
+                        onPicked(beats)
                     }
                 },
             ) { contentColor ->
-                Text(text = bars.toString(), style = MaterialTheme.typography.labelLarge, color = contentColor)
+                Text(text = chordLengthTextOf(beats, choice.beatsPerBar), style = MaterialTheme.typography.labelLarge, color = contentColor)
             }
         }
     }
@@ -218,13 +224,16 @@ private fun ChartFromChordsSection(
                 ) {
                     chords.forEachIndexed { chord, name ->
                         val place = ChartFromChordsChoice.ChordPlace(section = index, line = line, chord = chord)
-                        ChordBars(
+                        ChordLength(
                             name = shownChordName(name, notation),
-                            bars = choice.barsOf(place),
-                            isDefault = choice.barsOf(place) == choice.barsPerChord,
-                            onBarsChanged = {
-                                println("Chart from chords: a chord's bars stepped")
-                                onChoiceChanged(choice.withBars(place, it))
+                            beats = choice.beatsOf(place),
+                            beatsPerBar = choice.beatsPerBar,
+                            isDefault = choice.beatsOf(place) == choice.beatsPerChord,
+                            canShorten = choice.canShorten(place),
+                            canLengthen = choice.canLengthen(place),
+                            onStepped = { steps ->
+                                println("Chart from chords: a chord's length stepped")
+                                onChoiceChanged(choice.withStepped(place, steps))
                             },
                         )
                     }
@@ -234,32 +243,43 @@ private fun ChartFromChordsSection(
     }
 }
 
-/** A chord of a line, named, and the stepper of the bars it lasts. */
+/**
+ * A chord of a line, named, and the stepper of the length it lasts, shown as bars or a share of one
+ * ([chordLengthTextOf]) and read out as bars or beats.
+ */
 @Composable
-private fun ChordBars(
+private fun ChordLength(
     name: String,
-    bars: Int,
+    beats: Int,
+    beatsPerBar: Int,
     isDefault: Boolean,
-    onBarsChanged: (Int) -> Unit,
+    canShorten: Boolean,
+    canLengthen: Boolean,
+    onStepped: (steps: Int) -> Unit,
 ) = Row(verticalAlignment = Alignment.CenterVertically) {
     Text(
         modifier = Modifier.widthIn(min = 40.dp).padding(end = 8.dp),
         text = name,
         style = nameStyle(name, MaterialTheme.typography.titleMedium),
     )
+    val bars = beats / beatsPerBar
     Stepper(
-        value = bars.toString(),
-        valueDescription = pluralTextResource(Res.plurals.backing_count_in_bars, bars, bars.toString()),
+        value = chordLengthTextOf(beats, beatsPerBar),
+        valueDescription = if (beats % beatsPerBar == 0) {
+            pluralTextResource(Res.plurals.backing_count_in_bars, bars, bars.toString())
+        } else {
+            pluralTextResource(Res.plurals.song_details_grid_beats, beats, beats.toString())
+        },
         height = 40.dp,
         isDefault = isDefault,
         decreaseIcon = painterResource(Res.drawable.ic_subtract),
-        decreaseLabel = textResource(Res.string.chart_from_chords_fewer_bars, name),
-        canDecrease = bars > ChartFromChordsChoice.BAR_RANGE.first,
-        onDecrease = { onBarsChanged(bars - 1) },
+        decreaseLabel = textResource(Res.string.chart_from_chords_shorter, name),
+        canDecrease = canShorten,
+        onDecrease = { onStepped(-1) },
         increaseIcon = painterResource(Res.drawable.ic_add),
-        increaseLabel = textResource(Res.string.chart_from_chords_more_bars, name),
-        canIncrease = bars < ChartFromChordsChoice.BAR_RANGE.last,
-        onIncrease = { onBarsChanged(bars + 1) },
+        increaseLabel = textResource(Res.string.chart_from_chords_longer, name),
+        canIncrease = canLengthen,
+        onIncrease = { onStepped(1) },
         resetLabel = null,
         onReset = null,
     )

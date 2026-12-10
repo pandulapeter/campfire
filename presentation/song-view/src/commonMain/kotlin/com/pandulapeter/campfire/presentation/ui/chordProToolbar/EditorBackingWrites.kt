@@ -31,7 +31,11 @@ import com.pandulapeter.campfire.presentation.ui.sections.sungSectionLabelOf
  */
 internal fun chartFromChordsOf(text: String, offset: Int, names: Map<SectionKind, String>): String? {
     val at = ChordProChartFromChords.sectionAt(text, offset) ?: return null
-    val section = ChordProChartFromChords.sectionOf(sungSectionLabelOf(at.section, names), ChordProChartFromChords.chordsOf(at.section, barsPerChord = 1))
+    val section = ChordProChartFromChords.sectionOf(
+        label = sungSectionLabelOf(at.section, names),
+        lines = ChordProChartFromChords.chordsOf(at.section, beatsPerChord = 1),
+        beatsPerBar = 1,
+    )
     return ChordProGridSections.withChartInserted(text, at.line, listOf(section))
 }
 
