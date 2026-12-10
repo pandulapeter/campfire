@@ -1,0 +1,113 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_chord
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.pickerChord
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlin.test.Test
+
+/** A chord being dragged along a line of the editor's Visual pane is let go where the line changes under it. */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorVisualChordDragTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+
+    @Test
+    fun `an Undo that takes away the chord being dragged lets it go`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openVisual()
+        val line = hasContentDescription(VERSE_LINE)
+        // A second chord is added over the second word.
+        onNode(line).performTouchInput { click(Offset(ADDED_AT, CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_chord)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(pickerChord("C") and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val twoChords = SemanticsMatcher("two chords") { node -> node.config.toString().count { it == '[' } >= 2 && "Paper" in node.config.toString() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(twoChords).fetchSemanticsNodes().isNotEmpty() }
+
+        // It is lifted and held, and Undo takes it away meanwhile.
+        onNode(twoChords).performTouchInput {
+            down(Offset(ADDED_AT + 2f, CHORD_INSET))
+            (1..DRAG_STEPS).forEach { step -> moveTo(Offset(ADDED_AT + 2f + DRAG_DISTANCE * step / DRAG_STEPS, CHORD_INSET)) }
+        }
+        waitForIdle()
+        onAllNodes(isRoot()).fetchSemanticsNodes().indices.forEach { root ->
+            onAllNodes(isRoot())[root].performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(line).fetchSemanticsNodes().isNotEmpty() }
+        onNode(line).performTouchInput { up() }
+        waitForIdle()
+        onNode(line).assertExists("The line was moved by a drop after Undo took its chord away.")
+    }
+
+    private fun AppTestScope.openVisual() {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+        // A song with chords and no grid is offered Chart from chords first.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val CHORD_INSET = 4f
+        
+        /** Over the verse's second word, well inside its words at any font. */
+        const val ADDED_AT = 60f
+        const val DRAG_DISTANCE = 40f
+        const val DRAG_STEPS = 10
+        const val TITLE = "Campfire visual chord drag test"
+        const val SONG_PATH = "songs/campfire_tests-editor_visual_chord_drag.cho"
+        const val VERSE_LINE = "[G]Paper boat on the river"
+        val SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_verse}
+            $VERSE_LINE
+            {end_of_verse}
+
+        """.trimIndent()
+    }
+}

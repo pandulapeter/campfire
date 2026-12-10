@@ -89,6 +89,9 @@ internal fun VisualLyricLine(
     val hapticFeedback = LocalHapticFeedback.current
     val slop = with(LocalDensity.current) { CHORD_SLOP.toPx() }
     var dragged by remember { mutableStateOf<DraggedChord?>(null) }
+    // A drag is of the line it started on: one the line changed under (an undo) is let go, its chord's index now naming
+    // another chord or none.
+    val lifted = dragged?.takeIf { it.lyrics == drawn }
     val currentLyrics by rememberUpdatedState(drawn)
     val currentLine by rememberUpdatedState(line.line)
     val currentAreWordsEditable by rememberUpdatedState(areWordsEditable)
@@ -119,14 +122,14 @@ internal fun VisualLyricLine(
                             }
                         },
                         onDragStarted = { chord ->
-                            dragged = placement.boundsOf(chord)?.let { DraggedChord(chord, it.topLeft, 0f) }
+                            dragged = placement.boundsOf(chord)?.let { DraggedChord(chord, it.topLeft, 0f, currentLyrics) }
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                         },
                         onDrag = { distance -> dragged = dragged?.copy(distance = distance) },
                         onDrop = { distance ->
                             val chord = dragged
                             dragged = null
-                            if (chord != null && distance != null) {
+                            if (chord != null && distance != null && chord.lyrics == currentLyrics) {
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                 droppedChordOf(placement, currentLyrics, chord, distance)?.let { (bracket, position) -> currentOnChordMoved(bracket, position) }
                             }
@@ -143,11 +146,11 @@ internal fun VisualLyricLine(
             textMeasurements = styles.measurements,
             sung = sung,
             placement = placement,
-            liftedChord = dragged?.index,
+            liftedChord = lifted?.index,
             emptyChordRowHeight = styles.chordRowHeight,
             field = field,
         )
-        dragged?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
+        lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
     }
 }
 
@@ -173,8 +176,11 @@ private fun DraggedChordName(name: String, chord: DraggedChord, styles: VisualLi
     color = LocalSecondAccentColor.current,
 )
 
-/** The chord at [index] of a line being dragged, drawn at [origin] at rest, [distance] along its row so far. */
-private data class DraggedChord(val index: Int, val origin: Offset, val distance: Float)
+/**
+ * The chord at [index] of a line being dragged, drawn at [origin] at rest, [distance] along its row so far, the line
+ * being [lyrics] as it started.
+ */
+private data class DraggedChord(val index: Int, val origin: Offset, val distance: Float, val lyrics: ChordProLine.Lyrics)
 
 /** How far past its name a chord can be grabbed, so a short one (`A`) is no target smaller than a finger. */
 private val CHORD_SLOP = 12.dp
