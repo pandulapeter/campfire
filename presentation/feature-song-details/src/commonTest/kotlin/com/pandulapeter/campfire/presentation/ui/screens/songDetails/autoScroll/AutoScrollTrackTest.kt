@@ -61,6 +61,14 @@ internal class AutoScrollTrackTest {
     }
 
     @Test
+    fun `the lead-in plays the lines from the first one to the reading line - none where the first starts below it`() {
+        // A title of no played line above lines of 100 and 200 pixels: 100 pixels at 25 a second, then 50 at 50 a second.
+        val track = trackOf(tops = listOf(0, 60, 160), bottoms = listOf(60, 160, 360), playedLines = listOf(0, 1, 1))!!
+        assertEquals(5.0, track.leadInSeconds(readingLine = 210f, secondsPerLine = 4.0))
+        assertEquals(0.0, track.leadInSeconds(readingLine = 40f, secondsPerLine = 4.0))
+    }
+
+    @Test
     fun `a song with no line to play has no track`() {
         assertNull(trackOf(tops = listOf(0), bottoms = listOf(100), playedLines = listOf(0)))
         assertNull(AutoScrollTrack.of(SongRows()))

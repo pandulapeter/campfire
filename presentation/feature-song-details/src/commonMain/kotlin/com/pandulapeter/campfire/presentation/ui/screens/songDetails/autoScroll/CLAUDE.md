@@ -42,6 +42,10 @@ the next share a height, so any motion takes away what is still to be read.
 - **With the Metronome feature off too**, which draws no line for a change: the song is still played by it, so the pace
   follows the changes the layout joined over (`SongLyricsModel.joinedTimings`), each from the section after it, since a
   change inside a section then cuts no line to change at.
+- **A lead-in**: started at its top, the song holds still while the lines from its first to the reading line are played
+  at its pace (`AutoScrollTrack.leadInSeconds`, tested), so nothing moves before it is read and a written intro is
+  waited out; the countdown counts it, a pause under a sheet keeps its place, a song a setlist plays on to gets one,
+  and anything moving the song ends it. No setting: a drag or a pedal skips it. Breadcrumb: `Auto scroll: held for the lead-in`.
 - **The speed is a share of that pace**, per song (percent, 25–400, synced, none stored at 100), on a logarithmic slider
   faster downwards, its middle the song's own pace. Written once a drag ends; the dragged value plays meanwhile and
   holds until the store says the same. Read only mode writes it too (a device preference); an import preview never

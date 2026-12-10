@@ -30,6 +30,8 @@ internal class AutoScrollTrack private constructor(
     private val spans: IntArray,
     private val playedLines: IntArray,
     private val weights: DoubleArray,
+    /** Where the first line that takes a moment to play starts, which a lead-in plays the song from. */
+    private val firstLineTop: Int,
     /**
      * How many lines of the song take a moment to play, each counted as long as its stretch plays it against a line of
      * the song's opening: what a duration of the whole song is shared out over.
@@ -56,6 +58,13 @@ internal class AutoScrollTrack private constructor(
         }
         return seconds
     }
+
+    /**
+     * How long the lead-in takes, each line of the song's opening taking [secondsPerLine]: the lines between the song's
+     * first and the reading line ([readingLine]) of the song at its top, which scrolling would carry away before they are
+     * read, played while the song holds still. None where the first line already starts at the reading line or below it.
+     */
+    fun leadInSeconds(readingLine: Float, secondsPerLine: Double) = secondsBetween(from = firstLineTop.toFloat(), to = readingLine, secondsPerLine = secondsPerLine)
 
     private fun speedOf(index: Int, secondsPerLine: Double): Double {
         val lines = playedLines[index]
@@ -87,6 +96,7 @@ internal class AutoScrollTrack private constructor(
                 spans = spans,
                 playedLines = playedLines,
                 weights = weights,
+                firstLineTop = tops[tops.indices.first { playedLines[it] > 0 }],
                 lineCount = tops.indices.sumOf { playedLines[it] * weights[it] },
                 averageLineSpan = playedSpan.toDouble() / playedLineCount,
             )

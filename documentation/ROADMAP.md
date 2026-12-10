@@ -25,11 +25,6 @@ What's planned for Campfire, grouped by area.
 - **Tabs played**: a tab heard on its own instrument where its bars are written evenly enough to read their rhythm (a
   bar that is not stays silent), at its place in the song when its file asks, or looped by itself to practice a
   picking pattern; the note heard lit. Plan: [tab-playback.md](plans/tab-playback.md)
-- **A lead-in before auto scroll**: a song started from its top holds still while the lines above the reading line
-  are played at its pace, so nothing moves before it is read and a written intro is waited out; the countdown includes
-  the hold and the button shows playing throughout, so it never looks stuck. It works from the song's pace and needs no
-  setting; an extra lead-in per song only if the hold proves too short for unwritten intros
-  ([#17](https://github.com/pandulapeter/campfire/issues/17)).
 
 ## Short-term
 

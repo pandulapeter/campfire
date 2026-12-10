@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import kotlin.time.Duration
 
@@ -50,12 +51,26 @@ internal class SongAutoScroller(
      */
     fun remainingSeconds(speedPercent: Int): Double? {
         val currentTrack = track ?: return null
-        return currentTrack.secondsBetween(
+        val secondsPerLine = secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent)
+        val scrolling = currentTrack.secondsBetween(
             from = readingLineAt(scrollState.value).toFloat(),
             to = readingLineAt(scrollState.maxValue).toFloat(),
-            secondsPerLine = secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent),
+            secondsPerLine = secondsPerLine,
         )
+        val leadIn = leadInPlayed?.takeIf { scrollState.value == 0 }?.let { played ->
+            (currentTrack.leadInSeconds(readingLineAt(0).toFloat(), secondsPerLine) - secondsAt(played, speedPercent)).coerceAtLeast(0.0)
+        } ?: 0.0
+        return leadIn + scrolling
     }
+
+    /**
+     * How much of the lead-in has been played, in seconds of the song's own pace, while the song holds still at its top
+     * ([AutoScrollTrack.leadInSeconds]); null when none is being played. Kept in the song's own time rather than in
+     * pixels or seconds, so that a speed changed or a song laid out again while it holds goes on from the same moment of
+     * it, and kept here rather than in [play], so that a sheet that pauses playing does not start it over. State, since
+     * the countdown reads it.
+     */
+    private var leadInPlayed by mutableStateOf<Double?>(null)
 
     /**
      * Where the nudge being animated is headed, which the next one is counted from: two quick presses of a pedal are two
@@ -107,6 +122,11 @@ internal class SongAutoScroller(
      * first ([RowSnapFlingBehavior.isFollowingLayout]).
      */
     suspend fun play(speedPercent: () -> Int, holdsAtEnd: () -> Boolean) {
+        // Set before the first frame, so that the countdown counts the hold from the moment the button shows playing.
+        if (scrollState.value == 0 && leadInPlayed == null) {
+            leadInPlayed = 0.0
+            println("Auto scroll: held for the lead-in")
+        }
         var lastFrame = withFrameNanos { it }
         while (true) {
             val frame = withFrameNanos { it }
@@ -115,11 +135,32 @@ internal class SongAutoScroller(
             val currentTrack = track ?: continue
             if (!scrollState.canScrollForward) if (holdsAtEnd()) continue else return
             if (scrollState.isScrollInProgress || flingBehavior.isFollowingLayout) continue
-            val speed = currentTrack.speedAt(readingLineAt(scrollState.value).toFloat(), secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent()))
+            val secondsPerLine = secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent())
+            if (holdsForLeadIn(currentTrack, secondsPerLine, seconds, speedPercent())) continue
+            val speed = currentTrack.speedAt(readingLineAt(scrollState.value).toFloat(), secondsPerLine)
             scrollState.dispatchRawDelta(speed * seconds)
             flingBehavior.noteReaderMoved()
         }
     }
+
+    /**
+     * Plays [seconds] more of the lead-in at [speedPercent], answering whether the song is to hold still for it this frame.
+     * Moving the song by any other means than playing (a drag, a fling, a nudge) ends the lead-in: the reader has chosen
+     * where to read from.
+     */
+    private fun holdsForLeadIn(track: AutoScrollTrack, secondsPerLine: Double, seconds: Float, speedPercent: Int): Boolean {
+        val played = leadInPlayed ?: return false
+        val leadInSeconds = track.leadInSeconds(readingLineAt(0).toFloat(), secondsPerLine)
+        if (scrollState.value != 0 || secondsAt(played, speedPercent) >= leadInSeconds) {
+            leadInPlayed = null
+            return false
+        }
+        leadInPlayed = played + seconds.toDouble() * speedPercent / SongLayout.DEFAULT_AUTO_SCROLL_SPEED
+        return true
+    }
+
+    /** How long [ownSeconds] of the song's own pace take at [speedPercent] of it. */
+    private fun secondsAt(ownSeconds: Double, speedPercent: Int) = secondsPerLineAt(ownSeconds, speedPercent)
 
     /** Where the line being played is with the song scrolled to [scroll]. */
     private fun readingLineAt(scroll: Int) = flingBehavior.readingWindow.readingLine(scroll, scrollState.viewportSize)
