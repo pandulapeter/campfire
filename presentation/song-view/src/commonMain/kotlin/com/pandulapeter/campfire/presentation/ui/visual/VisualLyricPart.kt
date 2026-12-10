@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
+import com.pandulapeter.campfire.presentation.ui.chart.PART_HEAD_MAX_WIDTH
 import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
@@ -93,6 +94,7 @@ internal fun VisualLyricPart(
             else -> listOf(textResource(Res.string.backing_sung_over, gridTitle))
         },
         onEdit = { actions.onPartClicked(part.block) },
+        maxWidth = PART_HEAD_MAX_WIDTH,
     )
     val ordinal = backing?.ordinal
     val lines = part.songBlock.lines

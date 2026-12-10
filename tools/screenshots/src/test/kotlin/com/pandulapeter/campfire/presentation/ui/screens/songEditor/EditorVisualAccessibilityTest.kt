@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -90,6 +91,20 @@ internal class EditorVisualAccessibilityTest {
     }
 
     @Test
+    fun `the typed chord field keeps the keyboard after a root is picked at a desktop`() = runAccessibilityTest {
+        onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(width / 2f, CHORD_INSET)) }
+        val field = hasSetTextAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(chipNamed("E") and inSheet).performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** A chip whose name is [name], read without the direction isolates a chord's name is set in. */
+    private fun chipNamed(name: String) = SemanticsMatcher("named $name") { node ->
+        node.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text.filterNot { it in ISOLATES } == name } == true
+    }
+
+    @Test
     fun `a part's pencil is a full touch target`() = runAccessibilityTest {
         val verse = string(Res.string.song_editor_section_verse)
         val pencil = onNode(hasContentDescription(text(Res.string.backing_section_edit, verse)) and hasClickAction()).fetchSemanticsNode()
@@ -139,6 +154,7 @@ internal class EditorVisualAccessibilityTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
+        const val ISOLATES = "\u2066\u2067\u2068\u2069"
         const val TITLE = "Campfire visual accessibility test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_accessibility.cho"
         const val VERSE_LINE = "[G]Paper boat on the river"

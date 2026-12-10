@@ -14,7 +14,7 @@ workbench's `VisualSongHost`.
 
 - **The parts are the song's blocks in the order written** (`ChordProSongBlocks`, `ui/chart`'s `SongPart`): a block of
   grids is drawn as the chord lane's sections (one holding lyrics too as its grids, its words left to Text), any other
-  as a head over what it holds (`SongBlock.contents`). A head's title (`visualPartTitleOf`): a section's name, else its
+  as a head over what it holds (`SongBlock.contents`). A head is at most `PART_HEAD_MAX_WIDTH` wide, its pencil by its title. A head's title (`visualPartTitleOf`): a section's name, else its
   place ("Section 2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or
   text block what it is. With grids it also says what it is sung over, its times, and its groove.
 - **A hint** (`VisualHintCard`) stands above the first part until its close button, remembered per device

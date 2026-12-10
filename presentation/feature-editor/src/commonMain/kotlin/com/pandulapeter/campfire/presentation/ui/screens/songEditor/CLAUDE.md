@@ -50,8 +50,9 @@ key leaves numbers nothing to count from.
 
 ## Transposition, caret, and undo
 
-- The stepper rewrites the file text: no amount or reset; it shows the song's key, or `?`. Anything it can move (a
-  chord, a tune, a `{key}`) enables it; an `abc` tune moves through a `%%transpose` line it writes, updates, or removes.
+- The stepper rewrites the file text: no amount or reset; it shows the song's key, else the key its chords are in as a
+  `{key}` would name it (`rememberStepperKey`, off the main thread), or `?` (a `{key}` naming no key too). Anything it
+  can move (a chord, a tune, a `{key}`) enables it; an `abc` tune moves through a `%%transpose` line it writes, updates, or removes.
 - Every whole-text rewrite (transposition, Prettify, sheet edits, save respelling, file-follow) keeps the caret and
   selection next to their text. A revert keeps the offset.
 - Over 50,000 characters, a whole-document rewrite (transposition, revert, Replace all of several matches) clears the

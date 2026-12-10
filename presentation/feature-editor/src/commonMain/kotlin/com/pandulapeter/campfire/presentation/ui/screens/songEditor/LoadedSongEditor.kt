@@ -48,7 +48,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
@@ -235,10 +234,7 @@ internal fun LoadedSongEditor(
                 AnimatedVisibility(visible = !isControlRowHidden) {
                     EditorControlRow(
                         contentPadding = contentPadding,
-                        // The summary reads the key into the standard notation, and the field is in the editor's. A key
-                        // that names none is shown as the question mark of no key, as the field marks it as an error.
-                        key = summary.metadata.key?.takeIf(ChordProTransposer::isKey)?.let { songRenderer.editorKeyOf(it, notation) }
-                            ?.let(ChordProNotation::keyWithAccidentalSigns),
+                        key = rememberStepperKey(summary = summary, text = text, songRenderer = songRenderer, notation = notation),
                         // A key is enough on its own: it says what the song is in, and moving it is a transposition
                         // even before a chord has been written under it - where the transposition can move it at all. So
                         // is a tune, which the transposition moves by a transpose line of its own.

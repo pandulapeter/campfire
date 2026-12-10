@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -91,7 +93,7 @@ internal fun DraggedSection(
  * plays), an eye crossed out before it where it is hidden ([isHidden]), under it its [notes], the [groove] it plays
  * where that is not the song's, and its [timing] where it has a tempo or a time signature of its own, the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
  * that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars. Lit while
- * one of its bars is heard.
+ * one of its bars is heard. At most [maxWidth] wide, so that in a wide window the pencil stays by the name.
  */
 @Composable
 internal fun SectionHead(
@@ -107,8 +109,9 @@ internal fun SectionHead(
     isHidden: Boolean,
     notes: List<String>,
     onEdit: () -> Unit,
+    maxWidth: Dp = Dp.Unspecified,
 ) = Row(
-    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth().padding(top = 8.dp),
     // The handle, the name's first line, and the pencil share the height of a touch target at the head's top, and the
     // name takes every width the two leave it, so the pencil sits at the same place on every section's card whatever
     // its name, its times, or a name wrapping at a large text size.

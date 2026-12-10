@@ -22,7 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -66,6 +68,11 @@ internal fun ChordPicker(
     onPicked: (String?) -> Unit,
     onChosen: (name: String, isTyped: Boolean) -> Unit,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
+    var picks by remember { mutableIntStateOf(0) }
+    val onPicked = { picked: String? ->
+        picks++
+        onPicked(picked)
+    }
     AnimatedVisibility(visible = suggestions.isNotEmpty()) {
         Column {
             GroupTitle(text = stringResource(Res.string.backing_bar_suggestions))
@@ -85,7 +92,7 @@ internal fun ChordPicker(
             BassChips(chord = shown, keys = keys, notation = notation, onPicked = onPicked)
         }
     }
-    TypedChordField(notation = notation, onTyped = { onChosen(it, true) })
+    TypedChordField(notation = notation, picks = picks, onTyped = { onChosen(it, true) })
 }
 
 /** Previous chord where the place can hold, then the twelve roots: a new chord is a major on the root picked. */

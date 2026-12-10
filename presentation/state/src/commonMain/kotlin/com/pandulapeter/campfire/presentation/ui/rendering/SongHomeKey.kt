@@ -56,7 +56,7 @@ fun SongRenderer.inferredKeyOfText(text: String) = inferredKeyOf(transposedSong(
  * this: the capo moves nothing here, so over a `{capo}` it is the shapes' key, as a typed one is, and song details moves
  * either by the capo to name what sounds.
  */
-internal fun SongRenderer.writtenKeyOfText(text: String) = inferredKeyOfText(text)?.let { key ->
+fun SongRenderer.writtenKeyOfText(text: String) = inferredKeyOfText(text)?.let { key ->
     movedKey(inferredKey = key, transposition = -ChordProParser.parseMetadata(text).transpose, spelling = UserPreferences.ChordSpelling.Default)
 }
 

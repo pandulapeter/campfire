@@ -68,8 +68,8 @@ them to its draft and player); they live here so that an interactive editor of a
   staying; the qualities, the eight a chart plays most then More (unfolded where the chord's is among the rest); Bass,
   unfolding No bass and the roots (a grid cell holds a slash chord as a lyric does; a new root drops the bass, a new
   quality keeps it); last a chord typed in the reader's notation, read as the Chords tab's search reads one, Enter
-  writing it and closing the sheet, an unreadable name marked. The caret starts in it only with a hardware keyboard
-  (`LocalShowsShortcutHints`), never raising a touch keyboard. A chord name drawn alone (a chip, a sheet's title) is in
+  writing it and closing the sheet, an unreadable name marked. The caret starts in it, and comes back to it after a chip
+  picked, only with a hardware keyboard (`LocalShowsShortcutHints`), never raising a touch keyboard. A chord name drawn alone (a chip, a sheet's title) is in
   a left-to-right isolate (`chordLabelOf`), so `E♭` never reads `♭E` in a Hebrew interface.
 - Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked (`: suggested`,
   `: typed`) or held, a typed name refused; a section added, renamed, duplicated, moved, dragged, removed, shown, or hidden, and the times it plays, never its name; a part

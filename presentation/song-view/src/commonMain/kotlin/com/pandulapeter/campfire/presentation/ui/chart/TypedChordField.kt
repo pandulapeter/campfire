@@ -17,6 +17,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,15 +44,22 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFiel
  * handed over in the standard one by Done or Enter ([onTyped]); a name that reads as no chord marks the field and hands
  * over nothing. The caret is put in it as the sheet opens only where a hardware keyboard is there to type on, so that a
  * player at a desktop selects a place and types `Am7` and Enter, while a phone's sheet never opens behind its keyboard.
+ * There it comes back after each chip picked above it ([picks], their count), so typing goes on in it.
  */
 @Composable
 internal fun TypedChordField(
     notation: ChordNotation,
+    picks: Int,
     onTyped: (String) -> Unit,
 ) {
     var typed by remember { mutableStateOf("") }
     var isWrong by remember { mutableStateOf(false) }
-    val focusRequester = rememberFirstFieldFocusRequester(isFocused = LocalShowsShortcutHints.current)
+    val showsShortcutHints = LocalShowsShortcutHints.current
+    val focusRequester = rememberFirstFieldFocusRequester(isFocused = showsShortcutHints)
+    // A chip pressed with a mouse takes the focus, which a keyboard at a desktop then types nowhere with.
+    LaunchedEffect(picks) {
+        if (picks > 0 && showsShortcutHints) focusRequester.requestFocus()
+    }
     val submit = {
         val name = typedChordOf(typed, notation)
         isWrong = name == null
