@@ -187,7 +187,9 @@ private fun BottomSheetContentScope.GroovePickerContent(
     contentPadding: PaddingValues,
 ) {
     CountAsOverlay()
-    var tab by remember { mutableStateOf(openingTabOf(choices, style, origin)) }
+    // The draft's style normalized once, as every choice is, for the rows to compare theirs with.
+    val played = remember(style) { style?.normalized() }
+    var tab by rememberSaveable { mutableStateOf(openingTabOf(choices, played, origin)) }
     // Kept across the tabs, so that a groove not found in one is looked for in the next by a tap on it.
     var query by rememberSaveable { mutableStateOf("") }
     val sheet = this
@@ -214,7 +216,7 @@ private fun BottomSheetContentScope.GroovePickerContent(
             tab = tab,
             query = query,
             normalizeForSearch = normalizeForSearch,
-            style = style,
+            played = played,
             origin = origin,
             timeSignature = timeSignature,
             songsGroove = songsGroove,
@@ -245,7 +247,7 @@ private fun GroovePickerList(
     tab: GroovePickerTab,
     query: String,
     normalizeForSearch: (String) -> String,
-    style: BackingStyle?,
+    played: BackingStyle?,
     origin: GrooveOrigin?,
     timeSignature: TimeSignature,
     songsGroove: SongsGroove?,
@@ -313,13 +315,13 @@ private fun GroovePickerList(
                 )
             }
         }
-        items(items = found, key = { "${tab.name}-${it.index}" }) { (_, choice) ->
+        items(items = found, key = { "${tab.name}-${it.index}" }, contentType = { GROOVE_CONTENT_TYPE }) { (_, choice) ->
             RadioListItem(
                 modifier = listItemAnimation(listState).padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
                 title = choice.style.name,
                 // A groove this version cannot play says so in place of what tells it apart.
                 description = if (choice.style.needsNewerVersion) stringResource(Res.string.field_problem_needs_newer_version) else choice.description,
-                isSelected = choice.isPlayed(style, origin),
+                isSelected = choice.isPlayed(played, origin),
                 onSelected = {
                     onPicked(choice, tab)
                     close()
@@ -355,12 +357,13 @@ private fun emptyLineOf(tab: GroovePickerTab, isEmpty: Boolean, timeSignature: T
 }
 
 /** The tab of the groove the draft came from: a library groove's Yours, a song's style From songs, else Built-in. */
-private fun openingTabOf(choices: GrooveChoices?, style: BackingStyle?, origin: GrooveOrigin?) = when {
+private fun openingTabOf(choices: GrooveChoices?, played: BackingStyle?, origin: GrooveOrigin?) = when {
     origin is GrooveOrigin.Library -> GroovePickerTab.YOURS
-    origin == null && choices?.fromSongs?.any { it.isPlayed(style, null) } == true -> GroovePickerTab.FROM_SONGS
+    origin == null && choices?.fromSongs?.any { it.isPlayed(played, null) } == true -> GroovePickerTab.FROM_SONGS
     else -> GroovePickerTab.BUILT_IN
 }
 
 private const val SONGS_GROOVE_KEY = "song"
 private const val FROM_SCRATCH_KEY = "scratch"
 private const val LINE_KEY = "line"
+private const val GROOVE_CONTENT_TYPE = "groove"

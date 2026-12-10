@@ -79,9 +79,9 @@ class GrooveChoicesTest {
     @Test
     fun `a choice is played only unchanged and from where it was picked`() {
         val choice = grooveChoicesOf(builtIns = builtIns, grooves = emptyList(), songs = emptyList()).builtIns.single()
-        assertTrue(choice.isPlayed(folk, GrooveOrigin.BuiltIn("folk")))
-        assertFalse(choice.isPlayed(folk, null))
-        assertFalse(choice.isPlayed(rock.copy(name = "Folk"), GrooveOrigin.BuiltIn("folk")))
+        assertTrue(choice.isPlayed(folk.normalized(), GrooveOrigin.BuiltIn("folk")))
+        assertFalse(choice.isPlayed(folk.normalized(), null))
+        assertFalse(choice.isPlayed(rock.copy(name = "Folk").normalized(), GrooveOrigin.BuiltIn("folk")))
     }
 
     @Test

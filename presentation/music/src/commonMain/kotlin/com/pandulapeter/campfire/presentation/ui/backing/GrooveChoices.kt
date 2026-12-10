@@ -31,8 +31,11 @@ data class GrooveChoice(
     val description: String?,
 ) {
 
-    /** Whether the draft plays this choice as picked: its style unchanged, and picked from here. */
-    fun isPlayed(style: BackingStyle?, origin: GrooveOrigin?) = this.style == style?.normalized() && this.origin == origin
+    /**
+     * Whether the draft plays this choice as picked: its style unchanged, and picked from here; [played] is the draft's
+     * style normalized ([BackingStyle.normalized]), once for every choice it is compared with.
+     */
+    fun isPlayed(played: BackingStyle?, origin: GrooveOrigin?) = style == played && this.origin == origin
 }
 
 /** The groove picker's three lists, each in the order it is shown, of every meter. */
