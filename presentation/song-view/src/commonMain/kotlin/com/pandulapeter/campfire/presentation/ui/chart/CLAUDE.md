@@ -22,7 +22,7 @@ them to its draft and player); they live here so that an interactive editor of a
 - **A section's head** (in the raised pill song details heads a section by: its label, else "Section 2"; the times it
   plays, the pass heard while it plays; under the pill a
   groove it plays other than the song's, and its own tempo and time signature, "90 BPM · 3/4") is no button: its
-  pencil, at the same place on every card, opens its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
+  pencil, right after the pill in a window of any width, opens its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
   the kind's name written as the label in the reader's language, since a label is the player's words, and Other, the
   shared picker (`SectionPickerSheet`, which refuses the reserved `none`) on a name of the player's own. **A grid has no
   kind**: its label is the name where one is typed, else the kind's, and a kind is read back from a label that is a

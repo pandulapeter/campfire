@@ -24,6 +24,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -51,6 +52,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -133,7 +135,7 @@ internal class BackingSectionsTest {
     }
 
     @Test
-    fun `every section’s pencil sits at the same place on its card`() = runAppTest(
+    fun `every section’s pencil follows its pill and is level with its handle`() = runAppTest(
         preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(INTRO, LONG_NAME, VERSE)),
     ) {
         openBacking()
@@ -142,7 +144,9 @@ internal class BackingSectionsTest {
         waitForIdle()
         val handles = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections))).fetchSemanticsNodes().map { it.boundsInRoot }
         val pencils = names.map { onNode(editButton(it)).fetchSemanticsNode().boundsInRoot }
-        assertEquals(1, pencils.map { it.right }.distinct().size, "The pencils are not in one column: $pencils.")
+        val titles = names.map { onNode(hasText(it) and isHeading() and !inSheet, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        assertEquals(1, pencils.indices.map { (pencils[it].left - titles[it].right).roundToInt() }.distinct().size, "A pencil is not by its pill: $pencils, $titles.")
+        assertTrue(pencils.all { it.right <= onRoot().fetchSemanticsNode().boundsInRoot.right }, "A pencil is pushed out of the window: $pencils.")
         assertEquals(1, pencils.indices.map { pencils[it].top - handles[it].top }.distinct().size, "A pencil sits lower on its card: $pencils.")
     }
 

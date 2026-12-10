@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.ui.unit.dp
 
 /**
- * As wide as a part's head and the rows like it on the Visual pane get: a comfortable line's width, so that in a wide
+ * As wide as the rows of the Visual pane that end in a button get: a comfortable line's width, so that in a wide
  * window a button stays by the name it acts on rather than at the window's far edge.
  */
 val PART_HEAD_MAX_WIDTH = 560.dp

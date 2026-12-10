@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,7 +45,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -98,9 +96,10 @@ internal fun DraggedSection(
  * A section's name over its bars, in the pill song details heads a section by: the times it plays beside it where it
  * plays more than once (the pass heard, while it plays), an eye crossed out before it where it is hidden ([isHidden]),
  * how far it has played filling the pill ([progress], null where nothing plays it), under the pill its [notes], the [groove] it plays
- * where that is not the song's, and its [timing] where it has a tempo or a time signature of its own, the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
- * that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars. Lit while
- * one of its bars is heard. At most [maxWidth] wide, so that in a wide window the pencil stays by the name.
+ * where that is not the song's, and its [timing] where it has a tempo or a time signature of its own, the handle it is dragged by leading the row while there is another section, and right after the pill the
+ * pencil that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars, and
+ * so that in a window of any width it is found by the name it edits rather than at the far edge. Lit while one of its
+ * bars is heard.
  */
 @Composable
 internal fun SectionHead(
@@ -117,12 +116,10 @@ internal fun SectionHead(
     notes: List<String>,
     progress: State<Float?>?,
     onEdit: () -> Unit,
-    maxWidth: Dp = Dp.Unspecified,
 ) = Row(
-    modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth().padding(top = 8.dp),
-    // The handle, the name's first line, and the pencil share the height of a touch target at the head's top, and the
-    // name takes every width the two leave it, so the pencil sits at the same place on every section's card whatever
-    // its name, its times, or a name wrapping at a large text size.
+    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    // The handle, the pill, and the pencil share the height of a touch target at the head's top, so the three stay
+    // level whatever lines follow the pill, or a name wrapping at a large text size.
     verticalAlignment = Alignment.Top,
 ) {
     // The handle leads the head, as a setlist row's does at its edge, and its width comes and goes with it so the name
@@ -146,16 +143,18 @@ internal fun SectionHead(
         isHidden = isHidden,
         notes = notes,
         progress = progress,
-    )
-    CampfireIconButton(
-        // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil is the
-        // head's only button.
-        modifier = Modifier.size(SECTION_HEAD_HEIGHT),
-        icon = painterResource(Res.drawable.ic_edit),
-        label = textResource(Res.string.backing_section_edit, title),
-        onClick = onEdit,
-        iconModifier = Modifier.size(18.dp),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        pencil = {
+            CampfireIconButton(
+                // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil
+                // is the head's only button.
+                modifier = Modifier.size(SECTION_HEAD_HEIGHT),
+                icon = painterResource(Res.drawable.ic_edit),
+                label = textResource(Res.string.backing_section_edit, title),
+                onClick = onEdit,
+                iconModifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
     )
 }
 
@@ -163,7 +162,8 @@ internal fun SectionHead(
  * The name and the times it plays in a raised pill, as song details heads a section, filled as far as the section has
  * played ([progress]), then the [notes], the groove, and the [timing] (a tempo and a time signature of its own) under
  * it, read as one heading. It is no button: in a
- * section's head its long press lifts the section (the caller's [modifier]), and the pencil after it opens the sheet. A
+ * section's head its long press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a
+ * button of its own, opens the sheet. A
  * row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
 @Composable
@@ -179,15 +179,16 @@ internal fun SectionName(
     timing: String? = null,
     progress: State<Float?>? = null,
     isMerged: Boolean = true,
+    pencil: (@Composable () -> Unit)? = null,
 ) = Column(
-    modifier = modifier
-        .then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier)
-        .padding(end = 8.dp),
+    modifier = modifier.then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier),
 ) {
     val colors = MaterialTheme.colorScheme
     // The pill is centred on the head's top line, where the handle and the pencil are, whatever lines follow it.
-    Box(modifier = Modifier.heightIn(min = SECTION_HEAD_HEIGHT), contentAlignment = Alignment.CenterStart) {
+    Row(modifier = Modifier.heightIn(min = SECTION_HEAD_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
         Surface(
+            // The pill gives way to the pencil, so that a long name wraps inside it rather than pushing the pencil out.
+            modifier = Modifier.weight(1f, fill = false),
             shape = MaterialTheme.shapes.large,
             color = colors.surfaceContainerHigh,
             shadowElevation = HEADER_ELEVATION,
@@ -200,6 +201,8 @@ internal fun SectionName(
                 SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden)
             }
         }
+        // The pencil stays on the head's top line, level with the handle, under a name that wraps.
+        if (pencil != null) Box(modifier = Modifier.align(Alignment.Top)) { pencil() }
     }
     notes.forEach { note ->
         Text(text = note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
