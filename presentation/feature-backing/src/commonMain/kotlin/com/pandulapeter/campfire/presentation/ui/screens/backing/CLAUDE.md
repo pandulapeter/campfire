@@ -24,15 +24,22 @@
 - **Visual: one page, all in sight** (the owner's, over tabs): **Groove** (the step grid), **Tempo**, and **Chart**
   (the key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
   the pinned controls; none scrolls by itself. A tap on the bar scrolls the page to the top.
-- **Text: the whole draft**, edited as the song editor's Text pane edits a song, with the editor's own parts
-  (`BackingTextPane`, never copies): its field (`ChordProTextField`: the highlighting, the chord sheet paste, the lines
-  set closer while typing in a short window), its Shortcuts rows over it (`ui/chordProToolbar`, following the caret,
+- **Text: the whole draft in two areas** (the owner's: the key, tempo, and meter belong to the progression, not the
+  groove), **Groove** over **Chart**, each headed by its name (`BackingPart`) and a field scrolling by itself both ways,
+  sharing the height; the stored draft stays one text (`BackingDraftAreas`, `ui/backing`'s "The draft"). While the
+  keyboard is up only the field holding the caret is shown, the other folded to its heading, a press on which moves the
+  caret there (the 360 × 640 dp budget). Edited as the song editor's Text pane edits a song, with the editor's own parts
+  (`BackingTextPane`, never copies): its fields (`ChordProTextField`: the highlighting, the chord sheet paste, the lines
+  set closer while typing in a short window), its Shortcuts rows over them (`ui/chordProToolbar`, following the caret,
   folded as the editor's are: on a phone at first, and once the keyboard comes up), its Find and Find and replace
-  (`ui/chordProSearch`), and its keys while the caret is in the field: Ctrl / Cmd + F and R, F3, B, I, and U, and Undo
-  and Redo. Left to right in every language, and in standard notation, a file's.
+  (`ui/chordProSearch`), and its keys while the caret is in a field: Ctrl / Cmd + F and R, F3, B, I, and U, and Undo
+  and Redo. The rows, the search, and the formatting keys act on the field that last held the caret (Groove at first,
+  `BackingTextEditing.active`). Left to right in every language, and in standard notation, a file's.
 - **Not the editor's**: the rows have no Image or Attachment (a draft is no library file, so it has no shelf for one).
-  The draft is the one history: the field's own is emptied after every change, and its Undo and Redo keys step the
-  draft's. What is typed, written by a Shortcuts button, or replaced is read and heard once typing rests, the loop never
+  The draft is the one history: each field's own is emptied after every change, and the Undo and Redo keys step the
+  draft's from either. While typing the fields are the truth, the draft their join, so a line never moves between them
+  as it is typed; only a draft moved without them (an undo, a redo, a pick, Start over) is split into them again
+  (`SyncAreasWithDraft`). The playhead and the problems, read in the settled draft, are drawn in the field holding each. What is typed, written by a Shortcuts button, or replaced is read and heard once typing rests, the loop never
   stopping; a run of it is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named
   (`rememberChordProProblems`). Breadcrumbs: the search opened (which), the Shortcuts shown or hidden.
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`), fading only beside a tab

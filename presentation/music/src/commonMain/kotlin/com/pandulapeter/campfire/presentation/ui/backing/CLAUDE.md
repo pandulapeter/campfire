@@ -151,6 +151,11 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 - **Typing** (`BackingDraft.type`, the Text side): the draft and its file at once, but `settled`, the text the readers
   and the player take, only once typing rests (`TYPING_REST_MILLIS`), so a chord half typed is never heard. A run of
   typing up to its rest is one undo step; any other edit, an undo, or a redo settles the draft at once.
+- **The Text view's two areas** (`BackingDraftAreas`, tested): `split` puts every groove and track line (and the blank
+  lines between two of them) in the groove's, every other line in the chart's, with a line mapping for the playhead and
+  the problems; `join` writes the groove's lines into the chart where `:libs:chordpro` writes a new groove
+  (`newGrooveLineIndexIn`). A draft the app writes splits and joins back unchanged; one whose grooves a hand scattered
+  comes back with them at the top on its next typing.
 
 ## The built-in styles
 

@@ -17,7 +17,8 @@ editor's being the text's, and no key pill, the editor's own stepper above the p
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
 song editor's field, Shortcuts rows, and search (`ui/chordProField`, `ui/chordProToolbar`, `ui/chordProSearch`) over the
-draft, whose state (`BackingTextEditing`) the workbench holds and hands the menu while Text is shown.
+draft's two areas (a `BackingTextArea` each), whose state (`BackingTextEditing`, the active area among it) the workbench
+holds and hands the menu while Text is shown.
 
 - **Song details' groove sheet** (`SongGrooveSheet`, its rules in `ui/screens/songDetails/CLAUDE.md`) is built of the
   same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and
@@ -68,7 +69,8 @@ draft, whose state (`BackingTextEditing`) the workbench holds and hands the menu
   and idle on the beat's last step (a frame loop never lets a UI test idle); nothing per step from the audio thread,
   none in the count-in. The grid lights the pattern's bar the loop plays (`BackingLoop.barsIntoSection`) round the
   longest pattern; **Text** the grid's bar and each track's step behind the letters (`TextPlayhead`, ranges of the
-  settled text read once off the main thread), none while typing is unsettled. Read only where drawn: a step
+  settled text read once off the main thread, mapped into the area holding each, `heardHighlightsIn`), none while
+  typing is unsettled. Read only where drawn: a step
   recomposes and lays out nothing. Nothing scrolls after it, away from an edit.
 
 ## The tracks

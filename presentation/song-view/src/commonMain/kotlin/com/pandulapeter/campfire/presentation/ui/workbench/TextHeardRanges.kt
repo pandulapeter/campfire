@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProHeardRanges
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
 import com.pandulapeter.campfire.presentation.ui.chart.HeardBar
 import com.pandulapeter.campfire.presentation.ui.chart.heardBarsOf
 import com.pandulapeter.campfire.presentation.ui.chordProField.HeardHighlights
@@ -21,12 +22,14 @@ import com.pandulapeter.campfire.presentation.ui.chordProField.HeardHighlights
  * plays them ([heard], as the chord lane matches them) and the [ranges] of each written bar and step.
  *
  * @param gridSteps The steps of a bar at the style's resolution, which the heard step is counted in.
+ * @param areas The Text view's two areas of [text], which the ranges are drawn in.
  */
 internal class TextHeardRanges(
     val text: String,
     val heard: List<HeardBar>,
     val ranges: ChordProHeardRanges,
     val gridSteps: Int,
+    val areas: BackingDraftAreas,
 ) {
 
     companion object {
@@ -37,6 +40,7 @@ internal class TextHeardRanges(
             heard = heardBarsOf(song),
             ranges = ChordProHeardRanges.of(text, ChordProBacking.styleNameOf(song.metadata)),
             gridSteps = gridSteps,
+            areas = BackingDraftAreas.split(text),
         )
     }
 }
@@ -57,3 +61,9 @@ internal fun heardHighlightsOf(ranges: TextHeardRanges, heardStep: HeardStep, li
     }
     return HeardHighlights(bar = bar, steps = steps)
 }
+
+/** [highlights], lit in the draft, as they are lit in its [area] of [areas]: each range that area holds, in its text. */
+internal fun heardHighlightsIn(areas: BackingDraftAreas, area: BackingDraftAreas.Area, highlights: HeardHighlights) = HeardHighlights(
+    bar = highlights.bar?.let { areas.rangeIn(area, it) },
+    steps = highlights.steps.mapNotNull { areas.rangeIn(area, it) },
+)

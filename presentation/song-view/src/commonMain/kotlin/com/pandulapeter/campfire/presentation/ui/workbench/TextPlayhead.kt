@@ -15,6 +15,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
@@ -25,7 +26,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The Text side's playhead: what the loop plays, as ranges of the settled draft. Every state it reads is read by
- * [highlightsOver] alone, which only the field's drawing calls, so a step heard redraws the field and composes nothing.
+ * [highlightsIn] alone, which only the field's drawing calls, so a step heard redraws the field and composes nothing.
  */
 @Stable
 internal class TextPlayhead(
@@ -36,17 +37,17 @@ internal class TextPlayhead(
 ) {
 
     /**
-     * What to light over the field's [shown] text: nothing while nothing is heard, and nothing while the field holds text
-     * the ranges were not read from (typing not yet rested, or its ranges still being read), rather than a wrong place.
-     * A track's step is lit only while the loop plays the song's own style, whose lines the steps are, never in a bar
-     * playing a section's groove.
+     * What to light over the field of the Text view's [area] showing [shown]: nothing while nothing is heard, and nothing
+     * while the field holds text other than its area of the draft the ranges were read from (typing not yet rested, or its
+     * ranges still being read), rather than a wrong place. A track's step is lit only while the loop plays the song's own
+     * style, whose lines the steps are, never in a bar playing a section's groove.
      */
-    fun highlightsOver(shown: CharSequence): HeardHighlights? {
+    fun highlightsIn(area: BackingDraftAreas.Area, shown: CharSequence): HeardHighlights? {
         val step = heardStep.value ?: return null
-        val read = ranges.value?.takeIf { it.text.contentEquals(shown) } ?: return null
+        val read = ranges.value?.takeIf { it.areas.textOf(area).contentEquals(shown) } ?: return null
         val heard = loop.value?.grooveAt(step.loopBar)
         val lightsTracks = heard?.kind == BackingStyleKind.CUSTOM && heard.name == songGroove
-        return heardHighlightsOf(read, step, lightsTracks = lightsTracks)
+        return heardHighlightsIn(read.areas, area, heardHighlightsOf(read, step, lightsTracks = lightsTracks))
     }
 }
 

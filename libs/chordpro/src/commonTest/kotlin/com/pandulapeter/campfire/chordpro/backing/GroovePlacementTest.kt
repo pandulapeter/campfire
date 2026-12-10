@@ -58,4 +58,20 @@ class GroovePlacementTest {
         val prettified = ChordProPrettifier.prettify("{title: A}\n\n[G]Words\n\n$folk\n")
         assertEquals("{title: A}\n$folk\n\n[G]Words\n", prettified)
     }
+
+    @Test
+    fun `the line a new groove goes before is the one withStyle writes it before`() {
+        listOf("[G]Words\n", "{title: A}\n{key: G}\n\n{comment: Slowly}\n[G]Words\n", "{title: A}\n\n[G]Words\n\n$folk\n", "{title: A}\n$folk\n\n[G]Words").forEach { text ->
+            val lines = text.removeSuffix("\n").split('\n')
+            val index = ChordProBacking.newGrooveLineIndexIn(text)
+            val expected = (lines.subList(0, index) + block + lines.subList(index, lines.size)).joinToString("\n") + if (text.endsWith("\n")) "\n" else ""
+            assertEquals(expected, ChordProBacking.withStyle(text, style))
+        }
+    }
+
+    @Test
+    fun `the groove lines are every groove and track line in either spelling with an orphan track line among them`() {
+        val text = "{x_campfire_track: bass: R . . .}\n{title: A}\n{x_campfire_style: name=\"Old\"}\n\n{x_campfire_track: kick: x . x .}\n[G]Words\n$folk\n"
+        assertEquals(setOf(0, 2, 4, 6, 7), ChordProBacking.grooveLineIndicesIn(text))
+    }
 }

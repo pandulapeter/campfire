@@ -279,11 +279,29 @@ public object ChordProBacking {
 
     private fun withNewStyle(text: String, style: BackingStyle, blocks: List<Block>): String {
         if (text.isEmpty()) return linesOf(style).joinToString("\n")
-        val lines = ChordProLines.splitLines(text)
         val edit = BackingEdit()
-        edit.insert(safeIndex(text, ChordProHeaderLayout.headerEndIndex(lines), blocks), linesOf(style))
+        edit.insert(newStyleIndex(text, blocks), linesOf(style))
         return edit.applyTo(text)
     }
+
+    /**
+     * The index of the line of [text] (split at its line breaks, `\n`, `\r\n`, or `\r`, a final one making no line) that
+     * [withStyle] writes a new groove before: the end of the directives the song opens with, moved before a groove's
+     * lines standing there. Where a reader that shows a text's grooves apart from the rest puts them back.
+     */
+    public fun newGrooveLineIndexIn(text: String): Int = newStyleIndex(text, blocksIn(text))
+
+    /**
+     * The index of every line of [text] (split as [newGrooveLineIndexIn] splits it) that writes a groove: each
+     * `{x_campfire_groove}` and `{x_campfire_track}` line, in either spelling, a track line before any groove line among
+     * them, every line of one written over several.
+     */
+    public fun grooveLineIndicesIn(text: String): Set<Int> = ChordProLineScanner.read(text)
+        .filter { it.directive?.name == GROOVE || it.directive?.name == BACKING_TRACK }
+        .flatMap { line -> line.index until line.index + line.writtenLines.size }
+        .toSet()
+
+    private fun newStyleIndex(text: String, blocks: List<Block>) = safeIndex(text, ChordProHeaderLayout.headerEndIndex(ChordProLines.splitLines(text)), blocks)
 
     /**
      * [text] with every groove written below the directives the song opens with moved up to their end, where a new one is

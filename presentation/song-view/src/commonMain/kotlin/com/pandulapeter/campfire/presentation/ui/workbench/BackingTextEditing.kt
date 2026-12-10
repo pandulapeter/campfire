@@ -9,46 +9,47 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
 import com.pandulapeter.campfire.presentation.ui.chordProField.EditorKeyboard
-import com.pandulapeter.campfire.presentation.ui.chordProField.TypingRequest
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
-import com.pandulapeter.campfire.presentation.ui.chordProField.rememberTypingRequest
-import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
-import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
 
 /**
- * The Text side's editing, the song editor's own parts over the draft's field: its search, its Shortcuts rows and
- * whether they are folded away, and what brings the keyboard up over the field. Held by the workbench rather than by
- * [BackingTextPane], since the screen's menu, which stands in the pinned row above the pane, opens the search and folds
- * the rows; the menu is handed it only while Text is shown.
+ * The Text side's editing, the song editor's own parts over the draft's two fields ([groove], [chart], the draft's
+ * `BackingDraftAreas`): their searches, the Shortcuts rows and whether they are folded away, and which field is the
+ * [active] one, the one that last held the caret (the groove's at first), which the rows, the search, and the formatting
+ * keys act on. Held by the workbench rather than by [BackingTextPane], since the screen's menu, which stands in the
+ * pinned row above the pane, opens the search and folds the rows; the menu is handed it only while Text is shown.
  */
 @Stable
 class BackingTextEditing internal constructor(
-    internal val textFieldState: TextFieldState,
-    internal val text: State<String>,
-    internal val search: EditorSearch,
-    internal val fieldFocus: FocusRequester,
-    internal val typingRequest: TypingRequest,
+    internal val groove: BackingTextArea,
+    internal val chart: BackingTextArea,
+    activeArea: MutableState<BackingDraftAreas.Area>,
     areShortcutsShown: MutableState<Boolean>,
 ) {
 
-    /** Whether the Shortcuts rows stand over the field. */
+    /** The area that last held the caret. */
+    internal var activeArea by activeArea
+
+    internal val active get() = areaOf(activeArea)
+
+    /** Whether the Shortcuts rows stand over the fields. */
     var areShortcutsShown by areShortcutsShown
         private set
+
+    internal fun areaOf(area: BackingDraftAreas.Area) = when (area) {
+        BackingDraftAreas.Area.GROOVE -> groove
+        BackingDraftAreas.Area.CHART -> chart
+    }
 
     fun toggleShortcuts() {
         areShortcutsShown = !areShortcutsShown
@@ -66,30 +67,27 @@ class BackingTextEditing internal constructor(
 
     private fun open(mode: EditorSearchMode) {
         println("Backing text search opened: ${mode.name.lowercase()}")
-        search.open(mode)
+        active.search.open(mode)
     }
 }
 
 /**
- * The editing of a field that starts as [draft]. The Shortcuts rows start folded where the song editor's do (a window
- * whose shorter side is a phone's, [EditorKeyboard.isSmallScreen]).
+ * The editing of fields that start as the areas of [draft]. The Shortcuts rows start folded where the song editor's do (a
+ * window whose shorter side is a phone's, [EditorKeyboard.isSmallScreen]).
  */
 @Composable
 internal fun rememberBackingTextEditing(draft: String): BackingTextEditing {
-    val textFieldState = rememberTextFieldState(draft)
-    val text = remember(textFieldState) { derivedStateOf { textFieldState.text.toString() } }
-    val search = rememberEditorSearch(textFieldState = textFieldState, text = text)
-    val fieldFocus = remember { FocusRequester() }
-    val typingRequest = rememberTypingRequest(fieldFocus)
+    val areas = remember { BackingDraftAreas.split(draft) }
+    val groove = rememberBackingTextArea(area = BackingDraftAreas.Area.GROOVE, text = areas.groove)
+    val chart = rememberBackingTextArea(area = BackingDraftAreas.Area.CHART, text = areas.chart)
+    val activeArea = rememberSaveable { mutableStateOf(BackingDraftAreas.Area.GROOVE) }
     val isSmallScreen = rememberEditorKeyboard().isSmallScreen
     val areShortcutsShown = rememberSaveable { mutableStateOf(!isSmallScreen) }
-    return remember(textFieldState, search, typingRequest) {
+    return remember(groove, chart) {
         BackingTextEditing(
-            textFieldState = textFieldState,
-            text = text,
-            search = search,
-            fieldFocus = fieldFocus,
-            typingRequest = typingRequest,
+            groove = groove,
+            chart = chart,
+            activeArea = activeArea,
             areShortcutsShown = areShortcutsShown,
         )
     }
