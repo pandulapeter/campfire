@@ -23,6 +23,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_song_info
+import com.pandulapeter.campfire.presentation.ui.components.appBar.APP_BAR_TITLE_CHEVRON_GAP
+import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarTitleChevron
+import com.pandulapeter.campfire.presentation.ui.components.appBar.appBarTitleTouchTarget
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.rememberSettledCoverArtUrl
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_GAP
@@ -32,15 +38,26 @@ import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COV
  * The song as the text being typed names it, with its cover in front of the title the way the song details screen
  * draws it, so that an address written or changed by hand is seen before it is saved.
  *
- * The cover follows the text only once the typing has paused ([rememberSettledCoverArtUrl]). It takes no press: the
- * cover search is in the editor's menu and on the preview's card, with the rest of what the song says about itself.
+ * The cover follows the text only once the typing has paused ([rememberSettledCoverArtUrl]). As on the song details
+ * screen, the whole title is what opens the About the song sheet ([onOpenSongInfo]), the editor's own that edits the
+ * text being typed, with a chevron after the title saying so ([appBarTitleTouchTarget]); the menu offers it too.
+ *
+ * @param isCompact Whether the bar is the compact one, while the keyboard leaves a short window.
  */
 @Composable
 internal fun EditorTitle(
     title: String,
     artist: String,
     coverArtUrl: String?,
+    isCompact: Boolean,
+    onOpenSongInfo: () -> Unit,
 ) = Row(
+    modifier = Modifier.appBarTitleTouchTarget(
+        isEnabled = true,
+        onClickLabel = stringResource(Res.string.song_details_song_info),
+        onClick = onOpenSongInfo,
+        isCompact = isCompact,
+    ),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     val shownCoverArtUrl = rememberSettledCoverArtUrl(coverArtUrl)
@@ -59,12 +76,20 @@ internal fun EditorTitle(
         }
     }
     Column {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            AppBarTitleChevron(
+                modifier = Modifier.padding(start = APP_BAR_TITLE_CHEVRON_GAP),
+            )
+        }
         Text(
             text = artist,
             style = MaterialTheme.typography.bodySmall,

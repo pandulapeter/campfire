@@ -12,22 +12,15 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,30 +31,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_expand
 import com.pandulapeter.campfire.presentation.resources.ic_warning
 import com.pandulapeter.campfire.presentation.resources.song_details_attachments_missing
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_key_short
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_transposition
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_key
+import com.pandulapeter.campfire.presentation.ui.components.appBar.APP_BAR_TITLE_CHEVRON_GAP
+import com.pandulapeter.campfire.presentation.ui.components.appBar.APP_BAR_TITLE_CHEVRON_SIZE
+import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarTitleChevron
+import com.pandulapeter.campfire.presentation.ui.components.appBar.appBarTitleTouchTarget
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_GAP
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
-import com.pandulapeter.campfire.presentation.ui.components.list.PRESSED_HEADING_ALPHA
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
@@ -95,18 +84,12 @@ internal fun SongDetailsTitle(
     inferredKeyOf: (fileName: String) -> String?,
     barKeyChipOf: (fileName: String) -> KeyChipText?,
 ) {
-    val titleInteractionSource = remember { MutableInteractionSource() }
-    val isTitlePressed by titleInteractionSource.collectIsPressedAsState()
-    val titleAlpha by animateFloatAsState(if (isTitlePressed) PRESSED_HEADING_ALPHA else 1f)
     AnimatedContent(
-        modifier = Modifier
-            .titleTouchTarget(
-                isEnabled = currentSong != null && openCurrentSongInfo != null,
-                interactionSource = titleInteractionSource,
-                onClickLabel = stringResource(Res.string.song_details_song_info),
-                onClick = { openCurrentSongInfo?.open?.invoke() },
-            )
-            .graphicsLayer { alpha = titleAlpha },
+        modifier = Modifier.appBarTitleTouchTarget(
+            isEnabled = currentSong != null && openCurrentSongInfo != null,
+            onClickLabel = stringResource(Res.string.song_details_song_info),
+            onClick = { openCurrentSongInfo?.open?.invoke() },
+        ),
         targetState = currentSong,
         // Keyed by the file, so that only paging to another song cross-fades the block: the same song
         // arriving again (a tag added, a tempo set, a sync run) is recomposed in place, and what changed in
@@ -231,12 +214,16 @@ private fun SongTitleBlock(
                     modifier = Modifier.padding(start = APP_BAR_TITLE_CHEVRON_GAP),
                     targetState = isAttachmentMissing,
                 ) { isWarning ->
-                    Icon(
-                        modifier = Modifier.size(APP_BAR_TITLE_CHEVRON_SIZE),
-                        painter = painterResource(if (isWarning) Res.drawable.ic_warning else Res.drawable.ic_expand),
-                        contentDescription = if (isWarning) stringResource(Res.string.song_details_attachments_missing) else null,
-                        tint = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (isWarning) {
+                        Icon(
+                            modifier = Modifier.size(APP_BAR_TITLE_CHEVRON_SIZE),
+                            painter = painterResource(Res.drawable.ic_warning),
+                            contentDescription = stringResource(Res.string.song_details_attachments_missing),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    } else {
+                        AppBarTitleChevron()
+                    }
                 }
             }
         }
@@ -279,47 +266,3 @@ private fun SongTitleBlock(
         }
     }
 }
-
-/**
- * The app bar's title as the touch target of what the caller does with a tap on it: opening the sheet of what the song
- * is.
- * It is the whole of the bar that nothing else takes: as wide as the room the bar leaves the title and as tall
- * as the bar, so that a tap anywhere on its empty part counts. The bar pads that room by [TITLE_TOUCH_HORIZONTAL_OUTSET]
- * at either end and centers the title in its height, and the target reaches out over both while reporting only the room
- * itself, so the bar lays out the back button, the title and the actions exactly as it would without it. The outset
- * stops where the touch targets of the back button and the actions begin: the bar places the title after the back
- * button, so a target reaching any further would take its presses from it.
- *
- * It draws no indication: a press lighting up most of the bar reads as the bar itself reacting rather than as a button,
- * and a highlight around the title alone would need room the bar does not leave it, starting 4dp after the back
- * button's target. The caller dims the title through [interactionSource] instead, the way a text button on iOS answers
- * a press, which needs no room around it at all; a pointer is shown the hand over it while a click does anything.
- */
-private fun Modifier.titleTouchTarget(
-    isEnabled: Boolean,
-    interactionSource: MutableInteractionSource,
-    onClickLabel: String,
-    onClick: () -> Unit,
-) = layout { measurable, constraints ->
-    val horizontalOutset = TITLE_TOUCH_HORIZONTAL_OUTSET.roundToPx()
-    val verticalOutset = TITLE_TOUCH_VERTICAL_OUTSET.roundToPx()
-    val placeable = measurable.measure(constraints.offset(horizontal = horizontalOutset * 2, vertical = verticalOutset * 2))
-    layout(placeable.width - horizontalOutset * 2, placeable.height - verticalOutset * 2) {
-        placeable.placeRelative(-horizontalOutset, -verticalOutset)
-    }
-}
-    .then(if (isEnabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
-    .clickable(
-        interactionSource = interactionSource,
-        indication = null,
-        enabled = isEnabled,
-        onClickLabel = onClickLabel,
-        onClick = onClick,
-    )
-    .padding(horizontal = TITLE_TOUCH_HORIZONTAL_OUTSET, vertical = TITLE_TOUCH_VERTICAL_OUTSET)
-    .fillMaxWidth()
-
-private val TITLE_TOUCH_HORIZONTAL_OUTSET = 4.dp // The padding the bar puts around its title.
-private val APP_BAR_TITLE_CHEVRON_SIZE = 20.dp // A little under the titleMedium line it follows.
-private val APP_BAR_TITLE_CHEVRON_GAP = 2.dp // The chevron's own artwork leaves the rest of the gap after the title.
-private val TITLE_TOUCH_VERTICAL_OUTSET = 12.dp // From the two lines of title, 40dp, to the bar's 64dp.

@@ -15,6 +15,8 @@ and revert all edit the field (one undo step each).
 
 ## App bar
 
+- **The title opens the About the song sheet over the draft**, as song details' does (`appBarTitleTouchTarget`, a
+  chevron after it, no ripple, a press dimming it), the 48dp bar's target reaching only its own height.
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
   Text / Visual / Preview, the two controls that do not write at the caret, so they stay when the rest folds.

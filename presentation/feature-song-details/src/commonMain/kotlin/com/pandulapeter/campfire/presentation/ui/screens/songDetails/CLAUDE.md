@@ -83,7 +83,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   lyrics, crossfading in. The list cards never parse a file, so they name only a written key.
 - **The title opens the About the song sheet on every tap**, a chevron after it wherever the sheet is offered (never in
   an import preview), a warning in its place while an attachment is missing (not in read only mode). The touch target is all the bar's free space but reports only the title's room. No ripple: a
-  press dims the title, cover, and chevron. **Back to the top** is Home's and a long press on the step back button's
+  press dims the title, cover, and chevron (`appBarTitleTouchTarget`, `ui/components/appBar`, the editor's too). **Back to the top** is Home's and a long press on the step back button's
   wherever there is song above (no tooltip on that press), never a menu entry; each leaves a `Back to the top:`
   breadcrumb naming it.
 - **The key chip is always the bar's** (`AppBarKeyChip`, `KeyChip`, `keyChipTextOf`) wherever the chords are on, an

@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -158,8 +157,6 @@ internal fun LoadedSongEditor(
     val fontScale = userPreferences?.fontScale ?: UserPreferences.DEFAULT_FONT_SCALE
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val onTransposed = rememberTextTransposition(textFieldState, songRenderer, chordSpelling.accidentals, notation)
-    val windowContainerSize = LocalWindowInfo.current.containerSize
-    val density = LocalDensity.current
     val keyboard = rememberEditorKeyboard()
     val isSmallScreen = keyboard.isSmallScreen
     val isKeyboardVisible by keyboard.isKeyboardVisibleState
@@ -199,6 +196,8 @@ internal fun LoadedSongEditor(
                     title = summary.metadata.displayTitle(untitledTitle),
                     artist = summary.metadata.artist.orEmpty(),
                     coverArtUrl = summary.metadata.coverArt.takeIf { userPreferences?.isCoverArtEnabled == true },
+                    isCompact = isTypingInShortWindow,
+                    onOpenSongInfo = onOpenSongInfo,
                 )
             },
             actions = {
@@ -210,7 +209,7 @@ internal fun LoadedSongEditor(
                     canSave = hasUnsavedChanges && !isSaving,
                     onSave = onSaveRequested,
                     menuMaxWidth = editorMenuMaxWidth(
-                        appBarWidth = with(density) { windowContainerSize.width.toDp() } -
+                        appBarWidth = LocalWindowInfo.current.containerDpSize.width -
                             contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection),
                         isToolbarToggleShown = isControlRowHidden && panes.isFieldShown,
                         hasCover = userPreferences?.isCoverArtEnabled == true,

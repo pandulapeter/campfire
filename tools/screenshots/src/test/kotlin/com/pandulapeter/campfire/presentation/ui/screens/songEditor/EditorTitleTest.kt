@@ -15,15 +15,13 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.song_details_metadata_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
-import com.pandulapeter.campfire.presentation.resources.song_details_tags_add
-import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -33,32 +31,24 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 
 /**
- * The card of what the song is, at the head of the editor's Visual pane and of its Preview alike: one line naming the
- * song, its tiles nowhere on the page, that opens the About the song sheet, where every one of them is.
+ * The editor's title, which opens the About the song sheet the way the song details screen's does: the editor's own,
+ * holding everything the song says about itself, its tempo and time signature among it.
  */
 @OptIn(ExperimentalTestApi::class)
-internal class EditorSongInfoCardTest {
+internal class EditorTitleTest {
 
     @Test
-    fun `the song’s card is one line on the Visual pane and the Preview that opens the About the song sheet`() = runAppTest(
+    fun `the editor’s title opens the About the song sheet with the song’s tempo`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        opensTheSheet("Visual")
-        tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
-        opensTheSheet("Preview")
-    }
-
-    /** The card names the song, holds none of the sheet's tiles, and opens the sheet, which is then closed again. */
-    private fun AppTestScope.opensTheSheet(pane: String) {
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasClickLabel(string(Res.string.song_details_song_info)) and hasText(TITLE, substring = true)).assertExists("The $pane pane's card did not name the song.")
-        onNode(hasText(string(Res.string.song_details_tags_add))).assertDoesNotExist()
-        onNode(hasClickLabel(string(Res.string.song_details_song_info))).performSemanticsAction(SemanticsActions.OnClick)
+        val title = hasClickLabel(string(Res.string.song_details_song_info)) and hasText(TITLE, substring = true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+        onNode(title).performSemanticsAction(SemanticsActions.OnClick)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.song_details_metadata_edit)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
+        onAllNodes(hasText(TEMPO, substring = true) and hasAnyAncestor(isDialog())).onFirst().assertExists("The sheet did not hold the tempo.")
         tap(hasContentDescription(string(Res.string.close)) and hasAnyAncestor(isDialog()))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
     }
@@ -72,13 +62,14 @@ internal class EditorSongInfoCardTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
-        const val TITLE = "Campfire editor card test"
-        const val SONG_PATH = "songs/campfire_tests-editor_card.cho"
+        const val TITLE = "Campfire editor title test"
+        const val TEMPO = "96"
+        const val SONG_PATH = "songs/campfire_tests-editor_title.cho"
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
             {tags: Folk}
-            {tempo: 96}
+            {tempo: $TEMPO}
 
             {start_of_grid: label="Verse"}
             | G . . . | C . . . |
