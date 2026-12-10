@@ -55,6 +55,10 @@ import org.jetbrains.compose.resources.painterResource
  * the caller words it for a group that has nothing yet), so that it says what a tap does; one that cannot is left out
  * by the caller. Where [isContentShown] turns false the content folds away rather than vanishing, since
  * emptying a group is something the user did from here.
+ *
+ * @param isCompact Whether the tile stands alone with chips only (the import review's tags), rather than among the
+ * About the song sheet's groups: it is then measured by a row of chips rather than by a row of link buttons at their own
+ * height, and padded less.
  */
 @Composable
 fun SongInfoGroup(
@@ -64,6 +68,7 @@ fun SongInfoGroup(
     fontScale: Float,
     horizontalPadding: Dp,
     tileShape: Shape,
+    isCompact: Boolean = false,
     onClick: (() -> Unit)?,
     onClickLabel: String,
     emptyLabel: String = onClickLabel,
@@ -76,11 +81,11 @@ fun SongInfoGroup(
         .clip(tileShape)
         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .then(if (onClick == null) Modifier else Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick))
-        .heightIn(min = songInfoTileMinHeight(fontScale))
+        .heightIn(min = songInfoTileMinHeight(fontScale, isCompact))
         .padding(
             start = TILE_PADDING * fontScale,
-            top = TILE_VERTICAL_PADDING * fontScale,
-            bottom = TILE_VERTICAL_PADDING * fontScale,
+            top = tileVerticalPadding(isCompact) * fontScale,
+            bottom = tileVerticalPadding(isCompact) * fontScale,
         ),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -95,7 +100,7 @@ fun SongInfoGroup(
         // The title and what is under it are centered in the tile as one block, so that a tile shows as much room above
         // what it holds as below it, whichever of chips, buttons or the call to action that is.
         Box(
-            modifier = if (title == null) Modifier else Modifier.padding(top = TITLE_CONTENT_GAP * fontScale),
+            modifier = if (title == null) Modifier else Modifier.padding(top = titleContentGap(isCompact) * fontScale),
         ) {
             Column {
                 AnimatedVisibility(
@@ -167,9 +172,21 @@ internal fun SongInfoAction(
  * it.
  */
 @Composable
-private fun songInfoTileMinHeight(fontScale: Float): Dp = with(LocalDensity.current) {
+private fun songInfoTileMinHeight(fontScale: Float, isCompact: Boolean): Dp = with(LocalDensity.current) {
     MaterialTheme.typography.labelLarge.scaled(fontScale).lineHeight.toDp()
-} + TITLE_CONTENT_GAP * fontScale + songInfoLinkRowHeight(fontScale) + TILE_VERTICAL_PADDING * fontScale * 2
+} + titleContentGap(isCompact) * fontScale + songInfoContentRowHeight(fontScale, isCompact) + tileVerticalPadding(isCompact) * fontScale * 2
+
+/**
+ * The tallest single row a group of the list holds: a row of link buttons where the links are followed, and a row of
+ * chips where they are not, since the links are then chips like the tags and the languages.
+ */
+@Composable
+private fun songInfoContentRowHeight(fontScale: Float, isCompact: Boolean): Dp =
+    if (isCompact) tagPillHeight(fontScale) else songInfoLinkRowHeight(fontScale)
+
+private fun tileVerticalPadding(isCompact: Boolean) = if (isCompact) COMPACT_TILE_VERTICAL_PADDING else TILE_VERTICAL_PADDING
+
+private fun titleContentGap(isCompact: Boolean) = if (isCompact) COMPACT_TITLE_CONTENT_GAP else TITLE_CONTENT_GAP
 
 /**
  * A group's title, set as small as the labels of the details tiles: the content under it is what is read, and a title
@@ -213,7 +230,9 @@ internal fun songInfoTileShape(index: Int, count: Int) = RoundedCornerShape(
 
 internal val TILE_PADDING = 16.dp
 internal val TILE_VERTICAL_PADDING = 12.dp
+private val COMPACT_TILE_VERTICAL_PADDING = 10.dp
 private val TITLE_CONTENT_GAP = 6.dp
+private val COMPACT_TITLE_CONTENT_GAP = 4.dp
 internal val TILE_CHEVRON_PADDING = 12.dp
 internal val TILE_CHEVRON_SIZE = 20.dp
 private val SONG_INFO_ACTION_ICON_SIZE = 16.dp

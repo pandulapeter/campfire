@@ -50,7 +50,6 @@ internal class EditorVisualSpellingTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
-        scrollPastSongCard()
         val line = hasContentDescription(FIRST_LINE)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(line).fetchSemanticsNodes().isNotEmpty() }
         onNode(line).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
