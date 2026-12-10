@@ -1953,7 +1953,7 @@
     <string name="backing_chart_songs_none_for_meter_only">Žiadne akordy piesne nie sú napísané v takte %1$s.</string>
     <string name="backing_chart_song_other_meter">V takte %1$s</string>
     <string name="backing_chart_take">Prevziať</string>
-    <string name="backing_save_as_new">Uložiť ako nový…</string>
+    <string name="backing_save_as_new">Uložiť štýl ako nový…</string>
     <string name="backing_save_as_song">Uložiť ako pieseň…</string>
     <string name="backing_start_over">Začať znova</string>
     <string name="backing_new_groove">Nový štýl</string>

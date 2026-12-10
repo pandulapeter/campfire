@@ -104,7 +104,7 @@ key leaves numbers nothing to count from.
   its id stays so while unchanged (`ui/backing`).
 - The tempo is the song's `{tempo}`, written into the text like any other edit; the player follows the draft from the
   next beat and stops when the page is left; `Backing tempo set` is logged once a run of its changes
-  (`EditorBackingField.continues`). Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
+  (`EditorBackingField.continues`). Its menu: Save groove as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
   song untouched) and Preferences (no New groove: it would replace the song's groove, which only the groove sheet's
   Remove takes out); the sections unmoved, and no key pill of the chart's, the control row's
   stepper being the song's key, never shown twice. Opened on Visual by the retired Edit backing's route

@@ -1902,7 +1902,7 @@
     <string name="backing_chart_song_other_meter">In %1$s</string>
     <!-- The header button of From a song…'s checklist, taking the checked sections of a song's chart into the draft: a verb, "take over / use", never "photograph". -->
     <string name="backing_chart_take">Take</string>
-    <string name="backing_save_as_new">Save as new…</string>
+    <string name="backing_save_as_new">Save groove as new…</string>
     <string name="backing_save_as_song">Save as song…</string>
     <string name="backing_start_over">Start over</string>
     <string name="backing_new_groove">New groove</string>

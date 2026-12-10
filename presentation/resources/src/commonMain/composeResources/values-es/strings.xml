@@ -1893,7 +1893,7 @@
     <string name="backing_chart_songs_none_for_meter_only">Ninguna canción tiene los acordes escritos en %1$s.</string>
     <string name="backing_chart_song_other_meter">En %1$s</string>
     <string name="backing_chart_take">Usar</string>
-    <string name="backing_save_as_new">Guardar como nuevo…</string>
+    <string name="backing_save_as_new">Guardar estilo como nuevo…</string>
     <string name="backing_save_as_song">Guardar como canción…</string>
     <string name="backing_start_over">Empezar de nuevo</string>
     <string name="backing_new_groove">Estilo nuevo</string>

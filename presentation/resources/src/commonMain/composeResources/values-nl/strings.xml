@@ -1893,7 +1893,7 @@
     <string name="backing_chart_songs_none_for_meter_only">Geen akkoorden van een liedje zijn in %1$s geschreven.</string>
     <string name="backing_chart_song_other_meter">In %1$s</string>
     <string name="backing_chart_take">Overnemen</string>
-    <string name="backing_save_as_new">Opslaan als nieuw…</string>
+    <string name="backing_save_as_new">Stijl opslaan als nieuw…</string>
     <string name="backing_save_as_song">Opslaan als liedje…</string>
     <string name="backing_start_over">Opnieuw beginnen</string>
     <string name="backing_new_groove">Nieuwe stijl</string>

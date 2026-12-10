@@ -1899,7 +1899,7 @@
     <string name="backing_chart_songs_none_for_meter_only">Aucune grille de chanson n\'est écrite en %1$s.</string>
     <string name="backing_chart_song_other_meter">En %1$s</string>
     <string name="backing_chart_take">Reprendre</string>
-    <string name="backing_save_as_new">Enregistrer comme nouveau…</string>
+    <string name="backing_save_as_new">Enregistrer le style comme nouveau…</string>
     <string name="backing_save_as_song">Enregistrer comme chanson…</string>
     <string name="backing_start_over">Recommencer</string>
     <string name="backing_new_groove">Nouveau style</string>

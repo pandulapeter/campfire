@@ -1956,7 +1956,7 @@
     <string name="backing_chart_songs_none_for_meter_only">Acordurile niciunui cântec nu sunt scrise în %1$s.</string>
     <string name="backing_chart_song_other_meter">În %1$s</string>
     <string name="backing_chart_take">Preia</string>
-    <string name="backing_save_as_new">Salvează ca nou…</string>
+    <string name="backing_save_as_new">Salvează stilul ca nou…</string>
     <string name="backing_save_as_song">Salvează ca cântec…</string>
     <string name="backing_start_over">Ia-o de la capăt</string>
     <string name="backing_new_groove">Stil nou</string>

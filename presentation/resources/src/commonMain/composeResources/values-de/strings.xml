@@ -1893,7 +1893,7 @@
     <string name="backing_chart_songs_none_for_meter_only">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben.</string>
     <string name="backing_chart_song_other_meter">Im %1$s-Takt</string>
     <string name="backing_chart_take">Übernehmen</string>
-    <string name="backing_save_as_new">Als neu speichern…</string>
+    <string name="backing_save_as_new">Stil als neu speichern…</string>
     <string name="backing_save_as_song">Als Lied speichern…</string>
     <string name="backing_start_over">Neu beginnen</string>
     <string name="backing_new_groove">Neuer Stil</string>
