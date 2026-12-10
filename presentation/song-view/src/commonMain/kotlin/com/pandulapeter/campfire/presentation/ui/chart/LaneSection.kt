@@ -24,39 +24,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_unsung
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 
-/** A grid's section as [LaneSection] draws it, the bar heard and its pass read once for every section ([lit]). */
-@Composable
-internal fun LaneSection(
-    lane: ChordLane,
-    index: Int,
-    songParts: SongChartParts?,
-    songGroove: String?,
-    isBackingShown: Boolean,
-    lit: LitPlace,
-    headModifier: Modifier,
-    handleModifier: Modifier,
-    isReorderable: Boolean,
-    notation: ChordNotation,
-    onBarClicked: (Int) -> Unit,
-    onBarAdded: (section: Int) -> Unit,
-    onSectionClicked: (Int) -> Unit,
-) = LaneSection(
-    lane = lane,
-    index = index,
-    songParts = songParts,
-    songGroove = songGroove,
-    isBackingShown = isBackingShown,
-    readLitBar = { lit.bar },
-    readLitPass = { lit.pass },
-    headModifier = headModifier,
-    handleModifier = handleModifier,
-    isReorderable = isReorderable,
-    notation = notation,
-    onBarClicked = onBarClicked,
-    onBarAdded = onBarAdded,
-    onSectionClicked = onSectionClicked,
-)
-
 /**
  * A grid's section: its head, then its bars. Without the backing ([isBackingShown] false, a song's grid on the Visual
  * pane) its head names no groove, no tempo or time signature of its own, and nothing of what is sung over it. The bar

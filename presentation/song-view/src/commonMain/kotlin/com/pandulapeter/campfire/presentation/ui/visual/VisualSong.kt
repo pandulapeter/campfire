@@ -22,7 +22,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.presentation.ui.chart.AddSectionButton
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LaneSection
-import com.pandulapeter.campfire.presentation.ui.chart.LitPlace
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
 import com.pandulapeter.campfire.presentation.ui.chart.ReorderableSections
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
@@ -33,15 +32,16 @@ import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
 
 /**
- * The song of the editor's Visual pane, drawn as it is sung and edited in place: under the suggestions to sing sections
- * over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of grids as the
- * chord lane's sections ([LaneSection]), any other its head and lines ([VisualLyricPart]), every part dragged by its
- * head's handle or a long press on its name, then Add section. The bar heard and the lyric section sung over a grid
- * are lit, read here ([readLitBar], [readLitPass], [readLitSung]) so that a beat recomposes this alone. Without the
- * backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add section (a new section is a grid),
- * no head names a groove, a timing, or what is sung over what, and only the parts at [shownBlocks] are drawn, a grid
- * hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it ([blockOffsetOf]). Typing into a
- * line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
+ * The song of the editor's Visual pane, drawn as it is sung and edited in place: under the suggestions to sing
+ * sections over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of
+ * grids as the chord lane's sections ([LaneSection]), any other its head and lines ([VisualLyricPart]), every part
+ * dragged by its head's handle or a long press on its name, then Add section. The bar heard is lit, read by each
+ * grid's section ([readLitBar], [readLitPass]) so that a beat recomposes only the section it lights and the one it
+ * leaves, and the lyric section sung over a grid, read here ([readLitSung], derived by the host, so only a new section
+ * sung recomposes this). Without the backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add
+ * section (a new section is a grid), no head names a groove, a timing, or what is sung over what, and only the parts
+ * at [shownBlocks] are drawn, a grid hidden from the song left out (`shownSectionsOf`); a part dragged over one passes
+ * it ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
  */
 @Composable
 fun VisualSong(
@@ -79,7 +79,6 @@ fun VisualSong(
             )
         }
     }
-    val lit = lane?.let { LitPlace(lane = it, bar = readLitBar(), pass = readLitPass()) }
     val litSung = readLitSung()
     val shown = remember(parts, shownBlocks) { shownBlocks.map(parts.parts::get) }
     ReorderableSections(
@@ -91,7 +90,7 @@ fun VisualSong(
         },
     ) { _, part, head, handle, isReorderable ->
         when (part) {
-            is SongPart.Grids -> if (lane != null && lit != null) {
+            is SongPart.Grids -> if (lane != null) {
                 shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
                     // The block moves whole, by the head of its first grid.
                     val isFirst = place == 0
@@ -101,7 +100,8 @@ fun VisualSong(
                         songParts = parts,
                         songGroove = songGroove,
                         isBackingShown = isBackingShown,
-                        lit = lit,
+                        readLitBar = readLitBar,
+                        readLitPass = readLitPass,
                         headModifier = if (isFirst) head else Modifier,
                         handleModifier = if (isFirst) handle else Modifier,
                         isReorderable = isReorderable && isFirst,

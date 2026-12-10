@@ -67,6 +67,7 @@ internal fun BackingChordLaneHost(
     // worked out from the new lane in the same frame.
     val litBar = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let { lane?.litBarOf(it) } } }
     val litPass = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let { lane?.litPassOf(it) } } }
+    val litSung = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let { lane?.litSungOf(it) } } }
     // The lane as it was when a bar's Remove was pressed, drawn until the sheet has slid out: the bar's index then names
     // the next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
@@ -80,7 +81,7 @@ internal fun BackingChordLaneHost(
             beat = { beat.value?.takeIf { loop != null } },
             readLitBar = { litBar.value },
             readLitPass = { litPass.value },
-            readLitSung = { beat.value?.accompanimentBar?.takeIf { loop != null }?.let { lane?.litSungOf(it) } },
+            readLitSung = { litSung.value },
             keys = keys,
             notation = notation,
             grooves = grooves,
