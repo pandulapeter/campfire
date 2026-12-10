@@ -58,6 +58,20 @@ internal object BackingStyleLines {
         return (offset + time.start until offset + time.start + time.written.length) to (ChordProTime.parse(time.value) != null)
     }
 
+    /**
+     * Where the name stands in a [trimmed] value read as a style line's is (a groove line's, an `{x_campfire_over}`'s):
+     * what is between the quotes of its `name` attribute, or the whole of a value that is no attributes; null where it
+     * names nothing.
+     */
+    fun nameRangeOf(trimmed: String): IntRange? {
+        val attributes = attributesOf(trimmed) ?: return trimmed.indices.takeUnless { it.isEmpty() }
+        val name = attributes.firstOrNull { it.name == NAME }?.takeIf { it.value.isNotBlank() } ?: return null
+        var valueStart = name.written.indexOf('=') + 1
+        while (name.written[valueStart].isWhitespace()) valueStart++
+        if (name.written[valueStart] == '"' || name.written[valueStart] == '\'') valueStart++
+        return name.start + valueStart until name.start + valueStart + name.value.length
+    }
+
     /** The line opening [style], already normalized, its other [BackingStyle.attributes] after the ones it reads. */
     fun write(style: BackingStyle): String = line(
         listOfNotNull(

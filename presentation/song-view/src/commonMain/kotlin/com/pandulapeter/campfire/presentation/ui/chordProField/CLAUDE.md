@@ -29,7 +29,8 @@ here so that every screen typing ChordPro shares it.
 
 - Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems`
   handed in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing
-  lines and grids only, never chords over lyrics), each a range and its reason. Both are read after typing rests, off
+  lines and grids only, never chords over lyrics; a groove named is the text's own or a built-in's id), each a range and
+  its reason. Both are read after typing rests, off
   the main thread (`FieldProblems.readChordPro`, `rememberChordProProblems`), and carried over to newer text by
   `problemsIn`.
 - **A groove's name is underlined** (`GROOVE_NAME`), in the value's colour: a groove and a grid may share a name, and

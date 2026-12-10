@@ -106,5 +106,30 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          * ever sung over it by that name.
          */
         RESERVED_GRID_LABEL,
+
+        /**
+         * An `{x_campfire_over}` naming a grid the text does not hold (the name): nothing plays at the section's place.
+         * `none` is never one.
+         */
+        UNKNOWN_GRID,
+
+        /**
+         * A grid's start line (the line) whose name an earlier grid answers to, where a section is sung over that name:
+         * the earlier one is played, never this one. Grids no section names may share a name, as a chart's sections do.
+         */
+        SHADOWED_GRID,
+
+        /**
+         * A groove's name (the name) where a line names one to play (the `{x_campfire_backing}` line, a grid's or a sung
+         * section's groove) that is neither a groove of the text's own nor one the caller knows (a built-in's id): the
+         * automatic groove plays in its place.
+         */
+        UNKNOWN_GROOVE,
+
+        /**
+         * A groove line's name (the name) that an earlier groove of the text already has: the earlier one is played and
+         * edited by that name, never this one.
+         */
+        SHADOWED_GROOVE,
     }
 }

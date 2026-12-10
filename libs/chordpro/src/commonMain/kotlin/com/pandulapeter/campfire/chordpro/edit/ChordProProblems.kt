@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.grid.SungProblems
 import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
@@ -35,19 +37,28 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
  *
  * Both readers are total and stay so; this only says where they gave in. It reads the text in one walk, linear in its
  * length, so a caller may run it per version of a text being typed (off the main thread, as it reads the whole text);
- * a text naming `{x_campfire_over}` or hiding a grid is parsed once more, for the sections whose chords match nothing.
+ * a text naming `{x_campfire_over}` or hiding a grid is parsed once more, for the sections whose chords match nothing
+ * and the grids their names find. Names that find nothing, and names given twice, are problems wherever a line names a
+ * grid to sing over or a groove to play ([GrooveReferenceProblems]).
  * Lines are read as written, so a backing line continued with a backslash over several lines is not checked.
  */
 public object ChordProProblems {
 
-    /** The problems of [text], in the order of their ranges' starts. */
-    public fun of(text: String): List<ChordProProblem> {
+    /**
+     * The problems of [text], in the order of their ranges' starts. [knownGrooves] are the grooves a line may name that
+     * the text does not define, as the `{x_campfire_backing}` line stores them (the app's built-in ids): naming any other
+     * is a problem.
+     */
+    public fun of(text: String, knownGrooves: Set<String> = emptySet()): List<ChordProProblem> {
         val problems = mutableListOf<ChordProProblem>()
+        val directives = mutableListOf<Triple<String, String, Int>>()
+        var grids = 0
+        var gridStart: IntRange? = null
         val lineStarts = ChordProLines.lineStartOffsets(text)
         val backing = BackingProblems(problems)
         var grid: GridProblems? = null
         var beats = DEFAULT_BEATS
-        val unmatched = if (ChordProVocabulary.mayHold(text, OVER) || ChordProVocabulary.mayHold(text, HIDDEN)) ChordProSungSections.unmatchedLinesOf(text).toSet() else emptySet()
+        val sung = if (ChordProVocabulary.mayHold(text, OVER) || ChordProVocabulary.mayHold(text, HIDDEN)) ChordProSungSections.problemsOf(text) else SungProblems.NONE
         for (scanned in ChordProLineScanner.scan(text)) {
             val lineStart = lineStarts[scanned.index]
             val directive = scanned.directive
@@ -60,23 +71,51 @@ public object ChordProProblems {
                     if (environment == GRID) {
                         grid?.end()
                         grid = GridProblems(GridShapes.marginsOf(directive.value), beats, problems)
+                        gridStart = lineRangeOf(scanned, lineStart)
                     }
                     if (directive.name == GROOVE || directive.name == BACKING_TRACK) backingLine(scanned, lineStart, backing)
+                    valueOf(scanned, lineStart)?.let { (value, offset) ->
+                        directives += Triple(directive.name, value, offset)
+                        if (directive.name == OVER) unknownGridIn(value, offset, sung)?.let(problems::add)
+                    }
                 }
-                scanned.environment == GRID -> grid?.line(scanned.raw, lineStart)
+                scanned.environment == GRID -> {
+                    grid?.line(scanned.raw, lineStart)
+                    // The parser numbers a grid as it reads its first line, so one holding none is not counted.
+                    gridStart?.takeIf { scanned.trimmed.isNotEmpty() }?.let { start ->
+                        if (grids++ in sung.shadowedGrids) problems += ChordProProblem(ChordProProblem.Kind.SHADOWED_GRID, start)
+                        gridStart = null
+                    }
+                }
             }
-            if (scanned.index in unmatched) {
-                val indent = scanned.raw.indexOfFirst { !it.isWhitespace() }
-                problems += ChordProProblem(ChordProProblem.Kind.SUNG_CHORDS_UNMATCHED, lineStart + indent..lineStart + indent + scanned.trimmed.length - 1)
-            }
+            if (scanned.index in sung.unmatchedLines) problems += ChordProProblem(ChordProProblem.Kind.SUNG_CHORDS_UNMATCHED, lineRangeOf(scanned, lineStart))
             if (scanned.environmentAfter != GRID) {
                 grid?.end()
                 grid = null
+                gridStart = null
             }
         }
         grid?.end()
         backing.end()
+        GrooveReferenceProblems.addTo(problems, directives, knownGrooves)
         return problems.sortedBy { it.range.first }
+    }
+
+    /** The range of the whole text [scanned] stands on, without the spaces around it. */
+    private fun lineRangeOf(scanned: ChordProLineScanner.ScannedLine, lineStart: Int): IntRange {
+        val indent = scanned.raw.indexOfFirst { !it.isWhitespace() }
+        return lineStart + indent..lineStart + indent + scanned.trimmed.length - 1
+    }
+
+    /**
+     * The problem of an `{x_campfire_over}` whose [value], written at [valueOffset], names a grid [sung] does not find, at
+     * the name; null where it names one, nothing, or `none`.
+     */
+    private fun unknownGridIn(value: String, valueOffset: Int, sung: SungProblems): ChordProProblem? {
+        if (SungOverDirectives.read(value)?.takeUnless { it.isNone || sung.findsGrid(it.name) } == null) return null
+        val start = valueOffset + value.indexOfFirst { !it.isWhitespace() }
+        val range = BackingStyleLines.nameRangeOf(value.trim()) ?: return null
+        return ChordProProblem(ChordProProblem.Kind.UNKNOWN_GRID, start + range.first..start + range.last)
     }
 
     /**
@@ -122,11 +161,10 @@ public object ChordProProblems {
         val written = valueOf(scanned, lineStart)
         val value = written?.first.orEmpty()
         val valueOffset = written?.second ?: lineStart
-        val indent = scanned.raw.indexOfFirst { !it.isWhitespace() }
         if (scanned.directive?.name == GROOVE) {
             backing.styleLine(value, valueOffset)
         } else {
-            backing.trackLine(value, valueOffset, lineStart + indent..lineStart + indent + scanned.trimmed.length - 1)
+            backing.trackLine(value, valueOffset, lineRangeOf(scanned, lineStart))
         }
     }
 

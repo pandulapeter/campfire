@@ -36,15 +36,26 @@ public object ChordProSungSections {
      */
     public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(Reading(text))
 
-    /**
-     * The written line of each lyric section of [text] (its directive's, else its start's) whose chords are not those of
-     * the bars it is sung over ([LyricSection.isMatched]), so that none of them lights: a recall left out, and a section
-     * with no chord.
-     */
-    internal fun unmatchedLinesOf(text: String): List<Int> {
+    /** What is wrong with the grids the sections of [text] are sung over ([SungProblems]), from one parse of it. */
+    internal fun problemsOf(text: String): SungProblems {
         val reading = Reading(text)
-        return sectionsOf(reading).filter { it.grid != null && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
+        val song = reading.song
+        val unmatched = sectionsOf(reading).filter { it.grid != null && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
             .map { section -> reading.groups[section.section].let { it.directiveLine ?: it.startLine } }
+        val grids = ChordProGrids.gridsOf(song)
+        val names = ChordProPlays.gridNamesOf(song)
+        val shadowed = mutableSetOf<Int>()
+        song.blocks.filterIsInstance<ChordProBlock.Section>().mapNotNull { it.sungOver }.distinctBy { it.ordinal }.forEach { sungOver ->
+            val played = ChordProPlays.environmentOf(song, sungOver) ?: return@forEach
+            grids.filter { grid ->
+                grid.environment != played && if (sungOver.isImplicit) {
+                    grid.isHidden && SungOverDirectives.bindsByLabel(sungOver.name, grid.label)
+                } else {
+                    SungOverDirectives.matches(sungOver.name, names[grid.environment])
+                }
+            }.mapTo(shadowed) { it.environment }
+        }
+        return SungProblems(unmatchedLines = unmatched.toSet(), shadowedGrids = shadowed, findsGrid = { ChordProPlays.environmentNamed(song, it) != null })
     }
 
     private fun sectionsOf(reading: Reading): List<LyricSection> {

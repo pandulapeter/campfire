@@ -184,6 +184,51 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `a section sung over a name no grid answers to is marked at the name`() {
+        val intro = "{start_of_intro}\n" + grid("| G | C |") + "\n{end_of_intro}\n"
+        fun verse(directive: String) = intro + "{start_of_verse}\n$directive\n[G]One [C]two\n{end_of_verse}"
+        assertEquals(listOf(Kind.UNKNOWN_GRID to "Riff"), problems(verse("{x_campfire_over: Riff}")))
+        assertEquals(listOf(Kind.UNKNOWN_GRID to "Riff"), problems(verse("{x_campfire_over: name=\"Riff\" times=\"2\"}")))
+        assertEquals(emptyList(), problems(verse("{x_campfire_over: Intro}")))
+        assertEquals(emptyList(), problems(verse("{x_campfire_over: none}")))
+        assertEquals(emptyList(), problems(verse("{x_campfire_over}")))
+    }
+
+    @Test
+    fun `a grid whose name an earlier one answers to is marked only where a section is sung over that name`() {
+        val grids = "{start_of_grid: Verse}\n| G | C |\n{end_of_grid}\n{start_of_grid: Empty}\n{end_of_grid}\n{start_of_grid: verse}\n| D | E |\n{end_of_grid}\n"
+        assertEquals(emptyList(), problems(grids))
+        assertEquals(
+            listOf(Kind.SHADOWED_GRID to "{start_of_grid: verse}"),
+            problems(grids + "{start_of_chorus}\n{x_campfire_over: Verse}\n[G]One [C]two\n{end_of_chorus}"),
+        )
+    }
+
+    @Test
+    fun `a groove named that is neither the text’s own nor a known one is marked at its name`() {
+        val own = "{x_campfire_groove: name=\"Riff\"}\n{x_campfire_track: kick: x . x .}\n"
+        val song = "{x_campfire_backing: Riff}\n{start_of_grid: label=\"Intro\" x_campfire_backing=\"folk\"}\n| G | C |\n{end_of_grid}\n" +
+            "{start_of_verse}\n{x_campfire_over: name=\"Intro\" backing=\"Funky\"}\n[G]One [C]two\n{end_of_verse}\n"
+        assertEquals(
+            listOf(Kind.UNKNOWN_GROOVE to "Riff", Kind.UNKNOWN_GROOVE to "folk", Kind.UNKNOWN_GROOVE to "Funky"),
+            problems(song),
+        )
+        // A groove is found wherever the text defines it, after the lines naming it too.
+        assertEquals(
+            listOf(Kind.UNKNOWN_GROOVE to "Funky"),
+            ChordProProblems.of(song + own, knownGrooves = setOf("folk")).map { it.kind to (song + own).substring(it.range) },
+        )
+        assertEquals(listOf(Kind.UNKNOWN_GROOVE to "Riff"), problems("{meta: x_campfire_backing Riff}"))
+    }
+
+    @Test
+    fun `a groove repeating an earlier one’s name is marked at its name`() {
+        val groove = "{x_campfire_groove: name=\"Riff\"}\n{x_campfire_track: kick: x . x .}\n"
+        assertEquals(listOf(Kind.SHADOWED_GROOVE to "Riff"), problems(groove + "{x_campfire_groove: Riff}\n{x_campfire_track: kick: x x x x}"))
+        assertEquals(emptyList(), problems(groove + "{x_campfire_groove: name=\"Riff 2\"}\n{x_campfire_track: kick: x x x x}"))
+    }
+
+    @Test
     fun `a section sung over none is never marked as unmatched`() {
         val text = "{start_of_grid: label=\"Chorus\" x_campfire_hidden=\"true\"}\n| G | C |\n{end_of_grid}\n\n" +
             "{start_of_chorus}\n{x_campfire_over: none}\n[D]One [E]two\n{end_of_chorus}"

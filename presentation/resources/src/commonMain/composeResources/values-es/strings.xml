@@ -1291,6 +1291,10 @@
     <string name="field_problem_uneven_bar">Las celdas de este compás no dividen sus tiempos por igual, a diferencia del resto de la rejilla, así que sus acordes caen fuera del tiempo.</string>
     <string name="field_problem_sung_chords_unmatched">Los acordes de esta parte no son los de los compases sobre los que se canta, así que ninguno se ilumina mientras suena.</string>
     <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna parte se canta sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
+    <string name="field_problem_unknown_grid">Ninguna cuadrícula tiene este nombre, así que la base se salta esta parte.</string>
+    <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya responde a este nombre, así que las partes cantadas sobre él tocan esa. Cámbiale el nombre a una de las dos.</string>
+    <string name="field_problem_unknown_groove">Ningún ritmo tiene este nombre, así que en su lugar suena el automático.</string>
+    <string name="field_problem_shadowed_groove">Un ritmo de más arriba ya tiene este nombre, así que este nunca suena. Cámbiale el nombre.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canción anterior</string>

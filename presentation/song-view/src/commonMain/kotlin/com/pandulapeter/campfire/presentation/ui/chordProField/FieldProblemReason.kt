@@ -23,11 +23,15 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_notation
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_left_open
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_without_start
 import com.pandulapeter.campfire.presentation.resources.field_problem_reserved_grid_label
+import com.pandulapeter.campfire.presentation.resources.field_problem_shadowed_grid
+import com.pandulapeter.campfire.presentation.resources.field_problem_shadowed_groove
 import com.pandulapeter.campfire.presentation.resources.field_problem_stray_attribute
 import com.pandulapeter.campfire.presentation.resources.field_problem_sung_chords_unmatched
 import com.pandulapeter.campfire.presentation.resources.field_problem_track_without_style
 import com.pandulapeter.campfire.presentation.resources.field_problem_unclosed_quote
 import com.pandulapeter.campfire.presentation.resources.field_problem_uneven_bar
+import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_grid
+import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_groove
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_instrument
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_cell
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_meter
@@ -58,6 +62,10 @@ internal fun FieldProblem.Reason.text() = when (this) {
             ChordProProblem.Kind.UNEVEN_BAR -> Res.string.field_problem_uneven_bar
             ChordProProblem.Kind.SUNG_CHORDS_UNMATCHED -> Res.string.field_problem_sung_chords_unmatched
             ChordProProblem.Kind.RESERVED_GRID_LABEL -> Res.string.field_problem_reserved_grid_label
+            ChordProProblem.Kind.UNKNOWN_GRID -> Res.string.field_problem_unknown_grid
+            ChordProProblem.Kind.SHADOWED_GRID -> Res.string.field_problem_shadowed_grid
+            ChordProProblem.Kind.UNKNOWN_GROOVE -> Res.string.field_problem_unknown_groove
+            ChordProProblem.Kind.SHADOWED_GROOVE -> Res.string.field_problem_shadowed_groove
         },
     )
 }

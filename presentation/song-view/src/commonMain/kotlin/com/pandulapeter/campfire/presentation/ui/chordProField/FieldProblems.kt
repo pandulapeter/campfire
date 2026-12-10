@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.abc.api.AbcMessage
 import com.pandulapeter.campfire.chordpro.edit.ChordProAbcTunes
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblem
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblems
+import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -83,8 +84,11 @@ class FieldProblems(
 
         /**
          * Reads the backing lines and grids of [text] for problems ([ChordProProblems]) off the main thread, since it
-         * reads the whole text. A song's chords over its lyrics are never checked: no reader of them gives in.
+         * reads the whole text. A song's chords over its lyrics are never checked: no reader of them gives in. A groove
+         * named is one of the text's own or a built-in's id, as the player finds one.
          */
-        suspend fun readChordPro(text: String) = withContext(Dispatchers.Default) { ofChordPro(text, ChordProProblems.of(text)) }
+        suspend fun readChordPro(text: String) = withContext(Dispatchers.Default) {
+            ofChordPro(text, ChordProProblems.of(text, knownGrooves = BuiltInBackingStyles.ids.toSet()))
+        }
     }
 }

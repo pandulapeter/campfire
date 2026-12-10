@@ -1291,6 +1291,10 @@
     <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χρόνους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
     <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία τραγουδιέται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
     <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν τραγουδιέται πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
+    <string name="field_problem_unknown_grid">Κανένα πλέγμα δεν έχει αυτό το όνομα, οπότε η συνοδεία παραλείπει αυτό το μέρος.</string>
+    <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω απαντά ήδη σε αυτό το όνομα, οπότε τα μέρη που τραγουδιούνται πάνω του παίζουν εκείνο. Μετονομάστε ένα από τα δύο.</string>
+    <string name="field_problem_unknown_groove">Κανένας ρυθμός δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει ο αυτόματος.</string>
+    <string name="field_problem_shadowed_groove">Ένας ρυθμός πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτός δεν παίζει ποτέ. Μετονομάστε τον.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>

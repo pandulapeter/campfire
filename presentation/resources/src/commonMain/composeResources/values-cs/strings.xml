@@ -1335,6 +1335,10 @@
     <string name="field_problem_uneven_bar">Buňky tohoto taktu nedělí jeho doby rovnoměrně, na rozdíl od zbytku mřížky, a tak jeho akordy padají mimo dobu.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy této části nejsou akordy taktů, přes které se zpívá, a tak se žádný z nich během hraní nerozsvítí.</string>
     <string name="field_problem_reserved_grid_label">„none“ znamená bez doprovodu, a tak se přes takto pojmenovanou mřížku nikdy nezpívá žádná část. Přejmenujte ji.</string>
+    <string name="field_problem_unknown_grid">Žádná mřížka nemá tento název, a tak doprovod tuto část přeskočí.</string>
+    <string name="field_problem_shadowed_grid">Na tento název už odpovídá mřížka výše, a tak části zpívané přes něj hrají tu. Jednu z nich přejmenujte.</string>
+    <string name="field_problem_unknown_groove">Žádný rytmus nemá tento název, a tak místo něj hraje automatický.</string>
+    <string name="field_problem_shadowed_groove">Tento název už má rytmus výše, a tak tento nikdy nehraje. Přejmenujte ho.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Předchozí píseň</string>

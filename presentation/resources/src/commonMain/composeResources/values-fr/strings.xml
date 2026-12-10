@@ -1295,6 +1295,10 @@
     <string name="field_problem_uneven_bar">Les cases de cette mesure ne divisent pas ses temps de façon égale, contrairement au reste de la grille, ses accords tombent donc à côté du temps.</string>
     <string name="field_problem_sung_chords_unmatched">Les accords de cette partie ne sont pas ceux des mesures sur lesquelles elle est chantée, aucun ne s’allume donc pendant qu’elle joue.</string>
     <string name="field_problem_reserved_grid_label">« none » signifie sans accompagnement, aucune partie n’est donc chantée sur une grille ainsi nommée. Renommez-la.</string>
+    <string name="field_problem_unknown_grid">Aucune grille ne porte ce nom, l’accompagnement saute donc cette partie.</string>
+    <string name="field_problem_shadowed_grid">Une grille plus haut répond déjà à ce nom, les parties chantées sur ce nom jouent donc celle-là. Renommez l’une des deux.</string>
+    <string name="field_problem_unknown_groove">Aucun rythme ne porte ce nom, c’est donc le rythme automatique qui joue à sa place.</string>
+    <string name="field_problem_shadowed_groove">Un rythme plus haut porte déjà ce nom, celui-ci ne joue donc jamais. Renommez-le.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Chanson précédente</string>

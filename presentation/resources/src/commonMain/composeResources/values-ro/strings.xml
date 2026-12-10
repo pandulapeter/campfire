@@ -1339,6 +1339,10 @@
     <string name="field_problem_uneven_bar">Celulele acestei măsuri nu îi împart timpii în mod egal, spre deosebire de restul grilei, așa că acordurile ei cad în afara timpului.</string>
     <string name="field_problem_sung_chords_unmatched">Acordurile acestei părți nu sunt cele ale măsurilor peste care se cântă, așa că niciunul nu se luminează cât timp se cântă.</string>
     <string name="field_problem_reserved_grid_label">„none” înseamnă fără acompaniament, așa că nicio parte nu se cântă peste o grilă numită așa. Redenumește-o.</string>
+    <string name="field_problem_unknown_grid">Nicio grilă nu are acest nume, așa că acompaniamentul sare peste această parte.</string>
+    <string name="field_problem_shadowed_grid">O grilă de mai sus răspunde deja la acest nume, așa că părțile cântate peste el o cântă pe aceea. Redenumește una dintre ele.</string>
+    <string name="field_problem_unknown_groove">Niciun ritm nu are acest nume, așa că în locul lui cântă cel automat.</string>
+    <string name="field_problem_shadowed_groove">Un ritm de mai sus are deja acest nume, așa că acesta nu se cântă niciodată. Redenumește-l.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Cântecul anterior</string>

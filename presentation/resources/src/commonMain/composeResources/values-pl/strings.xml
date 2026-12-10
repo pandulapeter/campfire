@@ -1330,6 +1330,10 @@
     <string name="field_problem_uneven_bar">Komórki tego taktu nie dzielą jego miar równo, w przeciwieństwie do reszty siatki, więc jego akordy wypadają poza miarę.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy tej części nie są akordami taktów, do których jest śpiewana, więc żaden z nich nie podświetla się podczas grania.</string>
     <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna część nie jest śpiewana do tak nazwanej siatki. Zmień jej nazwę.</string>
+    <string name="field_problem_unknown_grid">Żadna siatka nie ma tej nazwy, więc podkład pomija tę część.</string>
+    <string name="field_problem_shadowed_grid">Siatka powyżej już odpowiada na tę nazwę, więc części śpiewane do niej grają tamtą. Zmień nazwę jednej z nich.</string>
+    <string name="field_problem_unknown_groove">Żaden rytm nie ma tej nazwy, więc zamiast niego gra automatyczny.</string>
+    <string name="field_problem_shadowed_groove">Rytm powyżej ma już tę nazwę, więc ten nigdy nie gra. Zmień jego nazwę.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Poprzednia piosenka</string>

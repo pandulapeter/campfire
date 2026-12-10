@@ -87,8 +87,9 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   turnaround the next section writes) and is lit nowhere. Where that fails, the chords before the first one named as
   the play opens, on its line, are `pickups` and the rest must match; `pickupsHeard` places them over the previous
   play's last changes (same names in order, all in its last bar), else nowhere.
-- `edit/ChordProProblems` marks a section whose chords do not match the bars it plays (`LyricSection.isMatched`, at its
-  directive, else its start line) and a timed grid bar of another cell count than most of its grid's that neither
+- `edit/ChordProProblems` marks a directive naming a grid the text does not hold, a grid whose name an earlier one
+  answers to where a section is sung over it (`ChordProSungSections.problemsOf`, `SungProblems`), a section whose
+  chords do not match the bars it plays (`LyricSection.isMatched`, at its directive, else its start line) and a timed grid bar of another cell count than most of its grid's that neither
   divides the `{time}` in force's beats nor is a multiple of them (`GridProblems`).
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an

@@ -89,6 +89,14 @@ with none open is none inside a volta's endings (`:|3`). A meter none of a style
 at its `time`, instead of every bar; a fill of an instrument Campfire does not play is marked at that instrument's word.
 Lines are read as written, so a line continued over several is not checked.
 
+**Names** are checked one way wherever a line names something to play: one that finds nothing is marked at the name
+(`UNKNOWN_GRID`, an `{x_campfire_over}`'s; `UNKNOWN_GROOVE`, wherever `GrooveNameHighlights` finds a reference), and a
+second definition of a name is marked where it stands (`SHADOWED_GROOVE` at the name, `SHADOWED_GRID` on the start
+line), the first being the one played. A groove is the text's own, defined anywhere in it, or one of the caller's
+`knownGrooves` (the built-in ids, which this module does not know). Grids may share a name, as a chart's sections do
+(Duplicate keeps the label): a later one is marked only where a section is sung over that name, by a directive or by a
+hidden grid's label. `none`, a directive naming nothing, and a section bound by no label are no problem.
+
 `ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
 playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's
 tracks (`BackingTrackLayout`). Linear, a time-proportion test pinning it; a continued line has no range.

@@ -1291,6 +1291,10 @@
     <string name="field_problem_uneven_bar">Die Zellen dieses Takts teilen seine Schläge nicht gleichmäßig auf, anders als der Rest des Rasters, daher fallen seine Akkorde neben den Schlag.</string>
     <string name="field_problem_sung_chords_unmatched">Die Akkorde dieses Teils sind nicht die der Takte, über die er gesungen wird, daher leuchtet keiner davon auf, während er spielt.</string>
     <string name="field_problem_reserved_grid_label">„none“ bedeutet keine Begleitung, daher wird kein Teil über ein so benanntes Raster gesungen. Benenne es um.</string>
+    <string name="field_problem_unknown_grid">Kein Raster hat diesen Namen, daher überspringt die Begleitung diesen Teil.</string>
+    <string name="field_problem_shadowed_grid">Ein Raster weiter oben hört bereits auf diesen Namen, daher spielen darüber gesungene Teile jenes. Benenne eines der beiden um.</string>
+    <string name="field_problem_unknown_groove">Kein Rhythmus hat diesen Namen, daher spielt an seiner Stelle der automatische.</string>
+    <string name="field_problem_shadowed_groove">Ein Rhythmus weiter oben hat bereits diesen Namen, daher spielt dieser nie. Benenne ihn um.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorheriger Song</string>

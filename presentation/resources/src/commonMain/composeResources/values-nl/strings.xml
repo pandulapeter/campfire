@@ -1291,6 +1291,10 @@
     <string name="field_problem_uneven_bar">De cellen van deze maat verdelen de tellen niet gelijkmatig, anders dan de rest van het raster, dus de akkoorden vallen naast de tel.</string>
     <string name="field_problem_sung_chords_unmatched">De akkoorden van dit deel zijn niet die van de maten waarover het gezongen wordt, dus geen ervan licht op terwijl het speelt.</string>
     <string name="field_problem_reserved_grid_label">“none” betekent geen begeleiding, dus geen enkel deel wordt gezongen over een raster met die naam. Geef het een andere naam.</string>
+    <string name="field_problem_unknown_grid">Geen enkel raster heeft deze naam, dus de begeleiding slaat dit deel over.</string>
+    <string name="field_problem_shadowed_grid">Een raster hierboven luistert al naar deze naam, dus delen die erover gezongen worden spelen dat raster. Geef een van beide een andere naam.</string>
+    <string name="field_problem_unknown_groove">Geen enkel ritme heeft deze naam, dus in plaats daarvan speelt het automatische.</string>
+    <string name="field_problem_shadowed_groove">Een ritme hierboven heeft deze naam al, dus dit ritme speelt nooit. Geef het een andere naam.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorig nummer</string>

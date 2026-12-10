@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
@@ -23,16 +24,17 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 internal object GrooveNameHighlights {
 
     private const val CAMPFIRE_PREFIX = ChordProVocabulary.CUSTOM_PREFIX + "campfire_"
-    private const val GROOVE_NAME = "name"
 
     /** The ranges of [value], the value of the directive [name] as written between its name and its closing brace. */
     fun rangesIn(name: String, value: String): List<IntRange> {
+        // A selector's line (`{x_campfire_backing-guitar: …}`) is not part of the format, and no reader counts it.
+        if (ChordProDirectives.hasSelectorSuffix(name)) return emptyList()
         val start = value.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return emptyList()
         val trimmed = value.trim()
         return when (name) {
             ChordProVocabulary.BACKING -> listOf(start until start + trimmed.length)
             ChordProVocabulary.META -> metaRangeIn(trimmed)?.let { listOf(start + it.first..start + it.last) }.orEmpty()
-            ChordProVocabulary.GROOVE -> listOfNotNull(grooveRangeIn(trimmed)?.let { start + it.first..start + it.last })
+            ChordProVocabulary.GROOVE -> listOfNotNull(BackingStyleLines.nameRangeOf(trimmed)?.let { start + it.first..start + it.last })
             else -> ChordProEnvironments.attributesOf(value)
                 .filter { it.value.isNotBlank() && (it.name == ChordProVocabulary.BACKING || (name.startsWith(CAMPFIRE_PREFIX) && it.name == ChordProVocabulary.OVER_BACKING)) }
                 .map { it.end - 1 - it.value.length until it.end - 1 }
@@ -46,15 +48,5 @@ internal object GrooveNameHighlights {
         if (!trimmed.substring(0, keyEnd).equals(ChordProVocabulary.BACKING, ignoreCase = true)) return null
         val nameStart = (keyEnd until trimmed.length).firstOrNull { !trimmed[it].isWhitespace() } ?: return null
         return nameStart until trimmed.length
-    }
-
-    /** The name of a groove line's [trimmed] value: its `name` attribute's value, or the whole of a value that is no attributes. */
-    private fun grooveRangeIn(trimmed: String): IntRange? {
-        val attributes = BackingStyleLines.attributesOf(trimmed) ?: return trimmed.indices
-        val name = attributes.firstOrNull { it.name == GROOVE_NAME }?.takeIf { it.value.isNotBlank() } ?: return null
-        var valueStart = name.written.indexOf('=') + 1
-        while (name.written[valueStart].isWhitespace()) valueStart++
-        if (name.written[valueStart] == '"' || name.written[valueStart] == '\'') valueStart++
-        return name.start + valueStart until name.start + valueStart + name.value.length
     }
 }
