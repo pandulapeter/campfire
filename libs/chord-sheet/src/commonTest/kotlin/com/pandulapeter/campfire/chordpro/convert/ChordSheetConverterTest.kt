@@ -1697,6 +1697,21 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a title and its credit straight over the first heading are read as the header`() {
+        val result = convert("Blowin in the Wind\nBob Dylan\n[Verse 1]\nG    C\nHow many roads")
+        assertTrue(result.startsWith("{title: Blowin in the Wind}\n{artist: Bob Dylan}"), result)
+        assertEquals("Verse 1", (ChordProParser.parse(result).blocks.first { it is ChordProBlock.Section } as ChordProBlock.Section).label, result)
+    }
+
+    @Test
+    fun `two lines straight over a chord row or a stanza straight over a heading are no header`() {
+        assertFalse("{title" in convert("Hello there my friend\nfriend\nAm     C\nHello world"))
+        val stanza = convert("Amazing grace, how sweet the sound\nThat saved a wretch like me\n[Chorus]\nG  C\nI once was lost")
+        assertFalse("{title" in stanza, stanza)
+        assertTrue("Amazing grace, how sweet the sound\nThat saved a wretch like me\n" in stanza, stanza)
+    }
+
+    @Test
     fun `a chord summary line is not a title`() {
         assertFalse(convert("Chords used: G D Em C\n\n[Verse]\nAm     C\nHello world").contains("{title"))
         assertFalse(convert("Chords\n\nAm     C\nHello world").contains("{title"))

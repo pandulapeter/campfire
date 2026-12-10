@@ -179,7 +179,9 @@ internal object SongHeader {
     /**
      * The title of a text with no type to tell it by: a first line that the song's structure follows closely, after
      * its credit and the metadata lines the page heads the song with, either straight away or after a blank line. A
-     * line that opens with markup, a summary of the chords used, a bare "Chords", or a label ending in a colon (an
+     * credit straight over a section heading counts only where it reads as a name ([isNameShaped]): a PDF sets no blank
+     * line under a header, and the first two lines of an untagged stanza, the second shorter, run into a heading the same
+     * way. A line that opens with markup, a summary of the chords used, a bare "Chords", or a label ending in a colon (an
      * album's name over its songs, `Various Positions:`) is the page's furniture instead.
      */
     private fun plainTitle(
@@ -196,7 +198,9 @@ internal object SongHeader {
         val credit = lines.getOrNull(first + 1)?.let { creditName(it.text.trim()) }
         val creditAt = (first + 1).takeIf {
             named == null && kinds.getOrNull(it) == LineKind.LYRIC && (credit != null ||
-                lines[it].text.trim().length < text.length && kinds.getOrNull(it + 1).let { next -> next == LineKind.BLANK || next == LineKind.METADATA })
+                lines[it].text.trim().length < text.length && kinds.getOrNull(it + 1).let { next ->
+                    next == LineKind.BLANK || next == LineKind.METADATA || next == LineKind.SECTION && lines[it].text.trim().isNameShaped()
+                })
         }
         var next = (creditAt ?: first) + 1
         while (kinds.getOrNull(next) == LineKind.METADATA) next++
@@ -210,6 +214,12 @@ internal object SongHeader {
         }
         return TitleLines(leading, trailing, omitted)
     }
+
+    /**
+     * Whether this line reads as a name rather than a lyric: no word of four letters or more starts lowercase ("Florence and
+     * the Machine", "Kispál és a Borz", but not "That saved a wretch like me"). A script without case passes.
+     */
+    private fun String.isNameShaped() = split(' ').none { word -> word.count(Char::isLetter) >= 4 && word.first(Char::isLetter).isLowerCase() }
 
     /** Whether [line] is centred under a centred [title], which a lyric set against the left margin never is. */
     private fun isCenteredUnder(line: Rendered, title: Rendered, lines: List<Rendered>): Boolean {
