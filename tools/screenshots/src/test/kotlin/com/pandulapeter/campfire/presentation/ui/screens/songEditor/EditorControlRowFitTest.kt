@@ -1,0 +1,105 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.sp
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.song_editor_preview
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.jetbrains.compose.resources.StringResource
+
+/**
+ * The editor's pane choice at the smallest phone's width: on every pane, in English and in Hebrew, its last segment ends
+ * at least as far from the window's edge as the toggle's end inset, and every label is drawn whole at its full size.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorControlRowFitTest {
+
+    @Test
+    fun `the pane choice ends clear of the window’s edge with its labels whole on every pane`() = listOf(AppLanguage.ENGLISH, AppLanguage.HEBREW).forEach { language ->
+        runEditorTest(language) {
+            val isRtl = language == AppLanguage.HEBREW
+            PANES.forEach { pane ->
+                selectPane(pane)
+                val segments = segmentBounds()
+                val gap = if (isRtl) segments.minOf { it.left } else windowSize.width - segments.maxOf { it.right }
+                assertTrue(gap >= END_INSET - TOLERANCE, "${language.id}, ${string(pane)}: the pane choice ended ${gap}dp from the window’s edge.")
+                PANES.forEach { label ->
+                    val layout = labelLayout(string(label))
+                    assertTrue(!layout.hasVisualOverflow, "${language.id}, ${string(pane)}: the label ${string(label)} was cut short.")
+                    assertEquals(LABEL_LARGE_SIZE, layout.layoutInput.style.fontSize, "${language.id}, ${string(pane)}: the label ${string(label)} was shrunk.")
+                }
+            }
+        }
+    }
+
+    private fun AppTestScope.selectPane(pane: StringResource) = tap(segment(string(pane)))
+
+    private fun AppTestScope.segmentBounds(): List<Rect> = PANES.map { onNode(segment(string(it))).fetchSemanticsNode().boundsInRoot }
+
+    /** The layout of the label drawn inside the segment of [label], as the unmerged tree has it. */
+    private fun AppTestScope.labelLayout(label: String): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        val node = onNode(hasText(label) and !isSelectable() and !hasClickAction(), useUnmergedTree = true).fetchSemanticsNode()
+        val _ = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        return results.single()
+    }
+
+    private fun segment(label: String) = hasText(label) and isSelectable() and hasClickAction()
+
+    private fun runEditorTest(language: AppLanguage, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.PHONE,
+        appearance = TestAppearance(language = language),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        waitForIdle()
+        block()
+    }
+
+    private companion object {
+        val PANES = listOf(Res.string.backing_view_text, Res.string.backing_view_visual, Res.string.song_editor_preview)
+        const val END_INSET = 12f
+
+        /** Material 3's `labelLarge`, which the segments' labels are drawn in at the default text size. */
+        val LABEL_LARGE_SIZE = 14.sp
+        const val TOLERANCE = 0.5f
+        const val TITLE = "Campfire control row test"
+        const val SONG_PATH = "songs/campfire_tests-editor_control_row.cho"
+
+        /** No key and no chords, so that the stepper shows its narrowest value and leaves the choice the most room. */
+        val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\nPaper boat\n{end_of_verse}\n"
+    }
+}

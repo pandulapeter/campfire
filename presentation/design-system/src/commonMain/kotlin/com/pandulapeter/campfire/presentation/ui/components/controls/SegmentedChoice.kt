@@ -187,14 +187,15 @@ private fun sidePaddingOf(side: Dp) = PaddingValues(
 )
 
 /**
- * The narrowest an inline [SegmentedChoice] of [labels] can be with every label whole, shrunk as far as it may be: the
- * segments share the row's width equally, so it is the widest label's segment times their count. A row that would
- * leave the choice less than this gives it a line of its own instead.
+ * The narrowest an inline [SegmentedChoice] of [labels] can be with every label whole and at its full size: the segments
+ * share the row's width equally, so it is the widest label's segment times their count. A row that would leave the
+ * choice less than this gives it a line of its own instead, so that a choice beside other controls never draws its
+ * labels shrunk, smaller than theirs; the shrink stays for a line of its own that is still too narrow.
  */
 @Composable
 fun inlineSegmentedChoiceMinWidth(labels: List<String>): Dp {
     val density = LocalDensity.current
-    val style = MaterialTheme.typography.labelLarge.let { it.copy(fontSize = it.fontSize * MIN_LABEL_SCALE) }
+    val style = MaterialTheme.typography.labelLarge
     val textMeasurer = rememberTextMeasurer()
     return remember(labels, style, density) {
         val widest = labels.maxOfOrNull { textMeasurer.measure(text = it, style = style, maxLines = 1).size.width } ?: 0

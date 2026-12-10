@@ -108,7 +108,7 @@ internal fun EditorControlRow(
 
 /**
  * The stepper, the pane choice, and the toggle (gone but for Text), in one line where the choice keeps every label whole
- * ([choiceMinWidth]) beside the other two, as in a tablet's or a desktop's window. Where it would not (a phone, a long
+ * and at its full size ([choiceMinWidth]) beside the other two, clear of the edge, as in a tablet's or a desktop's window. Where it would not (a phone, a long
  * translation), the choice takes a line of its own under them, the toggle staying at the end of the
  * first: a label cut short would leave a pane nobody can tell what it is. Either way the choice is not the whole of a
  * desktop window's width: the row is a few controls rather than a tab bar, and the stepper would be lost at the end of a
@@ -127,10 +127,13 @@ private fun ControlRowLayout(
     val spacing = CONTROL_SPACING.roundToPx()
     // The gap before the toggle closes with it as it leaves (only the text has one), so the choice widens smoothly.
     val toggleSpacing = minOf(spacing, toggle.width)
-    val roomBeside = constraints.maxWidth - stepper.width - toggle.width - spacing - toggleSpacing
+    // The row's end padding is the toggle's alone, whose touch target reaches past its chevron: where the toggle does not
+    // cover the end inset (it is gone, or leaving), the inset is kept, so that a line of segments ends as far from the
+    // edge as the stepper starts from the other, on one line or two. The larger of the two closes smoothly as the
+    // toggle shrinks away.
+    val endRoom = maxOf(toggle.width + toggleSpacing, TOGGLE_END_INSET.roundToPx())
+    val roomBeside = constraints.maxWidth - stepper.width - spacing - endRoom
     val isOnItsOwnLine = roomBeside < choiceMinWidth.roundToPx()
-    // The row's end padding is the toggle's alone, whose touch target reaches past its chevron: a line of segments
-    // ends as far from the edge as the stepper starts from the other.
     val choiceWidth = minOf(if (isOnItsOwnLine) constraints.maxWidth - TOGGLE_END_INSET.roundToPx() else roomBeside, PANE_CHOICE_MAX_WIDTH.roundToPx()).coerceAtLeast(0)
     val choice = choiceMeasurable.measure(loose.copy(minWidth = choiceWidth, maxWidth = choiceWidth))
     val firstLineHeight = maxOf(stepper.height, toggle.height, if (isOnItsOwnLine) 0 else choice.height)

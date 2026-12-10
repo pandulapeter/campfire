@@ -22,8 +22,8 @@ and revert all edit the field (one undo step each).
   opens on Text or Visual, whichever was last picked (`UserPreferences.isEditorVisualShown`, the device's; Preview is
   never remembered), so the song menu has one Edit song file. Visual is offered whatever the Backing tracks switch says
   (the owner's), the backing hidden from it while the switch is off. The pane choice is drawn whenever the row is, so the
-  stepper is never alone; where its labels would not fit whole beside the stepper (360dp), it takes a line of its own
-  under it.
+  stepper is never alone; where its labels would not fit whole beside the stepper, at their full size and ending clear
+  of the edge (360dp, the Text pane's toggle beside them), it takes a line of its own under it.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
   row; only visibility follows the keyboard, so the user's pane comes back.
 - Keyboard up in a short window: 48dp title row, lines 18sp apart at unchanged letter size, and on Android the status
