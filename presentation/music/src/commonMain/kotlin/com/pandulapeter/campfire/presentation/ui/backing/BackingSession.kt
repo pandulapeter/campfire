@@ -128,29 +128,31 @@ class BackingSession(
     }
 
     /** Undoes the last edit, from its button or its keys; answers whether there was one. */
-    fun undo() = move(move = draft::undo, breadcrumb = "Backing edit undone")
+    fun undo() = move(move = draft::undo, breadcrumb = "Backing edit undone", alignsMix = true)
 
     /** Makes the last undone edit again, from its button or its keys; answers whether there was one. */
-    fun redo() = move(move = draft::redo, breadcrumb = "Backing edit redone")
+    fun redo() = move(move = draft::redo, breadcrumb = "Backing edit redone", alignsMix = true)
 
     /**
      * Makes the draft [text], a text its field came to hold otherwise (the song editor's undo or redo, or typing on its Text
-     * pane), kept in step as [undo] keeps it; nothing where it holds that already.
+     * pane), kept in step as [undo] keeps it; nothing where it holds that already. Only a step of the field's history
+     * ([isHistoryMove]) keeps the session's mix in step with the tracks: typing passes through half-typed groove names and
+     * track lines (`name="Roc`), which would otherwise drop a groove's mutes and solos for good.
      */
-    fun follow(text: String) {
-        move(move = { draft.follow(text) }, breadcrumb = null)
+    fun follow(text: String, isHistoryMove: Boolean) {
+        move(move = { draft.follow(text) }, breadcrumb = null, alignsMix = isHistoryMove)
     }
 
     /**
-     * Moves the draft through its history, keeping the session's mix in step with the tracks it then has
+     * Moves the draft through its history, keeping the session's mix in step with the tracks it then has where [alignsMix]
      * ([BackingTrackMixes.alignedTo]), and hands it to the player.
      */
-    private fun move(move: () -> String?, breadcrumb: String?): Boolean {
+    private fun move(move: () -> String?, breadcrumb: String?, alignsMix: Boolean): Boolean {
         val before = draft.current
         val after = move() ?: return false
         _moves.value++
         breadcrumb?.let(::println)
-        player.updateTrackMix { alignedTo(before = before, after = after) }
+        if (alignsMix) player.updateTrackMix { alignedTo(before = before, after = after) }
         heard(after)
         return true
     }

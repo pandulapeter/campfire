@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -27,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.edito
  * ([editorUndoShortcuts]).
  */
 internal fun Modifier.editorShortcuts(
-    textFieldState: TextFieldState,
+    field: EditorField,
     isFieldShown: Boolean,
     onSave: () -> Unit,
     onOpenSearch: (EditorSearchMode) -> Unit,
@@ -38,9 +36,9 @@ internal fun Modifier.editorShortcuts(
         onFind = { onOpenSearch(EditorSearchMode.FIND) },
         onReplace = { onOpenSearch(EditorSearchMode.REPLACE) },
     )
-    .editorFormattingShortcuts(isEnabled = isFieldShown, onToggle = textFieldState::toggleFormatting)
+    .editorFormattingShortcuts(isEnabled = isFieldShown, onToggle = field.textFieldState::toggleFormatting)
     .editorImageShortcut(onPickImage?.takeIf { isFieldShown })
-    .editorUndoShortcuts(textFieldState)
+    .editorUndoShortcuts(field)
 
 /** Presses the Image button on [KeyShortcut.INSERT_IMAGE] where [onPickImage] is given, taking the key-up too, as the formatting keys do. */
 private fun Modifier.editorImageShortcut(onPickImage: (() -> Unit)?) = onPreviewKeyEvent { keyEvent ->
@@ -56,12 +54,10 @@ private fun Modifier.editorImageShortcut(onPickImage: (() -> Unit)?) = onPreview
  * nothing. Heard before the field, so a focused field does not step the history a second time; the key-up is taken too,
  * like `editorSearchShortcuts`'s, and on the web the shell keeps the browser's history from Ctrl / Cmd + Y.
  */
-@OptIn(ExperimentalFoundationApi::class)
-private fun Modifier.editorUndoShortcuts(textFieldState: TextFieldState) = onPreviewKeyEvent { keyEvent ->
-    val undoState = textFieldState.undoState
+private fun Modifier.editorUndoShortcuts(field: EditorField) = onPreviewKeyEvent { keyEvent ->
     val action = when {
-        KeyShortcut.UNDO.matches(keyEvent) -> undoState::undo
-        KeyShortcut.REDO.matches(keyEvent) || KeyShortcut.REDO_ALTERNATE.matches(keyEvent) -> undoState::redo
+        KeyShortcut.UNDO.matches(keyEvent) -> field::undo
+        KeyShortcut.REDO.matches(keyEvent) || KeyShortcut.REDO_ALTERNATE.matches(keyEvent) -> field::redo
         else -> null
     }
     if (action != null && keyEvent.type == KeyEventType.KeyDown) action()

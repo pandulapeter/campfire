@@ -20,7 +20,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -41,7 +40,7 @@ import org.jetbrains.compose.resources.painterResource
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun RowScope.EditorAppBarActions(
-    textFieldState: TextFieldState,
+    field: EditorField,
     isToolbarToggleShown: Boolean,
     isToolbarExpanded: Boolean,
     onToolbarToggled: () -> Unit,
@@ -75,16 +74,16 @@ internal fun RowScope.EditorAppBarActions(
         icon = painterResource(Res.drawable.ic_undo),
         label = stringResource(Res.string.song_editor_undo),
         shortcut = KeyShortcut.UNDO,
-        enabled = textFieldState.undoState.canUndo,
-        onClick = { textFieldState.undoState.undo() },
+        enabled = field.textFieldState.undoState.canUndo,
+        onClick = field::undo,
     )
     CampfireIconButton(
         modifier = Modifier.overlappingAction(start = ACTION_BUTTON_OVERLAP, end = 0.dp),
         icon = painterResource(Res.drawable.ic_redo),
         label = stringResource(Res.string.song_editor_redo),
         shortcut = KeyShortcut.REDO,
-        enabled = textFieldState.undoState.canRedo,
-        onClick = { textFieldState.undoState.redo() },
+        enabled = field.textFieldState.undoState.canRedo,
+        onClick = field::redo,
     )
     CampfireIconButton(
         modifier = Modifier.overlappingAction(start = ACTION_BUTTON_OVERLAP, end = 0.dp),

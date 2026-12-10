@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import com.pandulapeter.campfire.presentation.ui.chordProField.LONG_DOCUMENT_LENGTH
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
@@ -25,7 +25,29 @@ import androidx.compose.ui.text.TextRange
 internal class EditorField(
     val textFieldState: TextFieldState,
     val isDraftLost: Boolean = false,
-)
+) {
+
+    /**
+     * How many times the field's history has been stepped by the editor's Undo and Redo, which the Visual pane tells from
+     * typing by (`EditorBacking.follow`): only a step of the history keeps the backing's track mix in step with the tracks.
+     */
+    var historyMoves = 0
+        private set
+
+    /** Undoes the field's last edit, from the title row's button or its keys. */
+    @OptIn(ExperimentalFoundationApi::class)
+    fun undo() {
+        historyMoves++
+        textFieldState.undoState.undo()
+    }
+
+    /** Makes the field's last undone edit again, from the title row's button or its keys. */
+    @OptIn(ExperimentalFoundationApi::class)
+    fun redo() {
+        historyMoves++
+        textFieldState.undoState.redo()
+    }
+}
 
 /**
  * Saves the field as its text and its selection, and the text only while it is not long.

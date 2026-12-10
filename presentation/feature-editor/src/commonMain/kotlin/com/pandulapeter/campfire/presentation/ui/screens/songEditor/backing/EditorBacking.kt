@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.text.input.TextFieldState
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.EditorField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.Stable
@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.workbench.GrooveFold
  */
 @Stable
 internal class EditorBacking(
+    private val editorField: EditorField,
     val field: EditorBackingField,
     val session: BackingSession,
     private val builtIns: List<Pair<String, BackingStyle>>,
@@ -64,8 +65,17 @@ internal class EditorBacking(
     var chartFromChords by mutableStateOf<List<SungSection>?>(null)
         private set
 
-    /** Makes the draft what the field holds now, heard from the next beat where it changed, the session's mix kept in step. */
-    fun follow(text: String) = session.follow(field.draftTextOf(text))
+    private var historyMovesFollowed = editorField.historyMoves
+
+    /**
+     * Makes the draft what the field holds now, heard from the next beat where it changed, the session's mix kept in step
+     * with the tracks where the field got there by its Undo or Redo ([EditorField.historyMoves]), never by typing.
+     */
+    fun follow(text: String) {
+        val isHistoryMove = editorField.historyMoves != historyMovesFollowed
+        historyMovesFollowed = editorField.historyMoves
+        session.follow(field.draftTextOf(text), isHistoryMove)
+    }
 
     /** Notes the first time this editor offers Chart from chords, so that the offer is counted once, not per pane shown. */
     fun noteChartFromChordsOffered() {
@@ -122,12 +132,12 @@ internal fun chartFromChordsSectionsOf(reading: BackingDraftReading): List<SungS
     }
 
 /**
- * The editor's Visual pane over [textFieldState], whose [text] it follows, null until the built-in grooves have been
+ * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in grooves have been
  * read, which the draft opens a built-in named by its id alone as a copy of.
  */
 @Composable
 internal fun rememberEditorBacking(
-    textFieldState: TextFieldState,
+    editorField: EditorField,
     text: State<String>,
     summaryCache: ChordProSummaryCache,
     songRenderer: SongRenderer,
@@ -139,8 +149,8 @@ internal fun rememberEditorBacking(
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val read = builtIns ?: return null
-    return remember(textFieldState, read, notation) {
-        val field = EditorBackingField(textFieldState, summaryCache, songRenderer, notation, read)
+    return remember(editorField, read, notation) {
+        val field = EditorBackingField(editorField.textFieldState, summaryCache, songRenderer, notation, read)
         val opened = field.draftTextOf(text.value)
         val draft = BackingDraft(
             scope = scope,
@@ -152,6 +162,12 @@ internal fun rememberEditorBacking(
             field = field,
         )
         // The draft is the song's whole text at its own tempo, as Save will write it.
-        EditorBacking(field = field, session = BackingSession(draft = draft, player = controller.backingPlayer), builtIns = read, typingEndFocus = typingEndFocus)
+        EditorBacking(
+            editorField = editorField,
+            field = field,
+            session = BackingSession(draft = draft, player = controller.backingPlayer),
+            builtIns = read,
+            typingEndFocus = typingEndFocus,
+        )
     }
 }

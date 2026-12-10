@@ -219,7 +219,7 @@ internal fun LoadedSongEditor(
             .focusRequester(focus.editor)
             .skippedByBackKey().focusable()
             .editorShortcuts(
-                textFieldState = textFieldState,
+                field = editorField,
                 isFieldShown = panes.isFieldShown,
                 onSave = onSaveRequested,
                 onOpenSearch = onOpenSearch,
@@ -244,7 +244,7 @@ internal fun LoadedSongEditor(
             },
             actions = {
                 EditorAppBarActions(
-                    textFieldState = textFieldState,
+                    field = editorField,
                     isToolbarToggleShown = isControlRowHidden && panes.isFieldShown,
                     isToolbarExpanded = isToolbarExpanded,
                     onToolbarToggled = { isToolbarExpanded = !isToolbarExpanded },
@@ -345,7 +345,7 @@ internal fun LoadedSongEditor(
         // The panes take what the app bar and the toggle above them leave, rather than the whole window: a Column
         // measures a child that does not weigh anything against an unbounded height, and a song longer than the
         // screen then lays the field out past the bottom edge of it instead of scrolling inside it.
-        val backing = rememberEditorBacking(textFieldState, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor)
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor)
         EditorPaneLayout(modifier = Modifier.weight(1f).fillMaxWidth(), panes = panes, editor = editor, preview = preview) { paneModifier ->
             if (backing != null) {
                 EditorBackingPage(

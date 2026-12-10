@@ -28,8 +28,18 @@ class BackingSessionTest {
         val session = fieldSession(opened = songOf("bass", "kick"))
         // The kick muted after the guitar's removal, which the editor's undo then puts back.
         session.player.updateTrackMix { with("Rock") { withTrack(1) { copy(isMuted = true) } } }
-        session.follow(songOf("bass", "guitar", "kick"))
+        session.follow(songOf("bass", "guitar", "kick"), isHistoryMove = true)
         assertEquals(listOf(true, true, false), (0..2).map(session.player.trackMix.value.of("Rock")::isHeard))
+    }
+
+    @Test
+    fun `a groove name retyped a character at a time keeps its mix`() = runTest(UnconfinedTestDispatcher()) {
+        val session = fieldSession(opened = songOf("bass", "kick"))
+        session.player.updateTrackMix { with("Rock") { withTrack(1) { copy(isMuted = true) } } }
+        listOf("Roc", "Ro", "Rol", "Ro", "Roc", "Rock").forEach { name ->
+            session.follow(songOf("bass", "kick", groove = name), isHistoryMove = false)
+        }
+        assertEquals(listOf(true, false), (0..1).map(session.player.trackMix.value.of("Rock")::isHeard))
     }
 
     @Test
@@ -37,14 +47,14 @@ class BackingSessionTest {
         val session = fieldSession(opened = songOf("bass"))
         session.draft.update { songOf("bass", "kick") }
         // The field echoing what the draft wrote, as the editor follows its field after every edit of the pane's.
-        session.follow(songOf("bass", "kick"))
+        session.follow(songOf("bass", "kick"), isHistoryMove = false)
         assertEquals(0, session.moves.value)
-        session.follow(songOf("bass"))
+        session.follow(songOf("bass"), isHistoryMove = true)
         assertEquals(1, session.moves.value)
     }
 
-    private fun songOf(vararg instruments: String) = (
-        listOf("{title: Song}", "{x_campfire_backing: Rock}", "{x_campfire_groove: name=\"Rock\" time=\"4/4\"}") +
+    private fun songOf(vararg instruments: String, groove: String = "Rock") = (
+        listOf("{title: Song}", "{x_campfire_backing: $groove}", "{x_campfire_groove: name=\"$groove\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +
             listOf("{start_of_grid}", "| C . . . |", "{end_of_grid}")
         ).joinToString("\n")
