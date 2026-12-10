@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.data.sync.implementation.TEST_ACCOUNT
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexStore
 import com.pandulapeter.campfire.data.sync.implementation.merge.FolderDocumentJson
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesDocument
+import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRemoteWatcher.Companion.BURST_WINDOW
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRemoteWatcher.Companion.SETTLE_CAP
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRemoteWatcher.Companion.SETTLE_TIME
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunScheduler.Companion.AUTOMATIC_RUN_DELAY
@@ -145,6 +146,37 @@ class SyncRemoteWatcherTest {
         val listingsOfTheRun = world.provider.listCount
         advanceTimeBy(1.hours)
         assertEquals(listingsOfTheRun, world.provider.listCount)
+    }
+
+    @Test
+    fun `an upload going on elsewhere for minutes is followed in a few runs`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE))
+        world.synchronizeAndWatch()
+        backgroundScope.launch {
+            (2..401).forEach { number ->
+                world.provider.writeElsewhere(song(number), TWO)
+                delay(0.5.seconds)
+            }
+        }
+
+        advanceTimeBy(200.seconds + SETTLE_TIME * 2 + MARGIN * 2)
+
+        assertTrue(world.runs.count <= 4, "${world.runs.count} runs")
+        assertEquals(401, world.local.files.size)
+    }
+
+    @Test
+    fun `songs edited elsewhere a while apart each arrive at once`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE))
+        world.synchronizeAndWatch()
+
+        world.provider.writeElsewhere(song(2), TWO)
+        advanceTimeBy(BURST_WINDOW + MARGIN)
+        world.provider.writeElsewhere(song(3), TWO)
+        advanceTimeBy(AUTOMATIC_RUN_DELAY / 2)
+
+        assertEquals(3, world.runs.count)
+        assertEquals(setOf(song(1), song(2), song(3)), world.local.files.keys)
     }
 
     @Test

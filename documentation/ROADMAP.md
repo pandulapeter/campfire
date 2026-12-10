@@ -46,10 +46,6 @@ What's planned for Campfire, grouped by area.
   device took 80–275 s and 775–2,472 requests to repair about 1,300 restored deleted songs, showed no progress during
   the listing, and every connected device made the same repair at once. Progress during the listing's repairs, trash
   calls through Drive's `/batch` endpoint, and no repeating of a repair another device is making.
-- **A device following another device's large upload runs once, not per file**: while 1,000 files were uploaded
-  elsewhere, a follower started about 540 full runs, each with a listing, one per change-feed event. A burst of file
-  events should settle as deletions already do (`SyncRemoteWatcher.awaitQuietFeed`), with a threshold so that a single
-  song edited elsewhere still arrives in seconds.
 
 ## Long-term
 

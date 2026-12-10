@@ -29,8 +29,9 @@ import kotlin.time.Duration.Companion.seconds
  * where the last completed run left the folder, and asks for an automatic run once something there is not this device's
  * own doing. Nothing is watched before a run has completed, nor while one is going (see [SyncRunner.watchPoint]): the
  * run that follows a change hands over a new point to watch from. A change of a document one of the [steps] owns alone
- * starts no run, which nothing it settles needs, but is handed to that step to read. Another device's deletion asks for
- * its run only once the feed is quiet, see [awaitQuietFeed].
+ * starts no run, which nothing it settles needs, but is handed to that step to read. Another device's deletion, and any
+ * change of another device's soon after the run its previous change brought, ask for their run only once the feed is
+ * quiet, see [awaitQuietFeed].
  */
 @Single
 internal class SyncRemoteWatcher(
@@ -42,6 +43,9 @@ internal class SyncRemoteWatcher(
     private val environment: SyncEnvironment,
 ) {
 
+    /** Whether the run the latest watch point comes from is one another device's change asked for. */
+    private var isFollowingFeed = false
+
     /** Watches until cancelled, which the caller does as the app leaves the front. */
     suspend fun watch() {
         runner.watchPoint.collectLatest { point -> if (point != null) watchFrom(point) }
@@ -50,6 +54,8 @@ internal class SyncRemoteWatcher(
     private suspend fun watchFrom(point: SyncWatchPoint) {
         var cursor = point.cursor
         var failures = 0
+        val sinceFeedRun = if (isFollowingFeed) environment.timeSource.markNow() else null
+        isFollowingFeed = false
         environment.logger.log("Sync feed: watching")
         while (true) {
             try {
@@ -90,7 +96,11 @@ internal class SyncRemoteWatcher(
                 cursor = changes.cursor
                 failures = 0
                 if (isOtherDevices) {
-                    if (point.hasOtherDeletions(changes)) awaitQuietFeed(point.folder, cursor, changes)
+                    // A change soon after the run the previous one brought is a batch under way elsewhere (an import, a
+                    // first upload): followed change by change, it would be a run with a full listing for every file or two.
+                    val isBurst = sinceFeedRun != null && sinceFeedRun.elapsedNow() < BURST_WINDOW
+                    if (isBurst || point.hasOtherDeletions(changes)) awaitQuietFeed(point.folder, cursor, changes)
+                    isFollowingFeed = true
                     scheduler.schedule(after = Duration.ZERO, reason = SyncRunScheduler.RunReason.OTHER_DEVICE)
                     return
                 }
@@ -115,11 +125,12 @@ internal class SyncRemoteWatcher(
     }
 
     /**
-     * Holds the run another device's deletion asks for until a read of the feed, one every [SETTLE_TIME], finds nothing
+     * Holds the run another device's deletion or burst of changes asks for until a read of the feed, one every [SETTLE_TIME], finds nothing
      * more (so between one and two of them after the last change), or for [SETTLE_CAP] at most. A service deletes a batch a few files a second, minutes for a thousand, and a run at
      * every change of the feed would each plan the few deleted since the last one, which the deletion guard lets through
      * one slice after another: the whole deletion has to reach one run for its question about most of the library to be
-     * asked. Each wait ends in a read of the changes rather than in a poll's answer, which a service that polls on an
+     * asked, and a run at every change of an upload under way elsewhere would list the whole folder for every file or two
+     * of it. Each wait ends in a read of the changes rather than in a poll's answer, which a service that polls on an
      * interval of its own (Drive's 30 s) or asks for a pause before the next poll would only give after the wait.
      *
      * Anything ending the watching cancels this with it: leaving the front, a disconnect, and a run starting for any other
@@ -131,7 +142,7 @@ internal class SyncRemoteWatcher(
         var cursor = from
         var files = first.files.size
         var deletions = first.deletedFiles.size
-        environment.logger.log("Sync feed: deletions from elsewhere, waiting for the feed to be quiet ($deletions deletions, $files files)")
+        environment.logger.log("Sync feed: changes from elsewhere, waiting for the feed to be quiet ($deletions deletions, $files files)")
         while (startedAt.elapsedNow() < SETTLE_CAP) {
             delay(minOf(SETTLE_TIME, SETTLE_CAP - startedAt.elapsedNow()))
             val changes = try {
@@ -161,9 +172,17 @@ internal class SyncRemoteWatcher(
         val SETTLE_TIME: Duration = 20.seconds
 
         /**
-         * How long a deletion elsewhere holds the run at most: Dropbox took 317 s to delete 1,325 files (measured
-         * 2026-12-09), so a library several times that still reaches one run, and a run past the cap carries whatever is
-         * left in a slice of its own.
+         * How long after the run another device's change brought a further change counts as part of a batch under way,
+         * and waits for the feed to be quiet: longer than Google Drive's 30 s between polls and the providers' waits
+         * before a rate-limited request is tried again, so that a batch still being written is not taken for a new edit,
+         * and short enough that two songs edited elsewhere a while apart both arrive in seconds.
+         */
+        val BURST_WINDOW: Duration = 1.minutes
+
+        /**
+         * How long a deletion or a burst elsewhere holds the run at most: Dropbox took 317 s to delete 1,325 files and
+         * 554 s to upload 1,050 (measured 2026-12-09), so a library several times that still reaches one run, and a run
+         * past the cap carries whatever is left in a slice of its own.
          */
         val SETTLE_CAP: Duration = 15.minutes
 

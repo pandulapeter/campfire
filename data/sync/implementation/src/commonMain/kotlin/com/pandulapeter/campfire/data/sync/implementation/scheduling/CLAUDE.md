@@ -40,6 +40,8 @@
   plan it in slices the deletion guard lets through one by one. Its run waits until a read of the changes, one every
   `SETTLE_TIME`, finds nothing new (a read, not a poll's answer: Drive polls on an interval of its own), for
   `SETTLE_CAP` at most (15 minutes: Dropbox took 317 s to delete 1,325 files). Only the feed's run waits: any other run starting clears the point, which cancels the wait.
+- So does any change within `BURST_WINDOW` (a minute, past Drive's 30 s polls) of the run the feed's previous change
+  brought: an upload elsewhere follows in about three runs, not one per file or two, while a single edit still runs at once.
 - A poll held for `HELD_POLL` and then lost is asked again at once; one failing sooner waits `NETWORK_RETRY_DELAYS`, the
   first a couple of seconds, since one failure on a working link reports no reconnection to end the wait; any other
   failure schedules a run.
