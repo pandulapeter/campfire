@@ -14,7 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalHapticFeedback
 import sh.calvin.reorderable.ReorderableColumn
 
@@ -42,19 +42,20 @@ internal fun <T> ReorderableSections(
                 val onDragStarted: (Offset) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
                 val onDragStopped: (Float) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd) }
                 // Each handle's coordinates are its own node's, recorded just before its draggable in one chain, so that the
-                // detector finds the finger from the point the drag grabbed ([SectionDragScroll]).
+                // detector finds the finger from the point the drag grabbed ([SectionDragScroll]); recorded once placed, not on
+                // every scroll frame, since the detector asks them where they are only as it reads the finger.
                 val head = remember { HandleCoordinates() }
                 val handle = remember { HandleCoordinates() }
                 section(
                     index,
                     item,
-                    Modifier.onGloballyPositioned { head.coordinates = it }.draggableHandle(
+                    Modifier.onPlaced { head.coordinates = it }.draggableHandle(
                         enabled = isReorderable,
                         onDragStarted = onDragStarted,
                         onDragStopped = onDragStopped,
                         dragGestureDetector = remember(sectionDragScroll) { sectionDragScroll.detector(isLongPress = true) { head.coordinates } },
                     ),
-                    Modifier.onGloballyPositioned { handle.coordinates = it }.draggableHandle(
+                    Modifier.onPlaced { handle.coordinates = it }.draggableHandle(
                         enabled = isReorderable,
                         onDragStarted = onDragStarted,
                         onDragStopped = onDragStopped,
