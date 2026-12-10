@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -19,20 +20,19 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
-import com.pandulapeter.campfire.presentation.resources.backing_hidden
+import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
+import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
@@ -96,7 +96,7 @@ internal class EditorBackingSungTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden))).fetchSemanticsNodes().isNotEmpty(), "The hidden grid is not marked on the chart.")
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden_note))).fetchSemanticsNodes().isNotEmpty(), "The hidden grid is not marked on the chart.")
         save()
         val saved = songFile().readText()
         val grid = ChordProGridSections.sectionsOf(saved).single { it.label == CHORUS }
@@ -143,11 +143,11 @@ internal class EditorBackingSungTest {
         onNode(sungOverOwnBars).assertExists("Undo under the sheet left it showing bars the draft may not hold.")
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden))).fetchSemanticsNodes().isNotEmpty(), "The bars of its own are not on the chart.")
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden_note))).fetchSemanticsNodes().isNotEmpty(), "The bars of its own are not on the chart.")
 
         // With the sheet closed, Undo takes the bars away, and the part's sheet opened again says so.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_hidden))).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_hidden_note))).fetchSemanticsNodes().isEmpty() }
         openPart(CHORUS)
         onNode(hasText(string(Res.string.backing_no_backing)) and isSelected() and inSheet).assertExists("The part is still sung over the bars Undo took away.")
         onNode(hasText(CHORUS) and hasText(string(Res.string.backing_sung_matching)) and isSelected() and inSheet).assertDoesNotExist()
@@ -164,7 +164,7 @@ internal class EditorBackingSungTest {
         val sungOverIntro = hasText(INTRO) and hasClickAction() and inSheet
         onAllNodes(sungOverIntro).onLast().performScrollTo()
         onAllNodes(sungOverIntro).onLast().performTouchInput { click() }
-        val groove = hasText(string(Res.string.backing_grids_groove)) and hasClickAction() and inSheet
+        val groove = hasText(string(Res.string.backing_bars_groove)) and hasClickAction() and inSheet
         onNode(groove).performScrollTo()
         tap(groove)
         tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)

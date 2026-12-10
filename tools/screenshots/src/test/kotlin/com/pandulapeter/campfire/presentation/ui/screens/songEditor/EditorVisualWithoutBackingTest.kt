@@ -23,7 +23,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.presentation.resources.backing_hidden
+import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.duplicate
@@ -73,7 +73,7 @@ internal class EditorVisualWithoutBackingTest {
         waitForIdle()
         assertNoneShown(inSheet, "A sheet was offered over the Visual pane.")
         assertNoneShown(pencilOf(HIDDEN), "The grid hidden from the song was drawn.")
-        assertNoneShown(hasText(string(Res.string.backing_hidden)), "A hidden grid's note was shown.")
+        assertNoneShown(hasText(string(Res.string.backing_hidden_note)), "A hidden grid's note was shown.")
         assertNoneShown(hasText(string(Res.string.backing_groove), substring = true), "The groove was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_tempo_slider)), "The tempo was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_start)), "Play was offered.")

@@ -898,17 +898,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Співається на %1$s</string>
+    <string name="backing_sung_over">Співається на такти частини %1$s</string>
     <string name="backing_no_backing">Без акомпанементу</string>
     <string name="backing_sung_over_title">Співається на</string>
     <string name="backing_sung_matching">Має акорди цієї частини</string>
     <string name="backing_grids_groove">Стиль сітки</string>
+    <string name="backing_bars_groove">Стиль її тактів</string>
     <string name="backing_own_bars">Власні такти</string>
-    <string name="backing_own_bars_description">Сітка з акордів цієї частини, не показана в пісні, на яку співаються ця частина й кожна інша з тими самими акордами й без акомпанементу.</string>
+    <string name="backing_own_bars_description">Приховані такти з акордів цієї частини, спільні для кожної частини з тими самими акордами й без акомпанементу.</string>
     <string name="backing_hidden">Не показано в пісні</string>
-    <string name="backing_hidden_unsung">На неї нічого не співається</string>
+    <string name="backing_hidden_note">Приховані такти, звучать лише під частинами, що на них співаються</string>
+    <string name="backing_hidden_unsung">Поки на них не співається жодна частина</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
-    <string name="backing_show_in_song_off">Не показується й не звучить сама: звучить лише під частинами, що на неї співаються.</string>
+    <string name="backing_show_in_song_off">Якщо вимкнено, ці такти приховані й звучать лише під частинами, що на них співаються.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Повторити</string>
@@ -951,9 +953,9 @@
     <string name="chart_from_chords_fewer_bars">Менше тактів для %1$s</string>
     <string name="chart_from_chords_more_bars">Більше тактів для %1$s</string>
     <string name="chart_from_chords_show">Показувати сітку в пісні</string>
-    <string name="chart_from_chords_hidden">Якщо вимкнено, частини з тими самими акордами ділять одну сітку тактів, не показану в пісні, на яку вони співаються.</string>
+    <string name="chart_from_chords_hidden">Якщо вимкнено, такти лишаються прихованими, а частини з тими самими акордами ділять їх.</string>
     <string name="chart_from_chords_shared">Співається на такти частини %1$s</string>
-    <string name="chart_from_chords_suggestion">З акордів пісні можна зробити такти для супроводу.</string>
+    <string name="chart_from_chords_suggestion">Зроби такти для супроводу з акордів пісні.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Значення кроку: %1$s</string>
     <string name="backing_step_set">Встановити: %1$s</string>

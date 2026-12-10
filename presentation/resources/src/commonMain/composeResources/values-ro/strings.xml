@@ -898,17 +898,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Cântată peste %1$s</string>
+    <string name="backing_sung_over">Cântată peste măsurile din %1$s</string>
     <string name="backing_no_backing">Fără acompaniament</string>
     <string name="backing_sung_over_title">Cântată peste</string>
     <string name="backing_sung_matching">Are acordurile acestei părți</string>
     <string name="backing_grids_groove">Stilul grilei</string>
+    <string name="backing_bars_groove">Stilul măsurilor sale</string>
     <string name="backing_own_bars">Măsuri proprii</string>
-    <string name="backing_own_bars_description">O grilă cu acordurile acestei părți, neafișată în cântec, peste care se cântă această parte și orice altă parte cu aceleași acorduri și fără acompaniament.</string>
+    <string name="backing_own_bars_description">Măsuri ascunse cu acordurile acestei părți, comune oricărei părți cu aceleași acorduri și fără acompaniament.</string>
     <string name="backing_hidden">Nu apare în cântec</string>
-    <string name="backing_hidden_unsung">Nu se cântă nimic peste ea</string>
+    <string name="backing_hidden_note">Măsuri ascunse, cântate doar sub părțile cântate peste ele</string>
+    <string name="backing_hidden_unsung">Încă nicio parte nu se cântă peste ele</string>
     <string name="backing_show_in_song">Afișează în cântec</string>
-    <string name="backing_show_in_song_off">Nici afișată, nici cântată singură: sună doar sub părțile cântate peste ea.</string>
+    <string name="backing_show_in_song_off">Când e dezactivat, aceste măsuri sunt ascunse și sună doar sub părțile cântate peste ele.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetă</string>
@@ -951,9 +953,9 @@
     <string name="chart_from_chords_fewer_bars">Mai puține măsuri pentru %1$s</string>
     <string name="chart_from_chords_more_bars">Mai multe măsuri pentru %1$s</string>
     <string name="chart_from_chords_show">Afișează grila în cântec</string>
-    <string name="chart_from_chords_hidden">Când e dezactivat, părțile cu aceleași acorduri împart o grilă de măsuri, neafișată în cântec, peste care sunt cântate.</string>
+    <string name="chart_from_chords_hidden">Când e dezactivat, măsurile rămân ascunse, iar părțile cu aceleași acorduri le împart.</string>
     <string name="chart_from_chords_shared">Cântată peste măsurile din %1$s</string>
-    <string name="chart_from_chords_suggestion">Din acordurile cântecului se pot face măsuri pentru acompaniament.</string>
+    <string name="chart_from_chords_suggestion">Fă măsuri pentru acompaniament din acordurile cântecului.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valoarea pasului pentru %1$s</string>
     <string name="backing_step_set">Setează la %1$s</string>

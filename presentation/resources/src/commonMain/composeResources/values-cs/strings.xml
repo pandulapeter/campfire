@@ -894,17 +894,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Zpívá se na %1$s</string>
+    <string name="backing_sung_over">Zpívá se na takty části %1$s</string>
     <string name="backing_no_backing">Bez doprovodu</string>
     <string name="backing_sung_over_title">Zpívá se na</string>
     <string name="backing_sung_matching">Má akordy této části</string>
     <string name="backing_grids_groove">Styl mřížky</string>
+    <string name="backing_bars_groove">Styl jejích taktů</string>
     <string name="backing_own_bars">Vlastní takty</string>
-    <string name="backing_own_bars_description">Mřížka z akordů této části, v písni nezobrazená, na kterou se zpívá tato část i každá další se stejnými akordy a bez doprovodu.</string>
+    <string name="backing_own_bars_description">Skryté takty z akordů této části, sdílené každou částí se stejnými akordy a bez doprovodu.</string>
     <string name="backing_hidden">V písni se nezobrazuje</string>
-    <string name="backing_hidden_unsung">Nic se na ni nezpívá</string>
+    <string name="backing_hidden_note">Skryté takty, hrají jen pod částmi, které se na ně zpívají</string>
+    <string name="backing_hidden_unsung">Zatím se na ně nezpívá žádná část</string>
     <string name="backing_show_in_song">Zobrazit v písni</string>
-    <string name="backing_show_in_song_off">Sama se nekreslí ani nehraje: zní jen pod částmi, které se na ni zpívají.</string>
+    <string name="backing_show_in_song_off">Když je vypnuto, tyto takty jsou skryté a hrají jen pod částmi, které se na ně zpívají.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Opakovat</string>
@@ -947,9 +949,9 @@
     <string name="chart_from_chords_fewer_bars">Méně taktů pro %1$s</string>
     <string name="chart_from_chords_more_bars">Více taktů pro %1$s</string>
     <string name="chart_from_chords_show">Zobrazit mřížku v písni</string>
-    <string name="chart_from_chords_hidden">Když je vypnuto, části se stejnými akordy sdílejí jednu mřížku taktů, v písni nezobrazenou, na kterou se zpívají.</string>
+    <string name="chart_from_chords_hidden">Když je vypnuto, takty zůstanou skryté a části se stejnými akordy je sdílejí.</string>
     <string name="chart_from_chords_shared">Zpívá se na takty části %1$s</string>
-    <string name="chart_from_chords_suggestion">Z akordů písně lze udělat takty pro doprovod.</string>
+    <string name="chart_from_chords_suggestion">Udělej z akordů písně takty pro doprovod.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Hodnota kroku: %1$s</string>
     <string name="backing_step_set">Nastavit na: %1$s</string>

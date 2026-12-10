@@ -854,17 +854,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Gesungen über %1$s</string>
+    <string name="backing_sung_over">Gesungen über die Takte von %1$s</string>
     <string name="backing_no_backing">Keine Begleitung</string>
     <string name="backing_sung_over_title">Gesungen über</string>
     <string name="backing_sung_matching">Hat die Akkorde dieses Teils</string>
     <string name="backing_grids_groove">Stil des Rasters</string>
+    <string name="backing_bars_groove">Stil seiner Takte</string>
     <string name="backing_own_bars">Eigene Takte</string>
-    <string name="backing_own_bars_description">Ein Raster aus den Akkorden dieses Teils, im Lied nicht angezeigt, über das dieser Teil und jeder andere Teil mit denselben Akkorden und ohne Begleitung gesungen wird.</string>
+    <string name="backing_own_bars_description">Verborgene Takte aus den Akkorden dieses Teils, geteilt von jedem Teil mit denselben Akkorden und ohne Begleitung.</string>
     <string name="backing_hidden">Im Lied nicht angezeigt</string>
-    <string name="backing_hidden_unsung">Nichts wird darüber gesungen</string>
+    <string name="backing_hidden_note">Verborgene Takte, nur unter den Teilen gespielt, die darüber gesungen werden</string>
+    <string name="backing_hidden_unsung">Noch wird kein Teil darüber gesungen</string>
     <string name="backing_show_in_song">Im Lied anzeigen</string>
-    <string name="backing_show_in_song_off">Weder angezeigt noch allein gespielt: Es klingt nur unter den Teilen, die darüber gesungen werden.</string>
+    <string name="backing_show_in_song_off">Aus: Diese Takte sind verborgen und klingen nur unter den Teilen, die darüber gesungen werden.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Wiederholen</string>
@@ -906,9 +908,9 @@
     <string name="chart_from_chords_fewer_bars">Weniger Takte für %1$s</string>
     <string name="chart_from_chords_more_bars">Mehr Takte für %1$s</string>
     <string name="chart_from_chords_show">Raster im Lied anzeigen</string>
-    <string name="chart_from_chords_hidden">Aus: Teile mit denselben Akkorden teilen sich ein Raster aus Takten, das im Lied nicht angezeigt wird und über das sie gesungen werden.</string>
+    <string name="chart_from_chords_hidden">Aus: Die Takte bleiben verborgen, und Teile mit denselben Akkorden teilen sie sich.</string>
     <string name="chart_from_chords_shared">Gesungen über die Takte von %1$s</string>
-    <string name="chart_from_chords_suggestion">Aus den Akkorden des Lieds lassen sich Takte für die Begleitung machen.</string>
+    <string name="chart_from_chords_suggestion">Mach aus den Akkorden des Lieds Takte für die Begleitung.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Schrittwert für %1$s</string>
     <string name="backing_step_set">Auf %1$s setzen</string>

@@ -53,8 +53,10 @@ them to its draft and player); they live here so that an interactive editor of a
   names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
   words), lit with the pass heard (`litSungOf`). An edit the chart offers rather than makes is a `SuggestionRow` (a
   quiet line and its button): a grid's chords some lyric parts have (`SungSuggestionRow`), Chart from chords.
-- **A hidden grid's head** has an eye crossed out, "Not shown in the song", and "Nothing is sung over it" where nothing
-  is; its sheet's Show in the song (a song only, `isShown`) says when off that it plays only under the parts sung over it.
+- **Words**: here, in the Visual pane, and in their sheets a chart is made of bars, and a part is "sung over the bars of"
+  one; "grid" is left to Text's Shortcuts, the reader, and the format.
+- **A hidden grid's head** has an eye crossed out, "Hidden bars, played only under the parts sung over them"
+  (`backing_hidden_note`; `backing_hidden` stays Text's action), and "No part is sung over them yet" where nothing is; its sheet's Show in the song (a song only, `isShown`) says when off that it plays only under the parts sung over it.
 - Removing a section's last bar removes the section (never the lane's last bar).
 - **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
   only one wider than a row shrinks its text (to ¾), then wraps it. A name is never ellipsized.

@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
+import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_own_bars
@@ -118,7 +118,7 @@ private fun SungPlaying(
     SettingsSectionTitle(text = grooveTitle)
     PickerChip(
         modifier = Modifier.padding(horizontal = 16.dp),
-        text = groove ?: stringResource(Res.string.backing_grids_groove),
+        text = groove ?: stringResource(Res.string.backing_bars_groove),
         onClickLabel = grooveTitle,
         onClick = onGrooveClicked,
     )

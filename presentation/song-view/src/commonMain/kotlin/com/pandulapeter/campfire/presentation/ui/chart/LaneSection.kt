@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_hidden
+import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_unsung
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.ui.songView.GridBarProgress
@@ -109,7 +109,7 @@ internal fun LaneSection(
 /** What a hidden grid's head says: that the song does not show it, and where nothing is sung over it ([isUnsung]), that too. */
 @Composable
 private fun hiddenNotesOf(isUnsung: Boolean) = listOfNotNull(
-    stringResource(Res.string.backing_hidden),
+    stringResource(Res.string.backing_hidden_note),
     stringResource(Res.string.backing_hidden_unsung).takeIf { isUnsung },
 )
 

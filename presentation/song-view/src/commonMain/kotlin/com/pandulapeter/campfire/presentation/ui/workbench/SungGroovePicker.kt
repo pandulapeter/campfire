@@ -12,10 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
-import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
@@ -48,7 +48,7 @@ internal fun SungGroovePicker(
         libraryGrooves = grooves,
         isSongsGroovePicked = groove == null,
         onSongsGroovePicked = { session.pickForSung(ordinal, choice = null, tab = null) },
-        defaultGrooveTitle = stringResource(Res.string.backing_grids_groove),
+        defaultGrooveTitle = stringResource(Res.string.backing_bars_groove),
         onDismiss = onDismiss,
     )
 }

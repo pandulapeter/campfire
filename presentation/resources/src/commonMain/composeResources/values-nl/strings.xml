@@ -854,17 +854,19 @@
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
-    <string name="backing_sung_over">Gezongen over %1$s</string>
+    <string name="backing_sung_over">Gezongen over de maten van %1$s</string>
     <string name="backing_no_backing">Geen begeleiding</string>
     <string name="backing_sung_over_title">Gezongen over</string>
     <string name="backing_sung_matching">Heeft de akkoorden van dit deel</string>
     <string name="backing_grids_groove">Stijl van het raster</string>
+    <string name="backing_bars_groove">Stijl van zijn maten</string>
     <string name="backing_own_bars">Eigen maten</string>
-    <string name="backing_own_bars_description">Een raster van de akkoorden van dit deel, niet getoond in het lied, waarover dit deel en elk ander deel met dezelfde akkoorden en zonder begeleiding worden gezongen.</string>
+    <string name="backing_own_bars_description">Verborgen maten van de akkoorden van dit deel, gedeeld door elk deel met dezelfde akkoorden en zonder begeleiding.</string>
     <string name="backing_hidden">Niet getoond in het lied</string>
-    <string name="backing_hidden_unsung">Er wordt niets over gezongen</string>
+    <string name="backing_hidden_note">Verborgen maten, alleen gespeeld onder de delen die erover worden gezongen</string>
+    <string name="backing_hidden_unsung">Er wordt nog geen deel over gezongen</string>
     <string name="backing_show_in_song">Tonen in het lied</string>
-    <string name="backing_show_in_song_off">Niet getoond en niet op zichzelf gespeeld: het klinkt alleen onder de delen die erover worden gezongen.</string>
+    <string name="backing_show_in_song_off">Uit: deze maten zijn verborgen en klinken alleen onder de delen die erover worden gezongen.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Herhalen</string>
@@ -906,9 +908,9 @@
     <string name="chart_from_chords_fewer_bars">Minder maten voor %1$s</string>
     <string name="chart_from_chords_more_bars">Meer maten voor %1$s</string>
     <string name="chart_from_chords_show">Raster tonen in het lied</string>
-    <string name="chart_from_chords_hidden">Uit: delen met dezelfde akkoorden delen één raster van maten, niet getoond in het lied, waarover ze worden gezongen.</string>
+    <string name="chart_from_chords_hidden">Uit: de maten blijven verborgen, en delen met dezelfde akkoorden delen ze.</string>
     <string name="chart_from_chords_shared">Gezongen over de maten van %1$s</string>
-    <string name="chart_from_chords_suggestion">Van de akkoorden van het lied kunnen maten voor de begeleiding worden gemaakt.</string>
+    <string name="chart_from_chords_suggestion">Maak maten voor de begeleiding van de akkoorden van het lied.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Stapwaarde voor %1$s</string>
     <string name="backing_step_set">Instellen op %1$s</string>

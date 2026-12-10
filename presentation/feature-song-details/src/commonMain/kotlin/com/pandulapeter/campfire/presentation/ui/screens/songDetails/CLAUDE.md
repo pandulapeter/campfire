@@ -176,7 +176,7 @@ context a groove is the song's own and what the picker's tabs list are starting 
 style or a groove of the library.
 
 - **A groove chip opens this song's grooves** (`SongGroovesHost`, rows by `songGrooveRowsOf`, tested): "Song's groove"
-  first (what it plays beneath), or for a lyric section "Grid's groove" (its grid's, `SongGroovePick.gridGroove`: the
+  first (what it plays beneath), or for a lyric section "Groove of its bars" (its grid's, `SongGroovePick.gridGroove`: the
   grid's own, else the song's), which takes the section's own away, then the file's other grooves of the section's meter
   by name (`songGroovesOf`; a built-in named by id under its copy's name, `builtInCopiesOf`), the one played marked. A
   row picked is named on the section, written at once (`SongSectionGrooves.pick` / `pickSung`), nothing copied. Each

@@ -26,10 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
-import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -82,7 +82,7 @@ internal fun SongGroovesHost(controls: SongBackingControls?, sectionGrooves: Son
                 .padding(vertical = 8.dp),
         ) {
             SongGrooveRow(
-                title = stringResource(if (pick.place is BackingPlace.Sung) Res.string.backing_grids_groove else Res.string.backing_songs_groove),
+                title = stringResource(if (pick.place is BackingPlace.Sung) Res.string.backing_bars_groove else Res.string.backing_songs_groove),
                 description = rows.defaultDescription,
                 isSelected = rows.isDefaultPlayed,
                 onPicked = {
