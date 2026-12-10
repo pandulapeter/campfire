@@ -70,8 +70,7 @@ internal fun BackingChordLaneHost(
     // The lane as it was when a bar's Remove was pressed, drawn until the sheet has slid out: the bar's index then names
     // the next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
-    val written = remember { WrittenText() }
-    val lanes = LaneEdits(readingOf = readingOf, onDraftChanged = onDraftChanged, isInert = { removedFrom != null }, written = written)
+    val lanes = rememberLaneEdits(readingOf = readingOf, onDraftChanged = onDraftChanged, isInert = { removedFrom != null })
     if (isSong) {
         VisualSongHost(
             modifier = modifier,

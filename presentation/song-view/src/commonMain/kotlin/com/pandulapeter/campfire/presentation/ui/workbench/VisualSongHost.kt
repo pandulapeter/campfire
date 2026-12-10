@@ -126,7 +126,7 @@ internal fun VisualSongHost(
         key = reading.key,
         keys = keys,
         notation = notation,
-        changeText = edits::changeText,
+        changeText = edits::changeLine,
         onOpened = sheets::chordOpened,
         onTopMoved = { sheets.chordSheetTop = it },
     )
@@ -136,6 +136,17 @@ internal fun VisualSongHost(
     val gridBacking = rememberGridBacking(reading, beat)
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, edits::isOwn)
+    val actions = rememberVisualSongActions(
+        parts = parts,
+        reading = reading,
+        lane = lane,
+        session = session,
+        edits = edits,
+        sheets = sheets,
+        onLineAdding = { addingLineTo = it },
+        onBarOpened = { openedBar = it },
+        onSectionOpened = { openedSection = it },
+    )
     CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace) {
         VisualSong(
             modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
@@ -151,31 +162,59 @@ internal fun VisualSongHost(
             isBackingShown = isBackingShown,
             shownBlocks = shownBlocks,
             linesMovedFromOutside = linesMovedFromOutside,
-            actions = VisualSongActions(
-                onPartClicked = { block ->
-                    sheets.part = block
-                    val lyric = (parts.parts.getOrNull(block) as? SongPart.Lyrics)?.lyric
-                    // The groove part edits the groove of the section last opened.
-                    session.edit(lyric?.sungOver?.groove?.takeUnless { it == reading.style?.name })
-                },
-                onPartDragged = edits::partDragged,
-                onChordClicked = sheets::chordOpened,
-                onChordMoved = edits::chordMoved,
-                onWordsEdited = edits::wordsEdited,
-                onLineJoined = edits::lineJoined,
-                onLineAdded = { addingLineTo = it },
-                onBarClicked = { openedBar = it },
-                onBarAdded = edits::barAdded,
-                onSectionClicked = { index ->
-                    openedSection = index
-                    session.edit(lane?.sections?.getOrNull(index)?.groove?.takeUnless { it == reading.style?.name })
-                },
-                onSuggestionTaken = { environment ->
-                    println("Backing suggestion taken: ${parts.suggestions.firstOrNull { it.environment == environment }?.sections?.size} parts")
-                    edits.changeText { current -> ChordProSungSuggestions.withSuggestionTaken(current, environment) }
-                },
-                onSectionAdded = { label -> edits.sectionAdded(label, hasGrid = lane != null) },
-            ),
+            actions = actions,
+        )
+    }
+}
+
+/**
+ * What the song asks of its host, built once for the [edits], the [session], and the [sheets] so that a keystroke or a
+ * beat recomposes no part or line for new callbacks alone: each reads the draft's parts, reading, and lane as they are
+ * when it runs.
+ */
+@Composable
+private fun rememberVisualSongActions(
+    parts: SongChartParts,
+    reading: BackingDraftReading,
+    lane: ChordLane?,
+    session: BackingSession,
+    edits: LaneEdits,
+    sheets: OpenedLyricSheets,
+    onLineAdding: (block: Int) -> Unit,
+    onBarOpened: (Int) -> Unit,
+    onSectionOpened: (Int) -> Unit,
+): VisualSongActions {
+    val currentParts by rememberUpdatedState(parts)
+    val currentReading by rememberUpdatedState(reading)
+    val currentLane by rememberUpdatedState(lane)
+    val currentOnLineAdding by rememberUpdatedState(onLineAdding)
+    val currentOnBarOpened by rememberUpdatedState(onBarOpened)
+    val currentOnSectionOpened by rememberUpdatedState(onSectionOpened)
+    return remember(edits, session, sheets) {
+        VisualSongActions(
+            onPartClicked = { block ->
+                sheets.part = block
+                val lyric = (currentParts.parts.getOrNull(block) as? SongPart.Lyrics)?.lyric
+                // The groove part edits the groove of the section last opened.
+                session.edit(lyric?.sungOver?.groove?.takeUnless { it == currentReading.style?.name })
+            },
+            onPartDragged = edits::partDragged,
+            onChordClicked = sheets::chordOpened,
+            onChordMoved = edits::chordMoved,
+            onWordsEdited = edits::wordsEdited,
+            onLineJoined = edits::lineJoined,
+            onLineAdded = { currentOnLineAdding(it) },
+            onBarClicked = { currentOnBarOpened(it) },
+            onBarAdded = edits::barAdded,
+            onSectionClicked = { index ->
+                currentOnSectionOpened(index)
+                session.edit(currentLane?.sections?.getOrNull(index)?.groove?.takeUnless { it == currentReading.style?.name })
+            },
+            onSuggestionTaken = { environment ->
+                println("Backing suggestion taken: ${currentParts.suggestions.firstOrNull { it.environment == environment }?.sections?.size} parts")
+                edits.changeText { current -> ChordProSungSuggestions.withSuggestionTaken(current, environment) }
+            },
+            onSectionAdded = { label -> edits.sectionAdded(label, hasGrid = currentLane != null) },
         )
     }
 }
@@ -255,7 +294,7 @@ private fun AddLineSheetHost(parts: List<SongPart>, block: Int, edits: LaneEdits
         onDismiss()
         parts.getOrNull(block)?.let { part ->
             println("Visual line added")
-            edits.changeText { current -> ChordProLyricChords.withLineAdded(current, lineAddedAfter(part.songBlock), words) }
+            edits.changeLine { current -> ChordProLyricChords.withLineAdded(current, lineAddedAfter(part.songBlock), words) }
         }
     },
     onDismiss = onDismiss,
@@ -268,17 +307,17 @@ private fun LaneEdits.partDragged(block: Int, offset: Int) {
 
 private fun LaneEdits.chordMoved(line: Int, bracket: Int, position: Int) {
     println("Visual chord moved")
-    changeText { current -> ChordProLyricChords.withChordMoved(current, line, bracket, position) }
+    changeLine { current -> ChordProLyricChords.withChordMoved(current, line, bracket, position) }
 }
 
 private fun LaneEdits.wordsEdited(line: Int, start: Int, end: Int, words: String, merge: Any?) {
     if ('\n' in words) println("Visual line split")
-    changeTextMerged(merge) { current -> ChordProLyricWords.withWordsEdited(current, line, start, end, words) }
+    changeLineMerged(merge) { current -> ChordProLyricWords.withWordsEdited(current, line, start, end, words) }
 }
 
 private fun LaneEdits.lineJoined(line: Int) {
     println("Visual lines joined")
-    changeText { current -> ChordProLyricWords.withLineJoined(current, line) }
+    changeLine { current -> ChordProLyricWords.withLineJoined(current, line) }
 }
 
 private fun LaneEdits.sectionAdded(label: String?, hasGrid: Boolean) {
