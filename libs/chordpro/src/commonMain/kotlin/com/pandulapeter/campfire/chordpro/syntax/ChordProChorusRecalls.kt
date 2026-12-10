@@ -31,12 +31,17 @@ internal object ChordProChorusRecalls {
      * the viewer and the PDF — expands each recall on its own, so without a bound a small file of recalls is millions of
      * lines to all of them. The weight counts characters and chords as well as lines, since one long line recalled a
      * thousand times costs as much as a thousand lines.
+     *
+     * Beside the blocks it gives the index of the first section of the chorus each recall that carries one repeats
+     * ([Recalled.recalledFrom]), which the sections a song is sung in find the recalled group by: two choruses may be
+     * written alike, and comparing them is a walk through their lines for every recall.
      */
-    internal fun withChorusesRecalled(blocks: List<ChordProBlock>): List<ChordProBlock> {
-        if (blocks.none { it is ChordProBlock.ChorusRecall }) return blocks
+    internal fun withChorusesRecalled(blocks: List<ChordProBlock>): Recalled {
+        if (blocks.none { it is ChordProBlock.ChorusRecall }) return Recalled(blocks, emptyMap())
         // Every chorus, by the index of its last piece; ascending, since they are found in order.
-        val choruses = mutableListOf<Triple<Int, List<ChordProBlock>, Int>>()
+        val choruses = mutableListOf<RecalledChorus>()
         var pieces: MutableList<ChordProBlock>? = null
+        var firstSectionIndex = -1
         var lastPieceIndex = -1
         blocks.forEachIndexed { index, block ->
             if (block !is ChordProBlock.Section) return@forEachIndexed
@@ -47,28 +52,41 @@ internal object ChordProChorusRecalls {
                 }
                 chorus += block
             } else {
-                chorus?.let { choruses += recalledChorus(lastPieceIndex, it + blocks.commentsEnding(lastPieceIndex)) }
+                chorus?.let { choruses += recalledChorus(firstSectionIndex, lastPieceIndex, it + blocks.commentsEnding(lastPieceIndex)) }
                 pieces = if (block.type == SectionType.Chorus) (blocks.commentsOpening(index) + block).toMutableList() else null
+                firstSectionIndex = index
             }
             lastPieceIndex = index
         }
-        pieces?.let { choruses += recalledChorus(lastPieceIndex, it + blocks.commentsEnding(lastPieceIndex)) }
+        pieces?.let { choruses += recalledChorus(firstSectionIndex, lastPieceIndex, it + blocks.commentsEnding(lastPieceIndex)) }
         var budget = RECALL_BUDGET_FLOOR + RECALL_BUDGET_PER_WEIGHT * blocks.sumOf { it.recallWeight() }
         var chorusIndex = -1
-        return blocks.mapIndexed { index, block ->
+        val recalledFrom = mutableMapOf<Int, Int>()
+        val recalled = blocks.mapIndexed { index, block ->
             if (block !is ChordProBlock.ChorusRecall) return@mapIndexed block
-            while (chorusIndex + 1 < choruses.size && choruses[chorusIndex + 1].first < index) chorusIndex++
-            val (_, chorus, weight) = choruses.getOrNull(chorusIndex) ?: return@mapIndexed block.copy(blocks = emptyList())
+            while (chorusIndex + 1 < choruses.size && choruses[chorusIndex + 1].lastPieceIndex < index) chorusIndex++
+            val chorus = choruses.getOrNull(chorusIndex) ?: return@mapIndexed block.copy(blocks = emptyList())
             // A recall past the budget keeps its heading and repeats nothing, the way one with no chorus before it does;
             // it is never cut in the middle, and a later, smaller chorus may still fit.
-            if (weight > budget) return@mapIndexed block.copy(blocks = emptyList())
-            budget -= weight
-            block.copy(blocks = chorus)
+            if (chorus.weight > budget) return@mapIndexed block.copy(blocks = emptyList())
+            budget -= chorus.weight
+            recalledFrom[index] = chorus.firstSectionIndex
+            block.copy(blocks = chorus.blocks)
         }
+        return Recalled(recalled, recalledFrom)
     }
 
-    /** A chorus whose last piece is at [lastPieceIndex], with its weight, weighed once however often it is recalled. */
-    private fun recalledChorus(lastPieceIndex: Int, blocks: List<ChordProBlock>) = Triple(lastPieceIndex, blocks, blocks.sumOf { it.recallWeight() })
+    /**
+     * [blocks] with every recall carrying its chorus, and for each recall that carries one the block index of that chorus's
+     * first section (not of an opening comment, which no section group starts with).
+     */
+    internal class Recalled(val blocks: List<ChordProBlock>, val recalledFrom: Map<Int, Int>)
+
+    /** A chorus from its first section to its last piece, with its weight, weighed once however often it is recalled. */
+    private class RecalledChorus(val firstSectionIndex: Int, val lastPieceIndex: Int, val blocks: List<ChordProBlock>, val weight: Int)
+
+    private fun recalledChorus(firstSectionIndex: Int, lastPieceIndex: Int, blocks: List<ChordProBlock>) =
+        RecalledChorus(firstSectionIndex, lastPieceIndex, blocks, blocks.sumOf { it.recallWeight() })
 
     /** What a recall of this block makes every later step do: its rows, its characters and its chords. */
     private fun ChordProBlock.recallWeight(): Int = when (this) {

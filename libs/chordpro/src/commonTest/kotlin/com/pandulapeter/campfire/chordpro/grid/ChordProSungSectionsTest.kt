@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
@@ -41,6 +42,25 @@ class ChordProSungSectionsTest {
         assertEquals(listOf(null, "Refrain"), sections.take(2).map { (blocks[it.block] as ChordProBlock.Section).label })
         assertTrue(blocks[sections[2].block] is ChordProBlock.ChorusRecall)
     }
+
+    @Test
+    fun `a recall is the chorus the parser recalls even where a later one begins alike`() {
+        val alike = "{start_of_chorus}\nLa la\n{end_of_chorus}\n{chorus}\n{start_of_chorus}\nLa la\n{end_of_chorus}\n{chorus}\n"
+        val sections = ChordProSungSections.sectionsOf(alike)
+        assertEquals(listOf(0, 0, 1, 1), sections.map { it.section })
+        assertEquals(listOf(false, true, false, true), sections.map { it.isRecall })
+
+        val inside = "{soc}\n[A]first\n{sot}\ne|-0-|\n{eot}\n{eoc}\n{soc}\n[A]first\n{sot}\ne|-0-|\n{chorus}\ne|-2-|\n{eot}\n{eoc}"
+        val recall = ChordProSungSections.sectionsOf(inside).single { it.isRecall }
+        assertEquals(ChordProSungSections.sectionsOf(inside).first().section, recall.section)
+    }
+
+    @Test
+    fun `a song of many recalled choruses is read in time in proportion to its length`() = assertTakesTimeInProportion(
+        wholeSize = 6_400,
+        inputOf = { size -> "{title: S}\n" + "{start_of_chorus}\nLa la la la\nLa la la la\n{end_of_chorus}\n{chorus}\n".repeat(size) },
+        read = { ChordProSungSections.sectionsOf(it) },
+    )
 
     @Test
     fun `the real song’s verses match its intro`() {

@@ -132,10 +132,12 @@ public object ChordProParser {
             }
         }
         val sungBlocks = SectionGroup.applied(keyedBlocks, section.groups)
+        val recalled = ChordProChorusRecalls.withChorusesRecalled(sungBlocks)
         return SongReading(
-            song = ChordProSong(metadata = declared, blocks = ChordProChorusRecalls.withChorusesRecalled(sungBlocks)),
+            song = ChordProSong(metadata = declared, blocks = recalled.blocks),
             groups = section.groups,
             songGrooveLines = section.songGrooveLines,
+            recalledFrom = recalled.recalledFrom,
         )
     }
 

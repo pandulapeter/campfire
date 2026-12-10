@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
+import com.pandulapeter.campfire.chordpro.syntax.SongReading
 
 /**
  * A text's lyric sections, the `{x_campfire_over}` each is sung over, and the `{x_campfire_groove}` each plays it in,
@@ -99,8 +100,8 @@ public object ChordProSungSections {
                 is ChordProBlock.ChorusRecall -> {
                     val pieces = block.blocks.filterIsInstance<ChordProBlock.Section>()
                     val chorus = pieces.firstOrNull() ?: return@forEachIndexed
-                    val index = reading.groups.indexOfLast { it.blocks.first() < blockIndex && song.blocks[it.blocks.first()] == chorus }
-                    if (index >= 0) add(index, blockIndex, pieces, block.label ?: chorus.label, isRecall = true)
+                    val index = reading.recalledFrom[blockIndex]?.let(groupAt::get) ?: return@forEachIndexed
+                    add(index, blockIndex, pieces, block.label ?: chorus.label, isRecall = true)
                 }
                 else -> Unit
             }
@@ -271,12 +272,16 @@ public object ChordProSungSections {
     private class Reading(text: String) {
         val song: ChordProSong
         val groups: List<SectionGroup>
+
+        /** The first section of the chorus each recall repeats, by block index ([SongReading.recalledFrom]). */
+        val recalledFrom: Map<Int, Int>
         val finder by lazy { GridFinder(song) }
 
         init {
-            val (written, groups) = ChordProParser.readAsWritten(text)
-            song = ChordProNotation.normalized(written, ChordNotation.STANDARD)
-            this.groups = groups
+            val reading = ChordProParser.readAsWritten(text)
+            song = ChordProNotation.normalized(reading.song, ChordNotation.STANDARD)
+            groups = reading.groups
+            recalledFrom = reading.recalledFrom
         }
     }
 }
