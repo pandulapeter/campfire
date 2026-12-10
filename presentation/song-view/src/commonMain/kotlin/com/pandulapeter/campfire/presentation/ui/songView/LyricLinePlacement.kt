@@ -60,10 +60,8 @@ internal class LyricLinePlacement {
      */
     fun anchorOf(position: Int): ChordAnchor? {
         val layout = layout ?: return null
-        val piece = positions.indexOfLast { it <= position }
-        val padded = if (piece < 0) position else paddedPositions[piece] + position - positions[piece]
         val textLength = layout.layoutInput.text.length
-        val offset = padded.coerceIn(0, textLength)
+        val offset = paddedOffsetOf(position, textLength)
         val isLineRightToLeft = layout.getParagraphDirection(offset) == ResolvedTextDirection.Rtl
         val isRunRightToLeft = if (offset < textLength) layout.getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isLineRightToLeft
         val row = layout.getLineForOffset(offset)
@@ -73,6 +71,22 @@ internal class LyricLinePlacement {
             height = chordRowHeight,
             isRightToLeft = isRunRightToLeft,
         )
+    }
+
+    /**
+     * Whether [position] of the line's own text stands on the first row of its words ([isLast] false) or the last, where
+     * Up or Down leaves the line; null before the line is laid out.
+     */
+    fun isOnEdgeRow(position: Int, isLast: Boolean): Boolean? {
+        val layout = layout ?: return null
+        val row = layout.getLineForOffset(paddedOffsetOf(position, layout.layoutInput.text.length))
+        return if (isLast) row == layout.lineCount - 1 else row == 0
+    }
+
+    private fun paddedOffsetOf(position: Int, textLength: Int): Int {
+        val piece = positions.indexOfLast { it <= position }
+        val padded = if (piece < 0) position else paddedPositions[piece] + position - positions[piece]
+        return padded.coerceIn(0, textLength)
     }
 
     /** Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it) under chord rows [chordRowHeight] tall. */

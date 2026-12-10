@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.visual.LocalIsPageScrolling
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
@@ -149,7 +150,8 @@ internal fun VisualSongHost(
         onBarOpened = { openedBar = it },
         onSectionOpened = { openedSection = it },
     )
-    CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace) {
+    val isPageScrolling = remember(sectionDragScroll) { { sectionDragScroll.isScrolling } }
+    CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace, LocalIsPageScrolling provides isPageScrolling) {
         VisualSong(
             modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,
@@ -204,6 +206,7 @@ private fun rememberVisualSongActions(
             lines = VisualLineActions(
                 onChordClicked = sheets::chordOpened,
                 onChordMoved = edits::chordMoved,
+                onChordRemoved = edits::chordRemoved,
                 onWordsEdited = edits::wordsEdited,
                 onLineJoined = edits::lineJoined,
                 onLinesAdded = edits::linesAdded,

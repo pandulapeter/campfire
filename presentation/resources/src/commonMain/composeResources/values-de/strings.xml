@@ -888,6 +888,10 @@
     <string name="visual_edit_on_text">Im Text bearbeiten</string>
     <string name="visual_note">Notiz</string>
     <string name="visual_note_edit">Notiz bearbeiten</string>
+    <string name="visual_edit_words">Text bearbeiten</string>
+    <string name="visual_chord_change">%1$s ändern</string>
+    <string name="visual_chord_move_left">%1$s nach links verschieben</string>
+    <string name="visual_chord_move_right">%1$s nach rechts verschieben</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>
         <item quantity="other">%1$d Teile haben die Akkorde von %2$s</item>

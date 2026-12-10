@@ -73,6 +73,7 @@ internal fun VisualLyricPart(
     editing: VisualLineEditing,
     actions: VisualSongActions,
     isPasteOffered: Boolean,
+    typedLines: List<Int>,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
     val isSungOver = backing != null && gridTitle != null
     SectionHead(
@@ -115,6 +116,7 @@ internal fun VisualLyricPart(
                     editing = editing,
                     actions = actions.lines,
                     endTyping = endTyping,
+                    typedLines = typedLines,
                 )
             }
             is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onNoteClicked(content) })
@@ -164,6 +166,7 @@ private fun PartLine(
     editing: VisualLineEditing,
     actions: VisualLineActions,
     endTyping: () -> Unit,
+    typedLines: List<Int>,
 ) {
     val line = lines[place.at]
     val lyrics = line.lyrics
@@ -178,9 +181,10 @@ private fun PartLine(
             styles = styles,
             editing = editing,
             typing = { words -> WrittenLineTyping(editing, actions, endTyping, place, line, joinedLineOf(lines, place.at), words) },
-            edits = typedLineEditsOf(editing, actions, endTyping, lines, place),
+            edits = typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines),
             onChordClicked = actions.onChordClicked,
             onChordMoved = { bracket, position -> actions.onChordMoved(line.line, bracket, position) },
+            onChordRemoved = { bracket -> actions.onChordRemoved(line.line, bracket) },
         )
     }
 }
@@ -197,6 +201,7 @@ private fun typedLineEditsOf(
     endTyping: () -> Unit,
     lines: List<SongBlockLine>,
     place: PendingLine,
+    typedLines: List<Int>,
 ): TypedLineEdits {
     val line = lines[place.at]
     return TypedLineEdits(
@@ -217,6 +222,7 @@ private fun typedLineEditsOf(
             actions.onLineDeleted(place)
             next?.let { (written, caret) -> editing.start(written, caret) }
         },
+        onArrow = { isUp, caret -> lineAcrossOf(typedLines, line.line, isUp)?.let { editing.start(it, caret) } != null },
     )
 }
 

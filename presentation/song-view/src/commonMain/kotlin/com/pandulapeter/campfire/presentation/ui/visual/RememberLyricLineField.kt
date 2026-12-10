@@ -26,7 +26,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -48,7 +53,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
  * to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its keys are
  * heard again. What is typed goes to [typing]. The line's actions under it ([row]) count as the line for both the press
- * and the keyboard; Ctrl / Cmd + K presses their Chord ([onChordShortcut]).
+ * and the keyboard; Ctrl / Cmd + K presses their Chord ([onChordShortcut]). Up or Down is offered to [onArrow] first,
+ * which takes it where the caret stands on the field's first or last row and typing goes on in the line above or below.
  */
 @Composable
 internal fun rememberLyricLineField(
@@ -58,6 +64,7 @@ internal fun rememberLyricLineField(
     typing: LineTyping,
     row: TypedLineRow? = null,
     onChordShortcut: (() -> Unit)? = null,
+    onArrow: ((isUp: Boolean) -> Boolean)? = null,
 ): LyricLineField {
     val session = remember(state) { editing.session }
     val focusRequester = remember { FocusRequester() }
@@ -89,6 +96,7 @@ internal fun rememberLyricLineField(
     }
     val currentTyping by rememberUpdatedState(typing)
     val currentOnChordShortcut by rememberUpdatedState(onChordShortcut)
+    val currentOnArrow by rememberUpdatedState(onArrow)
     val keptAboveKeyboard = rememberKeptAboveKeyboard(below = { row?.boundsInRoot()?.bottom })
     val modifier = remember(state) {
         Modifier
@@ -103,6 +111,9 @@ internal fun rememberLyricLineField(
                 if (chord != null) {
                     // The key-up is taken too, as the editor's other shortcuts take it.
                     if (keyEvent.type == KeyEventType.KeyDown) chord()
+                    return@onPreviewKeyEvent true
+                }
+                if (keyEvent.type == KeyEventType.KeyDown && isPlainArrow(keyEvent) && currentOnArrow?.invoke(keyEvent.key == Key.DirectionUp) == true) {
                     return@onPreviewKeyEvent true
                 }
                 // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
@@ -121,3 +132,7 @@ internal fun rememberLyricLineField(
         )
     }
 }
+
+/** Up or Down with no modifier held, which moves the caret rather than selecting or scrolling. */
+private fun isPlainArrow(keyEvent: KeyEvent) = (keyEvent.key == Key.DirectionUp || keyEvent.key == Key.DirectionDown) &&
+    !keyEvent.isShiftPressed && !keyEvent.isCtrlPressed && !keyEvent.isAltPressed && !keyEvent.isMetaPressed

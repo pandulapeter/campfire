@@ -39,6 +39,10 @@ workbench's `VisualSongHost`.
   its actions (`TypedLineActions`, pills taking no focus): Chord at the caret (also Ctrl / Cmd + K), Note (a comment
   after the line, `withCommentAdded`), Delete line (typing going on above, else below), and New section from here
   (`withBlockSplit`, not on a part's first line). No right-click menu.
+- **Keys and screen readers**: Up or Down on a field's first or last row goes on typing in the line above or below
+  (`typedLinesOf`, across stanza gaps and parts). A line not typed into is one node (`lyricLineSemantics`): its press
+  "Edit words", its actions Add chord and, per chord, Change, Remove, and Move left / right by a word. A press that only
+  stops the page's fling does nothing (`LocalIsPageScrolling`).
 - **An empty line exists only on the screen** (`VisualLineEditing.pending`): a blank line would end a paragraph. Add
   line, Enter at the end of a line's words (at their start: before it), and a part with no line ("Type the words",
   `EmptyPartLine`) start one; its first character writes it (`withLinesAdded`). Enter on it, or typing ending, drops
@@ -67,7 +71,7 @@ workbench's `VisualSongHost`.
   over one passes it (`blockOffsetOf`), so the text keeps the order shown.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /
-  `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line added`, `Visual line edited` (once per
+  `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`, `Visual line edited` (once per
   line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual section split`, `Visual lines joined`,
   `Visual lyrics pasted` (`: converted`, `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note
   edited` / `removed` / `added`, `Visual edit on Text: <kind>`.

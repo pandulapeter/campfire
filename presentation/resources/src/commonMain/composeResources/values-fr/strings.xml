@@ -891,6 +891,10 @@
     <string name="visual_edit_on_text">Modifier dans Texte</string>
     <string name="visual_note">Note</string>
     <string name="visual_note_edit">Modifier la note</string>
+    <string name="visual_edit_words">Modifier les paroles</string>
+    <string name="visual_chord_change">Changer %1$s</string>
+    <string name="visual_chord_move_left">Déplacer %1$s vers la gauche</string>
+    <string name="visual_chord_move_right">Déplacer %1$s vers la droite</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d partie a les accords de %2$s</item>
         <item quantity="other">%1$d parties ont les accords de %2$s</item>

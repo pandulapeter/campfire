@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
+import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
 import com.pandulapeter.campfire.presentation.resources.visual_section_repeat
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -162,9 +163,10 @@ internal class EditorVisualTest {
         openSectionSheet(CHORUS)
         tapScrolled(hasText(string(Res.string.visual_section_repeat)) and hasClickAction() and inSheet)
         closeSheet()
-        assertDrawn(pencilOf(string(Res.string.song_editor_section_chorus)))
+        val recall = text(Res.string.visual_part_repeated, string(Res.string.song_editor_section_chorus))
+        assertDrawn(pencilOf(recall))
         undo()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencilOf(string(Res.string.song_editor_section_chorus))).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencilOf(recall)).fetchSemanticsNodes().isEmpty() }
 
         openSectionSheet(CHORUS)
         tap(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)

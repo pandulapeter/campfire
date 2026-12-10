@@ -135,6 +135,9 @@ internal fun SectionHead(
         notes = notes,
     )
     CampfireIconButton(
+        // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil is the
+        // head's only button.
+        modifier = Modifier.size(SECTION_HEAD_HEIGHT),
         icon = painterResource(Res.drawable.ic_edit),
         label = textResource(Res.string.backing_section_edit, title),
         onClick = onEdit,

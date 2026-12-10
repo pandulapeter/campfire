@@ -888,6 +888,10 @@
     <string name="visual_edit_on_text">Bewerken in Tekst</string>
     <string name="visual_note">Notitie</string>
     <string name="visual_note_edit">Notitie bewerken</string>
+    <string name="visual_edit_words">Tekst bewerken</string>
+    <string name="visual_chord_change">%1$s wijzigen</string>
+    <string name="visual_chord_move_left">%1$s naar links verplaatsen</string>
+    <string name="visual_chord_move_right">%1$s naar rechts verplaatsen</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>

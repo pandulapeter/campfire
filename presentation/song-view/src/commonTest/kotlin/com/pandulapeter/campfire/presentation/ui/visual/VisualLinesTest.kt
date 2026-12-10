@@ -32,6 +32,17 @@ class VisualLinesTest {
     private val parts = songPartsOf(blocks, chordLaneOf(song), ChordProSungSections.sectionsOf(song))
 
     @Test
+    fun `Up and Down go on through the lines typed into across stanza gaps and parts but never past the song`() {
+        val typed = typedLinesOf(parts)
+        assertEquals(listOf(3, 5, 13), typed)
+        assertEquals(5, lineAcrossOf(typed, 3, isUp = false))
+        assertEquals(13, lineAcrossOf(typed, 5, isUp = false))
+        assertEquals(5, lineAcrossOf(typed, 13, isUp = true))
+        assertEquals(null, lineAcrossOf(typed, 3, isUp = true))
+        assertEquals(null, lineAcrossOf(typed, 13, isUp = false))
+    }
+
+    @Test
     fun `an annotation is not edited as a chord`() {
         assertFalse(isEditableChord(lyricsAt(parts, 5)!!, 0))
         assertTrue(isEditableChord(lyricsAt(parts, 13)!!, 0))

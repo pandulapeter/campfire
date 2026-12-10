@@ -102,3 +102,17 @@ internal fun pasteTargetOf(parts: List<SongPart>): Int? = parts
     .takeIf { all -> all.none { part -> part.songBlock.lines.any { it.lyrics != null } } }
     ?.firstOrNull { it.songBlock.isLyricSection && it.songBlock.recall == null && it.songBlock.lines.isEmpty() }
     ?.block
+
+/**
+ * The written lines of [parts] typed into in place, in the song's order: where Up and Down go on from a line's first or
+ * last row ([lineAcrossOf]), across stanza gaps and parts.
+ */
+internal fun typedLinesOf(parts: List<SongPart>): List<Int> = parts.filterIsInstance<SongPart.Lyrics>().flatMap { part ->
+    part.songBlock.lines.filter { line -> !line.isContinued && line.lyrics?.chords?.none { it.isMark } == true }.map { it.line }
+}
+
+/** The line Up ([isUp]) or Down goes on to from the written line [line] among [typedLines], null at the song's edge. */
+internal fun lineAcrossOf(typedLines: List<Int>, line: Int, isUp: Boolean): Int? {
+    val index = typedLines.indexOf(line).takeIf { it >= 0 } ?: return null
+    return typedLines.getOrNull(if (isUp) index - 1 else index + 1)
+}

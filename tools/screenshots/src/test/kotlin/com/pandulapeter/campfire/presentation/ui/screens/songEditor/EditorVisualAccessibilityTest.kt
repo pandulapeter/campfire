@@ -1,0 +1,150 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_details_attachment_remove
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_chord_move_right
+import com.pandulapeter.campfire.presentation.resources.visual_edit_words
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * The Visual pane's lines for a screen reader and a keyboard: a line's press types into its words and its actions move
+ * and remove its chords a word at a time; Up and Down at a line's edge go on typing in the line above or below, across
+ * parts; and a part's pencil is a full touch target.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorVisualAccessibilityTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+
+    @Test
+    fun `a line read by a screen reader types into its words when pressed`() = runAccessibilityTest {
+        val line = onNode(hasContentDescription(VERSE_LINE))
+        assertEquals(string(Res.string.visual_edit_words), line.fetchSemanticsNode().config[SemanticsActions.OnClick].label)
+        line.performSemanticsAction(SemanticsActions.OnClick)
+        assertTrue("Paper boat" in typedLine().fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+    }
+
+    @Test
+    fun `a chord is moved a word on and removed through the line's actions`() = runAccessibilityTest {
+        customAction(VERSE_LINE, text(Res.string.visual_chord_move_right, "G"))
+        save()
+        assertTrue("\nPaper [G]boat on the river\n" in songFile().readText(), songFile().readText())
+        customAction("Paper [G]boat on the river", text(Res.string.song_details_attachment_remove, "G"))
+        save()
+        assertTrue("\nPaper boat on the river\n" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
+    fun `Up and Down at a line's edge go on typing in the line above or below across parts`() = runAccessibilityTest {
+        onNode(hasContentDescription(SECOND_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        typedLine().performKeyInput { pressKey(Key.DirectionDown) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { typedWords().contains("Sing it loud") }
+        typedLine().performKeyInput { pressKey(Key.DirectionUp) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { typedWords().contains("Drifting down") }
+        typedLine().performKeyInput { pressKey(Key.DirectionUp) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { typedWords().contains("Paper boat") }
+    }
+
+    @Test
+    fun `a part's pencil is a full touch target`() = runAccessibilityTest {
+        val verse = string(Res.string.song_editor_section_verse)
+        val pencil = onNode(hasContentDescription(text(Res.string.backing_section_edit, verse)) and hasClickAction()).fetchSemanticsNode()
+        // In the pane's own dp, which the desktop's interface size scales.
+        val density = pencil.layoutInfo.density.density
+        assertTrue(pencil.size.width / density >= 47.5f && pencil.size.height / density >= 47.5f, "${pencil.size} at $density")
+    }
+
+    private val typedField = hasSetTextAction() and isFocused() and !inSheet
+
+    private fun AppTestScope.typedLine(): SemanticsNodeInteraction {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isNotEmpty() }
+        return onNode(typedField)
+    }
+
+    private fun AppTestScope.typedWords() = onAllNodes(typedField).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
+
+    private fun AppTestScope.customAction(line: String, label: String) {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(line)).fetchSemanticsNodes().isNotEmpty() }
+        val actions = onNode(hasContentDescription(line)).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        val action = actions.single { it.label == label }
+        runOnIdle { action.action() }
+    }
+
+    private fun AppTestScope.save() {
+        val before = songFile().readText()
+        tap(hasContentDescription(string(Res.string.save)) and hasClickAction() and isEnabled() and !inSheet)
+        waitForLibrary { songFile().readText() != before }
+    }
+
+    private fun AppTestScope.songFile() = File(library, SONG_PATH)
+
+    private fun runAccessibilityTest(block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        block()
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val CHORD_INSET = 4f
+        const val TITLE = "Campfire visual accessibility test"
+        const val SONG_PATH = "songs/campfire_tests-editor_visual_accessibility.cho"
+        const val VERSE_LINE = "[G]Paper boat on the river"
+        const val SECOND_LINE = "[C]Drifting down"
+        val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
+            "{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n{end_of_verse}\n\n" +
+            "{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n"
+    }
+}

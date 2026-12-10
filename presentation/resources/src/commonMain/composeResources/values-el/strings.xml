@@ -888,6 +888,10 @@
     <string name="visual_edit_on_text">Επεξεργασία στο Κείμενο</string>
     <string name="visual_note">Σημείωση</string>
     <string name="visual_note_edit">Επεξεργασία σημείωσης</string>
+    <string name="visual_edit_words">Επεξεργασία στίχων</string>
+    <string name="visual_chord_change">Αλλαγή %1$s</string>
+    <string name="visual_chord_move_left">Μετακίνηση %1$s αριστερά</string>
+    <string name="visual_chord_move_right">Μετακίνηση %1$s δεξιά</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d μέρος έχει τις συγχορδίες του %2$s</item>
         <item quantity="other">%1$d μέρη έχουν τις συγχορδίες του %2$s</item>

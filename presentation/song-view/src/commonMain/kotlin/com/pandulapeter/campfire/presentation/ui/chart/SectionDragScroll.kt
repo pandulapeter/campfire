@@ -36,6 +36,12 @@ import sh.calvin.reorderable.DragGestureDetector
  */
 class SectionDragScroll(private val scrollState: ScrollState) {
 
+    /**
+     * Whether the page is moving by itself or under a finger: read as a press goes down, so that a press that only stops a
+     * fling does nothing more (a lyric line's, `lyricLineGestures`).
+     */
+    val isScrolling get() = scrollState.isScrollInProgress
+
     /** The page's viewport in the window, where the edges the finger is measured against are. */
     var viewport = Rect.Zero
 

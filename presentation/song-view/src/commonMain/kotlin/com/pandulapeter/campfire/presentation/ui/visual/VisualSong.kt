@@ -82,6 +82,7 @@ internal fun VisualSong(
     val litSung = readLitSung()
     val shown = remember(parts, shownBlocks) { shownBlocks.map(parts.parts::get) }
     val pasteTarget = remember(parts) { pasteTargetOf(parts.parts) }
+    val typedLines = remember(shown) { typedLinesOf(shown) }
     ReorderableSections(
         items = shown,
         sectionDragScroll = sectionDragScroll,
@@ -133,6 +134,7 @@ internal fun VisualSong(
                     editing = editing,
                     actions = actions,
                     isPasteOffered = part.block == pasteTarget,
+                    typedLines = typedLines,
                 )
             }
         }

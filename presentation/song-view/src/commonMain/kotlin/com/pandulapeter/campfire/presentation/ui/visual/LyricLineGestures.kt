@@ -20,7 +20,7 @@ import kotlin.math.abs
 
 /**
  * A lyric line's gestures on the Visual pane, in one detector so that a tap and a drag never both take a press: a press
- * released where it went down is [onTap] at that point; one on a chord ([chordAt]) moved sideways past the touch slop
+ * released where it went down is [onTap] at that point, unless it stopped the page's fling ([isPageScrolling]); one on a chord ([chordAt]) moved sideways past the touch slop
  * drags it, [onDrag] following it by the distance from where it went down and [onDrop] at its release (null where the
  * drag was cancelled). A press moved up or down more than sideways is the page's scroll, left to it.
  *
@@ -29,6 +29,7 @@ import kotlin.math.abs
  */
 internal fun Modifier.lyricLineGestures(
     placement: LyricLinePlacement,
+    isPageScrolling: () -> Boolean,
     chordAt: (Offset) -> Int?,
     isLeftToField: (Offset) -> Boolean,
     onTap: (Offset) -> Unit,
@@ -39,6 +40,8 @@ internal fun Modifier.lyricLineGestures(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         if (isLeftToField(down.position)) return@awaitEachGesture
+        // Read before the page hears the press, which stops its fling: a press that stops one is no tap.
+        val stopsFling = isPageScrolling()
         val chord = chordAt(down.position)
         var distance: Float? = null
         while (true) {
@@ -51,7 +54,7 @@ internal fun Modifier.lyricLineGestures(
                     distance = null
                 } else if (abs(moved.x) <= viewConfiguration.touchSlop && abs(moved.y) <= viewConfiguration.touchSlop) {
                     pointer.consume()
-                    onTap(down.position)
+                    if (!stopsFling) onTap(down.position)
                 }
                 break
             }

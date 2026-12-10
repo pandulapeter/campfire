@@ -929,6 +929,10 @@
     <string name="visual_edit_on_text">Upravit v Textu</string>
     <string name="visual_note">Poznámka</string>
     <string name="visual_note_edit">Upravit poznámku</string>
+    <string name="visual_edit_words">Upravit text</string>
+    <string name="visual_chord_change">Změnit %1$s</string>
+    <string name="visual_chord_move_left">Posunout %1$s doleva</string>
+    <string name="visual_chord_move_right">Posunout %1$s doprava</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d část má akordy mřížky %2$s</item>
         <item quantity="few">%1$d části mají akordy mřížky %2$s</item>

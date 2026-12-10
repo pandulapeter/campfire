@@ -932,6 +932,10 @@
     <string name="visual_edit_on_text">עריכה בטקסט</string>
     <string name="visual_note">הערה</string>
     <string name="visual_note_edit">עריכת ההערה</string>
+    <string name="visual_edit_words">עריכת המילים</string>
+    <string name="visual_chord_change">שינוי %1$s</string>
+    <string name="visual_chord_move_left">הזזת %1$s שמאלה</string>
+    <string name="visual_chord_move_right">הזזת %1$s ימינה</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">לחלק %1$d יש את האקורדים של %2$s</item>
         <item quantity="two">ל־%1$d חלקים יש את האקורדים של %2$s</item>

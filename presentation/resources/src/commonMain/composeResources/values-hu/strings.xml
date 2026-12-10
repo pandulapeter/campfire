@@ -888,6 +888,10 @@
     <string name="visual_edit_on_text">Szerkesztés a Szövegben</string>
     <string name="visual_note">Megjegyzés</string>
     <string name="visual_note_edit">Megjegyzés szerkesztése</string>
+    <string name="visual_edit_words">Szöveg szerkesztése</string>
+    <string name="visual_chord_change">%1$s módosítása</string>
+    <string name="visual_chord_move_left">%1$s mozgatása balra</string>
+    <string name="visual_chord_move_right">%1$s mozgatása jobbra</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>
