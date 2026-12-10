@@ -251,6 +251,20 @@ public object ChordProSongBlocks {
         return lead
     }
 
+    /**
+     * Where a line put first among the lines of the section [block] goes (before the written line returned): right after
+     * its start line or Campfire 3 heading, else before a paragraph's first line.
+     */
+    internal fun openingLineOf(text: String, block: SongBlock): Int {
+        val lines = ChordProLines.splitLines(text)
+        val start = startLineOf(text, block)
+        return when {
+            block.environment != null -> start + if (ChordProContinuations.opensDirective(lines[start])) ChordProContinuations.lineCountAt(lines, start) else 1
+            isHeading(text, block) -> start + 1
+            else -> start
+        }
+    }
+
     /** The line that opened the section [block]: its start line or heading, after any directive heading it. */
     private fun startLineOf(text: String, block: SongBlock): Int {
         val groups = ChordProParser.readAsWritten(text).second

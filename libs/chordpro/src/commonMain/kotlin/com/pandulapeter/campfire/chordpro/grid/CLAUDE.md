@@ -131,10 +131,14 @@ kept (`ChordProBlockTimings`, in force read line by line from the song's own).
 
 ## Writing: a song's sections and lines
 
-`ChordProBlockSections` adds, cuts, and joins lyric sections for the Visual pane, each returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the caret), null where it names nothing.
+`ChordProBlockSections` and `ChordProBlockLines` add, cut, and join lyric sections and lines for the Visual pane, each
+returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the caret), null where it names nothing.
 
 - A section inserted is an empty environment (its start and end lines alone), a blank line apart from each neighbour,
   after a block's last line (before the next one's `{tempo}`), else before the first block's lead line.
+- Lines added first go right after a start line (all its written lines) or heading, else before a paragraph's first
+  line; any other after every written line of the one before. A blank line among them is kept only inside an
+  environment: in a paragraph it would end the block.
 
 ## Writing: Chart from chords
 
