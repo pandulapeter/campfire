@@ -20,7 +20,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -120,7 +120,7 @@ fun EditorToolbar(
     val gridMenu = rememberGridMenuActions(textFieldState)
     val backingMenu = rememberBackingMenuActions(textFieldState, typingRequest).takeIf { isBackingShown }
     val caretActions = rememberCaretActions(textFieldState, typingRequest)
-    var isNamingSection by remember { mutableStateOf(false) }
+    var isNamingSection by rememberSaveable { mutableStateOf(false) }
     val contentScrollState = rememberScrollState()
     val onInsert = onInsert@{ insertion: EditorInsertion ->
         insertion.action?.let { action ->

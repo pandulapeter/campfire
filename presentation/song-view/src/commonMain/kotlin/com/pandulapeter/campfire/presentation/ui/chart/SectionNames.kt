@@ -15,7 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -43,7 +43,7 @@ internal fun SectionNames(
 ) {
     val names = sectionKindNames()
     val kind = sectionKindOf(label, names)
-    var isNaming by remember { mutableStateOf(false) }
+    var isNaming by rememberSaveable { mutableStateOf(false) }
     if (isNaming) {
         SectionPickerSheet(
             title = stringResource(Res.string.backing_section_name_title),

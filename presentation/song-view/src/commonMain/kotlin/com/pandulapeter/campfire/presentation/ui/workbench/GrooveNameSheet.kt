@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -58,7 +59,7 @@ internal fun GrooveNameSheet(
     onNamed: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var value by remember { mutableStateOf(TextFieldValue(text = name, selection = TextRange(0, name.length))) }
+    var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(text = name, selection = TextRange(0, name.length))) }
     var confirmed by remember { mutableStateOf<String?>(null) }
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = true)
     val isReserved = value.text.isNotBlank() && isNameReserved(value.text.trim())
