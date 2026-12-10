@@ -186,11 +186,11 @@ internal class MergedFolderDocument<T>(
             // Each device keeps its own spelling of a file that differs only by case or Unicode form, so all three sides
             // are put on one spelling per document before they are merged, or the merge would read one entry as two. The
             // folder's spelling comes first, since every device reads the same folder and so settles on the same one.
-            val spellings = mutableMapOf<String, String>().apply {
-                codec.keysOf(effectiveRemote).sorted().forEach { getOrPut(it.folded()) { it } }
-                codec.keysOf(previous).sorted().forEach { getOrPut(it.folded()) { it } }
-                localNames.forEach { (folded, name) -> getOrPut(folded) { name } }
-            }
+            val spellings = mutableMapOf<String, String>()
+            val spell = { folded: String, name: String -> if (folded !in spellings) spellings[folded] = name }
+            codec.keysOf(effectiveRemote).sorted().forEach { spell(it.folded(), it) }
+            codec.keysOf(previous).sorted().forEach { spell(it.folded(), it) }
+            localNames.forEach { (folded, name) -> spell(folded, name) }
             val spelling = { name: String -> spellings[name.folded()] ?: name }
             val canonicalBase = previous?.let { codec.withKeysSpelled(it, spelling) }
             val merged = codec.withKeysWhere(

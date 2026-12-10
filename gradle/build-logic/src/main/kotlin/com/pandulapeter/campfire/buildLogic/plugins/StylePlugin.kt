@@ -57,6 +57,9 @@ class StylePlugin : Plugin<Project> {
         tasks.withType<KotlinCompilationTask<*>>().configureEach {
             compilerOptions.allWarningsAsErrors.set(true)
             compilerOptions.extraWarnings.set(true)
+            // Kotlin 2.5.0 calls a local var written only inside an init block or a property's initializer never written
+            // to, and would have it be a val that could not compile. Try without this on every Kotlin bump.
+            compilerOptions.freeCompilerArgs.add("-Xwarning-level=CAN_BE_VAL:disabled")
         }
         declarePlatformInputs()
     }

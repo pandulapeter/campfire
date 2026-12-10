@@ -99,7 +99,8 @@ internal object SongCopies {
                 return fileName
             }
             // Folded only for a name wanted twice, which most never are.
-            counts.getOrPut(fileName to ChordProSplitter.comparable(firstText)) { 1 }
+            val firstKey = fileName to ChordProSplitter.comparable(firstText)
+            if (firstKey !in counts) counts[firstKey] = 1
             val key = fileName to ChordProSplitter.comparable(entry.text)
             val count = (counts[key] ?: 0) + 1
             counts[key] = count

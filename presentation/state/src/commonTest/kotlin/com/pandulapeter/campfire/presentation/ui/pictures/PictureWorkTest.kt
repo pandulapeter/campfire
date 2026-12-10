@@ -68,7 +68,7 @@ class PictureWorkTest {
     @Test
     fun `work that fails still ends`() = runTest {
         val shown = collectShown()
-        launch { runCatching { work.track { delay(1.seconds); error("The decoder gave up.") } } }
+        launch { val _ = runCatching { work.track { delay(1.seconds); error("The decoder gave up.") } } }
         advanceTimeBy(5.seconds)
         assertEquals(listOf(false, true, false), shown)
     }

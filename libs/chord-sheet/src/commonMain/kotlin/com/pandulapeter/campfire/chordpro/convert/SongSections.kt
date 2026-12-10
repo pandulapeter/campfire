@@ -135,8 +135,8 @@ internal class SongSections {
      * out.
      */
     fun closed(type: String, isReturn: Boolean) {
-        if (sectionLooks.isNotEmpty() && (isReturn || sectionVerses.isNotEmpty() && isSetApart(sectionVerses, sectionLooks))) {
-            setApart.getOrPut(type) { sectionLooks.first() to sectionWords.toSet() }
+        if (type !in setApart && sectionLooks.isNotEmpty() && (isReturn || sectionVerses.isNotEmpty() && isSetApart(sectionVerses, sectionLooks))) {
+            setApart[type] = sectionLooks.first() to sectionWords.toSet()
         }
         sectionLooks.clear()
     }

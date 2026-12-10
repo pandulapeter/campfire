@@ -199,10 +199,12 @@ class BackingArrangerTest {
     fun `voice leading moves each voice of a progression to the nearest inversion`() {
         val voicings = arrange(bars("| C | F | G | C |"), "pad: ~").hits.placed(0, 1920, 3840, 5760)
         assertEquals(listOf(60, 64, 67), voicings.first())
-        listOf("F", "G", "C").zip(voicings.drop(1)) { name, notes ->
+        listOf("F", "G", "C").zip(voicings.drop(1)).forEach { (name, notes) ->
             assertEquals(ChordProChords.parse(name)!!.pitchClasses, notes.map { it % 12 }.toSet())
         }
-        voicings.zipWithNext { before, after -> before.zip(after) { a, b -> assertTrue(abs(a - b) <= 3, "$before to $after") } }
+        voicings.zipWithNext().forEach { (before, after) ->
+            before.zip(after).forEach { (a, b) -> assertTrue(abs(a - b) <= 3, "$before to $after") }
+        }
     }
 
     @Test

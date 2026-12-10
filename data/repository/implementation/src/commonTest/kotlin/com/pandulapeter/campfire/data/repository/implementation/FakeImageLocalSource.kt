@@ -73,7 +73,8 @@ internal class FakeImageLocalSource : ImageLocalSource {
 
     override suspend fun moveStagedFile(staged: StagedFile, shelf: ImageShelf, name: String) {
         val bytes = bytesOf(staged) ?: throw LibraryStorageException("${staged.name} is gone.")
-        shelves.getValue(shelf).getOrPut(name) { bytes }
+        val files = shelves.getValue(shelf)
+        if (name !in files) files[name] = bytes
         this.staged -= staged.name
         if (staged.name !in moved) moved[staged.name] = shelf to name
     }

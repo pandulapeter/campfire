@@ -140,7 +140,9 @@ internal class StagingSink(
         val wasOpen = isOpen
         isOpen = false
         // A sink already closed has nothing left to abandon but its file, which only the staging can still delete.
-        if (wasOpen && !isTaken) runCatching { fileSink.abandon() }
+        if (wasOpen && !isTaken) {
+            val _ = runCatching { fileSink.abandon() }
+        }
         staging.deleteQuietly(name)
         if (isClosed) {
             staging.ledger.release(request.id, size = position, isUnpacked = isUnpacked)

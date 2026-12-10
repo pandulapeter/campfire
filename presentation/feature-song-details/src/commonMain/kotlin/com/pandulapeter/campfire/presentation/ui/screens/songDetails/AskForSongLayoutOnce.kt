@@ -27,6 +27,8 @@ internal fun AskForSongLayoutOnce(
 ) {
     val isOwed = userPreferences?.isSongLayoutChosen == false
     LaunchedEffect(isOwed) {
-        if (isOwed) showIfNoneIsShown(DialogType.SongLayout)
+        if (isOwed) {
+            val _ = showIfNoneIsShown(DialogType.SongLayout)
+        }
     }
 }

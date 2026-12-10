@@ -54,7 +54,7 @@ private fun dispositionParameters(header: String): Map<String, String> {
             value.append(header.substring(position, end).trim())
             position = end
         }
-        parameters.getOrPut(name) { value.toString() }
+        if (name !in parameters) parameters[name] = value.toString()
         index = position
     }
     return parameters

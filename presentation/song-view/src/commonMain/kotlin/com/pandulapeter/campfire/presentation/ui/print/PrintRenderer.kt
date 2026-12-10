@@ -178,7 +178,7 @@ class PrintRenderer(
                 )
             }
             val pageLayouts = layouts.of(page)
-            page.texts.zip(pageLayouts.texts) { item, layout -> if (item.isDrawn) drawText(layout, topLeft = Offset(item.x, item.y)) }
+            page.texts.zip(pageLayouts.texts).forEach { (item, layout) -> if (item.isDrawn) drawText(layout, topLeft = Offset(item.x, item.y)) }
             page.diagrams.forEach { diagram ->
                 translate(diagram.x, diagram.y) {
                     drawChordDiagram(
@@ -195,7 +195,7 @@ class PrintRenderer(
                     )
                 }
             }
-            page.notations.zip(pageLayouts.notations) { notation, system ->
+            page.notations.zip(pageLayouts.notations).forEach { (notation, system) ->
                 translate(notation.x, notation.y) {
                     drawNotationSystem(
                         system = system,

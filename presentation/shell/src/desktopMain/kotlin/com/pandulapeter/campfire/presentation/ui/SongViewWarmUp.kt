@@ -35,7 +35,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 @OptIn(ExperimentalResourceApi::class)
 internal suspend fun warmUpSongView(songRenderer: SongRenderer, labels: DefaultSectionLabels) = withContext<Unit>(Dispatchers.Default) {
     try {
-        Json.encodeToString<List<CampfireDestination>>(
+        val _ = Json.encodeToString<List<CampfireDestination>>(
             listOf(
                 CampfireDestination.Songs,
                 CampfireDestination.SongDetails(songFileNames = listOf("warm-up.cho"), setlistFileName = null, initialIndex = 0),

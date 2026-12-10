@@ -49,7 +49,7 @@ class PdfFontTest {
         // range before refusing them is two billion writes, and the two that fit the limit four times the single ones. A
         // file of its own for each read, since a file refuses every font once its budget for them is spent.
         val single = font((0 until 33_000).joinToString(" ") { "$it $it 500" })
-        assertTakesTimeLikeItsTwin(overlapping, single, times = 32) { dictionary -> runCatching { PdfFont(PdfFile(document), dictionary) } }
+        assertTakesTimeLikeItsTwin(overlapping, single, times = 32) { dictionary -> val _ = runCatching { PdfFont(PdfFile(document), dictionary) } }
     }
 
     @Test

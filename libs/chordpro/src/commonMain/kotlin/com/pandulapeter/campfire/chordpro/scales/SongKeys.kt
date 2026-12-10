@@ -71,7 +71,7 @@ public object SongKeys {
         val tonic = ChordProChords.pitchClass(rootNameOf(homeKey) ?: return emptyMap()) ?: return emptyMap()
         val blocks = WrittenModulations.of(song.blocks, key = null)
         val firstOffsets = LinkedHashMap<String, Int>()
-        ChordProChords.forEachName(song.copy(blocks = blocks)) { name, offset -> firstOffsets.getOrPut(name) { offset } }
+        ChordProChords.forEachName(song.copy(blocks = blocks)) { name, offset -> if (name !in firstOffsets) firstOffsets[name] = offset }
         val homeOffset = home?.let { block -> offsetAt(blocks, blocks.indexOfFirst { it === block }) } ?: firstOffsets.values.firstOrNull() ?: 0
         val shifts = firstOffsets.mapValues { (_, offset) -> (offset - homeOffset).mod(12) }.filterValues { it != 0 }
         val suffix = if (homeKey.trim().endsWith('m')) "m" else ""

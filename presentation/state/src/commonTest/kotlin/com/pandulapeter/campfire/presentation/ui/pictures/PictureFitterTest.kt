@@ -138,7 +138,7 @@ class PictureFitterTest {
         for (attempts in listOf(pictureAttemptsFor(ImageFormat.JPEG), pictureAttemptsFor(null))) {
             assertTrue(attempts.all { it.encoding == PictureEncoding.JPEG })
             assertEquals(PictureAttempt(encoding = PictureEncoding.JPEG, quality = 0.85f, scale = 1f), attempts.first())
-            attempts.zipWithNext { previous, next ->
+            attempts.zipWithNext().forEach { (previous, next) ->
                 assertTrue(next.scale < previous.scale || next.quality < previous.quality, "$previous, then $next")
             }
         }

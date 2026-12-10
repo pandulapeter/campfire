@@ -66,7 +66,9 @@ public object ChordProNotation {
     public fun shownNames(song: ChordProSong, notation: ChordNotation, fallbackKey: String? = null): Map<String, String> {
         val rewriteAt = rewriteAt(song, notation, fallbackKey)
         val names = LinkedHashMap<String, String>()
-        ChordProChords.forEachName(song) { name, offset -> names.getOrPut(name) { rewriteAt?.invoke(offset)?.rename?.invoke(name) ?: name } }
+        ChordProChords.forEachName(song) { name, offset ->
+            if (name !in names) names[name] = rewriteAt?.invoke(offset)?.rename?.invoke(name) ?: name
+        }
         return names
     }
 

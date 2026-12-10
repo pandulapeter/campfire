@@ -148,9 +148,10 @@ class PlayingOverrides(
                 )
             }
         } else {
-            updateEditableSetlist(setlistFileName) { setlist ->
+            val updated = updateEditableSetlist(setlistFileName) { setlist ->
                 setlist.withEntry(songFileName) { it.copy(transposition = wrapTransposition(change(it.transposition))) } ?: setlist
-            } ?: messageSink.sendMessage(Message.OperationFailed)
+            }
+            if (updated == null) messageSink.sendMessage(Message.OperationFailed)
         }
     }
 

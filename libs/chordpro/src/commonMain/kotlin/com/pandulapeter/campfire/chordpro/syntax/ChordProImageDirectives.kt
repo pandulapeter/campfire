@@ -100,11 +100,13 @@ internal object ChordProImageDirectives {
         val legacySource = sources(attributes).firstOrNull()?.takeIf { it.key == null }
         val map = LinkedHashMap<String, String>()
         attributes.forEach { attribute ->
-            when {
-                attribute === legacySource -> map.getOrPut(SRC) { attribute.value }
-                attribute.key != null -> map.getOrPut(attribute.key) { attribute.value }
-                attribute.isFlag -> map.getOrPut(attribute.value.lowercase()) { "" }
+            val (key, value) = when {
+                attribute === legacySource -> SRC to attribute.value
+                attribute.key != null -> attribute.key to attribute.value
+                attribute.isFlag -> attribute.value.lowercase() to ""
+                else -> return@forEach
             }
+            if (key !in map) map[key] = value
         }
         return map
     }

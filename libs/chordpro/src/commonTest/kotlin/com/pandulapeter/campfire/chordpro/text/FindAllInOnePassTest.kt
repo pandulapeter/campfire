@@ -37,7 +37,7 @@ class FindAllInOnePassTest {
     fun `a line of many words takes time in proportion to its length`() {
         val regex = Regex("\\S+")
         assertTakesTimeInProportion(wholeSize = 64_000, inputOf = { words -> List(words) { "a" }.joinToString(" ") }) { line ->
-            regex.findAllInOnePass(line).count()
+            val _ = regex.findAllInOnePass(line).count()
         }
     }
 }

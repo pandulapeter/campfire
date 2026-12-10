@@ -300,7 +300,7 @@ class LargeArchiveImportTest {
                     if (directory == StorageDirectory.SONGS && ++songs > killAfter) isKilled = true
                     if (isKilled) throw ProcessKilled()
                 }
-                runCatching { app.apply(plan) }
+                val _ = runCatching { app.apply(plan) }
                 assertTrue(isKilled, "The write was not stopped")
             }
             storage.beforeChange = { _, _ -> }

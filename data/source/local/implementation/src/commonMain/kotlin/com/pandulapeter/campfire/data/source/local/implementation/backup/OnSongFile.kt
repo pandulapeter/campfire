@@ -35,7 +35,8 @@ internal object OnSongFile {
             }
             val label = LABELLED_LINE.matchEntire(line.trim())?.takeIf { it.groupValues[1].lowercase() in LABELS }
             if (label != null) {
-                header.getOrPut(label.groupValues[1].lowercase()) { label.groupValues[2].trim() }
+                val name = label.groupValues[1].lowercase()
+                if (name !in header) header[name] = label.groupValues[2].trim()
                 continue
             }
             // A file with no header starts with its first chord row, unless that row is the one word the song is

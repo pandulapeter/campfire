@@ -14,6 +14,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 import kotlin.test.Test
@@ -106,7 +107,7 @@ internal class ZipWriterZip64ToolsTest {
 
     private fun isInstalled(vararg command: String) = try {
         ProcessBuilder(*command).redirectErrorStream(true).start().run {
-            inputStream.readBytes()
+            inputStream.transferTo(OutputStream.nullOutputStream())
             waitFor(30, TimeUnit.SECONDS) && exitValue() == 0
         }
     } catch (_: IOException) {

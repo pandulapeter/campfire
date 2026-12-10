@@ -41,8 +41,8 @@ internal object PdfRunningLines {
             page.edges.filter { it.text.isNotBlank() }.forEach { line ->
                 val signature = signature(line, page.height)
                 if (line.y < page.height / 2) bodyLinesUnderBySignature.getOrPut(signature) { mutableSetOf() } += bodyLineUnder(line, page, body)
-                numbersBySignature.getOrPut(signature) { mutableMapOf() }
-                    .getOrPut(index) { number.findAllInOnePass(line.text).map { it.value.take(MAX_DIGITS).toLong() }.toList() }
+                val numbersByPage = numbersBySignature.getOrPut(signature) { mutableMapOf() }
+                if (index !in numbersByPage) numbersByPage[index] = number.findAllInOnePass(line.text).map { it.value.take(MAX_DIGITS).toLong() }.toList()
                 isOwnPageCountBySignature[signature] = isOwnPageCountBySignature[signature] != false && isOwnPageCount(line.text.trim())
             }
         }

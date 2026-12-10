@@ -103,7 +103,9 @@ internal class LooseSongFiles private constructor(
             if (candidates.isEmpty()) return emptyMap()
             val songsByMissingFile = mutableMapOf<String, Song>()
             songRepository.loadSongsIfNeeded().orEmpty().forEach { song ->
-                song.libraryFileNames.forEach { name -> if (name !in held && LibraryFiles.isLibraryFileName(name)) songsByMissingFile.getOrPut(name) { song } }
+                song.libraryFileNames.forEach { name ->
+                    if (name !in held && name !in songsByMissingFile && LibraryFiles.isLibraryFileName(name)) songsByMissingFile[name] = song
+                }
             }
             if (songsByMissingFile.isEmpty()) return emptyMap()
             val found = candidates.mapNotNull { candidate ->

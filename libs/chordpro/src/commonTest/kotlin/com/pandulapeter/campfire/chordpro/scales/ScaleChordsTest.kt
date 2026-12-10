@@ -133,7 +133,8 @@ class ScaleChordsTest {
         Scales.all.filter { it.intervals.size == 7 }.forEach { scale ->
             ROOTS.forEach { root ->
                 (ScaleChords.triads(scale, root) + ScaleChords.sevenths(scale, root)).forEach {
-                    chords.getOrPut(ChordProChords.parse(it.name)!!) { "${scale.id} ${it.name}" }
+                    val chord = ChordProChords.parse(it.name)!!
+                    if (chord !in chords) chords[chord] = "${scale.id} ${it.name}"
                 }
             }
         }

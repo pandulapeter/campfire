@@ -236,7 +236,7 @@ private class AnchorTransition(
             layoutInfo = currentLayoutInfo
             visibleKeys = currentLayoutInfo.visibleItemsInfo.mapTo(HashSet()) { it.key }
             val newItems = currentLayoutInfo.visibleItemsInfo.filter { it.key !in offsets && it.key !in previousOffsets }
-            currentLayoutInfo.visibleItemsInfo.forEach { offsets.getOrPut(it.key) { it.offset } }
+            currentLayoutInfo.visibleItemsInfo.forEach { if (it.key !in offsets) offsets[it.key] = it.offset }
             if (listedAfter != null && newItems.isNotEmpty()) recordArrivals(currentLayoutInfo, newItems)
             if (listedAfter != null) recordDepartures(currentLayoutInfo, listedAfter)
         }

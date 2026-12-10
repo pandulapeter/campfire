@@ -136,7 +136,9 @@ class ArchiveReceiver(
         }
 
         private fun closeOnce() {
-            if (isClosed.compareAndSet(expectedValue = false, newValue = true)) runCatching(close)
+            if (isClosed.compareAndSet(expectedValue = false, newValue = true)) {
+                val _ = runCatching(close)
+            }
         }
 
         private inner class Counted(private val archive: ReceivedArchive) : ReceivedArchive by archive {

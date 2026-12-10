@@ -64,14 +64,16 @@ internal class SortChangeReveal {
      * order arrives: the first section for a sort picked below the very top, the top otherwise.
      */
     fun topIndex(orderKey: String, groups: List<SongGroup>): Int {
-        pending?.takeIf { !it.isGlide && it.orderKey != orderKey } ?: return 0
+        val pending = pending
+        if (pending == null || pending.isGlide || pending.orderKey == orderKey) return 0
         this.pending = null
         return groups.firstSectionAfterRandomPicksIndex() ?: 0
     }
 
     /** Whether the list built for [orderKey] is the one a sort picked over the very top led to; asked once. */
     fun takeGlide(orderKey: String): Boolean {
-        pending?.takeIf { it.isGlide && it.orderKey != orderKey } ?: return false
+        val pending = pending
+        if (pending == null || !pending.isGlide || pending.orderKey == orderKey) return false
         this.pending = null
         return true
     }

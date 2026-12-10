@@ -89,7 +89,7 @@ internal object UserPreferencesDocumentFormat {
             else -> value
         }
         return try {
-            json.decodeFromJsonElement<UserPreferencesDocument>(JsonObject(mapOf(key to field)))
+            val _ = json.decodeFromJsonElement<UserPreferencesDocument>(JsonObject(mapOf(key to field)))
             key to field
         } catch (_: IllegalArgumentException) {
             null

@@ -41,7 +41,7 @@ class ScaleTonesTest {
     @Test
     fun `each note but the last is damped as the next is struck and the last rings longer`() {
         val hits = scalePhraseOf(listOf(60, 62, 64), emptyList(), InstrumentVoice.GUITAR)
-        hits.zipWithNext { a, b -> assertEquals(b.atMillis, a.atMillis + a.hit.durationMillis) }
+        hits.zipWithNext().forEach { (a, b) -> assertEquals(b.atMillis, a.atMillis + a.hit.durationMillis) }
         assertTrue(hits.last().hit.durationMillis > hits.first().hit.durationMillis)
     }
 

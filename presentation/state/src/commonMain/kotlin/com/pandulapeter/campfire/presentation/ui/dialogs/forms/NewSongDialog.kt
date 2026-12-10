@@ -72,7 +72,7 @@ fun NewSongDialog(
     val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
     val confirmOnce = rememberSingleConfirmation()
-    val create = { close: () -> Unit ->
+    val create: (close: () -> Unit) -> Unit = { close ->
         if (isValid) {
             confirmOnce {
                 onCreate(values.fromSongMetadataDraft(), offeredDraft.fromSongMetadataDraft())

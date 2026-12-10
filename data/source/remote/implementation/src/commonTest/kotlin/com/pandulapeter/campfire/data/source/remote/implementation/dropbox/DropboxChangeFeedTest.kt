@@ -181,7 +181,7 @@ class DropboxChangeFeedTest {
                 respond(content = "", status = HttpStatusCode.TooManyRequests, headers = headersOf(HttpHeaders.RetryAfter, "30"))
             }
         }
-        val listing = launch { runCatching { provider.list() } }
+        val listing = launch { val _ = runCatching { provider.list() } }
         runCurrent()
         assertTrue(provider.awaitChanges("cursor 1"))
         assertEquals(expected = 0L, actual = polledAt)

@@ -127,9 +127,12 @@ class NotationPainter(
                         isChord = run.role == NotationTextRole.CHORD,
                     )
 
-                    is NotationTextRun.Glyphs -> run.glyphs.fold(x) { glyphX, glyph ->
-                        fills.addGlyph(glyph, NotationTransform(x = glyphX, y = text.y + run.dy).scaled(run.size / AbcMusicGlyph.UNITS_PER_EM))
-                        glyphX + glyph.advance * run.size / AbcMusicGlyph.UNITS_PER_EM
+                    is NotationTextRun.Glyphs -> {
+                        var glyphX = x
+                        run.glyphs.forEach { glyph ->
+                            fills.addGlyph(glyph, NotationTransform(x = glyphX, y = text.y + run.dy).scaled(run.size / AbcMusicGlyph.UNITS_PER_EM))
+                            glyphX += glyph.advance * run.size / AbcMusicGlyph.UNITS_PER_EM
+                        }
                     }
                 }
                 x += widths[index]

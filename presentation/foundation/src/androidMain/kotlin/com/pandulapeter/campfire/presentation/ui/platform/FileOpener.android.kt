@@ -79,7 +79,7 @@ private fun Intent.withoutCampfire(context: Context): Intent? {
     return when {
         others.isEmpty() -> null
         others.size == 1 -> Intent(this).setComponent(others.single().componentName)
-        others.any { it.activityInfo.packageName == default?.packageName && it.activityInfo.name == default.name } -> this
+        default != null && others.any { it.activityInfo.packageName == default.packageName && it.activityInfo.name == default.name } -> this
         else -> Intent.createChooser(this, null)
             .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, own.map { it.componentName }.toTypedArray())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

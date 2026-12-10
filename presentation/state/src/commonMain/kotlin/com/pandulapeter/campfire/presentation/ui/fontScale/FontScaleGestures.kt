@@ -58,7 +58,7 @@ fun Modifier.fontScaleGestures(
         // of each starting again from the same value.
         var pendingFontScale: Float? = null
         val frameRequests = Channel<Unit>(Channel.CONFLATED)
-        val changeFontScale = { value: Float ->
+        val changeFontScale: (Float) -> Unit = { value ->
             pendingFontScale = value
             frameRequests.trySend(Unit)
         }

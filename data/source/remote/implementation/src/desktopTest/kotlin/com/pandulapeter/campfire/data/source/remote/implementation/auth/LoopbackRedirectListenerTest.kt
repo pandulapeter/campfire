@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.sync.SystemBrowser
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.source.remote.implementation.SyncRedirectScheme
 import com.pandulapeter.campfire.data.source.remote.implementation.campfireDropboxConfiguration
+import java.io.OutputStream
 import java.io.PrintWriter
 import java.net.Socket
 import java.net.SocketException
@@ -152,7 +153,7 @@ class LoopbackRedirectListenerTest {
                 print("GET /?code=abc123&state=deadbeef HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
                 flush()
             }
-            socket.getInputStream().readBytes()
+            socket.getInputStream().transferTo(OutputStream.nullOutputStream())
         }
         assertEquals(
             expected = SyncAuthenticator.AuthorizationOutcome.Received("http://127.0.0.1:$port/?code=abc123&state=deadbeef"),

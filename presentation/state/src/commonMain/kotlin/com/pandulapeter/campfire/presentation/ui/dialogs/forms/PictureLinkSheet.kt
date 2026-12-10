@@ -68,7 +68,7 @@ fun PictureLinkSheet(
     val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
     val confirmOnce = rememberSingleConfirmation()
-    val download = { close: () -> Unit ->
+    val download: (close: () -> Unit) -> Unit = { close ->
         if (isValid) {
             confirmOnce {
                 onDownload(url)

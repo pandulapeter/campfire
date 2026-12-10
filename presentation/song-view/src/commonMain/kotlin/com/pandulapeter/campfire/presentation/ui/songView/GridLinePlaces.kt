@@ -35,7 +35,8 @@ internal fun gridLinePlacesOf(sections: List<RenderSection>): Map<GridLineKey, G
             val slot = sectionItem as? SectionItem.RunSlot
             if (slot == null || slot.kind != FoldableKind.GRID) return@forEachIndexed
             val line = slot.run.filterIsInstance<ChordProLine.Grid>().getOrNull(slot.slot) ?: return@forEachIndexed
-            places.getOrPut(GridLineKey(line.environment, line.line)) { GridLinePlace(section, item) }
+            val key = GridLineKey(line.environment, line.line)
+            if (key !in places) places[key] = GridLinePlace(section, item)
         }
     }
     return places

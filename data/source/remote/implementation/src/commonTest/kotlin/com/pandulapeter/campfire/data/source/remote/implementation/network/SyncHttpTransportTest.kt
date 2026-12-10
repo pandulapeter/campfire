@@ -224,7 +224,7 @@ class SyncHttpTransportTest {
             }
         }
         service.call()
-        val stuck = launch { runCatching { service.request() } }
+        val stuck = launch { val _ = runCatching { service.request() } }
         hasStarted.await()
         stuck.cancelAndJoin()
         assertEquals(expected = "done", actual = service.call())

@@ -111,7 +111,7 @@ class SongStructureTest {
                 structure
             },
         ) { structure ->
-            structure()
+            val _ = structure()
         }
     }
 

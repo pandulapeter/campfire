@@ -103,7 +103,10 @@ internal object DriveListing {
         repairs: MutableList<DriveRepair>,
     ): List<DriveFile> {
         val replacedBy = HashMap<String, DriveFile>()
-        ordered.forEach { file -> file.replaces?.let { replaced -> replacedBy.getOrPut(replaced) { file } } }
+        ordered.forEach { file ->
+            val replaced = file.replaces
+            if (replaced != null && replaced !in replacedBy) replacedBy[replaced] = file
+        }
         val chains = SupersededChains(live = ordered.associateBy { it.id }, supersededTrashed = supersededTrashed, deletedTrashed = deletedTrashed)
         return ordered.filter { file ->
             val replacement = if (file.supersededBy == null) replacedBy[file.id] else chains.nextLive(file)

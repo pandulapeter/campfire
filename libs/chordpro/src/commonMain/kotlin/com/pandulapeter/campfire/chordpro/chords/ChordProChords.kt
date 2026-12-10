@@ -203,7 +203,8 @@ public object ChordProChords {
             }
         }
         if (includeKey) song.metadata.key?.let { if (!visit(it, 0)) return }
-        if (visitBlocks(song.blocks)) deferred.all { (line, at) -> visitLine(line, at) }
+        if (!visitBlocks(song.blocks)) return
+        for ((line, at) in deferred) if (!visitLine(line, at)) return
     }
 
     /** The chord names in the brackets of a comment or a label, where an intro is written down as a row of chords. */

@@ -33,7 +33,7 @@ internal class DesktopPageSource(
         // A plain daemon thread, since no scope would own a coroutine started here. Anything isAvailable lets through is
         // caught so it does not print as this thread's uncaught exception: the lazy then stays uninitialized, and the
         // first read runs it again and meets the error itself.
-        thread(isDaemon = true, name = "Campfire web view check") { runCatching { delegate } }
+        thread(isDaemon = true, name = "Campfire web view check") { val _ = runCatching { delegate } }
     }
 
     override val canLoadPages get() = delegate.canLoadPages

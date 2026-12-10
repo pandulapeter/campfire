@@ -22,7 +22,8 @@ kotlin {
             // A paste into the ChordPro field is read as a chord sheet where it is one.
             implementation(project(":libs:chord-sheet"))
             implementation(project(":libs:metronome:api"))
-            implementation(project(":libs:tuner:api"))
+            // ChordDiagrams names the tuning the reader plays in, so every feature that builds one sees its type.
+            api(project(":libs:tuner:api"))
             // A song's pictures, drawn from the memory cache the covers share.
             implementation(libs.coil.compose)
             // The chart's sections are reordered by dragging, as a setlist's songs are.
