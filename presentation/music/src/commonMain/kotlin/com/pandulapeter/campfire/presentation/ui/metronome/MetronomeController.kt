@@ -321,7 +321,7 @@ class MetronomeController(
         scope.launch { useCases.updateUserPreferences { it.copy(backingCountInBars = bars) } }
     }
 
-        fun previewMetronomeSound(sound: MetronomeSound) = metronome.preview(sound, BeatLevel.ACCENT)
+    fun previewMetronomeSound(sound: MetronomeSound) = metronome.preview(sound, BeatLevel.ACCENT)
 
     fun updateMetronomeSettings(change: MetronomeSettings.() -> MetronomeSettings) =
         metronomeSettingsPreference.update { (it ?: metronomeSettings.value).change() }
