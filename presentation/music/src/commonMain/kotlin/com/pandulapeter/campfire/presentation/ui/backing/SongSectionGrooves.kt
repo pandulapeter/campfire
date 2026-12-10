@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 
 /**
@@ -23,7 +24,8 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 class SongSectionGrooves(
     private val messageSink: MessageSink,
     private val songTextStore: SongTextStore,
-) {
+    private val pendingWrites: PendingWrites,
+) : SongGrooveWriter {
 
     /**
      * Gives the grids [environments] of the song [fileName] (a section's grid, or every lone row of a section) the groove
@@ -55,24 +57,29 @@ class SongSectionGrooves(
      * where they did not change, and nothing, said in a message, where the file no longer holds [fileText], the text the
      * sheet opened on, so that a change sync or another write made meanwhile is never written over.
      */
-    fun writeEdited(fileName: String, fileText: String, openedText: String, draft: String, builtIns: List<Pair<String, BackingStyle>>) {
-        if (songGrooveWriteOf(fileText, openedText, draft, file = fileText, builtIns) == SongGrooveWrite.Unchanged) {
-            println("Song groove sheet closed: unchanged")
+    override fun writeEdited(edit: SongGrooveEdit, onWritten: (String) -> Unit) {
+        if (edit.write(file = edit.fileText) == SongGrooveWrite.Unchanged) {
+            println("Song groove sheet written: unchanged")
             return
         }
         messageSink.launchLibraryChange("write a song's edited grooves") {
-            var isFileChanged = false
-            songTextStore.editSongText(fileName) { file ->
-                val write = songGrooveWriteOf(fileText, openedText, draft, file, builtIns)
-                isFileChanged = write == SongGrooveWrite.FileChanged
-                (write as? SongGrooveWrite.Write)?.text ?: file
+            var write: SongGrooveWrite? = null
+            songTextStore.editSongText(edit.fileName) { file ->
+                edit.write(file).also { write = it }.let { (it as? SongGrooveWrite.Write)?.text ?: file }
             }
-            if (isFileChanged) {
-                println("Song groove sheet closed: not written, the file changed meanwhile")
-                messageSink.sendMessage(Message.SongGrooveNotWritten)
-            } else {
-                println("Song groove sheet closed: written")
+            val outcome = songGrooveOutcomeOf(write)
+            println(outcome.breadcrumb)
+            when (outcome) {
+                is SongGrooveOutcome.Written -> onWritten(outcome.text)
+                SongGrooveOutcome.Unchanged -> Unit
+                is SongGrooveOutcome.NotWritten -> messageSink.sendMessage(Message.SongGrooveNotWritten)
             }
         }
     }
+
+    /**
+     * Has [flush] (an open groove sheet's write) written whenever the app is paused or left, until the returned call takes
+     * it back.
+     */
+    override fun whileOpen(flush: () -> Unit): () -> Unit = pendingWrites.whileOpen { flush() }
 }

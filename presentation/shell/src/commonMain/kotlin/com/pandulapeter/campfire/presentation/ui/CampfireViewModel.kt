@@ -421,7 +421,7 @@ class CampfireViewModel(
         normalizeForSearch = songRenderer::normalizeForSearch,
     )
 
-    internal val songSectionGrooves = SongSectionGrooves(messageSink = messageSink, songTextStore = songTextStore)
+    internal val songSectionGrooves = SongSectionGrooves(messageSink = messageSink, songTextStore = songTextStore, pendingWrites = pendingWrites)
 
     internal val songPickerState: SongPickerState = SongPickerState(
         scope = viewModelScope,

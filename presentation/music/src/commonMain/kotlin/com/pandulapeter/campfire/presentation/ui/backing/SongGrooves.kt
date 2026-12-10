@@ -57,14 +57,17 @@ fun numberedGrooveName(name: String, taken: Collection<String>): String {
 }
 
 /**
- * Whether a groove of the song [text] named [from] may be named [name]: never a blank name, nor one another groove of the
- * song holds already (a block of its own, or a name a line of it plays, a built-in's id among them), compared as the file
- * compares groove names, so that a rename never makes two grooves one. Its own name is free.
+ * Whether a groove of the song read as [reading] named [from] may be named [name]: never a blank name, nor one another
+ * groove of the song holds already (a block of its own, or a name a line of it plays, a built-in's id among them), nor the
+ * name a built-in it names by id is shown under ([builtIns]), compared as the file compares groove names, so that a rename
+ * never makes two grooves one or two rows of one name. Its own name is free.
  */
-fun isGrooveNameFree(text: String, from: String, name: String): Boolean {
+fun isGrooveNameFree(reading: BackingDraftReading, from: String, name: String, builtIns: List<Pair<String, BackingStyle>>): Boolean {
     val typed = BackingStyle(name = name, tracks = emptyList()).normalized().name
     if (typed.isEmpty()) return false
-    val taken = ChordProBacking.stylesIn(text).map { it.normalized().name } + BackingDraftReading(text).referencedGrooves
+    val references = reading.referencedGrooves
+    val titles = builtIns.filter { (id, _) -> id in references && id != from }.map { it.second.normalized().name }
+    val taken = ChordProBacking.stylesIn(reading.text).map { it.normalized().name } + references + titles
     return typed == from || typed !in taken
 }
 
@@ -75,7 +78,7 @@ fun isGrooveNameFree(text: String, from: String, name: String): Boolean {
  * own, a copy of it under the new name. [text] itself where [isGrooveNameFree] says no.
  */
 fun withGrooveRenamed(text: String, from: String, name: String, builtIns: List<Pair<String, BackingStyle>>): String {
-    if (!isGrooveNameFree(text, from, name)) return text
+    if (!isGrooveNameFree(BackingDraftReading(text), from, name, builtIns)) return text
     if (ChordProBacking.styleIn(text, from) != null) return ChordProBacking.withStyleRenamed(text, from, name)
     val builtIn = builtIns.firstOrNull { it.first == from }?.second ?: return text
     return ChordProBacking.withStyleReplaced(text, from, builtIn.copy(name = name))

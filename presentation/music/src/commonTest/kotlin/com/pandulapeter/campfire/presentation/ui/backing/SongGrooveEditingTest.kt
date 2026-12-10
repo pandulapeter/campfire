@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -29,6 +30,8 @@ import kotlin.test.assertEquals
 class SongGrooveEditingTest {
 
     private val metronome = RecordingMetronome()
+    private val writer = RecordingWriter()
+
     private val text = listOf(
         "{title: Invented}",
         "{x_campfire_backing: Kick}",
@@ -78,6 +81,9 @@ class SongGrooveEditingTest {
         assertEquals("Pad 2", editing.session.editedGroove.value)
         assertEquals(true, editing.session.undo())
         assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
+        assertEquals(null, editing.session.editedGroove.value)
+        assertEquals(true, editing.session.redo())
+        assertEquals("Pad 2", editing.session.editedGroove.value)
     }
 
     @Test
@@ -118,9 +124,73 @@ class SongGrooveEditingTest {
         assertEquals(listOf(null, "Strings"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
         assertEquals(true, editing.session.undo())
         assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
+        assertEquals("Pad", editing.session.editedGroove.value)
+        assertEquals(true, editing.session.redo())
+        assertEquals("Strings", editing.session.editedGroove.value)
     }
 
-    private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false) = SongGrooveEditing(
+    @Test
+    fun `a renamed groove’s mix follows it back and forth through the history`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(groove = "Pad")
+        val player = editing.session.player
+        player.updateTrackMix { with("Pad") { MUTED } }
+        editing.rename(from = "Pad", name = "Strings")
+        assertEquals(MUTED, player.trackMix.value.of("Strings"))
+        editing.session.undo()
+        assertEquals(MUTED, player.trackMix.value.of("Pad"))
+        editing.session.redo()
+        assertEquals(MUTED, player.trackMix.value.of("Strings"))
+    }
+
+    @Test
+    fun `the sheet hears a mix of its own and puts the player’s back as it closes`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.updateTrackMix { with("Pad") { MUTED } }
+        val held = player.trackMix.value
+        val editing = editing(groove = "Pad", player = player)
+        assertEquals(BackingTrackMixes(), player.trackMix.value)
+        player.updateTrackMix { with("Kick") { MUTED } }
+        editing.close(writer)
+        assertEquals(held, player.trackMix.value)
+    }
+
+    @Test
+    fun `a write on the app’s pause is what the close then compares with`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(groove = "Pad")
+        editing.rename(from = "Pad", name = "Strings")
+        writer.flush()
+        val paused = writer.edits.single()
+        assertEquals(text, paused.fileText)
+        editing.close(writer)
+        val closed = writer.edits.last()
+        assertEquals(paused.write(paused.fileText).let { (it as SongGrooveWrite.Write).text }, closed.fileText)
+        assertEquals(SongGrooveWrite.Unchanged, closed.write(closed.fileText))
+    }
+
+    @Test
+    fun `a new groove for a sung section is written into its directive`() = runTest(UnconfinedTestDispatcher()) {
+        val sung = text + "\n\n{x_campfire_over: Verse}\n[C]Words\n"
+        val preset = ChordProBacking.styleIn(text, "Pad")!!
+        val editing = editing(
+            groove = null,
+            text = sung,
+            start = GrooveStart.Preset(GrooveChoice(preset, origin = null, description = null), GroovePickerTab.FROM_SONGS),
+            target = SongGrooveTarget(environments = emptyList(), sung = 0, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = false),
+        )
+        assertEquals(listOf("Pad 2"), ChordProSungSections.groovesOf(editing.session.draft.current!!))
+        assertEquals("Pad 2", editing.session.editedGroove.value)
+    }
+
+    @Test
+    fun `a starting point poured into a song on the automatic style becomes the song’s groove`() = runTest(UnconfinedTestDispatcher()) {
+        val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
+        val pad = ChordProBacking.styleIn(text, "Pad")!!
+        val editing = editing(groove = null, text = plain)
+        editing.pour(GrooveStart.Preset(GrooveChoice(pad, origin = null, description = null), GroovePickerTab.BUILT_IN))
+        assertEquals("Pad", BackingDraftReading(editing.session.draft.current!!).style?.name)
+    }
+
+    private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false, target: SongGrooveTarget? = null, player: BackingPlayer? = null) = SongGrooveEditing(
         scope = backgroundScope,
         fileName = "song.cho",
         fileText = text,
@@ -130,19 +200,43 @@ class SongGrooveEditingTest {
             tempo = EffectiveTempo(bpm = 140, source = EffectiveTempo.Source.LIBRARY_OVERRIDE, songBpm = 90),
         ),
         builtIns = emptyList(),
-        player = BackingPlayer(
-            scope = backgroundScope,
-            metronome = metronome,
-            userPreferences = MutableStateFlow(testPreferences()),
-            mixer = MutableStateFlow(BackingMixer()),
-            clickPattern = { MetronomePattern(bpm = 100) },
-            isClickOfItsOwn = { true },
-            beatLevelsOf = { it.defaultBeatLevels() },
-            arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
-            arrange = ::backingLoopOf,
-        ),
+        player = player ?: player(),
         groove = groove,
-        target = SongGrooveTarget(environments = listOf(1), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = isAutomatic),
-        start = start,
+        target = target ?: SongGrooveTarget(environments = listOf(1), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = isAutomatic),
+        startingPoint = start,
+    ).also { it.start(writer) }
+
+    private fun TestScope.player() = BackingPlayer(
+        scope = backgroundScope,
+        metronome = metronome,
+        userPreferences = MutableStateFlow(testPreferences()),
+        mixer = MutableStateFlow(BackingMixer()),
+        clickPattern = { MetronomePattern(bpm = 100) },
+        isClickOfItsOwn = { true },
+        beatLevelsOf = { it.defaultBeatLevels() },
+        arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
+        arrange = ::backingLoopOf,
     )
+
+    /** Writes nothing, keeping each edit it is handed and the flush the sheet registered for the app's pause. */
+    private class RecordingWriter : SongGrooveWriter {
+        val edits = mutableListOf<SongGrooveEdit>()
+        private val flushes = mutableListOf<() -> Unit>()
+
+        override fun writeEdited(edit: SongGrooveEdit, onWritten: (String) -> Unit) {
+            edits += edit
+            (edit.write(edit.fileText) as? SongGrooveWrite.Write)?.let { onWritten(it.text) }
+        }
+
+        override fun whileOpen(flush: () -> Unit): () -> Unit {
+            flushes += flush
+            return { flushes -= flush }
+        }
+
+        fun flush() = flushes.toList().forEach { it() }
+    }
+
+    private companion object {
+        val MUTED = BackingTrackMix(listOf(BackingTrackLevel(isMuted = true)))
+    }
 }

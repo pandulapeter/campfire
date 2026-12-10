@@ -27,9 +27,10 @@ import com.pandulapeter.campfire.presentation.ui.workbench.SongGrooveSheet
 
 /**
  * The groove sheet ([SongBackingControls.grooveSheet]), opened on a groove of the song or on one new for the section it
- * was opened for ([songGrooveTargetOf]): a [SongGrooveEditing] over the text the song's file holds as it opens, gone with the sheet. However the sheet goes (its
- * close button, a swipe, Escape, back, or the screen leaving with it), its loop stops and the grooves edited are written
- * once ([SongGrooveEditing.close]); the song's screen then draws the file as after a groove picked.
+ * was opened for ([songGrooveTargetOf]): a [SongGrooveEditing] over the text the song's file holds as it opens, built
+ * here and started by an effect, gone with the sheet. However the sheet goes (its close button, a swipe, Escape, back, or
+ * the screen leaving with it), its loop stops and the grooves edited are written once ([SongGrooveEditing.close]), as they
+ * are when the app is paused meanwhile; the song's screen then draws the file as after a groove picked.
  */
 @Composable
 internal fun SongGrooveSheetHost(
@@ -57,7 +58,7 @@ internal fun SongGrooveSheetHost(
                 player = controller.backingPlayer,
                 groove = opening.groove,
                 target = songGrooveTargetOf(opening.pick),
-                start = opening.start,
+                startingPoint = opening.start,
             )
         }
     }
@@ -69,7 +70,10 @@ internal fun SongGrooveSheetHost(
         }
         return
     }
-    DisposableEffect(editing) { onDispose { editing.close(sectionGrooves) } }
+    DisposableEffect(editing) {
+        editing.start(sectionGrooves)
+        onDispose { editing.close(sectionGrooves) }
+    }
     SongGrooveSheet(
         editing = editing,
         grooves = grooves,

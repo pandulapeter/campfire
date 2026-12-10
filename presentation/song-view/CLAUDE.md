@@ -13,6 +13,7 @@ A song drawn, on screen and on paper: the song view and its grid, pages, and str
 (`ui/songLayout`), staff notation (`ui/notation`), the PDF (`ui/print`), the ChordPro text field and its highlighting
 (`ui/chordProField`), a chord chart's controls (`ui/chart`, the chord lane and its sheets), the song editor's Visual pane's song drawn and
 edited in place (`ui/visual`), the workbench the Backing
-screen and the song editor's Visual pane share (`ui/workbench`: the step grid, the tempo, and the chart part), and what
+screen, the song editor's Visual pane, and song details' groove sheet share (`ui/workbench`: the step grid, the tempo,
+and the chart part), the groove picker (`ui/groovePicker`), and what
 every screen shares (the `ui/screens` package itself, which draws the Preferences pill). The highest shared module:
 every feature depends on it, and through it on the rest. Each package's rules are in its own `CLAUDE.md`.

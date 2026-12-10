@@ -62,4 +62,11 @@ class SongGrooveWriteTest {
     fun `an edited groove over a file that changed meanwhile writes nothing`() {
         assertEquals(SongGrooveWrite.FileChanged, songGrooveWriteOf(file, opened, draft = edited(), file = "$file\n{comment: synced}", builtIns))
     }
+
+    @Test
+    fun `a write whose edit never ran because the file is gone is told as not written`() {
+        assertIs<SongGrooveOutcome.NotWritten>(songGrooveOutcomeOf(null))
+        assertIs<SongGrooveOutcome.NotWritten>(songGrooveOutcomeOf(SongGrooveWrite.FileChanged))
+        assertEquals(SongGrooveOutcome.Written("text"), songGrooveOutcomeOf(SongGrooveWrite.Write("text")))
+    }
 }

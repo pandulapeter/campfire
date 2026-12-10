@@ -20,24 +20,31 @@ import kotlinx.coroutines.launch
 /**
  * Song details' groove sheet over the song [fileName], whose file held [fileText] as it opened: a [session] of its own
  * over the song's text, a built-in the song or a section names by its id alone read as a copy, as the song editor opens it
- * ([SongBackingText.openedTextOf]), with a history of its own and nothing written while it is open ([close] writes).
- * It plays through [player] at the song's [playback] (its pitch and per-device tempo, [SongBackingPlayback.sourceOf]),
- * looping only the plays of the groove edited ([OnlyGroove]), the session's track mix heard. It opens editing [groove],
- * a groove of the song by its name, the song's where null, or, where [start] is given (New groove), a new groove made
- * from it for [target], the section it was opened for ([create]), as the first step of its history.
+ * ([SongBackingText.openedTextOf]), with a history of its own and nothing written while it is open but when the app is
+ * paused or left ([start], [close]). It plays through [player] at the song's [playback] (its pitch and per-device tempo,
+ * [SongBackingPlayback.sourceOf]), looping only the plays of the groove edited ([OnlyGroove]), with a track mix of its own
+ * (the player's is put back as it closes, so that what the sheet mutes never reaches the Backing screen's or the editor's
+ * grooves of the same name). It opens editing [groove], a groove of the song by its name, the song's where null, or,
+ * where [startingPoint] is given (New groove), a new groove made from it for [target], the section it was opened for
+ * ([create]), as the first step of its history.
+ *
+ * Built in composition and started from an effect ([start]): building it does nothing.
  */
 class SongGrooveEditing(
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     val fileName: String,
-    private val fileText: String,
+    private var fileText: String,
     playback: SongPlayback,
     private val builtIns: List<Pair<String, BackingStyle>>,
     private val player: BackingPlayer,
-    groove: String?,
+    private val groove: String?,
     val target: SongGrooveTarget,
-    start: GrooveStart?,
+    private val startingPoint: GrooveStart?,
 ) {
-    private val openedText = SongBackingText.openedTextOf(fileText, builtIns, startingChart = emptyList())
+    private val copies = SongBackingText.builtInCopiesOf(fileText, builtIns)
+    private var openedText = SongBackingText.openedTextOf(fileText, builtIns, startingChart = emptyList())
+    private var heldMix: BackingTrackMixes? = null
+    private var stopFlushing: (() -> Unit)? = null
 
     private val draft = BackingDraft(
         scope = scope,
@@ -57,17 +64,24 @@ class SongGrooveEditing(
         },
     )
 
-    init {
+    /**
+     * Opens the sheet's session: the player's track mix held and an empty one of the sheet's own heard instead, the groove
+     * it opened on edited, a new groove made where it was opened for one, and its write registered for the app's pause
+     * ([SongGrooveWriter.whileOpen]).
+     */
+    fun start(writer: SongGrooveWriter) {
+        heldMix = player.trackMix.value
+        player.updateTrackMix { BackingTrackMixes() }
         val songs = BackingDraftReading(openedText).style?.name
         session.edit(groove?.takeUnless { it == songs })
-        if (start != null) {
+        startingPoint?.let { start ->
             scope.launch {
                 draft.text.first { it != null }
                 create(start)
             }
         }
+        stopFlushing = writer.whileOpen { write(writer) }
     }
-
     /**
      * New groove, one undo step: a copy of [start] (a preset picked, or a blank groove), the song's own, named apart from
      * every groove the song holds ([numberedGrooveName]), made the groove of [target], or the song's groove where the song
@@ -120,7 +134,7 @@ class SongGrooveEditing(
     }
 
     /** Whether the groove edited, named [from], may be named [name] in the song ([isGrooveNameFree]). */
-    fun canRename(from: String, name: String) = draft.current?.let { isGrooveNameFree(it, from, name) } == true
+    fun canRename(from: String, name: String) = draft.current?.let { isGrooveNameFree(draft.readingOf(it), from, name, builtIns) } == true
 
     /**
      * The groove named [from] named [name] wherever the song names it ([withGrooveRenamed]), one undo step, still the
@@ -134,12 +148,27 @@ class SongGrooveEditing(
     }
 
     /**
-     * Stops the sheet's loop and writes the grooves edited into the song's file through [sectionGrooves], once, and only
-     * where they changed ([songGrooveWriteOf]).
+     * Stops the sheet's loop, puts the player's track mix back, and writes the grooves edited into the song's file through
+     * [writer], once, and only where they changed ([songGrooveWriteOf]).
      */
-    fun close(sectionGrooves: SongSectionGrooves) {
+    fun close(writer: SongGrooveWriter) {
+        stopFlushing?.invoke()
+        stopFlushing = null
         if (player.isPlaying.value) player.stop()
-        sectionGrooves.writeEdited(fileName = fileName, fileText = fileText, openedText = openedText, draft = draft.current ?: openedText, builtIns = builtIns)
+        heldMix?.let { held -> player.updateTrackMix { held } }
+        write(writer)
+    }
+
+    /**
+     * Writes the draft as it is now, where it changed since the file was last written; the text written becomes what the
+     * next write compares with, so that a write on the app's pause is not taken for a change made underneath at the close.
+     */
+    private fun write(writer: SongGrooveWriter) {
+        val edit = SongGrooveEdit(fileName, fileText, openedText, draft.current ?: openedText, builtIns, copies)
+        writer.writeEdited(edit) { written ->
+            fileText = written
+            openedText = edit.draft
+        }
     }
 }
 

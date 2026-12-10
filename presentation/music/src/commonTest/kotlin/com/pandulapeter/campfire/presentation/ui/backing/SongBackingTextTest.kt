@@ -173,4 +173,20 @@ class SongBackingTextTest {
         assertEquals(listOf(0, 1, 0), ChordProSungSections.sectionsOf(written).map { it.grid })
         assertTrue(written.indexOf("{start_of_grid") < written.indexOf("{start_of_verse}"), written)
     }
+
+    @Test
+    fun `a built in named by id beside a block of its title is opened as a copy named apart and saved by its id again`() {
+        val own = folk.copy(swing = 30)
+        val song = ChordProBacking.withStyle(
+            text("{title: Song}", "{x_campfire_backing: Folk}", "", "{start_of_grid: label=\"Verse\" x_campfire_backing=\"folk\"}", "| G . . . |", "{end_of_grid}"),
+            own.normalized(),
+        )
+        val copies = SongBackingText.builtInCopiesOf(song, builtIns)
+        assertEquals(mapOf("folk" to "Folk 2"), copies)
+        val opened = SongBackingText.openedTextOf(song, builtIns, startingChart = emptyList())
+        val reading = BackingDraftReading(opened)
+        assertEquals(own.normalized(), reading.grooveNamed("Folk"))
+        assertEquals(listOf("Folk 2"), ChordProGridSections.groovesOf(opened))
+        assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, copies))
+    }
 }

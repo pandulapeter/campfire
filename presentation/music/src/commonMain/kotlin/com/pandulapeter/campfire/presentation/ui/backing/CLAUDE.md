@@ -72,19 +72,26 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 
 - **A song's groove sheet** (song details', `SongGrooveEditing`): a `BackingSession` of its own over the song's file as the
-  editor opens it (`openedTextOf`, built-ins named by id read as copies), with a history of its own (no field, nothing
-  stored), opened editing the groove of the section it was opened for. The session builds its sources (`sourceOf`): the
-  song's pitch and per-device tempo (`SongBackingPlayback.sourceOf`), looping, track mix heard, limited to the groove
+  editor opens it (`openedTextOf`, built-ins named by id read as copies, `builtInCopiesOf`: named apart where the song
+  holds a groove of the built-in's name), with a history of its own (no field, nothing stored; each step keeps the groove
+  edited at it, `BackingDraft.editedGroove`, so an undo or a redo edits that groove again, a renamed one's mix following
+  it, `BackingTrackMixes.followingRename`), built in composition and opened by an effect (`start`) editing the groove of
+  the section it was opened for. The session builds its sources (`sourceOf`): the
+  song's pitch and per-device tempo (`SongBackingPlayback.sourceOf`), looping, with a track mix of its own (the player's
+  is held as it opens and put back as it closes, so that nothing muted in the sheet reaches the Backing screen's or the
+  editor's grooves of the same name), limited to the groove
   edited (`OnlyGroove`, by the name `grooveNamed` gives it), so `BackingSession.edit` moves a playing loop to another
   groove's plays from the next beat, and a pick renames the groove edited before the text is heard. A groove created
   there (`create`, from a `GrooveStart`) is a copy named apart (`numberedGrooveName`, tested), given the section it was
   opened for (`SongGrooveTarget`), or the song where it plays the automatic style; a starting point poured in (`pour`,
   From scratch a blank one) keeps the groove's name. A rename (`rename`, `BackingSession.rename`, `BackingDraft.renamed`)
   is one undo step naming the groove anew wherever the song names it (`withGrooveRenamed`, refused where
-  `isGrooveNameFree` says no, tested), its origin, session mix, and loop limit moved with it. Closing stops its
-  loop and writes once (`SongSectionGrooves.writeEdited`, `songGrooveWriteOf`, tested): nothing where the draft is as
-  it opened or saves back as the file was (`savedTextOf`), nothing and a message (`SongGrooveNotWritten`) where the
-  file no longer holds the text it opened on, else the saved text over it.
+  `isGrooveNameFree` says no, also to a built-in's title a row is shown under, tested), its origin, session mix, and loop
+  limit moved with it. Closing stops its loop and writes once (`SongGrooveWriter.writeEdited`, `SongSectionGrooves`,
+  `songGrooveWriteOf`, tested), as the app's pause or exit does meanwhile (`whileOpen`, `PendingWrites.whileOpen`), the
+  text written then the baseline the next write compares with: nothing where the draft is as last written or saves back
+  as the file was (`savedTextOf`, copies named apart by id again too), nothing and a message (`SongGrooveNotWritten`,
+  `songGrooveOutcomeOf`, tested) where the file no longer holds that text or is gone, else the saved text over it.
 
 ## The draft
 

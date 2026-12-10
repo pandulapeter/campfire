@@ -33,6 +33,19 @@ data class BackingTrackMixes(val byGroove: Map<String, BackingTrackMix> = emptyM
     /** These mixes without the groove named [groove]'s, as a groove replaced by another clears the mix it was set for. */
     fun without(groove: String?) = if (groove == null) this else copy(byGroove = byGroove - groove)
 
+    /**
+     * These mixes across a move through the history from the text [before], the groove [from] edited there, to [after],
+     * the groove [to] edited there, where the move named the groove anew (an undone or redone rename: [from] gone from
+     * [after], [to] new in it): its mix kept under its name there, as a rename changes no track. Null for any other move,
+     * which [alignedTo] keeps in step, and which would drop a renamed groove's mix.
+     */
+    fun followingRename(before: String?, after: String, from: String?, to: String?): BackingTrackMixes? {
+        if (before == null || from == null || to == null || from == to) return null
+        val isRenamed = ChordProBacking.styleIn(before, from) != null && ChordProBacking.styleIn(after, from) == null &&
+            ChordProBacking.styleIn(after, to) != null && ChordProBacking.styleIn(before, to) == null
+        return if (isRenamed) renamed(from = from, to = to) else null
+    }
+
     /** These mixes with the one of the groove [from] kept as the one of [to], which the groove is now named. */
     fun renamed(from: String, to: String) = byGroove[from]?.let { copy(byGroove = byGroove - from + (to to it)) } ?: this
 

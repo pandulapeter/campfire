@@ -99,11 +99,13 @@ class SongGroovesTest {
             "| C . . . |",
             "{end_of_grid}",
         ).joinToString("\n")
-        assertFalse(isGrooveNameFree(text, from = "Pad", name = " "))
-        assertFalse(isGrooveNameFree(text, from = "Pad", name = "Kick"))
-        assertFalse(isGrooveNameFree(text, from = "Pad", name = "folk"))
-        assertTrue(isGrooveNameFree(text, from = "Pad", name = "Pad"))
-        assertTrue(isGrooveNameFree(text, from = "Pad", name = "kick"))
+        assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = " ", builtIns = builtIns))
+        assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "Kick", builtIns = builtIns))
+        assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "folk", builtIns = builtIns))
+        assertTrue(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "Pad", builtIns = builtIns))
+        assertTrue(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "kick", builtIns = builtIns))
+        // The section's built-in is shown as Folk, its title.
+        assertFalse(isGrooveNameFree(BackingDraftReading(text), from = "Pad", name = "Folk", builtIns = builtIns))
         assertEquals(text, withGrooveRenamed(text, from = "Pad", name = "Kick", builtIns = builtIns))
     }
 

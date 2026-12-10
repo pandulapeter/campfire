@@ -95,6 +95,13 @@ class BackingDraft(
      */
     internal val isTypingRestAllowed = MutableStateFlow(true)
 
+    /**
+     * The groove its session edits at the current text (`BackingSession.editedGroove`), kept with each step of the history
+     * as the origins are, so that an undo or a redo puts back the groove that was edited at the text it puts back: a groove
+     * renamed or created, undone, is edited under the name the text holds again. Set by the session alone.
+     */
+    var editedGroove: String? = null
+
     private val undoTexts = ArrayDeque<Entry>()
     private val redoTexts = ArrayDeque<Entry>()
     private var lastMerge: Any? = null
@@ -152,7 +159,7 @@ class BackingDraft(
             field.write(changed, merge)
             return write(changed, origins(changed))
         }
-        if (merge == null || merge != lastMerge) undoTexts.push(Entry(current, this.origins))
+        if (merge == null || merge != lastMerge) undoTexts.push(Entry(current, this.origins, editedGroove))
         lastMerge = merge
         redoTexts.clear()
         return write(changed, origins(changed))
@@ -216,7 +223,7 @@ class BackingDraft(
     fun type(text: String, onSettled: (String) -> Unit) {
         val current = current ?: return
         if (text == current) return
-        if (lastMerge != Typing) undoTexts.push(Entry(current, origins))
+        if (lastMerge != Typing) undoTexts.push(Entry(current, origins, editedGroove))
         lastMerge = Typing
         redoTexts.clear()
         write(text, origins, isTyped = true)
@@ -239,8 +246,8 @@ class BackingDraft(
     /** What a run of typing merges by. */
     private data object Typing
 
-    /** A step of the history: a text, and the origins it had. */
-    private data class Entry(val text: String, val origins: Origins)
+    /** A step of the history: a text, the origins it had, and the groove edited at it ([editedGroove]). */
+    private data class Entry(val text: String, val origins: Origins, val editedGroove: String?)
 
     /** Puts the draft back as it was before the last edit; returns the text, or null where there is nothing to undo. */
     fun undo() = move(from = undoTexts, to = redoTexts)
@@ -251,9 +258,10 @@ class BackingDraft(
     private fun move(from: ArrayDeque<Entry>, to: ArrayDeque<Entry>): String? {
         val current = current ?: return null
         val entry = from.removeLastOrNull() ?: return null
-        to.push(Entry(current, origins))
+        to.push(Entry(current, origins, editedGroove))
         // An undo ends a merge, so that a tempo step after one is an edit of its own.
         lastMerge = null
+        editedGroove = entry.editedGroove
         return write(entry.text, entry.origins)
     }
 

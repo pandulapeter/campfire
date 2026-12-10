@@ -16,7 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 /**
  * Every value of one view model that waits for its debounce before it is written, so that none can be made that the way
  * out does not write: a debounced preference exists only through [preference], a file of its own through [write], and the tempo and capo overrides register
- * themselves ([register]). [flushAll] and [takeAll] are what leaving the app writes.
+ * themselves ([register]), and what is held open registers its write while it is ([whileOpen]). [flushAll] and [takeAll] are what leaving the app writes.
  *
  * @param delayMillis How long a value has to hold still before it is written.
  * @param writePreferences The write a debounced preference saves itself with, `UpdateUserPreferencesUseCase`.
@@ -29,6 +29,7 @@ class PendingWrites(
     private val preferences = mutableListOf<DebouncedPreference<*>>()
     private val overrides = mutableListOf<PendingOverrides<*>>()
     private val writes = mutableListOf<DebouncedWrite<*>>()
+    private val flushes = mutableListOf<suspend () -> Unit>()
 
     /** A debounced preference, saving itself once it holds still, and flushed by [flushAll]. */
     fun <T : Any> preference(apply: UserPreferences.(T) -> UserPreferences) = DebouncedPreference(apply).also {
@@ -40,6 +41,15 @@ class PendingWrites(
     fun <T : Any> write(save: suspend (T) -> Unit) = DebouncedWrite(save).also {
         it.start(scope, delayMillis)
         writes += it
+    }
+
+    /**
+     * Has [flush] written by [takeAll] (the app paused or left) until the returned call takes it back: what is held open
+     * and written when it closes, as song details' groove sheet is, which a process ended in the background would lose.
+     */
+    fun whileOpen(flush: suspend () -> Unit): () -> Unit {
+        flushes += flush
+        return { flushes -= flush }
     }
 
     /** Registers the tempo or capo overrides, whose writes [flushAll] takes too. */
@@ -55,10 +65,12 @@ class PendingWrites(
     fun takeAll(): suspend () -> Unit {
         val waitingOverrides = overrides.map { it.takeWaiting() }
         val waitingWrites = writes.map { it.takeWaiting() }
+        val openFlushes = flushes.toList()
         return {
             DebouncedPreference.flushAll(*preferences.toTypedArray(), write = writePreferences)
             waitingOverrides.forEach { it() }
             waitingWrites.forEach { it() }
+            openFlushes.forEach { it() }
         }
     }
 
