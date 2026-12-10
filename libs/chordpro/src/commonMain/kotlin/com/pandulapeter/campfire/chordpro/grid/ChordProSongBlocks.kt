@@ -271,7 +271,7 @@ public object ChordProSongBlocks {
         return block.section?.let(groups::getOrNull)?.startLine ?: block.firstLine
     }
 
-    private fun isHeading(text: String, block: SongBlock): Boolean {
+    internal fun isHeading(text: String, block: SongBlock): Boolean {
         val group = block.section?.let(ChordProParser.readAsWritten(text).second::getOrNull) ?: return false
         return !group.isParagraph && !group.isExplicit
     }

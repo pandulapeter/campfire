@@ -136,6 +136,8 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
 
 - A section inserted is an empty environment (its start and end lines alone), a blank line apart from each neighbour,
   after a block's last line (before the next one's `{tempo}`), else before the first block's lead line.
+- A fragment added (`withFragmentAdded`: a converted sheet, a paste) loses its header; each paragraph goes in a
+  `{start_of_verse}`, an environment left open is closed, the rest is kept as written. `PastedStanzas` cleans a paste.
 - A block split at a line: an environment ends before it (blank lines at the cut kept between, never doubled) and its
   end line ends the new one; a paragraph or heading is cut by the new start line, the new end after its last line.
 - A block merged into the one above follows on from its last line; the timing lines between stay where they stand.

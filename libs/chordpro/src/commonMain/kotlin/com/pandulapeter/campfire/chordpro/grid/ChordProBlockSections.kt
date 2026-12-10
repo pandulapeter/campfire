@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
 /**
@@ -26,18 +27,50 @@ public object ChordProBlockSections {
      */
     public fun withSectionInserted(text: String, after: Int?, environment: String, label: String?): SongBlockEdit? {
         val (start, end) = ChordProSongBlocks.environmentLinesOf(environment, label) ?: return null
+        return withBlocksAdded(text, after, listOf(start, end))
+    }
+
+    /**
+     * [text] with the sections of the ChordPro text [fragment] (a converted chord sheet, lyrics pasted) added in order
+     * where [withSectionInserted] puts one: the fragment's header left out, each paragraph put in a
+     * `{start_of_verse}` environment, every other section (a heading's, an environment, a recall, a grid, notation)
+     * kept as written, an environment left open closed, and whatever stands between them (a `{tempo}`, a picture, a
+     * comment) kept where it stands. Null where the fragment holds no section, or [after] names no block.
+     */
+    public fun withFragmentAdded(text: String, after: Int?, fragment: String): SongBlockEdit? {
+        val lines = ChordProLines.splitLines(fragment)
+        val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
+        val opened = HashMap<Int, String>()
+        val closed = HashMap<Int, String>()
+        val sections = ChordProSongBlocks.blocksOf(fragment).filter { it.firstLine >= bodyStart }.ifEmpty { return null }
+        sections.forEach { block ->
+            when {
+                block.environment != null -> if (!ChordProSongBlocks.isEndLine(lines[block.lastLine])) closed[block.lastLine] = "{end_of_${block.environment}}"
+                block.recall == null && !ChordProSongBlocks.isHeading(fragment, block) -> {
+                    opened[block.firstLine] = VERSE_START
+                    closed[block.lastLine] = VERSE_END
+                }
+            }
+        }
+        val added = (bodyStart until lines.size).flatMap { index -> listOfNotNull(opened[index], lines[index], closed[index]) }
+            .dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }
+        return withBlocksAdded(text, after, added)
+    }
+
+    /** [text] with [added] (lines holding whole sections) put right after the block [after], else before the first. */
+    private fun withBlocksAdded(text: String, after: Int?, added: List<String>): SongBlockEdit? {
         val blocks = ChordProSongBlocks.blocksOf(text)
         if (after != null && after !in blocks.indices) return null
         val lines = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
-        val section = listOf(start, end)
         val written = when {
-            after != null -> ChordProSongBlocks.withLinesAfter(lines, blocks[after].lastLine, section)
-            blocks.isNotEmpty() -> withLinesBefore(lines, blocks.first().leadLine, section)
-            else -> lines.dropLastWhile { it.isBlank() }.let { header -> if (header.isEmpty()) section else header + "" + section }
+            after != null -> ChordProSongBlocks.withLinesAfter(lines, blocks[after].lastLine, added)
+            blocks.isNotEmpty() -> withLinesBefore(lines, blocks.first().leadLine, added)
+            else -> lines.dropLastWhile { it.isBlank() }.let { header -> if (header.isEmpty()) added else header + "" + added }
         }
         val place = after?.plus(1) ?: 0
-        val origins = blocks.indices.toMutableList<Int?>().apply { add(place, null) }
-        return SongBlockEdit(ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(written, text), origins), blocks = listOf(place))
+        val count = ChordProSongBlocks.blocksOf(ChordProLines.joinLines(written, text)).size - blocks.size
+        val origins = blocks.indices.toMutableList<Int?>().apply { addAll(place, List(count) { null }) }
+        return SongBlockEdit(ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(written, text), origins), blocks = (place until place + count).toList())
     }
 
     /**
@@ -102,4 +135,7 @@ public object ChordProBlockSections {
         val leading = if (lines.getOrNull(before - 1)?.isNotBlank() == true) listOf("") else emptyList()
         return lines.subList(0, before) + leading + added + "" + lines.subList(before, lines.size)
     }
+
+    private const val VERSE_START = "{start_of_verse}"
+    private const val VERSE_END = "{end_of_verse}"
 }
