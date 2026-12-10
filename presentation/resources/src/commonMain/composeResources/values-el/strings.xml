@@ -872,7 +872,7 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Επανάληψη</string>
     <string name="visual_add_line">Προσθήκη γραμμής</string>
-    <string name="visual_line_words">Στίχοι</string>
+    <string name="visual_type_the_words">Γράψε τους στίχους</string>
     <string name="visual_add_chord">Προσθήκη συγχορδίας</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d μέρος έχει τις συγχορδίες του %2$s</item>

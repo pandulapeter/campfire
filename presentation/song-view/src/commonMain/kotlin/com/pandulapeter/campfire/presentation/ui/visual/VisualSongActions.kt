@@ -13,24 +13,34 @@ import androidx.compose.runtime.Stable
 
 /**
  * What the Visual pane's song asks of its host ([VisualSong]): a part's sheet opened ([onPartClicked], by its block) or
- * the part dragged ([onPartDragged]); a lyric line's chord opened, or a place to add one ([onChordClicked]); a chord
- * dragged along its line ([onChordMoved]); a line's words typed into ([onWordsEdited], the words from `start` until `end`
- * replaced, a line break splitting it, one undo step with the edit before it where both name `merge`) or the line joined
- * to the one above it ([onLineJoined]); Add line under a part ([onLineAdded]); and the grids' own, as the chord lane asks
- * them.
+ * the part dragged ([onPartDragged]); its lines' edits ([lines]); and the grids' own, as the chord lane asks them.
  */
 @Stable
-class VisualSongActions(
+internal class VisualSongActions(
     val onPartClicked: (block: Int) -> Unit,
     val onPartDragged: (block: Int, offset: Int) -> Unit,
-    val onChordClicked: (LyricChordPlace) -> Unit,
-    val onChordMoved: (line: Int, bracket: Int, position: Int) -> Unit,
-    val onWordsEdited: (line: Int, start: Int, end: Int, words: String, merge: Any?) -> Unit,
-    val onLineJoined: (line: Int) -> Unit,
-    val onLineAdded: (block: Int) -> Unit,
+    val lines: VisualLineActions,
     val onBarClicked: (Int) -> Unit,
     val onBarAdded: (section: Int) -> Unit,
     val onSectionClicked: (Int) -> Unit,
     val onSuggestionTaken: (environment: Int) -> Unit,
     val onSectionAdded: (label: String?) -> Unit,
+)
+
+/**
+ * What the Visual pane's lines ask of its host: a lyric line's chord opened, or a place to add one ([onChordClicked]); a
+ * chord dragged along its line ([onChordMoved]); a line's words typed into ([onWordsEdited], the words from `start` until
+ * `end` replaced, a line break splitting it, one undo step with the edit before it where both name `merge`) or the line
+ * joined to the one above it ([onLineJoined]); a pending line's first words written ([onLinesAdded], answering the index
+ * of the last line written, null where none was); and a line emptied by typing taken out ([onLineRemoved], answering
+ * whether its part is kept).
+ */
+@Stable
+internal class VisualLineActions(
+    val onChordClicked: (LyricChordPlace) -> Unit,
+    val onChordMoved: (line: Int, bracket: Int, position: Int) -> Unit,
+    val onWordsEdited: (line: Int, start: Int, end: Int, words: String, merge: Any?) -> Unit,
+    val onLineJoined: (line: Int) -> Unit,
+    val onLinesAdded: (place: PendingLine, lines: List<String>, merge: Any?) -> Int?,
+    val onLineRemoved: (place: PendingLine, merge: Any?) -> Boolean,
 )

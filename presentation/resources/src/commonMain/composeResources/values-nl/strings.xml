@@ -872,7 +872,7 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Herhalen</string>
     <string name="visual_add_line">Regel toevoegen</string>
-    <string name="visual_line_words">Tekst</string>
+    <string name="visual_type_the_words">Typ de tekst</string>
     <string name="visual_add_chord">Akkoord toevoegen</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>

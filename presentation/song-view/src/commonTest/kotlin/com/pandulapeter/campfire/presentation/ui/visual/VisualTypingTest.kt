@@ -47,12 +47,12 @@ class VisualTypingTest {
     }
 
     @Test
-    fun `a line joins the lyric line right above it only`() {
+    fun `a line joins the lyric line or the stanza gap right above it only`() {
         val words = ChordProLine.Lyrics(text = "Words", chords = emptyList())
         val lines = listOf(SongBlockLine(3, words), SongBlockLine(4, words), SongBlockLine(5, null), SongBlockLine(6, words), SongBlockLine(8, words))
         assertNull(joinedLineOf(lines, 0))
         assertEquals(lines[0], joinedLineOf(lines, 1))
-        assertNull(joinedLineOf(lines, 3))
+        assertEquals(lines[2], joinedLineOf(lines, 3))
         assertNull(joinedLineOf(lines, 4))
         assertNull(joinedLineOf(listOf(SongBlockLine(3, words, isContinued = true), SongBlockLine(4, words)), 1))
     }

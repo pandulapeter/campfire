@@ -34,7 +34,15 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   being the editor's content padding). Each chord stays over its letters (`ChordProLyricWords`); brackets and a zero
   width space typed are left out, a no-break space written as a space. Enter splits the line, the caret going to the new
   one; Backspace at the start (heard through a zero width space before the words, `VisualLineFieldState`) joins it to
-  the lyric line right above in its part (`joinedLineOf`); a forward Delete there joins nothing. Typing ends at a press
+  the lyric line right above in its part, or takes out the stanza gap right above (`joinedLineOf`); a forward Delete
+  there joins nothing.
+- **An empty line exists only on the screen** (`VisualLineEditing.pending`, a place among a block's lines): a blank
+  line would end a paragraph, and the text never holds one the player did not ask for. Add line, Enter at the end of a
+  line's words (at their start: before it), and a part with no line yet ("Type the words", `EmptyPartLine`) start one;
+  its first character writes it (`ChordProBlockLines.withLinesAdded`), typing going on in the line written as one run.
+  Enter on it, or typing ending, drops it; Backspace goes to the end of the lyric line above. A line whose every word is
+  taken and that has no chord leaves the text (`withLineRemoved`, with the run's undo step) and is pending at its place;
+  a paragraph's only line takes the paragraph, and typing ends. Typing ends at a press
   outside the line, Escape, or the touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`)
   so its keys (Undo) are heard. The field draws the line as typed until the draft catches up, so nothing typed is put
   back; a change from elsewhere (an undo) is followed, and one that moves the text's lines (an undo of a split) ends the
@@ -55,8 +63,6 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   - **A chord dragged sideways** leaves its place (`liftedChord`, its room kept) and follows the finger on a chip,
     dropped where its first character then stands, so it keeps its column over the syllable it lands on (the
     chords-keep-their-columns rule). An annotation or a chord row's mark is neither picked nor dragged.
-- **Add line** under a section (never a recall) asks for the line's words (`AddLineSheet`) and writes them after its
-  last lyric line.
 - **Every edit is one undo step of the editor's field** keeping the caret, written into the draft's text as it is when
   it runs; a part is named by its place among the blocks, a chord by its line and bracket. A draft moved from outside the
   pane (a sync the editor follows, an undo of its field: `BackingSession.moves`, which no write of the pane's own counts,
@@ -73,4 +79,5 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   (`blockOffsetOf`), so the text keeps the order the pane shows.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed`, `Visual chord picked` / `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line
-  added`, `Visual line edited` (once per line typed into) / `split`, `Visual lines joined`.
+  added` (a pending line's first words), `Visual line edited` (once per line typed into) / `split`, `Visual line removed:
+  emptied`, `Visual lines joined`.

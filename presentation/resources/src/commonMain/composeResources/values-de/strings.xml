@@ -872,7 +872,7 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Wiederholen</string>
     <string name="visual_add_line">Zeile hinzufügen</string>
-    <string name="visual_line_words">Text</string>
+    <string name="visual_type_the_words">Text eingeben</string>
     <string name="visual_add_chord">Akkord hinzufügen</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>

@@ -872,7 +872,7 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Ismétlés</string>
     <string name="visual_add_line">Sor hozzáadása</string>
-    <string name="visual_line_words">Szöveg</string>
+    <string name="visual_type_the_words">Írd be a szöveget</string>
     <string name="visual_add_chord">Akkord hozzáadása</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>

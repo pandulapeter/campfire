@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
@@ -39,13 +40,13 @@ import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
-import com.pandulapeter.campfire.presentation.ui.visual.AddLineSheet
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
+import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
+import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
-import com.pandulapeter.campfire.presentation.ui.visual.lineAddedAfter
 import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
 import com.pandulapeter.campfire.presentation.ui.visual.sectionAfterMove
 import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
@@ -53,7 +54,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
 /**
  * The song of the editor's Visual pane ([VisualSong]) and every sheet it opens: a grid's bar and section sheets, as the
  * chord lane's ([BarSheetHost], [SectionSheetHost], a section moving with the part holding it), a part's
- * ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), and Add line ([AddLineSheet]). Every edit is written
+ * ([VisualSectionSheetHost]), and a chord's ([LyricChordSheetHost]). Every edit is written
  * into the draft's text as it is when it runs ([edits], one undo step), a part found by its place among the song's
  * blocks (`ChordProSongBlocks`) and a chord by its line and bracket (`ChordProLyricChords`). The chord heard over a
  * sung syllable is lit as on song details, through a backing that only lights ([visualGridBackingOf]). Without the
@@ -88,7 +89,6 @@ internal fun VisualSongHost(
     var openedSection by remember { mutableStateOf<Int?>(null) }
     val draftMoves by session.moves.collectAsStateWithLifecycle()
     val sheets = rememberOpenedLyricSheets(draftMoves)
-    var addingLineTo by remember { mutableStateOf<Int?>(null) }
     if (lane != null) {
         GridSheetHosts(
             lane = lane,
@@ -132,9 +132,6 @@ internal fun VisualSongHost(
         onOpened = sheets::chordOpened,
         onTopMoved = { sheets.chordSheetTop = it },
     )
-    addingLineTo?.let { block ->
-        AddLineSheetHost(parts = parts.parts, block = block, edits = edits, onDismiss = { addingLineTo = null })
-    }
     val gridBacking = rememberGridBacking(reading, beat)
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text) { session.moves.value }
@@ -145,7 +142,6 @@ internal fun VisualSongHost(
         session = session,
         edits = edits,
         sheets = sheets,
-        onLineAdding = { addingLineTo = it },
         onBarOpened = { openedBar = it },
         onSectionOpened = { openedSection = it },
     )
@@ -182,14 +178,12 @@ private fun rememberVisualSongActions(
     session: BackingSession,
     edits: LaneEdits,
     sheets: OpenedLyricSheets,
-    onLineAdding: (block: Int) -> Unit,
     onBarOpened: (Int) -> Unit,
     onSectionOpened: (Int) -> Unit,
 ): VisualSongActions {
     val currentParts by rememberUpdatedState(parts)
     val currentReading by rememberUpdatedState(reading)
     val currentLane by rememberUpdatedState(lane)
-    val currentOnLineAdding by rememberUpdatedState(onLineAdding)
     val currentOnBarOpened by rememberUpdatedState(onBarOpened)
     val currentOnSectionOpened by rememberUpdatedState(onSectionOpened)
     return remember(edits, session, sheets) {
@@ -201,11 +195,14 @@ private fun rememberVisualSongActions(
                 session.edit(lyric?.sungOver?.groove?.takeUnless { it == currentReading.style?.name })
             },
             onPartDragged = edits::partDragged,
-            onChordClicked = sheets::chordOpened,
-            onChordMoved = edits::chordMoved,
-            onWordsEdited = edits::wordsEdited,
-            onLineJoined = edits::lineJoined,
-            onLineAdded = { currentOnLineAdding(it) },
+            lines = VisualLineActions(
+                onChordClicked = sheets::chordOpened,
+                onChordMoved = edits::chordMoved,
+                onWordsEdited = edits::wordsEdited,
+                onLineJoined = edits::lineJoined,
+                onLinesAdded = edits::linesAdded,
+                onLineRemoved = edits::lineEmptied,
+            ),
             onBarClicked = { currentOnBarOpened(it) },
             onBarAdded = edits::barAdded,
             onSectionClicked = { index ->
@@ -289,19 +286,6 @@ private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> Metron
     return remember(reading) { visualGridBackingOf(reading) { currentBeat() } }
 }
 
-/** Add line under the part at [block], its words written as a line after its last ([lineAddedAfter]). */
-@Composable
-private fun AddLineSheetHost(parts: List<SongPart>, block: Int, edits: LaneEdits, onDismiss: () -> Unit) = AddLineSheet(
-    onAdded = { words ->
-        onDismiss()
-        parts.getOrNull(block)?.let { part ->
-            println("Visual line added")
-            edits.changeLine { current -> ChordProLyricChords.withLineAdded(current, lineAddedAfter(part.songBlock), words) }
-        }
-    },
-    onDismiss = onDismiss,
-)
-
 private fun LaneEdits.partDragged(block: Int, offset: Int) {
     println("Visual section dragged")
     changeText { current -> ChordProSongBlocks.withBlockMoved(current, block, offset) }
@@ -315,6 +299,33 @@ private fun LaneEdits.chordMoved(line: Int, bracket: Int, position: Int) {
 private fun LaneEdits.wordsEdited(line: Int, start: Int, end: Int, words: String, merge: Any?) {
     if ('\n' in words) println("Visual line split")
     changeLineMerged(merge) { current -> ChordProLyricWords.withWordsEdited(current, line, start, end, words) }
+}
+
+/** The first words typed into the pending line at [place] written as its [lines]: the index of the last one written, if any. */
+private fun LaneEdits.linesAdded(place: PendingLine, lines: List<String>, merge: Any?): Int? {
+    var written: Int? = null
+    changeLineMerged(merge) { current ->
+        val edit = ChordProBlockLines.withLinesAdded(current, place.block, place.at, lines, isChordPro = false)
+        written = edit?.lines?.lastOrNull()
+        edit?.text ?: current
+    }
+    if (written != null) println("Visual line added")
+    return written
+}
+
+/**
+ * The line at [place], every word and chord of it taken by typing, taken out of the text, one undo step with the typing
+ * before it: whether its part stays, which a paragraph's only line does not.
+ */
+private fun LaneEdits.lineEmptied(place: PendingLine, merge: Any?): Boolean {
+    var isPartKept = false
+    changeLineMerged(merge) { current ->
+        val block = ChordProSongBlocks.blocksOf(current).getOrNull(place.block)
+        isPartKept = block != null && (block.environment != null || block.lines.size > 1)
+        ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text ?: current
+    }
+    println("Visual line removed: emptied")
+    return isPartKept
 }
 
 private fun LaneEdits.lineJoined(line: Int) {

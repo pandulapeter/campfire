@@ -48,16 +48,14 @@ internal fun sungLineIndicesOf(block: SongBlock, song: ChordProSong): List<Int?>
 
 /**
  * The line Backspace at the start of the line at [index] of [lines] joins it to: the one right above it in the text,
- * where that is a lyric line of the same part typed into in place, else null.
+ * where that is a lyric line of the same part typed into in place, or a stanza gap (a blank line, which the join takes
+ * out alone, `ChordProLyricWords.withLineJoined`), else null.
  */
 internal fun joinedLineOf(lines: List<SongBlockLine>, index: Int): SongBlockLine? {
-    val above = lines.getOrNull(index - 1) ?: return null
-    val lyrics = above.lyrics ?: return null
-    return above.takeIf { it.line == lines[index].line - 1 && !it.isContinued && lyrics.chords.none { chord -> chord.isMark } }
+    val above = lines.getOrNull(index - 1)?.takeIf { it.line == lines[index].line - 1 } ?: return null
+    val lyrics = above.lyrics ?: return above
+    return above.takeIf { !it.isContinued && lyrics.chords.none { chord -> chord.isMark } }
 }
-
-/** The line a line added under [block] goes after: its last lyric line (every written line of it), else its own first line. */
-internal fun lineAddedAfter(block: SongBlock): Int = block.lines.lastOrNull { it.lyrics != null }?.lastLine ?: block.firstLine
 
 /** The words of the line [line] (its index in the text) among [parts], or null where none of them draws it. */
 internal fun lyricsAt(parts: List<SongPart>, line: Int): ChordProLine.Lyrics? =

@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
  * typed since.
  */
 @Stable
-internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
+internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, private var run: TypingRun? = null) {
 
     var lyrics by mutableStateOf(written)
         private set
@@ -43,7 +43,6 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
     var hasBeenFocused = false
 
     private val unread = mutableListOf<String>()
-    private var run: TypingRun? = null
     private var isEdited = false
 
     /** Follows the draft's line ([written]): the line as typed where its words are those typed, else as written there. */
@@ -69,18 +68,12 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
     }
 
     /**
-     * Takes a change typed into the field ([buffer]): the words typed written ([onEdited], a run of typing merging into one
-     * undo step), a line break typed splitting the line ([onSplit], how many lines on the caret lands and where in that
-     * one), and Backspace at the start joining the line to the one above ([onJoined], null where it cannot). Brackets
+     * Takes a change typed into the field ([buffer]) and hands it to [typing]: the words typed (a run of typing one undo
+     * step), every word taken from a line left with no chord, a line break typed, or Backspace at the start. Brackets
      * typed are left out, since they would write a chord, and so is [WORDS_START], which would be written into the file
      * unseen; a no-break space is written as a space, as the field's words are wrapped and padded at spaces.
      */
-    fun change(
-        buffer: TextFieldBuffer,
-        onEdited: (start: Int, end: Int, words: String, merge: Any?) -> Unit,
-        onSplit: (lines: Int, caret: Int) -> Unit,
-        onJoined: (() -> Unit)?,
-    ) {
+    fun change(buffer: TextFieldBuffer, typing: LineTyping) {
         val content = buffer.asCharSequence().toString()
         val start = content.indexOf(WORDS_START)
         val words = if (start < 0) content else content.removeRange(start, start + WORDS_START.length)
@@ -90,7 +83,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
             // (the caret moved there by Home or an arrow) takes it too, but joins nothing.
             val isBackspace = buffer.originalSelection == TextRange(WORDS_START.length) && buffer.selection == TextRange(0)
             buffer.revertAllChanges()
-            if (isBackspace) onJoined?.invoke() else buffer.selection = fieldSelectionOf(TextRange(0), old.length)
+            if (isBackspace) typing.joined() else buffer.selection = fieldSelectionOf(TextRange(0), old.length)
             return
         }
         val wordsOffsetOf = { offset: Int -> if (start in 0 until offset) offset - WORDS_START.length else offset }
@@ -107,8 +100,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         }
         if ('\n' in typed) {
             buffer.revertAllChanges()
-            onEdited(edit.start, edit.end, typed, null)
-            onSplit(typed.count { it == '\n' }, typed.substringAfterLast('\n').length)
+            typing.broken(TypedEdit(edit.start, edit.end, typed))
             return
         }
         if (!isEdited) {
@@ -123,7 +115,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         } else if (start != 0) {
             buffer.setWords(lyrics.text, selection)
         }
-        onEdited(edit.start, edit.end, typed, merge)
+        if (lyrics.text.isEmpty() && lyrics.chords.isEmpty()) typing.emptied(merge) else typing.edited(TypedEdit(edit.start, edit.end, typed), merge)
     }
 
     private fun TextFieldBuffer.setWords(words: String, selection: TextRange) {
@@ -147,4 +139,20 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
             selection.end.coerceIn(0, length) + WORDS_START.length,
         )
     }
+}
+
+/** What a line of the Visual pane does with what is typed into its field ([VisualLineFieldState.change]). */
+internal interface LineTyping {
+
+    /** The words from [TypedEdit.start] until [TypedEdit.end] replaced by [TypedEdit.words], one undo step with the edits of [run]. */
+    fun edited(edit: TypedEdit, run: TypingRun)
+
+    /** Every word of a line with no chord taken, the last of them as part of [run]. */
+    fun emptied(run: TypingRun)
+
+    /** A line break typed (Enter, or several lines pasted): [TypedEdit.words] holds it, the field's words left as they were. */
+    fun broken(edit: TypedEdit)
+
+    /** Backspace at the start of the words. */
+    fun joined()
 }

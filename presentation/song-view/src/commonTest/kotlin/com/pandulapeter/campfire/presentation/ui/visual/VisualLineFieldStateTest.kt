@@ -93,18 +93,45 @@ class VisualLineFieldStateTest {
     }
 
     @Test
-    fun `a line break typed splits the line`() {
+    fun `a line break typed is handed over and the words left as they were`() {
         val field = fieldOf("Paper boat", caret = 6)
         field.type { insert(selection.start, "\n") }
-        assertEquals(listOf(Written(6, 6, "\n")), field.written)
-        assertEquals(listOf(1 to 0), field.splits)
+        assertEquals(emptyList(), field.written)
+        assertEquals(listOf(TypedEdit(6, 6, "\n")), field.breaks)
         assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
+    }
+
+    @Test
+    fun `the last word of a line with no chord taken empties it`() {
+        val field = fieldOf("A", caret = 1)
+        field.type { delete(WORDS_START.length, WORDS_START.length + 1) }
+        assertEquals(emptyList(), field.written)
+        assertEquals(1, field.emptied)
+    }
+
+    @Test
+    fun `the last word of a line with a chord taken leaves the chord`() {
+        val field = Field(VisualLineFieldState(ChordProLine.Lyrics(text = "A", chords = listOf(ChordProLine.Lyrics.Chord(position = 0, name = "G", isAnnotation = false))), caret = 1))
+        field.type { delete(WORDS_START.length, WORDS_START.length + 1) }
+        assertEquals(listOf(Written(0, 1, "")), field.written)
+        assertEquals(0, field.emptied)
+    }
+
+    @Test
+    fun `a run handed over goes on in a new field`() {
+        val first = fieldOf("", caret = 0)
+        first.type { insert(selection.start, "A") }
+        val second = Field(VisualLineFieldState(lyricsOf("A"), caret = 1, run = first.runs.single()))
+        second.type { insert(selection.start, "b") }
+        assertEquals(first.runs.single(), second.runs.single())
     }
 
     /** What a field typed into reported. */
     private class Field(val state: VisualLineFieldState) {
         val written = mutableListOf<Written>()
-        val splits = mutableListOf<Pair<Int, Int>>()
+        val runs = mutableListOf<TypingRun>()
+        val breaks = mutableListOf<TypedEdit>()
+        var emptied = 0
         var joins = 0
 
         /** Edits the field as the user would, then lets it take the change as its input transformation does. */
@@ -112,9 +139,24 @@ class VisualLineFieldStateTest {
             edit()
             state.change(
                 buffer = this,
-                onEdited = { start, end, words, _ -> written += Written(start, end, words) },
-                onSplit = { lines, caret -> splits += lines to caret },
-                onJoined = { joins++ },
+                typing = object : LineTyping {
+                    override fun edited(edit: TypedEdit, run: TypingRun) {
+                        written += Written(edit.start, edit.end, edit.words)
+                        runs += run
+                    }
+
+                    override fun emptied(run: TypingRun) {
+                        emptied++
+                    }
+
+                    override fun broken(edit: TypedEdit) {
+                        breaks += edit
+                    }
+
+                    override fun joined() {
+                        joins++
+                    }
+                },
             )
         }
     }

@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * it ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
  */
 @Composable
-fun VisualSong(
+internal fun VisualSong(
     modifier: Modifier = Modifier,
     song: ChordProSong,
     parts: SongChartParts,

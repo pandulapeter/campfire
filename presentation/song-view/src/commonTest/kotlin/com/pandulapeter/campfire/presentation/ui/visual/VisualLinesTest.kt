@@ -46,14 +46,10 @@ class VisualLinesTest {
     }
 
     @Test
-    fun `a line is added after a section’s last lyric line`() {
-        assertEquals(5, lineAddedAfter((parts[0] as SongPart.Lyrics).songBlock))
-    }
-
-    @Test
-    fun `a line is added after every written line of a continued last line`() {
-        val continued = "{start_of_verse}\n[G]One two \\\n  three four\n{end_of_verse}\n"
-        assertEquals(2, lineAddedAfter(ChordProSongBlocks.blocksOf(continued)[0]))
+    fun `Backspace under a stanza gap takes out the gap`() {
+        val lines = (parts[0] as SongPart.Lyrics).songBlock.lines
+        assertEquals(4, joinedLineOf(lines, 2)?.line)
+        assertEquals(null, joinedLineOf(lines, 0))
     }
 
     @Test

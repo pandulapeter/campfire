@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -41,8 +40,10 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * A part of a song that is no grid on the Visual pane: its head, as a grid section's (its title, and for a lyric section
  * on a song with grids what plays under it, "Sung over Intro" or "No backing", its times and groove, lit while heard,
- * its pencil opening its sheet), then its lines drawn and edited in place ([VisualLyricLine]), then Add line where it
- * is a section of its own (never a recall, which writes no line).
+ * its pencil opening its sheet), then its lines drawn and edited in place ([VisualLyricLine]), a line not yet written
+ * where [editing] has one pending in it ([PendingLyricLine]), then Add line, which starts one at its end, where it is a
+ * lyric section of its own (never a recall or another program's block, `SongBlock.isLyricSection`). A part with no line
+ * yet shows where its first will stand instead ([EmptyPartLine]).
  *
  * @param backing What plays under it, with the name of the grid it is sung over ([gridTitle]); null where the song has
  *   no grid to sing over, which leaves it no note.
@@ -85,9 +86,17 @@ internal fun VisualLyricPart(
         onEdit = { actions.onPartClicked(part.block) },
     )
     val ordinal = backing?.ordinal
-    part.songBlock.lines.forEachIndexed { index, line ->
-        // A line typed into keeps its field while its words are all taken, which leaves a blank line in the text.
-        val lyrics = line.lyrics ?: EMPTY_LINE.takeIf { editing.line == line.line }
+    val lines = part.songBlock.lines
+    val pending = editing.pending?.takeIf { it.block == part.block }
+    val endTyping = rememberTypingEnd()
+    val pendingLine = @Composable {
+        PendingLyricLine(styles = styles, editing = editing) { words ->
+            PendingLineTyping(editing, actions.lines, endTyping, pending ?: PendingLine(part.block, 0), lineAboveOf(lines, pending?.at ?: 0), words)
+        }
+    }
+    lines.forEachIndexed { index, line ->
+        if (pending?.at == index) pendingLine()
+        val lyrics = line.lyrics
         if (lyrics == null) {
             Spacer(modifier = Modifier.height(with(LocalDensity.current) { styles.measurements.lyricsLineHeight.toDp() }))
         } else {
@@ -98,22 +107,22 @@ internal fun VisualLyricPart(
                 notation = notation,
                 styles = styles,
                 editing = editing,
-                joinedTo = joinedLineOf(part.songBlock.lines, index),
-                onChordClicked = actions.onChordClicked,
-                onChordMoved = { bracket, position -> actions.onChordMoved(line.line, bracket, position) },
-                onWordsEdited = { start, end, words, merge -> actions.onWordsEdited(line.line, start, end, words, merge) },
-                onLineJoined = { actions.onLineJoined(line.line) },
+                typing = { words -> WrittenLineTyping(editing, actions.lines, endTyping, PendingLine(part.block, index), line, joinedLineOf(lines, index), words) },
+                onChordClicked = actions.lines.onChordClicked,
+                onChordMoved = { bracket, position -> actions.lines.onChordMoved(line.line, bracket, position) },
             )
         }
     }
-    if (part.songBlock.recall == null && part.lyric != null) {
-        TextButton(modifier = Modifier.padding(top = 4.dp), onClick = { actions.onLineAdded(part.block) }) {
+    val isTypedInto = part.songBlock.isLyricSection && part.songBlock.recall == null
+    when {
+        pending?.at == lines.size -> pendingLine()
+        isTypedInto && lines.isEmpty() -> EmptyPartLine(styles = styles, onStart = { editing.startPending(PendingLine(part.block, 0)) })
+    }
+    if (isTypedInto && lines.isNotEmpty()) {
+        TextButton(modifier = Modifier.padding(top = 4.dp), onClick = { editing.startPending(PendingLine(part.block, lines.size)) }) {
             Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(Res.string.visual_add_line))
         }
     }
 }
-
-/** The words of a line typed into while all of them are taken. */
-private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())

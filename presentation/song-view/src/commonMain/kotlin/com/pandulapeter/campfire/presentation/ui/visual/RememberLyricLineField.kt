@@ -34,7 +34,6 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
@@ -46,23 +45,19 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * ([rememberKeptAboveKeyboard]). Typing ends as the field
  * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
  * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
- * to type with would keep its caret. The focus goes to the editor's own target ([LocalTypingEndFocus]), so its keys are
- * heard again.
+ * to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its keys are
+ * heard again. What is typed goes to [typing].
  */
 @Composable
 internal fun rememberLyricLineField(
     state: VisualLineFieldState,
     written: ChordProLine.Lyrics,
     editing: VisualLineEditing,
-    onEdited: (start: Int, end: Int, words: String, merge: Any?) -> Unit,
-    onSplit: (lines: Int, caret: Int) -> Unit,
-    onJoined: (() -> Unit)?,
+    typing: LineTyping,
 ): LyricLineField {
     val session = remember(state) { editing.session }
     val focusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-    val endFocus = LocalTypingEndFocus.current
-    val endTyping: () -> Unit = { if (endFocus != null) endFocus.requestFocus() else focusManager.clearFocus() }
+    val endTyping = rememberTypingEnd()
     val keyboard = LocalSoftwareKeyboardController.current
     val overlayState = LocalOverlayState.current
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -85,9 +80,7 @@ internal fun rememberLyricLineField(
     LaunchedEffect(isImeVisible) {
         if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) endTyping()
     }
-    val currentOnEdited by rememberUpdatedState(onEdited)
-    val currentOnSplit by rememberUpdatedState(onSplit)
-    val currentOnJoined by rememberUpdatedState(onJoined)
+    val currentTyping by rememberUpdatedState(typing)
     val keptAboveKeyboard = rememberKeptAboveKeyboard()
     val modifier = remember(state) {
         Modifier
@@ -109,7 +102,7 @@ internal fun rememberLyricLineField(
         LyricLineField(
             state = state.text,
             wordsStart = VisualLineFieldState.WORDS_START.length,
-            inputTransformation = { state.change(this, currentOnEdited, currentOnSplit, currentOnJoined) },
+            inputTransformation = { state.change(this, currentTyping) },
             modifier = modifier,
         )
     }

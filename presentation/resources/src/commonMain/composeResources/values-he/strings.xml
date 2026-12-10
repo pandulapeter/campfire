@@ -916,7 +916,7 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">חזרה</string>
     <string name="visual_add_line">הוספת שורה</string>
-    <string name="visual_line_words">מילים</string>
+    <string name="visual_type_the_words">כתבו את המילים</string>
     <string name="visual_add_chord">הוספת אקורד</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">לחלק %1$d יש את האקורדים של %2$s</item>

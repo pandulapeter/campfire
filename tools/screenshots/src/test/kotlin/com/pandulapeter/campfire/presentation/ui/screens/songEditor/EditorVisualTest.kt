@@ -202,13 +202,14 @@ internal class EditorVisualTest {
         val addLine = hasText(string(Res.string.visual_add_line)) and hasClickAction() and !inSheet
         onAllNodes(addLine)[0].performScrollTo()
         onAllNodes(addLine)[0].performTouchInput { click() }
-        val field = hasSetTextAction() and inSheet
+        // Typed straight into the song, no sheet asking for the words first.
+        val field = hasSetTextAction() and isFocused() and !inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
         onNode(field).performTextInput(NEW_LINE)
-        tap(hasText(string(Res.string.visual_add_line)) and hasClickAction() and inSheet and isEnabled())
-        assertDrawn(hasText(NEW_LINE))
+        onNode(field).performKeyInput { pressKey(Key.Escape) }
+        assertDrawn(hasContentDescription(NEW_LINE))
         undo()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(NEW_LINE)).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(NEW_LINE)).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun runVisualTest(block: AppTestScope.() -> Unit) = runAppTest(

@@ -42,8 +42,8 @@ import kotlin.math.roundToInt
 /**
  * A lyric line of the Visual pane, drawn as the song view draws it (`SongLineWithChords`, the chord heard lit where it is
  * sung over a grid), its chords in the reader's notation, and edited in place: selecting its words types into them
- * ([editing], the caret at the character selected, [onWordsEdited]; Backspace at the start joins it to [joinedTo],
- * [onLineJoined]), selecting a chord opens it ([onChordClicked] with its bracket), selecting the chord row anywhere else a
+ * ([editing], the caret at the character selected, what is typed handed to [typing], [WrittenLineTyping]), selecting a
+ * chord opens it ([onChordClicked] with its bracket), selecting the chord row anywhere else a
  * place to add one there (its bracket null), and a chord dragged sideways ([lyricLineGestures]) leaves its place,
  * following the finger, and is dropped where its first character then stands ([onChordMoved]), so it keeps its column
  * over the syllable it lands on. A line the text continues over several ([SongBlockLine.isContinued]) is drawn alone, and
@@ -57,30 +57,18 @@ internal fun VisualLyricLine(
     notation: ChordNotation,
     styles: VisualLineStyles,
     editing: VisualLineEditing,
-    joinedTo: SongBlockLine?,
+    typing: (words: () -> String) -> LineTyping,
     onChordClicked: (LyricChordPlace) -> Unit,
     onChordMoved: (bracket: Int, position: Int) -> Unit,
-    onWordsEdited: (start: Int, end: Int, words: String, merge: Any?) -> Unit,
-    onLineJoined: () -> Unit,
 ) {
     val isEditable = !line.isContinued
     val areWordsEditable = isEditable && lyrics.chords.none { it.isMark }
-    val fieldState = if (areWordsEditable && editing.line == line.line) remember(line.line, editing.session) { VisualLineFieldState(lyrics, editing.caret) } else null
-    val field = fieldState?.let { state ->
-        rememberLyricLineField(
-            state = state,
-            written = lyrics,
-            editing = editing,
-            onEdited = onWordsEdited,
-            onSplit = { lines, caret -> editing.start(line.line + lines, caret) },
-            onJoined = joinedTo?.let { above ->
-                {
-                    onLineJoined()
-                    editing.start(above.line, above.lyrics?.text?.length ?: 0)
-                }
-            },
-        )
+    val fieldState = if (areWordsEditable && editing.line == line.line) {
+        remember(line.line, editing.session) { VisualLineFieldState(lyrics, editing.caret, editing.run) }
+    } else {
+        null
     }
+    val field = fieldState?.let { state -> rememberLyricLineField(state = state, written = lyrics, editing = editing, typing = typing { state.lyrics.text }) }
     val drawn = fieldState?.lyrics ?: lyrics
     val shown = remember(drawn, notation) {
         drawn.copy(chords = drawn.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })

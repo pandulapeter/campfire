@@ -917,7 +917,7 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Повторити</string>
     <string name="visual_add_line">Додати рядок</string>
-    <string name="visual_line_words">Слова</string>
+    <string name="visual_type_the_words">Введи слова</string>
     <string name="visual_add_chord">Додати акорд</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d частина має акорди %2$s</item>

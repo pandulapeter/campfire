@@ -872,7 +872,7 @@
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Ripeti</string>
     <string name="visual_add_line">Aggiungi riga</string>
-    <string name="visual_line_words">Testo</string>
+    <string name="visual_type_the_words">Scrivi il testo</string>
     <string name="visual_add_chord">Aggiungi accordo</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte ha gli accordi di %2$s</item>
