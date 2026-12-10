@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -49,6 +50,18 @@ internal class ReferencePitchEntryTest {
         val state = onNode(hasContentDescription(string(Res.string.tuner_reference_pitch_increase)))
             .fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
         assertEquals(string(Res.string.tuner_reference_pitch, "A4", 432), state)
+    }
+
+    @Test
+    fun `a reference pitch typed past its range is its nearest end once the typing ends`() = runAppTest {
+        openReferencePitch()
+        tap(hasSetTextAction())
+        onNode(hasSetTextAction()).performTextInput("999")
+        onNode(hasSetTextAction()).performImeAction()
+        waitForIdle()
+        val state = onNode(hasContentDescription(string(Res.string.tuner_reference_pitch_increase)))
+            .fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        assertEquals(string(Res.string.tuner_reference_pitch, "A4", 466), state)
     }
 
     private fun AppTestScope.openReferencePitch() {

@@ -96,8 +96,8 @@ import androidx.compose.ui.layout.boundsInRoot
  * typing with no key to confirm it. A number outside the range is drawn in the error color and set nothing, never
  * refused or corrected on a keystroke: a narrow range like the reference pitch's 415..466 is only reached through
  * numbers outside it. Leaving the field - Done or Enter, Tab, the keyboard put away, or a press anywhere outside the
- * stepper (`OverlayState.onPointerPressed`) - writes back the value last set; Escape puts back the one the field was
- * focused at. Up and Down step the value while it is focused, as a hardware keyboard's arrows do in any number field.
+ * stepper (`OverlayState.onPointerPressed`) - writes back the value last set, or the nearest end of the range for a
+ * number outside it; Escape puts back the one the field was focused at. Up and Down step the value while it is focused, as a hardware keyboard's arrows do in any number field.
  *
  * The reset is not a tap on the value here, since the tap is what starts typing: only the [StepperResetMark] after it
  * resets it, which ends the typing, as the number typed is then no longer the one wanted. The field is only as wide as its number,
@@ -173,7 +173,7 @@ internal fun StepperField(
                         // press places its caret once it is released, which selectsAllOnRelease answers.
                         state.edit { selectAll() }
                     } else {
-                        state.setTextAndSelectAll(latestEntry.number.toString())
+                        state.endTyping(latestEntry)
                     }
                 }
                 .selectsAllOnRelease(state = state, isFocused = { isFocused }, coroutineScope = coroutineScope)
@@ -356,6 +356,16 @@ private fun Modifier.selectsAllOnRelease(
             if (isFocused()) state.edit { selectAll() }
         }
     }
+}
+
+/**
+ * Ends the typing into the field: a number past [entry]'s range is taken as its nearest end, since otherwise the prefix
+ * the typing set on the way (45 of 450) would stay, which is no number anybody typed; the field then shows the value.
+ */
+private fun TextFieldState.endTyping(entry: StepperEntry) {
+    val clamped = text.toString().toIntOrNull()?.coerceIn(entry.range)
+    if (clamped != null && clamped != entry.number) entry.onEntered(clamped)
+    setTextAndSelectAll((clamped ?: entry.number).toString())
 }
 
 /**
