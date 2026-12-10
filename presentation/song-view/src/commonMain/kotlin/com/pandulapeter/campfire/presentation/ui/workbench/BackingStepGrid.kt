@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,14 +40,13 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
-import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The style's tracks as rows of cells, every bar of the pattern one after another, laid out from the left in every
  * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
- * every row together (a plain scroll, never paged by the bar), the rows scrolling down with the screen's page. The
- * cell being heard is lit while the loop plays the grid's [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes
+ * every row together (a plain scroll, never paged by the bar, with no overscroll, which would pull one row out of line),
+ * the rows scrolling down with the screen's page. The cell being heard is lit while the loop plays the grid's [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes
  * from the audio thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited
  * while another plays. A head opens its track's sheet, and Add track, the steps per beat, and the pattern's length
  * follow the rows ([StepGridFooter]), scrolling with them.
@@ -141,8 +141,9 @@ private fun StepGridRow(
         val row = remember(track, bars) { track.rowOf(bars) }
         StepTrackCells(
             // Every row scrolling sideways shares one state, whose range is that of the row measured last: a locked row's
-            // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction.
-            modifier = if (row != null) Modifier.bounceHorizontalScroll(horizontalScrollState) else Modifier,
+            // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction, and
+            // has no overscroll: an effect is each row's own, so a stretch or a bounce would pull the row dragged out of line.
+            modifier = if (row != null) Modifier.horizontalScroll(horizontalScrollState, overscrollEffect = null) else Modifier,
             track = track,
             bars = row,
             beats = beats,

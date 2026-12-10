@@ -48,7 +48,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   file read; the heads' names, the cells' dropdowns, the locked line, Add bar's tooltip, the footer, menus, and sheets
   keep the app's direction.
 - **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head pinned; a cell is at least 33 dp (a bar of eight whole beside the head at
-  360 dp), the rows scrolling sideways together, never paged. Cells show the style's tokens, an accent `X`, a rest `·`;
+  360 dp), the rows scrolling sideways together, never paged and with no overscroll (which would pull one row out of
+  line). Cells show the style's tokens, an accent `X`, a rest `·`;
   a screen reader hears the track, the step's number, and the dropdown's word for it (`stepWordOf`).
 - **One resolution for the whole style** (`BackingStyle.resolution`): quarters, eighths, triplets, or sixteenths of a
   quarter note, the coarsest the most tracks it can edit divide into, so a pick sticks (quarters only where a bar is written in them, so Boom-chuck
