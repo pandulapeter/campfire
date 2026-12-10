@@ -74,6 +74,11 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be
   followed; empty while another plays, it jumps bar by bar with the lit bar, never animated: a tempo change would make
   a glide between bars false.
+- **What the backing has played is dimmed** while it plays (`SongPlayOrder`, `PlayedDimming`): a grid line once the loop
+  is past its last bar, a line sung over a grid once its play is over or a later line is followed, a chunk whose every
+  played line is (its heading with it), each faded and read only by its layer. By the loop's order, not the page's: a
+  grid line is heard at its first place, a sung line's n-th place at its n-th play, so a part played again is not dimmed
+  while that play is ahead; what the backing never plays is never dimmed. Stopping fades everything back.
 - **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
   `GridBarLight`; `GridBacking.heardSung`), and the words sung to it are drawn in its colour over the same light, which reads on any theme where the colour
   alone may not (`SungWordsLight`, from it

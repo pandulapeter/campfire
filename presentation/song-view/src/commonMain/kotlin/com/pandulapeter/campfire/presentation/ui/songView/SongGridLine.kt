@@ -29,7 +29,7 @@ import kotlin.math.ceil
  * line of the run. Measured without a bound (how a section's widest line is found), it is one row as wide as its bars.
  *
  * The bar the song's backing plays is lit and filled as it is heard ([heardAs], the line as written, names it;
- * [GridBarProgress]).
+ * [GridBarProgress]), and the line dimmed once played ([LocalSectionPlays]).
  *
  * Where a width places the line is only known once it is measured, so the placement is kept from the measurement for the
  * drawing that follows it; it is not state, since a new placement always comes with a new measurement.
@@ -68,8 +68,14 @@ internal fun SongGridLine(
     val description = remember(layout, lineIndex, words) { gridLineDescription(layout.lines[lineIndex], words) }
     val placement = remember(layout, lineIndex) { arrayOfNulls<GridLinePlacement>(1) }
     val progress = rememberGridBarProgress(environment = heardAs?.environment, line = heardAs?.line)
+    val plays = LocalSectionPlays.current
+    val dimming = if (plays == null || heardAs == null) {
+        Modifier
+    } else {
+        Modifier.dimmedOncePlayed { plays.isGridLineDimmed(GridLineKey(heardAs.environment, heardAs.line)) }
+    }
     Layout(
-        modifier = Modifier
+        modifier = dimming
             .semantics { contentDescription = description }
             .drawBehind {
                 placement[0]?.let { placed ->

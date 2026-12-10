@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.UnitKey
 import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -78,8 +79,11 @@ internal fun SongSectionChildren(
     SideEffect { composition.isFirst = false }
     val change = LocalSongChange.current
     val leaving = change.leaving
+    val backing = LocalGridBacking.current
+    val playOrder = remember(sections, backing) { backing?.heardBars?.takeIf { it.isNotEmpty() }?.let { SongPlayOrder(sections, it) } }
     units.itemRanges.forEachIndexed { unit, items ->
-        val section = sections[units.unitSections[unit]]
+        val sectionIndex = units.unitSections[unit]
+        val section = sections[sectionIndex]
         key(unitKeys[unit]) {
             // A chunk that comes with a staged change of how the song is shown arrives with it, once the rest has moved; one
             // that comes with any other single change (a fold, a line edited) fades in where it lands while the others glide
@@ -97,28 +101,33 @@ internal fun SongSectionChildren(
                 .fadingIn(isFadingIn = isFadingIn, keepsLayer = true)
                 .arrivingWith(change, isArrivingWithChange)
                 .leavingWith(change, leaving != null && section.leavesWith(leaving, items))
-            SongSectionItem(
-                modifier = unitModifier,
-                section = section,
-                items = items,
-                notation = notation,
-                songInfoEditing = songInfoEditing,
-                animatesRows = !placesAtOnce && (sectionMotion == SectionMotion.SPRING || sectionMotion == SectionMotion.GLIDE && !isTextScaling),
-                chordDiagrams = chordDiagrams,
-                scaleSuggestions = scaleSuggestions,
-                tuningVisibility = tuningVisibility,
-                chordLayouts = chordLayouts,
-                headerStyle = headerStyle,
-                lyricsStyle = lyricsStyle,
-                sentenceStyle = sentenceStyle,
-                chordStyle = chordStyle,
-                screenLayoutDirection = screenLayoutDirection,
-                textMeasurements = textMeasurements,
-                notations = notations,
-                foldedRuns = foldedRuns,
-                defaultLabels = defaultLabels,
-                fontScale = fontScale,
-            )
+            val plays = remember(playOrder, backing, sectionIndex) {
+                if (playOrder == null || backing == null) null else SectionPlays(playOrder, backing, sectionIndex)
+            }
+            CompositionLocalProvider(LocalSectionPlays provides plays) {
+                SongSectionItem(
+                    modifier = if (plays == null) unitModifier else unitModifier.dimmedOncePlayed(plays::isSectionPlayed),
+                    section = section,
+                    items = items,
+                    notation = notation,
+                    songInfoEditing = songInfoEditing,
+                    animatesRows = !placesAtOnce && (sectionMotion == SectionMotion.SPRING || sectionMotion == SectionMotion.GLIDE && !isTextScaling),
+                    chordDiagrams = chordDiagrams,
+                    scaleSuggestions = scaleSuggestions,
+                    tuningVisibility = tuningVisibility,
+                    chordLayouts = chordLayouts,
+                    headerStyle = headerStyle,
+                    lyricsStyle = lyricsStyle,
+                    sentenceStyle = sentenceStyle,
+                    chordStyle = chordStyle,
+                    screenLayoutDirection = screenLayoutDirection,
+                    textMeasurements = textMeasurements,
+                    notations = notations,
+                    foldedRuns = foldedRuns,
+                    defaultLabels = defaultLabels,
+                    fontScale = fontScale,
+                )
+            }
         }
     }
     // The cards the pieces of the sections on a card are drawn on, as many as each could be cut into; the ones a layout

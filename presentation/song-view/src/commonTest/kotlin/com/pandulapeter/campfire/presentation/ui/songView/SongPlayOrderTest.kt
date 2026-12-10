@@ -1,0 +1,88 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
+import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
+import com.pandulapeter.campfire.presentation.ui.songView.model.prepareSongLyrics
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class SongPlayOrderTest {
+
+    private val labels = DefaultSectionLabels(
+        verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", intro = "Intro", preChorus = "Pre-chorus",
+        solo = "Solo", outro = "Outro", abc = "ABC", lilyPond = "LilyPond", svg = "SVG",
+    )
+
+    // Laid out as the Intro grid (0), the chorus sung over it (1), a verse sung over nothing (2), and the chorus recalled (3).
+    private val text = listOf(
+        "{start_of_grid: label=\"Intro\"}", "| C | G | C |", "{end_of_grid}", "",
+        "{start_of_chorus}", "{x_campfire_over: Intro}", "[C]One", "[G]Two", "[C]Three", "{end_of_chorus}", "",
+        "{start_of_verse}", "Not sung over anything", "{end_of_verse}", "",
+        "{chorus}",
+    ).joinToString("\n")
+    private val song = ChordProParser.parse(text)
+    private val heard = songGridBackingOf(song, text, builtIns = null)!!.heard
+    private val order = SongPlayOrder(prepareSongLyrics(song, shouldShowChords = true, labels = labels).sections, heard)
+    private val intro = GridLineKey(heard.first().environment, heard.first().line)
+    private val chorusStart = heard.indexOfFirst { it.sung == 0 && it.occurrence == 0 }
+    private val recallStart = heard.indexOfFirst { it.sung == 0 && it.occurrence == 1 }
+
+    @Test
+    fun `the bars are heard as the grid then each play of the chorus`() {
+        assertEquals(3, chorusStart)
+        assertEquals(6, recallStart)
+        assertEquals(9, heard.size)
+    }
+
+    @Test
+    fun `a grid line is played only once the loop is past its last bar`() {
+        assertFalse(order.isGridLinePlayed(section = 0, key = intro, at = chorusStart - 1))
+        assertTrue(order.isGridLinePlayed(section = 0, key = intro, at = chorusStart))
+        assertTrue(order.isSectionPlayed(section = 0, at = chorusStart, sung = null))
+    }
+
+    @Test
+    fun `a sung line is played once the line followed is past it`() {
+        val heardOnTwo = SungHeard(sung = 0, occurrence = 0, line = 1, chord = 0)
+        assertTrue(order.isSungLinePlayed(section = 1, line = SungLine(0, 0), at = chorusStart + 1, sung = heardOnTwo))
+        assertFalse(order.isSungLinePlayed(section = 1, line = SungLine(0, 1), at = chorusStart + 1, sung = heardOnTwo))
+        assertFalse(order.isSectionPlayed(section = 1, at = chorusStart + 1, sung = heardOnTwo))
+    }
+
+    @Test
+    fun `a recalled chorus is played at its own play and the first one stays played`() {
+        val recalled = SungHeard(sung = 0, occurrence = 1, line = 1, chord = 0)
+        assertTrue(order.isSectionPlayed(section = 1, at = recallStart + 1, sung = recalled))
+        assertTrue(order.isSungLinePlayed(section = 3, line = SungLine(0, 0), at = recallStart + 1, sung = recalled))
+        assertFalse(order.isSungLinePlayed(section = 3, line = SungLine(0, 2), at = recallStart + 1, sung = recalled))
+        assertFalse(order.isSectionPlayed(section = 3, at = recallStart + 1, sung = recalled))
+    }
+
+    @Test
+    fun `a line played again later is not played while its next play is still ahead`() {
+        // The first chorus's lines are its own; the recall's are still ahead while the first is sung.
+        val first = SungHeard(sung = 0, occurrence = 0, line = 2, chord = 0)
+        assertFalse(order.isSungLinePlayed(section = 3, line = SungLine(0, 0), at = chorusStart + 2, sung = first))
+    }
+
+    @Test
+    fun `what the backing never plays is never played`() {
+        assertFalse(order.isSectionPlayed(section = 2, at = heard.lastIndex, sung = null))
+        assertEquals(0, order.indexOf(heard.size))
+        assertEquals(null, order.indexOf(null))
+    }
+}

@@ -1,0 +1,80 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
+import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
+
+/**
+ * Which of the lines of [sections] (laid out by their index) the song's backing has played, so the page can dim them:
+ * a line is played once the loop is past its last bar ([heard], in the order the loop hears them), so a part played
+ * again later (a grid a section repeats, a chorus recalled and sung again) is not played while it is still ahead. A grid
+ * line is heard only at its first place ([gridLinePlacesOf]), and a line sung over a grid at the place of its play
+ * ([sungLinePlacesOf], the n-th place its n-th play); what the backing plays nowhere (plain lyrics, tabs, a recalled
+ * grid) is never played.
+ */
+internal class SongPlayOrder(sections: List<RenderSection>, heard: List<SongHeardBar>) {
+    private val loopLength = heard.size
+    private val lastOfGridLine = heard.withIndex().filter { it.value.sung == null }
+        .associate { (index, bar) -> GridLineKey(bar.environment, bar.line) to index }
+    private val gridLineSections = gridLinePlacesOf(sections).mapValues { it.value.section }
+    private val sungPlays: Map<Pair<Int, Int>, IntRange> = heard.withIndex()
+        .mapNotNull { (index, bar) -> bar.sung?.let { (it to bar.occurrence) to index } }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, indices) -> indices.min()..indices.max() }
+    private val sungLineSections = sungLinePlacesOf(sections).mapValues { (_, places) -> places.map { it.section } }
+    private val sectionLines: Map<Int, List<PlayedLine>> = buildMap<Int, MutableList<PlayedLine>> {
+        gridLineSections.forEach { (key, section) -> if (key in lastOfGridLine) getOrPut(section) { mutableListOf() } += PlayedLine.Grid(key) }
+        sungLineSections.forEach { (line, places) ->
+            places.forEach { section -> if (playOf(line, section) != null) getOrPut(section) { mutableListOf() } += PlayedLine.Sung(line) }
+        }
+    }
+
+    /** The loop's bar [accompanimentBar] (`MetronomeBeat.accompanimentBar`) as an index of the bars heard, or null for none. */
+    fun indexOf(accompanimentBar: Int?): Int? = accompanimentBar?.takeIf { loopLength > 0 }?.mod(loopLength)
+
+    /** Whether the grid line [key] drawn in [section] has been played when the bar of index [at] is heard. */
+    fun isGridLinePlayed(section: Int, key: GridLineKey, at: Int): Boolean =
+        gridLineSections[key] == section && (lastOfGridLine[key] ?: Int.MAX_VALUE) < at
+
+    /**
+     * Whether [line] drawn in [section] has been sung when the bar of index [at] is heard, with [sung] what is heard in it:
+     * its play over, or, while its play is heard, a line before the one followed.
+     */
+    fun isSungLinePlayed(section: Int, line: SungLine, at: Int, sung: SungHeard?): Boolean {
+        val play = playOf(line, section) ?: return false
+        return when {
+            play.second.last < at -> true
+            at in play.second -> sung != null && sung.sung == line.ordinal && sung.occurrence == play.first && line.line < sung.line
+            else -> false
+        }
+    }
+
+    /** Whether every line of [section] the backing plays has been played, a section of none never being played. */
+    fun isSectionPlayed(section: Int, at: Int, sung: SungHeard?): Boolean = sectionLines[section]?.all { line ->
+        when (line) {
+            is PlayedLine.Grid -> isGridLinePlayed(section, line.key, at)
+            is PlayedLine.Sung -> isSungLinePlayed(section, line.line, at, sung)
+        }
+    } == true
+
+    /** The occurrence of [line]'s section the place in [section] draws, and the bars that play of it heard over. */
+    private fun playOf(line: SungLine, section: Int): Pair<Int, IntRange>? {
+        val occurrence = sungLineSections[line]?.indexOf(section)?.takeIf { it >= 0 } ?: return null
+        return sungPlays[line.ordinal to occurrence]?.let { occurrence to it }
+    }
+
+    private sealed interface PlayedLine {
+        data class Grid(val key: GridLineKey) : PlayedLine
+        data class Sung(val line: SungLine) : PlayedLine
+    }
+}

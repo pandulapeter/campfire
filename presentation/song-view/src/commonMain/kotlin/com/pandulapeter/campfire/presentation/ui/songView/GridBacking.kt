@@ -33,6 +33,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * where they are drawn (the play mark, a line's drawing), so a beat or a bar heard recomposes nothing else.
  *
  * @param playStateOf What the play chip of a heading standing for the place it is handed shows (`songSectionPlayStateOf`).
+ * @param heardBars The bars of the song's backing in the order its loop hears them (`SongGridBacking.heard`), by which
+ *   the page dims what it has played ([SongPlayOrder]).
  * @param litBar The bar heard where its grid is written, null while none is (a section sung over the grid included).
  * @param heardBeat The beat of this song heard, null while none is: how far into the lit bar the backing is
  *   ([GridBarProgress]).
@@ -48,6 +50,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 @Stable
 class GridBacking(
     val playStateOf: (place: BackingPlace) -> BackingPlayState,
+    val heardBars: List<SongHeardBar>,
     val litBar: () -> SongHeardBar?,
     val heardBeat: () -> MetronomeBeat?,
     val heardSung: () -> SungHeard?,

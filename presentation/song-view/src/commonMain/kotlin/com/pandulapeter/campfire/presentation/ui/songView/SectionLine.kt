@@ -9,15 +9,35 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 
-/** One line of a section that is no part of a run of tablature or a grid: lyrics, with their chords over them, or a blank. */
+/**
+ * One line of a section that is no part of a run of tablature or a grid: lyrics, with their chords over them, or a blank.
+ * A line sung over a grid is dimmed once the backing has sung it ([LocalSectionPlays]).
+ */
 @Composable
 internal fun SectionLine(
+    item: SectionItem.Line,
+    lyricsStyle: TextStyle,
+    textMeasurements: SongTextMeasurements,
+) {
+    val plays = LocalSectionPlays.current
+    val sung = item.sung
+    if (plays == null || sung == null) {
+        SectionLineContent(item, lyricsStyle, textMeasurements)
+    } else {
+        Box(modifier = Modifier.dimmedOncePlayed { plays.isSungLineDimmed(sung) }) { SectionLineContent(item, lyricsStyle, textMeasurements) }
+    }
+}
+
+@Composable
+private fun SectionLineContent(
     item: SectionItem.Line,
     lyricsStyle: TextStyle,
     textMeasurements: SongTextMeasurements,
