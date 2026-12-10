@@ -973,6 +973,10 @@
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
     <string name="backing_track_fill">Збивка: %1$s</string>
     <string name="backing_track_fill_switch">Збивка в останньому такті частини</string>
+    <string name="backing_track_steps">Кроки</string>
+    <string name="backing_track_every_step">%1$s на кожному кроці</string>
+    <string name="backing_track_every_beat">%1$s на кожній долі</string>
+    <string name="backing_track_clear">Очистити всі кроки</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">Свінг %1$s</string>
     <string name="backing_swing_less">Менше свінгу</string>

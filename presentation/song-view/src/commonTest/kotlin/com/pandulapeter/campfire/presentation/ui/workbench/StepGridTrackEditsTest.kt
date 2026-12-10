@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingRole
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -177,5 +178,63 @@ class StepGridTrackEditsTest {
         assertEquals(100, swingStepped(100, isMore = true))
         assertEquals(0, swingStepped(5, isMore = false))
         assertEquals(0, swingStepped(0, isMore = false))
+    }
+
+    /** A style of [tracks] in [time], each a track's value, or a fill's after `fill `. */
+    private fun styleOf(vararg tracks: String, time: String = "4/4") = ChordProBacking.stylesIn(
+        (
+            listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}") +
+                tracks.map { if (it.startsWith("fill ")) "{x_campfire_fill: ${it.removePrefix("fill ")}}" else "{x_campfire_track: $it}" } +
+                "{x_campfire_end_of_groove}"
+            ).joinToString("\n"),
+    ).single()
+
+    private fun cellsOf(style: BackingStyle, index: Int) = (style.tracks[index].pattern as BackingPattern.Steps).bars
+
+    @Test
+    fun `a value on every step fills each of a track’s bars and on every beat strikes each beat’s first step`() {
+        val style = styleOf("hat: x . . . x . . . | x . . . x . . .", "bass: R . . . 5 . . .")
+        val grid = stepGridOf(style)
+        assertEquals(8, grid.steps)
+        assertEquals(List(2) { List(8) { hit } }, cellsOf(style.withEveryStep(grid, 0, hit, isEveryBeat = false), 0))
+        val onBeats = List(4) { listOf(hit, BackingStep.Rest) }.flatten()
+        assertEquals(List(2) { onBeats }, cellsOf(style.withEveryStep(grid, 0, hit, isEveryBeat = true), 0))
+        assertEquals(listOf(List(4) { listOf(root, BackingStep.Rest) }.flatten()), cellsOf(style.withEveryStep(grid, 1, root, isEveryBeat = true), 1))
+    }
+
+    @Test
+    fun `at triplets every beat is every third step`() {
+        val style = styleOf("hat: x x x x x x x x x x x x")
+        val written = cellsOf(style.withEveryStep(stepGridOf(style), 0, hit, isEveryBeat = true), 0).single()
+        assertEquals(List(12) { if (it % 3 == 0) hit else BackingStep.Rest }, written)
+    }
+
+    @Test
+    fun `every beat is offered only where a beat is several steps`() {
+        assertTrue(canStampEveryBeat(stepGridOf(styleOf("hat: x x x x x x x x"))))
+        assertTrue(canStampEveryBeat(stepGridOf(styleOf("hat: x x x x x x x x x x x x"))))
+        assertTrue(canStampEveryBeat(stepGridOf(styleOf("hat: x x x x x x x x x x x x x x x x"))))
+        assertTrue(canStampEveryBeat(stepGridOf(styleOf("hat: x x x x x x x x x x x x", time = "6/8"))))
+        assertFalse(canStampEveryBeat(stepGridOf(styleOf("hat: x x x x"))))
+        assertFalse(canStampEveryBeat(stepGridOf(styleOf("hat: x x x x x x", time = "6/8"))))
+        assertFalse(canStampEveryBeat(stepGridOf(styleOf("hat: x x x x x x x x x", time = "6/8"))))
+    }
+
+    @Test
+    fun `Clear rests every step keeping the track’s bars and a fill’s one`() {
+        val style = styleOf("snare: x . x . | . x . x", "fill snare: x x x x")
+        val grid = stepGridOf(style)
+        val cleared = style.withEveryStep(grid, 0, BackingStep.Rest, isEveryBeat = false)
+        assertEquals(List(2) { List(grid.steps) { BackingStep.Rest } }, cellsOf(cleared, 0))
+        assertEquals(1, cellsOf(style.withEveryStep(grid, 1, hit, isEveryBeat = false), 1).size)
+        assertTrue(cleared.tracks[1] === style.tracks[1], "Another track was written anew.")
+    }
+
+    @Test
+    fun `a locked track and a track out of range are left as they were`() {
+        val style = styleOf("theremin: x . x .", "kick: x . x .")
+        val grid = stepGridOf(style)
+        assertEquals(style, style.withEveryStep(grid, 0, hit, isEveryBeat = false))
+        assertEquals(style, style.withEveryStep(grid, 5, hit, isEveryBeat = false))
     }
 }

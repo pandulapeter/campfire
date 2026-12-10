@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
@@ -25,7 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
  * are written into the draft's style. A track removed takes its place in the mix with it, so the tracks after it keep
  * their own. Once Remove is pressed the sheet shows the track and its level as they were until it has slid out, every
  * control inert: [index] then names the next track, whose title and mix the sheet would show, or none, which would take
- * the sheet away at once. A track's fill ([withFill]) is a track of its own in the mix: the places after it move with it.
+ * the sheet away at once. Its Steps section writes the value strip's current value for the track ([stamps]) on every
+ * step or beat, or clears it, each one undo step. A track's fill ([withFill]) is a track of its own in the mix: the places after it move with it.
  */
 @Composable
 internal fun BackingTrackSheetHost(
@@ -35,6 +37,7 @@ internal fun BackingTrackSheetHost(
     canRemove: Boolean,
     groove: String,
     player: BackingPlayer,
+    stamps: StepStamps,
     onStyleChanged: (edit: (BackingStyle, StepGrid) -> BackingStyle) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -43,6 +46,7 @@ internal fun BackingTrackSheetHost(
     val track = removed?.first ?: grid.tracks.getOrNull(index) ?: return
     val level = removed?.second ?: trackMix.of(groove).of(track.index)
     val isRemoved = removed != null
+    val stamp = track.takeIf { it.bars != null }?.let(stamps::stampOf)
     BackingTrackSheet(
         title = trackNameOf(track),
         level = level,
@@ -50,6 +54,8 @@ internal fun BackingTrackSheetHost(
         isFill = track.isFill,
         isFillOn = if (track.isFill || track.bars == null) null else style.fillsOf(track.index).isNotEmpty(),
         canRemove = isRemoved || canRemove,
+        stamp = stamp,
+        canStampEveryBeat = canStampEveryBeat(grid),
         onLevelChanged = onLevelChanged@{ changed ->
             if (isRemoved) return@onLevelChanged
             when {
@@ -71,6 +77,16 @@ internal fun BackingTrackSheetHost(
                 with(groove) { if (isOn) withTrackInserted(track.index + 1) else fills.asReversed().fold(this) { mix, fill -> mix.withoutTrack(fill) } }
             }
             onStyleChanged { current, currentGrid -> current.withFill(currentGrid, track.index, isOn) }
+        },
+        onStepsFilled = onStepsFilled@{ isEveryBeat ->
+            if (isRemoved || stamp == null) return@onStepsFilled
+            println(if (isEveryBeat) "Backing track steps filled: every beat" else "Backing track steps filled: every step")
+            onStyleChanged { current, currentGrid -> current.withEveryStep(currentGrid, track.index, stamp, isEveryBeat) }
+        },
+        onStepsCleared = onStepsCleared@{
+            if (isRemoved) return@onStepsCleared
+            println("Backing track steps cleared")
+            onStyleChanged { current, currentGrid -> current.withEveryStep(currentGrid, track.index, BackingStep.Rest, isEveryBeat = false) }
         },
         onRemove = onRemove@{
             if (isRemoved) return@onRemove

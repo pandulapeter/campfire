@@ -972,6 +972,10 @@
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
     <string name="backing_track_fill">מילוי: %1$s</string>
     <string name="backing_track_fill_switch">מילוי בתיבה האחרונה של קטע</string>
+    <string name="backing_track_steps">צעדים</string>
+    <string name="backing_track_every_step">%1$s בכל צעד</string>
+    <string name="backing_track_every_beat">%1$s בכל פעמה</string>
+    <string name="backing_track_clear">ניקוי כל הצעדים</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">סווינג %1$s</string>
     <string name="backing_swing_less">פחות סווינג</string>

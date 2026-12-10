@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill_switch
@@ -47,7 +48,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 
 /**
  * What a track's head opens: its Volume section, mute, solo, and the level (the session's, heard from the next beat and
- * never written), then the instrument it plays on (written into the draft's style) and its fill's switch, with Remove in
+ * never written), its Steps section ([TrackStepActions], each action closing the sheet so that its result is seen in the
+ * grid at once), then the instrument it plays on (written into the draft's style) and its fill's switch, with Remove in
  * the header where the style keeps another track. Nothing to save: every change is made as it is picked, so the close
  * button only closes it.
  *
@@ -55,6 +57,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
  *   choices is until one is picked. Its choices are kept for that one, so that a mistyped header stays fixable.
  * @param isFillOn Whether the track has a fill ([withFill]), or null where it can have none: a fill, which plays its
  *   track's instrument and so offers no instrument either, and a track the grid cannot edit.
+ * @param stamp The track's current value, the value strip's, or null for a track the grid cannot edit, which has no
+ *   Steps section.
  */
 @Composable
 internal fun BackingTrackSheet(
@@ -64,9 +68,13 @@ internal fun BackingTrackSheet(
     isFill: Boolean,
     isFillOn: Boolean?,
     canRemove: Boolean,
+    stamp: BackingStep?,
+    canStampEveryBeat: Boolean,
     onLevelChanged: (BackingTrackLevel) -> Unit,
     onInstrumentPicked: (BackingInstrument) -> Unit,
     onFillChanged: (Boolean) -> Unit,
+    onStepsFilled: (isEveryBeat: Boolean) -> Unit,
+    onStepsCleared: () -> Unit,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
@@ -81,6 +89,7 @@ internal fun BackingTrackSheet(
     onDismiss = onDismiss,
 ) { contentPadding ->
     CountAsOverlay()
+    val sheet = this
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
@@ -108,6 +117,21 @@ internal fun BackingTrackSheet(
                 volume = level.volume,
                 onVolumeChanged = { onLevelChanged(level.copy(volume = it)) },
                 label = levelLabel,
+            )
+        }
+        if (stamp != null) {
+            TrackStepActions(
+                stamp = stamp,
+                isDrum = instrument?.isDrum == true,
+                canStampEveryBeat = canStampEveryBeat,
+                onFilled = { isEveryBeat ->
+                    onStepsFilled(isEveryBeat)
+                    sheet.close()
+                },
+                onCleared = {
+                    onStepsCleared()
+                    sheet.close()
+                },
             )
         }
         if (!isFill) {

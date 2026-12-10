@@ -93,7 +93,10 @@ going to the field holding it, so a header line or a groove lands where it belon
   the default text size, wider with a larger one (at most 112 dp, `trackHeadWidthOf`), two lines at most, broken only
   between words: a word wider than the head puts the name on one line, cut short; a row grows taller at a large text
   size. It opens the track's sheet (`BackingTrackSheet`,
-  nothing to save): Volume (mute, solo, a Level slider), the instrument, and Remove while another track is left.
+  nothing to save): Volume (mute, solo, a Level slider), Steps (`TrackStepActions`: the track's current value, the
+  strip's, on every step or, where a beat is several steps, on every beat with rests between, and Clear, each one undo
+  step closing the sheet; breadcrumbs `Backing track steps filled: every step` / `every beat`, `Backing track steps
+  cleared`), the instrument, and Remove while another track is left.
 - **Mute, solo, and volume are the session's** (`BackingPlayer.trackMix`), never written: the format has no per-track
   level, and the mix kept is the per-device one by kind. Heard from the next beat; a head the mix silences is faded, and
   a screen reader hears it muted, soloed, or not heard.

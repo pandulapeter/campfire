@@ -107,3 +107,24 @@ internal fun BackingStyle.withPatternBars(grid: StepGrid, bars: Int) = copy(
         track.copy(pattern = BackingPattern.Steps(List(bars) { bar -> pattern.bars[bar % pattern.bars.size] }))
     },
 )
+
+/**
+ * [style] with the track at [index] holding [stamp] on every step of each of its bars, or only on each beat's first
+ * step with rests between ([isEveryBeat]: the beats the grid shades, `grid.steps / grid.beats` steps each), written at
+ * [grid]'s resolution, its own number of bars kept (a fill's one), every other track as it was. Between the beats a
+ * melodic track rests too, a struck value rather than a held one, so that what is written reads as the cells show it.
+ * [stamp] a rest clears it. Unchanged where the grid cannot edit the track.
+ */
+internal fun BackingStyle.withEveryStep(grid: StepGrid, index: Int, stamp: BackingStep, isEveryBeat: Boolean): BackingStyle {
+    val bars = grid.tracks.getOrNull(index)?.bars ?: return this
+    val stepsPerBeat = maxOf(1, grid.steps / maxOf(1, grid.beats))
+    val written = bars.map { cells -> List(cells.size) { step -> if (!isEveryBeat || step % stepsPerBeat == 0) stamp else BackingStep.Rest } }
+    return copy(tracks = tracks.mapIndexed { trackIndex, track -> if (trackIndex == index) track.copy(pattern = BackingPattern.Steps(written)) else track })
+}
+
+/**
+ * Whether "on every beat" differs from "on every step" on [grid]: a beat (the bar's [StepGrid.beats], the meter's counted
+ * beat, as the cells are shaded and the click counts) holds a whole number of steps, more than one. Not at quarters in
+ * 4/4, nor at eighths in 6/8 (a step a beat), nor at 6/8's triplets, nine steps for six beats.
+ */
+internal fun canStampEveryBeat(grid: StepGrid) = grid.beats > 0 && grid.steps % grid.beats == 0 && grid.steps / grid.beats > 1

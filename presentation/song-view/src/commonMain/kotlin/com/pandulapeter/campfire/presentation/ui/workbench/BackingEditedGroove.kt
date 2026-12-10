@@ -57,6 +57,7 @@ internal fun BackingEditedGroove(
             canRemove = style.tracks.size > 1,
             groove = style.name,
             player = session.player,
+            stamps = stamps,
             onStyleChanged = { edit -> edits.changeStyle(edit = edit) },
             onDismiss = { openedTrack = null },
         )

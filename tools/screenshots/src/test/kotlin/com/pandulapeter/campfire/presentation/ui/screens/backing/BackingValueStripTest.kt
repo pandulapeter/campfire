@@ -15,18 +15,24 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_step_chord
+import com.pandulapeter.campfire.presentation.resources.backing_add_track
+import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
+import com.pandulapeter.campfire.presentation.resources.backing_step_chord
 import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
 import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
+import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_hold
 import com.pandulapeter.campfire.presentation.resources.backing_step_muted_stroke
 import com.pandulapeter.campfire.presentation.resources.backing_step_octave
@@ -36,6 +42,12 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_set
 import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_step_upstroke
+import com.pandulapeter.campfire.presentation.resources.backing_steps_eighths
+import com.pandulapeter.campfire.presentation.resources.backing_steps_per_beat
+import com.pandulapeter.campfire.presentation.resources.backing_track_clear
+import com.pandulapeter.campfire.presentation.resources.backing_track_every_beat
+import com.pandulapeter.campfire.presentation.resources.backing_track_every_step
+import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
@@ -45,6 +57,7 @@ import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,6 +129,56 @@ internal class BackingValueStripTest {
         assertTrue(rest.left > hold.left, "The strip's first segment is not on the right.")
         val bass = { number: Int -> step(string(Res.string.instrument_bass), number) }
         assertTrue(onNode(bass(1)).getBoundsInRoot().right <= onNode(bass(2)).getBoundsInRoot().left, "Step 1 is not left of step 2.")
+    }
+
+    @Test
+    fun `a track’s sheet puts its value on every beat or every step and clears it`() = runAppTest {
+        openBacking()
+        val pill = SemanticsMatcher("picks the steps per beat") { node ->
+            node.config.getOrNull(SemanticsActions.OnClick)?.label == string(Res.string.backing_steps_per_beat)
+        }
+        val kick = string(Res.string.backing_kick)
+        val hitName = string(Res.string.backing_step_choice, string(Res.string.backing_step_hit), "x")
+        val everyBeat = hasText(string(Res.string.backing_track_every_beat, hitName)) and hasClickAction()
+        val everyStep = hasText(string(Res.string.backing_track_every_step, hitName)) and hasClickAction()
+        tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
+        tap(hasText(kick) and hasClickAction())
+        openSheet(kick)
+        onNode(everyStep).assertExists("The kick's sheet offers no value on every step at quarters.")
+        assertTrue(onAllNodes(everyBeat).fetchSemanticsNodes().isEmpty(), "Every beat is offered where a beat is one step.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(everyStep).fetchSemanticsNodes().isEmpty() }
+
+        onNode(pill).performScrollTo()
+        tap(pill)
+        tap(hasText(string(Res.string.backing_steps_eighths)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        val cell = { number: Int -> step(kick, number) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(cell(8)).fetchSemanticsNodes().isNotEmpty() }
+        openSheet(kick)
+        tapScrolledTo(everyBeat)
+        val hit = string(Res.string.backing_step_hit)
+        val rest = string(Res.string.backing_step_rest)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(everyBeat).fetchSemanticsNodes().isEmpty() && stateOf(cell(1)) == hit }
+        assertEquals(List(4) { listOf(hit, rest) }.flatten(), (1..8).map { stateOf(cell(it)) })
+
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (1..8).all { stateOf(cell(it)) == rest } }
+
+        openSheet(kick)
+        tapScrolledTo(everyStep)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (1..8).all { stateOf(cell(it)) == hit } }
+        openSheet(kick)
+        tapScrolledTo(hasText(string(Res.string.backing_track_clear)) and hasClickAction())
+        // The track's tokens are aligned with the others', so the line is matched without its spacing.
+        waitForLibrary { storedBackingDraft()?.lines()?.any { it.replace(" ", "") == "{x_campfire_track:kick:........}" } == true }
+    }
+
+    private fun AppTestScope.openSheet(track: String) {
+        val label = string(Res.string.backing_track_settings)
+        val head = hasText(track) and SemanticsMatcher("opens a track's sheet") { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label }
+        onNode(head).performScrollTo()
+        tap(head)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_track_clear))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.step(track: String, number: Int) =

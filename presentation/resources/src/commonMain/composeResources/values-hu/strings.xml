@@ -928,6 +928,10 @@
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
     <string name="backing_track_fill">Átvezetés: %1$s</string>
     <string name="backing_track_fill_switch">Átvezetés egy szakasz utolsó ütemében</string>
+    <string name="backing_track_steps">Lépések</string>
+    <string name="backing_track_every_step">%1$s minden lépésre</string>
+    <string name="backing_track_every_beat">%1$s minden ütésre</string>
+    <string name="backing_track_clear">Minden lépés törlése</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">Swing %1$s</string>
     <string name="backing_swing_less">Kevesebb swing</string>
