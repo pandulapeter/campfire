@@ -55,4 +55,19 @@ class SongSungLinesTest {
         assertEquals(0.0, beatFractionOf(0, beats = 0))
         assertEquals(true, beatFractionOf(5, beats = 4) < 1.0)
     }
+
+    @Test
+    fun `a section’s pickup is lit over the end of the play before it and the rest over its own play`() {
+        val text = listOf(
+            "{start_of_grid: Riff}", "| G . . . | . . D . G . D . |", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: Riff}", "She [D]was a [G]fast [D]machine [G]now", "{end_of_verse}",
+        ).joinToString("\n")
+        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList())!!
+        fun heardAt(loopBar: Int, beat: Int) = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))
+        assertNull(heardAt(loopBar = 1, beat = 2), "the riff’s own chords before the pickup light nothing sung")
+        val pickup = heardAt(loopBar = 1, beat = 3)
+        assertEquals(SungHeard(sung = 0, occurrence = 0, line = 0, chord = 0), pickup?.copy(words = null))
+        assertEquals("was a ", pickup?.words?.rangeOn(0, "She was a fast machine now".length)?.let("She was a fast machine now"::substring))
+        assertEquals(SungHeard(sung = 0, occurrence = 0, line = 0, chord = 1), heardAt(loopBar = 2, beat = 0)?.copy(words = null))
+    }
 }

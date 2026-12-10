@@ -55,16 +55,33 @@ data class SungWords(val from: SungWordPlace, val until: SungWordPlace?, val col
  * heard, so the words run on past it to the next chord that starts later.
  */
 internal fun sungWordsOf(lines: List<ChordProLine>, bars: SungBars): List<SungWords> {
-    fun chordOf(line: Int, chord: Int) = (lines.getOrNull(line) as? ChordProLine.Lyrics)?.chords?.getOrNull(chord)
-    fun placeOf(line: Int, chord: Int) = SungWordPlace(line = line, chord = chord, position = chordOf(line, chord)?.position ?: 0)
     val chords = bars.chords
     val words = arrayOfNulls<SungWords>(chords.size)
     var next: SungWordPlace? = null
     for (index in chords.indices.reversed()) {
         val chord = chords[index]
-        val place = placeOf(chord.line, chord.chord)
-        words[index] = SungWords(from = place, until = next, color = chordOf(chord.line, chord.chord)?.color)
+        val place = lines.placeOf(chord.line, chord.chord)
+        words[index] = SungWords(from = place, until = next, color = lines.chordOf(chord.line, chord.chord)?.color)
         if (chords.getOrNull(index - 1)?.from != chord.from) next = place
     }
     return words.map { it!! }
 }
+
+/**
+ * The words of each of [bars]' pickups ([SungBars.pickups], in order): from it to the next pickup, the last one's up to
+ * the first chord its play sounds.
+ */
+internal fun pickupWordsOf(lines: List<ChordProLine>, bars: SungBars): List<SungWords> {
+    val next = bars.chords.firstOrNull()?.let { lines.placeOf(it.line, it.chord) }
+    return bars.pickups.mapIndexed { index, pickup ->
+        SungWords(
+            from = lines.placeOf(pickup.line, pickup.chord),
+            until = bars.pickups.getOrNull(index + 1)?.let { lines.placeOf(it.line, it.chord) } ?: next,
+            color = lines.chordOf(pickup.line, pickup.chord)?.color,
+        )
+    }
+}
+
+private fun List<ChordProLine>.chordOf(line: Int, chord: Int) = (getOrNull(line) as? ChordProLine.Lyrics)?.chords?.getOrNull(chord)
+
+private fun List<ChordProLine>.placeOf(line: Int, chord: Int) = SungWordPlace(line = line, chord = chord, position = chordOf(line, chord)?.position ?: 0)

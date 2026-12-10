@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridPlayback.MAX_BARS
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -135,5 +136,21 @@ class ChordProPlaysTest {
             "", "{start_of_chorus}", "[G]One [C]two", "{end_of_chorus}",
         )
         assertEquals(listOf(0 to null, 1 to 0), plays.named())
+    }
+
+    @Test
+    fun `a song of parts written once plays each where it is sung and lights its verses from their pickups`() {
+        val song = ChordProParser.parse(ShookSong.text)
+        val plays = ChordProPlays.playsOf(song)
+        val sections = song.blocks.filterIsInstance<ChordProBlock.Section>().filter { it.sungOver != null }
+        assertEquals(listOf(0 to null, 1 to null, 1 to 0, 1 to 1, 1 to 2, 2 to 3, 3 to 4), plays.named())
+        assertEquals(listOf(8, 8, 4, 4, 4, 4, 8), plays.map { it.bars.size })
+        assertEquals(listOf(1, 1, 1, 1, 2), plays.drop(2).map { it.times })
+        assertEquals(listOf(false, false, false, true, true), sections.map { it.sungOver?.isImplicit })
+        assertEquals(listOf("Pre-chorus", "Chorus"), sections.drop(3).map { it.sungOver?.name })
+        val matched = sections.map { section -> ChordProSungBars.of(section.lines, plays.first { it.sung == section.sungOver?.ordinal }.bars) }
+        assertEquals(listOf(listOf("D"), listOf("D"), listOf("D"), listOf("D"), emptyList()), matched.map { bars -> bars?.pickups?.map { it.name } })
+        val tail = ChordProSungBars.pickupsHeard(matched.first()!!.pickups, plays[1].bars)
+        assertEquals(listOf(SungBarPosition(7, 0.75)), tail?.map { it.from })
     }
 }

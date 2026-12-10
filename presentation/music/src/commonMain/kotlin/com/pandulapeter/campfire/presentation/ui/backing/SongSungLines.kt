@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungBars
 import com.pandulapeter.campfire.chordpro.grid.SongPlay
 import com.pandulapeter.campfire.chordpro.grid.SungBarPosition
 import com.pandulapeter.campfire.chordpro.grid.SungBars
+import com.pandulapeter.campfire.chordpro.grid.SungChord
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 
@@ -29,16 +30,24 @@ data class SungHeard(val sung: Int, val occurrence: Int, val line: Int, val chor
 
 /**
  * Each lyric section sung over a grid of a song matched to its grid's bars ([ChordProSungBars.of]), by its ordinal, with
- * the words of each of its chords ([sungWordsOf]).
+ * the words of each of its chords ([sungWordsOf]), and the pickups of each play that has some where the play before it
+ * sounds them ([pickups], by that play: [SungPlayKey]).
  */
 @Immutable
-class SongSungLines(private val bars: Map<Int, SungBars>, private val words: Map<Int, List<SungWords>> = emptyMap()) {
+class SongSungLines(
+    private val bars: Map<Int, SungBars>,
+    private val words: Map<Int, List<SungWords>> = emptyMap(),
+    private val pickups: Map<SungPlayKey, SungPickupsHeard> = emptyMap(),
+) {
 
     /**
      * What is heard at [fraction] of the bar [heard], or null where it is no section's sung over a grid. Between two
-     * chords, in a silence the grid holds, the line of the chord before is still the one followed.
+     * chords, in a silence the grid holds, the line of the chord before is still the one followed. The pickups of the
+     * next section heard over the end of this play are that section's ([ChordProSungBars.pickupsHeard]), so the page
+     * moves on to it as they are sung.
      */
     fun heardAt(heard: SongHeardBar, fraction: Double): SungHeard? {
+        pickupHeardAt(heard, fraction)?.let { return it }
         val sung = heard.sung ?: return null
         val matched = bars[sung] ?: return SungHeard(sung = sung, occurrence = heard.occurrence, line = 0, chord = null)
         val position = SungBarPosition(heard.index, fraction)
@@ -48,12 +57,21 @@ class SongSungLines(private val bars: Map<Int, SungBars>, private val words: Map
         return SungHeard(sung = sung, occurrence = heard.occurrence, line = line, chord = chord?.chord, words = words[sung]?.getOrNull(index))
     }
 
+    private fun pickupHeardAt(heard: SongHeardBar, fraction: Double): SungHeard? {
+        val next = pickups[SungPlayKey(heard.environment, heard.sung, heard.occurrence)] ?: return null
+        val position = SungBarPosition(heard.index, fraction)
+        val index = next.chords.indexOfFirst { position >= it.from && position < it.until }.takeIf { it >= 0 } ?: return null
+        val chord = next.chords[index]
+        return SungHeard(sung = next.sung, occurrence = next.occurrence, line = chord.line, chord = chord.chord, words = next.words.getOrNull(index))
+    }
+
     companion object {
 
         /**
          * The sections of [song] sung over a grid, each by its directive's ordinal, matched to the grid its [plays] name:
          * the lines of every piece of the section as written, in order (a recalled chorus draws its copies, which are
-         * these). A section whose chords do not match is left out.
+         * these). A section whose chords do not match is left out; a play whose section has pickups lights them over the
+         * end of the play before it, where that sounds them.
          */
         fun of(song: ChordProSong, plays: List<SongPlay>): SongSungLines {
             val lines = song.blocks.filterIsInstance<ChordProBlock.Section>()
@@ -63,13 +81,35 @@ class SongSungLines(private val bars: Map<Int, SungBars>, private val words: Map
             val matched = bars.mapNotNull { (sung, played) ->
                 lines[sung]?.flatten()?.let { sectionLines -> ChordProSungBars.of(sectionLines, played)?.let { sung to (sectionLines to it) } }
             }.toMap()
+            val seen = mutableMapOf<Int, Int>()
+            val occurrences = plays.map { play -> play.sung?.let { sung -> seen.getOrElse(sung) { 0 }.also { seen[sung] = it + 1 } } ?: 0 }
+            val pickups = plays.indices.drop(1).mapNotNull { index ->
+                val sung = plays[index].sung ?: return@mapNotNull null
+                val (sectionLines, sungBars) = matched[sung]?.takeIf { it.second.pickups.isNotEmpty() } ?: return@mapNotNull null
+                val before = plays[index - 1]
+                val chords = ChordProSungBars.pickupsHeard(sungBars.pickups, before.bars) ?: return@mapNotNull null
+                SungPlayKey(before.grid.environment, before.sung, occurrences[index - 1]) to
+                    SungPickupsHeard(sung = sung, occurrence = occurrences[index], chords = chords, words = pickupWordsOf(sectionLines, sungBars))
+            }.toMap()
             return SongSungLines(
                 bars = matched.mapValues { it.value.second },
                 words = matched.mapValues { (_, match) -> sungWordsOf(match.first, match.second) },
+                pickups = pickups,
             )
         }
     }
 }
+
+/** A play as [SongHeardBar] names its bars: its grid's [environment], its section's [sung], and its [occurrence]. */
+@Immutable
+data class SungPlayKey(val environment: Int, val sung: Int?, val occurrence: Int)
+
+/**
+ * The pickups of the section [sung] (its play [occurrence]) heard over the end of the play before it: each one's
+ * [chords] in that play's bars ([ChordProSungBars.pickupsHeard]), and its [words].
+ */
+@Immutable
+data class SungPickupsHeard(val sung: Int, val occurrence: Int, val chords: List<SungChord>, val words: List<SungWords>)
 
 /**
  * How far into its bar the beat [beatIndex] of a bar of [beats] beats is heard, from 0 to under 1: where in a bar a chord

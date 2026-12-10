@@ -32,8 +32,18 @@ public data class SungChord(
     val until: SungBarPosition,
 )
 
-/** Which chord over a sung section's lyrics is heard when, as [ChordProSungBars.of] matches them. */
-public data class SungBars(val chords: List<SungChord>) {
+/**
+ * A chord over a sung section's lyrics that its play does not open with ([SungBars.pickups]): the section's line [line]
+ * and its chord [chord] as [SungChord] counts them, named [name].
+ */
+public data class SungPickup(val line: Int, val chord: Int, val name: String)
+
+/**
+ * Which chord over a sung section's lyrics is heard when, as [ChordProSungBars.of] matches them, and the [pickups]
+ * written before the first chord its play opens with, which only the play before it can sound
+ * ([ChordProSungBars.pickupsHeard]).
+ */
+public data class SungBars(val chords: List<SungChord>, val pickups: List<SungPickup> = emptyList()) {
 
     /** The chord heard at [fraction] of the play's heard bar [bar], or null where none of the lyrics' is. */
     public fun chordAt(bar: Int, fraction: Double = 0.0): SungChord? {
@@ -59,6 +69,11 @@ public data class SungBars(val chords: List<SungChord>) {
  * A grid's last change, struck after the downbeat of its last bar, may be left unwritten over the lyrics: a turnaround
  * into what follows, which songs write over the next section's first word. It is lit nowhere, the chord before ending
  * where it starts. A whole bar is never one, so `| C | G |` is no grid for a line sung over C alone.
+ *
+ * That first word's chords are the section's pickups: where its chords do not match as written, those before its first
+ * chord of the name its play opens with, on that chord's line, may be left unmatched, the rest then matching as above.
+ * A line of its own before it is a part of the song, never a pickup. They are sung over the end of the play before
+ * ([pickupsHeard]), or lit nowhere.
  */
 public object ChordProSungBars {
 
@@ -69,28 +84,57 @@ public object ChordProSungBars {
      * part of [bars] (a play's heard bars, every pass of it) it is heard over, or null where the two do not match one to
      * one, a turnaround ending the grid aside. A run of one chord written as often as the grid writes it pairs each with its
      * own; one the grid states more often is first cut where a lyric line starts again on it; otherwise each chord takes
-     * the whole run (or piece).
+     * the whole run (or piece). Where they do not, the chords before the first of the name the play opens with are
+     * tried as pickups ([SungBars.pickups]).
      */
     public fun of(lines: List<ChordProLine>, bars: List<GridPlayedBar>): SungBars? {
-        val sung = mergedRuns(lyricChordsOf(lines)) { it.name }
-        val heard = mergedRuns(changesOf(bars)) { it.name }.let { runs ->
+        val written = lyricChordsOf(lines)
+        val changes = changesOf(bars)
+        matched(written, changes, bars)?.let { return SungBars(it) }
+        val opening = changes.firstOrNull()?.name ?: return null
+        val pickupCount = written.indexOfFirst { it.name == opening }.takeIf { it > 0 && written.first().line == written[it].line } ?: return null
+        val chords = matched(written.subList(pickupCount, written.size), changes, bars) ?: return null
+        return SungBars(chords, pickups = written.subList(0, pickupCount).map { SungPickup(line = it.line, chord = it.chord, name = it.name) })
+    }
+
+    /**
+     * Where each of [pickups] ([SungBars.pickups]) is heard over [bars], the play before its section's: over that play's
+     * last changes, where they are the pickups' names in order (neighbours of one name merged on both sides), each struck
+     * in its last bar, and each pickup until the next or the play's end. Null where they are not, the pickups then lit
+     * nowhere.
+     */
+    public fun pickupsHeard(pickups: List<SungPickup>, bars: List<GridPlayedBar>): List<SungChord>? {
+        val sung = mergedRuns(pickups) { it.name }
+        val heard = mergedRuns(changesOf(bars)) { it.name }.takeLast(sung.size)
+        if (sung.isEmpty() || heard.size != sung.size) return null
+        if (sung.indices.any { sung[it].first().name != heard[it].first().name } || heard.first().first().from.bar != bars.lastIndex) return null
+        return sung.indices.flatMap { index ->
+            val from = heard[index].first().from
+            val until = heard[index].last().until
+            sung[index].map { SungChord(line = it.line, chord = it.chord, from = from, until = until) }
+        }
+    }
+
+    /** Each of [written] with the part of [changes] (of [bars]) it is heard over, or null where they do not match ([of]). */
+    private fun matched(written: List<WrittenChord>, changes: List<Change>, bars: List<GridPlayedBar>): List<SungChord>? {
+        val sung = mergedRuns(written) { it.name }
+        val heard = mergedRuns(changes) { it.name }.let { runs ->
             if (runs.size == sung.size + 1 && runs.last().isTurnaroundOf(bars)) runs.dropLast(1) else runs
         }
         if (sung.isEmpty() || sung.size != heard.size || sung.indices.any { sung[it].first().name != heard[it].first().name }) return null
-        val chords = sung.indices.flatMap { index ->
-            val written = sung[index]
-            val changes = heard[index]
-            if (written.size == changes.size) {
-                written.zip(changes) { chord, change -> chord.heardOver(listOf(change)) }
+        return sung.indices.flatMap { index ->
+            val writtenRun = sung[index]
+            val changeRun = heard[index]
+            if (writtenRun.size == changeRun.size) {
+                writtenRun.zip(changeRun) { chord, change -> chord.heardOver(listOf(change)) }
             } else {
-                piecesOf(written, changes).flatMap { (chords, pieceChanges) ->
+                piecesOf(writtenRun, changeRun).flatMap { (chords, pieceChanges) ->
                     chords.mapIndexed { position, chord ->
                         chord.heardOver(if (chords.size == pieceChanges.size) listOf(pieceChanges[position]) else pieceChanges)
                     }
                 }
             }
         }
-        return SungBars(chords)
     }
 
     /** Whether the chords of [lines] are the chord changes of [bars] ([of]): a grid the section can be sung over. */

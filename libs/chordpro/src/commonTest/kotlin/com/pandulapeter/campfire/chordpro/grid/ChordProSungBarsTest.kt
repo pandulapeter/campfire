@@ -122,4 +122,29 @@ class ChordProSungBarsTest {
         assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One"))
         assertNull(sungBars("{start_of_grid: A}\n| C | G . . D | C |\n{end_of_grid}\n\n{x_campfire_over: A}\n[C]One [G]two [C]three"))
     }
+
+    @Test
+    fun `chords before the first of the name the play opens with are pickups where the section matches only without them`() {
+        val bars = sungBars("{start_of_grid: A}\n| G | C | G . D . |\n{end_of_grid}\n\n{x_campfire_over: A}\nShe [D]was a [G]fast [C]machine [G]now")
+        assertEquals(listOf(SungPickup(line = 0, chord = 0, name = "D")), bars?.pickups)
+        assertEquals(listOf(listOf(0, 1, 0, 1), listOf(0, 2, 1, 2), listOf(0, 3, 2, 2)), bars?.chords?.map { it.named() })
+        assertEquals(emptyList(), sungBars("{start_of_grid: A}\n| D | G |\n{end_of_grid}\n\n{x_campfire_over: A}\n[D]One [G]two")?.pickups)
+        assertNull(sungBars("{start_of_grid: A}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: A}\n[D]One [E]two [G]three [C]four [D]five"))
+        assertNull(sungBars("{start_of_grid: A}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: A}\n[D]One [C]two"))
+        assertNull(sungBars("{start_of_grid: A}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: A}\n[D]One\n[G]two [C]three"))
+    }
+
+    @Test
+    fun `pickups are heard over the last changes of the play before where they lie in its last bar`() {
+        val pickups = listOf(SungPickup(line = 0, chord = 0, name = "D"))
+        val before = ChordProGrids.gridsOf(ChordProParser.parse("{start_of_grid}\n| G | . . D . G . D . |\n{end_of_grid}")).single().bars
+        val heard = ChordProSungBars.pickupsHeard(pickups, before)
+        assertEquals(listOf(SungChord(line = 0, chord = 0, from = SungBarPosition(1, 0.75), until = SungBarPosition(2, 0.0))), heard)
+        val twoPickups = listOf(SungPickup(0, 0, "G"), SungPickup(0, 1, "D"))
+        assertEquals(listOf(SungBarPosition(1, 0.5), SungBarPosition(1, 0.75)), ChordProSungBars.pickupsHeard(twoPickups, before)?.map { it.from })
+        val earlier = ChordProGrids.gridsOf(ChordProParser.parse("{start_of_grid}\n| D | G |\n{end_of_grid}")).single().bars
+        assertNull(ChordProSungBars.pickupsHeard(pickups, earlier))
+        val held = ChordProGrids.gridsOf(ChordProParser.parse("{start_of_grid}\n| D | D |\n{end_of_grid}")).single().bars
+        assertNull(ChordProSungBars.pickupsHeard(pickups, held))
+    }
 }
