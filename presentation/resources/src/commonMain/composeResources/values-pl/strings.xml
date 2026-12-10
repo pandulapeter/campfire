@@ -1363,6 +1363,11 @@
     <string name="song_details_auto_scroll_taken_by_backing">Bez przewijania, gdy gra akompaniament: piosenka podąża za nim</string>
     <string name="song_details_auto_scroll_pause">Zatrzymaj przewijanie</string>
     <string name="song_details_auto_scroll_speed">Szybkość przewijania</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Przewijanie zacznie się za %1$d sekundę</item>
+        <item quantity="few">Przewijanie zacznie się za %1$d sekundy</item>
+        <item quantity="other">Przewijanie zacznie się za %1$d sekund</item>
+    </plurals>
     <string name="song_layout_title">Jaki układ piosenek wybierasz?</string>
     <string name="song_layout_message">Wybierz, jak piosenka ma wypełniać ekran podczas grania.</string>
     <string name="song_preference_change_hint">Dotyczy to każdej piosenki. Możesz to zmienić w każdej chwili w Preferencjach, w Ustawieniach lub w menu dowolnej piosenki.</string>

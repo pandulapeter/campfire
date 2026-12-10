@@ -57,10 +57,18 @@ internal class SongAutoScroller(
             to = readingLineAt(scrollState.maxValue).toFloat(),
             secondsPerLine = secondsPerLine,
         )
-        val leadIn = leadInPlayed?.takeIf { scrollState.value == 0 }?.let { played ->
-            (currentTrack.leadInSeconds(readingLineAt(0).toFloat(), secondsPerLine) - secondsAt(played, speedPercent)).coerceAtLeast(0.0)
-        } ?: 0.0
-        return leadIn + scrolling
+        return (leadInRemainingSeconds(speedPercent) ?: 0.0) + scrolling
+    }
+
+    /**
+     * How long the lead-in being played at [speedPercent] holds the song still before it starts moving: null where none
+     * is being played. It reads the lead-in every frame, so it is to be read through a derived state that rounds it.
+     */
+    fun leadInRemainingSeconds(speedPercent: Int): Double? {
+        val currentTrack = track ?: return null
+        val played = leadInPlayed?.takeIf { scrollState.value == 0 } ?: return null
+        val secondsPerLine = secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent)
+        return (currentTrack.leadInSeconds(readingLineAt(0).toFloat(), secondsPerLine) - secondsAt(played, speedPercent)).coerceAtLeast(0.0)
     }
 
     /**

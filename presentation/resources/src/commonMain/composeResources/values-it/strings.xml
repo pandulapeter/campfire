@@ -1324,6 +1324,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">Niente scorrimento mentre suona un accompagnamento: la canzone lo segue</string>
     <string name="song_details_auto_scroll_pause">Ferma lo scorrimento</string>
     <string name="song_details_auto_scroll_speed">Velocità di scorrimento</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Lo scorrimento inizia tra %1$d secondo</item>
+        <item quantity="other">Lo scorrimento inizia tra %1$d secondi</item>
+    </plurals>
     <string name="song_layout_title">Come vuoi vedere le canzoni?</string>
     <string name="song_layout_message">Scegli come una canzone riempie lo schermo mentre la suoni.</string>
     <string name="song_preference_change_hint">Vale per tutte le canzoni. Puoi cambiarlo quando vuoi nelle Preferenze, dalle Impostazioni o dal menu di qualsiasi canzone.</string>

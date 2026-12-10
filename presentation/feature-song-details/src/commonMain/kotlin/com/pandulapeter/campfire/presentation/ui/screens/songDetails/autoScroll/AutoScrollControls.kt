@@ -42,19 +42,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.ChordProDuration
+import com.pandulapeter.campfire.presentation.localization.plainPluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_lead_in
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_speed
@@ -70,7 +75,7 @@ import kotlin.time.Duration.Companion.seconds
  * a line: the button that plays and stops it just above the next button, one cluster with it, disabled while there is
  * nothing left to play, so that reaching the end moves nothing, and only while
  * it plays, growing up out of that button, how long the song has left and above that the slider of its speed, faster
- * downwards, the way the song moves. Paused, nothing but the button is in the column: a countdown standing still and a
+ * downwards, the way the song moves, topped while its lead-in holds it still by the seconds until it moves. Paused, nothing but the button is in the column: a countdown standing still and a
  * slider by the edge would only be read as a scrollbar.
  *
  * @param contentPadding Where the step buttons are: their top, their end, and their bottom.
@@ -86,6 +91,10 @@ internal fun BoxScope.AutoScrollControls(
     // a nudge, a fold, and the speed being dragged all move it, as playing does.
     val remainingSeconds = remember(scroller) {
         derivedStateOf { scroller?.remainingSeconds(autoScrolling.speed)?.let { ceil(it).toInt() } }
+    }
+    // Whole seconds rounded up, so that the last one shown is 1 and the lead-in's end, at 0, takes the countdown away.
+    val leadInSeconds = remember(scroller) {
+        derivedStateOf { scroller?.leadInRemainingSeconds(autoScrolling.speed)?.let { ceil(it).toInt() }?.takeIf { it > 0 } }
     }
     val isPlaying = isVisible && autoScrolling.isPlaying
     Column(
@@ -112,6 +121,7 @@ internal fun BoxScope.AutoScrollControls(
                 modifier = Modifier.padding(bottom = STEP_BUTTON_GAP),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                LeadInCountdown(seconds = { leadInSeconds.value })
                 SpeedSlider(
                     modifier = Modifier
                         .weight(1f, fill = false)
@@ -201,6 +211,35 @@ private fun Countdown(remainingSeconds: () -> Int?) = Text(
     textAlign = TextAlign.Center,
     maxLines = 1,
 )
+
+/**
+ * How long the lead-in still holds the song still, over the slider, only while it does: it grows in as playing starts
+ * from the song's top and leaves as the song starts moving, or as anything else ends the lead-in. The last second shown
+ * stays while it leaves, so it never reads 0.
+ */
+@Composable
+private fun LeadInCountdown(seconds: () -> Int?) {
+    val current = seconds()
+    var shown by remember { mutableIntStateOf(current ?: 0) }
+    if (current != null) shown = current
+    AnimatedVisibility(
+        visible = current != null,
+        enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(),
+        exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut(),
+    ) {
+        val description = plainPluralTextResource(Res.plurals.song_details_auto_scroll_lead_in, shown, shown.toString())
+        Text(
+            modifier = Modifier
+                .padding(bottom = STEP_BUTTON_GAP)
+                .clearAndSetSemantics { contentDescription = description },
+            text = shown.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+        )
+    }
+}
 
 /**
  * The speed on a slider standing upright, faster downwards, on the logarithmic scale of [autoScrollSpeedAt]. It follows

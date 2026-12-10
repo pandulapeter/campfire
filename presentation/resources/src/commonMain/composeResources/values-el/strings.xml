@@ -1324,6 +1324,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">Χωρίς κύλιση όσο παίζει συνοδεία: το τραγούδι την ακολουθεί</string>
     <string name="song_details_auto_scroll_pause">Διακοπή κύλισης</string>
     <string name="song_details_auto_scroll_speed">Ταχύτητα κύλισης</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Η κύλιση ξεκινά σε %1$d δευτερόλεπτο</item>
+        <item quantity="other">Η κύλιση ξεκινά σε %1$d δευτερόλεπτα</item>
+    </plurals>
     <string name="song_layout_title">Ποια διάταξη θέλεις για τα τραγούδια;</string>
     <string name="song_layout_message">Επίλεξε πώς θα γεμίζει την οθόνη ένα τραγούδι όσο το παίζεις.</string>
     <string name="song_preference_change_hint">Ισχύει για όλα τα τραγούδια. Μπορείς να το αλλάξεις όποτε θέλεις στις Προτιμήσεις, από τις Ρυθμίσεις ή από το μενού κάθε τραγουδιού.</string>

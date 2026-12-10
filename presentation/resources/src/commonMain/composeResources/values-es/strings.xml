@@ -1324,6 +1324,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">Sin desplazamiento mientras suena un acompañamiento: la canción lo sigue</string>
     <string name="song_details_auto_scroll_pause">Detener desplazamiento</string>
     <string name="song_details_auto_scroll_speed">Velocidad de desplazamiento</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">El desplazamiento empieza en %1$d segundo</item>
+        <item quantity="other">El desplazamiento empieza en %1$d segundos</item>
+    </plurals>
     <string name="song_layout_title">¿Cómo quieres ver las canciones?</string>
     <string name="song_layout_message">Elige cómo ocupa la pantalla una canción mientras la tocas.</string>
     <string name="song_preference_change_hint">Se aplica a todas las canciones. Puedes cambiarlo cuando quieras en Preferencias, desde Ajustes o el menú de cualquier canción.</string>

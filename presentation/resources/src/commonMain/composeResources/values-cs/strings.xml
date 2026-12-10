@@ -1368,6 +1368,11 @@
     <string name="song_details_auto_scroll_taken_by_backing">Bez posouvání, dokud hraje doprovod: píseň ho sleduje</string>
     <string name="song_details_auto_scroll_pause">Zastavit posouvání</string>
     <string name="song_details_auto_scroll_speed">Rychlost posouvání</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Posouvání začne za %1$d sekundu</item>
+        <item quantity="few">Posouvání začne za %1$d sekundy</item>
+        <item quantity="other">Posouvání začne za %1$d sekund</item>
+    </plurals>
     <string name="song_layout_title">Jak mají být písně rozvržené?</string>
     <string name="song_layout_message">Vyber, jak má píseň vyplnit obrazovku, když hraješ.</string>
     <string name="song_preference_change_hint">Platí to pro všechny písně. Změnit to můžeš kdykoli v Předvolbách, z Nastavení nebo z nabídky kterékoli písně.</string>

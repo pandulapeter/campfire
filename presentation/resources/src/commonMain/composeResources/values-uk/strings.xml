@@ -1372,6 +1372,11 @@
     <string name="song_details_auto_scroll_taken_by_backing">Без прокрутки, поки грає акомпанемент: пісня стежить за ним</string>
     <string name="song_details_auto_scroll_pause">Зупинити прокрутку</string>
     <string name="song_details_auto_scroll_speed">Швидкість прокрутки</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Прокручування почнеться через %1$d секунду</item>
+        <item quantity="few">Прокручування почнеться через %1$d секунди</item>
+        <item quantity="other">Прокручування почнеться через %1$d секунд</item>
+    </plurals>
     <string name="song_layout_title">Як розміщувати пісні?</string>
     <string name="song_layout_message">Вибери, як пісня заповнює екран, коли ти граєш.</string>
     <string name="song_preference_change_hint">Це стосується всіх пісень. Змінити це можна будь-коли в налаштуваннях – з параметрів або з меню будь-якої пісні.</string>

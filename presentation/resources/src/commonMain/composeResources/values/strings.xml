@@ -1332,6 +1332,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">No scrolling while a backing plays: the song follows it</string>
     <string name="song_details_auto_scroll_pause">Stop scrolling</string>
     <string name="song_details_auto_scroll_speed">Scroll speed</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Scrolling starts in %1$d second</item>
+        <item quantity="other">Scrolling starts in %1$d seconds</item>
+    </plurals>
     <string name="song_layout_title">How should songs be laid out?</string>
     <string name="song_layout_message">Choose how a song fills the screen while you play it.</string>
     <string name="song_preference_change_hint">This applies to every song. You can change it any time in Preferences, from Settings or any song\'s menu.</string>

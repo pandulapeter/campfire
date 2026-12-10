@@ -1325,6 +1325,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">Sem rolagem enquanto um acompanhamento toca: a música o acompanha</string>
     <string name="song_details_auto_scroll_pause">Parar rolagem</string>
     <string name="song_details_auto_scroll_speed">Velocidade da rolagem</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">A rolagem começa em %1$d segundo</item>
+        <item quantity="other">A rolagem começa em %1$d segundos</item>
+    </plurals>
     <string name="song_layout_title">Como as músicas devem ser exibidas?</string>
     <string name="song_layout_message">Escolha como uma música ocupa a tela enquanto você toca.</string>
     <string name="song_preference_change_hint">Isso vale para todas as músicas. Você pode mudar quando quiser em Preferências, nos Ajustes ou no menu de qualquer música.</string>

@@ -1323,6 +1323,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">Nincs görgetés, amíg kíséret szól: a dal követi</string>
     <string name="song_details_auto_scroll_pause">Görgetés leállítása</string>
     <string name="song_details_auto_scroll_speed">Görgetési sebesség</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">A görgetés %1$d másodperc múlva indul</item>
+        <item quantity="other">A görgetés %1$d másodperc múlva indul</item>
+    </plurals>
     <string name="song_layout_title">Hogyan jelenjenek meg a dalok?</string>
     <string name="song_layout_message">Válaszd ki, hogyan töltse ki egy dal a képernyőt, amíg játszod.</string>
     <string name="song_preference_change_hint">Ez minden dalra érvényes. Bármikor módosíthatod a Preferenciákban, a Beállításokból vagy bármelyik dal menüjéből.</string>

@@ -1324,6 +1324,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">Niet scrollen terwijl een begeleiding speelt: het nummer volgt die</string>
     <string name="song_details_auto_scroll_pause">Scrollen stoppen</string>
     <string name="song_details_auto_scroll_speed">Scrollsnelheid</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Het scrollen begint over %1$d seconde</item>
+        <item quantity="other">Het scrollen begint over %1$d seconden</item>
+    </plurals>
     <string name="song_layout_title">Hoe wil je nummers weergeven?</string>
     <string name="song_layout_message">Kies hoe een nummer het scherm vult terwijl je speelt.</string>
     <string name="song_preference_change_hint">Dit geldt voor elk nummer. Je kunt het altijd wijzigen in Voorkeuren, via Instellingen of het menu van een nummer.</string>

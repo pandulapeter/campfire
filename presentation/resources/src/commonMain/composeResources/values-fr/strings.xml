@@ -1328,6 +1328,10 @@
     <string name="song_details_auto_scroll_taken_by_backing">Pas de défilement pendant un accompagnement : le morceau le suit</string>
     <string name="song_details_auto_scroll_pause">Arrêter le défilement</string>
     <string name="song_details_auto_scroll_speed">Vitesse de défilement</string>
+    <plurals name="song_details_auto_scroll_lead_in">
+        <item quantity="one">Le défilement commence dans %1$d seconde</item>
+        <item quantity="other">Le défilement commence dans %1$d secondes</item>
+    </plurals>
     <string name="song_layout_title">Comment afficher les chansons ?</string>
     <string name="song_layout_message">Choisis comment une chanson remplit l\'écran pendant que tu la joues.</string>
     <string name="song_preference_change_hint">Cela vaut pour toutes les chansons. Tu peux le changer à tout moment dans les Préférences, depuis les Réglages ou le menu de n\'importe quelle chanson.</string>
