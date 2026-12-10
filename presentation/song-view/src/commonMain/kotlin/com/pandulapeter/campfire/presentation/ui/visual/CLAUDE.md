@@ -22,7 +22,9 @@ workbench's `VisualSongHost`.
   no close button, until the pane is finished: it speaks of the editor, never of the song, and names Text as the way to
   do what the pane cannot yet.
 - **A hint** (`VisualHintCard`) stands above the first part until its close button, remembered per device
-  (`UserPreferences.isVisualHintDismissed`, the editor's `LocalVisualHint`); never in read only mode.
+  (`UserPreferences.isVisualHintDismissed`, the editor's `LocalVisualHint`); never in read only mode. While the hint
+  shows, the note is its first paragraph, one card; dismissed, the note stands alone (`VisualPaneNotes`): two cards in a
+  row took a phone's first screen from the song.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**

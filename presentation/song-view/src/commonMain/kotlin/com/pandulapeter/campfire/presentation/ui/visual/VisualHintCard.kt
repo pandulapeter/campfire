@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,11 +36,13 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * How the Visual pane's song is edited, said once above its first part: chords added over the words, the words typed,
- * chords and sections dragged. Its close button dismisses it for good ([onDismiss]). As wide as a part's head at most.
+ * chords and sections dragged, under [note] (the development note, read first) where given. Its close button dismisses
+ * it for good ([onDismiss]). As wide as a part's head at most.
  */
 @Composable
 internal fun VisualHintCard(
     modifier: Modifier = Modifier,
+    note: String?,
     onDismiss: () -> Unit,
 ) = Surface(
     modifier = modifier.padding(vertical = 8.dp).widthIn(max = PART_HEAD_MAX_WIDTH).fillMaxWidth(),
@@ -55,12 +59,23 @@ internal fun VisualHintCard(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
-        Text(
+        Column(
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp),
-            text = stringResource(Res.string.visual_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            note?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Text(
+                text = stringResource(Res.string.visual_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         CampfireIconButton(
             icon = painterResource(Res.drawable.ic_clear),
             label = stringResource(Res.string.visual_hint_dismiss),

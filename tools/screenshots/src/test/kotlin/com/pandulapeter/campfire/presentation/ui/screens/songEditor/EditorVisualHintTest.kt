@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_development_note
 import com.pandulapeter.campfire.presentation.resources.visual_hint
 import com.pandulapeter.campfire.presentation.resources.visual_hint_dismiss
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -27,6 +28,7 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The hint over the editor's Visual pane: shown until its close button dismisses it, which this device remembers. */
 @OptIn(ExperimentalTestApi::class)
@@ -46,6 +48,26 @@ internal class EditorVisualHintTest {
         restart()
         openVisual()
         assertEquals(0, onAllNodes(hint).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `the development note is the hint card’s first paragraph while the hint shows and stands alone once it is dismissed`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.PHONE,
+    ) {
+        openVisual()
+        val hint = hasText(string(Res.string.visual_hint))
+        val note = hasText(string(Res.string.visual_development_note))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hint).fetchSemanticsNodes().isNotEmpty() }
+        val dismiss = onNode(hasContentDescription(string(Res.string.visual_hint_dismiss)) and hasClickAction()).fetchSemanticsNode()
+        val card = generateSequence(dismiss.parent) { it.parent }.first { it.boundsInRoot.width > dismiss.boundsInRoot.width * 2 }.boundsInRoot
+        val noteBounds = onNode(note).fetchSemanticsNode().boundsInRoot
+        assertTrue(card.contains(noteBounds.topLeft) && card.contains(noteBounds.center), "The development note is a card of its own beside the hint: $noteBounds outside $card.")
+        assertTrue(noteBounds.top < onNode(hint).fetchSemanticsNode().boundsInRoot.top, "The development note is not read first.")
+        assertEquals(1, onAllNodes(note).fetchSemanticsNodes().size)
+        tap(hasContentDescription(string(Res.string.visual_hint_dismiss)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hint).fetchSemanticsNodes().isEmpty() }
+        onNode(note).assertExists("The development note went with the hint.")
     }
 
     private fun AppTestScope.openVisual() {
