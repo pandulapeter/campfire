@@ -26,7 +26,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionSizesPool
 import com.pandulapeter.campfire.presentation.ui.songView.grid.fitsNarrowColumns
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

@@ -34,7 +34,6 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 
 class RenderSectionsTest {
 
-
     private val labels = DefaultSectionLabels(
         verse = "Versszak",
         chorus = "Refrén",
