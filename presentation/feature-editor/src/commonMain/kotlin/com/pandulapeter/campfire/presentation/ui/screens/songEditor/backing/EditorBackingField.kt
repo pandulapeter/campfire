@@ -45,9 +45,12 @@ internal class EditorBackingField(
     /** What the field holds of the draft's [text]. */
     fun fieldTextOf(text: String) = songRenderer.editorTextOf(SongBackingText.savedTextOf(text, builtIns), notation)
 
+    /** Whether an edit naming [merge] would be one undo step with the last one written, so that a run is logged once. */
+    fun continues(merge: Any?) = merge != null && merge == lastMerge && textFieldState.text.toString() == lastWritten
+
     override fun write(text: String, merge: Any?) {
         val written = fieldTextOf(text)
-        val isMerged = merge != null && merge == lastMerge && textFieldState.text.toString() == lastWritten && textFieldState.undoState.canUndo
+        val isMerged = continues(merge) && textFieldState.undoState.canUndo
         if (isMerged) textFieldState.undoState.undo()
         if (written != textFieldState.text.toString()) {
             summaryCache.clear()

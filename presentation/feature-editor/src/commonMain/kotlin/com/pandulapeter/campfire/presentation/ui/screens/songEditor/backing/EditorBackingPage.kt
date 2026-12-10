@@ -97,7 +97,10 @@ internal fun EditorBackingPage(
                 BackingTempoPart(
                     bpm = reading.tempo,
                     isDefault = true,
-                    onBpmChanged = { bpm -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) } },
+                    onBpmChanged = { bpm ->
+                        if (!backing.field.continues(TEMPO_EDIT)) println("Backing tempo set")
+                        edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) }
+                    },
                     onReset = null,
                     contentPadding = padding,
                 )
