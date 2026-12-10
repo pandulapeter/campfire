@@ -41,7 +41,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoCard
 import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
@@ -53,8 +52,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
 /**
- * The editor's Visual pane: the Backing screen's Visual page (the groove and the chart, `ui/workbench`), headed by the
- * preview's card of what the song is ([SongInfoCard], one line opening the About the song sheet, [onOpenSongInfo]), on the
+ * The editor's Visual pane: the Backing screen's Visual page (the grooves and the chart, `ui/workbench`), on the
  * field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Its menu
  * holds Save groove as new… (the groove edited kept as a library groove) and the Preferences; the song itself is
@@ -63,7 +61,7 @@ import kotlinx.coroutines.flow.first
  * ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
  *
- * With the Backing tracks switched off ([isBackingShown] false) the pane is the card and the song alone: no transport,
+ * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no transport,
  * groove, or menu, nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
  * nothing can play; the song's own sections, chords, and lines are edited as ever.
  */
@@ -74,7 +72,6 @@ internal fun EditorBackingPage(
     text: State<String>,
     userPreferences: StateFlow<UserPreferences?>,
     dialogHost: DialogHost,
-    onOpenSongInfo: () -> Unit,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
     onEditOnText: (line: Int) -> Unit,
@@ -119,7 +116,6 @@ internal fun EditorBackingPage(
             },
             contentPadding = contentPadding,
             chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
-            songInfo = { reading, padding -> EditorSongInfo(reading = reading, onOpen = onOpenSongInfo, userPreferences = userPreferences, contentPadding = padding) },
         )
     }
 }

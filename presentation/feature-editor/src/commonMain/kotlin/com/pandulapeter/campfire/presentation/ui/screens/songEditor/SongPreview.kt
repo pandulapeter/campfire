@@ -99,7 +99,6 @@ internal fun SongPreview(
     fontScale: Float,
     chordSpelling: UserPreferences.ChordSpelling,
     contentPadding: PaddingValues,
-    onOpenSongInfo: () -> Unit,
     backing: EditorBacking?,
 ) {
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
@@ -191,7 +190,6 @@ internal fun SongPreview(
                     availableHeight = maxHeight - topPadding - restingBottomPadding,
                     fontScale = fontScale,
                     sectionMotion = SectionMotion.NONE,
-                    onOpenSongInfo = onOpenSongInfo,
                     // Whatever the two switches and the instrument in Settings say: what is being written is what is shown.
                     chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },
                 )

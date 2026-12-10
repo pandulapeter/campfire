@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
-import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongMetadataSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
-import com.pandulapeter.campfire.presentation.ui.songView.model.InstrumentPillContent
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
@@ -23,12 +21,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.cardKeysOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.prepareSongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.model.sectionKeysOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.unitKeysOf
-import com.pandulapeter.campfire.presentation.ui.songView.model.withMetadataSection
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMeasurements
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionSizesPool
 import com.pandulapeter.campfire.presentation.ui.songView.grid.fitsNarrowColumns
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalTextStyle
@@ -57,9 +53,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_key_change
 import com.pandulapeter.campfire.presentation.ui.components.scaled
-import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
-import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**
  * Renders the song [model] with the chords displayed above the lyrics, aligned to the syllable they belong to. A model
@@ -94,10 +88,6 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  * [SongSectionContent]), which are saved per song, and [onFoldToggled] is handed each key a fold toggles to save it.
  * Null where nothing folds: the editor's preview, there to show what is being written, where a section folded on the
  * details screen would hide the lines being typed into it, and performance mode, where nothing may go missing on stage.
- * @param onOpenSongInfo Opens the About the song sheet from the song's first section, the card of what the song is (see
- * [SongMetadataSection]), null for none.
- * @param shouldShowTempo False with the metronome switched off, which leaves the tempo and the time signature out of
- * the song's first section, see [withMetadataSection]. The chords' own switch is the model's, since it shapes the lyrics.
  * @param onRowsPlaced Handed the rows of the song ([SongRows]: where a scroll comes to rest on each - the
  * bottom edge of the divider above it, so that the divider itself is just out of view - and where its content ends),
  * and the stops the song is stepped through, measured from the top of this composable's content, every time they are
@@ -126,7 +116,7 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  * next keystroke reshuffles, and the lines being typed are only easy to find in the order they are written.
  * @param turnsByColumn Whether a song that is stepped through is set as a strip of columns turned one at a time, which
  * scrolls sideways, a scroll that hands it no width: [viewportWidth] is then the width it is read in.
- * @param showsPlayingSections Whether the song starts with its first section, its Chords section, and its Scales section
+ * @param showsPlayingSections Whether the song starts with its Chords section and its Scales section
  * (see [rememberShownSections]), as the editor's preview does; song details holds them in its dock instead.
  */
 @Composable
@@ -141,8 +131,6 @@ fun SongLyrics(
     fontScale: Float = 1f,
     foldedSections: Set<String> = emptySet(),
     onFoldToggled: ((key: String) -> Unit)? = null,
-    onOpenSongInfo: (() -> Unit)? = null,
-    shouldShowTempo: Boolean = true,
     onRowsPlaced: ((SongRows) -> Unit)? = null,
     rowViewportHeight: () -> Dp = { Dp.Unspecified },
     rowViewportTopPadding: Dp = 0.dp,
@@ -159,29 +147,11 @@ fun SongLyrics(
 ) {
     // The fold toggles of the runs inside a section are named by these too, where the file names them nothing.
     val defaultLabels = rememberDefaultSectionLabels()
-    val isSongInfoEditable = onOpenSongInfo != null
-    val shownTuning = chordDiagrams?.instrumentTuning?.takeIf { chordDiagrams.instrument.tunings.size > 1 }
-    val tuningVisibility = remember { MutableTransitionState(shownTuning != null) }.apply { targetState = shownTuning != null }
-    // A section is measured in the frame its content first appears in, and a leaving tuning half of the instrument pill is still laid
-    // out while it fades: the content keeps naming that half's tuning until the fade has ended, so that the section is measured again
-    // without it then. Not a state: the fade's own state is what changes the content.
-    val lastShownTuning = remember { LastShownTuning() }
-    shownTuning?.let { lastShownTuning.value = it }
-    val instrumentPill = chordDiagrams?.takeIf { it.onInstrumentClicked != null }?.let {
-        InstrumentPillContent(
-            instrument = it.instrument,
-            tuning = shownTuning ?: lastShownTuning.value.takeIf { !tuningVisibility.isIdle || tuningVisibility.currentState },
-            notation = it.notation,
-        )
-    }
     val sections = rememberShownSections(
         model = model,
         showsPlayingSections = showsPlayingSections,
         chordDiagrams = chordDiagrams,
         scaleSuggestions = scaleSuggestions,
-        instrumentPill = instrumentPill,
-        shouldShowTempo = shouldShowTempo,
-        isSongInfoEditable = isSongInfoEditable,
     )
     val glideScope = rememberCoroutineScope()
     val sectionGlides = if (sectionMotion == SectionMotion.NONE) null else remember(glideScope) { SectionGlides(glideScope, SongMotionSpec) }
@@ -321,16 +291,13 @@ fun SongLyrics(
                         placesAtOnce = isResizing || isNotationArriving,
                         isTextScaling = isTextScaling,
                         notation = model.notation,
-                        onOpenSongInfo = onOpenSongInfo,
                         chordDiagrams = chordDiagrams,
                         scaleSuggestions = scaleSuggestions,
-                        tuningVisibility = tuningVisibility,
                         chordLayouts = chordLayouts,
                         headerStyle = headerStyle,
                         lyricsStyle = lyricsStyle,
                         sentenceStyle = sentenceStyle,
                         chordStyle = chordStyle,
-                        screenLayoutDirection = screenLayoutDirection,
                         textMeasurements = textMeasurements,
                         notations = notations,
                         foldedRuns = foldedRuns,
@@ -343,9 +310,6 @@ fun SongLyrics(
         if (model.isCut) CutSongNotice()
     }
 }
-
-/** What the instrument pill's tuning half of [SongLyrics] last named. */
-private class LastShownTuning(var value: InstrumentTuning? = null)
 
 /** The tunes' arrival (`SongNotations.arrival`) [SongLyrics] was last composed with. Not a state. */
 private class SeenArrival(var value: Any? = null)

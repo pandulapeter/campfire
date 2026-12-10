@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
-import com.pandulapeter.campfire.presentation.ui.songView.model.withChordsSection
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -82,10 +81,6 @@ import kotlin.math.roundToInt
  * scroll sideways, since a song may be read with a pedal, one slot per row the section may be cut between, as a run of
  * tablature is drawn as systems. A tap on a cell opens that chord's sheet (see [ChordDiagrams.onChordClicked]); a tap
  * between them, or on any of them in read only mode, turns the page like a tap anywhere on the song.
- *
- * The instrument and the tuning the diagrams are drawn for are chosen from the pill heading the song's first section
- * ([SongInstrumentPill], see [withChordsSection]), which an instrument without shapes, and so without this section,
- * keeps.
  *
  * @param isAnimated Whether a diagram a new width sends to another row travels there (see [ChordRowsBlock]).
  */

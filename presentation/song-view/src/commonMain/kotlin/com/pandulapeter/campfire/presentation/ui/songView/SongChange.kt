@@ -73,14 +73,13 @@ data class LeavingParts(
     val chords: Boolean,
     val chordsSection: Boolean,
     val scalesSection: Boolean,
-    val instrumentPill: Boolean,
     /** The changes of the tempo and the time signature further down the song. */
     val timing: Boolean,
     /** The chevrons that fold the sections, which read only mode takes away. */
     val foldChevrons: Boolean = false,
 ) {
 
-    val isEmpty get() = !chords && !chordsSection && !scalesSection && !instrumentPill && !timing && !foldChevrons
+    val isEmpty get() = !chords && !chordsSection && !scalesSection && !timing && !foldChevrons
 }
 
 /** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's preview). */
@@ -106,7 +105,7 @@ fun RenderSection.leavesWith(parts: LeavingParts, items: IntRange): Boolean = wh
     is RenderSection.Timing -> parts.timing
     is RenderSection.Lines -> parts.chords && items.all { sectionItems[it].isChordsOnly() } &&
         (items.first > 0 || sectionItems.all { it.isChordsOnly() })
-    is RenderSection.Comment, is RenderSection.Metadata, is RenderSection.Image -> false
+    is RenderSection.Comment, is RenderSection.Image -> false
 }
 
 private fun SectionItem.isChordsOnly() = when (this) {

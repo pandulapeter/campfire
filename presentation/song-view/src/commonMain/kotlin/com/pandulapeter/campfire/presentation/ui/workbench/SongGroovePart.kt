@@ -39,7 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpen
  * other), each opening the groove sheet on it, the one song details opens ([LocalSongGrooveOpener]: its steps, swing,
  * starting point, and the song's other grooves), so that a groove is edited in one way everywhere; then New groove,
  * from the start-from picker. Which part plays which is said on the parts' heads. The time signature and the tempo are
- * the song's card's, above it, as in the preview.
+ * the About the song sheet's, which the song editor's title opens.
  */
 @Composable
 internal fun SongGroovePart(

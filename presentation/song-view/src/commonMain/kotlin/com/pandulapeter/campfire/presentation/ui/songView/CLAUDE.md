@@ -19,8 +19,8 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 - **A song has one direction** (`SongLyricsModel.textDirection`), whatever the UI's: the body is laid out in it and
   every lyric line is a paragraph of it, so chords follow one another leftwards in an RTL song. Each chord hangs from
   its character in its run's direction: a Latin word in a Hebrew line has its chord right of its first character, its
-  padding closed in by direction marks so the gap opens on that side. The first section, the step buttons' inset, and
-  the interface's sentences keep the screen's direction.
+  padding closed in by direction marks so the gap opens on that side. The step buttons' inset and the interface's
+  sentences keep the screen's direction.
 - **Music is always LTR** (chord names, tab, grid, preformatted runs, engraved notation), drawn from the song's start
   edge as one block: in an RTL song a run moves right by the line's width less its widest row over all its slots
   (`runShiftAtLineEnd`, as the PDF's `atLineEnd`), so a run that fills or wraps barely moves and its slots keep their

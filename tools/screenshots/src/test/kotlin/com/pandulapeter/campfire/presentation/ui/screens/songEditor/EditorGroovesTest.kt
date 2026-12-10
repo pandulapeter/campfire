@@ -44,11 +44,12 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The song's grooves in the editor: the Visual pane shows the preview's card of the song (its tempo and time signature
- * among the Song defaults of the sheet it opens, edited nowhere else) and the song's groove whole from the start, its groove
+ * The song's grooves in the editor: the Visual pane shows no card of the song (its tempo and time signature are among
+ * the Song defaults of the sheet the editor's title opens, edited nowhere else) and the song's groove whole from the start, its groove
  * pill opening song details' groove sheet, the swing in it; the Preview plays the song's
  * backing from a section's heading as song details does, and closing the editor stops it; a part's play button on the
  * Visual pane plays the song from it, and leaving the pane stops it.
@@ -57,14 +58,15 @@ import kotlin.test.assertTrue
 internal class EditorGroovesTest {
 
     @Test
-    fun `the Visual pane shows the song’s card and its groove and its groove pill opens the groove sheet with the swing`() = runAppTest(
+    fun `the Visual pane shows the song’s groove but no card of the song and its groove pill opens the groove sheet with the swing`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasClickLabel(string(Res.string.song_details_song_info))).assertExists("The song's card was not shown.")
-        // The tempo and the time signature are the card's Song defaults, edited nowhere else on the pane.
+        // The editor's title is the one way to the About the song sheet, whose Song defaults are the tempo and the time
+        // signature, edited nowhere on the pane.
+        assertEquals(1, onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().size, "The pane showed a card of the song.")
         assertTrue(onAllNodes(hasContentDescription(string(Res.string.metronome_tempo_slider))).fetchSemanticsNodes().isEmpty(), "The tempo was edited twice.")
         val editGroove = string(Res.string.edit_groove)
         tap(hasText(string(Res.string.backing_groove_automatic)) and SemanticsMatcher("edits the groove") { it.config.getOrNull(SemanticsActions.OnClick)?.label == editGroove })

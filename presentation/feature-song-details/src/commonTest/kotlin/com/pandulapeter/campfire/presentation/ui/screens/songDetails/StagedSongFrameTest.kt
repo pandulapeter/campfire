@@ -53,7 +53,7 @@ class StagedSongFrameTest {
     @Test
     fun `switching the chords off takes everything they bring`() {
         val parts = leavingPartsOf(everything, everything.copy(shouldShowChords = false, hasChordDiagrams = false, hasScaleSuggestions = false))
-        assertTrue(parts.chords && parts.chordsSection && parts.scalesSection && parts.instrumentPill)
+        assertTrue(parts.chords && parts.chordsSection && parts.scalesSection)
         assertFalse(parts.timing)
     }
 
@@ -61,7 +61,7 @@ class StagedSongFrameTest {
     fun `switching the diagrams off keeps the chords over the lyrics`() {
         val parts = leavingPartsOf(everything, everything.copy(hasChordDiagrams = false))
         assertFalse(parts.chords)
-        assertTrue(parts.chordsSection && parts.instrumentPill)
+        assertTrue(parts.chordsSection)
     }
 
     private fun lookWith(chordDiagrams: ChordDiagrams?) = songLookOf(

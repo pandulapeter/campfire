@@ -41,11 +41,11 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
  * A song's Visual page: the [transport] pinned at the top (where [isBackingShown]), over the song's [page], whose [head]
- * (its card and groove; told whether it is the panel's) scrolls at its top. In a wide window ([WindowSize.EXPANDED]) with the backing shown the head is a
+ * (its grooves; told whether it is the panel's) scrolls at its top. In a wide window ([WindowSize.EXPANDED]) with the backing shown the head is a
  * side panel's instead, at the end edge ([SlidingSidePanel], about a third of the window, [songPanelWidthOf], with its
  * own scroll), the transport's play staying at the window's top end over it, and the song beside it from the top, right
  * under the editor's control row, its sections' drag scrolling the song alone. Crossing the width travels in stages
- * ([SongPanelMotion]). With the backing hidden there is no panel, and the card heads the song as in any window.
+ * ([SongPanelMotion]). With the backing hidden there is no panel, and nothing heads the song.
  *
  * @param page The song's page, laid out with the padding it is handed (its end inset what the panel leaves of it) and
  *   the head to draw at its top, which draws nothing once the head is the panel's.

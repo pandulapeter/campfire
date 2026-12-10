@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.presentation.ui.songView.model.UnitKey
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +28,6 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
@@ -44,7 +42,6 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
  * skips; a lambda or an object built in [SongLyrics]' body would make it compose again on every one of them.
  *
  * @param sentenceStyle The lyrics' style for the interface's own sentences, which take their direction from their text.
- * @param screenLayoutDirection The direction of the screen around the song, which its first section's controls keep.
  * @param placesAtOnce Whether what changes is placed rather than moved: a window being resized, or a tune's first
  * rendering arriving. No row travels and no chunk fades in then.
  */
@@ -59,16 +56,13 @@ internal fun SongSectionChildren(
     placesAtOnce: Boolean,
     isTextScaling: Boolean,
     notation: ChordNotation,
-    onOpenSongInfo: (() -> Unit)?,
     chordDiagrams: ChordDiagrams?,
     scaleSuggestions: ScaleSuggestions?,
-    tuningVisibility: MutableTransitionState<Boolean>,
     chordLayouts: Map<RenderSection.Chords, ChordCellLayouts>,
     headerStyle: TextStyle,
     lyricsStyle: TextStyle,
     sentenceStyle: TextStyle,
     chordStyle: TextStyle,
-    screenLayoutDirection: LayoutDirection,
     textMeasurements: SongTextMeasurements,
     notations: SongNotations,
     foldedRuns: FoldedRuns?,
@@ -116,17 +110,14 @@ internal fun SongSectionChildren(
                     section = section,
                     items = items,
                     notation = notation,
-                    onOpenSongInfo = onOpenSongInfo,
                     animatesRows = !placesAtOnce && (sectionMotion == SectionMotion.SPRING || sectionMotion == SectionMotion.GLIDE && !isTextScaling),
                     chordDiagrams = chordDiagrams,
                     scaleSuggestions = scaleSuggestions,
-                    tuningVisibility = tuningVisibility,
                     chordLayouts = chordLayouts,
                     headerStyle = headerStyle,
                     lyricsStyle = lyricsStyle,
                     sentenceStyle = sentenceStyle,
                     chordStyle = chordStyle,
-                    screenLayoutDirection = screenLayoutDirection,
                     textMeasurements = textMeasurements,
                     notations = notations,
                     foldedRuns = foldedRuns,

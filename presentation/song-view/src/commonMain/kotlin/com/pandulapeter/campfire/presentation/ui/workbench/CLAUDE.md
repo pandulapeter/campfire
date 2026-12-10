@@ -37,14 +37,13 @@ going to the field holding it, so a header line or a groove lands where it belon
 
 - **A song's groove is edited in one way on every screen**: the song editor's Visual pane opens song details' sheets
   (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
-  the page. Under the transport, always shown whole (nothing folds), the song's card (`songInfo`, the preview's
-  `SongInfoCard`, one line opening the About the song sheet, whose Song defaults edit the key, capo, tempo, and time
-  signature, so the page has no Tempo part or
-  time signature pill of its own), then the Groove part (`SongGroovePart`): a row of the song's grooves, a `GroovePill`
-  each (the song's first, "Automatic" where it names none), opening the groove sheet on it, then New groove. From `WindowSize.EXPANDED`, with the backing shown, the card and the groove's editor in place
-  of the pill (`SongGroovePanel`: the groove sheet's `BackingEditedGroove` and `StartingPointControls` on the pane's own
+  the page. The key, capo, tempo, and time signature are the About the song sheet's Song defaults (the editor's title
+  opens it), so the page has no Tempo part or time signature pill of its own. Under the transport, always shown whole
+  (nothing folds), the Groove part (`SongGroovePart`): a row of the song's grooves, a `GroovePill`
+  each (the song's first, "Automatic" where it names none), opening the groove sheet on it, then New groove. From `WindowSize.EXPANDED`, with the backing shown, the groove's editor in place
+  of the pills, alone in the panel (`SongGroovePanel`: the groove sheet's `BackingEditedGroove` and `StartingPointControls` on the pane's own
   session, titled by the groove with its rename and Remove, which parts play it under its chips, the groove heard shown
-  while the backing plays until the panel is touched) are a pinned side panel's at the
+  while the backing plays until the panel is touched) is a pinned side panel's at the
   end edge (`SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under the
   transport, and the song scrolls beside it from the top, its sections' drag scrolling the song alone; crossing the width
   travels in stages (`SongPanelMotion`). A song's part picks its groove from the groove chip on its head alone, its

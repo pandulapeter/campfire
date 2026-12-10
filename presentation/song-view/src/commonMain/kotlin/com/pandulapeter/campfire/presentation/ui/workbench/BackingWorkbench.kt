@@ -60,9 +60,9 @@ import kotlinx.coroutines.flow.StateFlow
  * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
  *
  * The tempo is the [tempoPart]'s, given the reading of the text (the Backing screen's alone). On a song ([isSong]) the
- * page is Visual alone, headed by what the song is ([songInfo], the card the song editor's preview starts with, where its
- * key, capo, tempo, and time signature are edited, so that the page edits none of them a second time), and its
- * pill has no Undo or Redo, the editor's text and history being the song editor's own; the chart has no key (the
+ * page is Visual alone, headed by its grooves (its key, capo, tempo, and time signature being the About the song sheet's,
+ * which the song editor's title opens, so that the page edits none of them a second time), and its pill has no Undo or
+ * Redo, the editor's text and history being the song editor's own; the chart has no key (the
  * editor's stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
  * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Chart from chords); the Backing screen has none.
@@ -83,7 +83,6 @@ fun BackingWorkbench(
     menu: @Composable (textEditing: BackingTextEditing?) -> Unit,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
-    songInfo: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)? = null,
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
@@ -153,10 +152,9 @@ fun BackingWorkbench(
             isBackingShown = isBackingShown,
             contentPadding = contentPadding,
             transport = { transport {} },
+            // Without the backing there is no panel, and the page has no head.
             head = { padding, isPanel ->
-                SongPageHead(reading = reading, isBackingShown = isBackingShown, songInfo = songInfo, contentPadding = padding) {
-                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else SongGroovePart(reading, grooves, padding)
-                }
+                if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, padding)
             },
             page = visualPage,
         )
@@ -332,21 +330,4 @@ private fun BackingGrooveAndTempo(
         contentPadding = contentPadding.only(start = true, end = true),
     )
     tempoPart?.invoke(reading, contentPadding.only(start = true, end = true))
-}
-
-/**
- * What heads a song's Visual page, in the song or in a wide window's side panel ([SongVisualLayout]): what the song is
- * ([songInfo]) and, with the backing, its [grooves] (the page's [SongGroovePart], the panel's [SongGroovePanel]), every part
- * shown whole.
- */
-@Composable
-private fun SongPageHead(
-    reading: BackingDraftReading,
-    isBackingShown: Boolean,
-    songInfo: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
-    contentPadding: PaddingValues,
-    grooves: @Composable () -> Unit,
-) = Column(modifier = Modifier.fillMaxWidth()) {
-    songInfo?.invoke(reading, contentPadding)
-    if (isBackingShown) grooves()
 }

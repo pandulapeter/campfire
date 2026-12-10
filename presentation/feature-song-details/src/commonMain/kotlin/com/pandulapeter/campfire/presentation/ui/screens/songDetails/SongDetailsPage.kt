@@ -342,7 +342,6 @@ internal fun SongDetailsPage(
                     fontScale = currentFontScale,
                     foldedSections = frame.foldedSections,
                     onFoldToggled = frame.onFoldToggled,
-                    shouldShowTempo = frame.shouldShowTempo,
                     // The padding is inside the scroll, so a row is at the top of the viewport once the song is scrolled by
                     // its position plus the padding above it - all but the first, which is read at the top of the song.
                     onRowsPlaced = { rows ->

@@ -45,9 +45,8 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
  * @param notation The notation [song] is written in, which decides what is a chord in the brackets of a comment.
  * @param chordTuning The tuning [chords] were collected for, which their pending shapes are looked for in.
  * @param hasChords Whether the song has a chord the Chords section could draw on some instrument, which [chords] does not
- * say where there was no tuning to collect them for (an instrument without shapes): the instrument and tuning pill still
- * heads the song's first section then ([RenderSection.Metadata.instrumentPill]), since it is what brings the diagrams
- * back.
+ * say where there was no tuning to collect them for (an instrument without shapes): song details' dock still offers the
+ * instrument then, since it is what brings the diagrams back.
  * @param notationChords How the chords over the lyrics are named, which an engraved ABC tune's chord symbols follow.
  * @param capoNaming How the dock's key chip names the song under a capo, see [CapoNaming].
  * @param joinedTimings The changes of tempo and time signature [sections] were laid out without, see [JoinedTiming].
@@ -244,7 +243,7 @@ internal class TimingStretches(val starts: IntArray, val timingSections: List<In
 /**
  * The stretches of [sections]: 0, and every change some line of the song comes before, each of which starts a page and is
  * in force from its own section. A change written before the song's first line - inside an opening `{start_of_verse}`,
- * or under a comment above it - starts none, since its stretch would hold the song's metadata alone: it stands in place
+ * or under a comment above it - starts none, since its stretch would hold none of the song's lines: it stands in place
  * on the first page, as it does in the preview and the PDF, and is in force from section 0, so the click plays it from
  * the song's first page.
  */

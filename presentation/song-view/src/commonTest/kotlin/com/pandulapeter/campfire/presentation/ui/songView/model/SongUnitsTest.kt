@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import com.pandulapeter.campfire.presentation.ui.songView.grid.unitSections
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
-import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
@@ -50,12 +49,12 @@ class SongUnitsTest {
     }
 
     @Test
-    fun `the metadata and the rows of chord diagrams are no lines`() {
+    fun `the rows of chord diagrams are no lines`() {
         val chords = RenderSection.Chords(cells = List(3) { cell })
-        val units = SongUnits.of(listOf(RenderSection.Metadata(ChordProMetadata()), chords)) { true }
-        assertContentEquals(intArrayOf(0, 1, 1, 1), units.unitSections)
-        assertContentEquals(intArrayOf(0, 0, 0, 0), units.lineCount)
-        assertContentEquals(booleanArrayOf(false, false, false, false), units.isStanzaBreakBefore)
+        val units = SongUnits.of(listOf(chords)) { true }
+        assertContentEquals(intArrayOf(0, 0, 0), units.unitSections)
+        assertContentEquals(intArrayOf(0, 0, 0), units.lineCount)
+        assertContentEquals(booleanArrayOf(false, false, false), units.isStanzaBreakBefore)
     }
 
     @Test
@@ -88,13 +87,6 @@ class SongUnitsTest {
         val keys = sectionKeysOf(listOf(verseWithStanzas(), verseWithStanzas()))
         assertEquals(keys[0].hash, keys[1].hash)
         assertEquals(listOf(1, 2), keys.map { it.occurrence })
-    }
-
-    @Test
-    fun `the info section keeps its key whatever it says`() {
-        val before = sectionKeysOf(listOf(RenderSection.Metadata(ChordProMetadata(title = "A"))))
-        val after = sectionKeysOf(listOf(RenderSection.Metadata(ChordProMetadata(title = "B"))))
-        assertEquals(before, after)
     }
 
     @Test

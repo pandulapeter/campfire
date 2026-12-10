@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
@@ -105,17 +104,14 @@ internal class UnitHeightPastWidestTest {
                                     section = section,
                                     items = items,
                                     notation = ChordNotation.STANDARD,
-                                    onOpenSongInfo = null,
                                     animatesRows = false,
                                     chordDiagrams = null,
                                     scaleSuggestions = null,
-                                    tuningVisibility = MutableTransitionState(false),
                                     chordLayouts = emptyMap(),
                                     headerStyle = chordStyle,
                                     lyricsStyle = style,
                                     sentenceStyle = style,
                                     chordStyle = chordStyle,
-                                    screenLayoutDirection = layoutDirection,
                                     textMeasurements = textMeasurements,
                                     notations = SongNotations.NONE,
                                     foldedRuns = foldedRuns,

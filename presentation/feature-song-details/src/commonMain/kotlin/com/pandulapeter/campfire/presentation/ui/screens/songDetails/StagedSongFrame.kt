@@ -81,7 +81,6 @@ internal fun leavingPartsOf(shown: SongLook, target: SongLook) = LeavingParts(
     chords = shown.shouldShowChords && !target.shouldShowChords,
     chordsSection = shown.hasChordDiagrams && !target.hasChordDiagrams,
     scalesSection = shown.hasScaleSuggestions && !target.hasScaleSuggestions,
-    instrumentPill = shown.hasChordDiagrams && !target.hasChordDiagrams,
     timing = shown.shouldShowTempo && !target.shouldShowTempo,
     foldChevrons = shown.isFoldable && !target.isFoldable,
 )

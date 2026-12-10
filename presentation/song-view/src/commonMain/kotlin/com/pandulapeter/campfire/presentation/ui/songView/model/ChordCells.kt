@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  *
  * @param onChordClicked Opens the sheet of the chord a diagram was tapped on, by the name the page shows it with; null in
  * read only mode (performance mode, or a song read from an archived setlist), which takes the controls off the page.
- * @param onInstrumentClicked Opens the sheet of the instrument, from its pill at the top of the song's first section;
+ * @param onInstrumentClicked Opens the sheet of the instrument, from its pill in song details' dock;
  * offered in read only mode too, since it changes this device's preference rather than the song or the setlist.
  * @param onTuningClicked Opens the sheet of the instrument's tuning, from the pill's half after the instrument's.
  * @param showsDefinitionsOnly Whether the section holds the song's own definitions and nothing else, each on the
@@ -118,21 +118,10 @@ internal fun definitionCellsOf(song: ChordProSong, notation: ChordNotation) = so
 }
 
 /**
- * [sections] with the Chords section after the metadata section, or first where there is none: the diagrams are part of
- * how the song is played, which the metadata section starts with. None where there is no chord to draw. A song that has
- * chords also gets the instrument and tuning pill where it is offered ([instrumentPill], what it names), at the
- * top of the metadata section ([RenderSection.Metadata.instrumentPill]), since like the transposition and the capo under it
- * it is about how the whole song is played; it stays for an instrument without shapes, which leaves no [cells],
- * since it is what brings the diagrams back. A song without chords has nothing to draw on any instrument.
+ * [sections] with the Chords section first: the diagrams are part of how the song is played. None where there is no
+ * chord to draw ([cells] empty: a song without chords, or an instrument without shapes).
  */
 internal fun withChordsSection(
     sections: List<RenderSection>,
     cells: List<ChordCell>,
-    hasChords: Boolean,
-    instrumentPill: InstrumentPillContent?,
-): List<RenderSection> {
-    val metadata = (sections.firstOrNull() as? RenderSection.Metadata)
-        ?.let { if (hasChords && instrumentPill != null) it.copy(instrumentPill = instrumentPill) else it }
-    val rest = if (metadata != null) sections.drop(1) else sections
-    return listOfNotNull(metadata) + listOfNotNull(RenderSection.Chords(cells = cells).takeIf { cells.isNotEmpty() }) + rest
-}
+): List<RenderSection> = listOfNotNull(RenderSection.Chords(cells = cells).takeIf { cells.isNotEmpty() }) + sections

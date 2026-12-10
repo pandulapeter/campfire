@@ -214,13 +214,9 @@ internal class SongUnits(
 internal fun sectionKeysOf(sections: List<RenderSection>): List<SectionKey> {
     val occurrences = HashMap<Any, Int>()
     return sections.map { section ->
-        // The info section is the song's one header card: keyed by its content, every keystroke in a header directive
-        // would compose it afresh, and whatever it remembers (the cover waiting for the typing to pause, the cover's
-        // crossfade) would start over each time.
         val identity: Any = when (section) {
-            is RenderSection.Metadata -> RenderSection.Metadata::class
-            // Kept for the same reason: a shape chosen is the same section, its diagrams crossfading rather than composed
-            // afresh.
+            // Kept by its kind rather than its content: a shape chosen is the same section, its diagrams crossfading
+            // rather than composed afresh.
             is RenderSection.Chords -> RenderSection.Chords::class
             is RenderSection.Scales -> RenderSection.Scales::class
             // By what the file calls it, so that the chords switched off or on, a transposition, or a notation is the

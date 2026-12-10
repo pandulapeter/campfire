@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
-import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
@@ -17,16 +16,12 @@ import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
-import com.pandulapeter.campfire.presentation.ui.chords.SelectedShape
 import com.pandulapeter.campfire.presentation.ui.notation.AbcTune
 import com.pandulapeter.campfire.presentation.ui.notation.abcTune
 import com.pandulapeter.campfire.presentation.ui.notation.abcTunesOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.runSlotCount
-import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,7 +34,6 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 
 class RenderSectionsTest {
 
-    private val guitarPill = InstrumentPillContent(UserPreferences.Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD)
 
     private val labels = DefaultSectionLabels(
         verse = "Versszak",
@@ -85,7 +79,6 @@ class RenderSectionsTest {
                     is SectionPart.Lines -> "lines"
                 }
             }
-            is RenderSection.Metadata -> "metadata"
             is RenderSection.Chords -> "chords"
             is RenderSection.Scales -> "scales"
             is RenderSection.Image -> "image ${section.image.src} ${section.size}"
@@ -453,25 +446,24 @@ class RenderSectionsTest {
         )
     }
 
-    /** The stretches of [text] as the editor's preview lays them out, behind its first section. */
+    /** The stretches of [text] as the editor's preview lays them out. */
     private fun stretches(text: String): Pair<List<String>, TimingStretches> {
-        val model = prepareSongLyrics(song = ChordProParser.parse(text), shouldShowChords = true, labels = labels)
-        val sections = withMetadataSection(model.sections, model.song.metadata, shouldShowChords = true)
+        val sections = prepareSongLyrics(song = ChordProParser.parse(text), shouldShowChords = true, labels = labels).sections
         return sections.map { it::class.simpleName.orEmpty() } to timingStretchesOf(sections)
     }
 
     @Test
     fun `a change written before the first line starts no stretch and is in force from the first page`() {
         val (shape, stretches) = stretches("{tempo: 120}\n{c: Slowly}\n{tempo: 60}\n{sov}\n[G]la\n{eov}\n{tempo: 90}\n{sov}\n[G]la\n{eov}")
-        assertEquals(listOf("Metadata", "Comment", "Timing", "Lines", "Timing", "Lines"), shape)
-        assertEquals(listOf(0, 4), stretches.starts.toList())
-        assertEquals(listOf(0, 4), stretches.timingSections)
+        assertEquals(listOf("Comment", "Timing", "Lines", "Timing", "Lines"), shape)
+        assertEquals(listOf(0, 3), stretches.starts.toList())
+        assertEquals(listOf(0, 3), stretches.timingSections)
     }
 
     @Test
     fun `a change at the start of the first section starts no stretch`() {
         val (shape, stretches) = stretches("{tempo: 120}\n{sov}\n{tempo: 60}\n[G]la\n{eov}")
-        assertEquals(listOf("Metadata", "Timing", "Lines"), shape)
+        assertEquals(listOf("Timing", "Lines"), shape)
         assertEquals(listOf(0), stretches.starts.toList())
         assertEquals(listOf(0), stretches.timingSections)
     }
@@ -479,8 +471,8 @@ class RenderSectionsTest {
     @Test
     fun `a change after a line of the song starts a stretch of its own`() {
         val (_, stretches) = stretches("{tempo: 120}\n{sov}\n[G]la\n{tempo: 90}\n[G]la\n{eov}")
-        assertEquals(listOf(0, 2), stretches.starts.toList())
-        assertEquals(listOf(2), stretches.timingSections)
+        assertEquals(listOf(0, 1), stretches.starts.toList())
+        assertEquals(listOf(1), stretches.timingSections)
     }
 
     @Test
@@ -568,39 +560,6 @@ class RenderSectionsTest {
     }
 
     @Test
-    fun `a song with chords has the instrument pill at the top of its first section - with diagrams or without`() {
-        val model = prepareSongLyrics(ChordProParser.parse("{sov}\n[G]la [C]la\n{eov}"), shouldShowChords = true, labels = labels)
-        assertTrue(model.hasChords)
-        val sections = withMetadataSection(model.sections, model.song.metadata, shouldShowChords = true, isSongInfoEditable = true)
-        val withoutDiagrams = withChordsSection(sections, cells = emptyList(), hasChords = model.hasChords, instrumentPill = guitarPill)
-        assertTrue(withoutDiagrams.none { it is RenderSection.Chords })
-        assertEquals(guitarPill, (withoutDiagrams.first() as RenderSection.Metadata).instrumentPill)
-        assertEquals(sections.drop(1), withoutDiagrams.drop(1))
-        val cell = ChordCell(name = "G", tuning = ChordTuning.GUITAR, root = 7, selection = SelectedShape(null, SelectedShape.Source.DEFAULT))
-        val withDiagrams = withChordsSection(sections, cells = listOf(cell), hasChords = model.hasChords, instrumentPill = guitarPill)
-        assertEquals(guitarPill, (withDiagrams.first() as RenderSection.Metadata).instrumentPill)
-        assertTrue(withDiagrams[1] is RenderSection.Chords)
-        assertEquals(sections, withChordsSection(sections, cells = emptyList(), hasChords = model.hasChords, instrumentPill = null))
-    }
-
-    @Test
-    fun `the first section differs by what the instrument pill names and is equal for the same pill`() {
-        val model = prepareSongLyrics(ChordProParser.parse("{sov}\n[G]la [C]la\n{eov}"), shouldShowChords = true, labels = labels)
-        val sections = withMetadataSection(model.sections, model.song.metadata, shouldShowChords = true, isSongInfoEditable = true)
-        fun firstSection(pill: InstrumentPillContent) =
-            withChordsSection(sections, cells = emptyList(), hasChords = model.hasChords, instrumentPill = pill).first()
-        val pills = listOf(
-            guitarPill,
-            InstrumentPillContent(UserPreferences.Instrument.GUITAR_TWELVE_STRING, InstrumentTuning.GUITAR, ChordNotation.STANDARD),
-            InstrumentPillContent(UserPreferences.Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_D, ChordNotation.STANDARD),
-            InstrumentPillContent(UserPreferences.Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_B, ChordNotation.STANDARD),
-            InstrumentPillContent(UserPreferences.Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_B, ChordNotation.GERMAN),
-        )
-        assertEquals(pills.size, pills.map(::firstSection).toSet().size)
-        assertEquals(firstSection(guitarPill), firstSection(guitarPill.copy()))
-    }
-
-    @Test
     fun `whether a song has chords does not depend on the tuning they are collected for`() {
         val withChords = ChordProParser.parse("{sov}\n[G]la [C]la\n{eov}")
         assertTrue(prepareSongLyrics(withChords, shouldShowChords = true, labels = labels, chordTuning = ChordTuning.GUITAR).hasChords)
@@ -614,7 +573,7 @@ class RenderSectionsTest {
     fun `a song without chords gets no Chords section whatever the instrument`() {
         val model = prepareSongLyrics(ChordProParser.parse("{sov}\nla la\n{eov}"), shouldShowChords = true, labels = labels)
         assertFalse(model.hasChords)
-        assertEquals(model.sections, withChordsSection(model.sections, cells = emptyList(), hasChords = false, instrumentPill = guitarPill))
+        assertEquals(model.sections, withChordsSection(model.sections, cells = emptyList()))
         val lyricsOnly = prepareSongLyrics(ChordProParser.parse("{sov}\n[G]la\n{eov}"), shouldShowChords = false, labels = labels)
         assertFalse(lyricsOnly.hasChords)
     }

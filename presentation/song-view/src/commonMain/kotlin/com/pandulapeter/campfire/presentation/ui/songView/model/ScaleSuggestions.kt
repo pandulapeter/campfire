@@ -31,13 +31,12 @@ data class ScaleSuggestions(
 )
 
 /**
- * [sections] with the Scales section of [groups] after the Chords section, or after the metadata section where there is
- * none (the diagrams switched off, or an instrument without shapes), or first; unchanged where there are no groups.
+ * [sections] with the Scales section of [groups] after the Chords section, or first where there is none (the diagrams
+ * switched off, or an instrument without shapes); unchanged where there are no groups.
  */
 internal fun withScalesSection(sections: List<RenderSection>, groups: List<SongScaleGroup>): List<RenderSection> {
     if (groups.isEmpty()) return sections
     val after = sections.indexOfFirst { it is RenderSection.Chords && it.isWholeSong }.takeIf { it >= 0 }
-        ?: sections.indexOfFirst { it is RenderSection.Metadata }.takeIf { it >= 0 }
         ?: -1
     return sections.subList(0, after + 1) + RenderSection.Scales(groups = groups) + sections.subList(after + 1, sections.size)
 }

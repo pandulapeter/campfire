@@ -296,7 +296,6 @@ internal fun LoadedSongEditor(
                 fontScale = fontScale,
                 chordSpelling = chordSpelling,
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-                onOpenSongInfo = onOpenSongInfo,
                 backing = backing?.takeIf { isBackingShown },
             )
         }
@@ -310,7 +309,6 @@ internal fun LoadedSongEditor(
                     text = text,
                     userPreferences = userPreferencesFlow,
                     dialogHost = dialogHost,
-                    onOpenSongInfo = onOpenSongInfo,
                     contentPadding = contentPadding,
                     isBackingShown = isBackingShown,
                     onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },

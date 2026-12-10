@@ -11,10 +11,8 @@
 
 # :presentation — ui/songInfo
 
-The About the song body, its sheet's; and the editor's card (`SongInfoCard`, the preview's and the Visual pane's head,
-in a wide window's side panel too): one line, the title, artist, key, and tempo (else "About the song"), that opens
-the sheet over the draft. It never unfolds in place, so the song starts on a phone's first screen and every editor is
-the sheet's.
+The About the song body, its sheet's, which song details' title and the editor's (over the draft) open. No page shows
+the song's details in place: the song starts on a phone's first screen and every editor is the sheet's.
 
 - **The one place a song's description is edited**: each group is a tile opening its own sheet. Key, capo, tempo, and
   time stay on the page; the sheet only reads what the file declares and opens Song defaults. No menu lists the sheet's

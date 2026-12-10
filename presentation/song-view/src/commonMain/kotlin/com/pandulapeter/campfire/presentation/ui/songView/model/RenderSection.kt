@@ -14,13 +14,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongChordsSection
 import com.pandulapeter.campfire.presentation.ui.songView.SongSectionContent
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Immutable
-import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
-import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
 import com.pandulapeter.campfire.presentation.ui.notation.AbcTune
 import com.pandulapeter.campfire.presentation.ui.notation.abcTune
@@ -31,7 +28,6 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.foldableKind
 import com.pandulapeter.campfire.presentation.ui.songLayout.groupIntoRuns
 import com.pandulapeter.campfire.presentation.ui.songLayout.runSlotCount
 import com.pandulapeter.campfire.presentation.ui.songLayout.wholeFoldableKind
-import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**
  * [text] with its runs of whitespace collapsed into single spaces and cut to [DESCRIPTION_LENGTH] characters, an ellipsis
@@ -49,22 +45,6 @@ private const val DESCRIPTION_LENGTH = 40
 private val WHITESPACE = Regex("\\s+")
 
 /**
- * What the instrument and tuning pill at the top of a song's first section names: part of the section's content, since
- * how wide its labels are decides whether the tuner fits beside it, and the measured sizes of a section are kept by it.
- *
- * @param tuning The tuning the pill's tuning half names, a leaving one included until it has faded out, since it is laid out
- * until then; null where there is no tuning half, an instrument with a single tuning, so that two instruments without
- * one are not told apart by a tuning nobody sees.
- * @param notation What the tuning half names the tuning's note in.
- */
-@Immutable
-data class InstrumentPillContent(
-    val instrument: UserPreferences.Instrument,
-    val tuning: InstrumentTuning?,
-    val notation: ChordNotation,
-)
-
-/**
  * One section of the song. The column layout places sections whole, or as the chunks they may be cut into as a last
  * resort (see [SongUnits]).
  *
@@ -74,18 +54,6 @@ data class InstrumentPillContent(
  */
 @Immutable
 sealed interface RenderSection {
-
-    /**
-     * The descriptive metadata, inserted after the body budget is applied and kept whole in the first grid cell.
-     *
-     * @param instrumentPill What the instrument and tuning pill at its top names, null where it has none; part of the
-     * content, since the measured sizes of a section are kept by it, see [withChordsSection].
-     */
-    @Immutable
-    data class Metadata(
-        val metadata: ChordProMetadata,
-        val instrumentPill: InstrumentPillContent? = null,
-    ) : RenderSection
 
     /**
      * The diagrams of the song's chords, or with [places] only of those a `{chord}` asks for where it stands, which are

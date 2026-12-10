@@ -20,9 +20,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Where each of a layout's children is drawn while it travels, by the child's key (the first section's grouped rows and
- * playing controls, the Scales section's chips), or each thing a block draws ([SongChordsSection]'s diagrams). The
- * animations are started where the new positions are known - the placement, or the drawing of what is drawn rather than
+ * Where each of a layout's children is drawn while it travels, by the child's key (the Scales section's chips), or each
+ * thing a block draws ([SongChordsSection]'s diagrams). The animations are started where the new positions are known - the placement, or the drawing of what is drawn rather than
  * composed - and read there too, so a frame of the travel only places or draws the items again rather than measuring
  * them.
  */

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
-import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionPart
 import kotlin.test.Test
@@ -19,19 +18,14 @@ import kotlin.test.assertTrue
 
 class SongChangeTest {
 
-    private val chordsOff = LeavingParts(chords = true, chordsSection = true, scalesSection = true, instrumentPill = true, timing = false)
-    private val nothing = LeavingParts(chords = false, chordsSection = false, scalesSection = false, instrumentPill = false, timing = false)
+    private val chordsOff = LeavingParts(chords = true, chordsSection = true, scalesSection = true, timing = false)
+    private val nothing = LeavingParts(chords = false, chordsSection = false, scalesSection = false, timing = false)
 
     @Test
     fun `the chords switched off take the Chords and Scales sections and the key changes`() {
         assertTrue(RenderSection.Chords(cells = emptyList()).leavesWith(chordsOff, 0..0))
         assertTrue(RenderSection.Scales(groups = emptyList()).leavesWith(chordsOff, 0..0))
         assertTrue(RenderSection.KeyChange(key = "A").leavesWith(chordsOff, 0..0))
-    }
-
-    @Test
-    fun `the song’s first section and its comments stay`() {
-        assertFalse(RenderSection.Metadata(ChordProMetadata(title = "A")).leavesWith(chordsOff, 0..0))
     }
 
     @Test

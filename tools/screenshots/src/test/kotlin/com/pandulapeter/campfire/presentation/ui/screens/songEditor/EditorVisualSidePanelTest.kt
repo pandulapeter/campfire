@@ -30,10 +30,11 @@ import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The editor's Visual pane in a desktop's window: the song and the side panel holding its card and its groove stand side
+ * The editor's Visual pane in a desktop's window: the song and the side panel holding its groove alone stand side
  * by side; narrowed under 840 dp of the interface (the desktop's interface is drawn smaller, so
  * that is a narrower window than 840 of the test's), the panel goes and the groove heads the song again.
  */
@@ -46,9 +47,8 @@ internal class EditorVisualSidePanelTest {
         // The groove's editor, headed by its Starting point.
         val groove = requireNotNull(boundsOf(string(Res.string.groove_starting_point)))
         assertTrue(groove.left >= line.right, "The groove ($groove) did not stand beside the song ($line).")
-        // The panel heads nothing of the song: the song's card stands in it too, beside the song rather than above it.
-        val card = requireNotNull(onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().firstOrNull()?.boundsInRoot)
-        assertTrue(card.left >= line.right, "The song's card ($card) stood above the song ($line) rather than beside it.")
+        // No card of the song in the panel or over the song: the editor's title is the one way to the About the song sheet.
+        assertEquals(1, onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().size, "The pane showed a card of the song.")
     }
 
     @Test

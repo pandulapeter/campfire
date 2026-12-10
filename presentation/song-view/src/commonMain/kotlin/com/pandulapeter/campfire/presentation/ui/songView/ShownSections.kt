@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
-import com.pandulapeter.campfire.presentation.ui.songView.model.InstrumentPillContent
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.model.withScalesSection
@@ -18,7 +17,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.chordCellsOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.definitionCellsOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.withChordsSection
-import com.pandulapeter.campfire.presentation.ui.songView.model.withMetadataSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.withPlacedDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.withoutPlacedCells
 import androidx.compose.runtime.Composable
@@ -26,10 +24,9 @@ import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
 
 /**
- * The sections [SongLyrics] shows of [model]: the song's own, after (where [showsPlayingSections]) its first section of
- * what the song says about itself and how it is played, the Chords section of its diagrams where [chordDiagrams] asks for
- * one, and the Scales section after it where [scaleSuggestions] does. Song details draws those three in its dock
- * instead, so the song there starts at its first line.
+ * The sections [SongLyrics] shows of [model]: the song's own, after (where [showsPlayingSections]) the Chords section of
+ * its diagrams where [chordDiagrams] asks for one, and the Scales section after it where [scaleSuggestions] does. Song
+ * details draws those two in its dock instead, so the song there starts at its first line.
  */
 @Composable
 internal fun rememberShownSections(
@@ -37,39 +34,12 @@ internal fun rememberShownSections(
     showsPlayingSections: Boolean,
     chordDiagrams: ChordDiagrams?,
     scaleSuggestions: ScaleSuggestions?,
-    instrumentPill: InstrumentPillContent?,
-    shouldShowTempo: Boolean,
-    isSongInfoEditable: Boolean,
 ): List<RenderSection> {
     val songCells = rememberChordCells(model, chordDiagrams.takeIf { showsPlayingSections })
     val songSections = rememberSongSections(model, chordDiagrams)
     val cells = remember(songCells, songSections) { withoutPlacedCells(songCells, songSections) }
     if (!showsPlayingSections) return songSections
-    val sections = remember(
-        songSections,
-        model.song.metadata,
-        model.shouldShowChords,
-        model.capoNaming.isCapoShown,
-        shouldShowTempo,
-        isSongInfoEditable,
-    ) {
-        withMetadataSection(
-            sections = songSections,
-            metadata = model.song.metadata,
-            shouldShowChords = model.shouldShowChords,
-            isCapoShown = model.capoNaming.isCapoShown,
-            shouldShowTempo = shouldShowTempo,
-            isSongInfoEditable = isSongInfoEditable,
-        )
-    }
-    val withChords = remember(sections, cells, model.hasChords, instrumentPill) {
-        withChordsSection(
-            sections = sections,
-            cells = cells,
-            hasChords = model.hasChords,
-            instrumentPill = instrumentPill,
-        )
-    }
+    val withChords = remember(songSections, cells) { withChordsSection(sections = songSections, cells = cells) }
     return remember(withChords, model.scaleGroups, scaleSuggestions != null) {
         if (scaleSuggestions == null) withChords else withScalesSection(withChords, model.scaleGroups)
     }
