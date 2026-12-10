@@ -169,30 +169,37 @@ section's groove chip opens the song's grooves, below; read only mode only plays
 
 ### The song's grooves
 
-The song's file is where its grooves live, a preset only a starting point, and the sheets say so by what they offer, not
-by a line of text.
+The song's file is where its grooves live, and the sheets say so by what they offer, not by a line of text. **In a song's
+context a groove is the song's own and what the picker's tabs list are starting points**: no sheet here calls one a
+style or a groove of the library.
 
 - **A groove chip opens this song's grooves** (`SongGroovesHost`, rows by `songGrooveRowsOf`, tested): "Song's groove"
   first (what it plays beneath; a lyric section's is its grid's), which takes the section's own away, then the file's
   other grooves of the section's meter by name (`songGroovesOf`), the one played marked. A row picked is named on the
   section, written at once (`SongSectionGrooves.pick` / `pickSung`), nothing copied. Each row's Edit groove (none for the
-  automatic style) opens the groove sheet on it, and New groove, always last, the start-from picker
-  (`SongGrooveStartHost`, `GrooveStartSheet`: a blank groove in its header, then the presets, none marked); a start
-  picked opens the groove sheet on a copy that is the song's own (below). Both wait for the built-ins to be read. Opening
+  automatic style) opens the groove sheet on it, and New groove, always last, the Starting point picker
+  (`SongGrooveStartHost`, `GrooveStartSheet`: From scratch first on every tab, then the starting points, none marked); a
+  start picked opens the groove sheet on a copy that is the song's own (below). Both wait for the built-ins to be read. Opening
   the groove sheet stops a backing the song plays. Breadcrumbs: `Song groove sheet opened` (`… on a new groove`).
 
 ### The groove sheet
 
-- **Only the song's groove(s), over its own grids**, titled by the groove's name alone (no `*`, no preset named):
+- **Only the song's groove(s), over its own grids**, titled by the groove's name alone (no `*`, no starting point named):
   pinned, the workbench's transport (play and stop with the wait and the count-in, the click, Undo, and Redo of a history
-  of its own); scrolling, the groove part alone: Style (pouring a preset into the groove, its name kept,
-  `SongGrooveEditing.pour`) beside the swing, the chips of the song's grooves (always shown) ending in New groove, the
+  of its own); scrolling, the groove part alone: Start over (a starting point poured into the groove, From scratch
+  emptying it, its name kept, one undo step, `SongGrooveEditing.pour`, tested) beside the swing, the chips of the song's grooves (always shown) ending in New groove, the
   step grid, a track's sheet. No meter, tempo, key, chart, or saves to the library: those are the song editor's and the
   Backing screen's.
 - **A new groove is made in the sheet's draft** (`SongGrooveEditing.create`, tested), as its history's first step: a
   copy of the start, named apart from the song's grooves (`numberedGrooveName`: "Folk 2"), made the groove of the
   section it was started for, or the song's where the song plays the automatic style and the section with it; Undo takes
   it back, and only the close writes it.
+- **The title renames the groove** (a press on it, an edit mark beside it, `CampfireBottomSheet`'s `titleEdit`; none
+  for the automatic style): Rename groove (`GrooveNameSheet`, counted as an overlay), whose Done is disabled and field in
+  its error state while the name is blank or another groove's of the song (`isGrooveNameFree`). Done renames it wherever
+  the song names it (`SongGrooveEditing.rename`, `withGrooveRenamed`, tested; a built-in named by id becomes a block of
+  the song's own), one undo step, still the groove edited, its loop, mix, and origin following it. Breadcrumb:
+  `Backing groove renamed`.
 - **It loops only the plays of the groove edited** (`SongGrooveEditing`, `ui/backing`), in song order, at the song's
   pitch and per-device tempo, the session's track mix heard; another groove picked on its chips moves the loop there
   from the next beat, and every edit is heard from the next beat. The page behind lights nothing (it lights only for

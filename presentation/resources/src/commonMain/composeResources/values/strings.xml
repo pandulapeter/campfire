@@ -1895,6 +1895,9 @@
     <string name="backing_groove_save_over">Save over it</string>
     <string name="backing_groove_saved">Groove saved</string>
     <string name="edit_groove">Edit groove</string>
+    <string name="groove_starting_point">Starting point</string>
+    <string name="groove_from_scratch">From scratch</string>
+    <string name="rename_groove">Rename groove</string>
     <string name="song_groove_not_written">The song changed while its groove was edited, so your changes were not saved.</string>
     <string name="backing_groove_titled">Groove · %1$s</string>
     <string name="backing_groove_edited">Groove · %1$s *</string>

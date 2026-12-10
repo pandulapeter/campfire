@@ -16,22 +16,23 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
+import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
 
 /**
- * What a song's new groove starts from ([GroovePickerSheet] in a song's context): the built-ins, the library's grooves,
- * and the songs' styles of [timeSignature], none of them marked, since whatever is picked becomes a copy that is the
- * song's own and no longer the preset. A blank groove, named as the workbench names one, is offered first, in the header
- * ([onBlank]), where one is wanted.
+ * The starting points of a song's groove ([GroovePickerSheet] in a song's context, titled Starting point): From scratch
+ * first on every tab ([onBlank], a blank groove named as the workbench names a new one), then the built-ins, the library's
+ * grooves, and the songs' styles of [timeSignature], none of them marked, since whatever is picked becomes a copy that is
+ * the song's own groove and no longer the starting point.
  */
 @Composable
 fun GrooveStartSheet(
     grooves: BackingGrooves,
     timeSignature: TimeSignature,
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
-    onBlank: ((name: String) -> Unit)?,
+    onBlank: (name: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val choices by grooves.choices.collectAsStateWithLifecycle()
@@ -43,7 +44,9 @@ fun GrooveStartSheet(
         timeSignature = timeSignature,
         normalizeForSearch = grooves.normalizeForSearch,
         onPicked = onPicked,
-        onNewGroove = onBlank?.let { blank -> { blank(blankName) } },
+        onNewGroove = null,
+        title = stringResource(Res.string.groove_starting_point),
+        onFromScratch = { onBlank(blankName) },
         onDismiss = onDismiss,
     )
 }

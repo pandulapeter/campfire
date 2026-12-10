@@ -62,6 +62,19 @@ class BackingSession(
         if (_editedGroove.value == from) _editedGroove.value = to
     }
 
+    /**
+     * The groove named [from] named [to] by [rename] (a pure function of the text naming it [to] wherever it named [from]),
+     * one undo step: its origin and its mix in the session move with it, and it stays the groove edited where it was, before
+     * the text is heard, so that a loop limited to it follows it.
+     */
+    fun rename(from: String, to: String, rename: (String) -> String) {
+        val written = draft.renamed(from = from, to = to, change = rename) ?: return
+        println("Backing groove renamed")
+        player.updateTrackMix { renamed(from = from, to = to) }
+        renamed(from = from, to = to)
+        heard(written)
+    }
+
     /** The style of the groove edited, as the draft holds it now. */
     fun editedStyle() = draft.current?.let { draft.readingOf(it).grooveNamed(_editedGroove.value) }
 

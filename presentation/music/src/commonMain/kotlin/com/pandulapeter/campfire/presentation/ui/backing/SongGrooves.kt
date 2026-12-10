@@ -55,3 +55,28 @@ fun numberedGrooveName(name: String, taken: Collection<String>): String {
     if (name !in taken) return name
     return generateSequence(2) { it + 1 }.map { "$name $it" }.first { it !in taken }
 }
+
+/**
+ * Whether a groove of the song [text] named [from] may be named [name]: never a blank name, nor one another groove of the
+ * song holds already (a block of its own, or a name a line of it plays, a built-in's id among them), compared as the file
+ * compares groove names, so that a rename never makes two grooves one. Its own name is free.
+ */
+fun isGrooveNameFree(text: String, from: String, name: String): Boolean {
+    val typed = BackingStyle(name = name, tracks = emptyList()).normalized().name
+    if (typed.isEmpty()) return false
+    val taken = ChordProBacking.stylesIn(text).map { it.normalized().name } + BackingDraftReading(text).referencedGrooves
+    return typed == from || typed !in taken
+}
+
+/**
+ * The song [text] with its groove named [from] named [name] wherever it names it: the `{x_campfire_groove}` block, the
+ * `{x_campfire_backing}` line, every grid's and sung section's reference, and a later version's directives
+ * (`ChordProBacking.withStyleRenamed`). A built-in the song names by its id alone ([builtIns]) becomes a block of the song's
+ * own, a copy of it under the new name. [text] itself where [isGrooveNameFree] says no.
+ */
+fun withGrooveRenamed(text: String, from: String, name: String, builtIns: List<Pair<String, BackingStyle>>): String {
+    if (!isGrooveNameFree(text, from, name)) return text
+    if (ChordProBacking.styleIn(text, from) != null) return ChordProBacking.withStyleRenamed(text, from, name)
+    val builtIn = builtIns.firstOrNull { it.first == from }?.second ?: return text
+    return ChordProBacking.withStyleReplaced(text, from, builtIn.copy(name = name))
+}

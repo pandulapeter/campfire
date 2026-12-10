@@ -134,6 +134,13 @@ class BackingDraft(
         return written
     }
 
+    /**
+     * Writes what [change] makes of the draft as the groove named [from] renamed [to], an edit of its own: the origin of
+     * the groove moves to its new name, undone with it.
+     */
+    fun renamed(from: String, to: String, change: (String) -> String): String? =
+        update(merge = null, origins = { text -> origins.renamed(from, to).keptFor(readingOf(text)) }, change = change)
+
     /** Whether an edit naming [merge] would be one undo step with the last one ([update]), so that a run is logged once. */
     fun continues(merge: Any?) = merge != null && merge == lastMerge
 
@@ -174,6 +181,9 @@ class BackingDraft(
             val named = if (isSongs || origin == null) grooves - groove.orEmpty() else grooves + (groove to origin)
             return Origins(song = if (isSongs) origin else song, grooves = named).keptFor(reading)
         }
+
+        /** These origins with the one of the section's groove [from] kept as [to]'s. */
+        fun renamed(from: String, to: String) = grooves[from]?.let { copy(grooves = grooves - from + (to to it)) } ?: this
 
         /** These origins without those of a groove no section of the text [reading] read names, or the song's own. */
         fun keptFor(reading: BackingDraftReading) =

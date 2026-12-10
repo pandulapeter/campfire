@@ -31,8 +31,8 @@ import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_style
-import com.pandulapeter.campfire.presentation.resources.ic_palette
+import com.pandulapeter.campfire.presentation.resources.backing_start_over
+import com.pandulapeter.campfire.presentation.resources.ic_refresh
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
@@ -51,8 +51,8 @@ import org.jetbrains.compose.resources.painterResource
  * the swing, the chart's grooves to pick the one edited from, the step grid, and the sheet of a track whose head is
  * selected ([BackingTrackSheetHost]). A song's own grooves ([isSongsOwn]: the song editor's, the groove sheet's) carry no
  * `*` and mark no row of the picker, being no preset's. The groove sheet ([songEditing]) has no style pill, which would
- * name a preset, nor the time signature's (the meter is the song editor's): a start-from button pours a preset into the
- * groove ([SongGrooveEditing.pour]), and the chips are always there, ending in New groove ([SongGrooveEditing.create]).
+ * name a starting point, nor the time signature's (the meter is the song editor's): Start over pours a starting point into
+ * the groove ([SongGrooveEditing.pour]), and the chips are always there, ending in New groove ([SongGrooveEditing.create]).
  */
 @Composable
 internal fun BackingEditedGroove(
@@ -173,8 +173,8 @@ private fun StyleControls(
 )
 
 /**
- * The groove sheet's head of the groove: Style, opening the start-from picker to pour a preset into the groove edited (one
- * undo step, its name kept), and the swing where the groove can swing.
+ * The groove sheet's head of the groove: Start over, opening the starting points to pour one into the groove edited, From
+ * scratch emptying it (one undo step, its name kept), and the swing where the groove can swing.
  */
 @Composable
 private fun SongGrooveControls(
@@ -189,15 +189,15 @@ private fun SongGrooveControls(
         GrooveStartSheet(
             grooves = grooves,
             timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: songEditing.target.timeSignature,
-            onPicked = songEditing::pour,
-            onBlank = null,
+            onPicked = { choice, tab -> songEditing.pour(GrooveStart.Preset(choice, tab)) },
+            onBlank = { name -> songEditing.pour(GrooveStart.Blank(name)) },
             onDismiss = { isPresetPicked = false },
         )
     }
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         CampfireIconButton(
-            icon = painterResource(Res.drawable.ic_palette),
-            label = stringResource(Res.string.backing_style),
+            icon = painterResource(Res.drawable.ic_refresh),
+            label = stringResource(Res.string.backing_start_over),
             onClick = { isPresetPicked = true },
         )
         AnimatedVisibility(

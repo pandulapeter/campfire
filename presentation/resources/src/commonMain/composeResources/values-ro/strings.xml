@@ -1950,6 +1950,9 @@
     <string name="backing_groove_save_over">Salvează peste</string>
     <string name="backing_groove_saved">Ritm salvat</string>
     <string name="edit_groove">Editează ritmul</string>
+    <string name="groove_starting_point">Punct de pornire</string>
+    <string name="groove_from_scratch">De la zero</string>
+    <string name="rename_groove">Redenumește ritmul</string>
     <string name="song_groove_not_written">Melodia s-a schimbat în timp ce îi editai ritmul, așa că modificările tale nu au fost salvate.</string>
     <string name="backing_groove_titled">Ritm · %1$s</string>
     <string name="backing_groove_edited">Ritm · %1$s *</string>

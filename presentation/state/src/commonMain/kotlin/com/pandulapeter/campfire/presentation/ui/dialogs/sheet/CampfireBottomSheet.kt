@@ -122,6 +122,9 @@ fun sheetContainerColor() = MaterialTheme.colorScheme.background.let { backgroun
  * @param closeShortcut The key that opened the sheet, which puts it away again ([closeShortcut]), as its close button does.
  * @param keyShortcut A key that presses a button of the sheet's own and what it does ([keyShortcut]), as the Playing
  *   sheet's U opens the tuner over it as its tuner button does.
+ * @param titleEdit What a press on [title] does and what a screen reader says it does, for a sheet whose title names
+ *   something that can be renamed there (song details' groove sheet): the title then reads as a button, a small edit mark
+ *   beside it. Null for a title that is only a title.
  * @param onDismiss Has to dismiss this sheet's own dialog and nothing else (`DialogHost.dismissSheet`): it is
  *   called from the end of a hide animation, by which time another dialog may have taken the sheet's place.
  * @param content Can close the sheet ([BottomSheetContentScope.close]), for a sheet with a button of its own that is
@@ -139,14 +142,11 @@ fun CampfireBottomSheet(
     onTopMoved: ((topOnScreen: Float) -> Unit)? = null,
     closeShortcut: KeyShortcut? = null,
     keyShortcut: Pair<KeyShortcut, () -> Unit>? = null,
+    titleEdit: TitleEdit? = null,
     onDismiss: () -> Unit,
     content: @Composable BottomSheetContentScope.(contentPadding: PaddingValues) -> Unit,
 ) {
-    // Open at the content's full height: long lists can use the whole window, and short forms stay compact.
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-    )
+    val sheetState = rememberExpandedSheetState()
     val coroutineScope = rememberCoroutineScope()
     val windowHeight = LocalWindowInfo.current.containerDpSize.height
     val scrollState = rememberScrollState()
@@ -263,6 +263,7 @@ fun CampfireBottomSheet(
                             title = title,
                             subtitle = subtitle,
                             titleMaxLines = titleMaxLines,
+                            titleEdit = titleEdit,
                             actions = actions,
                             onClose = if (isDismissibleByTouch) cancel else null,
                             onActionDone = close,
@@ -319,3 +320,11 @@ private fun Modifier.centeredBetweenSafeEdges() = composed {
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
         .wrapContentWidth()
 }
+
+/** Open at the content's full height: long lists can use the whole window, and short forms stay compact. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun rememberExpandedSheetState() = rememberBottomSheetState(
+    initialValue = SheetValue.Hidden,
+    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+)

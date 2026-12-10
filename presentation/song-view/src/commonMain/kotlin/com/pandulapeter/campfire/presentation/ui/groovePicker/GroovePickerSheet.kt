@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_search
 import com.pandulapeter.campfire.presentation.resources.backing_style_songs_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_songs_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
+import com.pandulapeter.campfire.presentation.resources.groove_from_scratch
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
@@ -85,8 +86,9 @@ import org.jetbrains.compose.resources.painterResource
  * draft came from; a groove is marked only while the draft plays it as picked from there, unchanged
  * ([GrooveChoice.isPlayed]). New groove, in the header across from the close button, is there whichever tab is open.
  * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]; a lyric
- * section's, with its grid's, named by [defaultGrooveTitle]). On a song's screen it is where a new groove starts from
- * ([GrooveStartSheet]), marking nothing. The search over the list narrows the open tab by a groove's name or what tells
+ * section's, with its grid's, named by [defaultGrooveTitle]). In a song's context it lists starting points
+ * ([GrooveStartSheet]): titled so ([title]), marking nothing, and led on every tab by From scratch ([onFromScratch]) in place
+ * of the header's New groove. The search over the list narrows the open tab by a groove's name or what tells
  * it apart ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's field in look and in use: the
  * sheet opens with the caret in it, keeps the tallest height it has had, so that neither a search nor a shorter tab moves
  * the field, and the list starts over at its top with every letter and puts the keyboard away when it is scrolled down.
@@ -105,9 +107,11 @@ fun GroovePickerSheet(
     isSongsGroovePicked: Boolean = false,
     onSongsGroovePicked: (() -> Unit)? = null,
     defaultGrooveTitle: String? = null,
+    title: String? = null,
+    onFromScratch: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
-    title = stringResource(Res.string.backing_style),
+    title = title ?: stringResource(Res.string.backing_style),
     actions = onNewGroove?.let { newGroove ->
         { close ->
             CampfireIconButton(
@@ -158,6 +162,8 @@ fun GroovePickerSheet(
                     isPicked = isSongsGroovePicked,
                     onPicked = picked,
                 )
+            } ?: onFromScratch?.let { picked ->
+                SongsGroove(title = stringResource(Res.string.groove_from_scratch), isPicked = false, onPicked = picked)
             },
             onPicked = onPicked,
             close = sheet::close,
@@ -188,7 +194,10 @@ private fun GrooveSearchField(query: String, onQueryChange: (String) -> Unit) {
     }
 }
 
-/** The row a section's picker leads every tab with: the song's groove (a lyric section's, its grid's). */
+/**
+ * The row a picker leads every tab with: a section's picker's song's groove (a lyric section's, its grid's), or a starting
+ * point picker's From scratch.
+ */
 private class SongsGroove(
     val title: String,
     val isPicked: Boolean,

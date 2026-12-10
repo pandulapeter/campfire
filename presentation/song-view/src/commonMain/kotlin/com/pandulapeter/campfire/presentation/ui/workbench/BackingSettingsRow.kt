@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.groove_starting_point
 import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
@@ -48,7 +49,8 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
  * opening passed with it
  * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
  * ([canSwing]), folding away where it cannot. The style pill gives up its width first. A song's own grooves
- * ([isPickedMarked] false, the song editor's) mark no row of the picker: a pick is a copy that is the song's. The tempo and the key are the song's
+ * ([isPickedMarked] false, the song editor's) mark no row of the picker, which they call Starting point: a pick is a copy
+ * that is the song's. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
@@ -78,6 +80,7 @@ internal fun BackingSettingsRow(
             normalizeForSearch = normalizeForSearch,
             onPicked = onGroovePicked,
             onNewGroove = onNewGroove,
+            title = if (isPickedMarked) null else stringResource(Res.string.groove_starting_point),
             onDismiss = { isPickerOpen = false },
         )
     }
@@ -92,7 +95,8 @@ internal fun BackingSettingsRow(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val title = stringResource(Res.string.backing_style)
+        // A song's groove is its own, so what its pill opens is a starting point, not a style it is.
+        val title = stringResource(if (isPickedMarked) Res.string.backing_style else Res.string.groove_starting_point)
         PickerChip(
             modifier = Modifier.weight(1f, fill = false),
             text = style?.name ?: title,

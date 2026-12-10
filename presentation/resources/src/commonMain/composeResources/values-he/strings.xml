@@ -1947,6 +1947,9 @@
     <string name="backing_groove_save_over">שמירה מעליו</string>
     <string name="backing_groove_saved">הקצב נשמר</string>
     <string name="edit_groove">עריכת קצב</string>
+    <string name="groove_starting_point">נקודת התחלה</string>
+    <string name="groove_from_scratch">מאפס</string>
+    <string name="rename_groove">שינוי שם הקצב</string>
     <string name="song_groove_not_written">השיר השתנה בזמן שהקצב שלו נערך, ולכן השינויים שלך לא נשמרו.</string>
     <string name="backing_groove_titled">קצב · %1$s</string>
     <string name="backing_groove_edited">קצב · %1$s *</string>

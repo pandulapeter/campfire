@@ -1886,6 +1886,9 @@
     <string name="backing_groove_save_over">Mentés rá</string>
     <string name="backing_groove_saved">Ritmus mentve</string>
     <string name="edit_groove">Ritmus szerkesztése</string>
+    <string name="groove_starting_point">Kiindulópont</string>
+    <string name="groove_from_scratch">A nulláról</string>
+    <string name="rename_groove">Ritmus átnevezése</string>
     <string name="song_groove_not_written">A dal megváltozott, miközben a ritmusát szerkesztetted, ezért a módosításaid nem lettek mentve.</string>
     <string name="backing_groove_titled">Ritmus · %1$s</string>
     <string name="backing_groove_edited">Ritmus · %1$s *</string>

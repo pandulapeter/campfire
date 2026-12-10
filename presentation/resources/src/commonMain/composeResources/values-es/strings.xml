@@ -1887,6 +1887,9 @@
     <string name="backing_groove_save_over">Guardar encima</string>
     <string name="backing_groove_saved">Ritmo guardado</string>
     <string name="edit_groove">Editar ritmo</string>
+    <string name="groove_starting_point">Punto de partida</string>
+    <string name="groove_from_scratch">Desde cero</string>
+    <string name="rename_groove">Renombrar ritmo</string>
     <string name="song_groove_not_written">La canción cambió mientras se editaba su ritmo, así que tus cambios no se guardaron.</string>
     <string name="backing_groove_titled">Ritmo · %1$s</string>
     <string name="backing_groove_edited">Ritmo · %1$s *</string>

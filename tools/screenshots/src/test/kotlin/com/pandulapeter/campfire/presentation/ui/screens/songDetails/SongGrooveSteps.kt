@@ -18,7 +18,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
-import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.backing_start_over
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.tap
@@ -34,10 +34,10 @@ internal fun AppTestScope.startGrooveFrom(preset: String) {
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
     onNode(row).performScrollTo()
     tap(row)
-    // The groove sheet is up once its start-from button is, and alone once the picker has slid away.
+    // The groove sheet is up once its Start over button is, and alone once the picker has slid away.
     val close = hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-        onAllNodes(hasContentDescription(string(Res.string.backing_style)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
+        onAllNodes(hasContentDescription(string(Res.string.backing_start_over)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
             onAllNodes(close).fetchSemanticsNodes().size == 1
     }
     tap(close)

@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SongGroovesTest {
 
@@ -65,5 +67,51 @@ class SongGroovesTest {
         assertEquals("Folk 2", numberedGrooveName("Folk", listOf("Folk")))
         assertEquals("Folk 4", numberedGrooveName("Folk", listOf("Folk", "Folk 2", "Folk 3")))
         assertEquals("Folk 2", numberedGrooveName("Folk", listOf("Folk", "Folk 3")))
+    }
+
+    @Test
+    fun `a groove renamed is renamed in its block and every grid and sung section naming it`() {
+        val text = listOf(
+            "{x_campfire_backing: Pad}",
+            "{x_campfire_groove: name=\"Pad\"}",
+            "{x_campfire_track: pad: ~}",
+            "{start_of_grid: label=\"Intro\" x_campfire_backing=\"Pad\"}",
+            "| C . . . |",
+            "{end_of_grid}",
+            "{x_campfire_over: name=\"Intro\" backing=\"Pad\"}",
+            "[C]Words",
+        ).joinToString("\n")
+        val renamed = withGrooveRenamed(text, from = "Pad", name = "Strings", builtIns = builtIns)
+        assertEquals(setOf("Strings"), BackingDraftReading(renamed).referencedGrooves)
+        assertEquals("Strings", ChordProBacking.stylesIn(renamed).single().name)
+        assertFalse("Pad" in renamed)
+    }
+
+    @Test
+    fun `a groove cannot take a blank name or one another groove of the song holds`() {
+        val text = listOf(
+            "{x_campfire_backing: Pad}",
+            "{x_campfire_groove: name=\"Pad\"}",
+            "{x_campfire_track: pad: ~}",
+            "{x_campfire_groove: name=\"Kick\"}",
+            "{x_campfire_track: kick: x . x .}",
+            "{start_of_grid: label=\"Intro\" x_campfire_backing=\"folk\"}",
+            "| C . . . |",
+            "{end_of_grid}",
+        ).joinToString("\n")
+        assertFalse(isGrooveNameFree(text, from = "Pad", name = " "))
+        assertFalse(isGrooveNameFree(text, from = "Pad", name = "Kick"))
+        assertFalse(isGrooveNameFree(text, from = "Pad", name = "folk"))
+        assertTrue(isGrooveNameFree(text, from = "Pad", name = "Pad"))
+        assertTrue(isGrooveNameFree(text, from = "Pad", name = "kick"))
+        assertEquals(text, withGrooveRenamed(text, from = "Pad", name = "Kick", builtIns = builtIns))
+    }
+
+    @Test
+    fun `a built in the song names by id alone becomes a block of its own once renamed`() {
+        val text = listOf("{x_campfire_backing: folk}", "{start_of_grid}", "| C . . . |", "{end_of_grid}").joinToString("\n")
+        val renamed = withGrooveRenamed(text, from = "folk", name = "My folk", builtIns = builtIns)
+        assertEquals("My folk", BackingDraftReading(renamed).style?.name)
+        assertEquals(folk.tracks, ChordProBacking.styleIn(renamed, "My folk")?.tracks)
     }
 }

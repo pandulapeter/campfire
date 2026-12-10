@@ -1887,6 +1887,9 @@
     <string name="backing_groove_save_over">Overschrijven</string>
     <string name="backing_groove_saved">Ritme opgeslagen</string>
     <string name="edit_groove">Ritme bewerken</string>
+    <string name="groove_starting_point">Startpunt</string>
+    <string name="groove_from_scratch">Vanaf nul</string>
+    <string name="rename_groove">Ritme hernoemen</string>
     <string name="song_groove_not_written">Het nummer is veranderd terwijl het ritme werd bewerkt, dus je wijzigingen zijn niet opgeslagen.</string>
     <string name="backing_groove_titled">Ritme · %1$s</string>
     <string name="backing_groove_edited">Ritme · %1$s *</string>

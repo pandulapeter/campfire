@@ -16,13 +16,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_groove_name
+import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.edit_groove
+import com.pandulapeter.campfire.presentation.resources.rename_groove
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveEditing
@@ -33,15 +38,17 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetContentScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TitleEdit
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 
 /**
  * Song details' groove sheet: the groove a song's [editing] edits, over the song's own grids, and nothing else of the
- * song, titled by the groove's name alone (a song's groove is no preset's, so there is no `*`). Pinned under its header,
+ * song, titled by the groove's name alone (a song's groove is no preset's, so there is no `*`), which a press renames
+ * wherever the song names it ([GrooveNameSheet], [SongGrooveEditing.rename]). Pinned under its header,
  * the workbench's transport ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and
  * no Visual / Text choice; scrolling under it, the groove part alone ([BackingEditedGroove]): the song's grooves as chips
- * ending in New groove, the swing beside a button pouring a preset in, and the step grid; no time signature (the chart's,
+ * ending in New groove, the swing beside Start over (a starting point poured in), and the step grid; no time signature (the chart's,
  * edited in the song editor), tempo, key, or chart. Space plays and stops the loop, as on the song's screen. What the
  * session writes stays in it until the sheet closes, which its host writes ([onDismiss]).
  */
@@ -56,12 +63,31 @@ fun SongGrooveSheet(
     val settledText by session.draft.settled.collectAsStateWithLifecycle()
     val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
     val reading = remember(session, settledText) { settledText?.let(session.draft::readingOf) }
+    val name = reading?.grooveNamed(editedGroove)?.name
+    var renamed by remember { mutableStateOf<String?>(null) }
+    val renameLabel = stringResource(Res.string.rename_groove)
     CampfireBottomSheet(
-        title = reading?.grooveNamed(editedGroove)?.name ?: stringResource(Res.string.edit_groove),
+        title = name ?: stringResource(Res.string.edit_groove),
         keyShortcut = KeyShortcut.PLAY to session::toggle,
+        // The automatic style has no groove to name.
+        titleEdit = name?.let { TitleEdit(label = renameLabel, onClick = { renamed = it }) },
         onDismiss = onDismiss,
     ) { contentPadding ->
         CountAsOverlay()
+        renamed?.let { from ->
+            GrooveNameSheet(
+                title = renameLabel,
+                label = stringResource(Res.string.backing_groove_name),
+                name = from,
+                confirmLabel = stringResource(Res.string.done),
+                isNameFree = { editing.canRename(from, it) },
+                onNamed = { named ->
+                    renamed = null
+                    editing.rename(from = from, name = named)
+                },
+                onDismiss = { renamed = null },
+            )
+        }
         // The song's text is read as the sheet opens, which shows only its header for that moment.
         if (reading != null) {
             SongGrooveSheetContent(

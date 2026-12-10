@@ -52,6 +52,8 @@ fun GrooveSavingHost(grooves: BackingGrooves) {
                 label = stringResource(if (question.isSong) Res.string.songs_new_song_title else Res.string.backing_groove_name),
                 name = question.name,
                 confirmLabel = stringResource(if (question.isSong) Res.string.create else Res.string.save),
+                // A name the library holds is asked about once given (NameTaken), not refused here.
+                isNameFree = { true },
                 onNamed = grooves::named,
                 onDismiss = { grooves.dismiss(question) },
             )

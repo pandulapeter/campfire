@@ -100,15 +100,37 @@ class SongGrooveEditing(
     }
 
     /**
-     * A preset poured into the groove edited: its content replaced by a copy of [choice] that keeps the groove's name (the
-     * song's sections naming it keep playing it), one undo step; where the song plays the automatic style, a groove of the
-     * preset's name becomes the song's.
+     * A starting point poured into the groove edited (Start over): its content replaced by a copy of [start] that keeps the
+     * groove's name (the song's sections naming it keep playing it), one undo step, From scratch emptying it to a blank
+     * groove of its meter; where the song plays the automatic style, a groove of the starting point's name becomes the
+     * song's.
      */
-    fun pour(choice: GrooveChoice, tab: GroovePickerTab) {
+    fun pour(start: GrooveStart) {
         val text = draft.current ?: return
         val reading = draft.readingOf(text)
-        val name = session.editedStyle()?.name ?: numberedGrooveName(choice.style.name, reading.grooves.map { it.name } + reading.referencedGrooves)
-        session.pick(choice.copy(style = choice.style.normalized().copy(name = name)), tab)
+        val startName = when (start) {
+            is GrooveStart.Blank -> start.name
+            is GrooveStart.Preset -> start.choice.style.name
+        }
+        val name = session.editedStyle()?.name ?: numberedGrooveName(startName, reading.grooves.map { it.name } + reading.referencedGrooves)
+        when (start) {
+            is GrooveStart.Blank -> session.newGroove(name)
+            is GrooveStart.Preset -> session.pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)
+        }
+    }
+
+    /** Whether the groove edited, named [from], may be named [name] in the song ([isGrooveNameFree]). */
+    fun canRename(from: String, name: String) = draft.current?.let { isGrooveNameFree(it, from, name) } == true
+
+    /**
+     * The groove named [from] named [name] wherever the song names it ([withGrooveRenamed]), one undo step, still the
+     * groove edited where it was; nothing where [canRename] says no.
+     */
+    fun rename(from: String, name: String) {
+        if (!canRename(from, name)) return
+        session.rename(from = from, to = BackingStyle(name = name, tracks = emptyList()).normalized().name) { text ->
+            withGrooveRenamed(text, from, name, builtIns)
+        }
     }
 
     /**

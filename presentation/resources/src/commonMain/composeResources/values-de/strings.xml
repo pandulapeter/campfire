@@ -1887,6 +1887,9 @@
     <string name="backing_groove_save_over">Überschreiben</string>
     <string name="backing_groove_saved">Rhythmus gespeichert</string>
     <string name="edit_groove">Rhythmus bearbeiten</string>
+    <string name="groove_starting_point">Ausgangspunkt</string>
+    <string name="groove_from_scratch">Von Grund auf</string>
+    <string name="rename_groove">Rhythmus umbenennen</string>
     <string name="song_groove_not_written">Der Song hat sich geändert, während sein Rhythmus bearbeitet wurde, daher wurden deine Änderungen nicht gespeichert.</string>
     <string name="backing_groove_titled">Rhythmus · %1$s</string>
     <string name="backing_groove_edited">Rhythmus · %1$s *</string>

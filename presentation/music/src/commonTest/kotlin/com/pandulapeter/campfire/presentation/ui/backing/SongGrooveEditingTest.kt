@@ -93,10 +93,31 @@ class SongGrooveEditingTest {
     fun `a preset poured into the groove edited keeps its name`() = runTest(UnconfinedTestDispatcher()) {
         val editing = editing(groove = "Pad")
         val kick = ChordProBacking.styleIn(text, "Kick")!!
-        editing.pour(GrooveChoice(kick, origin = null, description = null), GroovePickerTab.BUILT_IN)
+        editing.pour(GrooveStart.Preset(GrooveChoice(kick, origin = null, description = null), GroovePickerTab.BUILT_IN))
         val reading = BackingDraftReading(editing.session.draft.current!!)
         assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(reading.text))
         assertEquals(kick.tracks, reading.grooveNamed("Pad")?.tracks)
+    }
+
+    @Test
+    fun `From scratch poured into the groove edited empties it and keeps its name`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(groove = "Pad")
+        editing.pour(GrooveStart.Blank("New groove"))
+        val reading = BackingDraftReading(editing.session.draft.current!!)
+        assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(reading.text))
+        assertEquals(emptyList(), reading.grooveNamed("Pad")?.tracks)
+        assertEquals("Pad", editing.session.editedGroove.value)
+    }
+
+    @Test
+    fun `a groove renamed stays the one edited and is named back by one undo`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(groove = "Pad")
+        assertEquals(false, editing.canRename("Pad", "Kick"))
+        editing.rename(from = "Pad", name = "Strings")
+        assertEquals("Strings", editing.session.editedGroove.value)
+        assertEquals(listOf(null, "Strings"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
+        assertEquals(true, editing.session.undo())
+        assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(editing.session.draft.current!!))
     }
 
     private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false) = SongGrooveEditing(

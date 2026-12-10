@@ -13,17 +13,22 @@ import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,6 +38,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
+import com.pandulapeter.campfire.presentation.resources.ic_edit
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -49,6 +55,7 @@ internal fun SheetHeader(
     title: String,
     subtitle: String,
     titleMaxLines: Int,
+    titleEdit: TitleEdit?,
     actions: (@Composable RowScope.(close: () -> Unit) -> Unit)?,
     onClose: (() -> Unit)?,
     onActionDone: () -> Unit,
@@ -67,15 +74,25 @@ internal fun SheetHeader(
     Column(
         modifier = Modifier.weight(1f),
     ) {
-        Text(
-            modifier = Modifier.semantics { heading() },
-            text = title,
-            style = nameStyle(title, MaterialTheme.typography.titleMedium),
-            maxLines = titleMaxLines,
-            overflow = TextOverflow.Ellipsis,
-            // Many languages name a sheet at greater length than a phone has room for between its buttons.
-            autoSize = if (titleMaxLines == 1) ShrinkToFit(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize) else null,
-        )
+        if (titleEdit == null) {
+            SheetTitle(title = title, titleMaxLines = titleMaxLines)
+        } else {
+            Row(
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(onClickLabel = titleEdit.label, role = Role.Button, onClick = titleEdit.onClick)
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SheetTitle(modifier = Modifier.weight(1f, fill = false), title = title, titleMaxLines = titleMaxLines)
+                Icon(
+                    modifier = Modifier.padding(start = 6.dp).size(18.dp),
+                    painter = painterResource(Res.drawable.ic_edit),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (subtitle.isNotBlank()) {
             Text(
                 text = subtitle,
@@ -95,3 +112,14 @@ internal fun SheetHeader(
         MaterialTheme(typography = actionTypography) { actions(onActionDone) }
     }
 }
+
+@Composable
+private fun SheetTitle(modifier: Modifier = Modifier, title: String, titleMaxLines: Int) = Text(
+    modifier = modifier.semantics { heading() },
+    text = title,
+    style = nameStyle(title, MaterialTheme.typography.titleMedium),
+    maxLines = titleMaxLines,
+    overflow = TextOverflow.Ellipsis,
+    // Many languages name a sheet at greater length than a phone has room for between its buttons.
+    autoSize = if (titleMaxLines == 1) ShrinkToFit(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize) else null,
+)

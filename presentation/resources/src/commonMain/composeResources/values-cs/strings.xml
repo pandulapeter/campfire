@@ -1943,6 +1943,9 @@
     <string name="backing_groove_save_over">Uložit přes něj</string>
     <string name="backing_groove_saved">Rytmus uložen</string>
     <string name="edit_groove">Upravit rytmus</string>
+    <string name="groove_starting_point">Výchozí bod</string>
+    <string name="groove_from_scratch">Od nuly</string>
+    <string name="rename_groove">Přejmenovat rytmus</string>
     <string name="song_groove_not_written">Píseň se během úprav rytmu změnila, takže tvé změny nebyly uloženy.</string>
     <string name="backing_groove_titled">Rytmus · %1$s</string>
     <string name="backing_groove_edited">Rytmus · %1$s *</string>

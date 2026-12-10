@@ -1887,6 +1887,9 @@
     <string name="backing_groove_save_over">Αποθήκευση από πάνω</string>
     <string name="backing_groove_saved">Ο ρυθμός αποθηκεύτηκε</string>
     <string name="edit_groove">Επεξεργασία ρυθμού</string>
+    <string name="groove_starting_point">Σημείο εκκίνησης</string>
+    <string name="groove_from_scratch">Από το μηδέν</string>
+    <string name="rename_groove">Μετονομασία ρυθμού</string>
     <string name="song_groove_not_written">Το τραγούδι άλλαξε όσο επεξεργαζόσουν τον ρυθμό του, οπότε οι αλλαγές σου δεν αποθηκεύτηκαν.</string>
     <string name="backing_groove_titled">Ρυθμός · %1$s</string>
     <string name="backing_groove_edited">Ρυθμός · %1$s *</string>

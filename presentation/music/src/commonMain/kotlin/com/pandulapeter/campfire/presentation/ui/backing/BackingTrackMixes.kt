@@ -33,6 +33,9 @@ data class BackingTrackMixes(val byGroove: Map<String, BackingTrackMix> = emptyM
     /** These mixes without the groove named [groove]'s, as a groove replaced by another clears the mix it was set for. */
     fun without(groove: String?) = if (groove == null) this else copy(byGroove = byGroove - groove)
 
+    /** These mixes with the one of the groove [from] kept as the one of [to], which the groove is now named. */
+    fun renamed(from: String, to: String) = byGroove[from]?.let { copy(byGroove = byGroove - from + (to to it)) } ?: this
+
     /**
      * These mixes kept in step with a draft that an undo or a redo turned from [before] into [after], each groove's as
      * [BackingTrackMix.alignedTo] keeps one in step with its style: a groove gone clears its mix.

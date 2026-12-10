@@ -34,10 +34,12 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSh
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 
 /**
- * A name asked for the groove (Save as new…) or for the song the draft becomes (Save as song…): one field, its caret in
- * it, the [name] offered selected so that a key typed replaces it, and [confirmLabel] in the header, disabled while the
- * name is blank. The name is handed over only once the sheet has slid away ([onNamed]), so that a question it leads to
- * (a name taken) never stands over a sheet still closing; closed otherwise, it is [onDismiss].
+ * A name asked for the groove (Save as new…), for the song the draft becomes (Save as song…), or for a song's groove
+ * renamed in song details' groove sheet: one field, its caret in it, the [name] offered selected so that a key typed
+ * replaces it, and [confirmLabel] in the header, disabled while the name is blank or not free ([isNameFree]: another
+ * groove's of the song), the field then in its error state. The name is handed over only once the sheet has slid away
+ * ([onNamed]), so that a question it leads to (a name taken) never stands over a sheet still closing; closed otherwise, it
+ * is [onDismiss].
  */
 @Composable
 internal fun GrooveNameSheet(
@@ -45,13 +47,16 @@ internal fun GrooveNameSheet(
     label: String,
     name: String,
     confirmLabel: String,
+    isNameFree: (String) -> Boolean,
     onNamed: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var value by remember { mutableStateOf(TextFieldValue(text = name, selection = TextRange(0, name.length))) }
     var confirmed by remember { mutableStateOf<String?>(null) }
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = true)
-    val isNamed = value.text.isNotBlank()
+    // A name taken marks the field as wrong and nothing more: no sentence is added under it.
+    val isTaken = value.text.isNotBlank() && !isNameFree(value.text.trim())
+    val isNamed = value.text.isNotBlank() && !isTaken
     CountAsOverlay()
     TextFieldBottomSheet(
         onDismissRequest = { confirmed?.let(onNamed) ?: onDismiss() },
@@ -65,6 +70,7 @@ internal fun GrooveNameSheet(
                 label = { Text(label) },
                 trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                 singleLine = true,
+                isError = isTaken,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = {
                     if (isNamed) {
