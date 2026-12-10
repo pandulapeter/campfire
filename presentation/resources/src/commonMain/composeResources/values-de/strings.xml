@@ -873,6 +873,10 @@
     <string name="visual_section_repeat">Wiederholen</string>
     <string name="visual_add_line">Zeile hinzufügen</string>
     <string name="visual_type_the_words">Text eingeben</string>
+    <string name="visual_add_bars">Takte hinzufügen</string>
+    <string name="visual_add_section_below">Abschnitt darunter hinzufügen</string>
+    <string name="visual_merge_above">Mit dem Abschnitt darüber zusammenführen</string>
+    <string name="visual_use_chords_of">Akkorde übernehmen von…</string>
     <string name="visual_add_chord">Akkord hinzufügen</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>

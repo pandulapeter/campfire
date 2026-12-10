@@ -876,6 +876,10 @@
     <string name="visual_section_repeat">Répéter</string>
     <string name="visual_add_line">Ajouter une ligne</string>
     <string name="visual_type_the_words">Saisis les paroles</string>
+    <string name="visual_add_bars">Ajouter des mesures</string>
+    <string name="visual_add_section_below">Ajouter une section en dessous</string>
+    <string name="visual_merge_above">Fusionner avec celle du dessus</string>
+    <string name="visual_use_chords_of">Reprendre les accords de…</string>
     <string name="visual_add_chord">Ajouter un accord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d partie a les accords de %2$s</item>

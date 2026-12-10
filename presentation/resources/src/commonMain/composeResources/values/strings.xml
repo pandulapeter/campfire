@@ -873,10 +873,16 @@
     <string name="backing_show_in_song">Show in the song</string>
     <string name="backing_show_in_song_off">Neither drawn nor played by itself: it plays only under the parts sung over it.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
-         lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
+         lines, the hint of a section with no line yet, Add bars (a grid section) beside Add section, a section sheet's
+         rows (another section after it, merged into the one above, the chords of another section copied word by word),
+         and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repeat</string>
     <string name="visual_add_line">Add line</string>
     <string name="visual_type_the_words">Type the words</string>
+    <string name="visual_add_bars">Add bars</string>
+    <string name="visual_add_section_below">Add section below</string>
+    <string name="visual_merge_above">Merge with the one above</string>
+    <string name="visual_use_chords_of">Use chords of…</string>
     <string name="visual_add_chord">Add chord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d part has %2$s’s chords</item>

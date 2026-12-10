@@ -1,0 +1,163 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_section_below
+import com.pandulapeter.campfire.presentation.resources.visual_merge_above
+import com.pandulapeter.campfire.presentation.resources.visual_use_chords_of
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * Lyric sections made on the editor's Visual pane: Add section at the song's end and Add section below on a part's sheet
+ * each add one of the kind picked, typed into at once; a part merged into the one above it; and a part given the chords
+ * of another, word by word.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorVisualSectionsTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+    private val inMenu = hasAnyAncestor(isPopup())
+
+    @Test
+    fun `Add section adds a chorus at the song’s end which is typed into at once`() = runSectionsTest {
+        val add = hasText(string(Res.string.backing_add_section)) and hasClickAction() and !inSheet and !inMenu
+        onNode(add).performScrollTo()
+        tap(add)
+        tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inMenu)
+        typeAndLeave("Chorus words")
+        save()
+        assertEquals(listOf("verse", "verse", "chorus"), environmentsOf(songFile().readText()))
+        assertEquals("Chorus words", ChordProSongBlocks.blocksOf(songFile().readText())[2].lines.single().lyrics?.text)
+    }
+
+    @Test
+    fun `Add section below puts a part between two others which is typed into once the sheet has closed`() = runSectionsTest {
+        openSheetOf(FIRST)
+        tap(hasText(string(Res.string.visual_add_section_below)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
+        typeAndLeave("Bridge words")
+        save()
+        assertEquals(listOf("verse", "bridge", "verse"), environmentsOf(songFile().readText()))
+    }
+
+    @Test
+    fun `a part merged into the one above it takes its lines`() = runSectionsTest {
+        openSheetOf(SECOND)
+        tap(hasText(string(Res.string.visual_merge_above)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        save()
+        val blocks = ChordProSongBlocks.blocksOf(songFile().readText())
+        assertEquals(listOf(FIRST_LINE, SECOND_WORDS), blocks.single().lines.map { it.lyrics?.text?.let { _ -> songFile().readText().lines()[it.line] } })
+    }
+
+    @Test
+    fun `a part given another’s chords has them word by word`() = runSectionsTest {
+        openSheetOf(SECOND)
+        tap(hasText(string(Res.string.visual_use_chords_of)) and hasClickAction() and inSheet)
+        tap(hasText(FIRST) and hasClickAction() and inMenu)
+        save()
+        assertEquals("[G]Fire [C]light", songFile().readText().lines().first { "light" in it })
+    }
+
+    /** Types [words] into the line being typed into, then ends the typing. */
+    private fun AppTestScope.typeAndLeave(words: String) {
+        typedLine().performTextInput(words)
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+    }
+
+    private val typedField = hasSetTextAction() and isFocused() and !inSheet
+
+    private fun AppTestScope.typedLine(): SemanticsNodeInteraction {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isNotEmpty() }
+        return onNode(typedField)
+    }
+
+    /** Opens the sheet of the part titled [title], by its pencil. */
+    private fun AppTestScope.openSheetOf(title: String) {
+        val pencil = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction() and !inSheet
+        onNode(pencil).performScrollTo()
+        onNode(pencil).performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_section_below)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun AppTestScope.save() {
+        val before = songFile().readText()
+        tap(hasContentDescription(string(Res.string.save)) and hasClickAction() and isEnabled() and !inSheet)
+        waitForLibrary { songFile().readText() != before }
+    }
+
+    private fun AppTestScope.songFile() = File(library, SONG_PATH)
+
+    private fun environmentsOf(text: String) = ChordProSongBlocks.blocksOf(text).map { it.environment }
+
+    private fun runSectionsTest(block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
+        block()
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val TITLE = "Campfire visual sections test"
+        const val SONG_PATH = "songs/campfire_tests-editor_visual_sections.cho"
+        const val FIRST = "First"
+        const val SECOND = "Second"
+        const val FIRST_LINE = "[G]Paper [C]boat"
+        const val SECOND_WORDS = "Fire light"
+        val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
+            "{start_of_verse: label=\"$FIRST\"}\n$FIRST_LINE\n{end_of_verse}\n\n" +
+            "{start_of_verse: label=\"$SECOND\"}\n$SECOND_WORDS\n{end_of_verse}\n"
+    }
+}

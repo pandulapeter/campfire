@@ -41,7 +41,7 @@ them to its draft and player); they live here so that an interactive editor of a
   passes a section, and drops; the move is written on the drop, one edit, the sections passed each one place back.
   Held near the page's top or bottom, the page scrolls under it (the setlists' threshold and speed, `SectionDragScroll`),
   the section staying under the finger.
-  **Add section** (under the last) is a
+  **Add section** (under the last; Add bars on the Visual pane) is a
   dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
 - **A song's sections** (the editor's Visual pane) are drawn and edited by `ui/visual`, which reuses the lane's section
   for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):

@@ -917,6 +917,10 @@
     <string name="visual_section_repeat">חזרה</string>
     <string name="visual_add_line">הוספת שורה</string>
     <string name="visual_type_the_words">כתבו את המילים</string>
+    <string name="visual_add_bars">הוספת תיבות</string>
+    <string name="visual_add_section_below">הוספת קטע מתחת</string>
+    <string name="visual_merge_above">מיזוג עם הקטע שמעל</string>
+    <string name="visual_use_chords_of">אקורדים מתוך…</string>
     <string name="visual_add_chord">הוספת אקורד</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">לחלק %1$d יש את האקורדים של %2$s</item>

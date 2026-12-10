@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilledTonalButton
@@ -34,16 +33,24 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.sections.SectionPickerSheet
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
 import com.pandulapeter.campfire.presentation.ui.sections.sectionLabelOf
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
-/** Add section, a dropdown of the usual names and Other, which asks for one. */
+/**
+ * Add section, a dropdown of the usual names and Other, which asks for one: a grid section labelled with the name picked.
+ * The song editor's Visual pane names it Add bars ([label]), its Add section adding a lyric section.
+ */
 @Composable
-internal fun AddSectionButton(onSectionAdded: (label: String?) -> Unit) {
+internal fun AddSectionButton(
+    modifier: Modifier = Modifier,
+    label: StringResource = Res.string.backing_add_section,
+    onSectionAdded: (label: String?) -> Unit,
+) {
     val names = sectionKindNames()
     var isNaming by remember { mutableStateOf(false) }
     if (isNaming) {
         SectionPickerSheet(
-            title = stringResource(Res.string.backing_add_section),
+            title = stringResource(label),
             kind = null,
             name = "",
             isNameFocused = true,
@@ -52,12 +59,12 @@ internal fun AddSectionButton(onSectionAdded: (label: String?) -> Unit) {
         )
     }
     OverflowMenu(
-        modifier = Modifier.padding(top = 16.dp),
+        modifier = modifier,
         button = { open ->
             FilledTonalButton(onClick = open) {
                 Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(Res.string.backing_add_section))
+                Text(stringResource(label))
             }
         },
     ) { select ->

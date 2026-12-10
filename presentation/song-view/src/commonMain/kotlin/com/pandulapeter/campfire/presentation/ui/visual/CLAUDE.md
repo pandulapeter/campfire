@@ -22,8 +22,15 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
 - **A part's sheet** (`VisualSectionSheet`, nothing to save): its name (the kinds' chips, written as the environment
   with no label so the song view names it in the reader's language, and Other, a label of the player's own in the kind
   picked, else the one it is, else a verse; a recall none), Duplicate, Repeat for a chorus (a `{chorus}` after it), Move
-  up, Move down, then what plays under it (`ui/chart`'s `SungSectionContent`), Remove in the header while another part
+  up, Move down, for a lyric section Add section below, Merge with the one above (where `withBlockMerged` can), and Use
+  chords of… (the other lyric sections holding chords, its own kind first; `withChordsCopied`), each closing the sheet,
+  then what plays under it (`ui/chart`'s `SungSectionContent`), Remove in the header while another part
   is left. A part removed is drawn as it was until the sheet has slid out, its controls inert.
+- **Add section** stands at the song's end whatever the Backing tracks say (`AddPartButtons`): a popup of the kinds,
+  Other…, and Repeat chorus where a chorus is written out (`LyricSectionKindMenu`), adding an empty lyric section
+  (`withSectionInserted`) typed into at once; with the backing, **Add bars** beside it adds a grid (`ui/chart`'s
+  `AddSectionButton`). A section added below from a sheet is typed into once the sheet has slid out, so its focus is
+  not the closing sheet's; the editor takes the focus back after a menu only where nothing in it holds it.
 - **Lines are drawn as the song view draws them** (`SongLineWithChords`, padding and all, in the song's direction), the
   chords in the reader's notation, the chord heard over a sung syllable lit. A line with no chord keeps a chord row's
   room over each row of its words. A line the text continues over several is drawn alone, and a chord row's marks are
@@ -71,13 +78,12 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   once, a run of typing one step (`TypingRun`, grouped as the Text field groups its own).
 - **With the Backing tracks off** (`isBackingShown`, the editor's) the song's own editing stays: a part renamed,
   duplicated, repeated, moved, dragged, and removed; chords picked, added, dragged, and removed; Add line; a grid's
-  name, Times (its repeat signs, drawn in the song), bars, and chords. Gone: the suggestions, Add section (a new section
-  is a grid), every head's groove, timing, and what it is sung over ("Nothing is sung over it" too), a part sheet's
+  name, Times (its repeat signs, drawn in the song), bars, and chords. Gone: the suggestions, Add bars, every head's groove, timing, and what it is sung over ("Nothing is sung over it" too), a part sheet's
   backing (`SungSectionContent`), and a grid sheet's tempo, time signature, Groove, and Show in the song. Grids are
   still drawn as the song's sections, but not one hidden from the song, which only the backing plays
   (`shownSectionsOf`, `shownBlocksOf`): a part dragged or moved over one passes it, its place counted by block
   (`blockOffsetOf`), so the text keeps the order the pane shows.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
-  `removed`, `Visual chord picked` / `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line
+  `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` / `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line
   added` (a pending line's first words), `Visual line edited` (once per line typed into) / `split`, `Visual line removed:
   emptied`, `Visual lines joined`.

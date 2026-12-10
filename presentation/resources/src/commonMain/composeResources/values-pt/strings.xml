@@ -874,6 +874,10 @@
     <string name="visual_section_repeat">Repetir</string>
     <string name="visual_add_line">Adicionar linha</string>
     <string name="visual_type_the_words">Escreva a letra</string>
+    <string name="visual_add_bars">Adicionar compassos</string>
+    <string name="visual_add_section_below">Adicionar parte abaixo</string>
+    <string name="visual_merge_above">Juntar com a de cima</string>
+    <string name="visual_use_chords_of">Usar acordes de…</string>
     <string name="visual_add_chord">Adicionar acorde</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte tem os acordes de %2$s</item>

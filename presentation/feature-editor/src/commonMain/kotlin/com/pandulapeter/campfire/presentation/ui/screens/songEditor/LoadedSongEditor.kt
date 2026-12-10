@@ -216,7 +216,7 @@ internal fun LoadedSongEditor(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .focusRequester(focus.editor)
+            .then(focus.editorModifier)
             .skippedByBackKey().focusable()
             .editorShortcuts(
                 field = editorField,

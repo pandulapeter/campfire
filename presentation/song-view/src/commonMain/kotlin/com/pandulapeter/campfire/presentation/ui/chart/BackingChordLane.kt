@@ -12,7 +12,9 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 
 /**
@@ -63,5 +65,5 @@ fun BackingChordLane(
         onMoved = onSectionMoved,
         section = { index, _, head, handle, isReorderable -> section(index, head, handle, isReorderable) },
     )
-    AddSectionButton(onSectionAdded = onSectionAdded)
+    AddSectionButton(modifier = Modifier.padding(top = 16.dp), onSectionAdded = onSectionAdded)
 }

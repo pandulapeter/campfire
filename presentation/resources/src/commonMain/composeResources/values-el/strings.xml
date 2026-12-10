@@ -873,6 +873,10 @@
     <string name="visual_section_repeat">Επανάληψη</string>
     <string name="visual_add_line">Προσθήκη γραμμής</string>
     <string name="visual_type_the_words">Γράψε τους στίχους</string>
+    <string name="visual_add_bars">Προσθήκη μέτρων</string>
+    <string name="visual_add_section_below">Προσθήκη ενότητας από κάτω</string>
+    <string name="visual_merge_above">Συγχώνευση με την από πάνω</string>
+    <string name="visual_use_chords_of">Συγχορδίες από…</string>
     <string name="visual_add_chord">Προσθήκη συγχορδίας</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d μέρος έχει τις συγχορδίες του %2$s</item>

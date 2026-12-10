@@ -918,6 +918,10 @@
     <string name="visual_section_repeat">Повторити</string>
     <string name="visual_add_line">Додати рядок</string>
     <string name="visual_type_the_words">Введи слова</string>
+    <string name="visual_add_bars">Додати такти</string>
+    <string name="visual_add_section_below">Додати частину нижче</string>
+    <string name="visual_merge_above">Об’єднати з частиною вище</string>
+    <string name="visual_use_chords_of">Узяти акорди з…</string>
     <string name="visual_add_chord">Додати акорд</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d частина має акорди %2$s</item>

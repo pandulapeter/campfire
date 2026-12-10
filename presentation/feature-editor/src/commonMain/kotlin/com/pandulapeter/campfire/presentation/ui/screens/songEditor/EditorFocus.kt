@@ -17,7 +17,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
@@ -37,6 +40,17 @@ internal class EditorFocus(
      * change, and state read there would compose the whole screen again on every focus change of the field.
      */
     var hasFieldFocus = false
+
+    /** Whether the focus is anywhere in the editor, kept outside the snapshot system as [hasFieldFocus] is. */
+    private var hasFocusWithin = false
+
+    /** The editor's own: what [editor] focuses, and what tells whether the focus is in it. */
+    val editorModifier = Modifier.focusRequester(editor).onFocusChanged { hasFocusWithin = it.hasFocus }
+
+    /** Takes the focus into the editor itself, unless something in it holds it already. */
+    fun takeIfNone() {
+        if (!hasFocusWithin) editor.requestFocus()
+    }
 }
 
 /**
@@ -69,10 +83,11 @@ internal fun rememberEditorFocus(panes: EditorPanes, textFieldState: TextFieldSt
         hasOpened = true
     }
     // A sheet or a menu over the Visual pane takes the focus as it opens and gives it to nothing as it closes, which
-    // would leave the editor's keys (its undo above all) unheard until something in it is clicked.
+    // would leave the editor's keys (its undo above all) unheard until something in it is clicked. A line of the song the
+    // menu's choice started typing into has it already, and keeps it.
     val isCovered = LocalOverlayState.current.isAnyMenuOpen
     LaunchedEffect(panes.isFieldShown, isCovered) {
-        if (!panes.isFieldShown && !isCovered) focus.editor.requestFocus()
+        if (!panes.isFieldShown && !isCovered) focus.takeIfNone()
     }
     return focus
 }

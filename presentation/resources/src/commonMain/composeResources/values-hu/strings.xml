@@ -873,6 +873,10 @@
     <string name="visual_section_repeat">Ismétlés</string>
     <string name="visual_add_line">Sor hozzáadása</string>
     <string name="visual_type_the_words">Írd be a szöveget</string>
+    <string name="visual_add_bars">Ütemek hozzáadása</string>
+    <string name="visual_add_section_below">Rész hozzáadása alatta</string>
+    <string name="visual_merge_above">Összevonás a fölötte lévő résszel</string>
+    <string name="visual_use_chords_of">Akkordok átvétele innen…</string>
     <string name="visual_add_chord">Akkord hozzáadása</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>

@@ -1,0 +1,63 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.resources.visual_add_bars
+import com.pandulapeter.campfire.presentation.ui.chart.AddSectionButton
+import org.jetbrains.compose.resources.painterResource
+
+/**
+ * What stands at the end of the Visual pane's song: Add section, a lyric section of the kind picked
+ * ([LyricSectionKindMenu], [onSectionAdded], Repeat chorus where [onChorusRepeated] is given), whatever the Backing
+ * tracks switch says, and with the backing ([onBarsAdded] given) Add bars beside it, a grid of bars for an intro, a solo,
+ * or an instrumental part.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun AddPartButtons(
+    onSectionAdded: (environment: String, label: String?) -> Unit,
+    onChorusRepeated: (() -> Unit)?,
+    onBarsAdded: ((label: String?) -> Unit)?,
+) = FlowRow(
+    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    LyricSectionKindMenu(
+        button = { open ->
+            FilledTonalButton(onClick = open) {
+                Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(Res.string.backing_add_section))
+            }
+        },
+        onPicked = onSectionAdded,
+        onChorusRepeated = onChorusRepeated,
+    )
+    if (onBarsAdded != null) AddSectionButton(label = Res.string.visual_add_bars, onSectionAdded = onBarsAdded)
+}

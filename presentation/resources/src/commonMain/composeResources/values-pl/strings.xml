@@ -909,6 +909,10 @@
     <string name="visual_section_repeat">Powtórz</string>
     <string name="visual_add_line">Dodaj wers</string>
     <string name="visual_type_the_words">Wpisz słowa</string>
+    <string name="visual_add_bars">Dodaj takty</string>
+    <string name="visual_add_section_below">Dodaj sekcję poniżej</string>
+    <string name="visual_merge_above">Połącz z sekcją powyżej</string>
+    <string name="visual_use_chords_of">Użyj akordów z…</string>
     <string name="visual_add_chord">Dodaj akord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d część ma akordy %2$s</item>

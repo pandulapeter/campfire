@@ -21,7 +21,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_hidden
@@ -35,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_bars
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -77,7 +77,7 @@ internal class EditorVisualWithoutBackingTest {
         assertNoneShown(hasText(string(Res.string.backing_groove), substring = true), "The groove was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_tempo_slider)), "The tempo was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_start)), "Play was offered.")
-        assertNoneShown(hasText(string(Res.string.backing_add_section)), "Add section was offered.")
+        assertNoneShown(hasText(string(Res.string.visual_add_bars)), "Add bars was offered.")
         assertNoneShown(hasText(string(Res.string.backing_chart)), "The Chart heading stood over the song alone.")
         val keySteps = onAllNodes(hasContentDescription(string(Res.string.song_editor_transpose_text_up))).fetchSemanticsNodes()
         assertEquals(1, keySteps.size, "The key was shown twice.")

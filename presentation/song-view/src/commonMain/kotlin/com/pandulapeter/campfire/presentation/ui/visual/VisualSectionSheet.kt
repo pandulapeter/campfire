@@ -39,7 +39,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
 /**
  * What a part of the song opens on the Visual pane, nothing to save, every press written at once: its name (the kinds'
  * chips and Other, [names], where it can be renamed), Duplicate, Repeat for a chorus ([onRepeat], a `{chorus}` after
- * it), Move up and Move down, then what plays under it ([backing], a lyric section on a song with grids), with Remove in
+ * it), Move up and Move down, a lyric section's own actions ([lyricActions], handed the sheet's close, as each closes
+ * it once done), then what plays under it ([backing], a lyric section on a song with grids), with Remove in
  * the header while another part is left. Every control is set once, so the whole sheet scrolls.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -55,6 +56,7 @@ internal fun VisualSectionSheet(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
     names: (@Composable () -> Unit)?,
+    lyricActions: (@Composable (close: () -> Unit) -> Unit)?,
     backing: (@Composable () -> Unit)?,
 ) = CampfireBottomSheet(
     title = title,
@@ -68,6 +70,7 @@ internal fun VisualSectionSheet(
     onDismiss = onDismiss,
 ) { contentPadding ->
     CountAsOverlay()
+    val sheet = this
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
@@ -88,6 +91,7 @@ internal fun VisualSectionSheet(
             if (onRepeat != null) SectionAction(icon = Res.drawable.ic_redo, label = Res.string.visual_section_repeat, onClick = onRepeat)
             SectionAction(icon = Res.drawable.ic_move_up, label = Res.string.setlists_move_up, isEnabled = canMoveUp, onClick = { onMoved(-1) })
             SectionAction(icon = Res.drawable.ic_move_down, label = Res.string.setlists_move_down, isEnabled = canMoveDown, onClick = { onMoved(1) })
+            lyricActions?.invoke { sheet.close() }
         }
         backing?.invoke()
     }

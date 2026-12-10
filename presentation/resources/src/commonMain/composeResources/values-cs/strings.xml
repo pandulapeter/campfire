@@ -914,6 +914,10 @@
     <string name="visual_section_repeat">Opakovat</string>
     <string name="visual_add_line">Přidat řádek</string>
     <string name="visual_type_the_words">Napiš text</string>
+    <string name="visual_add_bars">Přidat takty</string>
+    <string name="visual_add_section_below">Přidat část pod</string>
+    <string name="visual_merge_above">Sloučit s částí nad</string>
+    <string name="visual_use_chords_of">Použít akordy z…</string>
     <string name="visual_add_chord">Přidat akord</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d část má akordy mřížky %2$s</item>

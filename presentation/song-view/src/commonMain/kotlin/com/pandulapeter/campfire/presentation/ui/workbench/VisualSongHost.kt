@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
+import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
@@ -89,6 +90,7 @@ internal fun VisualSongHost(
     var openedSection by remember { mutableStateOf<Int?>(null) }
     val draftMoves by session.moves.collectAsStateWithLifecycle()
     val sheets = rememberOpenedLyricSheets(draftMoves)
+    val editing = remember { VisualLineEditing() }
     if (lane != null) {
         GridSheetHosts(
             lane = lane,
@@ -116,8 +118,9 @@ internal fun VisualSongHost(
         reading = reading,
         grooves = grooves,
         session = session,
-        changeText = edits::changeText,
+        edits = edits,
         onOpened = { sheets.part = it },
+        onTypingStarted = editing::startPending,
         isBackingShown = isBackingShown,
         shownBlocks = shownBlocks,
     )
@@ -161,6 +164,7 @@ internal fun VisualSongHost(
             shownBlocks = shownBlocks,
             linesMovedFromOutside = linesMovedFromOutside,
             actions = actions,
+            editing = editing,
         )
     }
 }
@@ -213,7 +217,9 @@ private fun rememberVisualSongActions(
                 println("Backing suggestion taken: ${currentParts.suggestions.firstOrNull { it.environment == environment }?.sections?.size} parts")
                 edits.changeText { current -> ChordProSungSuggestions.withSuggestionTaken(current, environment) }
             },
-            onSectionAdded = { label -> edits.sectionAdded(label, hasGrid = currentLane != null) },
+            onBarsAdded = { label -> edits.barsAdded(label, hasGrid = currentLane != null) },
+            onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, "Visual section added") },
+            onChorusRepeated = edits::chorusRepeated,
         )
     }
 }
@@ -333,7 +339,7 @@ private fun LaneEdits.lineJoined(line: Int) {
     changeLine { current -> ChordProLyricWords.withLineJoined(current, line) }
 }
 
-private fun LaneEdits.sectionAdded(label: String?, hasGrid: Boolean) {
+private fun LaneEdits.barsAdded(label: String?, hasGrid: Boolean) {
     println("Backing section added")
     if (hasGrid) {
         change { current -> withSectionAdded(current, label) }

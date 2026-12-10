@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
-import com.pandulapeter.campfire.presentation.ui.chart.AddSectionButton
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LaneSection
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
@@ -35,13 +34,14 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * The song of the editor's Visual pane, drawn as it is sung and edited in place: under the suggestions to sing
  * sections over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of
  * grids as the chord lane's sections ([LaneSection]), any other its head and lines ([VisualLyricPart]), every part
- * dragged by its head's handle or a long press on its name, then Add section. The bar heard is lit, read by each
- * grid's section ([readLitBar], [readLitPass]) so that a beat recomposes only the section it lights and the one it
- * leaves, and the lyric section sung over a grid, read here ([readLitSung], derived by the host, so only a new section
- * sung recomposes this). Without the backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add
- * section (a new section is a grid), no head names a groove, a timing, or what is sung over what, and only the parts
- * at [shownBlocks] are drawn, a grid hidden from the song left out (`shownSectionsOf`); a part dragged over one passes
- * it ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
+ * dragged by its head's handle or a long press on its name, then Add section ([AddPartButtons]), the section added typed
+ * into at once ([editing]: a pending line in it). The bar heard is lit, read by each grid's section ([readLitBar],
+ * [readLitPass]) so that a beat recomposes only the section it lights and the one it leaves, and the lyric section sung
+ * over a grid, read here ([readLitSung], derived by the host, so only a new section sung recomposes this). Without the
+ * backing ([isBackingShown] false) the song alone is edited: no suggestions, no Add bars, no head names a groove, a
+ * timing, or what is sung over what, and only the parts at [shownBlocks] are drawn, a grid hidden from the song left out
+ * (`shownSectionsOf`); a part dragged over one passes it ([blockOffsetOf]). Typing into a line ends where
+ * [linesMovedFromOutside] changes ([OutsideLineMoves]).
  */
 @Composable
 internal fun VisualSong(
@@ -58,10 +58,10 @@ internal fun VisualSong(
     isBackingShown: Boolean,
     shownBlocks: List<Int>,
     actions: VisualSongActions,
+    editing: VisualLineEditing,
     linesMovedFromOutside: Int,
 ) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
     val styles = rememberVisualLineStyles(song.textDirection)
-    val editing = remember { VisualLineEditing() }
     val typingEndFocus = LocalTypingEndFocus.current
     LaunchedEffect(linesMovedFromOutside) {
         // The line typed into is named by its index, which may now be another line's: typing ends, the focus going back
@@ -134,5 +134,12 @@ internal fun VisualSong(
             }
         }
     }
-    if (isBackingShown) AddSectionButton(onSectionAdded = actions.onSectionAdded)
+    val last = parts.parts.lastIndex.takeIf { it >= 0 }
+    AddPartButtons(
+        onSectionAdded = { environment, label ->
+            actions.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) }
+        },
+        onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.onChorusRepeated(after) } },
+        onBarsAdded = actions.onBarsAdded.takeIf { isBackingShown },
+    )
 }

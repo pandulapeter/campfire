@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.save
@@ -31,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes_confirmation
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_bars
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -112,9 +112,9 @@ internal class EditorBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart))).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** Adds a Bridge from the chart's Add section, which the editor's text holds once it is written. */
+    /** Adds a Bridge of bars from the chart's Add bars, which the editor's text holds once it is written. */
     private fun AppTestScope.addBridge() {
-        val addSection = hasText(string(Res.string.backing_add_section)) and hasClickAction()
+        val addSection = hasText(string(Res.string.visual_add_bars)) and hasClickAction()
         onNode(addSection).performScrollTo()
         tap(addSection)
         tap(hasText(bridge) and hasClickAction() and hasAnyAncestor(isPopup()))
