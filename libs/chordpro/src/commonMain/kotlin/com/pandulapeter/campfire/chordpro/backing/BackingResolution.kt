@@ -32,7 +32,7 @@ internal object BackingResolution {
         stepCounts = style.tracks
             .filter { track -> track.kind != null }
             .mapNotNull { (it.pattern as? BackingPattern.Steps)?.bars }
-            .filter { bars -> bars.none { bar -> bar.any { it is BackingStep.Unknown } } }
+            .filter { bars -> bars.none { bar -> bar.any { !it.isEditable } } }
             .map { bars -> bars.map { it.size } },
         beats = style.beats,
         unit = style.unit,

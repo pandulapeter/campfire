@@ -145,7 +145,7 @@ public data class BackingTrack(val name: String?, val instrument: String, val pa
 
     /** Whether this version reads every part of the track: an instrument it plays, steps it reads, and no [attributes]. */
     val isFullyRead: Boolean
-        get() = attributes == null && kind != null && (pattern as? BackingPattern.Steps)?.bars.orEmpty().none { bar -> bar.any { it is BackingStep.Unknown } }
+        get() = attributes == null && kind != null && (pattern as? BackingPattern.Steps)?.bars.orEmpty().all { bar -> bar.all { it.isEditable } }
 
     /** Whether this is a fill ([isFill]) of [track]: its header's words before `fill` are [track]'s whole header. */
     public fun fills(track: BackingTrack): Boolean =

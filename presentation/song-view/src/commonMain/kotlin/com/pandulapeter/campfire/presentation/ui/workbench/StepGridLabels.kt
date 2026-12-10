@@ -78,6 +78,7 @@ internal fun stepMarkOf(step: BackingStep): String = when (step) {
     BackingStep.Upstroke -> "u"
     BackingStep.MutedStroke -> "m"
     is BackingStep.Unknown -> step.token
+    is BackingStep.Modified -> step.token
 }
 
 /** What a screen reader says a cell holds: the word its dropdown names its choice by ([stepWordOf]). */
@@ -115,6 +116,7 @@ internal fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = wh
     BackingStep.Upstroke -> Res.string.backing_step_upstroke
     BackingStep.MutedStroke -> Res.string.backing_step_muted_stroke
     is BackingStep.Unknown -> Res.string.backing_step_rest
+    is BackingStep.Modified -> stepWordOf(step.step, isDrum)
 }
 
 /**

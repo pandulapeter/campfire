@@ -37,10 +37,11 @@ internal object BackingTrackHighlights {
         return tokens
     }
 
-    private fun typeOf(step: BackingStep) = when (step) {
+    private fun typeOf(step: BackingStep): TokenType = when (step) {
         BackingStep.Rest, BackingStep.Hold -> TokenType.ANNOTATION
         is BackingStep.Hit, is BackingStep.Note, BackingStep.Sustain, BackingStep.Upstroke, BackingStep.MutedStroke -> TokenType.CHORD
         is BackingStep.Unknown -> TokenType.DIRECTIVE_VALUE
+        is BackingStep.Modified -> typeOf(step.step)
     }
 
     private fun token(type: TokenType, range: IntRange, offset: Int) = Token(type, offset + range.first, offset + range.last + 1)

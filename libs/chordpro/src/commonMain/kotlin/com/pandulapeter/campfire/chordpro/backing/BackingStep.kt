@@ -15,6 +15,15 @@ package com.pandulapeter.campfire.chordpro.backing
  */
 public sealed interface BackingStep {
 
+    /** The step this version plays for it: itself, or a [Modified] step's own. */
+    public val played: BackingStep get() = this
+
+    /**
+     * Whether the step grid can edit a track holding it: not for a step this version cannot read ([Unknown]) nor one it
+     * plays only in part ([Modified]), which are kept as written.
+     */
+    public val isEditable: Boolean get() = this !is Unknown && this !is Modified
+
     /** Nothing is struck (`.`). */
     public data object Rest : BackingStep
 
@@ -40,8 +49,18 @@ public sealed interface BackingStep {
     public data object MutedStroke : BackingStep
 
     /**
+     * A known [step] written with modifiers (`x@60`, `X?`, `R'`): its head is [step]'s token, and each modifier after it
+     * starts with one of `'` `^` `!` `?` `@` `>`. This version plays [step] and writes back [token] as written; a later one
+     * reads what the modifiers say.
+     */
+    public data class Modified(val step: BackingStep, val token: String) : BackingStep {
+        override val played: BackingStep get() = step
+    }
+
+    /**
      * A [token] this version cannot read, which a later one may have written: heard as a rest, written back as it was,
-     * so that no edit of this version destroys it.
+     * so that no edit of this version destroys it. A parenthesised group (`(x x x)`, a later tuplet) is one, a single
+     * step whatever stands inside it.
      */
     public data class Unknown(val token: String) : BackingStep
 }

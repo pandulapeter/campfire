@@ -113,10 +113,11 @@ internal fun strumSoundsOf(bar: GridPlayedBar, beats: Int): List<BackingSound> {
     }
 }
 
-private fun strikeOf(step: BackingStep) = when (step) {
+private fun strikeOf(step: BackingStep): BackingSound.Strike? = when (step) {
     is BackingStep.Hit, BackingStep.Sustain, BackingStep.Upstroke, BackingStep.MutedStroke -> BackingSound.Strike.Chord
     is BackingStep.Note -> BackingSound.Strike.Role(step.role)
     BackingStep.Rest, BackingStep.Hold, is BackingStep.Unknown -> null
+    is BackingStep.Modified -> strikeOf(step.step)
 }
 
 /** How a struck [step] is played: an upstroke and a muted stroke as a strum row's `u` and `x` are ([strumSoundsOf]). */

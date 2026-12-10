@@ -41,7 +41,7 @@ internal object BackingRegrid {
     private fun editableBarsOf(track: BackingTrack, resolution: Int): List<List<BackingStep>>? {
         if (track.kind == null) return null
         val bars = (track.pattern as? BackingPattern.Steps)?.bars ?: return null
-        if (bars.isEmpty() || bars.any { bar -> bar.any { it is BackingStep.Unknown } }) return null
+        if (bars.isEmpty() || bars.any { bar -> bar.any { !it.isEditable } }) return null
         return bars.takeIf { BackingResolution.fits(bars.map { it.size }, resolution) }
     }
 

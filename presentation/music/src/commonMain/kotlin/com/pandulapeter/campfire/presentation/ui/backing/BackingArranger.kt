@@ -125,7 +125,7 @@ private fun soundsOf(
     isRootOnChange: Boolean,
     previousChord: String?,
 ): List<BackingSound> = when (pattern) {
-    is BackingPattern.Steps -> pattern.bars.takeIf { it.isNotEmpty() }?.let { stepSoundsOf(it[patternBar % it.size], bar, isRootOnChange, previousChord) }.orEmpty()
+    is BackingPattern.Steps -> pattern.bars.takeIf { it.isNotEmpty() }?.let { stepSoundsOf(it[patternBar % it.size].map { step -> step.played }, bar, isRootOnChange, previousChord) }.orEmpty()
     BackingPattern.Strum -> strumSoundsOf(bar, beats)
 }
 

@@ -38,6 +38,8 @@ internal class BackingTrackLayout(
         private const val STRUM = "strum"
         private const val COMMENT = '#'
         private const val ATTRIBUTES = ';'
+        private const val GROUP_OPEN = '('
+        private const val GROUP_CLOSE = ')'
 
         /** The layout of the track directive [value], or null where it writes no track. */
         fun of(value: String): BackingTrackLayout? {
@@ -65,6 +67,19 @@ internal class BackingTrackLayout(
                             index++
                         }
                         character.isWhitespace() -> index++
+                        character == GROUP_OPEN -> {
+                            // A group is one step whatever stands inside it, up to its matching close or the steps' end.
+                            val start = index
+                            var depth = 0
+                            while (index < stepsEnd) {
+                                if (value[index] == GROUP_OPEN) depth++
+                                if (value[index] == GROUP_CLOSE && --depth == 0) break
+                                index++
+                            }
+                            index = (index + 1).coerceAtMost(stepsEnd)
+                            val group = value.substring(start, index).trimEnd()
+                            bar += Step(start until start + group.length, BackingTrackLines.stepOf(group))
+                        }
                         else -> {
                             val start = index
                             while (index < stepsEnd && value[index] != BAR && !value[index].isWhitespace()) index++

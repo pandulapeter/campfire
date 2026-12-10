@@ -93,7 +93,7 @@ private fun BackingStep.onDrum() = when (this) {
     BackingStep.Rest, BackingStep.Hold -> BackingStep.Rest
     is BackingStep.Hit -> this
     is BackingStep.Note, BackingStep.Sustain, BackingStep.Upstroke, BackingStep.MutedStroke -> BackingStep.Hit(isAccent = false)
-    is BackingStep.Unknown -> this
+    is BackingStep.Unknown, is BackingStep.Modified -> this
 }
 
 /**

@@ -56,8 +56,17 @@ internal object BackingTrackLines {
         )
     }
 
-    /** The step [token] writes; a lowercase root is read as the root, so that a hand-written `r` is never unknown. */
-    fun stepOf(token: String) = stepTokens[if (token == "r") "R" else token] ?: BackingStep.Unknown(token)
+    /**
+     * The step [token] writes; a lowercase root is read as the root, so that a hand-written `r` is never unknown. A known
+     * head followed by modifiers, each opening with a [MODIFIERS] character, is that head's step [BackingStep.Modified].
+     */
+    fun stepOf(token: String): BackingStep {
+        knownStepOf(token)?.let { return it }
+        val head = knownStepOf(token.take(1))
+        return if (head != null && token.length > 1 && token[1] in MODIFIERS) BackingStep.Modified(head, token) else BackingStep.Unknown(token)
+    }
+
+    private fun knownStepOf(token: String) = stepTokens[if (token == "r") "R" else token]
 
     /**
      * The column the steps of the track directive [line] start at, counted in the whole line, which a track written in
@@ -89,5 +98,12 @@ internal object BackingTrackLines {
         is BackingPattern.Steps -> pattern.bars.joinToString(" $BAR ") { bar -> bar.joinToString(" ", transform = ::tokenOf) }
     }
 
-    private fun tokenOf(step: BackingStep) = if (step is BackingStep.Unknown) step.token else tokensOfSteps.getValue(step)
+    private fun tokenOf(step: BackingStep) = when (step) {
+        is BackingStep.Unknown -> step.token
+        is BackingStep.Modified -> step.token
+        else -> tokensOfSteps.getValue(step)
+    }
+
+    /** The characters that open a step's modifier ([BackingStep.Modified]): reserved, never a head. */
+    const val MODIFIERS = "'^!?@>"
 }

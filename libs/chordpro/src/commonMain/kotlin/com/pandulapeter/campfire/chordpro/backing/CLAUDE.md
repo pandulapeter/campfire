@@ -78,6 +78,10 @@ body's start, and it splits no section wherever it stands.
 
 - `u` and `m` are lowercase only: `U` and `M` stay unknown, room for a later version. A reader before them kept them as
   steps it cannot read, which is how a later token reaches this one.
+- A known head followed by modifiers, each opening with one of `'` `^` `!` `?` `@` `>` (`x@60`, `X?`, `R'`), is
+  `BackingStep.Modified`: the head plays, the whole token is written back. A parenthesised group (`(x x x)`, up to its
+  matching `)` or the steps' end) is one step whatever stands inside, kept as `Unknown`. Both lock their track in the
+  groovebox (`isEditable`), and `(`, `)`, `;`, and the modifier characters are never a head.
 - Reading is total: any other token is kept (`BackingStep.Unknown`): heard as a rest, written back as it was; the
   groovebox locks its track. A bar of no steps is none. A bar's step count is its subdivision (eight steps in 4/4 are
   eighths), each bar and each track its own. `BackingStyle.resolution` is the one step count a style's bars are checked
