@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +48,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
@@ -107,33 +105,7 @@ internal fun LoadedSongEditor(
     onEditorPicked: (isVisual: Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
-    // Keyed on the file name so that opening another song starts a new field with its own undo history, and saved
-    // so that a rotation or a trip through process death does not lose what has been typed, see EditorFieldSaver.
-    val fileText by rememberUpdatedState(initialText)
-    val editorField = rememberSaveable(
-        destination.fileName,
-        saver = remember(editorSession, destination.fileName) {
-            EditorFieldSaver(
-                retain = { editorSession.retainEditorField(destination.fileName, it) },
-                retained = { editorSession.retainedEditorField(destination.fileName) },
-                recovered = { editorSession.recoveredEditorField(destination.fileName) },
-                fileText = { fileText },
-            )
-        },
-    ) {
-        // A field the view model already holds for this file is taken as it is: the draft a previous run left, reopened
-        // on launch. Otherwise a new one over the file's text.
-        EditorField(
-            editorSession.retainedEditorField(destination.fileName) ?: TextFieldState(
-                initialText = initialText,
-                initialSelection = if (destination.shouldStartInsideFirstSection) {
-                    TextRange(initialText.caretInsideFirstSection())
-                } else {
-                    TextRange.Zero
-                },
-            )
-        )
-    }
+    val editorField = rememberEditorField(editorSession = editorSession, destination = destination, initialText = initialText)
     val textFieldState = editorField.textFieldState
     // Owned here rather than by the panes, because a pane is composed again from scratch whenever the layout changes -
     // the panes are one AnimatedContent - and a scroll position kept inside it would go back to the first line on every
