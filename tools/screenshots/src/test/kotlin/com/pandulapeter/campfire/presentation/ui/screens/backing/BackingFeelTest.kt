@@ -13,7 +13,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -22,15 +24,20 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
+import com.pandulapeter.campfire.presentation.resources.backing_pattern_length
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_upstroke
+import com.pandulapeter.campfire.presentation.resources.backing_steps_per_beat
 import com.pandulapeter.campfire.presentation.resources.backing_swing_more
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill_switch
@@ -40,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -51,7 +59,8 @@ import kotlin.test.assertTrue
 
 /**
  * Step 10's feel on the Backing screen: a fill switched on in a track's sheet plays in each section's last bar, the swing
- * stepper moves only the off-beats, and a strummed track's cell picks an upstroke from its dropdown.
+ * stepper moves only the off-beats, and a strummed track's cell picks an upstroke from its dropdown; at a large text size
+ * the groove's pills and the step grid's footer wrap rather than cutting a pill short.
  */
 internal class BackingFeelTest {
 
@@ -113,6 +122,47 @@ internal class BackingFeelTest {
         waitForLibrary { storedBackingDraft()?.contains("guitar: x u x . x . x .") == true }
     }
 
+    @Test
+    fun `at a large text size the groove pill wraps whole beside the swing rather than being cut short`() = runAppTest(
+        appearance = TestAppearance(textScale = 1.5f),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to DRAFT.replace(STYLE, BOOM_CHUCK)),
+    ) {
+        openBacking()
+        val more = hasContentDescription(string(Res.string.backing_swing_more)) and hasClickAction()
+        onNode(more).performScrollTo().assertIsDisplayed()
+        assertFullyShown(BOOM_CHUCK)
+    }
+
+    @Test
+    fun `the step grid’s footer pills wrap whole after Add track in German at twice the text size`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.GERMAN, textScale = 2f),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to SIXTEENTHS_DRAFT),
+    ) {
+        openBacking()
+        val addTrack = onNode(hasText(string(Res.string.backing_add_track)) and hasClickAction()).performScrollTo().getBoundsInRoot()
+        listOf(Res.string.backing_steps_per_beat, Res.string.backing_pattern_length).forEach { label ->
+            val pill = onNode(SemanticsMatcher("opens $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == string(label) })
+            val bounds = pill.performScrollTo().getBoundsInRoot()
+            assertTrue(bounds.top >= addTrack.bottom || bounds.left >= addTrack.right, "A footer pill stands before Add track.")
+            assertFullyShown(pill.fetchSemanticsNode().config[SemanticsProperties.Text].first().text)
+        }
+    }
+
+    /** Asserts that every text node reading [text] is drawn whole on one line, neither ellipsized nor cut. */
+    private fun AppTestScope.assertFullyShown(text: String) {
+        val nodes = onAllNodes(hasText(text) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertTrue(nodes.isNotEmpty(), "No text reads $text.")
+        nodes.forEach { node ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            assertTrue(node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) == true)
+            val layout = layouts.single()
+            // The layout's own width is the field it may take, so the text's whole width is compared with the node's.
+            val isWhole = layout.lineCount == 1 && !layout.isLineEllipsized(0) && layout.multiParagraph.intrinsics.maxIntrinsicWidth <= node.size.width + 1
+            assertTrue(isWhole, "$text is cut short.")
+        }
+    }
+
     private fun AppTestScope.storedStyle() = storedBackingDraft()?.let { ChordProBacking.styleIn(it, STYLE) }
 
     /** Starts the draft and waits for the accompaniment the engine was handed. */
@@ -135,6 +185,17 @@ internal class BackingFeelTest {
         const val TIMEOUT_MILLIS = 10_000L
         const val HUMANIZING_TICKS = 10
         const val STYLE = "Feel"
+        const val BOOM_CHUCK = "Boom-chuck"
+        val SIXTEENTHS_DRAFT = listOf(
+            "{time: 4/4}",
+            "{x_campfire_groove: Sixteenths}",
+            "{x_campfire_start_of_groove: label=\"Sixteenths\" time=\"4/4\"}",
+            "{x_campfire_track: hat: x x x x x x x x x x x x x x x x}",
+            "{x_campfire_end_of_groove}",
+            "{start_of_grid: Verse}",
+            "| G . . . | C . . . |",
+            "{end_of_grid}",
+        ).joinToString("\n", postfix = "\n")
         val DRAFT = listOf(
             "{key: G}",
             "{tempo: 120}",

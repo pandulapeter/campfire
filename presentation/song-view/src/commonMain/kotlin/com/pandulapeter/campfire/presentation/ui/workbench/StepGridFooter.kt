@@ -15,8 +15,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_pattern_bars
 import com.pandulapeter.campfire.presentation.resources.backing_pattern_length
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
+import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
@@ -52,7 +54,7 @@ import org.jetbrains.compose.resources.painterResource
  * once the style holds [MAX_ADDED_TRACKS]), the steps per beat ([StepsPerBeatPicker], where the meter offers a choice),
  * and the pattern's length, a pill whose dropdown offers [PATTERN_BAR_COUNTS]: the pill names the longest pattern's
  * length whatever it is (three bars written by hand), and a pick, undoable, cuts a longer pattern or repeats a shorter
- * one ([withPatternBars]). The pills keep to the end, the steps per beat's cut short first where the row is narrow.
+ * one ([withPatternBars]). The pills keep to the end, each wrapping whole to a line of its own where the row is narrow.
  */
 @Composable
 internal fun StepGridFooter(
@@ -61,12 +63,18 @@ internal fun StepGridFooter(
     onTrackAdded: (BackingInstrument) -> Unit,
     onStepsPerBeatPicked: (Int) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
-) = Row(
+) = FlowRow(
     modifier = modifier.fillMaxWidth().padding(top = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
 ) {
+    // Four items rather than a group of the pills: a weighted spacer keeps them at the end of Add track's line, and where
+    // they do not fit, each wraps whole to the next line from its start. A weighted group would be squeezed to its
+    // shortest word beside Add track, and a flow's arrangement places a line whole, so it cannot end-align a group alone.
+    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     OverflowMenu(
+        modifier = placement,
         button = { open ->
             FilledTonalButton(
                 onClick = open,
@@ -90,37 +98,34 @@ internal fun StepGridFooter(
             )
         }
     }
-    Row(
-        modifier = Modifier.weight(1f),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
+    Spacer(modifier = Modifier.weight(1f))
+    // The choices last offered stay drawn while the pill leaves, a meter of one resolution offering none.
+    val shown = remember { ShownResolutions(grid.resolutions) }
+    if (grid.resolutions.isNotEmpty()) shown.resolutions = grid.resolutions
+    AnimatedVisibility(
+        modifier = placement,
+        visible = grid.resolutions.isNotEmpty(),
+        enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
+        exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
     ) {
-        // The choices last offered stay drawn while the pill leaves, a meter of one resolution offering none.
-        val shown = remember { ShownResolutions(grid.resolutions) }
-        if (grid.resolutions.isNotEmpty()) shown.resolutions = grid.resolutions
-        AnimatedVisibility(
-            modifier = Modifier.weight(1f, fill = false),
-            visible = grid.resolutions.isNotEmpty(),
-            enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
-            exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
-        ) {
-            StepsPerBeatPicker(
-                steps = grid.steps,
-                resolutions = shown.resolutions,
-                onStepsPerBeatPicked = onStepsPerBeatPicked,
-            )
-        }
-        PatternLengthPicker(bars = grid.bars, onPatternBarsPicked = onPatternBarsPicked)
+        StepsPerBeatPicker(
+            steps = grid.steps,
+            resolutions = shown.resolutions,
+            onStepsPerBeatPicked = onStepsPerBeatPicked,
+        )
     }
+    PatternLengthPicker(modifier = placement, bars = grid.bars, onPatternBarsPicked = onPatternBarsPicked)
 }
 
 @Composable
 private fun PatternLengthPicker(
+    modifier: Modifier = Modifier,
     bars: Int,
     onPatternBarsPicked: (Int) -> Unit,
 ) {
     val title = stringResource(Res.string.backing_pattern_length)
     OverflowMenu(
+        modifier = modifier,
         button = { open ->
             PickerChip(
                 text = pluralTextResource(Res.plurals.backing_pattern_bars, bars, bars.toString()),

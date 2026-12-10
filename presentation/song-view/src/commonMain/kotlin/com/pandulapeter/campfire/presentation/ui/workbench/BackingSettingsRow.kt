@@ -9,9 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
+import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 
@@ -43,8 +44,8 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
  * draft, never a link); the song's time signature, on a pill opening the shared picker in a sheet, every pick of one
  * opening passed with it
  * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
- * ([GrooveSwing]), folding away where it cannot. The style pill gives up its width first. A song's own grooves
- * ([isSongs], the song editor's) mark no row of the picker, which they call Starting point, led by From scratch
+ * ([GrooveSwing]), folding away where it cannot. The row wraps rather than cutting a pill short, the swing first. A
+ * song's own grooves ([isSongs], the song editor's) mark no row of the picker, which they call Starting point, led by From scratch
  * ([onFromScratch]) in place of New groove ([onNewGroove]): a pick is a copy that is the song's. The picker's library
  * grooves are renamed and deleted through [libraryGrooves]. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
@@ -91,24 +92,29 @@ internal fun BackingSettingsRow(
             onDismiss = { sheetOpening = null },
         )
     }
-    Row(
+    // A row that wraps rather than cuts a pill short, the swing going to a line of its own first, its items travelling to
+    // their new places.
+    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    FlowRow(
         modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         // A song's groove is its own, so what its pill opens is a starting point, not a style it is.
         val title = stringResource(if (isSongs) Res.string.groove_starting_point else Res.string.backing_groove)
         PickerChip(
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = placement,
             text = style?.name ?: if (isSongs) stringResource(Res.string.backing_groove_automatic) else title,
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )
-        Spacer(modifier = Modifier.width(8.dp))
         PickerChip(
+            modifier = placement,
             text = timeSignature.toString(),
             onClickLabel = stringResource(Res.string.metronome_time_signature),
             onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
         )
-        GrooveSwing(style = style, onSwingChanged = onSwingChanged)
+        GrooveSwing(modifier = placement, style = style, onSwingChanged = onSwingChanged)
     }
 }

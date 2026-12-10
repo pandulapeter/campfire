@@ -14,23 +14,20 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.presentation.ui.backing.canSwing
 
-/** The swing of the groove edited, at the end of its head's row, only where its resolution can swing ([canSwing]). */
+/** The swing of the groove edited, at the end of its head's row (spaced by the row, which it may wrap in), only where its resolution can swing ([canSwing]). */
 @Composable
-internal fun RowScope.GrooveSwing(style: BackingStyle?, onSwingChanged: (Int) -> Unit) = AnimatedVisibility(
+internal fun GrooveSwing(modifier: Modifier = Modifier, style: BackingStyle?, onSwingChanged: (Int) -> Unit) = AnimatedVisibility(
+    modifier = modifier,
     visible = style != null && canSwing(style),
     enter = fadeIn() + expandHorizontally(),
     exit = fadeOut() + shrinkHorizontally(),
 ) {
     SwingStepper(
-        modifier = Modifier.padding(start = 8.dp),
         swing = style?.swing ?: BackingStyle.STRAIGHT,
         onSwingChanged = onSwingChanged,
     )

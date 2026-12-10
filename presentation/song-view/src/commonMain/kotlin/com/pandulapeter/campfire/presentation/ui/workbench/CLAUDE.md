@@ -102,7 +102,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   `fill`), and its sheet keeps the instrument choices, so it stays fixable. Its mix place is a track's: the places after it move with it.
   The playhead lights a fill's row only in a bar that plays the fills (`BackingLoop.fillBars`, `LitStep.lights`), and
   the track it fills not there; the Text view's highlights alike.
-- **Swing** (`SwingStepper`, the shared `Stepper`, beside the time signature pill): "Swing 60%", a tenth a press
+- **Swing** (`SwingStepper`, the shared `Stepper`, beside the time signature pill, the first to wrap to a line of its
+  own where the row is narrow): "Swing 60%", a tenth a press
   (`swingStepped`), reset to straight, written into the groove edited (`BackingStyle.swing`); a run of presses one undo
   step (`SwingSteps`). Shown only where the grid's resolution can swing (`canSwing`), folding away otherwise.
 - **No strum track is offered**: the chord lane does not show or edit a grid's strum row (step 10 left it so), and a
@@ -110,7 +111,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   row and is "not editable here".
 - **A pattern is 1, 2, 4, or 8 bars** (a pill beside Add track, under the rows, its dropdown offering those; the pill
   names any length a style holds): a longer pattern plays the bars it has again until the new ones are edited, a shorter
-  one keeps its first bars.
+  one keeps its first bars. The footer's pills keep to the end of Add track's line, wrapping each whole to a line of
+  its own where the row is narrow, never cut to nothing (`StepGridFooter`, a `FlowRow` with a weighted spacer).
 - Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, the groovebox's tempo (once a run of
   steps, `BackingDraft.continues`), a key move, a track added (its instrument), removed, re-instrumented, muted, or
   soloed, a fill added or removed, the swing set (its value), the steps per beat, and the pattern's length, never what a

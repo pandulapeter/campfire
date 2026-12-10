@@ -14,7 +14,7 @@
 - **Pinned**: the Visual / Text choice, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the
   click, and the menu on the search pill's spot, play and stop on the New button's (M on a keyboard,
   `toggleMetronomeByKey`); neither moves for the choice. Nothing else is pinned (the 360 × 640 dp budget).
-- **The style and time signature pills** (`BackingSettingsRow`, the style's giving up its width first) head the Groove
+- **The style and time signature pills** (`BackingSettingsRow`, wrapping, the swing going to a line of its own first) head the Groove
   part, under its name and at the step grid's margins, scrolling with the page. Text has none: it is the whole draft,
   `{time}` and the style's lines included, and leaves with the Visual page, unfaded as the choice is.
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
