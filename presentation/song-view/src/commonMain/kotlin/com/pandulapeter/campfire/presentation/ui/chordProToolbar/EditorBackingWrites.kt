@@ -88,7 +88,7 @@ private fun grooveLineEndOf(text: String, name: String): Int? {
 /** New groove ([newGrooveWritten]) of [builtIn], one undo step; nothing where no built-in of the song's meter reads. */
 internal fun TextFieldState.insertNewGroove(builtIn: BackingStyle?) {
     if (builtIn == null) {
-        println("Editor: no backing style of the song's meter")
+        println("Editor: no built-in groove of the song's meter")
         return
     }
     writeChanged(newGrooveWritten(text.toString(), builtIn))

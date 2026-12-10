@@ -30,17 +30,17 @@ import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_groove_another_name
+import com.pandulapeter.campfire.presentation.resources.backing_groove_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_groove_edited
+import com.pandulapeter.campfire.presentation.resources.backing_groove_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name_taken_title
 import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
+import com.pandulapeter.campfire.presentation.resources.backing_groove_yours
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
-import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
-import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
-import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
@@ -106,7 +106,7 @@ internal class BackingGroovesTest {
     ) {
         openBacking()
         tap(hasText(BOOM_CHUCK) and hasClickAction() and !inSheet)
-        tap(hasText(string(Res.string.backing_style_yours)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.backing_groove_yours)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SHUFFLE) and hasClickAction() and inSheet).fetchSemanticsNodes().size == 2 }
         onNode(hasText(SHUFFLE_FILE, substring = true) and inSheet).assertExists("The groove is not named by its file beside its copy.")
         tap(hasText(CONFLICT_FILE, substring = true) and hasClickAction() and inSheet)
@@ -188,7 +188,7 @@ internal class BackingGroovesTest {
         openBacking()
         tap(hasText(BOOM_CHUCK) and hasClickAction() and !inSheet)
         val newGroove = hasContentDescription(string(Res.string.backing_new_groove)) and hasClickAction() and inSheet
-        listOf(Res.string.backing_style_yours, Res.string.backing_style_from_songs, Res.string.backing_style_built_in).forEach { tab ->
+        listOf(Res.string.backing_groove_yours, Res.string.backing_groove_from_songs, Res.string.backing_groove_built_in).forEach { tab ->
             tap(hasText(string(tab)) and hasClickAction() and inSheet)
             onNode(newGroove).assertExists("New groove is missing from a tab of the picker.")
         }

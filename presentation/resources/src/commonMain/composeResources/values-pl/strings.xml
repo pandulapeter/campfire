@@ -886,7 +886,7 @@
     <string name="backing_bar_no_bass">Brak</string>
     <string name="backing_bar_typed">Wpisz akord</string>
     <string name="backing_bar_typed_error">To nie jest akord</string>
-    <!-- Edit backing's chart of a song: a lyric section's row says what plays under it ("Sung over Intro", the name a
+    <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Śpiewana na %1$s</string>
@@ -1916,11 +1916,11 @@
     <string name="list_of_two">%1$s i %2$s</string>
     <string name="list_with_last">%1$s i %2$s</string>
     <!-- Backing grooves: the picker and saving -->
-    <string name="backing_style_built_in">Wbudowane</string>
-    <string name="backing_style_yours">Twoje</string>
-    <string name="backing_style_from_songs">Z piosenek</string>
+    <string name="backing_groove_built_in">Wbudowane</string>
+    <string name="backing_groove_yours">Twoje</string>
+    <string name="backing_groove_from_songs">Z piosenek</string>
     <string name="backing_groove_yours_empty">Nie zapisano jeszcze żadnego rytmu. Rytmy zapisane na ekranie Podkład znajdziesz tutaj.</string>
-    <string name="backing_style_yours_none_for_meter">Żaden z twoich rytmów nie jest napisany w metrum %1$s.</string>
+    <string name="backing_groove_yours_none_for_meter">Żaden z twoich rytmów nie jest napisany w metrum %1$s.</string>
     <string name="backing_groove_songs_empty">Żadna piosenka w bibliotece nie ma własnego rytmu.</string>
     <string name="backing_groove_songs_none_for_meter">Żaden rytm piosenki nie jest napisany w metrum %1$s.</string>
     <string name="backing_groove_search">Znajdź rytm</string>

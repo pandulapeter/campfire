@@ -892,7 +892,7 @@
     <string name="backing_bar_no_bass">Žiadny</string>
     <string name="backing_bar_typed">Napíšte akord</string>
     <string name="backing_bar_typed_error">Toto nie je akord</string>
-    <!-- Edit backing's chart of a song: a lyric section's row says what plays under it ("Sung over Intro", the name a
+    <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
          grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Spieva sa na %1$s</string>
@@ -1926,11 +1926,11 @@
     <string name="list_of_two">%1$s a %2$s</string>
     <string name="list_with_last">%1$s a %2$s</string>
     <!-- Backing grooves: the picker and saving -->
-    <string name="backing_style_built_in">Vstavané</string>
-    <string name="backing_style_yours">Vaše</string>
-    <string name="backing_style_from_songs">Z piesní</string>
+    <string name="backing_groove_built_in">Vstavané</string>
+    <string name="backing_groove_yours">Vaše</string>
+    <string name="backing_groove_from_songs">Z piesní</string>
     <string name="backing_groove_yours_empty">Zatiaľ nemáte uložený žiadny rytmus. Rytmy uložené na obrazovke Sprievod nájdete tu.</string>
-    <string name="backing_style_yours_none_for_meter">Žiadny z vašich rytmov nie je napísaný v takte %1$s.</string>
+    <string name="backing_groove_yours_none_for_meter">Žiadny z vašich rytmov nie je napísaný v takte %1$s.</string>
     <string name="backing_groove_songs_empty">Žiadna pieseň v knižnici nemá vlastný rytmus.</string>
     <string name="backing_groove_songs_none_for_meter">Žiadny rytmus piesne nie je napísaný v takte %1$s.</string>
     <string name="backing_groove_search">Nájsť rytmus</string>

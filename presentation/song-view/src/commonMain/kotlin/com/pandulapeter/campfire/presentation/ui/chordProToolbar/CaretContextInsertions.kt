@@ -25,13 +25,13 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_grids_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_groove_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
-import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over_title
 import com.pandulapeter.campfire.presentation.resources.backing_swing_title
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill
@@ -96,7 +96,7 @@ internal fun caretContextInsertions(
         listOfNotNull(
             fallback?.let(::listOf),
             context.grooves.map { EditorInsertion.action(it) { actions.onValue(it) } } +
-                listOfNotNull(fitting.takeIf { it.isNotEmpty() }?.let { EditorInsertion.menu(label = stringResource(Res.string.backing_style_built_in), choices = it) }),
+                listOfNotNull(fitting.takeIf { it.isNotEmpty() }?.let { EditorInsertion.menu(label = stringResource(Res.string.backing_groove_built_in), choices = it) }),
         )
     }
     is EditorCaretContext.GridName -> listOf(
