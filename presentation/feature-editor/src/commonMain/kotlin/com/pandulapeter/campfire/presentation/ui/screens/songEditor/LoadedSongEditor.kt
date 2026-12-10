@@ -78,9 +78,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBackingPage
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
-import com.pandulapeter.campfire.presentation.ui.songInfo.rememberSongInfoEditing
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
-import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
 
@@ -90,7 +88,6 @@ internal fun LoadedSongEditor(
     editorSession: EditorSession,
     songTexts: StateFlow<Map<String, String>>,
     songRenderer: SongRenderer,
-    songMetadataEditing: SongMetadataEditing,
     userPreferencesFlow: StateFlow<UserPreferences?>,
     dialogHost: DialogHost,
     destination: CampfireDestination.SongEditor,
@@ -141,7 +138,6 @@ internal fun LoadedSongEditor(
     // A song with no file yet has no name to fall back on either.
     val untitledTitle = if (destination.isNewSong) stringResource(Res.string.songs_new_song) else destination.fileName.removeSuffix(LibraryFiles.SONG_EXTENSION)
     val editorSong = summary.toEditorSong(fileName = destination.fileName, untitledTitle = untitledTitle)
-    val songInfoEditing = rememberSongInfoEditing(songMetadataEditing = songMetadataEditing, userPreferencesFlow = userPreferencesFlow, song = editorSong, setlistFileName = null, target = SongEditTarget.EditorDraft(editorSong.fileName))
     val latestEditorSong by rememberUpdatedState(editorSong)
     val onOpenSongInfo = remember(dialogHost) { { dialogHost.showDialog(DialogType.SongInfo(song = latestEditorSong, target = SongEditTarget.EditorDraft(latestEditorSong.fileName))) } }
     FollowFileWhileUntouched(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
@@ -301,7 +297,7 @@ internal fun LoadedSongEditor(
                 fontScale = fontScale,
                 chordSpelling = chordSpelling,
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-                songInfoEditing = songInfoEditing,
+                onOpenSongInfo = onOpenSongInfo,
                 backing = backing?.takeIf { isBackingShown },
             )
         }
@@ -315,7 +311,7 @@ internal fun LoadedSongEditor(
                     text = text,
                     userPreferences = userPreferencesFlow,
                     dialogHost = dialogHost,
-                    songInfoEditing = songInfoEditing,
+                    onOpenSongInfo = onOpenSongInfo,
                     contentPadding = contentPadding,
                     isBackingShown = isBackingShown,
                     onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },

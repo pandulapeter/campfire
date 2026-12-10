@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.leavingWith
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_HORIZONTAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.songView.model.withChordsSection
 import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoCard
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -31,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 
 /**
- * The first section of the song, which only the editor's preview draws: the card of what the song is, whose Song
- * defaults tiles hold how it is played, headed by the instrument and tuning pill where it has one. A whole, uncuttable
+ * The first section of the song, which only the editor's preview draws: the card of what the song is, one line opening
+ * the About the song sheet ([onOpenSongInfo]), headed by the instrument and tuning pill where it has one. A whole, uncuttable
  * section. Song details draws none of it: its title opens the card's sheet, and its dock holds how the song is played
  * (`screens/songDetails/dock`).
  *
@@ -44,7 +43,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 internal fun SongMetadataSection(
     modifier: Modifier = Modifier,
     metadata: ChordProMetadata,
-    songInfoEditing: SongInfoEditing?,
+    onOpenSongInfo: (() -> Unit)?,
     fontScale: Float,
     instrumentPill: (@Composable () -> Unit)? = null,
 ) = Column(modifier = modifier) {
@@ -69,7 +68,7 @@ internal fun SongMetadataSection(
     }
     SongInfoCard(
         metadata = metadata,
-        editing = songInfoEditing,
+        onOpen = onOpenSongInfo,
         fontScale = fontScale,
     )
 }

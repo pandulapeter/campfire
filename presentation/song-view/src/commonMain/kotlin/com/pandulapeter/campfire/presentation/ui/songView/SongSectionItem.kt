@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongMetad
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CornerSize
@@ -45,7 +44,7 @@ internal fun SongSectionItem(
     section: RenderSection,
     items: IntRange,
     notation: ChordNotation,
-    songInfoEditing: SongInfoEditing?,
+    onOpenSongInfo: (() -> Unit)?,
     animatesRows: Boolean,
     chordDiagrams: ChordDiagrams?,
     scaleSuggestions: ScaleSuggestions?,
@@ -68,7 +67,7 @@ internal fun SongSectionItem(
         SongMetadataSection(
             modifier = modifier,
             metadata = section.metadata,
-            songInfoEditing = songInfoEditing,
+            onOpenSongInfo = onOpenSongInfo,
             fontScale = fontScale,
             instrumentPill = chordDiagrams?.onInstrumentClicked?.takeIf { section.instrumentPill != null }?.let { onInstrumentClicked ->
                 {

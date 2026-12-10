@@ -26,8 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.hasSongInfo
  * @param isCapoShown False to leave the capo alone out, see `SongPlayback.isCapoShownFor`.
  * @param shouldShowTempo False with the metronome switched off, which leaves out the tempo and the time signature: they
  * are what the click plays, and say nothing without one.
- * @param isSongInfoEditable Whether that card has edit buttons, which puts it there for a song that says nothing about
- * itself yet too: it is where its first tag or link is added.
+ * @param isSongInfoEditable Whether that card opens the sheet that edits the song, which puts it there for a song that
+ * says nothing about itself yet too: it is where its first tag or link is added.
  */
 internal fun withMetadataSection(
     sections: List<RenderSection>,

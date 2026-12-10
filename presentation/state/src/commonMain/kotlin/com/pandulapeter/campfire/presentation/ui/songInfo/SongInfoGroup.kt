@@ -227,13 +227,13 @@ internal fun songInfoTileShape(index: Int, count: Int) = RoundedCornerShape(
     bottomEnd = if (index == count - 1) OUTER_CORNER else INNER_CORNER,
 )
 
-private val TILE_PADDING = 16.dp
-private val TILE_VERTICAL_PADDING = 12.dp
+internal val TILE_PADDING = 16.dp
+internal val TILE_VERTICAL_PADDING = 12.dp
 private val COMPACT_TILE_VERTICAL_PADDING = 10.dp
 private val TITLE_CONTENT_GAP = 6.dp
 private val COMPACT_TITLE_CONTENT_GAP = 4.dp
-private val TILE_CHEVRON_PADDING = 12.dp
-private val TILE_CHEVRON_SIZE = 20.dp
+internal val TILE_CHEVRON_PADDING = 12.dp
+internal val TILE_CHEVRON_SIZE = 20.dp
 private val SONG_INFO_ACTION_ICON_SIZE = 16.dp
 private val OUTER_CORNER = 20.dp
 private val INNER_CORNER = 4.dp

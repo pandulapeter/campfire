@@ -151,7 +151,6 @@ fun SongEditorScreen(
                     editorSession = holders.editorSession,
                     songTexts = holders.songTextStore.songTexts,
                     songRenderer = holders.songRenderer,
-                    songMetadataEditing = holders.songMetadataEditing,
                     userPreferencesFlow = holders.userPreferences,
                     dialogHost = holders.dialogHost,
                     destination = destination,

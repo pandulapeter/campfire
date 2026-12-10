@@ -42,7 +42,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
 import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoCard
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
@@ -55,7 +54,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * The editor's Visual pane: the Backing screen's Visual page (the groove and the chart, `ui/workbench`), headed by the
- * preview's card of what the song is ([SongInfoCard], its tiles opening the same editors, [songInfoEditing]), on the
+ * preview's card of what the song is ([SongInfoCard], one line opening the About the song sheet, [onOpenSongInfo]), on the
  * field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Its menu
  * holds Save groove as new… (the groove edited kept as a library groove) and the Preferences; the song itself is
@@ -75,7 +74,7 @@ internal fun EditorBackingPage(
     text: State<String>,
     userPreferences: StateFlow<UserPreferences?>,
     dialogHost: DialogHost,
-    songInfoEditing: SongInfoEditing,
+    onOpenSongInfo: () -> Unit,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
     onEditOnText: (line: Int) -> Unit,
@@ -120,7 +119,7 @@ internal fun EditorBackingPage(
             },
             contentPadding = contentPadding,
             chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
-            songInfo = { reading, padding -> EditorSongInfo(reading = reading, editing = songInfoEditing, userPreferences = userPreferences, contentPadding = padding) },
+            songInfo = { reading, padding -> EditorSongInfo(reading = reading, onOpen = onOpenSongInfo, userPreferences = userPreferences, contentPadding = padding) },
         )
     }
 }

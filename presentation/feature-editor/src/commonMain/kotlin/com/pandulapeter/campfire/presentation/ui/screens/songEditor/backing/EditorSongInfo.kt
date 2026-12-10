@@ -22,19 +22,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoCard
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The card of what the song is at the head of the Visual pane, the one the preview starts the song with ([SongInfoCard]):
- * its tiles open the same editors ([editing]), the Song defaults among them, which are where the pane's song is given its
- * key, capo, tempo, and time signature, so that the two panes show and edit the song's details the same way. Read off
- * the draft the pane edits ([reading]), as wide as the chart's sections.
+ * one line opening the About the song sheet ([onOpen]), whose Song defaults are where the pane's song is given its key,
+ * capo, tempo, and time signature, so that the two panes show and edit the song's details the same way. Read off the
+ * draft the pane edits ([reading]), as wide as the chart's sections. Folded in a wide window's side panel too: one
+ * behaviour everywhere, and the panel's room goes to the groove.
  */
 @Composable
 internal fun EditorSongInfo(
     reading: BackingDraftReading,
-    editing: SongInfoEditing,
+    onOpen: () -> Unit,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
 ) {
@@ -47,7 +47,7 @@ internal fun EditorSongInfo(
             top = CARD_MARGIN,
         ),
         metadata = reading.song.metadata,
-        editing = editing,
+        onOpen = onOpen,
         fontScale = preferences?.fontScale ?: UserPreferences.DEFAULT_FONT_SCALE,
     )
 }

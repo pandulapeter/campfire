@@ -28,7 +28,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMeasuremen
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionSizesPool
 import com.pandulapeter.campfire.presentation.ui.songView.grid.fitsNarrowColumns
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -95,7 +94,7 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  * [SongSectionContent]), which are saved per song, and [onFoldToggled] is handed each key a fold toggles to save it.
  * Null where nothing folds: the editor's preview, there to show what is being written, where a section folded on the
  * details screen would hide the lines being typed into it, and performance mode, where nothing may go missing on stage.
- * @param songInfoEditing The edit buttons of the song's first section, the card of what the song is (see
+ * @param onOpenSongInfo Opens the About the song sheet from the song's first section, the card of what the song is (see
  * [SongMetadataSection]), null for none.
  * @param shouldShowTempo False with the metronome switched off, which leaves the tempo and the time signature out of
  * the song's first section, see [withMetadataSection]. The chords' own switch is the model's, since it shapes the lyrics.
@@ -142,7 +141,7 @@ fun SongLyrics(
     fontScale: Float = 1f,
     foldedSections: Set<String> = emptySet(),
     onFoldToggled: ((key: String) -> Unit)? = null,
-    songInfoEditing: SongInfoEditing? = null,
+    onOpenSongInfo: (() -> Unit)? = null,
     shouldShowTempo: Boolean = true,
     onRowsPlaced: ((SongRows) -> Unit)? = null,
     rowViewportHeight: () -> Dp = { Dp.Unspecified },
@@ -160,7 +159,7 @@ fun SongLyrics(
 ) {
     // The fold toggles of the runs inside a section are named by these too, where the file names them nothing.
     val defaultLabels = rememberDefaultSectionLabels()
-    val isSongInfoEditable = songInfoEditing != null
+    val isSongInfoEditable = onOpenSongInfo != null
     val shownTuning = chordDiagrams?.instrumentTuning?.takeIf { chordDiagrams.instrument.tunings.size > 1 }
     val tuningVisibility = remember { MutableTransitionState(shownTuning != null) }.apply { targetState = shownTuning != null }
     // A section is measured in the frame its content first appears in, and a leaving tuning half of the instrument pill is still laid
@@ -322,7 +321,7 @@ fun SongLyrics(
                         placesAtOnce = isResizing || isNotationArriving,
                         isTextScaling = isTextScaling,
                         notation = model.notation,
-                        songInfoEditing = songInfoEditing,
+                        onOpenSongInfo = onOpenSongInfo,
                         chordDiagrams = chordDiagrams,
                         scaleSuggestions = scaleSuggestions,
                         tuningVisibility = tuningVisibility,

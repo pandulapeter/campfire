@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.presentation.ui.songView.model.UnitKey
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -60,7 +59,7 @@ internal fun SongSectionChildren(
     placesAtOnce: Boolean,
     isTextScaling: Boolean,
     notation: ChordNotation,
-    songInfoEditing: SongInfoEditing?,
+    onOpenSongInfo: (() -> Unit)?,
     chordDiagrams: ChordDiagrams?,
     scaleSuggestions: ScaleSuggestions?,
     tuningVisibility: MutableTransitionState<Boolean>,
@@ -117,7 +116,7 @@ internal fun SongSectionChildren(
                     section = section,
                     items = items,
                     notation = notation,
-                    songInfoEditing = songInfoEditing,
+                    onOpenSongInfo = onOpenSongInfo,
                     animatesRows = !placesAtOnce && (sectionMotion == SectionMotion.SPRING || sectionMotion == SectionMotion.GLIDE && !isTextScaling),
                     chordDiagrams = chordDiagrams,
                     scaleSuggestions = scaleSuggestions,

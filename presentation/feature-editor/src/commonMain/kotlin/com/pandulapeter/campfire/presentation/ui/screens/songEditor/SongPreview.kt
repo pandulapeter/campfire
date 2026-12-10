@@ -48,7 +48,6 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingOverNavigation
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.songView.SectionMotion
-import com.pandulapeter.campfire.presentation.ui.songInfo.SongInfoEditing
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongBackingControls
@@ -95,7 +94,7 @@ internal fun SongPreview(
     fontScale: Float,
     chordSpelling: UserPreferences.ChordSpelling,
     contentPadding: PaddingValues,
-    songInfoEditing: SongInfoEditing,
+    onOpenSongInfo: () -> Unit,
     backing: EditorBacking?,
 ) {
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
@@ -186,7 +185,7 @@ internal fun SongPreview(
                     availableHeight = maxHeight - topPadding - restingBottomPadding,
                     fontScale = fontScale,
                     sectionMotion = SectionMotion.NONE,
-                    songInfoEditing = songInfoEditing,
+                    onOpenSongInfo = onOpenSongInfo,
                     // Whatever the two switches and the instrument in Settings say: what is being written is what is shown.
                     chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },
                 )

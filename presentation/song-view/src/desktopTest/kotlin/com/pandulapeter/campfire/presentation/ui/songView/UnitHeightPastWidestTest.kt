@@ -105,7 +105,7 @@ internal class UnitHeightPastWidestTest {
                                     section = section,
                                     items = items,
                                     notation = ChordNotation.STANDARD,
-                                    songInfoEditing = null,
+                                    onOpenSongInfo = null,
                                     animatesRows = false,
                                     chordDiagrams = null,
                                     scaleSuggestions = null,

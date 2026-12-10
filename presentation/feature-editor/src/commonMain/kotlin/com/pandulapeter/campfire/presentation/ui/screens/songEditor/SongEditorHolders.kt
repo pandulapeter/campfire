@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
-import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlinx.coroutines.flow.StateFlow
 
@@ -33,7 +32,6 @@ data class SongEditorHolders(
     val editorSession: EditorSession,
     val metronomeController: MetronomeController,
     val preferencesController: PreferencesController,
-    val songMetadataEditing: SongMetadataEditing,
     val songRenderer: SongRenderer,
     val songTextStore: SongTextStore,
     val userPreferences: StateFlow<UserPreferences?>,

@@ -139,7 +139,6 @@ internal fun CampfireViewModel.songEditorHolders() = SongEditorHolders(
     editorSession = editorSession,
     metronomeController = metronomeController,
     preferencesController = preferencesController,
-    songMetadataEditing = songMetadataEditing,
     songRenderer = songRenderer,
     songTextStore = songTextStore,
     userPreferences = userPreferences,
