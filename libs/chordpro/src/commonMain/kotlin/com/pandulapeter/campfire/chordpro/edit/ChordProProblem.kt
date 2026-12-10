@@ -49,7 +49,7 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
         UNREADABLE_TRACK,
 
         /** A track or fill line outside every groove block (the line), which belongs to no groove: nothing of it plays. */
-        TRACK_WITHOUT_STYLE,
+        LINE_OUTSIDE_GROOVE,
 
         /** A cell of a grid naming no chord, or a cell of a strum row no stroke (the cell): it plays as silence. */
         UNREADABLE_CELL,

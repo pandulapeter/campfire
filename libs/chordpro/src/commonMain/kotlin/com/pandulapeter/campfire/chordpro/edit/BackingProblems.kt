@@ -54,7 +54,7 @@ internal class BackingProblems(private val problems: MutableList<ChordProProblem
     /** Reads a track line whose value is [value], starting at [valueStart] in the text, [line] being the whole line's range. */
     fun trackLine(value: String, valueStart: Int, line: IntRange) {
         if (!isStyleOpen) {
-            problems += ChordProProblem(Kind.TRACK_WITHOUT_STYLE, line)
+            problems += ChordProProblem(Kind.LINE_OUTSIDE_GROOVE, line)
             return
         }
         val layout = BackingTrackLayout.of(value)

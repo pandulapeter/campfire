@@ -66,10 +66,10 @@ class ChordProProblemsTest {
         val text = "{x_campfire_track: kick: x}\n" + style("waltz", "kick: x . x . x . x .", "nothing here") + "\n{x_campfire_fill: hat: x}\n{x_campfire_end_of_groove}"
         assertEquals(
             listOf(
-                Kind.TRACK_WITHOUT_STYLE to "{x_campfire_track: kick: x}",
+                Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_track: kick: x}",
                 Kind.UNREADABLE_METER to "time=\"waltz\"",
                 Kind.UNREADABLE_TRACK to "nothing here",
-                Kind.TRACK_WITHOUT_STYLE to "{x_campfire_fill: hat: x}",
+                Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_fill: hat: x}",
             ),
             problems(text),
         )
