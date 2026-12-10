@@ -78,11 +78,22 @@ class BackingDraftReading(val text: String) {
     /** The groove named [name] ([grooves]), or the song's where [name] is null or names none of them. */
     fun grooveNamed(name: String?): BackingStyle? = name?.let { grooves.firstOrNull { groove -> groove.name == it } } ?: style
 
-    /** The tempo the grid plays at, as `backingLoopOf` reads it: 120 where it names none. */
-    val tempo: Int by lazy { MetronomePattern.coerceBpm(firstGrid?.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM) }
+    /**
+     * The tempo the grid plays at, as `backingLoopOf` reads it, the header's in a song with no grid yet (what a grid
+     * added will play at): 120 where it names none.
+     */
+    val tempo: Int by lazy {
+        val written = if (firstGrid == null) song.metadata.tempo else firstGrid?.tempo
+        MetronomePattern.coerceBpm(written?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM)
+    }
 
-    /** The time signature the grid plays in, as `backingLoopOf` reads it: 4/4 where it names none. */
-    val timeSignature: TimeSignature by lazy { timeSignatureOf(firstGrid?.time) ?: TimeSignature.COMMON_TIME }
+    /**
+     * The time signature the grid plays in, as `backingLoopOf` reads it, the header's in a song with no grid yet: 4/4
+     * where it names none.
+     */
+    val timeSignature: TimeSignature by lazy {
+        timeSignatureOf(if (firstGrid == null) song.metadata.time else firstGrid?.time) ?: TimeSignature.COMMON_TIME
+    }
 
     /** The tempo and time signature each grid plays in, by its environment ([ChordProSectionTimings.timingsOf]). */
     val sectionTimings: List<GridSectionTiming> by lazy { ChordProSectionTimings.timingsOf(text) }

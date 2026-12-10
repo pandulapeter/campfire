@@ -68,6 +68,13 @@ class BackingDraftTextTest {
     }
 
     @Test
+    fun `a song with no grid reads the tempo and time signature its header names`() {
+        val reading = BackingDraftReading("{title: Lantern Road}\n{tempo: 96}\n{time: 3/4}\n\n{start_of_verse}\n[G]Words\n{end_of_verse}\n")
+        assertEquals(96, reading.tempo)
+        assertEquals(TimeSignature(3, 4), reading.timeSignature)
+    }
+
+    @Test
     fun `a tempo is written over the header’s own and nothing else changes`() {
         val text = BackingDraftText.of(bpm = 120, style = folk)
         val faster = BackingDraftText.withTempo(text, 140)
