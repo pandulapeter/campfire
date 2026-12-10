@@ -63,6 +63,9 @@ uninstall.
   fields: a rename or retype is a new key, the old one still read; a change older versions cannot pass through bumps
   the document's `version`, which they refuse. A change to one comes with an `upgrade-<version>` fixture of the file as
   the code before it writes it (from a worktree at the last tag, never regenerated) and a test reading it.
+- The backing format in songs and `.groove` files (`documentation/BACKING_FORMAT.md`) has the same rule: each released
+  version's files are frozen as fixtures (`:libs:chordpro`'s `backing/format/BackingFormatV1`), never edited, and
+  `BackingFormatTest` reads every version's and checks that a write changing nothing, or one step, changes no other byte.
 
 ## Files and names
 
