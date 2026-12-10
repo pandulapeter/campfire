@@ -109,6 +109,7 @@ internal class SyncEngine(
         onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
         onLocalFileChanged: suspend (SyncKey) -> Unit,
         deletionPolicy: SyncDeletionPolicy,
+        answeredQuestion: Result.DeletionsNeedConfirmation? = null,
     ): Result {
         // An index written for a different account describes a different remote folder, and acting on it would read
         // that folder's absent files as deletions of this one's files.
@@ -214,13 +215,14 @@ internal class SyncEngine(
                 knownKeys = prepared.knownKeys,
                 isLocalFolderLost = local.none { it.key.kind.isDocument } || deletesWhatMissingFoldersHeld,
                 policy = deletionPolicy,
+                answeredQuestion = answeredQuestion,
             )?.copy(missingFolders = missingFolders)
             if (question != null) {
                 logger.log("Sync: stopped to ask before ${question.count} of ${question.total} files are deleted (${question.direction})")
                 // An answer about this device is carried out first where a missing folder keeps the other question asked, or
                 // the two would alternate for ever. Any other question is remembered by nothing but its proportion, which
                 // the files moved here would dilute until a later run deleted the rest unasked.
-                if (!deletionPolicy.waivesLocalGuard || !deletesWhatMissingFoldersHeld) return question
+                if (question.direction == SyncDeletionDirection.LOCAL || !deletionPolicy.waivesLocalGuard || !deletesWhatMissingFoldersHeld) return question
             }
             val outcome = apply(
                 pass = SyncPass(

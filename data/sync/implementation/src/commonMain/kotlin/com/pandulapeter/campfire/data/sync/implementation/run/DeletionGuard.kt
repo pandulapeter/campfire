@@ -36,8 +36,14 @@ internal object DeletionGuard {
      * missing folder, since no file is gone from both sides, and [SyncEngine] then carries out the answer about this
      * device before it returns the question about the folder.
      *
+     * An answer to delete waives its direction only for about as many deletions as its question showed ([isCoveredBy]):
+     * the question may have been asked while another device was still deleting, or the folder may have lost more while it
+     * was open, unwatched, and the run carrying the answer out plans what is gone by then. More than that asks again, with
+     * the new count. An answer to keep waives its direction whatever the count, since it deletes nothing.
+     *
      * @param isLocalFolderLost Whether this device listed no document at all, or the plan deletes in the cloud what a
      *   folder missing here held.
+     * @param answeredQuestion The question [policy] answers, or null where nothing was asked (Settings' library deletion).
      */
     fun check(
         localDeletions: Int,
@@ -48,9 +54,14 @@ internal object DeletionGuard {
         indexSizeByCollection: Map<SyncCollection, Int>,
         isLocalFolderLost: Boolean,
         policy: SyncDeletionPolicy,
+        answeredQuestion: SyncEngine.Result.DeletionsNeedConfirmation?,
     ): SyncEngine.Result.DeletionsNeedConfirmation? {
         fun Map<SyncCollection, Int>.isTooManyOfAnyPart() = any { (kind, count) -> count.isTooManyOfPart(indexSizeByCollection[kind] ?: 0) }
-        if (!policy.waivesLocalGuard &&
+        fun Int.isAnswered(direction: SyncDeletionDirection, deletes: SyncDeletionPolicy) =
+            policy != deletes || answeredQuestion == null || answeredQuestion.direction != direction || isCoveredBy(answeredQuestion.count)
+        val waivesLocalGuard = policy.waivesLocalGuard && localDeletions.isAnswered(SyncDeletionDirection.LOCAL, SyncDeletionPolicy.DELETE_LOCALLY)
+        val waivesRemoteGuard = policy.waivesRemoteGuard && remoteDeletions.isAnswered(SyncDeletionDirection.REMOTE, SyncDeletionPolicy.DELETE_REMOTELY)
+        if (!waivesLocalGuard &&
             indexSize > 0 &&
             (localDeletions.isTooManyToDeleteOutOf(indexSize) || localByCollection.isTooManyOfAnyPart())
         ) {
@@ -63,7 +74,7 @@ internal object DeletionGuard {
         // A library folder that is gone rather than emptied lists as one emptied on purpose, and so does a device that
         // lost all of them. Both always ask, however few files it is about: the proportional rule below would let most
         // of a small library go without a word, or every setlist beside many songs.
-        if (!policy.waivesRemoteGuard &&
+        if (!waivesRemoteGuard &&
             indexSize > 0 &&
             remoteDeletions > 0 &&
             (isLocalFolderLost || remoteDeletions.isTooManyToDeleteOutOf(indexSize) || remoteByCollection.isTooManyOfAnyPart())
@@ -94,4 +105,14 @@ internal object DeletionGuard {
      * would ask every time someone deletes their only groove or their two setlists.
      */
     internal fun Int.isTooManyOfPart(total: Int) = this >= MIN_DELETIONS_TO_ASK && this * 2 > total
+
+    /**
+     * Whether [this] many deletions are what a person who said yes to [shown] of them agreed to: up to
+     * [ANSWER_TOLERANCE] or a tenth more, whichever is larger, so that the last few files of a deletion still going
+     * elsewhere when the question was asked do not ask again, while a folder emptied further meanwhile does.
+     */
+    internal fun Int.isCoveredBy(shown: Int) = this <= shown + maxOf(ANSWER_TOLERANCE, shown / 10)
+
+    /** The fewest deletions beyond what a question showed that its answer still carries out, see [isCoveredBy]. */
+    const val ANSWER_TOLERANCE = 10
 }

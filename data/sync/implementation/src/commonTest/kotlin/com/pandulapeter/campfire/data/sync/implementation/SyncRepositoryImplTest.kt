@@ -426,6 +426,61 @@ class SyncRepositoryImplTest {
         assertTrue(GIG in world.provider.files)
     }
 
+    @Test
+    fun `an answer to delete carries out the deletions its question showed`() = runTest {
+        val world = SongsGoneFromTheFolder(this)
+        world.repository.restore {}
+        world.provider.files -= (1..25).map(::song).toSet()
+
+        assertEquals(world.question(25), world.outcomeOf(SyncDeletionPolicy.ASK))
+        assertIs<SyncOutcome.Success>(world.outcomeOf(SyncDeletionPolicy.DELETE_LOCALLY))
+        assertEquals((26..40).map(::song).toSet(), world.local.files.keys)
+    }
+
+    @Test
+    fun `an answer to delete asks again once more went from the folder while its question was open`() = runTest {
+        val world = SongsGoneFromTheFolder(this)
+        world.repository.restore {}
+        world.provider.files -= (1..25).map(::song).toSet()
+        assertEquals(world.question(25), world.outcomeOf(SyncDeletionPolicy.ASK))
+
+        world.provider.files -= (26..40).map(::song).toSet()
+
+        assertEquals(world.question(40), world.outcomeOf(SyncDeletionPolicy.DELETE_LOCALLY))
+        assertEquals((1..40).map(::song).toSet(), world.local.files.keys)
+        assertIs<SyncOutcome.Success>(world.outcomeOf(SyncDeletionPolicy.DELETE_LOCALLY))
+        assertEquals(emptySet(), world.local.files.keys)
+    }
+
+    /** 40 songs in step, for the cloud folder to lose some of them. */
+    private class SongsGoneFromTheFolder(private val scope: TestScope) {
+        private val library = (1..40).associate { song(it) to "Song $it".encodeToByteArray() }
+        val local = FakeLibraryFileLocalSource(files = library)
+        val provider = FakeSyncProvider(files = library, account = TEST_ACCOUNT)
+        val repository = scope.syncRepository(
+            provider = provider,
+            stateLocalSource = FakeSyncIndexLocalSource(
+                index = SyncIndexDocument.of(
+                    providerId = SyncProviderId.DROPBOX.id,
+                    accountId = TEST_ACCOUNT.indexKey(),
+                    lastSyncedAt = 1,
+                    syncedPreferences = null,
+                    syncedPreferencesFields = SyncedPreferencesDocument.OWNED_FIELDS,
+                    index = library.mapValues { (_, bytes) -> SyncIndexEntry(localHash = localContentHash(bytes), remoteRevision = "r1") },
+                ).encoded(),
+            ),
+            libraryFileLocalSource = local,
+        )
+
+        fun question(count: Int) = SyncOutcome.DeletionsNeedConfirmation(count = count, total = library.size, direction = SyncDeletionDirection.LOCAL)
+
+        suspend fun outcomeOf(policy: SyncDeletionPolicy): SyncOutcome? {
+            repository.synchronize(policy)
+            scope.advanceUntilIdle()
+            return repository.awaitOutcome().lastOutcome
+        }
+    }
+
     /** 20 songs and a setlist in step, until songs 1 to 12 went from the cloud folder and the setlists folder from this device. */
     private class SongsGoneAndSetlistsMissing(private val scope: TestScope) {
         private val songs = (1..20).associate { song(it) to "Song $it".encodeToByteArray() }

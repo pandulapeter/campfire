@@ -73,6 +73,13 @@ internal class SyncRunner(
     private var indexWriteJob: Job? = null
     private var lastIndexWrite: TimeMark? = null
 
+    /**
+     * The question the last run ended with, which the next run's answer answers: the state's copy is cleared as a run is
+     * started, before this one takes it. Taken by every run, so an answer never reaches past the run that follows its
+     * question; in memory only, since the question is not shown again after the process ends.
+     */
+    private var openQuestion: SyncEngine.Result.DeletionsNeedConfirmation? = null
+
     private val _watchPoint = MutableStateFlow<SyncWatchPoint?>(null)
 
     /**
@@ -121,6 +128,7 @@ internal class SyncRunner(
             stateHolder.updateConnected { it.copy(progress = SyncProgress(), lastOutcome = null) }
             val connected = stateHolder.value as? SyncState.Connected ?: return@withLock
             environment.logger.log("Sync: run started (${if (isAutomatic) "automatic" else "asked for"}, $deletionPolicy)")
+            val answeredQuestion = openQuestion.also { openQuestion = null }
             _watchPoint.value = null
             // What the engine has reported so far, which is what an interrupted run writes on its way out: the files
             // it did transfer stay known, and only the rest look unsynced next time.
@@ -153,10 +161,16 @@ internal class SyncRunner(
                         },
                         onLocalFileChanged = libraryRefresher::onFileChanged,
                         deletionPolicy = deletionPolicy,
+                        answeredQuestion = answeredQuestion,
                     )
                     indexWriteJob?.join()
                     when (result) {
                         is SyncEngine.Result.DeletionsNeedConfirmation -> {
+                            openQuestion = result
+                            val deletes = deletionPolicy == SyncDeletionPolicy.DELETE_LOCALLY || deletionPolicy == SyncDeletionPolicy.DELETE_REMOTELY
+                            if (deletes && answeredQuestion != null && result.direction == answeredQuestion.direction) {
+                                environment.logger.log("Sync: the answer was to ${answeredQuestion.count} deletions, the run would make ${result.count}, asked again")
+                            }
                             // Asked before the deletions moved, but not necessarily before anything did: a second pass
                             // can find the folder emptied after the first one had already brought files in, and those
                             // are on disk whether the question is answered.

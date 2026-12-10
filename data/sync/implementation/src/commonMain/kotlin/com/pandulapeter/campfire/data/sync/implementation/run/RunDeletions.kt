@@ -26,12 +26,16 @@ internal class RunDeletions {
     private val local = mutableSetOf<SyncKey>()
     private val remote = mutableSetOf<SyncKey>()
 
-    /** The question to ask before [plan], whose pass knew [knownKeys], moves; what it plans counts from then on. */
+    /**
+     * The question to ask before [plan], whose pass knew [knownKeys], moves; what it plans counts from then on.
+     * [answeredQuestion] is the one [policy] answers, see [DeletionGuard.check].
+     */
     fun check(
         plan: List<SyncOperation>,
         knownKeys: Set<SyncKey>,
         isLocalFolderLost: Boolean,
         policy: SyncDeletionPolicy,
+        answeredQuestion: SyncEngine.Result.DeletionsNeedConfirmation?,
     ): SyncEngine.Result.DeletionsNeedConfirmation? {
         known += knownKeys.filter { it.kind.isDocument }.map { it.folded() }
         plan.filter { it.key.kind.isDocument }.forEach { operation ->
@@ -50,6 +54,7 @@ internal class RunDeletions {
             indexSizeByCollection = known.groupingBy { it.kind }.eachCount(),
             isLocalFolderLost = isLocalFolderLost,
             policy = policy,
+            answeredQuestion = answeredQuestion,
         )
     }
 }

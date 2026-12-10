@@ -115,6 +115,32 @@ class DeletionGuardTest {
         assertNull(check(local = mapOf(LibraryCollections.GROOVES to 5), index = index))
     }
 
+    @Test
+    fun `an answer to delete carries out up to ten or a tenth more than its question showed`() {
+        val shown = question(20, 40, SyncDeletionDirection.LOCAL)
+        val many = question(200, 400, SyncDeletionDirection.REMOTE)
+
+        assertNull(check(localDeletions = 30, total = 40, policy = SyncDeletionPolicy.DELETE_LOCALLY, answeredQuestion = shown))
+        assertEquals(
+            question(31, 40, SyncDeletionDirection.LOCAL),
+            check(localDeletions = 31, total = 40, policy = SyncDeletionPolicy.DELETE_LOCALLY, answeredQuestion = shown),
+        )
+        assertNull(check(remoteDeletions = 220, total = 400, policy = SyncDeletionPolicy.DELETE_REMOTELY, answeredQuestion = many))
+        assertEquals(
+            question(221, 400, SyncDeletionDirection.REMOTE),
+            check(remoteDeletions = 221, total = 400, policy = SyncDeletionPolicy.DELETE_REMOTELY, answeredQuestion = many),
+        )
+    }
+
+    @Test
+    fun `an answer to keep or one given unasked waives its direction whatever the count`() {
+        val shown = question(6, 40, SyncDeletionDirection.LOCAL)
+
+        assertNull(check(localDeletions = 40, total = 40, policy = SyncDeletionPolicy.KEEP_AND_UPLOAD, answeredQuestion = shown))
+        assertNull(check(localDeletions = 40, total = 40, policy = SyncDeletionPolicy.DELETE_LOCALLY))
+        assertNull(check(remoteDeletions = 40, total = 40, policy = SyncDeletionPolicy.DELETE_REMOTELY, answeredQuestion = shown))
+    }
+
     /** Deletions of songs alone, out of an index of songs alone, where the rule for one collection is the whole one's. */
     private fun check(
         localDeletions: Int = 0,
@@ -122,12 +148,14 @@ class DeletionGuardTest {
         total: Int,
         isLocalFolderLost: Boolean = false,
         policy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
+        answeredQuestion: SyncEngine.Result.DeletionsNeedConfirmation? = null,
     ) = check(
         local = mapOf(LibraryCollections.SONGS to localDeletions),
         remote = mapOf(LibraryCollections.SONGS to remoteDeletions),
         index = mapOf(LibraryCollections.SONGS to total),
         isLocalFolderLost = isLocalFolderLost,
         policy = policy,
+        answeredQuestion = answeredQuestion,
     )
 
     private fun check(
@@ -136,6 +164,7 @@ class DeletionGuardTest {
         index: Map<SyncCollection, Int>,
         isLocalFolderLost: Boolean = false,
         policy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
+        answeredQuestion: SyncEngine.Result.DeletionsNeedConfirmation? = null,
     ) = DeletionGuard.check(
         localDeletions = local.values.sum(),
         remoteDeletions = remote.values.sum(),
@@ -145,6 +174,7 @@ class DeletionGuardTest {
         indexSizeByCollection = index,
         isLocalFolderLost = isLocalFolderLost,
         policy = policy,
+        answeredQuestion = answeredQuestion,
     )
 
     private fun question(count: Int, total: Int, direction: SyncDeletionDirection) =

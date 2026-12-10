@@ -54,6 +54,10 @@
     pass's index knew. Such a question may come after the first pass deleted its part.
   - An answer waives its own direction only, for one run: the policy is a parameter, never state. Settings' library
     deletion is the one run started with an answer already given.
+  - An answer to delete covers what its question showed, plus the larger of 10 and a tenth (`isCoveredBy`): the run
+    carrying it out plans again, and asks again with the new count where more has gone since (a deletion still going
+    elsewhere, or a folder emptied further while the question was open, unwatched). `SyncRunner` remembers the question
+    the last run ended with, in memory; a keep answer, or Settings' library deletion (no question), is not counted.
   - Deletions are counted out of the index as it was before a `KEEP_*` answer shrank it (`PreparedPass.knownKeys`), so an
     answer raises no question of its own.
   - An answer about this device is carried out, but for the cloud's deletions, before a question about a missing folder is
