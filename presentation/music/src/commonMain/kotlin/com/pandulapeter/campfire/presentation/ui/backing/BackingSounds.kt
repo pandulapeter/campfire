@@ -51,13 +51,39 @@ internal data class BackingSound(
  * role its step names, as a bass player moving to a chord does; a fifth is the alternation within a held chord. A change
  * is one inside the bar or at its bar line, where the bar opens on another chord than [previousChord], the one sounding
  * at the end of the bar before it in the loop.
+ *
+ * A bar opening on held steps with [tie] given (the sound reaching the end of the bar played before, [tiedOverBarLines])
+ * holds on that sound: its opening holds, the rests after them left rests, are read as one held step struck as [tie]
+ * was, from the bar's start over the chord it opens on, cut at the changes inside it. Over another chord than [tie]'s
+ * the bar line is a change, so a bass's first piece takes the new root and answers it; over the same chord the next
+ * struck step plays as written. With no [tie] such holds are rests.
  */
-internal fun stepSoundsOf(steps: List<BackingStep>, bar: GridPlayedBar, isRootOnChange: Boolean, previousChord: String?): List<BackingSound> {
+internal fun stepSoundsOf(
+    steps: List<BackingStep>,
+    bar: GridPlayedBar,
+    isRootOnChange: Boolean,
+    previousChord: String?,
+    tie: BackingSound?,
+): List<BackingSound> {
     val count = steps.size
     val changes = bar.chordSpans.map { it.start }
     val unanswered = if (isRootOnChange) bar.chordChangesAfter(previousChord).toMutableList() else mutableListOf()
     val sounds = mutableListOf<BackingSound>()
+    fun add(start: Double, stop: Double, strike: BackingSound.Strike, emphasis: BackingSound.Emphasis, isSustained: Boolean, isHeld: Boolean) {
+        val cuts = if (isHeld) changes.filter { it > start + EPSILON && it < stop - EPSILON } else emptyList()
+        val bounds = listOf(start) + cuts + stop
+        bounds.zipWithNext().forEach { (from, to) ->
+            val isFirstOnChange = unanswered.removeAll { it <= from + EPSILON }
+            val played = if (isFirstOnChange && strike is BackingSound.Strike.Role) BackingSound.Strike.Role(BackingRole.ROOT) else strike
+            sounds += BackingSound(start = from, end = to, strike = played, chord = bar.chordAt(from), emphasis = emphasis, isSustained = isSustained)
+        }
+    }
     var index = 0
+    if (tie != null && steps.firstOrNull() is BackingStep.Hold) {
+        while (index < count && steps[index] is BackingStep.Hold) index++
+        if (isRootOnChange && tie.chord != bar.chordAt(0.0) && unanswered.none { it <= EPSILON }) unanswered.add(0, 0.0)
+        add(0.0, index.toDouble() / count, tie.strike, tie.emphasis, tie.isSustained, isHeld = true)
+    }
     while (index < count) {
         val step = steps[index]
         val strike = strikeOf(step)
@@ -67,24 +93,8 @@ internal fun stepSoundsOf(steps: List<BackingStep>, bar: GridPlayedBar, isRootOn
         }
         var end = index + 1
         while (end < count && (steps[end] is BackingStep.Hold || (step is BackingStep.Sustain && steps[end].isRest))) end++
-        val start = index.toDouble() / count
-        val stop = end.toDouble() / count
         val isHeld = step is BackingStep.Sustain || end > index + 1
-        val emphasis = emphasisOf(step)
-        val cuts = if (isHeld) changes.filter { it > start + EPSILON && it < stop - EPSILON } else emptyList()
-        val bounds = listOf(start) + cuts + stop
-        bounds.zipWithNext().forEach { (from, to) ->
-            val isFirstOnChange = unanswered.removeAll { it <= from + EPSILON }
-            val played = if (isFirstOnChange && strike is BackingSound.Strike.Role) BackingSound.Strike.Role(BackingRole.ROOT) else strike
-            sounds += BackingSound(
-                start = from,
-                end = to,
-                strike = played,
-                chord = bar.chordAt(from),
-                emphasis = emphasis,
-                isSustained = step is BackingStep.Sustain,
-            )
-        }
+        add(index.toDouble() / count, end.toDouble() / count, strike, emphasisOf(step), isSustained = step is BackingStep.Sustain, isHeld = isHeld)
         index = end
     }
     return sounds

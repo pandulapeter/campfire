@@ -33,7 +33,10 @@ public sealed interface BackingStep {
     /** One note of the chord the grid names (`R`, `3`, `5`, `7`, `8`). */
     public data class Note(val role: BackingRole) : BackingStep
 
-    /** The sound of the step before lasts through this one too (`-`); after a rest, a rest. */
+    /**
+     * The sound of the step before lasts through this one too (`-`); a bar's first ones hold on the sound reaching the
+     * end of the bar played before it. After a rest, a rest.
+     */
     public data object Hold : BackingStep
 
     /** The whole chord, struck and held until the next step that sounds or the end of the bar (`~`). */

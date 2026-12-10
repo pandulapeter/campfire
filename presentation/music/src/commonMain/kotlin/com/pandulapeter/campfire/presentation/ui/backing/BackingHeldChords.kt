@@ -49,4 +49,4 @@ internal fun heldOverBarLines(
  * The longest a held voice sounds, as the engine renders it (`InstrumentSynthesizer.longestRingMillisOf`): a hit held
  * past it would fall silent before its end.
  */
-private const val LONGEST_HELD_MILLIS = 16_000
+internal const val LONGEST_HELD_MILLIS = 16_000

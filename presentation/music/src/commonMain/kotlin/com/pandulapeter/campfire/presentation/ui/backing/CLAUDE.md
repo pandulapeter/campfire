@@ -203,8 +203,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   counted a cell to the beat), a bar of fewer cells holding a beat on (`| G . |` in 4/4) lasts that many beats, the
   pattern laid over a whole bar and cut at its end, and the engine's bar line comes with it (`Accompaniment.shortBars`);
   `| C G |` and `| G |` stay whole bars. Each bar is counted against its own section's meter.
-- **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`)
-  and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
+- **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`, from
+  the bar before too) and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
   the change. A bass's first note on or after a chord change, inside a bar or at its bar line (the bar opening on
   another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a soft 40 ms chuck,
   an upstroke softer than a downstroke, whether the strum row's or a step's (`u`, `m`).
@@ -220,8 +220,14 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 - **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad, an organ), a `~` reaching its bar's
   end goes on through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at
   most two bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's
-  longest held sound (16 s), nor into a section of another meter or tempo, the next bar then striking it again. A guitar's, a bass's, the keys', or a mallet's `~` is
-  struck every bar.
+  longest held sound (16 s), nor into a section of another meter or tempo, the next bar then striking it again. A
+  guitar's, a bass's, the keys', or a mallet's `~` is struck every bar.
+- **A hold over the bar line** (`tiedOverBarLines`, `stepSoundsOf`'s `tie`): a step track's bar opening on `-` holds on
+  the sound reaching the end of the bar the track played before (the loop's last before its first), longer over the
+  same chord, struck again on the bar line over another (a bass's root, the change then answered); after a rest, across
+  a change of meter or tempo, into or out of a fill or another groove, and on the drums, a rest. A held voice keeps
+  `heldOverBarLines`' limits (one bar line, 16 s), the next bar then striking it again. A loop with no bar opening on
+  `-` is read bar by bar as before it.
 - **The loop** is the chart's heard bars, every play's `SongPlay.bars` in order (its first 4,096 at most, as
   `songGridBackingOf`'s `heard`). A pattern restarts where each play starts and runs on through its passes; a section of
   fewer heard bars than the pattern plays its first bars, the loop's wrap (the groovebox's) being a section's start like any other. So the

@@ -134,10 +134,28 @@ One track of the groove: a header ending in a colon, then its steps, then, after
 | `.` | a rest |
 | `x` / `X` | a hit / an accented hit: a drum's hit, or the whole chord struck |
 | `R` (`r`) `3` `5` `7` `8` | the chord's root, third, fifth, seventh, or the root an octave up |
-| `-` | the sound before lasts through this step too (after a rest, a rest) |
-| `~` | the whole chord, held until the next step that sounds or the bar's end |
+| `-` | the sound before lasts through this step too, from the bar before where a bar opens on it (see **Holds across bar lines**); after a rest, a rest |
+| `~` | the whole chord, held until the next step that sounds or the bar's end, and on through the next bar's opening `-` |
 | `u` | an upstroke: the whole chord struck upward, softer |
 | `m` | a muted stroke: a short, soft chuck |
+
+**Holds across bar lines.** A sound held on, by `-` or a `~`, ends at every chord change of the grid it reaches,
+and the new chord is struck there the way the held sound was struck (a bass may play the new chord's root); a
+step struck and not held sounds its step whatever changes inside it. A bar opening on `-` holds on the sound
+that reaches the end of the bar the same track played just before it (a step struck on that bar's last step,
+one held to its end, or a `~` lasting to it), as if the bar line were not there: over the same chord the sound
+goes on, over another it is struck again on the bar line, for as long as the opening `-` last. The bar before is
+the one heard just before: the pattern's previous bar, the last bar of the section heard before at a section's
+first bar, and the last bar heard at the first, the backing playing round; the first time through, and wherever
+playing starts, nothing sounded before, so such holds are silent there over the same chord. Nothing is carried,
+and the opening `-` are rests, after a bar ending on a rest, from or into a bar the track does not play (a fill
+plays instead of it, or the section plays another groove; a fill carries nothing in or out either), between two
+bars of another meter or tempo, and on a drum, whose hit lasts its own sound. A run of opening `-` through a
+whole bar carries the sound on into the next bar the same way. Lengths are the ones swing gives the steps (see
+**Swing**), and a bar played shorter than its pattern (the first beats of a bar, cut) ends where it is cut. A
+reader may strike a held sound again on a bar line where it cannot hold it that long (Campfire does so for a pad
+and an organ held across more than one bar line or for more than 16 seconds), but never sounds a chord over
+another. A modified hold (`-@60`) is a hold.
 
 A step token is one of these heads, optionally followed by **modifiers**, each opening with one of `'` `^` `!` `?` `@`
 `>`: `x@60`, `X?`, `R'`. Version 1 plays the head and keeps the whole token. **A group** in parentheses, `(x x x)`, is
