@@ -37,9 +37,14 @@ workbench's `VisualSongHost`.
 - **Which parts share a grid's bars is said in words, never by color**: a part played over a grid names it ("Played
   over the bars of Verse"), and a hidden grid names the parts played over it ("Played under Verse 1, Verse 2",
   `SongChartParts.sungOver`, joined by `joinIsolated`). Plain text, not links.
-- **Every part the backing plays has song details' play button after its pencil** (`BackingPlayChip`, with the
-  backing; a grid, a lyric section sung over one): the song from its first bar on the pane's transport
-  (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`), or moved there where it plays. It stops with the pane.
+- **Every part the backing plays has song details' controls after its pencil** (`ui/chart`'s `SectionHeadControls`
+  over `GridBackingControls`, with the backing; a grid, a lyric section played over one): the play button, playing the
+  song from its first bar on the pane's transport (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or
+  moving there where it plays, and the chip naming the groove the part plays (filled where it is its own), which opens
+  song details' sheet of the song's grooves for it (`LocalSongGrooveOpener`), so which part plays which groove is read
+  off the page and its groove is two presses away. No grey groove line then. A hidden grid has the play button alone. In
+  a window under 600 dp they take a line of their own under the pill, so that the name is not cut short. It all stops
+  with the pane.
 - **The backing is followed as song details follows it** (`songView`'s `BackingFollower`, provided by `VisualSongHost`
   over `visualGridBackingOf`), however it was started: the part heard shows stop and its pill fills, the chord and the
   words heard are lit, and what was played is dimmed by song details' rules (`visualPlayOrderOf`: a part, or a line sung

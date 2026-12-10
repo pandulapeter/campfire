@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove_choose
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
+import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -117,8 +118,21 @@ private fun GrooveChip(
 ) {
     val name = groove.name ?: stringResource(Res.string.backing_groove_automatic)
     val description = textResource(Res.string.song_details_backing_groove, name)
-    val colors = MaterialTheme.colorScheme
     val clickLabel = stringResource(Res.string.song_details_backing_groove_choose)
+    // Named in full on hover, the chip's own name being cut short where it is long.
+    CampfireTooltip(label = description) { GrooveChipSurface(groove = groove, name = name, description = description, clickLabel = clickLabel, style = style, onClick = onClick) }
+}
+
+@Composable
+private fun GrooveChipSurface(
+    groove: SongGridGroove,
+    name: String,
+    description: String,
+    clickLabel: String,
+    style: TextStyle,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier
             .semantics { contentDescription = description }

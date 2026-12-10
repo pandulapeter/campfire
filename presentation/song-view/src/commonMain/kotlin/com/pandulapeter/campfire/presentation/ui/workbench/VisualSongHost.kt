@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
 import com.pandulapeter.campfire.presentation.ui.songView.BackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
@@ -140,7 +141,7 @@ internal fun VisualSongHost(
         onTopMoved = { sheets.chordSheetTop = it },
     )
     VisualNoteSheetHost(opened = sheets.note, edits = edits, onDismiss = { sheets.note = null })
-    val gridBacking = rememberGridBacking(reading, beat, rememberVisualSectionPlay(session).takeIf { isBackingShown })
+    val gridBacking = rememberGridBacking(reading, beat, rememberVisualSectionPlay(session).takeIf { isBackingShown }, grooves)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
     if (follower != null) LaunchedEffect(follower) { follower.follow() }
@@ -306,12 +307,17 @@ private fun GridSheetHosts(
 /**
  * The backing the lines are lit by and the parts' heads played from ([visualGridBackingOf]), reading the beat through
  * the latest [beat], which names the loop playing now: the first would light nothing for good where the pane was opened
- * while stopped.
+ * while stopped. Its groove chips open the song's grooves as song details' do ([LocalSongGrooveOpener]), a built-in a
+ * song names by its id named as [grooves] name it.
  */
 @Composable
-private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?): GridBacking? {
+private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?, grooves: BackingGrooves): GridBacking? {
     val currentBeat by rememberUpdatedState(beat)
-    return remember(reading, play) { visualGridBackingOf(reading, beat = { currentBeat() }, play = play) }
+    val opener = LocalSongGrooveOpener.current
+    val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
+    return remember(reading, play, opener, builtIns) {
+        visualGridBackingOf(reading, beat = { currentBeat() }, play = play, opener = opener, builtIns = builtIns)
+    }
 }
 
 private fun LaneEdits.partDragged(block: Int, offset: Int) {

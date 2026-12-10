@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
@@ -17,6 +18,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpener
+import com.pandulapeter.campfire.presentation.ui.songBacking.grooveAt
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 
@@ -28,12 +31,17 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
  * has played ([GridBacking.progressOf]), and the play buttons of the parts' heads ([play], none without the backing), each
  * playing the song from its part's first bar (a hidden grid's: the first it is heard under a part played over it) and
  * showing stop on the part heard. The grid lines' own light is the chord
- * lane's, which draws the pane's grids. The groove chips are song details' alone: the pane's parts open their grooves
- * from their sheets.
+ * lane's, which draws the pane's grids. Each part's groove ([GridBacking.grooveOf]) is named on a chip beside its play
+ * button that opens the song's grooves for it ([opener]), as song details' do.
  */
-internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?): GridBacking? {
-    // Grooves are not drawn here, so the built-ins need not be read: a name the text does not define stands for one.
-    val grids = songGridBackingOf(reading.song, reading.text, builtIns = null) ?: return null
+internal fun visualGridBackingOf(
+    reading: BackingDraftReading,
+    beat: () -> MetronomeBeat?,
+    play: VisualSectionPlay?,
+    opener: SongGrooveOpener?,
+    builtIns: List<Pair<String, BackingStyle>>?,
+): GridBacking? {
+    val grids = songGridBackingOf(reading.song, reading.text, builtIns) ?: return null
     fun heardBar() = beat()?.accompanimentBar?.let(grids::heardAt)
     fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()?.asHeardBy(place, grids)) ?: BackingPlayState.Stopped
     return GridBacking(
@@ -57,7 +65,7 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
                 barFraction = barFraction,
             )
         },
-        grooveOf = { null },
+        grooveOf = grids::grooveAt,
         isPressedBySpace = { false },
         onPlayStop = { place ->
             play?.toggle(
@@ -70,7 +78,7 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
                 state = playStateOf(place),
             )
         },
-        onGrooveSelected = null,
+        onGrooveSelected = opener?.let { { place -> it.openGrooves(place) } },
     )
 }
 

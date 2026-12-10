@@ -41,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
-import com.pandulapeter.campfire.presentation.ui.songView.BackingPlayChip
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_GAP
 import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
@@ -105,7 +104,8 @@ internal fun DraggedSection(
  * pencil that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars, and
  * so that in a window of any width it is found by the name it edits rather than at the far edge. Lit while one of its
  * bars is heard. After the pencil, where the song's backing plays from it ([place], the song editor's Visual pane), song
- * details' play button ([BackingPlayChip]), its stop mark while the backing plays from it.
+ * details' play button and groove chip ([SectionHeadControls]), the stop mark while the backing plays from it; on a line
+ * of their own under the pill in a narrow window.
  */
 @Composable
 internal fun SectionHead(
@@ -141,17 +141,26 @@ internal fun SectionHead(
         // The gap to the pill is the handle's, so that a lone section's pill starts at its bars' edge.
         DragHandle(modifier = Modifier.padding(end = 8.dp).then(handleModifier), contentDescription = stringResource(Res.string.backing_reorder_sections))
     }
+    val hasControls = place != null && LocalGridBacking.current != null
+    val isNarrow = isSectionHeadNarrow()
     SectionName(
-        modifier = modifier.weight(1f),
+        // Beside the controls the name takes only its own width, so that they follow the pencil rather than the edge.
+        modifier = modifier.weight(1f, fill = !hasControls || isNarrow),
         title = title,
         passes = passes,
-        groove = groove,
+        // The groove chip names it.
+        groove = groove.takeUnless { hasControls && !isHidden },
         timing = timing,
         litPass = litPass,
         isLit = isLit,
         isHidden = isHidden,
         notes = notes,
         progress = progress,
+        controls = if (place != null && hasControls && isNarrow) {
+            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = true) }
+        } else {
+            null
+        },
         pencil = {
             CampfireIconButton(
                 // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil
@@ -165,22 +174,15 @@ internal fun SectionHead(
             )
         },
     )
-    val backing = LocalGridBacking.current
-    if (place != null && backing != null) {
-        // Level with the pencil, on the head's top line.
-        Box(modifier = Modifier.heightIn(min = SECTION_HEAD_HEIGHT), contentAlignment = Alignment.Center) {
-            BackingPlayChip(backing = backing, place = place, style = MaterialTheme.typography.titleSmall)
-        }
-    }
+    if (place != null && hasControls && !isNarrow) SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false)
 }
 
 /**
  * The name and the times it plays in a raised pill, as song details heads a section, filled as far as the section has
- * played ([progress]), then the [notes], the groove, and the [timing] (a tempo and a time signature of its own) under
- * it, read as one heading. It is no button: in a
- * section's head its long press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a
- * button of its own, opens the sheet. A
- * row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
+ * played ([progress]), then under it the [controls] where they have a line of their own, the [notes], the groove, and the
+ * [timing] (a tempo and a time signature of its own), read as one heading. It is no button: in a section's head its long
+ * press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a button of its own, opens
+ * the sheet. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
 @Composable
 internal fun SectionName(
@@ -195,6 +197,7 @@ internal fun SectionName(
     timing: String? = null,
     progress: State<Float?>? = null,
     isMerged: Boolean = true,
+    controls: (@Composable () -> Unit)? = null,
     pencil: (@Composable () -> Unit)? = null,
 ) = Column(
     modifier = modifier.then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier),
@@ -220,6 +223,7 @@ internal fun SectionName(
         // The pencil stays on the head's top line, level with the handle, under a name that wraps.
         if (pencil != null) Box(modifier = Modifier.align(Alignment.Top)) { pencil() }
     }
+    controls?.invoke()
     notes.forEach { note ->
         Text(text = note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
@@ -297,7 +301,7 @@ private class ShownLine {
 }
 
 /** The height of the head's top line: a touch target's, as the handle's and the pencil's are. */
-private val SECTION_HEAD_HEIGHT = 48.dp
+internal val SECTION_HEAD_HEIGHT = 48.dp
 
 /** How long a section takes to lift off the lane, and to settle back onto it. */
 private const val LIFT_DURATION_MILLIS = 450
