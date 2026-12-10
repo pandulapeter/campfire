@@ -115,6 +115,9 @@ going to the field holding it, so a header line or a groove lands where it belon
   names any length a style holds): a longer pattern plays the bars it has again until the new ones are edited, a shorter
   one keeps its first bars. The footer's pills keep to the end of Add track's line, wrapping each whole to a line of
   its own where the row is narrow, never cut to nothing (`StepGridFooter`, a `FlowRow` with a weighted spacer).
+- **On a wide window the rows of controls are capped at the start edge**, by the content they act on: the step grid's
+  footer and the parts' headings with their action (From a song…) at `PART_HEAD_MAX_WIDTH`, the tempo's marking and
+  stepper at the slider's width. The step grid's rows and the chord lane keep the whole width.
 - Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, the groovebox's tempo (once a run of
   steps, `BackingDraft.continues`), a key move, a track added (its instrument), removed, re-instrumented, muted, or
   soloed, a fill added or removed, the swing set (its value), the steps per beat, and the pattern's length, never what a

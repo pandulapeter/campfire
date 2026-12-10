@@ -23,19 +23,21 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.chart.PART_HEAD_MAX_WIDTH
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
  * One of the Visual side's parts, the groove, the tempo, or the chart, all on its one page: its [title] over its
  * [content], or the content alone where it has none, a title coming or going (the song editor's chart, once the song
  * holds a grid) folding in or out with its last words kept, and an [action] at its end where one is given (the chart's
- * From a song…). None of the Visual page's scrolls by itself: the page scrolls them all.
+ * From a song…), capped at the start edge on a wide window. None of the Visual page's scrolls by itself: the page scrolls them all.
  */
 @Composable
 internal fun BackingPart(
@@ -54,18 +56,24 @@ internal fun BackingPart(
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val startPadding = contentPadding.calculateStartPadding(layoutDirection) + 16.dp
+        val endPadding = contentPadding.calculateEndPadding(layoutDirection) + if (action == null) 16.dp else 8.dp
+        // Capped at the start edge as the step grid's footer is, so that on a wide window the action stays by its part.
+        Row(
+            modifier = Modifier.widthIn(max = PART_HEAD_MAX_WIDTH + startPadding + endPadding).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             SettingsSectionTitle(
                 modifier = Modifier.weight(1f),
                 text = lastTitle[0],
                 contentPadding = PaddingValues(
-                    start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                    end = if (action == null) contentPadding.calculateEndPadding(layoutDirection) + 16.dp else 0.dp,
+                    start = startPadding,
+                    end = if (action == null) endPadding else 0.dp,
                     top = 16.dp,
                     bottom = 8.dp,
                 ),
             )
-            if (action != null) Box(modifier = Modifier.padding(end = contentPadding.calculateEndPadding(layoutDirection) + 8.dp)) { action() }
+            if (action != null) Box(modifier = Modifier.padding(end = endPadding)) { action() }
         }
     }
     content()

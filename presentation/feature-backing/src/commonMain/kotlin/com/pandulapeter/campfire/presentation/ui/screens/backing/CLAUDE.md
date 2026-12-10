@@ -43,8 +43,8 @@
   (`SyncAreasWithDraft`). The playhead and the problems, read in the settled draft, are drawn in the field holding each. What is typed, written by a Shortcuts button, or replaced is read and heard once typing rests, the loop never
   stopping; a run of it is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named
   (`rememberChordProProblems`). Breadcrumbs: the search opened (which), the Shortcuts shown or hidden.
-- **From a song…** at the end of the Chart heading, on Visual and on Text (`ChartFromSongButton`, never on a song's own
-  pane): a sheet (`ChartSongPickerSheet`, the groove picker's search field and line, `CampfireListItem` rows) of the
+- **From a song…** at the end of the Chart heading (capped at the start edge on a wide window, `ui/workbench`), on
+  Visual and on Text (`ChartFromSongButton`, never on a song's own pane): a sheet (`ChartSongPickerSheet`, the groove picker's search field and line, `CampfireListItem` rows) of the
   library's songs holding a grid whose every grid is in the edited groove's meter (`ChartSong`, `Song.backingChart`,
   read by the scan), by title, a search finding a title or an artist; a line says where none is, or none of the meter.
   A pick replaces the draft's chart with the song's as a copy (`BackingDraftText.withChart`, tested: its key, else the

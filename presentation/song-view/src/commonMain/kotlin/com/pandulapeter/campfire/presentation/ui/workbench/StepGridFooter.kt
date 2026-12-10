@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -40,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_pattern_bars
 import com.pandulapeter.campfire.presentation.resources.backing_pattern_length
 import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.ui.chart.PART_HEAD_MAX_WIDTH
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
@@ -64,7 +66,8 @@ internal fun StepGridFooter(
     onStepsPerBeatPicked: (Int) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
 ) = FlowRow(
-    modifier = modifier.fillMaxWidth().padding(top = 8.dp),
+    // Capped at the start edge, so that on a wide window the pills stay by the grid they act on.
+    modifier = modifier.widthIn(max = PART_HEAD_MAX_WIDTH).fillMaxWidth().padding(top = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
     itemVerticalAlignment = Alignment.CenterVertically,

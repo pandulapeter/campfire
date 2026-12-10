@@ -70,7 +70,8 @@ fun BackingTempoPart(
         end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
     )
     LabeledControlRow(
-        modifier = horizontalPadding.fillMaxWidth(),
+        // As wide as the slider at most, so that on a wide window the stepper ends where the slider does.
+        modifier = horizontalPadding.widthIn(max = TEMPO_SLIDER_MAX_WIDTH).fillMaxWidth(),
         label = { TempoMarking(markings = listOf(tempoMarking(bpm))) },
         // Every marking rather than the one shown, which changes many times a second under a dragged slider: the row
         // takes the form the widest of them needs, so it never changes form while the slider is dragged.
