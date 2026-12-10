@@ -44,8 +44,9 @@ import org.jetbrains.compose.resources.painterResource
  * as new… (Ctrl / Cmd + Shift + S), Save as
  * song…, New groove (a blank groove in place of the draft's, the rest of the draft kept, one undo step), Start over (the
  * whole starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu:
- * the pill has no room for more buttons. The editor's Visual pane has no Save, Save as song…, or Start over (each left
- * null): its Save and its Revert are the editor's; its Save as new… keeps the song's style as a library groove.
+ * the pill has no room for more buttons. The editor's Visual pane has no Save, Save as song…, New groove, or Start over
+ * (each left null): its Save and its Revert are the editor's; its Save as new… keeps the song's style as a library
+ * groove; its style row's Starting point picker and From scratch make grooves there, never in place of one the song holds.
  *
  * While the Backing screen shows Text ([textEditing] given) the menu starts with the song editor's Find and Find and
  * replace, and with what the editor's chevron does, showing or hiding the Shortcuts rows: the pinned row has no room for
@@ -58,7 +59,7 @@ fun BackingMenu(
     isSaveEnabled: Boolean,
     onSaveAsNew: (() -> Unit)?,
     onSaveAsSong: (() -> Unit)?,
-    onNewGroove: () -> Unit,
+    onNewGroove: (() -> Unit)?,
     onStartOver: (() -> Unit)?,
     onPreferencesClicked: () -> Unit,
     textEditing: BackingTextEditing? = null,
@@ -96,12 +97,14 @@ fun BackingMenu(
                 onClick = it,
             )
         },
-        ActionsMenuItem(
-            title = stringResource(Res.string.backing_new_groove),
-            icon = painterResource(Res.drawable.ic_add),
-            isAlwaysInMenu = true,
-            onClick = onNewGroove,
-        ),
+        onNewGroove?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.backing_new_groove),
+                icon = painterResource(Res.drawable.ic_add),
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
         onStartOver?.let {
             ActionsMenuItem(
                 title = stringResource(Res.string.backing_start_over),

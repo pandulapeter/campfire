@@ -153,7 +153,9 @@ class BackingSession(
     /**
      * New groove: a blank groove named [name] in place of the groove edited ([BackingDraftText.withNewGroove]),
      * everything else of the draft kept, with no origin, so that Save asks a name; one undo step, never confirmed, the
-     * session's mix cleared with the style it was set for. Unlike Start over, which puts back the whole starting draft.
+     * session's mix cleared with the style it was set for. Unlike Start over, which puts back the whole starting draft. It
+     * replaces the groove edited, so a song's session ([keepsGrooves]) calls it only where the song holds no groove of its
+     * own (`SongGrooveEditing.create`).
      */
     fun newGroove(name: String, merge: Any? = null) {
         println("Backing new groove")

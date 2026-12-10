@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
@@ -47,7 +48,7 @@ import kotlin.test.assertTrue
  * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Chart from chords at the head
  * of its chart, never opened by itself, one
  * section per sung section shown in the song, or one hidden grid per chord sequence, which only Save writes into the
- * file; and Save as new keeps a groove of it.
+ * file; Save as new keeps a groove of it; and the menu offers no New groove, which would replace the song's.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorBackingSavingTest {
@@ -119,6 +120,18 @@ internal class EditorBackingSavingTest {
         waitForLibrary { grooveFiles().any { "label=\"$GROOVE\"" in it.readText() } }
         assertTrue(grooveFiles().all { "{x_campfire_track" in it.readText() }, "The groove keeps no track.")
         assertEquals(WITH_GRID, songFile().readText())
+    }
+
+    @Test
+    fun `the Visual menu offers no New groove on a song`() = runAppTest(libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray())) {
+        openEditBacking()
+        tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
+        val saveAsNew = hasText(string(Res.string.backing_save_as_new)) and hasAnyAncestor(isPopup())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveAsNew).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(
+            onAllNodes(hasText(string(Res.string.backing_new_groove)) and hasAnyAncestor(isPopup())).fetchSemanticsNodes().isEmpty(),
+            "The song editor's menu offered New groove, which replaces the song's groove.",
+        )
     }
 
     private fun AppTestScope.openEditBacking() {

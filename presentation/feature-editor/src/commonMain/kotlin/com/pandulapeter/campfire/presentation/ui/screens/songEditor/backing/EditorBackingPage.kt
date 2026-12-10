@@ -49,7 +49,6 @@ import com.pandulapeter.campfire.presentation.ui.workbench.BackingTempoPart
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
 import com.pandulapeter.campfire.presentation.ui.workbench.ChartFromChordsSheet
 import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
-import com.pandulapeter.campfire.presentation.ui.workbench.rememberNewGroove
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -118,7 +117,7 @@ internal fun EditorBackingPage(
                     isSaveEnabled = false,
                     onSaveAsNew = { grooves.saveAsNew(from = session) },
                     onSaveAsSong = null,
-                    onNewGroove = rememberNewGroove(session),
+                    onNewGroove = null,
                     onStartOver = null,
                     onPreferencesClicked = { dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
                 )
