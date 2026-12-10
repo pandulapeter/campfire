@@ -79,7 +79,7 @@ internal fun LaneSection(
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
     val sungOver = songParts?.sungOver?.get(section.environment).orEmpty()
     val isUnsung = sungOver.isEmpty()
-    Column(modifier = Modifier.fillMaxWidth().dimmedOncePlayed(isPlayed)) {
+    Column(modifier = Modifier.fillMaxWidth().followedWhileHeard(part = LanePart(index), isHeard = { litBar != null }).dimmedOncePlayed(isPlayed)) {
         SectionHead(
             modifier = headModifier,
             handleModifier = handleModifier,
@@ -138,3 +138,6 @@ private fun sectionTimingOf(timing: GridSectionTiming?): String? {
     val time = timing.time?.takeIf { timing.hasOwnTime }
     return listOfNotNull(tempo, time).takeIf { it.isNotEmpty() }?.joinIsolated(" · ")
 }
+
+/** The key a grid section of the lane is followed by ([followedWhileHeard]), apart from a lyric part's block. */
+private data class LanePart(val index: Int)

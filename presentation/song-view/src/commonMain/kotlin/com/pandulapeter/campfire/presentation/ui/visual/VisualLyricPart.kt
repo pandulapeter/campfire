@@ -25,6 +25,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
+import com.pandulapeter.campfire.presentation.ui.chart.followedWhileHeard
 import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
@@ -256,7 +258,11 @@ private fun PartLine(
         // composition, and its field the text input session.
         val plays = LocalSectionPlays.current
         val dimming = remember(plays, sung) { sung?.let { plays?.sungLineDimming(it) } }
-        Box(modifier = if (dimming == null) Modifier else Modifier.dimmedBy(dimming)) {
+        val backing = LocalGridBacking.current
+        val followed = Modifier.followedWhileHeard(part = place.block) {
+            sung != null && backing?.heardSung?.invoke()?.let { it.sung == sung.ordinal && it.line == sung.line } == true
+        }
+        Box(modifier = if (dimming == null) followed else followed.dimmedBy(dimming)) {
             VisualLyricLine(
                 line = line,
                 lyrics = lyrics,

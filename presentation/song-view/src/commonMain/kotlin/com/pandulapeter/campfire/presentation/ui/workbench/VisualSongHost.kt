@@ -32,6 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
+import com.pandulapeter.campfire.presentation.ui.chart.LocalVisualBackingFollow
+import com.pandulapeter.campfire.presentation.ui.chart.VisualBackingFollow
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
@@ -158,7 +160,16 @@ internal fun VisualSongHost(
         onSectionOpened = { openedSection = it },
     )
     val isPageScrolling = remember(sectionDragScroll) { { sectionDragScroll.isScrolling } }
-    CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalBackingFollower provides follower, LocalPickedChordPlace provides pickedPlace, LocalIsPageScrolling provides isPageScrolling) {
+    // The page itself follows what plays too, as song details' does, but never under a line typed into.
+    val pageFollow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.line != null || editing.pending != null } }.takeIf { gridBacking != null }
+    if (pageFollow != null) LaunchedEffect(pageFollow) { pageFollow.watchReader() }
+    CompositionLocalProvider(
+        LocalGridBacking provides gridBacking,
+        LocalBackingFollower provides follower,
+        LocalVisualBackingFollow provides pageFollow,
+        LocalPickedChordPlace provides pickedPlace,
+        LocalIsPageScrolling provides isPageScrolling,
+    ) {
         VisualSong(
             modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,
