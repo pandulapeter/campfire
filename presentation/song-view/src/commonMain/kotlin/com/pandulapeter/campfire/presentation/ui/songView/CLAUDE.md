@@ -70,8 +70,8 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   so a verse charted a row over each line grooves as one verse; a lyric section sung over a grid is headed so too
   (`headedBackingPlace`, a `BackingPlace`). The chips are alike beside every heading; a card's title row is as tall as
   them (`backingChipHeight`) with or without them, its padding the less, so they never change what the song measures.
-  Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill fills from its
-  start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be
+  Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, or a chorus card's
+  title row, fills from its start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be
   followed; empty while another plays, it jumps bar by bar with the lit bar, never animated: a tempo change would make
   a glide between bars false.
 - **What the backing has played is dimmed** while it plays (`SongPlayOrder`, `PlayedDimming`): a grid line once the loop

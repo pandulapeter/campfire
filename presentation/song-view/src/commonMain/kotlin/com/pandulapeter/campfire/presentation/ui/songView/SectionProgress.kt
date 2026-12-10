@@ -20,7 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.LayoutDirection
 
 /**
- * How far the section a pill heads ([place]) has played, drawn behind its name from the section's start edge in the
+ * How far the section a pill or a card's title heads ([place]) has played, drawn behind its name from its start edge in the
  * lit bar's colour ([GridBacking.progressOf]), so a folded section can be followed; nothing while another section plays.
  * It jumps from bar to bar with the lit bar and is never animated between them: a tempo change mid-bar would make a
  * glide towards the next bar a false one. Read only by the drawing, and only when a whole bar changes it, so a beat

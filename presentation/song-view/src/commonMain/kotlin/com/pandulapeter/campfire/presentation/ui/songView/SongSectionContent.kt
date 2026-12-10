@@ -420,7 +420,8 @@ private fun SectionRun(
  * The title row of a section drawn on a card, which folds the section where it has anything to fold ([toggle]), pressed
  * as [FoldGestures] says. It is as wide as the card and pressed as a whole, with the chevron at its far end, since a
  * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name, as they stand
- * beside every heading; the row keeps their height with or without them, so that they never make the card taller.
+ * beside every heading; the row keeps their height with or without them, so that they never make the card taller, and
+ * shows how far it has played as a header pill does ([sectionProgress]).
  */
 @Composable
 private fun CardTitleRow(
@@ -435,6 +436,8 @@ private fun CardTitleRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(gestures)
+            // Before the padding, so that the row fills from the card's own edge, top and start, as a pill does from its.
+            .sectionProgress(backingPlace)
             .then(modifier)
             .heightIn(min = backingChipHeight(style)),
         header = header,
