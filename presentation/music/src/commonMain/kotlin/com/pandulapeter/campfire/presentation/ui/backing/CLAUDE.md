@@ -215,7 +215,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   an upstroke softer than a downstroke, whether the strum row's or a step's (`u`, `m`).
 - **Fills** (`fillBarsOf`, `isHeardIn`): the last bar of each play heard (before another section or groove, or the
   loop's wrap) plays its groove's fills, each its first bar, in place of the track it fills; the other tracks play on.
-  A play of one bar plays none. A song played once ends on its last play's fill, as a drummer's ending.
+  A play of one bar plays none. A song played once ends on its last play's fill, as a drummer's ending. The UI reads which
+  loop bars play them from `BackingLoop.fillBars`, so that the playhead lights a fill where it is heard.
 - **Swing** (`BackingSwing`, `canSwing`): where a beat of the style's resolution holds an even number of steps, every
   off-beat (a sound's start and its end) is moved later by the swing's share of a third of the subdivision swung, the
   triplet's; an on-beat never moves. The subdivision is the finest the groove's own played tracks strike

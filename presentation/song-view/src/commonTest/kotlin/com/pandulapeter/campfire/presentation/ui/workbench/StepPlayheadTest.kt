@@ -11,8 +11,11 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StepPlayheadTest {
 
@@ -40,6 +43,23 @@ class StepPlayheadTest {
     fun `the bar into the section comes round the pattern bars`() {
         assertEquals(1, lit(patternBar = 3, beatIndex = 0, millis = 0, bars = 2).bar)
         assertEquals(0, lit(patternBar = 3, beatIndex = 0, millis = 0, bars = 1).bar)
+    }
+
+    @Test
+    fun `a fill’s row lights only in a bar playing the fills and the track it fills is dark there`() {
+        val tracks = StepGridTrack(index = 0, instrument = BackingInstrument.GUITAR, written = "guitar", name = null, sameInstrumentBefore = 0, bars = null)
+        val fill = tracks.copy(index = 1, isFill = true)
+        val filled = tracks.copy(isFilled = true)
+        val inFillBar = LitStep(bar = 1, step = 3, isFillBar = true)
+        val elsewhere = LitStep(bar = 1, step = 3)
+        assertTrue(inFillBar.lights(fill, bar = 0, step = 3))
+        assertFalse(inFillBar.lights(fill, bar = 1, step = 3))
+        assertFalse(inFillBar.lights(fill, bar = 0, step = 2))
+        assertFalse(elsewhere.lights(fill, bar = 0, step = 3))
+        assertFalse(inFillBar.lights(filled, bar = 1, step = 3))
+        assertTrue(elsewhere.lights(filled, bar = 1, step = 3))
+        assertTrue(inFillBar.lights(tracks, bar = 1, step = 3))
+        assertTrue(elsewhere.lights(tracks, bar = 1, step = 3))
     }
 
     @Test

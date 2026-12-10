@@ -135,6 +135,12 @@ class StepGridTest {
     }
 
     @Test
+    fun `the track a fill plays in place of is marked filled and the fills are not`() {
+        val (guitar, guitarFill, kickFill) = stepGridOf(style("rhythm guitar: x . u . | x . x .", "fill rhythm guitar: u u m m", "fill kick: x x x x")).tracks
+        assertEquals(listOf(true, false, false), listOf(guitar.isFilled, guitarFill.isFilled, kickFill.isFilled))
+    }
+
+    @Test
     fun `an edit writes the edited track at the grid resolution and leaves the others as they were`() {
         val original = style("bass: R . 5 .", "hat: x x x x x x x x")
         val grid = stepGridOf(original)

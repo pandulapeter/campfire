@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblem
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas.Area
 import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblem
@@ -34,7 +35,7 @@ class TextHeardRangesTest {
         "{end_of_grid}",
     ).joinToString("\n")
 
-    private val ranges = TextHeardRanges.of(text, ChordProParser.parse(text), gridSteps = 8)
+    private val ranges = TextHeardRanges.of(text, ChordProParser.parse(text), gridSteps = 8, style = null)
 
     private fun lit(loopBar: Int, barIntoSection: Int, step: Int, lightsTracks: Boolean = true) =
         heardHighlightsOf(ranges, HeardStep(loopBar = loopBar, barIntoSection = barIntoSection, step = step), lightsTracks).let { highlights ->
@@ -64,7 +65,7 @@ class TextHeardRangesTest {
     @Test
     fun `a text with no grid lights no bar`() {
         val style = text.lines().take(4).joinToString("\n")
-        assertNull(heardHighlightsOf(TextHeardRanges.of(style, ChordProParser.parse(style), gridSteps = 8), HeardStep(0, 0, 0), lightsTracks = true).bar)
+        assertNull(heardHighlightsOf(TextHeardRanges.of(style, ChordProParser.parse(style), gridSteps = 8, style = null), HeardStep(0, 0, 0), lightsTracks = true).bar)
     }
 
     @Test
@@ -87,5 +88,26 @@ class TextHeardRangesTest {
         assertEquals(ranges.areas.chart, chart.text)
         assertEquals(listOf("| D"), chart.problems.map { chart.text.substring(it.range) })
         assertEquals(emptyList(), areaProblemsOf(problems, Area.GROOVE).problems)
+    }
+
+    @Test
+    fun `a fill’s step is lit in a bar playing the fills and its track’s there is not`() {
+        val filled = listOf(
+            "{x_campfire_groove: Fills}",
+            "{x_campfire_start_of_groove: label=\"Fills\" time=\"4/4\"}",
+            "{x_campfire_track: kick: x . . . x . . .}",
+            "{x_campfire_track: hat: x x x x x x x x}",
+            "{x_campfire_fill: kick: X X X X X X X X}",
+            "{x_campfire_end_of_groove}",
+            "{start_of_grid}",
+            "| G | C |",
+            "{end_of_grid}",
+        ).joinToString("\n")
+        val song = ChordProParser.parse(filled)
+        val fillRanges = TextHeardRanges.of(filled, song, gridSteps = 8, style = ChordProBacking.stylesIn(filled).single())
+        fun steps(isFillBar: Boolean) =
+            heardHighlightsOf(fillRanges, HeardStep(loopBar = 1, barIntoSection = 1, step = 0, isFillBar = isFillBar), lightsTracks = true).steps.map { filled.substring(it) }
+        assertEquals(listOf("x", "X"), steps(isFillBar = true))
+        assertEquals(listOf("x", "x"), steps(isFillBar = false))
     }
 }

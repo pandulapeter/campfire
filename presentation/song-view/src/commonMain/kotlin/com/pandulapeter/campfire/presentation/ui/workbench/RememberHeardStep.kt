@@ -65,6 +65,7 @@ internal fun rememberHeardStep(heardBeat: StateFlow<MetronomeBeat?>, loop: Backi
                     bpm = bpm,
                     beats = beats,
                     steps = steps,
+                    isFillBar = playing.isFillBar(loopBar),
                 )
                 // Woken for the next step rather than every frame, and not at all once the beat's last step is lit.
                 delay(millisToNextStepOf(millisSinceBeat, bpm = bpm, beats = beats, steps = steps) ?: break)

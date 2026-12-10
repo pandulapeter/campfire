@@ -49,6 +49,8 @@ internal data class StepGrid(
  *   style, which plays as the automatic one. A fill's is its one bar.
  * @param isFill Whether the track is a fill ([BackingTrack.isFill]): [instrument] and [written] are then the instrument it
  *   plays, and [name] the name of the track it fills in for, which its head names.
+ * @param isFilled Whether one of the style's fills plays in place of the track in a bar that plays the fills, where its
+ *   row is then not lit.
  *
  * Immutable: its bars are never changed once [stepGridOf] built them, so an edit that left it equal skips its row.
  */
@@ -61,6 +63,7 @@ internal data class StepGridTrack(
     val sameInstrumentBefore: Int,
     val bars: List<List<BackingStep>>?,
     val isFill: Boolean = false,
+    val isFilled: Boolean = false,
 ) {
     /** The cells of the grid's bar [bar], the track's own pattern coming round as often as it fits. */
     fun cellsOf(bar: Int) = bars?.let { it[bar % it.size] }
@@ -90,6 +93,7 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
                 spreadBars(if (track.isFill) pattern.bars.take(1) else pattern.bars, steps, instrument.isDrum)
             },
             isFill = track.isFill,
+            isFilled = !track.isFill && style.tracks.any { it.fills(track) },
         )
     }
     return StepGrid(

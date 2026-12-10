@@ -92,6 +92,8 @@ enum class BackingStyleKind {
  *   own length), [Accompaniment.bars] long: the bar the step grid lights.
  * @param grooves Every groove the loop plays, the song's first where a section plays it, each with its tracks.
  * @param spans Each section's heard bars, in playing order, and the groove of [grooves] it plays.
+ * @param fillBars Which loop bars play their groove's fills ([fillBarsOf]), [Accompaniment.bars] long: where the step grid
+ *   lights a fill's row rather than the track it fills.
  */
 data class BackingLoop(
     val accompaniment: Accompaniment,
@@ -100,7 +102,11 @@ data class BackingLoop(
     val barsIntoSection: List<Int>,
     val grooves: List<BackingLoopGroove> = listOf(BackingLoopGroove(name = null, kind = styleKind, firstTrack = 0, trackCount = instruments.size)),
     val spans: List<BackingLoopSpan> = emptyList(),
+    val fillBars: List<Boolean> = emptyList(),
 ) {
+
+    /** Whether the loop's bar [loopBar] (round the loop) plays its groove's fills; false where none is known. */
+    fun isFillBar(loopBar: Int) = fillBars.isNotEmpty() && fillBars[loopBar.mod(fillBars.size)]
 
     /** The groove the loop's bar [loopBar] plays (round the loop), or null where the loop holds no bar. */
     fun grooveAt(loopBar: Int): BackingLoopGroove? {
@@ -218,6 +224,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         barsIntoSection = barsIntoSectionOf(sections, accompaniment.bars),
         grooves = loopGrooves,
         spans = spansOf(plays, grooveOfSection, accompaniment.bars),
+        fillBars = fillBarsOf(sectionOfBarOf(sections, accompaniment.bars)),
     )
 }
 

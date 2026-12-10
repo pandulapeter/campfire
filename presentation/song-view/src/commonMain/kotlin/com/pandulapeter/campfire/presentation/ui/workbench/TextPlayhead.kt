@@ -64,7 +64,7 @@ internal fun rememberTextPlayhead(settled: BackingDraftReading, player: BackingP
     val heardStep = rememberHeardStep(heardBeat = player.heardBeat, loop = loop.value, beats = beats, steps = steps)
     // The ranges of the previous text are kept while the next are read: they match no field text meanwhile, so they light nothing.
     val ranges = produceState<TextHeardRanges?>(initialValue = null, settled, steps) {
-        value = withContext(Dispatchers.Default) { TextHeardRanges.of(settled.text, settled.song, steps) }
+        value = withContext(Dispatchers.Default) { TextHeardRanges.of(settled.text, settled.song, steps, settled.style) }
     }
     val songGroove = settled.style?.name
     return remember(ranges, heardStep, loop, songGroove) { TextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop, songGroove = songGroove) }

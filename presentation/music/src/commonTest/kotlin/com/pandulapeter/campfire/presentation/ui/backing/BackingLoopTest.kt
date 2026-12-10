@@ -25,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class BackingLoopTest {
 
@@ -182,6 +183,24 @@ class BackingLoopTest {
         )!!
         assertEquals(listOf(0, 1, 0, 1, 2, 3), loop.barsIntoSection)
         assertEquals(loop.accompaniment.bars, loop.barsIntoSection.size)
+    }
+
+    @Test
+    fun `the last bar of each section of several bars plays the fills and a section of one bar none`() = runTest {
+        val loop = loopOf(
+            "{start_of_grid: label=\"Verse\"}",
+            "| C . . . | G . . . | F . . . | C . . . |",
+            "{end_of_grid}",
+            "{start_of_grid: label=\"Chorus\"}",
+            "| F . . . | C . . . | G . . . | C . . . |",
+            "{end_of_grid}",
+            "{start_of_grid: label=\"Tag\"}",
+            "| C . . . |",
+            "{end_of_grid}",
+        )!!
+        assertEquals(listOf(false, false, false, true, false, false, false, true, false), loop.fillBars)
+        assertTrue(loop.isFillBar(12))
+        assertFalse(loop.isFillBar(8))
     }
 
     /** The bars of [this] track that have a hit, a bar being 1,920 ticks in 4/4. */

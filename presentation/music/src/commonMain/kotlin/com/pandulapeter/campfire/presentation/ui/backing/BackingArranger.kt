@@ -68,7 +68,7 @@ fun arrangeBacking(
     val heard = sections.asSequence().flatten().take(MAX_LOOP_BARS).toList().takeIf { it.isNotEmpty() } ?: return null
     val loopBars = heard.size
     val barsIntoSection = barsIntoSectionOf(sections, loopBars)
-    val sectionOfBar = sections.indices.asSequence().flatMap { section -> List(sections[section].size) { section } }.take(loopBars).toList()
+    val sectionOfBar = sectionOfBarOf(sections, loopBars)
     val grooveOfBar = sectionOfBar.map { grooveOfSection.getOrElse(it) { 0 } }
     val timingOfBar = sectionOfBar.map { timingOfSection[it] }
     val beatsOfBar = timingOfBar.map { it.timeSignature.beats }
@@ -155,6 +155,10 @@ private fun chordBefore(bars: List<GridPlayedBar>, loopBar: Int) =
  */
 internal fun barsIntoSectionOf(sections: List<List<GridPlayedBar>>, loopBars: Int): List<Int> =
     sections.asSequence().flatMap { it.indices }.take(loopBars).toList()
+
+/** For each of the loop's [loopBars] bars, the index of the section of [sections] it is a heard bar of. */
+internal fun sectionOfBarOf(sections: List<List<GridPlayedBar>>, loopBars: Int): List<Int> =
+    sections.indices.asSequence().flatMap { section -> List(sections[section].size) { section } }.take(loopBars).toList()
 
 /** The most bars one loop holds: the first of a longer chart are heard. */
 internal const val MAX_LOOP_BARS = 4_096

@@ -100,7 +100,7 @@ internal fun StepTrackCells(
                         name = textResource(Res.string.backing_track_step, trackName, (bar * cells.size + index + 1).toString()),
                         width = stepWidth,
                         isBeatStart = index % stepsPerBeat == 0,
-                        isLit = { litStep.value.let { it != null && it.bar == bar && it.step == index } },
+                        isLit = { litStep.value?.lights(track, bar, index) == true },
                         isDrum = isDrum,
                         instrument = track.instrument,
                         drumChoices = drumChoices,

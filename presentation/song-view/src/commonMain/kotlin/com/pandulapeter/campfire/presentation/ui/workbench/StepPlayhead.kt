@@ -13,24 +13,35 @@ import androidx.compose.runtime.Immutable
 import kotlin.math.ceil
 import kotlin.math.floor
 
-/** The cell the playhead lights: the grid's bar and the step in it. */
+/** The cell the playhead lights: the grid's bar and the step in it, and whether the bar heard plays the fills ([isFillBar]). */
 @Immutable
-internal data class LitStep(val bar: Int, val step: Int)
+internal data class LitStep(val bar: Int, val step: Int, val isFillBar: Boolean = false)
+
+/**
+ * Whether [track]'s cell [step] of its row's bar [bar] is lit: a fill's one bar only in a bar that plays the fills, the
+ * track a fill replaces not there, as the arranger plays them.
+ */
+internal fun LitStep.lights(track: StepGridTrack, bar: Int, step: Int) = when {
+    track.isFill -> isFillBar && bar == 0 && step == this.step
+    isFillBar && track.isFilled -> false
+    else -> bar == this.bar && step == this.step
+}
 
 /**
  * The step being heard: the loop's bar [loopBar], the bar into its section the pattern plays ([barIntoSection], not yet
- * taken round the pattern's length, which each track may have its own of), and the [step] in it at the grid's resolution.
+ * taken round the pattern's length, which each track may have its own of), the [step] in it at the grid's resolution, and
+ * whether the bar plays its groove's fills ([isFillBar]).
  */
 @Immutable
-internal data class HeardStep(val loopBar: Int, val barIntoSection: Int, val step: Int) {
+internal data class HeardStep(val loopBar: Int, val barIntoSection: Int, val step: Int, val isFillBar: Boolean = false) {
 
     /** The cell of a grid whose pattern is [bars] long, the arranger restarting the pattern where each section starts. */
-    fun litIn(bars: Int) = LitStep(bar = barIntoSection.mod(maxOf(1, bars)), step = step)
+    fun litIn(bars: Int) = LitStep(bar = barIntoSection.mod(maxOf(1, bars)), step = step, isFillBar = isFillBar)
 }
 
 /**
  * The step being heard [millisSinceBeat] after the beat [beatIndex] was heard in the loop's bar [loopBar], the bar
- * [barIntoSection] into its section, at [bpm]: the engine reports beats alone, and the playhead moves between them by the
+ * [barIntoSection] into its section (a bar playing the fills where [isFillBar]), at [bpm]: the engine reports beats alone, and the playhead moves between them by the
  * tempo, never past the beat's last step, so a late beat holds it rather than letting it run into the next.
  */
 internal fun heardStepOf(
@@ -41,12 +52,13 @@ internal fun heardStepOf(
     bpm: Int,
     beats: Int,
     steps: Int,
+    isFillBar: Boolean = false,
 ): HeardStep {
     val stepsPerBeat = steps.toDouble() / beats
     val beatMillis = 60_000.0 / bpm
     val stepInBeat = floor(millisSinceBeat.coerceAtLeast(0) / beatMillis * stepsPerBeat).toInt().coerceAtMost(maxOf(0, stepsPerBeat.toInt() - 1))
     val step = floor(beatIndex * stepsPerBeat).toInt() + stepInBeat
-    return HeardStep(loopBar = loopBar, barIntoSection = barIntoSection, step = step.coerceIn(0, steps - 1))
+    return HeardStep(loopBar = loopBar, barIntoSection = barIntoSection, step = step.coerceIn(0, steps - 1), isFillBar = isFillBar)
 }
 
 /**

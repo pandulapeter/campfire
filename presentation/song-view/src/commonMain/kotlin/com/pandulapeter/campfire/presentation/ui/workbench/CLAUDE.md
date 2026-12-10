@@ -98,6 +98,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   another instrument takes its fills along; the pattern's length leaves a fill one bar. A track of an instrument
   Campfire does not play is headed by its header as written (`kick fill`, a track named `kick` of the unknown instrument
   `fill`), and its sheet keeps the instrument choices, so it stays fixable. Its mix place is a track's: the places after it move with it.
+  The playhead lights a fill's row only in a bar that plays the fills (`BackingLoop.fillBars`, `LitStep.lights`), and
+  the track it fills not there; the Text view's highlights alike.
 - **Swing** (`SwingStepper`, the shared `Stepper`, beside the time signature pill): "Swing 60%", a tenth a press
   (`swingStepped`), reset to straight, written into the groove edited (`BackingStyle.swing`); a run of presses one undo
   step (`SwingSteps`). Shown only where the grid's resolution can swing (`canSwing`), folding away otherwise.
