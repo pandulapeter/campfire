@@ -62,7 +62,9 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 - A paragraph holding only one tab or grid run is headed "Tab" / "Grid" (screen and PDF).
 - **A grid's backing** (song details alone, `LocalGridBacking`): a grid heading that plays a chord has a play chip and
   a groove chip after it, as tall as the heading (`GridBackingControls`; read only mode keeps play alone, naming an
-  unlabelled grid chevron-less to hold it), and the bar heard is lit, read only by the line's drawing (`GridBarLight`).
+  unlabelled grid chevron-less to hold it), and the bar heard is lit, read only by the line's drawing (`GridBarProgress`):
+  a faint box, the track, filled from its left edge like a progress bar (music is LTR) through its chords by their
+  beats, gliding through each beat by its tempo and held at the beat's end until the next is heard (`gridBarFillEndOf`).
   A lone unnamed grid row among lyrics has no heading of its own (it would add a line per sung line): the section's
   heading plays it, its pill or its card's title, and its groove chip picks one groove for every such row of the section,
   so a verse charted a row over each line grooves as one verse; a lyric section sung over a grid is headed so too

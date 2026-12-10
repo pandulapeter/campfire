@@ -27,6 +27,7 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
     return GridBacking(
         playStateOf = { BackingPlayState.Stopped },
         litBar = { null },
+        heardBeat = beat,
         heardSung = {
             beat()?.let { heard ->
                 heard.accompanimentBar?.let(grids::heardAt)?.let { bar ->

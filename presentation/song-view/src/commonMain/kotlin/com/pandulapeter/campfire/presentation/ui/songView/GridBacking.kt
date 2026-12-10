@@ -14,6 +14,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
@@ -28,11 +29,13 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * the bar heard is lit, and in a section sung over a grid the chord heard over its syllable. Song details provides one
  * ([LocalGridBacking]) for a song with a grid that has a chord; the editor's preview and the PDF have none.
  *
- * [playStateOf], [isPressedBySpace], [litBar], [heardSung], and [progressOf] read state, and are read only where they are drawn (the play mark, a line's
- * drawing), so a beat or a bar heard recomposes nothing else.
+ * [playStateOf], [isPressedBySpace], [litBar], [heardBeat], [heardSung], and [progressOf] read state, and are read only
+ * where they are drawn (the play mark, a line's drawing), so a beat or a bar heard recomposes nothing else.
  *
  * @param playStateOf What the play chip of a heading standing for the place it is handed shows (`songSectionPlayStateOf`).
  * @param litBar The bar heard where its grid is written, null while none is (a section sung over the grid included).
+ * @param heardBeat The beat of this song heard, null while none is: how far into the lit bar the backing is
+ *   ([GridBarProgress]).
  * @param heardSung The line and the chord heard in a lyric section sung over a grid, null while none is.
  * @param progressOf How far the section a heading stands for has played, from above 0 to 1 by whole bars
  *   (`songSectionProgressOf`), null while it is not the one heard: drawn on its pill ([sectionProgress]).
@@ -46,6 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 class GridBacking(
     val playStateOf: (place: BackingPlace) -> BackingPlayState,
     val litBar: () -> SongHeardBar?,
+    val heardBeat: () -> MetronomeBeat?,
     val heardSung: () -> SungHeard?,
     val progressOf: (place: BackingPlace) -> Float?,
     val grooveOf: (place: BackingPlace) -> SongGridGroove?,

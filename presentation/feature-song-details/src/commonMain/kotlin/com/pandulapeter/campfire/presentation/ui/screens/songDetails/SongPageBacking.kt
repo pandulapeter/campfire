@@ -204,6 +204,7 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
         GridBacking(
             playStateOf = ::playStateOf,
             litBar = ::litBar,
+            heardBeat = ::heardBeatOfThisSong,
             heardSung = ::heardSung,
             progressOf = ::progressOf,
             grooveOf = ::grooveOf,
