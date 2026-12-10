@@ -73,13 +73,14 @@ class ChordLaneTest {
     }
 
     @Test
-    fun `a hidden grid lights its bars and fills while a section sung over it is heard`() {
+    fun `a hidden grid lights its bars fills and is played while a section sung over it is heard`() {
         val text = "{start_of_grid: Verse}\n{x_campfire_hidden}\n| C . | G . |\n{end_of_grid}\n\n" +
             "{x_campfire_over: Verse}\n[C]Words\n\n{x_campfire_over: Verse}\n[C]More words\n"
         val lane = chordLaneOf(text)!!
         assertEquals(listOf(0, 1, 0, 1), (0..3).map { lane.litBarOf(it) })
         assertEquals(listOf(0.25f, 0.5f, 0.75f, 1f), (0..3).map { lane.progressOf(0, it) })
-        assertEquals(listOf(false, false, false, true), (1..4).map { lane.isSectionPlayed(0, it) })
+        // Its first bar is played for the last time once the second section has played over it.
+        assertEquals(listOf(false, false, false, true), (0..3).map { lane.isBarPlayed(0, it) })
     }
 
     /** A grid of a strum row alone, which has no written bar, so the lane leaves it out. */
