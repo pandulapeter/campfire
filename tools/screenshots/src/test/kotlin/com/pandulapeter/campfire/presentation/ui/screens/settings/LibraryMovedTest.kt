@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_library_mo
 import com.pandulapeter.campfire.presentation.resources.settings_sync_move
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -76,6 +77,24 @@ internal class LibraryMovedTest {
 
             waitUntil(timeoutMillis = 10_000) { repository.disconnectedAsMove != null }
             assertEquals(true, repository.disconnectedAsMove)
+        }
+    }
+
+    @Test
+    fun `on a narrow window the disconnect confirmation wraps its buttons rather than squeezing Cancel beside Move`() {
+        val repository = TwoProviderSyncRepository(notice = null)
+        runAppTest(window = NARROW_WINDOW, extraFakes = listOf(module { single<SyncRepository> { repository } })) {
+            openSettingsTab(string(Res.string.settings_library))
+            openDisconnectConfirmation()
+            onNode(hasText(string(Res.string.settings_sync_move)) and hasClickAction()).assertExists()
+
+            // Cancel is measured rather than looked for: squeezed beside Move it stays in the tree, only with no width.
+            val cancel = onNode(hasText(string(Res.string.cancel)) and hasClickAction()).fetchSemanticsNode()
+            assertTrue(cancel.boundsInRoot.width >= MIN_BUTTON_WIDTH, "Cancel is ${cancel.boundsInRoot.width} wide")
+
+            tap(hasText(string(Res.string.cancel)) and hasClickAction())
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(string(Res.string.settings_sync_move))).fetchSemanticsNodes().isEmpty() }
+            assertEquals(null, repository.disconnectedAsMove)
         }
     }
 
@@ -167,6 +186,12 @@ internal class LibraryMovedTest {
         /** Wide enough for the settings screen's category pane, which shows only the page picked. */
         val WIDE_WINDOW = TestWindow(width = 1100.dp, height = 800.dp)
 
+        /** Narrower than any phone: a desktop window dragged narrow, where the dialog keeps its least width. */
+        val NARROW_WINDOW = TestWindow(width = 280.dp, height = 640.dp)
+
         const val DATE_MARK = "\u0001"
+
+        /** The narrowest a text button with a word on it is drawn, in the test's pixels (a density of one). */
+        const val MIN_BUTTON_WIDTH = 48f
     }
 }
