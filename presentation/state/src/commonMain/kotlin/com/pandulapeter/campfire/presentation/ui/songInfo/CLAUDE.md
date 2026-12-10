@@ -11,7 +11,10 @@
 
 # :presentation — ui/songInfo
 
-The About the song body, shared by its sheet and the editor's card (the preview's, and the Visual pane's head).
+The About the song body, its sheet's; and the editor's card (`SongInfoCard`, the preview's and the Visual pane's head,
+in a wide window's side panel too): one line, the title, artist, key, and tempo (else "About the song"), that opens
+the sheet over the draft. It never unfolds in place, so the song starts on a phone's first screen and every editor is
+the sheet's.
 
 - **The one place a song's description is edited**: each group is a tile opening its own sheet. Key, capo, tempo, and
   time stay on the page; the sheet only reads what the file declares and opens Song defaults. No menu lists the sheet's
@@ -21,14 +24,14 @@ The About the song body, shared by its sheet and the editor's card (the preview'
 - Chips in a tile are labels; the tile takes the tap. An empty group's call to action is exactly `tagPillHeight` tall,
   so the tile keeps its height as its first chip arrives.
 - **No tile is shorter than the links tile with one link**. Link buttons report their height without the touch target
-  slack, or their tile's centering would be off. The editor's compact card shows links as chips.
+  slack, or their tile's centering would be off.
 - **Attachments** follow the links (`SongInfoGroupKind.ATTACHMENTS`): one full-width outlined row each, as tall as a link
   button (the same slack taken out), its type's icon (`AttachmentKind`), its name (else the type's), and its size; a
   press opens it (`SongAttachmentEditing.open`, read only mode too). A file this device lacks (sync not done, a song
   copied in by hand) says "Not on this device" in the error color, and a press offers Add file, which takes its place
   in the song at once (`addMissing`), and Remove, which asks first (disabled in read only mode); the song's title marks
   it too (`hasMissingAttachments`). Presence and size are
-  `LibraryFileSizes.fileSizes`, the draft shelf's included. The compact card shows them as chips. The group is left
+  `LibraryFileSizes.fileSizes`, the draft shelf's included. The group is left
   out where `SongInfoEditing.onEditAttachments` is null (the Features switch), and then they do not count towards
   `hasSongInfo`, which offers read only mode the sheet only where it has something to show.
 - The Attachments sheet (`SongAttachmentsDialog`) is the links' sheet's twin: Add file in the header

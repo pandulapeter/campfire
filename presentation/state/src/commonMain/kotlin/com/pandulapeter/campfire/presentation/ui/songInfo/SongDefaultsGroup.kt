@@ -43,9 +43,8 @@ import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.localization.textResource
 
 /**
- * What the song's file declares for the four values it is played by, for the "About the song" sheet and the editor
- * preview's card, see [SongInfoBody]: the tempo and the time signature the click starts at where it names none, as if
- * they were written there.
+ * What the song's file declares for the four values it is played by, for the "About the song" sheet, see [SongInfoBody]:
+ * the tempo and the time signature the click starts at where it names none, as if they were written there.
  */
 @Immutable
 internal class SongDefaults(
@@ -76,7 +75,6 @@ internal fun SongDefaultsGroup(
     fontScale: Float,
     horizontalPadding: Dp,
     tileShape: Shape,
-    isCompact: Boolean,
 ) = SongInfoGroup(
     // Untitled, like the details: the key, the capo, the tempo and the time signature are labelled already.
     title = null,
@@ -84,7 +82,6 @@ internal fun SongDefaultsGroup(
     fontScale = fontScale,
     horizontalPadding = horizontalPadding,
     tileShape = tileShape,
-    isCompact = isCompact,
     onClick = defaults.onEdit,
     onClickLabel = stringResource(Res.string.song_details_playing_edit),
     isContentShown = defaults.hasValues || defaults.overrides.isNotEmpty(),

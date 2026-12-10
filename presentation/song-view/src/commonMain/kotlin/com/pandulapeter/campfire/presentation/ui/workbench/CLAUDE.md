@@ -38,7 +38,8 @@ going to the field holding it, so a header line or a groove lands where it belon
 - **A song's groove is edited in one way on every screen**: the song editor's Visual pane opens song details' sheets
   (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
   the page. Under the transport, always shown whole (nothing folds), the song's card (`songInfo`, the preview's
-  `SongInfoCard`, whose Song defaults edit the key, capo, tempo, and time signature, so the page has no Tempo part or
+  `SongInfoCard`, one line opening the About the song sheet, whose Song defaults edit the key, capo, tempo, and time
+  signature, so the page has no Tempo part or
   time signature pill of its own), then the Groove part (`SongGroovePart`): the song's groove on a `GroovePill` opening
   the groove sheet on it. From `WindowSize.EXPANDED`, with the backing shown, these two are a pinned side panel's at the
   end edge (`SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under the

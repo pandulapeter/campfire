@@ -60,7 +60,7 @@ internal fun SongInfoAttachmentRows(
                 attachment = attachment,
                 detail = size?.let { formattedSize(it) }.orEmpty(),
                 fontScale = fontScale,
-                onClick = info.onOpen?.takeIf { size != null }?.let { onOpen -> { onOpen(attachment) } },
+                onClick = info.onOpen.takeIf { size != null }?.let { onOpen -> { onOpen(attachment) } },
             )
         }
     }

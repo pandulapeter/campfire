@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songInfo
 
 import androidx.compose.runtime.Immutable
 
-/** Editing callbacks for the card or sheet header and the groups of [SongInfoBody], see [rememberSongInfoEditing]. */
+/** Editing callbacks for the sheet's header and the groups of [SongInfoBody], see [rememberSongInfoEditing]. */
 @Immutable
 class SongInfoEditing(
     val onEditCoverArt: (() -> Unit)?,

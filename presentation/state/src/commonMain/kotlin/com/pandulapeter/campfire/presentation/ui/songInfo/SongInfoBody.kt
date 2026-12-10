@@ -43,7 +43,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_album
 import com.pandulapeter.campfire.presentation.resources.ic_label
 import com.pandulapeter.campfire.presentation.resources.ic_language
-import com.pandulapeter.campfire.presentation.resources.ic_link
 import com.pandulapeter.campfire.presentation.resources.song_details_album
 import com.pandulapeter.campfire.presentation.resources.song_details_attachments_add
 import com.pandulapeter.campfire.presentation.resources.song_details_attachments_edit
@@ -100,8 +99,7 @@ private fun songDetailRows(metadata: ChordProMetadata) = listOfNotNull(
  * @param defaults What the file declares for the four values the song is played by.
  * @param attachments What the attachments' rows show beside the file; null where the Attachments feature is off, which
  * leaves their group out.
- * @param onOpenLink Follows a link; null leaves the links as plain chips, and with no buttons left in them the tiles
- * compact (see [SongInfoGroup]'s `isCompact`).
+ * @param onOpenLink Follows a link.
  */
 @Composable
 internal fun SongInfoBody(
@@ -113,11 +111,10 @@ internal fun SongInfoBody(
     editing: SongInfoEditing?,
     defaults: SongDefaults? = null,
     attachments: SongInfoAttachments?,
-    onOpenLink: ((String) -> Unit)?,
+    onOpenLink: (String) -> Unit,
 ) {
     val rows = songDetailRows(metadata)
     val onSetCoverArt = editing?.onEditCoverArt
-    val isCompact = onOpenLink == null
     val groups = songInfoGroupsOf(
         hasDetails = rows.isNotEmpty() || coverArtUrl != null || editing != null,
         hasDefaults = defaults != null && (defaults.hasValues || defaults.onEdit != null || defaults.overrides.isNotEmpty()),
@@ -139,7 +136,6 @@ internal fun SongInfoBody(
                 fontScale = fontScale,
                 horizontalPadding = horizontalPadding,
                 tileShape = shapeOf(SongInfoGroupKind.DETAILS),
-                isCompact = isCompact,
                 onClick = editing?.onEditMetadata,
                 onClickLabel = stringResource(Res.string.song_details_metadata_edit),
             ) {
@@ -170,7 +166,6 @@ internal fun SongInfoBody(
                 fontScale = fontScale,
                 horizontalPadding = horizontalPadding,
                 tileShape = shapeOf(SongInfoGroupKind.DEFAULTS),
-                isCompact = isCompact,
             )
         }
         if (SongInfoGroupKind.TAGS in groups) {
@@ -180,7 +175,6 @@ internal fun SongInfoBody(
                 fontScale = fontScale,
                 horizontalPadding = horizontalPadding,
                 tileShape = shapeOf(SongInfoGroupKind.TAGS),
-                isCompact = isCompact,
                 onEdit = editing?.onEditTags,
                 editLabel = stringResource(Res.string.song_details_tags_manage),
                 emptyLabel = stringResource(Res.string.song_details_tags_add),
@@ -203,7 +197,6 @@ internal fun SongInfoBody(
                 fontScale = fontScale,
                 horizontalPadding = horizontalPadding,
                 tileShape = shapeOf(SongInfoGroupKind.LANGUAGES),
-                isCompact = isCompact,
                 onEdit = editing?.onEditLanguages,
                 editLabel = stringResource(Res.string.song_details_languages_edit),
                 emptyLabel = stringResource(Res.string.song_details_languages_add),
@@ -230,14 +223,13 @@ internal fun SongInfoBody(
                 fontScale = fontScale,
                 horizontalPadding = horizontalPadding,
                 tileShape = shapeOf(SongInfoGroupKind.ATTACHMENTS),
-                isCompact = isCompact,
                 onEdit = editing?.onEditAttachments,
             )
         }
     }
 }
 
-/** The links' group: buttons that follow them, or where [onOpenLink] is null, chips. */
+/** The links' group: buttons that follow them. */
 @Composable
 private fun SongInfoLinksGroup(
     links: List<ChordProLink>,
@@ -245,35 +237,22 @@ private fun SongInfoLinksGroup(
     horizontalPadding: Dp,
     tileShape: Shape,
     onEdit: (() -> Unit)?,
-    onOpenLink: ((String) -> Unit)?,
+    onOpenLink: (String) -> Unit,
 ) = SongInfoChipGroup(
     title = stringResource(Res.string.song_details_info_links),
     count = links.size,
     fontScale = fontScale,
     horizontalPadding = horizontalPadding,
     tileShape = tileShape,
-    isCompact = onOpenLink == null,
     onEdit = onEdit,
     editLabel = stringResource(Res.string.song_details_links_edit),
     emptyLabel = stringResource(Res.string.song_details_links_add),
 ) {
-    if (onOpenLink == null) {
-        // The links stay in the order the file gives them, as the buttons keep it.
-        links.forEach { link ->
-            TagPill(
-                text = linkLabel(link),
-                leadingIcon = painterResource(Res.drawable.ic_link),
-                fontScale = fontScale,
-            )
-        }
-    } else {
-        SongInfoLinkButtons(links = links, fontScale = fontScale, onOpenLink = onOpenLink)
-    }
+    SongInfoLinkButtons(links = links, fontScale = fontScale, onOpenLink = onOpenLink)
 }
 
 /**
- * The attachments' group: rows that open them ([SongInfoAttachmentRows]), or in the compact card, whose tiles only edit,
- * chips, each in the file's order.
+ * The attachments' group: rows that open them ([SongInfoAttachmentRows]), in the file's order.
  */
 @Composable
 private fun SongInfoAttachmentsGroup(
@@ -282,7 +261,6 @@ private fun SongInfoAttachmentsGroup(
     fontScale: Float,
     horizontalPadding: Dp,
     tileShape: Shape,
-    isCompact: Boolean,
     onEdit: (() -> Unit)?,
 ) = SongInfoGroup(
     title = stringResource(Res.string.song_details_info_attachments),
@@ -290,21 +268,12 @@ private fun SongInfoAttachmentsGroup(
     fontScale = fontScale,
     horizontalPadding = horizontalPadding,
     tileShape = tileShape,
-    isCompact = isCompact,
     onClick = onEdit,
     onClickLabel = stringResource(Res.string.song_details_attachments_edit),
     emptyLabel = stringResource(Res.string.song_details_attachments_add),
     isContentShown = attachments.isNotEmpty(),
 ) {
-    if (isCompact) {
-        TagFlowRow {
-            attachments.forEach { attachment ->
-                TagPill(text = attachmentLabel(attachment), leadingIcon = attachmentIcon(attachment), fontScale = fontScale)
-            }
-        }
-    } else {
-        SongInfoAttachmentRows(attachments = attachments, info = info, fontScale = fontScale)
-    }
+    SongInfoAttachmentRows(attachments = attachments, info = info, fontScale = fontScale)
 }
 
 /**
@@ -376,7 +345,6 @@ private fun SongInfoChipGroup(
     fontScale: Float,
     horizontalPadding: Dp,
     tileShape: Shape,
-    isCompact: Boolean,
     onEdit: (() -> Unit)?,
     editLabel: String,
     emptyLabel: String,
@@ -387,7 +355,6 @@ private fun SongInfoChipGroup(
     fontScale = fontScale,
     horizontalPadding = horizontalPadding,
     tileShape = tileShape,
-    isCompact = isCompact,
     onClick = onEdit,
     onClickLabel = editLabel,
     emptyLabel = emptyLabel,

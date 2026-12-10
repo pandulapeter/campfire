@@ -32,7 +32,7 @@ and revert all edit the field (one undo step each).
   over the draft in every pane; Prettify; the directives reference; Revert last, behind a confirmation so it can't be
   mistapped next to Save, done through the field's editing so it is undoable. No Export or Delete: those belong to the
   list and the viewer.
-- Sheets from the menu or the card (the preview's, the Visual pane's) edit a snapshot of the draft, applied as field
+- Sheets from the menu or the About the song sheet the card opens (the preview's, the Visual pane's) edit a snapshot of the draft, applied as field
   edits. They stay up when the file leaves the library, since the draft remains.
 
 ## Notation
@@ -93,8 +93,8 @@ key leaves numbers nothing to count from.
 ## Visual (`backing/`)
 
 - The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text: the preview's
-  card of what the song is (`EditorSongInfo`, its tiles opening the same editors; its Song defaults are the pane's key,
-  capo, tempo, and time signature, edited nowhere else on it), Groove (the song's groove pill), and Chart, always shown
+  card of what the song is (`EditorSongInfo`, one line opening the About the song sheet, folded in the side panel too;
+  its Song defaults are the pane's key, capo, tempo, and time signature, edited nowhere else on it), Groove (the song's groove pill), and Chart, always shown
   whole, no Text view and no undo of its own.
   **A song's grooves are song details' sheets** (`ui/songBacking`, `EditorGrooveSheets`): the Groove pill opens the
   groove sheet on the song's groove (its steps, swing, starting point, rename, Remove, and the song's other grooves), a
