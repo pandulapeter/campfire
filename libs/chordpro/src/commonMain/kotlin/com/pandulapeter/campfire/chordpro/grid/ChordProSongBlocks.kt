@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
 import kotlin.math.abs
 
 /**
@@ -44,19 +45,23 @@ public object ChordProSongBlocks {
         val sections = groups.mapIndexed { index, group ->
             val first = song.blocks[group.blocks.first()] as ChordProBlock.Section
             val environment = if (group.isExplicit) scanned.getOrNull(scannedAt(scanned, group.startLine))?.takeIf { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null
+            val from = scannedAt(scanned, group.firstLine)
+            val blockLines = ChordProSongBlockLines.linesOf(scanned, from, group.endLine)
+            val lastLine = lastLineOf(lines, group.firstLine, group.endLine)
             SongBlock(
                 section = index,
                 recall = null,
                 pieces = group.blocks.toList(),
                 leadLine = leadLineOf(lines, group.firstLine, bodyStart),
                 firstLine = group.firstLine,
-                lastLine = lastLineOf(lines, group.firstLine, group.endLine),
+                lastLine = lastLine,
                 type = first.type,
                 label = first.label,
                 environment = environment,
                 grids = gridsOf(spans, group.firstLine, group.endLine),
-                lines = ChordProSongBlockLines.linesOf(scanned, scannedAt(scanned, group.firstLine), group.endLine),
+                lines = blockLines,
                 isLyricSection = environment !in ChordProEnvironments.delegateEnvironments,
+                contents = ChordProSongBlockContents.contentsOf(scanned, from, lastLine, blockLines, ownLinesOf(group, lines)),
             )
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
@@ -249,6 +254,13 @@ public object ChordProSongBlocks {
         var lead = firstLine
         while (lead > bodyStart && ChordProSectionTimings.kindOf(lines[lead - 1]) != null) lead--
         return lead
+    }
+
+    /** The lines of [group] that are its own (its start and end lines, or its heading), none of its contents. */
+    private fun ownLinesOf(group: SectionGroup, lines: List<String>): Set<Int> = when {
+        group.isExplicit -> setOfNotNull(group.startLine, group.endLine.takeIf { isEndLine(lines[it]) })
+        group.isParagraph -> emptySet()
+        else -> setOf(group.startLine)
     }
 
     /**

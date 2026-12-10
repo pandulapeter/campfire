@@ -147,6 +147,10 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
   environment: in a paragraph it would end the block. A line removed goes with every written line of it; a stanza gap
   with its run of blank lines; a paragraph's or heading's only line with its block.
 
+`SongBlock.contents` (`ChordProSongBlockContents`) names everything a block holds in order, its own start, end, and
+heading lines aside: each of its `lines`, each comment, and a run of one kind of anything else, so the pane draws what
+it cannot edit; `lines` stays as it is, its indices what every caller means by a line.
+
 `ChordProBlockChords` copies a block's chords to another line by line (blank lines not counted), by word index and
 offset in the word, so a copied chord starts over its word's letter; a place taken moves to the next free character.
 

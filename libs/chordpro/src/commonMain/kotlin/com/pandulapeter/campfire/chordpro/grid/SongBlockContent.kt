@@ -1,0 +1,34 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
+
+/**
+ * One thing a [SongBlock] holds, in the order the text writes them ([SongBlock.contents]), so that what the Visual pane
+ * cannot edit is drawn where it stands instead of being moved, copied, and removed unseen. Each spans the written lines
+ * [line] to [lastLine]. A block's own start, end, and heading lines are none of them.
+ */
+public sealed interface SongBlockContent {
+    public val line: Int
+    public val lastLine: Int
+
+    /** The block's line [index] of [SongBlock.lines]: a line of lyrics, or a blank line between two. */
+    public data class Line(val index: Int, override val line: Int, override val lastLine: Int) : SongBlockContent
+
+    /** A `{comment}`, `{c}`, `{ci}`, `{cb}`, or `{highlight}` among its lines: its [text] and [style] as the parser reads them. */
+    public data class Comment(val text: String, val style: CommentStyle, override val line: Int, override val lastLine: Int) : SongBlockContent
+
+    /** A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `{transpose}`. */
+    public data class Other(val kind: Kind, override val line: Int, override val lastLine: Int) : SongBlockContent
+
+    /** What an [Other] is, as a player would name it. */
+    public enum class Kind { TAB, SHEET_MUSIC, PICTURE, GRID, OTHER }
+}
