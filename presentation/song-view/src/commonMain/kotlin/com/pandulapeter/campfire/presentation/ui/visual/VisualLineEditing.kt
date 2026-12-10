@@ -24,7 +24,9 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
  * Which line of the Visual pane has its words typed into, if any: a written one ([line], its index in the text) or one
  * that exists only on the screen until its first character is typed ([pending], a place among a block's lines), and where
  * its caret starts ([caret], an offset into its words). Each start is a [session] of its own, so a field left behind by a
- * split or a join, losing its focus to the next line's, never ends the next one's.
+ * split or a join, losing its focus to the next line's, never ends the next one's. A pending line written by its first
+ * character, and a line emptied into a pending one, stay in their session: they are one field on the screen
+ * ([VisualLyricLine]), whose text input session carries on, so a touch keyboard keeps the word or syllable it is composing.
  *
  * A line is pending rather than written blank because a blank line is no line to the text: it would end a paragraph,
  * and the player never asked for one. So the text holds a line only once it has a word ([pendingTyped]), a line whose
@@ -46,17 +48,9 @@ internal class VisualLineEditing {
     var caret = 0
         private set
 
-    /**
-     * The run of typing the line's field goes on with ([TypingRun]): the pending line's, once its first character wrote
-     * it, so that the whole run is one undo step though the field is a new one.
-     */
-    var run: TypingRun? = null
-        private set
-
-    /** Starts typing into the line [line], the caret at [caret], going on with the run of typing [run], if any. */
-    fun start(line: Int, caret: Int, run: TypingRun? = null) {
+    /** Starts typing into the line [line], the caret at [caret]. */
+    fun start(line: Int, caret: Int) {
         this.caret = caret
-        this.run = run
         session++
         pending = null
         this.line = line
@@ -65,7 +59,6 @@ internal class VisualLineEditing {
     /** Starts typing into a line not yet written, at [place]. */
     fun startPending(place: PendingLine) {
         caret = 0
-        run = null
         session++
         line = null
         pending = place
@@ -86,15 +79,23 @@ internal class VisualLineEditing {
     }
 
     /**
-     * The pending line's words now [words], typed as part of [run]: written by [write] once they hold more than spaces
-     * (each line of them, given the pending line's place, answering the index in the text of the last line it wrote, or
-     * null where it wrote none), typing then going on at the end of the last line written.
+     * The pending line's words now [words]: written by [write] once they hold more than spaces (each line of them, given
+     * the pending line's place, answering the index in the text of the last line it wrote, or null where it wrote none),
+     * typing then going on at the end of the last line written, in the same session where that is the one line typed.
      */
-    fun pendingTyped(words: String, run: TypingRun?, write: (place: PendingLine, lines: List<String>) -> Int?) {
+    fun pendingTyped(words: String, write: (place: PendingLine, lines: List<String>) -> Int?) {
         val place = pending ?: return
         if (words.isBlank()) return
         val lines = words.split('\n')
-        write(place, lines)?.let { last -> start(last, lines.last { it.isNotBlank() }.trimEnd().length, run) }
+        val last = write(place, lines) ?: return
+        val caret = lines.last { it.isNotBlank() }.trimEnd().length
+        if (lines.size == 1) {
+            this.caret = caret
+            pending = null
+            line = last
+        } else {
+            start(last, caret)
+        }
     }
 
     /**
@@ -108,14 +109,15 @@ internal class VisualLineEditing {
     }
 
     /**
-     * The words and chords of the line at [place] all taken as part of [run]: the line taken out of the text by [remove],
-     * typing going on in a pending line at its place, or false where [remove] could not keep the part (a paragraph's
+     * The words and chords of the line at [place] all taken: the line taken out of the text by [remove], typing going on
+     * in a pending line at its place in the same session, or false where [remove] could not keep the part (a paragraph's
      * only line takes the paragraph with it) and typing ends.
      */
-    fun lineEmptied(place: PendingLine, run: TypingRun?, remove: () -> Boolean): Boolean {
+    fun lineEmptied(place: PendingLine, remove: () -> Boolean): Boolean {
         if (!remove()) return false
-        startPending(place)
-        this.run = run
+        caret = 0
+        line = null
+        pending = place
         return true
     }
 }

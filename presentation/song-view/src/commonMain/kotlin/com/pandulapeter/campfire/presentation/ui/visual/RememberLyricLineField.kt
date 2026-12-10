@@ -52,9 +52,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
  * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
  * to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its keys are
- * heard again. What is typed goes to [typing]. The line's actions under it ([row]) count as the line for both the press
- * and the keyboard; Ctrl / Cmd + K presses their Chord ([onChordShortcut]). Up or Down is offered to [onArrow] first,
- * which takes it where the caret stands on the field's first or last row and typing goes on in the line above or below.
+ * heard again. What is typed goes to [typing]. The line's actions under it ([row], null while none stand there) count
+ * as the line for both the press and the keyboard; Ctrl / Cmd + K presses their Chord ([onChordShortcut]). Up or Down is
+ * offered to [onArrow] first, which takes it where the caret stands on the field's first or last row and typing goes on
+ * in the line above or below.
  */
 @Composable
 internal fun rememberLyricLineField(
@@ -72,6 +73,7 @@ internal fun rememberLyricLineField(
     val keyboard = LocalSoftwareKeyboardController.current
     val overlayState = LocalOverlayState.current
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val currentRow by rememberUpdatedState(row)
     LaunchedEffect(state, written) { state.follow(written) }
     LaunchedEffect(state) {
         focusRequester.requestFocus()
@@ -81,7 +83,7 @@ internal fun rememberLyricLineField(
         overlayState.onValueTypingStarted(
             bounds = {
                 val field = coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero
-                row?.boundsInRoot()?.let { Rect(minOf(field.left, it.left), minOf(field.top, it.top), maxOf(field.right, it.right), maxOf(field.bottom, it.bottom)) } ?: field
+                currentRow?.boundsInRoot()?.let { Rect(minOf(field.left, it.left), minOf(field.top, it.top), maxOf(field.right, it.right), maxOf(field.bottom, it.bottom)) } ?: field
             },
             onEnd = endTyping,
         )
@@ -97,7 +99,7 @@ internal fun rememberLyricLineField(
     val currentTyping by rememberUpdatedState(typing)
     val currentOnChordShortcut by rememberUpdatedState(onChordShortcut)
     val currentOnArrow by rememberUpdatedState(onArrow)
-    val keptAboveKeyboard = rememberKeptAboveKeyboard(below = { row?.boundsInRoot()?.bottom })
+    val keptAboveKeyboard = rememberKeptAboveKeyboard(isBelowShown = row != null, below = { currentRow?.boundsInRoot()?.bottom })
     val modifier = remember(state) {
         Modifier
             .then(keptAboveKeyboard)

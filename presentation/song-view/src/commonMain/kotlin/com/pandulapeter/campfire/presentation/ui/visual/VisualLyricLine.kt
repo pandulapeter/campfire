@@ -51,25 +51,30 @@ import kotlin.math.roundToInt
  * over the syllable it lands on; a screen reader is offered the same ([lyricLineSemantics], [onChordRemoved]). While
  * typed into, its actions stand under it ([TypedLineActions], [edits]). A line
  * the text continues over several ([SongBlockLine.isContinued]) is drawn alone, and a chord row's marks are typed on Text.
+ *
+ * With no [line] it is a line not yet written ([VisualLineEditing.pending]): drawn with no words and no chord, its field
+ * focused, no action under it and no gesture, until its first character writes it. Its field stays the line's as long as
+ * [editing]'s session goes on, so the pending line and the line it is written as (or a line emptied and the pending
+ * line it leaves) are one field to the keyboard.
  */
 @Composable
 internal fun VisualLyricLine(
-    line: SongBlockLine,
+    line: SongBlockLine?,
     lyrics: ChordProLine.Lyrics,
     sung: SungLine?,
     notation: ChordNotation,
     styles: VisualLineStyles,
     editing: VisualLineEditing,
     typing: (words: () -> String) -> LineTyping,
-    edits: TypedLineEdits,
+    edits: TypedLineEdits?,
     onChordClicked: (LyricChordPlace) -> Unit,
     onChordMoved: (bracket: Int, position: Int) -> Unit,
     onChordRemoved: (bracket: Int) -> Unit,
 ) {
-    val isEditable = !line.isContinued
-    val areWordsEditable = isEditable && lyrics.chords.none { it.isMark }
-    val fieldState = if (areWordsEditable && editing.line == line.line) {
-        remember(line.line, editing.session) { VisualLineFieldState(lyrics, editing.caret, editing.run) }
+    val isEditable = line != null && !line.isContinued
+    val areWordsEditable = line == null || isEditable && lyrics.chords.none { it.isMark }
+    val fieldState = if (areWordsEditable && (line == null || editing.line == line.line)) {
+        remember(editing.session) { VisualLineFieldState(lyrics, editing.caret) }
     } else {
         null
     }
@@ -81,9 +86,9 @@ internal fun VisualLyricLine(
             written = lyrics,
             editing = editing,
             typing = typing { state.lyrics.text },
-            row = row,
-            onChordShortcut = { edits.onChord(state.caret) },
-            onArrow = { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && edits.onArrow(isUp, state.caret) },
+            row = row.takeIf { edits != null },
+            onChordShortcut = edits?.let { { it.onChord(state.caret) } },
+            onArrow = edits?.let { { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && it.onArrow(isUp, state.caret) } },
         )
     }
     val drawn = fieldState?.lyrics ?: lyrics
@@ -98,7 +103,7 @@ internal fun VisualLyricLine(
     // another chord or none.
     val lifted = dragged?.takeIf { it.lyrics == drawn }
     val currentLyrics by rememberUpdatedState(drawn)
-    val currentLine by rememberUpdatedState(line.line)
+    val currentLine by rememberUpdatedState(line?.line)
     val currentAreWordsEditable by rememberUpdatedState(areWordsEditable)
     val isTypedInto by rememberUpdatedState(field != null)
     val currentOnChordClicked by rememberUpdatedState(onChordClicked)
@@ -109,10 +114,10 @@ internal fun VisualLyricLine(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .pickedChordPlace(line.line, placement)
+                .then(if (line != null) Modifier.pickedChordPlace(line.line, placement) else Modifier)
                 .typedLineBackdrop(isTypedInto = field != null)
                 .then(
-                    if (field != null || !isEditable) {
+                    if (field != null || line == null || !isEditable) {
                         Modifier
                     } else {
                         val onEditWords = { editing.start(line.line, 0) }.takeIf { areWordsEditable }
@@ -126,7 +131,9 @@ internal fun VisualLyricLine(
                             isPageScrolling = isPageScrolling,
                             chordAt = chordAt,
                             isLeftToField = { point -> isTypedInto && isOverWords(point) },
-                            onTap = { point ->
+                            onTap = onTap@{ point ->
+                                // A line not yet written has no gestures, so there is always a line here.
+                                val currentLine = currentLine ?: return@onTap
                                 val chord = chordAt(point)
                                 if (currentAreWordsEditable && isOverWords(point)) {
                                     placement.positionAt(point)?.let { editing.start(currentLine, it) }
@@ -168,7 +175,7 @@ internal fun VisualLyricLine(
             )
             lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
         }
-        if (fieldState != null && row != null) TypedLineActionsAtCaret(fieldState = fieldState, row = row, edits = edits)
+        if (fieldState != null && row != null && edits != null) TypedLineActionsAtCaret(fieldState = fieldState, row = row, edits = edits)
     }
 }
 

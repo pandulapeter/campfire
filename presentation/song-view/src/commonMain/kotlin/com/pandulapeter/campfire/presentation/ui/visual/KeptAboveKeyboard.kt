@@ -38,10 +38,11 @@ import kotlinx.coroutines.flow.collectLatest
  * room the keyboard takes being the editor's content padding under the song, so a request reaching the window's bottom
  * scrolls the line just above the keyboard; one that only brought the line itself into view would leave it under the
  * keyboard, the pane seeing it within its bounds. What stands under the line and goes with it (its actions), whose
- * bottom in the root [below] answers while it is placed, is kept above the keyboard too.
+ * bottom in the root [below] answers while it is placed, is kept above the keyboard too, also as it appears under a line
+ * already typed into ([isBelowShown]: a pending line's first character writes it, and its actions come with that).
  */
 @Composable
-internal fun rememberKeptAboveKeyboard(below: () -> Float?): Modifier {
+internal fun rememberKeptAboveKeyboard(isBelowShown: Boolean, below: () -> Float?): Modifier {
     val requester = remember { BringIntoViewRequester() }
     val placed = remember { PlacedField() }
     // Some platforms hand out a new insets object on every composition: read through the latest.
@@ -50,7 +51,7 @@ internal fun rememberKeptAboveKeyboard(below: () -> Float?): Modifier {
     val windowHeight = LocalWindowInfo.current.containerSize.height
     val margin = with(density) { KEYBOARD_MARGIN.toPx() }
     val currentBelow by rememberUpdatedState(below)
-    LaunchedEffect(requester, windowHeight) {
+    LaunchedEffect(requester, windowHeight, isBelowShown) {
         snapshotFlow { ime.getBottom(density) }.collectLatest { keyboard ->
             if (keyboard <= 0) return@collectLatest
             // The room the keyboard's height makes under the song is laid out in the next frame, which the scroll would

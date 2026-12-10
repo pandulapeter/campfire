@@ -31,7 +31,7 @@ internal class WrittenLineTyping(
     override fun edited(edit: TypedEdit, run: TypingRun) = actions.onWordsEdited(line.line, edit.start, edit.end, edit.words, run)
 
     override fun emptied(run: TypingRun) {
-        if (!editing.lineEmptied(place, run) { actions.onLineRemoved(place, run) }) endTyping()
+        if (!editing.lineEmptied(place) { actions.onLineRemoved(place, run) }) endTyping()
     }
 
     override fun broken(edit: TypedEdit) {
@@ -91,5 +91,5 @@ internal class PendingLineTyping(
         if (!editing.pendingJoined(lineAbove)) endTyping()
     }
 
-    private fun write(typed: String, run: TypingRun?) = editing.pendingTyped(typed, run) { place, lines -> actions.onLinesAdded(place, lines, run) }
+    private fun write(typed: String, run: TypingRun?) = editing.pendingTyped(typed) { place, lines -> actions.onLinesAdded(place, lines, run) }
 }

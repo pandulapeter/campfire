@@ -135,12 +135,14 @@ class VisualLineFieldStateTest {
     }
 
     @Test
-    fun `a run handed over goes on in a new field`() {
-        val first = fieldOf("", caret = 0)
-        first.type { insert(selection.start, "A") }
-        val second = Field(VisualLineFieldState(lyricsOf("A"), caret = 1, run = first.runs.single()))
-        second.type { insert(selection.start, "b") }
-        assertEquals(first.runs.single(), second.runs.single())
+    fun `a run goes on once the line typed is written`() {
+        val field = fieldOf("", caret = 0)
+        field.type { insert(selection.start, "A") }
+        // The pending line written by its first letter, the field following the line written.
+        field.state.follow(lyricsOf("A"))
+        field.type { insert(selection.start, "b") }
+        assertEquals(1, field.runs.distinct().size)
+        assertEquals(2, field.runs.size)
     }
 
     /** What a field typed into reported. */

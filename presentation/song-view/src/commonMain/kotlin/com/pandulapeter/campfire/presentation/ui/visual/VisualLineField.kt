@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
  * typed since.
  */
 @Stable
-internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, private var run: TypingRun? = null) {
+internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
 
     var lyrics by mutableStateOf(written)
         private set
@@ -44,6 +44,9 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int, pr
 
     /** Whether the field has had the focus, so that the first report of none, as it is placed, ends nothing. */
     var hasBeenFocused = false
+
+    /** The run of typing the field goes on with ([TypingRun]), one undo step across the pending line written by it. */
+    private var run: TypingRun? = null
 
     private val unread = mutableListOf<String>()
     private var isEdited = false

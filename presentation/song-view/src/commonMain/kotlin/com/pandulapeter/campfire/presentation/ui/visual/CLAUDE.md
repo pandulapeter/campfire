@@ -50,8 +50,11 @@ workbench's `VisualSongHost`.
   line, Enter at the end of a line's words (at their start: before it), and a part with no line ("Type the words",
   `EmptyPartLine`) start one; its first character writes it (`withLinesAdded`). Enter on it, or typing ending, drops
   it. A line emptied of words and chords leaves the text and is pending at its place;
-  a paragraph's only line takes the paragraph, and typing ends. Typing ends at a press outside the line, Escape, or the
-  touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`). A change from elsewhere
+  a paragraph's only line takes the paragraph, and typing ends. The pending line and the line it is written as (or a
+  line emptied and the pending line it leaves) are one field in one place of the composition (`PartRows`, keyed by the
+  typing session), so the text input session goes on and a touch keyboard keeps the word or syllable it is composing.
+  Typing ends at a press outside the line, Escape, or the touch keyboard put away, the focus going back to the editor
+  (`LocalTypingEndFocus`). A change from elsewhere
   that moves the text's lines, or puts another line where the one typed into was (an undo of a part moved), ends the
   typing, a line being named by its index (`OutsideLineMoves`); one of that line's words alone it follows.
 - **Lines pasted** into a line (two with words or more) are read as Text reads a paste, one undo step, typing ending
