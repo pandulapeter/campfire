@@ -9,18 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
-import com.pandulapeter.campfire.presentation.ui.chordProField.replaceWithPrettification
-import com.pandulapeter.campfire.presentation.ui.chordProField.FoldToolbarWithKeyboard
-import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
-import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
-import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
-import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
-import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
-import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorToolbar
-import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
-import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
-import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchSheet
-import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusable
@@ -59,29 +47,42 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
+import com.pandulapeter.campfire.presentation.ui.chordProField.FoldToolbarWithKeyboard
+import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
+import com.pandulapeter.campfire.presentation.ui.chordProField.replaceWithPrettification
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchSheet
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorShortcuts
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorToolbar
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
+import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
+import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
+import com.pandulapeter.campfire.presentation.ui.components.only
+import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPaneLayout
+import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
+import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
+import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
+import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBackingPage
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
+import com.pandulapeter.campfire.presentation.ui.songInfo.rememberSongInfoEditing
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
 import kotlinx.coroutines.flow.StateFlow
-import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
-import com.pandulapeter.campfire.presentation.ui.components.only
-import com.pandulapeter.campfire.presentation.ui.components.WindowSize
-import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPaneLayout
-import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
-import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
-import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.songInfo.rememberSongInfoEditing
-import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import org.jetbrains.compose.resources.painterResource
-import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
-import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBackingPage
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -174,7 +175,6 @@ internal fun LoadedSongEditor(
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
     val focus = rememberEditorFocus(panes, textFieldState)
-
     val layoutDirection = LocalLayoutDirection.current
     Column(
         modifier = Modifier
@@ -257,6 +257,7 @@ internal fun LoadedSongEditor(
                 AnimatedVisibility(visible = isToolbarShown) {
                     EditorToolbar(
                         textFieldState = textFieldState,
+                        shortcuts = EditorShortcuts.SONG,
                         contentPadding = contentPadding,
                         userPreferences = userPreferences,
                         notation = notation,

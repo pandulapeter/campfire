@@ -82,6 +82,8 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
  *   than copying the text again.
  * @param textDirection The direction the song in [text] is read in (the editor's `rememberEditorTextDirection`), kept
  *   beside [text] by the editor, so that a pane switch composing the field afresh never parses the song again.
+ * @param edgeFadeColor The color behind the field, which its scrolled edges fade into: the screen's, unless its host
+ *   draws it on another.
  * @param scrollState How far the field is scrolled down, hoisted so that it survives the pane being composed again.
  * @param horizontalScrollState How far the field is scrolled sideways, hoisted for the same reason.
  * @param searchHighlights The matches of the editor's search while its sheet is open, drawn behind the text; the current
@@ -107,13 +109,13 @@ fun ChordProTextField(
     scrollState: ScrollState,
     horizontalScrollState: ScrollState,
     contentPadding: PaddingValues,
+    edgeFadeColor: Color = MaterialTheme.colorScheme.background,
     searchHighlights: () -> SearchHighlights?,
     problems: () -> FieldProblems?,
     heard: () -> HeardHighlights? = { null },
     searchSheetTop: () -> Float?,
     selectionReveals: Flow<Unit>,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
     val outputTransformation = rememberChordProOutputTransformation(text, searchHighlights, problems)
     // The room after the last line is inside the scroll, as at the end of every list, so the text runs under the
     // navigation bar and comes clear of it once scrolled to the end. It is part of the field (its decorator), so a
@@ -199,7 +201,7 @@ fun ChordProTextField(
                 // and only once it reaches above the navigation bar it covers, which is when the padding outgrows that bar:
                 // the viewport then ends at the keyboard, so the caret the field brings into view is never behind it.
                 .padding(EditorFieldPadding(contentPadding = contentPadding, restingBottomInset = restingBottomInset))
-                .fieldEdgeFades(scrollState, colorScheme.background, contentPadding, restingBottomInset)
+                .fieldEdgeFades(scrollState, edgeFadeColor, contentPadding, restingBottomInset)
                 .onGloballyPositioned { viewportTop = it.positionOnScreen().y }
                 // The field's own scrolling cannot hold any room after the last line, so it is never given less height than
                 // its text and the scrolling is a container around it, one per axis. The vertical one hands its viewport
@@ -220,7 +222,7 @@ fun ChordProTextField(
             inputTransformation = PastedTextFormatting,
             outputTransformation = outputTransformation,
             onTextLayout = { getResult -> textLayout.getResult = getResult },
-            cursorBrush = SolidColor(colorScheme.primary),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             // The margins are part of the field rather than of the scrolling around it, so that the field starts at the
             // edge of what it is scrolled in: the focus brings a field wider than the pane into view by its start edge,
             // which would scroll a margin outside it out of sight on every tap that places the caret.

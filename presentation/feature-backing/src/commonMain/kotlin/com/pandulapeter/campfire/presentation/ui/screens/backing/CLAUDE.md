@@ -25,17 +25,19 @@
   (the key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
   the pinned controls; none scrolls by itself. A tap on the bar scrolls the page to the top.
 - **Text: the whole draft in two areas** (the owner's: the key, tempo, and meter belong to the progression, not the
-  groove), **Groove** over **Chart**, each headed by its name (`BackingPart`) and a field scrolling by itself both ways,
+  groove), **Groove** over **Chart**, each headed by its name (`BackingPart`), the groove's part on a tinted band
+  (`surfaceContainerLow`, edge to edge, the field's fades into it), the chart's on the page, and a field scrolling by itself both ways,
   sharing the height; the stored draft stays one text (`BackingDraftAreas`, `ui/backing`'s "The draft"). While the
   keyboard is up only the field holding the caret is shown, the other folded to its heading, a press on which moves the
   caret there (the 360 × 640 dp budget). Edited as the song editor's Text pane edits a song, with the editor's own parts
   (`BackingTextPane`, never copies): its fields (`ChordProTextField`: the highlighting, the chord sheet paste, the lines
-  set closer while typing in a short window), its Shortcuts rows over them (`ui/chordProToolbar`, following the caret,
+  set closer while typing in a short window), its Shortcuts rows over them (the backing's set, `EditorShortcuts.BACKING`:
+  Key, Key change, Tempo, Time signature, Grid, Backing; Chord and Chord shape on a plain line; every caret context; no
+  formatting keys; `ui/chordProToolbar`, following the caret,
   folded as the editor's are: on a phone at first, and once the keyboard comes up), its Find and Find and replace
-  (`ui/chordProSearch`), and its keys while the caret is in a field: Ctrl / Cmd + F and R, F3, B, I, and U, and Undo
+  (`ui/chordProSearch`), and its keys while the caret is in a field: Ctrl / Cmd + F and R, F3, and Undo
   and Redo. The rows act on the whole draft (`BackingWholeDraft`), each write landing in the field it belongs to, the
-  caret following it; Find and Find and replace search the whole draft too, each field marking the matches it holds;
-  only the formatting keys act on the field that last held the caret (Chart at first, `BackingTextEditing.active`). Left to right in every language, and in standard notation, a file's.
+  caret following it; Find and Find and replace search the whole draft too, each field marking the matches it holds. Left to right in every language, and in standard notation, a file's.
 - **Not the editor's**: the rows have no Image or Attachment (a draft is no library file, so it has no shelf for one).
   The draft is the one history: each field's own is emptied after every change, and the Undo and Redo keys step the
   draft's from either. While typing the fields are the truth, the draft their join, so a line never moves between them

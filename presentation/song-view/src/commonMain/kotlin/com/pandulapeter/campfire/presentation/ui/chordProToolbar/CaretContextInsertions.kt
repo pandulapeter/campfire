@@ -71,7 +71,7 @@ internal fun caretContextLabel(context: EditorCaretContext): String? = when (con
  * The second row's buttons where the caret stands in [context] ([EditorCaretContext]): a value context's values, a backing
  * line's parts (a value that can fall back to a default first: Automatic for a count, the groove it falls back to for a
  * groove, and No backing last for a grid's name), a grid row's cells ([gridRowInsertions], written by [onCell]), else the content row
- * ([contentInsertions]). A groove's name offers the song's own grooves, then the [builtIns] (by id) of its meter in a
+ * ([contentInsertions], of the [shortcuts]' set). A groove's name offers the song's own grooves, then the [builtIns] (by id) of its meter in a
  * menu, shown by name and written as the id.
  */
 @Composable
@@ -81,8 +81,9 @@ internal fun caretContextInsertions(
     builtIns: List<Pair<String, BackingStyle>>,
     onCell: (String) -> Unit,
     onNamedSection: () -> Unit,
+    shortcuts: EditorShortcuts,
 ): List<List<EditorInsertion>> = when (context) {
-    EditorCaretContext.Content -> contentInsertions(onNamedSection)
+    EditorCaretContext.Content -> contentInsertions(onNamedSection, shortcuts)
     is EditorCaretContext.GridRow -> gridRowInsertions(context.kind, onCell)
     is EditorCaretContext.GrooveName -> {
         val meter = context.meter?.let { (beats, unit) -> TimeSignature(beats, unit) } ?: TimeSignature.COMMON_TIME

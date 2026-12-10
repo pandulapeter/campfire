@@ -63,18 +63,18 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabe
  * `{new_page}` and `{column_break}` would belong here and are deliberately missing, though the parser still reads
  * them without complaint: they belong to a renderer that paginates, and Campfire flows the sections into columns
  * itself at whatever size the window happens to be, so a break written by hand would decide nothing.
+ *
+ * A backing draft's [shortcuts] keep the chord and its shape alone (the backing's guitar strikes a `{define}`'s shape): a
+ * draft has no words to annotate, colour, or format, and its sections are its grids.
  */
 @Composable
-internal fun contentInsertions(onNamedSection: () -> Unit): List<List<EditorInsertion>> = listOf(
+internal fun contentInsertions(onNamedSection: () -> Unit, shortcuts: EditorShortcuts): List<List<EditorInsertion>> = if (shortcuts == EditorShortcuts.BACKING) {
+    listOf(listOf(chordInsertion(), chordShapeInsertion()))
+} else listOf(
     listOf(
-        EditorInsertion(stringResource(Res.string.song_editor_insert_chord), prefix = "[", suffix = "]", isOwnLine = false),
+        chordInsertion(),
         EditorInsertion(stringResource(Res.string.song_editor_insert_annotation), prefix = "[*", suffix = "]", isOwnLine = false),
-        EditorInsertion.menu(
-            label = stringResource(Res.string.song_editor_insert_chord_shape),
-            choices = chordShapeInstruments.mapNotNull { instrument ->
-                instrument.chordInstrument?.let { EditorInsertion.chordShape(instrumentLabel(instrument), it) }
-            },
-        ),
+        chordShapeInsertion(),
         EditorInsertion.menu(
             label = stringResource(Res.string.song_editor_insert_chord_color),
             choices = colorInsertions(directive = "chordcolour"),
@@ -100,6 +100,18 @@ internal fun contentInsertions(onNamedSection: () -> Unit): List<List<EditorInse
         EditorInsertion.songSection(stringResource(Res.string.song_editor_section_outro), name = "outro"),
         EditorInsertion.action(stringResource(Res.string.song_editor_insert_named_section), action = onNamedSection),
     ),
+)
+
+@Composable
+private fun chordInsertion() = EditorInsertion(stringResource(Res.string.song_editor_insert_chord), prefix = "[", suffix = "]", isOwnLine = false)
+
+/** The Chord shape menu: a `{define}` of the chord at the caret, for the instrument picked. */
+@Composable
+private fun chordShapeInsertion() = EditorInsertion.menu(
+    label = stringResource(Res.string.song_editor_insert_chord_shape),
+    choices = chordShapeInstruments.mapNotNull { instrument ->
+        instrument.chordInstrument?.let { EditorInsertion.chordShape(instrumentLabel(instrument), it) }
+    },
 )
 
 /**

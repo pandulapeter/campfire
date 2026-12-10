@@ -19,6 +19,8 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
   as each other: the second holds what goes into nearly every line (chords, formatting, sections in song order), the
   first what a song needs now and then. What is reached for less often goes into a menu rather than lengthen its row.
   Sheet music is named like the reader's section, not for its notation.
+- Two sets (`EditorShortcuts`): the song editor's, every directive; the Backing Text view's, only what a groove and a
+  chart are written with (the list in `EditorShortcuts`' KDoc); the caret contexts are the same in both.
 - Buttons and menus **take no focus**, or the keyboard closes on every tap and the insertion lands where the caret used
   to be. The rows scroll sideways rather than wrap.
 - A write that leaves a value to type (a new selection, or the caret inside braces or brackets) brings the keyboard up

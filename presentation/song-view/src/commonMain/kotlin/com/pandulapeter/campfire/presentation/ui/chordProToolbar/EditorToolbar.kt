@@ -85,6 +85,8 @@ import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
  * takes the caret out of the field closes the keyboard under itself on every tap, and the insertion the tap asked
  * for would land wherever the caret used to be.
  *
+ * @param shortcuts Which set the rows offer ([EditorShortcuts]): every directive for a song, only what a groove and a
+ *   chart are written with for a backing draft.
  * @param userPreferences What the Chord shape menu writes a definition with for the instrument picked from it
  *   ([chordShapeInstruments], see `chordShapeInsertion`) and the empty staff the Tab button writes where nothing is
  *   selected ([rememberTabStaff]) are read from, in the field's [notation]; and whether the Backing menu and the
@@ -102,6 +104,7 @@ import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
 fun EditorToolbar(
     modifier: Modifier = Modifier,
     textFieldState: TextFieldState,
+    shortcuts: EditorShortcuts,
     contentPadding: PaddingValues,
     userPreferences: UserPreferences?,
     notation: UserPreferences.Notation,
@@ -142,7 +145,7 @@ fun EditorToolbar(
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
     ) {
         EditorToolbarRow(
-            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick),
+            groups = metadataInsertions(imagePick?.onAttach, shortcuts) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick, shortcuts),
             contentPadding = contentPadding,
             onInsert = onInsert,
         )
@@ -156,6 +159,7 @@ fun EditorToolbar(
                     builtIns = builtInGrooves,
                     onCell = textFieldState::insertGridCell,
                     onNamedSection = { isNamingSection = true },
+                    shortcuts = shortcuts,
                 ),
                 contentPadding = contentPadding,
                 // Kept while another context's buttons stand in, so that coming back finds the row where it was.
@@ -190,10 +194,19 @@ fun EditorToolbar(
  * them, with the Attach button ([onAttach], left out where it is null) after the links, which it writes beside once the
  * file it picks is kept; the row ends in the [lineKindInsertions].
  * `{new_song}` is left out, since it splits an imported file into several songs and the editor is only ever looking
- * at one of them.
+ * at one of them. A backing draft's [shortcuts] keep only how it is played but the capo, which its written pitch ignores.
  */
 @Composable
-private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInsertion>> = listOf(
+private fun metadataInsertions(onAttach: (() -> Unit)?, shortcuts: EditorShortcuts): List<List<EditorInsertion>> = if (shortcuts == EditorShortcuts.BACKING) {
+    listOf(
+        listOf(
+            EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_key), name = "key"),
+            EditorInsertion.directive(stringResource(Res.string.song_editor_insert_key_change), name = "transpose"),
+            EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_tempo), name = "tempo"),
+            EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_time), name = "time"),
+        ),
+    )
+} else listOf(
     listOf(
         EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_title), name = "title"),
         EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_artist), name = "artist"),
@@ -251,6 +264,7 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
  * environment around it. Sheet music likewise asks whom the tune is for, any instrument or one of
  * [sheetMusicInstruments], the readers of notation among them, starts an empty block with the header a tune needs to be
  * drawn (`sheetMusicHeader`), and only wraps a selection. A picture ([imagePick]) is a line of its own too, after them.
+ * A backing draft's [shortcuts] keep the Grid and Backing menus alone: nothing on the Backing screen plays or shows the rest.
  */
 @Composable
 private fun lineKindInsertions(
@@ -259,16 +273,10 @@ private fun lineKindInsertions(
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
+    shortcuts: EditorShortcuts,
 ): List<List<EditorInsertion>> = listOf(
-    listOfNotNull(
-        EditorInsertion.menu(
-            label = stringResource(Res.string.song_editor_section_grid),
-            choices = listOf(
-                EditorInsertion.section(stringResource(Res.string.song_editor_section_grid), name = "grid"),
-                EditorInsertion.action(stringResource(Res.string.song_editor_section_strum_pattern), action = gridMenu.onStrumPattern),
-                EditorInsertion.action(stringResource(Res.string.chart_from_chords), action = gridMenu.onChartFromChords),
-            ),
-        ),
+    if (shortcuts == EditorShortcuts.BACKING) listOfNotNull(gridInsertion(gridMenu), backingMenu?.let { backingMenuInsertion(it) }) else listOfNotNull(
+        gridInsertion(gridMenu),
         backingMenu?.let { backingMenuInsertion(it) },
         EditorInsertion.menu(
             label = stringResource(Res.string.song_editor_section_tab),
@@ -289,5 +297,16 @@ private fun lineKindInsertions(
                 EditorInsertion.comment(stringResource(Res.string.song_editor_insert_comment_box), name = "comment_box"),
             ),
         ),
+    ),
+)
+
+/** The Grid menu: a grid of chords, a strum pattern, or Chart from chords ([GridMenuActions]). */
+@Composable
+private fun gridInsertion(gridMenu: GridMenuActions) = EditorInsertion.menu(
+    label = stringResource(Res.string.song_editor_section_grid),
+    choices = listOf(
+        EditorInsertion.section(stringResource(Res.string.song_editor_section_grid), name = "grid"),
+        EditorInsertion.action(stringResource(Res.string.song_editor_section_strum_pattern), action = gridMenu.onStrumPattern),
+        EditorInsertion.action(stringResource(Res.string.chart_from_chords), action = gridMenu.onChartFromChords),
     ),
 )

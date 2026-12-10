@@ -17,7 +17,8 @@ editor's being the text's, and no key pill, the editor's own stepper above the p
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
 song editor's field, Shortcuts rows, and search (`ui/chordProField`, `ui/chordProToolbar`, `ui/chordProSearch`) over the
-draft's two areas (a `BackingTextArea` each), whose state (`BackingTextEditing`, the active area among it) the workbench
+draft's two areas (a `BackingTextArea` each; the groove's on a tinted band, the rows the backing's set,
+`EditorShortcuts.BACKING`), whose state (`BackingTextEditing`, the active area among it) the workbench
 holds and hands the menu while Text is shown. The rows read and write the whole draft (`BackingWholeDraft`: an unshown
 field of the two joined, with the active field's caret), whatever they write split back into the fields, the caret
 going to the field holding it, so a header line or a groove lands where it belongs; one search runs over it too

@@ -51,9 +51,18 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_replacement
+import com.pandulapeter.campfire.presentation.resources.song_editor_format_bold
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_artist
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tag
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_title
 import com.pandulapeter.campfire.presentation.resources.song_editor_replace_all
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_grid
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.song_editor_show_shortcuts
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -164,27 +173,49 @@ internal class BackingTextTest {
     }
 
     @Test
-    fun `Text has the song editor’s Shortcuts rows and its search and a Shortcuts button writes into the draft`() = runAppTest {
+    fun `Text has the backing’s Shortcuts rows and its search and a Shortcuts button writes into the draft`() = runAppTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         // Folded at first in a window as small as a phone's, as the editor's are, and unfolded from the menu.
-        val title = hasText(string(Res.string.song_editor_insert_title)) and hasClickAction()
-        if (onAllNodes(title).fetchSemanticsNodes().isEmpty()) openMenuEntry(Res.string.song_editor_show_shortcuts)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+        showShortcuts()
         // Pressed with no field touched: the header lines are the chart's, whichever field last held the caret.
-        tap(title)
-        waitForLibrary { storedBackingDraft()?.contains("{title:") == true }
-        onNode(hasText(string(Res.string.song_editor_insert_tempo)) and hasClickAction() and !hasAnyAncestor(isPopup())).performSemanticsAction(SemanticsActions.OnClick)
+        tap(hasText(string(Res.string.song_editor_insert_key)) and hasClickAction() and !hasAnyAncestor(isPopup()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { "{key:" in fieldText(draftField()) }
+        onNode(tempoShortcut()).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
-        waitForLibrary { storedBackingDraft()?.let { it.occurrencesOf("{title:") == 1 && it.occurrencesOf("{tempo:") == 1 } == true }
-        assertEquals(1, fieldText(draftField()).occurrencesOf("{title:"))
+        waitForLibrary { storedBackingDraft()?.let { it.occurrencesOf("{key:") == 1 && it.occurrencesOf("{tempo:") == 1 } == true }
+        assertEquals(1, fieldText(draftField()).occurrencesOf("{key:"))
         assertEquals(1, fieldText(draftField()).occurrencesOf("{tempo:"))
-        assertTrue("{title:" !in fieldText(grooveField()) && "{tempo:" !in fieldText(grooveField()), "A header line was written into the groove's field.")
+        assertTrue("{key:" !in fieldText(grooveField()) && "{tempo:" !in fieldText(grooveField()), "A header line was written into the groove's field.")
 
         openMenuEntry(Res.string.song_editor_find)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun `the backing’s Shortcuts leave out what a draft never uses`() = runAppTest {
+        openBacking()
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        showShortcuts()
+        listOf(
+            Res.string.song_editor_insert_title,
+            Res.string.song_editor_insert_artist,
+            Res.string.song_editor_insert_capo,
+            Res.string.song_editor_insert_tag,
+            Res.string.song_editor_section_tab,
+            Res.string.song_editor_format_bold,
+            Res.string.song_editor_section_verse,
+        ).forEach { dropped ->
+            val node = (hasText(string(dropped)) or hasContentDescription(string(dropped))) and hasClickAction()
+            assertTrue(onAllNodes(node).fetchSemanticsNodes().isEmpty(), "The backing's Shortcuts offer ${string(dropped)}.")
+        }
+        listOf(Res.string.song_editor_insert_key, Res.string.song_editor_section_grid, Res.string.backing, Res.string.song_editor_insert_chord).forEach { kept ->
+            val node = hasText(string(kept)) and hasClickAction() and !hasAnyAncestor(isPopup())
+            assertTrue(onAllNodes(node).fetchSemanticsNodes().isNotEmpty(), "The backing's Shortcuts leave out ${string(kept)}.")
         }
     }
 
@@ -300,10 +331,11 @@ internal class BackingTextTest {
 
     /** Unfolds the Shortcuts rows where a window as small as a phone's starts them folded. */
     private fun AppTestScope.showShortcuts() {
-        val title = hasText(string(Res.string.song_editor_insert_title)) and hasClickAction()
-        if (onAllNodes(title).fetchSemanticsNodes().isEmpty()) openMenuEntry(Res.string.song_editor_show_shortcuts)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+        if (onAllNodes(tempoShortcut()).fetchSemanticsNodes().isEmpty()) openMenuEntry(Res.string.song_editor_show_shortcuts)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tempoShortcut()).fetchSemanticsNodes().isNotEmpty() }
     }
+
+    private fun AppTestScope.tempoShortcut() = hasText(string(Res.string.song_editor_insert_tempo)) and hasClickAction() and !hasAnyAncestor(isPopup())
 
     private fun AppTestScope.storedBackingDraftOrStarting() = storedBackingDraft() ?: viewModel.metronomeController.backingDraft.current!!
 
