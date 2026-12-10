@@ -298,18 +298,20 @@ public object ChordProBacking {
     }
 
     /**
-     * [text] with every groove written below the directives the song opens with moved up to their end, where a new one is
-     * written ([withStyle]), in the order they stood, each as written and closed by an end line where it was left open, so
-     * that it takes no line after it at its new place; the grooves at the top stay where they are. What the
-     * editor's prettify does to a file's grooves, never an unrelated edit, which leaves a block where it stands.
+     * [text] with every groove written below the directives the song opens with moved up to where a new one is written
+     * ([withStyle]: never inside a block left open at their end), in the order they stood, each as written and closed by an
+     * end line where it was left open, so that it takes no line after it at its new place; the grooves at the top stay
+     * where they are. What the editor's prettify does to a file's grooves, never an unrelated edit, which leaves a block
+     * where it stands.
      */
     public fun withGroovesAtTop(text: String): String {
         val top = ChordProHeaderLayout.headerEndIndex(ChordProLines.splitLines(text))
-        val moved = blocksIn(text).filter { it.styleLine.index >= top && it.styleLine.environment == null }
+        val blocks = blocksIn(text)
+        val moved = blocks.filter { it.styleLine.index >= top && it.styleLine.environment == null }
         if (moved.isEmpty()) return text
         val edit = BackingEdit()
         moved.forEach { block -> block.lines.forEach { edit.replace(it, newLine = null) } }
-        edit.insert(top, moved.flatMap { block -> block.writtenLines })
+        edit.insert(newStyleIndex(text, blocks), moved.flatMap { block -> block.writtenLines })
         return edit.applyTo(text)
     }
 

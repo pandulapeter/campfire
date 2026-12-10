@@ -69,6 +69,13 @@ class GroovePlacementTest {
     }
 
     @Test
+    fun `grooves moved to the top never go inside a block the top ends in`() {
+        val open = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}"
+        val text = "{title: T}\n$open\n\n[G]Words\n{x_campfire_track: snare: . x . x}\n\n$folk\n"
+        assertEquals("{title: T}\n$folk\n$open\n\n[G]Words\n{x_campfire_track: snare: . x . x}\n\n", ChordProBacking.withGroovesAtTop(text))
+    }
+
+    @Test
     fun `prettify moves the grooves to the top`() {
         val prettified = ChordProPrettifier.prettify("{title: A}\n\n[G]Words\n\n$folk\n")
         assertEquals("{title: A}\n$folk\n\n[G]Words\n", prettified)
