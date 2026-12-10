@@ -54,9 +54,8 @@ An edit to the shots or the tools is code, committed as the `commit-messages` sk
    `tools/screenshots/renders/link-preview.png`. Look at each.
 4. **The website**: `python3 -I .claude/skills/website-screenshots/scripts/website_screenshots.py
    tools/screenshots/renders/Website --link-preview tools/screenshots/renders/link-preview.png` writes every website
-   screenshot at the size the site draws its device at (the script's `SIZES`), as WebP, and the link preview as `og-image.jpg`. The `-beat-<n>` renders of a
-   playing metronome become one `<name>-beats-<theme>.webp` instead, the lit beats on a transparent strip the page
-   fades in. Each language's renders (`renders/Website/<language>/`) go to `assets/screenshots/<language>/`, where the
+   screenshot at the size the site draws its device at (the script's `SIZES`), as WebP, and the link preview as `og-image.jpg`.
+   Each language's renders (`renders/Website/<language>/`) go to `assets/screenshots/<language>/`, where the
    site's pages in that language pick them up; one identical to the English render is left out, so those pages fall
    back to the English file. It finds the website's repository as a sibling folder named `CampfireWebsite` (the
    owner's) or `campfire-website` (a plain clone), or where `--website <path>` says; where there is none it stops and
@@ -70,17 +69,15 @@ skill's "The shots and their rules"): the README banners are shots 1, 3, 2, 4, 5
 small Android tablet, and Mac — dark in banner 1, light and in reverse order in banner 2; the link preview is the Mac's
 2 and the iPhone's 1, dark.
 
-The website's shots are in `Website.kt`, every one in every language of the app. Its tablet songs are set at the text
-size where page one ends exactly where a section ends, never inside one: Amazing Grace 130% (the whole song,
-kept short for it: chords over lyrics, sheet music, and a picking pattern), the largest size at which the sheet music and
-the picking pattern both fit its first column (at 140% the pattern runs into the second); Uptown Girl 100% with the metronome panel open (after Verse 3), under the tuner sheet too; I'm Gonna Be
-(500 Miles) 110% (after Verse 3), under the Choose chord shape and the scale sheets. A song longer than a page is cut
-wherever a column ends, so these were found by rendering every size from 80% to 130% and reading where page one ends;
-if a song, a device, or the layout changes, try again the same way. The laptop's text size demo is I'll Be There for
-You at 100%, 120%, 150%, and 200%, wherever page one ends: the sizes where its layout visibly changes (four columns,
-three, three with larger text, two), since the steps between them barely change it. The laptop's editor is scrolled past
-Thinking Out Loud's directives. **Never fold the Chords section (or anything else) to make a song fit.** The laptop is
-a Mac window with no system chrome at 1.32×, a maximized window on a 14" MacBook Pro (`Device.LAPTOP`).
+The website's shots are in `Website.kt`, every one in every language of the app: the three devices of the home page's
+hero (the setlists on the Mac, Amazing Grace on the iPad, the song list on the iPhone) and the PDF export its tour
+shows, of Amazing Grace too, the song the tour follows. Everything else on that page is drawn by the page itself, from
+what its `tour-extract.py` copies out of this repository. The iPad's Amazing Grace is set at 130%, the largest size at
+which the sheet music and the picking pattern both fit its first column (at 140% the pattern runs into the second), the
+whole song on one page, kept short for it: chords over lyrics, sheet music, and a picking pattern. If the song, the
+device, or the layout changes, find the size again by rendering every one from 80% to 140%. **Never fold the Chords
+section (or anything else) to make a song fit.** The laptop is a Mac window with no system chrome at 1.32×, a maximized
+window on a 14" MacBook Pro (`Device.LAPTOP`).
 
 A new website image also needs the page that shows it, in the website's repository, and a size in the script's `SIZES`
 if it is a new kind of device.

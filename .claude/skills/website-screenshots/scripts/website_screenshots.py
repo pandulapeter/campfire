@@ -11,9 +11,7 @@ Copies the website's screenshots from a render of the tool's `website` set into 
 every `<name>.png` of the render's Website folder as `assets/screenshots/<name>.webp`, scaled to the size the site
 draws that device at (SIZES, which the pages' width and height attributes and the stylesheet's aspect ratios repeat),
 and, when one is given, the link preview the screenshot tool composed as `assets/og-image.jpg`, at the size of the one it
-replaces. The renders of a playing click's beats (`<name>-beat-<n>-<theme>.png`) are not copied as screenshots: what each
-changes of `<name>-<theme>.png`, the lit beat and the metronome mark's pulse, goes side by side into one transparent
-`<name>-beats-<theme>.webp`, a layer per beat at the screenshot's size, which the page fades over it in turn.
+replaces.
 The renders of the app's other languages, in a folder per language (`hu/<name>.png`), go to the same folder under
 `assets/screenshots` (`hu/<name>.webp`), where the site's pages in that language find them; one that comes out the
 same as the English one (nothing in it is translated) is left out, and an earlier copy of it removed, so those pages
@@ -28,24 +26,17 @@ Usage: python3 -I website_screenshots.py <render folder>/Website [--link-preview
 
 import argparse
 import pathlib
-import re
 import sys
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops
 
 SIBLINGS = ("CampfireWebsite", "campfire-website")
-# The page draws each device no wider than it ever needs: at its widest (a 768 pixel window, two columns becoming one)
-# a laptop or a tablet screen is about 600 CSS pixels across, so 1200 device pixels on a 2x screen, and a phone 170, so
-# 340. Each is saved at about that, in its own proportions, which keeps the text sharp at the fewest bytes; the 4 of
-# the text size demo load together.
+# The page draws each device no wider than it ever needs: at its widest a laptop or a tablet screen is about 600 CSS
+# pixels across, so 1200 device pixels on a 2x screen, and a phone 170, so 340. Each is saved at about that, in its own
+# proportions, which keeps the text sharp at the fewest bytes.
 SIZES = {"phone": (450, 978), "tablet": (1200, 900), "laptop": (1200, 753)}
 OG_SIZE = (1200, 630)
 QUALITY = 86
-BEAT = re.compile(r"(?P<name>.+)-beat-(?P<beat>\d+)-(?P<theme>light|dark)")
-# A pixel a beat changes by more than this (of 255, after scaling) is the beat's, with a few pixels around it, so that
-# the layer takes the edges of what lights up rather than cutting them where the change fades into the anti-aliasing.
-BEAT_THRESHOLD = 2
-BEAT_MARGIN = 5
 
 
 def website_assets(website):
@@ -63,19 +54,6 @@ def website_assets(website):
 
 def scaled(path, size):
     return Image.open(path).convert("RGB").resize(size, Image.Resampling.LANCZOS)
-
-
-def beat_layers(renders, name, theme):
-    """The beats of the shot called name in theme, as a layer each, transparent wherever the beat changes nothing."""
-    size = SIZES[name.split("-")[0]]
-    still = scaled(renders / f"{name}-{theme}.png", size)
-    beats = sorted(renders.glob(f"{name}-beat-*-{theme}.png"), key=lambda path: int(BEAT.fullmatch(path.stem)["beat"]))
-    layers = Image.new("RGBA", (size[0] * len(beats), size[1]), (0, 0, 0, 0))
-    for index, path in enumerate(beats):
-        beat = scaled(path, size)
-        changed = ImageChops.difference(still, beat).convert("L").point(lambda value: 255 if value > BEAT_THRESHOLD else 0)
-        layers.paste(beat, (size[0] * index, 0), changed.filter(ImageFilter.MaxFilter(BEAT_MARGIN)))
-    return layers
 
 
 def same(image, english):
@@ -97,13 +75,7 @@ def write(image, output, english, **options):
 
 def copy_screenshots(renders, screenshots, english_renders=None):
     """Every render in the folder renders as a screenshot in screenshots, compared with the English renders if given."""
-    for name, theme in sorted({(match["name"], match["theme"]) for match in map(BEAT.fullmatch, (source.stem for source in renders.glob("*.png"))) if match}):
-        # Lossless, since what is drawn is a few flat blocks and the rest is empty: smaller than lossy, and without a seam.
-        english = beat_layers(english_renders, name, theme) if english_renders else None
-        write(beat_layers(renders, name, theme), screenshots / f"{name}-beats-{theme}.webp", english, lossless=True)
     for source in sorted(renders.glob("*.png")):
-        if BEAT.fullmatch(source.stem):
-            continue
         size = SIZES[source.stem.split("-")[0]]
         english = scaled(english_renders / source.name, size) if english_renders and (english_renders / source.name).exists() else None
         write(scaled(source, size), screenshots / f"{source.stem}.webp", english, quality=QUALITY)
