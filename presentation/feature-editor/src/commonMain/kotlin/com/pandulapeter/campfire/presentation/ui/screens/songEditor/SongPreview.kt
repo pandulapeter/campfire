@@ -32,6 +32,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorPreviewTransport
+import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
+import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,7 +84,8 @@ import kotlinx.coroutines.withContext
  * @param scrollState Where the preview is scrolled to, hoisted so that it survives the pane being composed again.
  * @param backing The editor's backing, where the Backing tracks are on: the preview then plays the song from each section's
  *   heading and picks its grooves as song details does ([rememberEditorGridBacking]), the sheets of those grooves hosted
- *   here while the preview is the pane shown ([EditorGrooveSheets]).
+ *   here while the preview is the pane shown ([EditorGrooveSheets]), and it has the Visual pane's play and stop at the
+ *   top end ([EditorPreviewTransport]).
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @Composable
@@ -157,7 +162,8 @@ internal fun SongPreview(
     LaunchedEffect(text, imageLoader) {
         snapshotFlow { text.value }.debounce(PREVIEW_DELAY_MILLIS).collectLatest { imageLoader.loadSizesOf(listOf(it)) }
     }
-    val topPadding = 8.dp
+    // Under the play and stop pinned at the top end, where the Visual pane's transport has it.
+    val topPadding = if (backing != null) NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE else 8.dp
     // The keyboard only ever covers the lower part of the preview, which the scroll room below the last line lets the
     // user scroll past, so it decides that room and not the columns: the height the sections are laid out against is
     // the pane's less the resting inset, and the preview keeps its columns while the keyboard comes and goes.
@@ -190,6 +196,7 @@ internal fun SongPreview(
                     chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },
                 )
             }
+            backing?.let { EditorPreviewTransport(modifier = Modifier.align(Alignment.TopEnd), backing = it, contentPadding = contentPadding) }
         }
     }
 }

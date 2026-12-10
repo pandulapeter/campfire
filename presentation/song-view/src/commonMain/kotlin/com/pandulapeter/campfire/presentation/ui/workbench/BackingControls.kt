@@ -19,12 +19,9 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -43,14 +40,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_click_silence
 import com.pandulapeter.campfire.presentation.resources.backing_click_sound
 import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.resources.ic_undo
-import com.pandulapeter.campfire.presentation.resources.metronome_start
-import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
-import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
-import com.pandulapeter.campfire.presentation.ui.backing.withStopPreviewed
-import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.appBar.FloatingPill
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_GAP
@@ -58,11 +50,9 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.PillIconButto
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
-import com.pandulapeter.campfire.presentation.ui.components.tabChrome.NEW_BUTTON_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.SEARCH_PILL_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeContent
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeElement
-import com.pandulapeter.campfire.presentation.ui.components.tabChrome.drawnContainerColor
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.rememberSharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
@@ -125,7 +115,7 @@ internal fun BackingControls(
             menu = menu,
         )
         Spacer(modifier = Modifier.width(NEW_ITEM_BUTTON_GAP))
-        PlayStopButton(
+        BackingPlayStopButton(
             playState = playState,
             onPlayStop = onPlayStop,
         )
@@ -212,37 +202,5 @@ private fun ClickToggle(
         onClick = onToggled,
     ) {
         MetronomeIcon(beat = beat, contentDescription = label, tint = tint)
-    }
-}
-
-/**
- * The Metronome tab's play button, drawn the same, so that a tab swap carries it over as that button; its mark also shows
- * the wait for the first beat and the count-in ([BackingPlayMark]).
- */
-@Composable
-private fun PlayStopButton(
-    playState: BackingPlayState,
-    onPlayStop: () -> Unit,
-) {
-    val shownState = playState.withStopPreviewed()
-    val isPlaying = shownState.isStoppable
-    val label = stringResource(if (isPlaying) Res.string.metronome_stop else Res.string.metronome_start)
-    CampfireTooltip(label = label, shortcut = KeyShortcut.METRONOME) {
-        val colors = IconButtonDefaults.filledIconButtonColors()
-        val chrome = rememberSharedTabChrome(
-            element = TabChromeElement.NEW_BUTTON,
-            containerColor = colors.containerColor,
-            content = if (isPlaying) TabChromeContent.STOP else TabChromeContent.PLAY,
-        )
-        FilledIconButton(
-            modifier = Modifier
-                .sharedTabChrome(chrome = chrome, zIndex = NEW_BUTTON_Z_INDEX, isContainerDrawnOutsideSwaps = true)
-                .size(NEW_ITEM_BUTTON_SIZE)
-                .semantics { contentDescription = label },
-            onClick = onPlayStop,
-            colors = colors.copy(containerColor = chrome.drawnContainerColor(colors.containerColor)),
-        ) {
-            BackingPlayMark(state = shownState, size = 24.dp)
-        }
     }
 }

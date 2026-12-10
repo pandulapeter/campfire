@@ -140,7 +140,9 @@ key leaves numbers nothing to count from.
   ignores the Chords and Metronome switches.
 - **Plays the song's backing as song details does** (Backing tracks on, `rememberEditorGridBacking`): each section's
   heading has its play chip (the song from there, played once, its own capo and tempo) and its groove chip, opening the
-  same sheets as the Visual pane. Leaving the Preview (for Text or Visual, or closing the editor) stops it, as leaving
+  same sheets as the Visual pane; its top end has the Visual transport's play and stop at the same spot
+  (`EditorPreviewTransport`, Space while nothing is typed): the song from its first bar, or the stop of whatever plays,
+  wherever it was started. Leaving the Preview (for Text or Visual, or closing the editor) stops it, as leaving
   Visual stops that pane's transport; opening the groove sheet stops either. The text size preference reaches the preview but not the field (source;
   scaling would break tab columns).
 - Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
