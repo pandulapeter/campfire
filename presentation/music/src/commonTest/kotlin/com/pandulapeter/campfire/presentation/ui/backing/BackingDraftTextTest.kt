@@ -35,6 +35,21 @@ class BackingDraftTextTest {
     private val pad = BackingStyle(name = "Pad", tracks = listOf(BackingTrack(name = null, instrument = "pad", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Sustain))))))
 
     @Test
+    fun `a groove only a later version’s directive names is still in use`() {
+        val text = listOf(
+            "{x_campfire_groove: name=\"Tune\"}",
+            "{x_campfire_track: kick: x}",
+            "{start_of_abc: x_campfire_backing=\"Tune\"}",
+            "X:1",
+            "{end_of_abc}",
+            "{x_campfire_future: backing=\"Tune\"}",
+        ).joinToString("\n")
+        assertEquals(text, BackingDraftText.withoutUnusedGroove(text, "Tune"))
+        val withoutAbc = text.replace("{start_of_abc: x_campfire_backing=\"Tune\"}", "{start_of_abc}")
+        assertEquals(withoutAbc, BackingDraftText.withoutUnusedGroove(withoutAbc, "Tune"))
+    }
+
+    @Test
     fun `a starting draft plays its style as a copy of its own at its tempo in 4 4`() = runTest {
         val text = BackingDraftText.of(bpm = 96, style = folk)
         assertEquals(folk.normalized(), BackingDraftText.styleOf(text))

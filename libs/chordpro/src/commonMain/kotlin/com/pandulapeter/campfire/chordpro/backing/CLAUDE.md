@@ -38,7 +38,10 @@ body's start, and it splits no section wherever it stands.
   rewrites the first, and takes out the rest.
 - `x_campfire_backing="<id or name>"` on a `{start_of_grid}` (a stored value too) names the groove that section plays
   (`ChordProGridSections.withGroove`), carried by every section edit; a grid without it plays the song's. A
-  `{x_campfire_over}`'s `backing` names a sung section's (`grid/`). Several style blocks may stand in one file.
+  `{x_campfire_over}`'s `backing` names a sung section's (`grid/`). Any directive's `x_campfire_backing` attribute and
+  any `x_campfire_` directive's `backing` is a reference too (`grooveReferencesIn`, `GridSectionGrooves`), so a later
+  version's (a tab's, a tune's) counts as playing its groove and follows its rename and removal. Several style blocks
+  may stand in one file.
 - `{x_campfire_groove: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
   line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
   none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a

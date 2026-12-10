@@ -46,6 +46,14 @@ public object ChordProBacking {
      */
     public fun mayDefineStyles(text: String): Boolean = ChordProVocabulary.mayHold(text, GROOVE)
 
+    /**
+     * Every groove [text] references, each once, as [BackingStyle.normalized] writes a name: the one its
+     * `{x_campfire_backing}` line names, and every one a section or any later directive names by an `x_campfire_backing`
+     * attribute, or an `x_campfire_` directive by a `backing` one (`documentation/BACKING_FORMAT.md`). A groove none of them
+     * names is one nothing plays.
+     */
+    public fun grooveReferencesIn(text: String): Set<String> = setOfNotNull(playedStyleName(text)) + GridSectionGrooves.referencesIn(text)
+
     /** Every style of [text], in the order written, a style with no track or no name among them. */
     public fun stylesIn(text: String): List<BackingStyle> = blocksIn(text).map { it.style }
 

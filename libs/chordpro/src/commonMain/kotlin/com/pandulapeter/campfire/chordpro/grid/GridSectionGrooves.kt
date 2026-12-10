@@ -78,19 +78,95 @@ internal object GridSectionGrooves {
     }
 
     /**
-     * [text] with every grid's start line naming the groove [from] (compared as a writer writes a name) naming [to]
+     * Every groove [text] references outside its `{x_campfire_backing}` line, each once, as a writer writes a name: a
+     * grid's start line's, an `x_campfire_backing` attribute on any other directive (a later `{start_of_abc}`'s or
+     * `{start_of_tab}`'s), the `backing` of every `{x_campfire_over}`, and the `backing` attribute of any other
+     * `x_campfire_` directive (a later version's). So a groove only a later version's line plays is still played here, and
+     * neither taken out as unused nor left behind by a rename.
+     */
+    fun referencesIn(text: String): Set<String> {
+        val references = linkedSetOf<String>()
+        ChordProLineScanner.read(text).forEach { line ->
+            val directive = line.referencingDirective() ?: return@forEach
+            if (isGridStart(directive)) {
+                grooveOf(directive.value)?.let(references::add)
+            } else {
+                referenceAttributesOf(directive).forEach { attribute ->
+                    BackingNormalization.name(attribute.value).takeIf { it.isNotEmpty() }?.let(references::add)
+                }
+            }
+        }
+        return references + ChordProSungSections.groovesOf(text)
+    }
+
+    /**
+     * [text] with every reference to the groove [from] ([referencesIn], compared as a writer writes a name) naming [to]
      * instead, or naming none where that is null; every other line, and every other attribute, kept as written. Every
-     * `{start_of_grid}` is looked at, one holding no line included, so that no grid is left naming a groove that is gone,
-     * and so is every `{x_campfire_over}` (its `backing`).
+     * `{start_of_grid}` is looked at, one holding no line included, so that no grid is left naming a groove that is gone.
      */
     fun withGroovesRenamed(text: String, from: String, to: String?): String {
         val normalized = BackingNormalization.name(from)
+        val typed = to?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
         val edit = BackingEdit()
         ChordProLineScanner.read(text).forEach { line ->
-            val directive = line.directive?.takeUnless { line.isSourceComment || ChordProDirectives.hasSelectorSuffix(it.name) } ?: return@forEach
-            if (ChordProEnvironments.startOfEnvironment(directive.name)?.lowercase() != ChordProVocabulary.GRID) return@forEach
-            if (grooveOf(directive.value) == normalized) edit.replace(line, directiveOf(directive.name, directive.value, to))
+            val directive = line.referencingDirective() ?: return@forEach
+            if (isGridStart(directive)) {
+                if (grooveOf(directive.value) == normalized) edit.replace(line, directiveOf(directive.name, directive.value, to))
+            } else {
+                renamedLine(line, directive, normalized, typed)?.let { edit.replace(line, it) }
+            }
         }
-        return ChordProSungSections.withGroovesRenamed(edit.applyTo(text), normalized, to?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() })
+        return ChordProSungSections.withGroovesRenamed(edit.applyTo(text), normalized, typed)
     }
+
+    /**
+     * The directive of [this] line that may reference a groove by an attribute: none of a source comment, a selector, or
+     * the lines that name or define grooves themselves (`{x_campfire_backing}`, a groove's lines, and `{x_campfire_over}`,
+     * which [ChordProSungSections] reads).
+     */
+    private fun ChordProLineScanner.ScannedLine.referencingDirective() = directive?.takeUnless {
+        isSourceComment || ChordProDirectives.hasSelectorSuffix(it.name) || it.name in notReferencing
+    }
+
+    private fun isGridStart(directive: ChordProDirectives.Directive) =
+        ChordProEnvironments.startOfEnvironment(directive.name)?.lowercase() == ChordProVocabulary.GRID
+
+    /** The attributes of [directive] that reference a groove: `x_campfire_backing`, and on an `x_campfire_` one `backing`. */
+    private fun referenceAttributesOf(directive: ChordProDirectives.Directive): List<ChordProEnvironments.Attribute> {
+        val value = directive.value?.trim()?.takeIf { it.isNotEmpty() } ?: return emptyList()
+        val isCustom = directive.name.startsWith(ChordProVocabulary.CUSTOM_PREFIX + CAMPFIRE)
+        return ChordProEnvironments.attributesOf(value).filter { it.name == ATTRIBUTE || (isCustom && it.name == ChordProVocabulary.OVER_BACKING) }.toList()
+    }
+
+    /**
+     * [line] with each attribute of [directive] referencing the groove [from] naming [to] instead, or taken out with the
+     * spaces before it where that is null, written where the value stands so every other byte is kept; null where none
+     * does, or where the line is written over several.
+     */
+    private fun renamedLine(line: ChordProLineScanner.ScannedLine, directive: ChordProDirectives.Directive, from: String, to: String?): String? {
+        if (line.writtenLines.size != 1) return null
+        val matching = referenceAttributesOf(directive).filter { BackingNormalization.name(it.value) == from }
+        if (matching.isEmpty()) return null
+        val value = directive.value?.trim().orEmpty()
+        val indent = line.raw.indexOfFirst { !it.isWhitespace() }
+        val valueStart = ChordProDirectives.directiveValueStart(line.trimmed) ?: return null
+        val offset = indent + valueStart + line.trimmed.substring(valueStart).indexOfFirst { !it.isWhitespace() }
+        val renamed = matching.asReversed().fold(value) { written, attribute ->
+            if (to == null) {
+                written.removeRange(written.spacesBefore(attribute.start), attribute.end)
+            } else {
+                written.replaceRange(attribute.start, attribute.end, "${attribute.name}=" + quoted(to))
+            }
+        }
+        return line.raw.replaceRange(offset, offset + value.length, renamed.trim())
+    }
+
+    private const val CAMPFIRE = "campfire_"
+
+    private val notReferencing = setOf(
+        ChordProVocabulary.BACKING,
+        ChordProVocabulary.GROOVE,
+        ChordProVocabulary.BACKING_TRACK,
+        ChordProVocabulary.OVER,
+    )
 }

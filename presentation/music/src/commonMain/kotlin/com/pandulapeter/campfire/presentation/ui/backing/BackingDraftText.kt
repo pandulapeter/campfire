@@ -86,14 +86,13 @@ object BackingDraftText {
     }
 
     /**
-     * [text] without the style named [groove] where neither the song nor any section (a grid, or a lyric section sung over
-     * one) plays it any more: a section given
-     * another groove, or removed, leaves no block nothing plays behind it.
+     * [text] without the style named [groove] where nothing references it any more ([BackingDraftReading.referencedGrooves]:
+     * the song, a section, or a later version's directive): a section given another groove, or removed, leaves no block
+     * nothing plays behind it.
      */
     fun withoutUnusedGroove(text: String, groove: String?): String {
         groove ?: return text
-        val reading = BackingDraftReading(text)
-        if (reading.style?.name == groove || groove in reading.playedSectionGrooves) return text
+        if (groove in BackingDraftReading(text).referencedGrooves) return text
         return ChordProBacking.withoutStyle(text, groove)
     }
 
@@ -102,7 +101,7 @@ object BackingDraftText {
      * section's removal, or its last bar's, leaves no block nothing plays behind it.
      */
     fun withoutGroovesLeft(before: String, after: String): String {
-        val left = BackingDraftReading(before).playedSectionGrooves - BackingDraftReading(after).playedSectionGrooves
+        val left = BackingDraftReading(before).referencedGrooves - BackingDraftReading(after).referencedGrooves
         return left.fold(after, ::withoutUnusedGroove)
     }
 

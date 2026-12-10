@@ -122,8 +122,7 @@ object SongBackingText {
         }
         val reading = BackingDraftReading(written)
         val isStillPlayed = before == null ||
-            ChordProBacking.styleNameOf(reading.song.metadata) == before ||
-            before in reading.playedSectionGrooves ||
+            before in reading.referencedGrooves ||
             ChordProBacking.styleIn(written, before) == null
         return if (isStillPlayed) written else ChordProBacking.withoutStyle(written, before)
     }

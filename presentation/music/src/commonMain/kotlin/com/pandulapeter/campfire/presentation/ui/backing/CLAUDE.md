@@ -76,8 +76,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   replaced by the picked one wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A
   section's groove is a copy written beside the song's (`withSectionGroove`, a sung one's `withSungSectionGroove`); a
   block nothing plays any longer goes
-  (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit; a sung section's `backing` counts as played,
-  `BackingDraftReading.playedSectionGrooves`).
+  (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit; every reference counts as played, a sung section's
+  `backing` and a later version's directive's among them, `BackingDraftReading.referencedGrooves`).
 - **The song editor's Backing pane edits a song's whole file the same way**, a `BackingSession` and a draft of its
   own (no `{key}` written) whose every edit goes into the editor's field (`BackingDraftField`): the field's history is
   the only one, its Save the only write, its draft what a second start keeps, and the draft follows the field

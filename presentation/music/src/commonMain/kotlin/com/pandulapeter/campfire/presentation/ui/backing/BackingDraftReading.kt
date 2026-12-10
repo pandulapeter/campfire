@@ -60,6 +60,12 @@ class BackingDraftReading(val text: String) {
     val playedSectionGrooves: Set<String> by lazy { sectionGrooves.filterNotNull().toSet() + sungGrooves }
 
     /**
+     * Every groove the text references anywhere ([ChordProBacking.grooveReferencesIn]): the song's, the sections', and a
+     * later version's directives'. A groove none of them names is one nothing plays, which may be taken out.
+     */
+    val referencedGrooves: Set<String> by lazy { ChordProBacking.grooveReferencesIn(text) }
+
+    /**
      * Every groove of the chart a step grid can edit, each a style [text] defines, by name: the song's ([style]) first,
      * then the sections' own in the order the chart first names them. A section naming a built-in by its id alone, or
      * nothing [text] defines, has none here, and plays as `backingLoopOf` resolves it.
