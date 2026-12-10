@@ -35,7 +35,7 @@ body's start, and it splits no section wherever it stands.
   selector's line and a `#` line are none. Several style blocks may stand in one file.
 - A style is a block: `{x_campfire_start_of_groove: label="…" time="3/4"}`, then every `{x_campfire_track}` and
   `{x_campfire_fill}` line, wherever they stand, up to `{x_campfire_end_of_groove}`. A block left open ends at the next
-  start line or the text's end; an end line with no block open, and a track or fill line outside every block, belong to
+  start line, a `{new_song}`, or the text's end; an end line with no block open, and a track or fill line outside every block, belong to
   none and are left alone (`ChordProProblems` marks the latter). Inside a closed block, an `x_campfire_` line that is
   none of the groove, over, and hidden lines, and a `#` line, is the block's too (`BackingStyle.otherLines`): moved,
   removed, and copied with it, written after the tracks by a copy; a block left open owns none. The start line's value is attributes as ChordPro
@@ -101,7 +101,8 @@ body's start, and it splits no section wherever it stands.
   one column, the end line) written there, never after the lyrics, unless that place is inside a block (one left open
   reaches to the next start line), when it moves before that block's start line; an edited style stays where it stands,
   so no unrelated edit moves a block. Only the editor's prettify (`ChordProPrettifier`, through `withGroovesAtTop`,
-  tested in `GroovePlacementTest`) moves the blocks written further down up there, in their order, closing one left
+  tested in `GroovePlacementTest`) moves the blocks written further down up there, each to the top of its own song in a
+  file of several, in their order, closing one left
   open so that it takes no line at its new place, and sets every block at the top apart by a blank line.
 
 ## Later versions

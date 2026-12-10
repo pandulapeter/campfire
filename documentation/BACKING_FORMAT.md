@@ -73,8 +73,8 @@ later version's, kept as written (a line continued by a backslash whole) and car
 moved, copied, or removed. A copy writes them after its tracks, so a later version never relies on their place
 among the tracks. Any other line between them (lyrics, a standard directive, `{meta: …}`) is the song's and stays
 where it is, and so is a line above the start line. A track or fill line outside every block belongs to none and
-plays nothing. A block left open ends at the next start line or the end of the file, and holds its track and fill
-lines alone; an end line with no block open means nothing. Writers always write the end line.
+plays nothing. A block left open ends at the next start line, the next `{new_song}`, or the end of the file, and holds
+its track and fill lines alone; an end line with no block open means nothing. Writers always write the end line.
 
 | Attribute | Value | Default |
 |---|---|---|
@@ -216,7 +216,9 @@ and nothing else does: renaming the groove rewrites every such line, and removin
 
 ## Files
 
-- A song (`*.cho`) may hold any number of grooves, wherever they stand; its groove lines name the ones it plays.
+- A song (`*.cho`) may hold any number of grooves, wherever they stand; its groove lines name the ones it plays. In a
+  file of several songs (`{new_song}`) a writer keeps each groove in the song whose lines name it, so that splitting the
+  file keeps every song's grooves with it.
 - A groove of the library (`library/grooves/*.groove`) holds exactly one groove block: its start line, its track and
   fill lines, any other line a later version writes inside it, and its end line.
 

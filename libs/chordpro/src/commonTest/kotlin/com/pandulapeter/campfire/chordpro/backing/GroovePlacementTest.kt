@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.backing
 
+import com.pandulapeter.campfire.chordpro.ChordProSplitter
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -105,5 +106,33 @@ class GroovePlacementTest {
         val text = "{x_campfire_track: bass: R . . .}\n{title: A}\n{x_campfire_start_of_groove: label=\"Old\"}\n\n{x_campfire_fill: kick: x . x .}\n" +
             "[G]Words\n$folk\n{x_campfire_groove: B}\n"
         assertEquals(setOf(0, 2, 4, 6, 7, 8), ChordProBacking.grooveLineIndicesIn(text))
+    }
+
+    @Test
+    fun `prettify keeps a groove at the top of its own song in a file of several`() {
+        val text = "{title: A}\n[G]x\n{new_song}\n{title: B}\n{x_campfire_start_of_groove: label=\"B\"}\n{x_campfire_track: kick: x . x .}\n$end\n[C]y"
+        assertEquals(text, ChordProBacking.withGroovesAtTop(text))
+    }
+
+    @Test
+    fun `prettify moves each song’s grooves to its own top`() {
+        val a = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n$end"
+        val b = "{x_campfire_start_of_groove: label=\"B\"}\n{x_campfire_track: kick: x}\n$end"
+        val moved = ChordProBacking.withGroovesAtTop("{title: A}\n[G]x\n$a\n{new_song}\n{title: B}\n[C]y\n$b")
+        assertEquals("{title: A}\n$a\n[G]x\n{new_song}\n{title: B}\n$b\n[C]y", moved)
+        assertEquals(listOf(listOf("A"), listOf("B")), ChordProSplitter.split(moved).map { song -> ChordProBacking.stylesIn(song).map { it.name } })
+    }
+
+    @Test
+    fun `a block left open takes no track line of the next song`() {
+        val styles = ChordProBacking.stylesIn("{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n{new_song}\n{x_campfire_track: snare: x}")
+        assertEquals(listOf("kick"), styles.single().tracks.map { it.instrument })
+    }
+
+    @Test
+    fun `a new song inside an abc tune begins no song`() {
+        val a = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x}\n$end"
+        val moved = ChordProBacking.withGroovesAtTop("{title: A}\n[G]x\n{start_of_abc}\n{new_song}\n{end_of_abc}\n$a")
+        assertEquals("{title: A}\n$a\n[G]x\n{start_of_abc}\n{new_song}\n{end_of_abc}", moved)
     }
 }

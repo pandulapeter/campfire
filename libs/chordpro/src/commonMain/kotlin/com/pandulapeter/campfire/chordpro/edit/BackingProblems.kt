@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
 /**
  * The problems of a text's backing styles, read a directive line at a time ([styleLine], [trackLine]) and closed by
  * [end], since a style's meter and resolution are only known once all of its tracks are: a style runs, as
- * `ChordProBacking` reads it, from its start line to its end line, else the next start line or the text's end. Every value is read by the
+ * `ChordProBacking` reads it, from its start line to its end line, else the next start line, a `{new_song}`, or the text's end. Every value is read by the
  * backing reader's own functions, and every range is of the whole text.
  */
 internal class BackingProblems(private val problems: MutableList<ChordProProblem>) {

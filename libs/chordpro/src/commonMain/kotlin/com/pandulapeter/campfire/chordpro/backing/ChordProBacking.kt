@@ -303,28 +303,36 @@ public object ChordProBacking {
         .flatMap { line -> line.index until line.index + line.writtenLines.size }
         .toSet()
 
-    private fun newStyleIndex(text: String, blocks: List<Block>): Int {
-        val top = ChordProHeaderLayout.headerEndIndex(ChordProLines.splitLines(text))
-        return blocks.firstOrNull { top > it.styleLine.index && top <= it.lastIndex }?.styleLine?.index ?: top
-    }
+    private fun newStyleIndex(text: String, blocks: List<Block>): Int = insertionIndex(ChordProHeaderLayout.headerEndIndex(ChordProLines.splitLines(text)), blocks)
+
+    /** [top], the end of a song's opening directives, moved before the start line of a block of [blocks] it stands inside. */
+    private fun insertionIndex(top: Int, blocks: List<Block>): Int = blocks.firstOrNull { top > it.styleLine.index && top <= it.lastIndex }?.styleLine?.index ?: top
 
     /**
      * [text] with every groove written below the directives the song opens with (every line of its block: its start,
-     * track, fill, other, and end lines) moved up to where a new one is written
-     * ([withStyle]: never inside a block left open at their end), in the order they stood, each as written and closed by an
+     * track, fill, other, and end lines) moved up to the top of the song it stands in (a `{new_song}` begins another),
+     * where [withStyle] writes a new one in the first (never inside a block left open at their end), in the order they stood, each as written and closed by an
      * end line where it was left open, so that it takes no line after it at its new place; the grooves at the top stay
      * where they are. What the editor's prettify does to a file's grooves, never an unrelated edit, which leaves a block
      * where it stands.
      */
     public fun withGroovesAtTop(text: String): String {
-        val top = ChordProHeaderLayout.headerEndIndex(ChordProLines.splitLines(text))
+        val lines = ChordProLines.splitLines(text)
         val blocks = blocksIn(text)
-        val moved = blocks.filter { it.styleLine.index >= top && it.styleLine.environment == null }
-        if (moved.isEmpty()) return text
+        val starts = listOf(0) + ChordProLineScanner.read(text).filter(::isNewSong).map { it.index + 1 }
         val edit = BackingEdit()
-        moved.forEach { block -> block.lines.forEach { edit.replace(it, newLine = null) } }
-        edit.insert(newStyleIndex(text, blocks), moved.flatMap { block -> block.writtenLines })
-        return edit.applyTo(text)
+        var hasMoved = false
+        starts.forEachIndexed { song, from ->
+            val to = starts.getOrNull(song + 1)?.minus(1) ?: lines.size
+            val top = from + ChordProHeaderLayout.headerEndIndex(lines.subList(from, to))
+            val songBlocks = blocks.filter { it.styleLine.index in from until to }
+            val moved = songBlocks.filter { it.styleLine.index >= top && it.styleLine.environment == null }
+            if (moved.isEmpty()) return@forEachIndexed
+            hasMoved = true
+            moved.forEach { block -> block.lines.forEach { edit.replace(it, newLine = null) } }
+            edit.insert(insertionIndex(top, songBlocks), moved.flatMap { block -> block.writtenLines })
+        }
+        return if (hasMoved) edit.applyTo(text) else text
     }
 
     /**
@@ -398,6 +406,11 @@ public object ChordProBacking {
                 }
                 // One outside every block belongs to none.
                 BackingTrackLines.isTrackLine(name) -> if (styleLine != null) trackLines += line
+                // A file of several songs ends a block left open where the next song begins, as splitting it would.
+                isNewSong(line) -> styleLine?.let {
+                    blocks += Block(it, trackLines, otherLines = emptyList(), endLine = null, lastIndex = line.index - 1)
+                    styleLine = null
+                }
                 isOtherLine(line) -> if (styleLine != null) otherLines += line
             }
         }
@@ -417,6 +430,9 @@ public object ChordProBacking {
         val name = line.directive?.name ?: return false
         return name.startsWith(X_CAMPFIRE_PREFIX) && name != GROOVE && name != OVER && name != HIDDEN
     }
+
+    /** Whether [line] begins another song of the file, as `ChordProSplitter` splits it. */
+    private fun isNewSong(line: ChordProLineScanner.ScannedLine) = !line.isDelegated && line.directive?.name.let { it == "new_song" || it == "ns" }
 
     private const val X_CAMPFIRE_PREFIX = "x_campfire_"
 }

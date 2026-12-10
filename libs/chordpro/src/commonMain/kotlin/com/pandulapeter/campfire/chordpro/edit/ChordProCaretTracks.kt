@@ -196,6 +196,8 @@ public object ChordProCaretTracks {
             val directive = line.directive?.takeUnless { line.isSourceComment } ?: return@forEach
             val open = blocks.lastOrNull()?.takeIf { it.isOpen }
             when {
+                // A file of several songs ends a block left open where the next song begins, as the reader does.
+                !line.isDelegated && (directive.name == "new_song" || directive.name == "ns") -> open?.isOpen = false
                 directive.name == ChordProVocabulary.GROOVE_START -> {
                     open?.isOpen = false
                     blocks += Block(line.index, directive.value)

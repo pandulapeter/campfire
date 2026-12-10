@@ -82,6 +82,12 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `a track line of the next song is outside a groove left open`() {
+        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{new_song}\n{x_campfire_track: snare: x . x .}"
+        assertEquals(listOf(Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_track: snare: x . x .}"), problems(text))
+    }
+
+    @Test
     fun `a grid’s unreadable cells are marked and a no chord and a position are not`() {
         assertEquals(
             listOf(Kind.UNREADABLE_CELL to "C~Q", Kind.UNREADABLE_CELL to "-", Kind.UNREADABLE_CELL to "zz"),

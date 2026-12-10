@@ -77,7 +77,8 @@ public object ChordProProblems {
                     }
                     when (directive.name) {
                         GROOVE_START, BACKING_TRACK, BACKING_FILL -> backingLine(scanned, lineStart, backing)
-                        GROOVE_END -> backing.end()
+                        // A file of several songs ends a block left open where the next song begins, as the reader does.
+                        GROOVE_END, "new_song", "ns" -> backing.end()
                     }
                     valueOf(scanned, lineStart)?.let { (value, offset) ->
                         directives += Triple(directive.name, value, offset)
