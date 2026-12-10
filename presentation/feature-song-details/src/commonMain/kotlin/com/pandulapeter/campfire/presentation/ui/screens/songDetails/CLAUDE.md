@@ -160,6 +160,7 @@ section's groove chip opens the song's grooves, below; read only mode only plays
   it is out of view, as `backingFollowTargetOf` decides (tested): in pages the page turns to the stop holding it (or, in
   a stop taller than the screen, to the line under the top fade), in one column the line is kept between the top fade and
   three quarters down, brought a third of the way down when it leaves; each move animated as a pedal's step is.
+  A new layout under the line still heard (another text size) is followed the same way, once the reader's place is kept.
 - **The reader always wins** (`BackingFollow`, tested): a drag, a fling, a wheel, a pedal or a key's step while a section
   is heard suspends following, so the next section can be read ahead or a fold opened, until the backing is heard in
   another section, which it goes back to. Scroll events are only observed (`isScrollInProgress`), never taken; the
