@@ -18,5 +18,6 @@ of a meter, in three tabs, with a search.
   and marking nothing (a pick is a copy that is the song's): the song editor's style pill and song details' sheets
   (`GrooveStartSheet`). Each leads every tab with **From scratch** (`ActionListItem`, `ic_add`, as the grooves sheet's
   New groove) in place of the header's button: an action, not a result, so it stays while a search narrows the list. A
-  starting point is browsed for, so the search takes no caret as the sheet opens there; elsewhere it does. A sheet
-  closed without a pick leaves a breadcrumb.
+  sheet closed without a pick leaves a breadcrumb.
+- **A groove is browsed for**, so the search takes no caret as the sheet opens, in either vocabulary: the keyboard would
+  cover the list it is opened to look over.

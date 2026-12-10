@@ -193,8 +193,8 @@ private fun BottomSheetContentScope.GroovePickerContent(
     // Kept across the tabs, so that a groove not found in one is looked for in the next by a tap on it.
     var query by rememberSaveable { mutableStateOf("") }
     val sheet = this
-    // A starting point is browsed for rather than searched for, so the keyboard stays away until the field is chosen.
-    GrooveSearchField(query = query, label = stringResource(Res.string.backing_groove_search), isFocused = onFromScratch == null, onQueryChange = { query = it })
+    // A groove is browsed for rather than searched for, so the keyboard stays away from the list until the field is chosen.
+    GrooveSearchField(query = query, label = stringResource(Res.string.backing_groove_search), isFocused = false, onQueryChange = { query = it })
     SheetFooterFrame(
         modifier = Modifier.weight(1f, fill = false).retainSheetContentHeight(contentPadding),
         isFooterShown = true,
