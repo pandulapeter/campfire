@@ -42,3 +42,14 @@ internal fun lineStartOf(text: CharSequence, line: Int): Int {
     }
     return offset
 }
+
+/**
+ * The line of the field's [field] text that is the line [line] of the Visual pane's [draft] of it. The draft holds a copy
+ * of each built-in groove the song names by its id, written into the song's header (`SongBackingText.openedTextOf`),
+ * where the field holds the id alone, and its chords in the file's notation, which moves no line; so every line after
+ * the header, every line Edit on Text names, is the same line counted from the end.
+ */
+internal fun fieldLineOf(draft: CharSequence, field: CharSequence, line: Int) = (line - (lineCountOf(draft) - lineCountOf(field))).coerceAtLeast(0)
+
+/** How many lines [text] has, counted as [lineStartOf] counts them. */
+private fun lineCountOf(text: CharSequence) = text.indices.count { text[it] == '\n' || text[it] == '\r' && text.getOrNull(it + 1) != '\n' } + 1

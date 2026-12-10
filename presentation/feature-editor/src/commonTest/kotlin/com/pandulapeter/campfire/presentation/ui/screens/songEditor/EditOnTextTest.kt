@@ -9,8 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class EditOnTextTest {
 
@@ -21,6 +27,20 @@ class EditOnTextTest {
         assertEquals(12, lineStartOf(text, 1))
         assertEquals(19, lineStartOf(text, 2))
         assertEquals(23, lineStartOf(text, 3))
+    }
+
+    @Test
+    fun `a line of a draft holding a copy of a built in groove is the field’s line holding its id`() {
+        val field = "{title: Riff}\n{x_campfire_backing: folk}\n\n{start_of_verse}\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n{end_of_verse}\n"
+        val folk = BackingStyle(
+            name = "Folk",
+            tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Hit(isAccent = false)))))),
+        )
+        val draft = SongBackingText.openedTextOf(field, listOf("folk" to folk), startingChart = emptyList())
+        val tab = draft.lines().indexOf("{start_of_tab}")
+        assertTrue(tab > 4, draft)
+        assertEquals(4, fieldLineOf(draft, field, tab))
+        assertEquals(4, fieldLineOf(field, field, 4))
     }
 
     @Test

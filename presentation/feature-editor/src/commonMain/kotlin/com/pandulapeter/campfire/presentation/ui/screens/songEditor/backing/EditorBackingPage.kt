@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
 import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingEdits
@@ -59,7 +60,7 @@ import kotlinx.coroutines.flow.StateFlow
  * saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it through the controller while it is shown,
  * and the backing stops as it is left. A line typed into hands the focus back to the editor's
  * ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
- * the pane cannot edit offers Edit on Text ([onEditOnText], a written line).
+ * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no transport, groove, tempo,
  * or menu, nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
@@ -86,7 +87,10 @@ internal fun EditorBackingPage(
     }
     if (isBackingShown) BackingHosts(backing = backing, grooves = grooves, controller = controller, userPreferences = userPreferences)
     val edits = remember(session) { BackingEdits(session) }
-    CompositionLocalProvider(LocalTypingEndFocus provides backing.typingEndFocus, LocalEditOnText provides onEditOnText) {
+    val editOnText = remember(session, text, onEditOnText) {
+        { line: Int -> onEditOnText(fieldLineOf(draft = session.draft.current.orEmpty(), field = text.value, line = line)) }
+    }
+    CompositionLocalProvider(LocalTypingEndFocus provides backing.typingEndFocus, LocalEditOnText provides editOnText) {
         BackingWorkbench(
             modifier = modifier,
             session = session,
