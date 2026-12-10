@@ -22,18 +22,19 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 /**
  * The groove picker of the section whose groove chip was selected ([SongBackingControls.pick]): the song's groove first,
  * which takes the section's own away, then every groove of the meter, the one picked written into the song's file at
- * once ([SongSectionGrooves]). No New groove, and the song's own groove is changed by Edit backing alone, which its
- * header offers ([editBacking]).
+ * once ([SongSectionGrooves]). No New groove, and the song's own groove is changed by Edit groove alone, which its
+ * header offers once the built-in grooves are read: the picker closes and the groove sheet opens on the section's groove
+ * ([SongBackingControls.grooveSheet]), stopping a backing the song plays.
  */
 @Composable
 internal fun SongGroovePickerHost(
     controls: SongBackingControls?,
     grooves: BackingGrooves,
     sectionGrooves: SongSectionGrooves,
-    editBacking: ((songFileName: String) -> Unit)?,
 ) {
     val pick = controls?.pick ?: return
     val choices by grooves.choices.collectAsStateWithLifecycle()
+    val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val ownGroove = pick.groove.takeIf { it.isOwn }
     GroovePickerSheet(
         choices = choices,
@@ -45,10 +46,14 @@ internal fun SongGroovePickerHost(
         onNewGroove = null,
         isSongsGroovePicked = ownGroove == null,
         onSongsGroovePicked = { pick.picked(sectionGrooves, choice = null, tab = null) },
-        onEditBacking = editBacking?.let { edit ->
+        onEditGroove = if (builtIns == null) {
+            null
+        } else {
             {
-                println("Edit backing from the groove picker")
-                edit(pick.fileName)
+                // The picker clears its own pick once it has slid away, as for any other way it closes.
+                println("Song groove sheet opened")
+                controls.playback.stop(pick.fileName)
+                controls.grooveSheet = pick
             }
         },
         onDismiss = { controls.pick = null },

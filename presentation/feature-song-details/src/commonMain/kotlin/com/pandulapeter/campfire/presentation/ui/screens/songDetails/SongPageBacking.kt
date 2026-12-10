@@ -51,7 +51,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
  * How song details plays its songs' backings (`ui/backing`'s [SongBackingPlayback], one song at a time) and picks their
- * sections' grooves ([pick], the sheet [SongGroovePickerHost] opens). None with the Backing tracks feature off, nor over
+ * sections' grooves ([pick], the sheet [SongGroovePickerHost] opens) or edits them ([grooveSheet]). None with the Backing tracks feature off, nor over
  * an import preview, which has no metronome; in read only mode the grooves are not picked ([canPickGrooves]).
  */
 @Stable
@@ -64,6 +64,9 @@ internal class SongBackingControls(
     /** The section whose groove picker is open, or null while none is. */
     var pick by mutableStateOf<SongGroovePick?>(null)
 
+    /** The section whose groove sheet is open ([SongGrooveSheetHost]), opened from its picker's Edit groove, or null. */
+    var grooveSheet by mutableStateOf<SongGroovePick?>(null)
+
     /** What plays each composed page's backing from the loop's first bar, by its song's file name: what Space starts. */
     val starts = mutableStateMapOf<String, () -> Unit>()
 
@@ -73,7 +76,8 @@ internal class SongBackingControls(
 
 /**
  * The groove picker of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, or a lyric
- * section sung over a grid), which plays [groove] in [timeSignature].
+ * section sung over a grid), which plays [groove] in [timeSignature], the song being played as [playback] (what its
+ * groove sheet plays it at).
  */
 @Immutable
 internal data class SongGroovePick(
@@ -81,6 +85,7 @@ internal data class SongGroovePick(
     val place: BackingPlace,
     val groove: SongGridGroove,
     val timeSignature: TimeSignature,
+    val playback: SongPlayback,
 )
 
 /** The [SongBackingControls] of the screen, provided around its pages. */
@@ -219,7 +224,7 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
                 }
             },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, place, it, timeSignatureOf(place)) } }
+                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, place, it, timeSignatureOf(place), currentPage.playback) } }
             } else {
                 null
             },

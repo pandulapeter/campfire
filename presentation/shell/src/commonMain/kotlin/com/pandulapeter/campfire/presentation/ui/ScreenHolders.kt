@@ -192,10 +192,6 @@ internal fun CampfireViewModel.songDetailsHolders() = SongDetailsHolders(
     songTextStore = songTextStore,
     userPreferences = userPreferences,
     openTunerSheet = this::openTunerSheet,
-    editBacking = { fileName ->
-        println("Edit backing opened")
-        editorSession.openEditor(fileName = fileName, startsOnBacking = true)
-    },
     backingGrooves = backingGrooves,
     songSectionGrooves = songSectionGrooves,
 )

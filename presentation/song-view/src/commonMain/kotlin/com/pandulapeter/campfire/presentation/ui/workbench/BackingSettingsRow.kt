@@ -46,7 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
  * the songs' own styles of the meter of the groove edited, [grooveTimeSignature]; a style picked is a copy loaded onto the
  * draft, never a link); the song's time signature, on a pill opening the shared picker in a sheet, every pick of one
  * opening passed with it
- * ([TimeSignatureSheetOpening]); and the style's swing ([SwingStepper]), only where its resolution can swing
+ * ([TimeSignatureSheetOpening]), none where [onTimeSignatureChanged] is null (song details' groove sheet); and the style's swing ([SwingStepper]), only where its resolution can swing
  * ([canSwing]), folding away where it cannot. The style pill gives up its width first. The tempo and the key are the song's
  * ([BackingTempoPart], [BackingChartPart]).
  */
@@ -62,7 +62,7 @@ internal fun BackingSettingsRow(
     normalizeForSearch: (String) -> String,
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
     onNewGroove: () -> Unit,
-    onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
+    onTimeSignatureChanged: ((picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit)?,
     onSwingChanged: (Int) -> Unit,
 ) {
     var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
@@ -82,7 +82,7 @@ internal fun BackingSettingsRow(
     sheetOpening?.let { opening ->
         BackingTimeSignatureSheet(
             timeSignature = timeSignature,
-            onChange = { picked -> onTimeSignatureChanged(picked, opening) },
+            onChange = { picked -> onTimeSignatureChanged?.invoke(picked, opening) },
             onDismiss = { sheetOpening = null },
         )
     }
@@ -97,12 +97,14 @@ internal fun BackingSettingsRow(
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        PickerChip(
-            text = timeSignature.toString(),
-            onClickLabel = stringResource(Res.string.metronome_time_signature),
-            onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
-        )
+        if (onTimeSignatureChanged != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            PickerChip(
+                text = timeSignature.toString(),
+                onClickLabel = stringResource(Res.string.metronome_time_signature),
+                onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
+            )
+        }
         AnimatedVisibility(
             visible = style != null && canSwing(style),
             enter = fadeIn() + expandHorizontally(),

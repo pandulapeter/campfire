@@ -167,7 +167,7 @@ sealed interface CampfireDestination : NavKey {
      *   empty verse its template ends with, an existing one at the top of its text.
      * @param entryKey What the entry is to Navigation 3 in place of [fileName], given to the new song's editor: its
      *   first Save rewrites [fileName] in place, and an entry keyed on it would be a new editor sliding in over itself.
-     * @param startsOnBacking Whether the editor opens on its Backing pane, as the song's Edit backing opens it.
+     * @param startsOnBacking Whether the editor opens on its Backing pane, as the retired Edit backing's address opens it.
      */
     @Serializable
     data class SongEditor(

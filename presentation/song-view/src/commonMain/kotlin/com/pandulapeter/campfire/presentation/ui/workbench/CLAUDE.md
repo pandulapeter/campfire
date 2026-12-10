@@ -17,6 +17,12 @@ editor's being the text's, and no key pill, the editor's own stepper above the p
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`.
 
+- **Song details' groove sheet** (`SongGrooveSheet`, its rules in `ui/screens/songDetails/CLAUDE.md`) is built of the
+  same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and
+  the groove part with its track sheet (`BackingEditedGroove`, the time signature pill left out, `BackingSettingsRow`'s
+  `onTimeSignatureChanged` null), over a session of its own. Space plays and stops it (the sheet's `keyShortcut`); its
+  Undo and Redo keys are not heard, the sheet taking one key of its own.
+
 - **The song editor folds the groove and tempo** (`GrooveFold`, held by the editor so it lasts while the editor is open,
   starting folded; the Backing screen passes none and is drawn whole): one wrapping row of `PickerChip`s under the
   transport (`GrooveFoldRow`) naming the groove edited (else "Groove"), the meter, and the tempo, each heard as "Show

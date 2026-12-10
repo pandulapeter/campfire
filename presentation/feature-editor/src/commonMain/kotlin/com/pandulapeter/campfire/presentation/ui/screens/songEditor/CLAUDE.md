@@ -103,8 +103,9 @@ key leaves numbers nothing to count from.
   next beat and stops when the page is left; `Backing tempo set` is logged once a run of its changes
   (`EditorBackingField.continues`). Its menu: Save as new… (Ctrl / Cmd + Shift + S; the song's style as a groove, the
   song untouched), New groove, and Preferences; the sections unmoved, and no key pill of the chart's, the control row's
-  stepper being the song's key, never shown twice. Opened on Visual by the groove picker's Edit backing
-  (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last picked.
+  stepper being the song's key, never shown twice. Opened on Visual by the retired Edit backing's route
+  (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last picked; song details' groove
+  picker edits a groove in a sheet of its own instead (`ui/screens/songDetails`).
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
   grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named
   (the draft's, counted from the end, since a built-in groove named by id is a copy in the draft's header: `fieldLineOf`),
@@ -114,8 +115,7 @@ key leaves numbers nothing to count from.
   the song (off), its sung sections, recalls included, each a switch, each line's chords with a bars stepper (1 to 8)
   from bars per chord (1, 2, or 4). Create writes a hidden grid per chord sequence before its first section, every
   section of it sung over it (`hiddenChartOf`, `openedTextWithHiddenChart`; a later one says whose bars it shares), or
-  the shown chart above the first section; dismissing writes nothing. Breadcrumbs: the pane picked, Edit backing opened
-  from the groove picker, the offer shown (once per editor), the sheet opened, its Show switch, bars per chord, a
+  the shown chart above the first section; dismissing writes nothing. Breadcrumbs: the pane picked, the offer shown (once per editor), the sheet opened, its Show switch, bars per chord, a
   section kept or left out, and a chord's bars stepped, then created (shown or hidden, with counts) or skipped.
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no transport,
   menu, groove, tempo, or Chart heading, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),

@@ -93,5 +93,5 @@
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar, no confirmation.
 - **A song's backing** is edited on the song editor's Visual pane (`ui/screens/songEditor`), the same workbench
-  (`BackingWorkbench`) over the editor's text; the groove picker's Edit backing opens it, and the retired Edit backing's
-  route `song/…/backing` opens the editor there.
+  (`BackingWorkbench`) over the editor's text, and the retired Edit backing's route `song/…/backing` opens the editor
+  there; song details' groove picker's Edit groove edits a song's grooves alone in a sheet (`ui/screens/songDetails`).

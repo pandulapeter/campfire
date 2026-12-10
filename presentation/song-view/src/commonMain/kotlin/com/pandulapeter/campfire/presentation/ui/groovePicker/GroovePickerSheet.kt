@@ -88,11 +88,11 @@ import org.jetbrains.compose.resources.painterResource
  * ([GrooveChoice.isPlayed]). New groove, in the header across from the close button, is there whichever tab is open.
  * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]; a lyric
  * section's, with its grid's, named by [defaultGrooveTitle]). Opened on a
- * song's screen, the header offers Edit backing there ([onEditBacking]): the whole groove editor, which the song's
- * screen does not hold. The search over the list narrows the open tab by a groove's name or what tells it apart
- * ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's field in look and in use: the sheet opens
- * with the caret in it, keeps the tallest height it has had, so that neither a search nor a shorter tab moves the field,
- * and the list starts over at its top with every letter and puts the keyboard away when it is scrolled down.
+ * song's screen, the header offers Edit groove there ([onEditGroove]): the groove editor, which the picker does not
+ * hold, in a sheet of the song's screen. The search over the list narrows the open tab by a groove's name or what tells
+ * it apart ([grooveChoicesMatching]), and starts empty each time. It is the tag sheet's field in look and in use: the
+ * sheet opens with the caret in it, keeps the tallest height it has had, so that neither a search nor a shorter tab moves
+ * the field, and the list starts over at its top with every letter and puts the keyboard away when it is scrolled down.
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
@@ -108,21 +108,21 @@ fun GroovePickerSheet(
     isSongsGroovePicked: Boolean = false,
     onSongsGroovePicked: (() -> Unit)? = null,
     defaultGrooveTitle: String? = null,
-    onEditBacking: (() -> Unit)? = null,
+    onEditGroove: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
     title = stringResource(Res.string.backing_style),
-    actions = if (onNewGroove == null && onEditBacking == null) {
+    actions = if (onNewGroove == null && onEditGroove == null) {
         null
     } else {
         { close ->
-            onEditBacking?.let { editBacking ->
+            onEditGroove?.let { editGroove ->
                 CampfireIconButton(
                     icon = painterResource(Res.drawable.ic_backing),
                     label = stringResource(Res.string.edit_groove),
                     onClick = {
                         close()
-                        editBacking()
+                        editGroove()
                     },
                 )
             }

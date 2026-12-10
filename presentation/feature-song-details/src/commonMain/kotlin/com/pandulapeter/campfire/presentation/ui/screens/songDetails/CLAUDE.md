@@ -146,7 +146,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 
 With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each page's grids, and its lyric sections
 sung over one, play the song's backing and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. The groove
-picker (`SongGroovePickerHost`) offers Edit backing, the editor opened on Visual; read only mode only plays.
+picker (`SongGroovePickerHost`) offers Edit groove, the groove sheet below; read only mode only plays.
 
 - **A section's play chip plays the song from there** (`SongBackingSection`, its first bar `firstBarOf`/`firstBarOfSung`):
   the count-in, then that section and the rest of the song, played once: after its last bar the backing stops by itself,
@@ -166,6 +166,26 @@ picker (`SongGroovePickerHost`) offers Edit backing, the editor opened on Visual
   following's own move and a new layout being followed do not count, nor a move before any bar is heard (the count-in).
   Breadcrumbs: `Backing follow: suspended by the reader`, `… resumed in another section`.
 - **No scrolling by itself while a backing plays** (`autoScroll/`): following is the backing's.
+
+### The groove sheet
+
+- **Edit groove**, the groove picker's header button (offered once the built-in grooves are read), closes the picker,
+  stops a backing the song plays, and opens the groove sheet (`SongGrooveSheetHost`, `ui/workbench`'s
+  `SongGrooveSheet`, counted as an overlay) on the groove of the section it was opened for, the song's where the section
+  has none of its own. Breadcrumb: `Song groove sheet opened`.
+- **Only the song's groove(s), over its own grids**: pinned, the workbench's transport (play and stop with the wait and
+  the count-in, the click, Undo, and Redo of a history of its own); scrolling, the groove part alone (style pill and New
+  groove, swing, the chips of the grooves the song plays, the step grid, a track's sheet). No meter, tempo, key, chart,
+  or saves to the library: those are the song editor's and the Backing screen's.
+- **It loops only the plays of the groove edited** (`SongGrooveEditing`, `ui/backing`), in song order, at the song's
+  pitch and per-device tempo, the session's track mix heard; another groove picked on its chips moves the loop there
+  from the next beat, and every edit is heard from the next beat. The page behind lights nothing (it lights only for
+  `SongBackingPlayback.song`), and Space plays and stops the sheet's loop, never the song's backing under it (the screen
+  counts as covered while the sheet is open).
+- **Nothing is written while it is open.** However it closes (its close button, a swipe, Escape, back, the screen
+  leaving) its loop stops and, only where the grooves changed, the song's file is written once, as the editor saves it
+  (`SongSectionGrooves.writeEdited`); where the file no longer holds the text the sheet opened on (sync, another
+  write), nothing is written and a message says so. The page then draws the file as after a groove picked.
 
 ## Keeping the display on
 
