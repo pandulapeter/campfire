@@ -9,13 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.ui.chordProField.replaceAll
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.edit.ChordProAttachments
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.insertImageLines
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.insertImageLines
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import kotlinx.coroutines.flow.filter
 

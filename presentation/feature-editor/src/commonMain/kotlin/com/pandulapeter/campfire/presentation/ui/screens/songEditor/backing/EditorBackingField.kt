@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftField
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.replaceChanged
+import com.pandulapeter.campfire.presentation.ui.chordProField.replaceChanged
 
 /**
  * The editor's field as the Visual pane's draft sees it. The draft is the song's text in the standard notation, a

@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorToolbarToggle
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorToolbarToggle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally

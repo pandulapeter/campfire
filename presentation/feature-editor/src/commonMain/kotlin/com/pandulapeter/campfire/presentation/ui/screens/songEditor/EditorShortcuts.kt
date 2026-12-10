@@ -9,14 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.toggleFormatting
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.editorFormattingShortcuts
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.EditorSearchMode
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.editorSearchShortcuts
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.editorSearchShortcuts
 
 /**
  * Every key the whole editor hears, wherever in it the focus is: Save ([saveShortcut]), Find and Find and replace

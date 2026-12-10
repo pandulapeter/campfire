@@ -45,7 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.components.menu.rememberOverflowMenuState
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.pickPictures
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorImagePick
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualHint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull

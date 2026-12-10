@@ -9,16 +9,18 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.ui.chordProField.replaceWithPrettification
+import com.pandulapeter.campfire.presentation.ui.chordProField.FoldToolbarWithKeyboard
+import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorControlRow
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorImagePick
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorToolbar
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.rememberSheetMusicHeader
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.EditorSearchMode
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.EditorSearchSheet
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.rememberEditorSearch
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorToolbar
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchSheet
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusable
