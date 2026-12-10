@@ -151,6 +151,16 @@ class BackingSession(
     }
 
     /**
+     * Plays the draft as it is settled from the loop's bar [startBar] (a song's section, its play button on the editor's
+     * Visual pane), or moves the backing playing there from its next bar line.
+     */
+    fun playFrom(startBar: Int) {
+        if (player.isPlaying.value) return player.moveTo(startBar)
+        val text = draft.settled.value ?: return
+        player.start(sourceOf?.invoke(text, _editedGroove.value) ?: BackingSource(text = text), startBar = startBar)
+    }
+
+    /**
      * New groove: a blank groove named [name] in place of the groove edited ([BackingDraftText.withNewGroove]),
      * everything else of the draft kept, with no origin, so that Save asks a name; one undo step, never confirmed, the
      * session's mix cleared with the style it was set for. Unlike Start over, which puts back the whole starting draft. It

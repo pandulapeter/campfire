@@ -361,5 +361,4 @@ internal val NARROW_COLUMN_WIDTH = 288.dp
 
 internal val MAX_COLUMN_WIDTH = 560.dp
 
-private val SECTION_GAP = 16.dp
 private val ROW_GAP = 16.dp

@@ -14,18 +14,20 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 
 /**
- * The backing the Visual pane's lines are drawn under: only its [GridBacking.heardSung], the chord heard over a sung
- * syllable of the draft [reading] reads at the last [beat] heard (null while nothing plays), as song details finds it.
- * The headings' chips are the song view's alone, so nothing else of it is asked: the pane has its own heads.
+ * The backing the Visual pane's lines are drawn under: its [GridBacking.heardSung], the chord heard over a sung
+ * syllable of the draft [reading] reads at the last [beat] heard (null while nothing plays), as song details finds it,
+ * and the play buttons of the parts' heads ([play], none without the backing), each playing the song from its part's
+ * first bar. The groove chips are song details' alone: the pane's parts open their grooves from their sheets.
  */
-internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> MetronomeBeat?): GridBacking? {
+internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?): GridBacking? {
     // Grooves are not drawn here, so the built-ins need not be read: a name the text does not define stands for one.
     val grids = songGridBackingOf(reading.song, reading.text, builtIns = null) ?: return null
     return GridBacking(
-        playStateOf = { BackingPlayState.Stopped },
+        playStateOf = { place -> play?.stateOf(place, beat()) ?: BackingPlayState.Stopped },
         heardBars = emptyList(),
         litBar = { null },
         heardBeat = beat,
@@ -39,7 +41,15 @@ internal fun visualGridBackingOf(reading: BackingDraftReading, beat: () -> Metro
         progressOf = { _, _ -> null },
         grooveOf = { null },
         isPressedBySpace = { false },
-        onPlayStop = {},
+        onPlayStop = { place ->
+            play?.toggle(
+                place = place,
+                firstBar = when (place) {
+                    is BackingPlace.Grids -> grids.firstBarOf(place.environments)
+                    is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
+                },
+            )
+        },
         onGrooveSelected = null,
     )
 }

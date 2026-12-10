@@ -22,6 +22,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.ui.chart.LocalGridMarks
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
@@ -95,6 +97,8 @@ internal fun VisualLyricPart(
             else -> listOf(textResource(Res.string.backing_sung_over, gridTitle))
         },
         progress = null,
+        place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung),
+        mark = backing?.grid?.takeIf { isSungOver }?.let(LocalGridMarks.current::get),
         onEdit = { actions.onPartClicked(part.block) },
     )
     val ordinal = backing?.ordinal

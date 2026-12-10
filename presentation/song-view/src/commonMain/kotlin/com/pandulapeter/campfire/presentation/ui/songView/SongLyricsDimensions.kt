@@ -15,6 +15,9 @@ internal val CARD_PADDING = 12.dp
 
 internal val HEADER_GAP = 4.dp
 
+/** How far apart two sections of a song are, which the song editor's Visual pane keeps between its parts too. */
+internal val SECTION_GAP = 16.dp
+
 /**
  * How far apart two columns of a song are; a strip turned by column (`grid.placeStrip`) also leaves this much at its
  * reading end, where the next column comes in, which the song details screen fades it out over.

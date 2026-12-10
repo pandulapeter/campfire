@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
@@ -44,7 +45,7 @@ internal fun AddPartButtons(
     onChorusRepeated: (() -> Unit)?,
     onBarsAdded: ((label: String?) -> Unit)?,
 ) = FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+    modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
 ) {

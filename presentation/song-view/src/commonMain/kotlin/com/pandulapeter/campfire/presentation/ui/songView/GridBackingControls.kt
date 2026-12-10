@@ -28,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -51,13 +50,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove_choose
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
-import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
-import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
-import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
-import com.pandulapeter.campfire.presentation.ui.backing.withStopPreviewed
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -95,7 +88,7 @@ internal fun GridBackingControls(
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayChip(backing = shownBacking, place = shownPlace, style = style)
+            BackingPlayChip(backing = shownBacking, place = shownPlace, style = style)
             val onGrooveSelected = shownBacking.onGrooveSelected
             AnimatedVisibility(
                 visible = onGrooveSelected != null && place != null,
@@ -108,40 +101,6 @@ internal fun GridBackingControls(
                     onClick = { onGrooveSelected?.invoke(shownPlace) },
                 )
             }
-        }
-    }
-}
-
-/**
- * Play of the song's backing from [place], or stop, its mark read from the player only here, so a beat
- * recomposes nothing else.
- */
-@Composable
-private fun PlayChip(
-    backing: GridBacking,
-    place: BackingPlace,
-    style: TextStyle,
-) {
-    val heardState by remember(backing, place) { derivedStateOf { backing.playStateOf(place) } }
-    val playState = heardState.withStopPreviewed()
-    val isPressedBySpace by remember(backing, place) { derivedStateOf { backing.isPressedBySpace(place) } }
-    val label = stringResource(if (playState.isStoppable) Res.string.song_details_backing_stop else Res.string.song_details_backing_play)
-    CampfireTooltip(label = label, shortcut = KeyShortcut.PLAY.takeIf { isPressedBySpace }) {
-        // Pressed through its content rather than the surface's own click, which would grow it to the 48 dp touch target
-        // and the heading with it; the part picker's chip is pressed the same way.
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ) {
-            BackingPlayMark(
-                modifier = Modifier
-                    .semantics { contentDescription = label }
-                    .clickable(role = Role.Button, onClick = { backing.onPlayStop(place) })
-                    .padding(horizontal = PLAY_HORIZONTAL_PADDING, vertical = BACKING_CHIP_VERTICAL_PADDING),
-                state = playState,
-                size = lineHeightOf(style),
-            )
         }
     }
 }
@@ -205,7 +164,7 @@ internal fun backingChipHeight(style: TextStyle): Dp = lineHeightOf(style) + BAC
 
 /** The height of a line of [style], which the play mark is drawn at so that its chip is as tall as the groove's. */
 @Composable
-private fun lineHeightOf(style: TextStyle): Dp = with(LocalDensity.current) {
+internal fun lineHeightOf(style: TextStyle): Dp = with(LocalDensity.current) {
     (if (style.lineHeight != TextUnit.Unspecified) style.lineHeight else style.fontSize * LINE_HEIGHT_FALLBACK).toDp()
 }
 
@@ -220,7 +179,6 @@ private class LastShown<T : Any> {
 }
 
 private val CHIP_GAP = 8.dp
-private val PLAY_HORIZONTAL_PADDING = 8.dp
 private val GROOVE_HORIZONTAL_PADDING = 12.dp
 
 /** The fold toggle row's own, so that the heading is as tall with the chips as without them. */

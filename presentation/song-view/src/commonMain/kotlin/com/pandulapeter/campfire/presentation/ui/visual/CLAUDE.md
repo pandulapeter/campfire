@@ -30,6 +30,16 @@ workbench's `VisualSongHost`.
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**
   (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line.
 - **Every part moves whole** (handle, long press on its name, or its sheet), the `{tempo}` and `{time}` before it too.
+- **The pane's rhythm is the song view's**: a part's head stands a section's gap (`SECTION_GAP`) below whatever comes
+  before it (lines, a grid's bars, a comment, a quiet row) and a header's gap (`HEADER_GAP`) above its content, as
+  `SectionHead` lays it out; Add section stands a section's gap below the last part.
+- **A grid and the sections sung over it share a mark** (`ui/chart`'s `gridMarksOf`, tested, and `GridMark`: a dot in
+  the theme's accents, in turn, leading the pill of each of their heads, with the backing), so which sections share a
+  grid's bars is seen at a glance; the "Sung over" line names it.
+- **Every part the backing plays has song details' play button after its pencil** (`BackingPlayChip`, with the
+  backing; a grid, a lyric section sung over one): the song from its first bar on the pane's transport
+  (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`), or moved there where it plays; its stop mark while
+  it plays from that part, the part's head lit while its bars are heard. It stops with the pane.
 - **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written
   as the environment with no label so the song view names it in the reader's language, and Other), Repeat for a chorus,
   Add section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding
@@ -87,4 +97,4 @@ workbench's `VisualSongHost`.
   `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`, `Visual line edited` (once per
   line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual section split`, `Visual lines joined`,
   `Visual lyrics pasted` (`: converted`, `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note
-  edited` / `removed` / `added`, `Visual edit on Text: <kind>`, `Visual hint dismissed`.
+  edited` / `removed` / `added`, `Visual edit on Text: <kind>`, `Visual hint dismissed`, `Visual part's backing played` / `stopped`.

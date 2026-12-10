@@ -135,7 +135,7 @@ internal fun VisualSongHost(
         onTopMoved = { sheets.chordSheetTop = it },
     )
     VisualNoteSheetHost(opened = sheets.note, edits = edits, onDismiss = { sheets.note = null })
-    val gridBacking = rememberGridBacking(reading, beat)
+    val gridBacking = rememberGridBacking(reading, beat, rememberVisualSectionPlay(session).takeIf { isBackingShown })
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLine = { editing.line })
     val actions = rememberVisualSongActions(
@@ -293,13 +293,14 @@ private fun GridSheetHosts(
 }
 
 /**
- * The backing the lines are lit by ([visualGridBackingOf]), reading the beat through the latest [beat], which names the
- * loop playing now: the first would light nothing for good where the pane was opened while stopped.
+ * The backing the lines are lit by and the parts' heads played from ([visualGridBackingOf]), reading the beat through
+ * the latest [beat], which names the loop playing now: the first would light nothing for good where the pane was opened
+ * while stopped.
  */
 @Composable
-private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?): GridBacking? {
+private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?): GridBacking? {
     val currentBeat by rememberUpdatedState(beat)
-    return remember(reading) { visualGridBackingOf(reading) { currentBeat() } }
+    return remember(reading, play) { visualGridBackingOf(reading, beat = { currentBeat() }, play = play) }
 }
 
 private fun LaneEdits.partDragged(block: Int, offset: Int) {

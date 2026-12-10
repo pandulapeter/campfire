@@ -40,6 +40,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlayChip
+import com.pandulapeter.campfire.presentation.ui.songView.HEADER_GAP
+import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
+import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -99,7 +104,9 @@ internal fun DraggedSection(
  * where that is not the song's, and its [timing] where it has a tempo or a time signature of its own, the handle it is dragged by leading the row while there is another section, and right after the pill the
  * pencil that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars, and
  * so that in a window of any width it is found by the name it edits rather than at the far edge. Lit while one of its
- * bars is heard.
+ * bars is heard. After the pencil, where the song's backing plays from it ([place], the song editor's Visual pane), song
+ * details' play button ([BackingPlayChip]), its stop mark while the backing plays from it. The pill leads with the
+ * [mark] of the grid the section is, or is sung over ([gridMarksOf]), shared by every head of that grid's bars.
  */
 @Composable
 internal fun SectionHead(
@@ -116,8 +123,12 @@ internal fun SectionHead(
     notes: List<String>,
     progress: State<Float?>?,
     onEdit: () -> Unit,
+    place: BackingPlace? = null,
+    mark: Int? = null,
 ) = Row(
-    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
+    // that a part's head never crowds the lines, grid, or comment above it, nor the bars under it.
+    modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP, bottom = HEADER_GAP),
     // The handle, the pill, and the pencil share the height of a touch target at the head's top, so the three stay
     // level whatever lines follow the pill, or a name wrapping at a large text size.
     verticalAlignment = Alignment.Top,
@@ -143,6 +154,7 @@ internal fun SectionHead(
         isHidden = isHidden,
         notes = notes,
         progress = progress,
+        mark = mark,
         pencil = {
             CampfireIconButton(
                 // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil
@@ -156,6 +168,13 @@ internal fun SectionHead(
             )
         },
     )
+    val backing = LocalGridBacking.current
+    if (place != null && backing != null) {
+        // Level with the pencil, on the head's top line.
+        Box(modifier = Modifier.heightIn(min = SECTION_HEAD_HEIGHT), contentAlignment = Alignment.Center) {
+            BackingPlayChip(backing = backing, place = place, style = MaterialTheme.typography.titleSmall)
+        }
+    }
 }
 
 /**
@@ -179,6 +198,7 @@ internal fun SectionName(
     timing: String? = null,
     progress: State<Float?>? = null,
     isMerged: Boolean = true,
+    mark: Int? = null,
     pencil: (@Composable () -> Unit)? = null,
 ) = Column(
     modifier = modifier.then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier),
@@ -198,7 +218,7 @@ internal fun SectionName(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden)
+                SectionPillContent(title = title, passes = passes, litPass = litPass, isLit = isLit, isHidden = isHidden, mark = mark)
             }
         }
         // The pencil stays on the head's top line, level with the handle, under a name that wraps.
@@ -211,7 +231,10 @@ internal fun SectionName(
     FoldingLine(text = timing)
 }
 
-/** What a section's pill holds: the eye crossed out of a hidden one, its name, and the times it plays, lit while heard. */
+/**
+ * What a section's pill holds: the [mark] of the grid it is or is sung over ([GridMark]), the eye crossed out of a
+ * hidden one, its name, and the times it plays, lit while heard.
+ */
 @Composable
 private fun RowScope.SectionPillContent(
     title: String,
@@ -219,10 +242,12 @@ private fun RowScope.SectionPillContent(
     litPass: Int?,
     isLit: Boolean,
     isHidden: Boolean,
+    mark: Int?,
 ) {
     val colors = MaterialTheme.colorScheme
     val color by animateColorAsState(if (isLit) colors.primary else colors.onSurface, MaterialTheme.motionScheme.defaultEffectsSpec())
     val timesPlayed = stringResource(Res.string.backing_section_times)
+    if (mark != null) GridMark(mark)
     if (isHidden) {
         Icon(
             modifier = Modifier.size(18.dp),

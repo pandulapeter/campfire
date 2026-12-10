@@ -13,6 +13,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -21,6 +22,8 @@ import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.LocalGridMarks
+import com.pandulapeter.campfire.presentation.ui.chart.gridMarksOf
 import com.pandulapeter.campfire.presentation.ui.chart.LaneSection
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
 import com.pandulapeter.campfire.presentation.ui.chart.ReorderableSections
@@ -89,60 +92,63 @@ internal fun VisualSong(
     val pasteTarget = remember(parts) { pasteTargetOf(parts.parts) }
     val typedLines = remember(shown) { typedLinesOf(shown) }
     LocalVisualHint.current?.let { hint -> VisualPaneNotes(hint = hint) }
-    ReorderableSections(
-        items = shown,
-        sectionDragScroll = sectionDragScroll,
-        onMoved = { place, offset ->
-            val block = shown[place].block
-            blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) }
-        },
-    ) { _, part, head, handle, isReorderable ->
-        when (part) {
-            is SongPart.Grids -> if (lane != null) {
-                shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
-                    // The block moves whole, by the head of its first grid.
-                    val isFirst = place == 0
-                    LaneSection(
-                        lane = lane,
-                        index = section,
-                        songParts = parts,
-                        songGroove = songGroove,
-                        isBackingShown = isBackingShown,
-                        readLitBar = readLitBar,
-                        readLitPass = readLitPass,
-                        readBeat = readBeat,
-                        headModifier = if (isFirst) head else Modifier,
-                        handleModifier = if (isFirst) handle else Modifier,
-                        isReorderable = isReorderable && isFirst,
+    val gridMarks = remember(parts, lane) { gridMarksOf(lane?.sections?.map { it.environment }.orEmpty(), parts.sungGrids) }
+    CompositionLocalProvider(LocalGridMarks provides gridMarks) {
+        ReorderableSections(
+            items = shown,
+            sectionDragScroll = sectionDragScroll,
+            onMoved = { place, offset ->
+                val block = shown[place].block
+                blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) }
+            },
+        ) { _, part, head, handle, isReorderable ->
+            when (part) {
+                is SongPart.Grids -> if (lane != null) {
+                    shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
+                        // The block moves whole, by the head of its first grid.
+                        val isFirst = place == 0
+                        LaneSection(
+                            lane = lane,
+                            index = section,
+                            songParts = parts,
+                            songGroove = songGroove,
+                            isBackingShown = isBackingShown,
+                            readLitBar = readLitBar,
+                            readLitPass = readLitPass,
+                            readBeat = readBeat,
+                            headModifier = if (isFirst) head else Modifier,
+                            handleModifier = if (isFirst) handle else Modifier,
+                            isReorderable = isReorderable && isFirst,
+                            notation = notation,
+                            onBarClicked = actions.onBarClicked,
+                            onBarAdded = actions.onBarAdded,
+                            onSectionClicked = actions.onSectionClicked,
+                        )
+                    }
+                }
+                is SongPart.Lyrics -> {
+                    // A block handed to another program is sung over nothing the pane can show.
+                    val backing = lane?.takeIf { isBackingShown && part.songBlock.isLyricSection }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
+                    val isLit = litSung != null && litSung.ordinal == backing?.ordinal
+                    VisualLyricPart(
+                        part = part,
+                        title = visualPartTitleOf(parts, part),
+                        backing = backing,
+                        gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } },
+                        sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
+                        litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
+                        isLit = isLit,
+                        head = head,
+                        handle = handle,
+                        isReorderable = isReorderable,
                         notation = notation,
-                        onBarClicked = actions.onBarClicked,
-                        onBarAdded = actions.onBarAdded,
-                        onSectionClicked = actions.onSectionClicked,
+                        styles = styles,
+                        editing = editing,
+                        actions = actions,
+                        isPasteOffered = part.block == pasteTarget,
+                        typedLines = typedLines,
                     )
                 }
-            }
-            is SongPart.Lyrics -> {
-                // A block handed to another program is sung over nothing the pane can show.
-                val backing = lane?.takeIf { isBackingShown && part.songBlock.isLyricSection }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
-                val isLit = litSung != null && litSung.ordinal == backing?.ordinal
-                VisualLyricPart(
-                    part = part,
-                    title = visualPartTitleOf(parts, part),
-                    backing = backing,
-                    gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } },
-                    sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
-                    litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
-                    isLit = isLit,
-                    head = head,
-                    handle = handle,
-                    isReorderable = isReorderable,
-                    notation = notation,
-                    styles = styles,
-                    editing = editing,
-                    actions = actions,
-                    isPasteOffered = part.block == pasteTarget,
-                    typedLines = typedLines,
-                )
             }
         }
     }

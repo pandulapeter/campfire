@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.song_details_tags_add
 import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -41,24 +43,29 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /**
- * The song's grooves in the editor: the Visual pane shows the song's groove, time signature, and tempo whole from the
- * start, nothing folded, its groove pill opening song details' groove sheet, the swing in it; the Preview plays the song's
- * backing from a section's heading as song details does, and closing the editor stops it.
+ * The song's grooves in the editor: the Visual pane shows the preview's card of the song (its tempo and time signature
+ * among its Song defaults, edited nowhere else) and the song's groove whole from the start, nothing folded, its groove
+ * pill opening song details' groove sheet, the swing in it; the Preview plays the song's
+ * backing from a section's heading as song details does, and closing the editor stops it; a part's play button on the
+ * Visual pane plays the song from it, and leaving the pane stops it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorGroovesTest {
 
     @Test
-    fun `the Visual pane shows the groove the meter and the tempo unfolded and its groove pill opens the groove sheet with the swing`() = runAppTest(
+    fun `the Visual pane shows the song’s card and its groove unfolded and its groove pill opens the groove sheet with the swing`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasText("3/4") and hasClickAction()).assertExists("The time signature was not shown.")
-        onNode(hasContentDescription(string(Res.string.metronome_tempo_slider))).assertExists("The tempo was not shown from the start.")
+        onAllNodes(hasText(string(Res.string.song_details_tags_add))).onFirst().assertExists("The song's card was not shown.")
+        // The tempo and the time signature are the card's Song defaults, edited nowhere else on the pane.
+        assertTrue(onAllNodes(hasContentDescription(string(Res.string.metronome_tempo_slider))).fetchSemanticsNodes().isEmpty(), "The tempo was edited twice.")
+        scrollPastSongCard()
         val editGroove = string(Res.string.edit_groove)
         tap(hasText(string(Res.string.backing_groove_automatic)) and SemanticsMatcher("edits the groove") { it.config.getOrNull(SemanticsActions.OnClick)?.label == editGroove })
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
@@ -80,6 +87,23 @@ internal class EditorGroovesTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.close)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    @Test
+    fun `a part’s play button on the Visual pane plays the song from it and leaving the pane stops it`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openEditor()
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        val play = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
+        scrollPastSongCard()
+        onAllNodes(play)[0].performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop))).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 

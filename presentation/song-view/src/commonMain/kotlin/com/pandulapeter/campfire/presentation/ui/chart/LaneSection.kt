@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
@@ -92,6 +93,8 @@ internal fun LaneSection(
                 emptyList()
             },
             progress = progress,
+            place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown },
+            mark = LocalGridMarks.current[index].takeIf { isBackingShown },
             onEdit = { onSectionClicked(index) },
         )
         SectionBars(
