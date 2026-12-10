@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
@@ -130,7 +131,10 @@ internal fun VisualSongHost(
     addingLineTo?.let { block ->
         AddLineSheetHost(parts = parts.parts, block = block, edits = edits, onDismiss = { addingLineTo = null })
     }
-    val gridBacking = remember(reading) { visualGridBackingOf(reading, beat) }
+    // The beat read through the latest lambda, which names the loop playing now: the first would light nothing for good
+    // where the pane was opened while stopped.
+    val currentBeat by rememberUpdatedState(beat)
+    val gridBacking = remember(reading) { visualGridBackingOf(reading) { currentBeat() } }
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace) {
         VisualSong(
