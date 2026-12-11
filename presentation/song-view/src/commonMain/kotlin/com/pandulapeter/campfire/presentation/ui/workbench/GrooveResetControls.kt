@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveStart
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
-import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
+import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 
 /**
@@ -70,7 +70,9 @@ internal fun GrooveResetControls(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         val label = stringResource(Res.string.groove_reset)
-        GroovePill(
+        // A plain pill, not a GroovePill: it acts on the groove already open here rather than picking one, so the groove
+        // mark would only repeat what the panel around it says.
+        PickerChip(
             modifier = placement,
             text = label,
             onClickLabel = label,

@@ -61,7 +61,9 @@ going to the field holding it, so a header line or a groove lands where it belon
 
 - **One place names the groove**: the Backing screen's groove part is headed Groove alone, its style pill naming the
   groove (`*` beside it while it differs from the version picked or saved); the groove sheet's title names it, no
-  heading under it. Every pill that changes a groove (the style pill, Reset, a section's groove pill) is a `GroovePill` (`ui/groovePicker`), led by the groove mark song details' chips carry.
+  heading under it. Every pill that picks a groove (the style pill, a section's groove pill) is a `GroovePill`
+  (`ui/groovePicker`), led by the groove mark song details' chips carry; Reset, acting on the groove already open, is a
+  plain `PickerChip`.
 
 ## The step grid
 
