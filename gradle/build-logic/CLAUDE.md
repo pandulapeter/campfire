@@ -62,20 +62,19 @@ such thing is an input:
   (mocha's and Karma's timeouts lifted, Compose resources served, the reporter's output a line per message, which
   Gradle reads a megabyte at most at a time); a module's own `karma.config.d` is not read. `campfire-compose-library`
   declares the wasm executable Compose's browser tests need to load Skiko. Two modules' tests are linked at a time
-  (`WasmLinks.kt`): each link holds the whole program, and one per worker ran the Kotlin daemon out of memory.
+  (`WasmLinks.kt`): each link holds the whole program, and one per worker runs the Kotlin daemon out of memory.
 - `iosSimulatorArm64Test` runs each module's tests from the test binary `campfire.iosTestBuildType` names: `debug`
   (Kotlin's default, a quick link) unless it says `release` (optimized, as the app ships, each module's link several
   times longer), which only `tests.yml`'s runs from scratch set (`.github/CLAUDE.md`). A debug binary runs about five
-  times slower, so no test compares a time with a fixed bound (root `CLAUDE.md`'s Tests), and a `runTest` that times
-  its work takes a longer timeout than the default minute. `campfire.iosTestShard` (`<shard>/<shards>`)
-  switches off the iOS test compilation, link, and run of every module but its share, the modules with tests dealt out
-  in the order of their paths.
+  times slower, so a `runTest` that times its work takes a longer timeout than the default minute.
+  `campfire.iosTestShard` (`<shard>/<shards>`) switches off the iOS test compilation, link, and run of every module but
+  its share, the modules with tests dealt out in the order of their paths.
 - The Android target has a device test (`androidDeviceTest`) holding commonTest, run by `connectedAndroidDeviceTest`,
   and no host test (it would only repeat `desktopTest` over `android.jar`'s stubs). DEX takes a space in a name only
   from Android 11, so a build whose tasks name a device test raises the libraries' minSdk to
   `android-deviceTestMinSdk` (AGP dexes the test APK for the library's own); test names keep to what DEX takes
   (`.github/scripts/check_test_names.py`). One module's device tests run at a time (`AndroidDeviceTests.kt`): all at
-  once ran the emulator out of memory. A module whose tests hold more than the default heap asks for `largeHeap` in its
+  once run the emulator out of memory. A module whose tests hold more than the default heap asks for `largeHeap` in its
   own `src/androidDeviceTest/AndroidManifest.xml`.
 - Every version comes from the catalog; nothing here hardcodes one.
 
