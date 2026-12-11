@@ -1986,6 +1986,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Styl piosenki</string>
     <string name="backing_groove_automatic">Automatyczny</string>
+    <string name="backing_songs_groove_automatic">Styl piosenki · Automatyczny</string>
+    <string name="backing_songs_groove_choose">Wybierz</string>
+    <string name="backing_songs_groove_choose_label">Wybierz styl piosenki</string>
+    <string name="backing_songs_groove_automatic_note">Piosenka nie ma własnego stylu, więc jej części, które żadnego nie nazywają, grają prosty akompaniament. Wybierz jeden z jej stylów albo zacznij nowy.</string>
     <string name="song_details_backing_play">Odtwórz podkład</string>
     <string name="song_details_backing_stop">Zatrzymaj podkład</string>
     <string name="song_details_backing_heard_part">Gra: %1$s</string>

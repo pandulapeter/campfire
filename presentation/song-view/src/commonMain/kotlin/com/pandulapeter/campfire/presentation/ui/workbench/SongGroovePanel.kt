@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
@@ -159,42 +164,82 @@ internal fun SongGroovePanel(
                 onNewGroove = { isNewGroovePicked = true },
             )
         }
-        BackingEditedGroove(
-            session = session,
-            grooves = grooves,
-            reading = reading,
-            style = style,
-            grid = grid,
-            edits = edits,
-            isSongs = true,
-            // The row above names the groove, picked there.
-            title = null,
-            styleControls = { modifier, _ ->
-                GrooveResetControls(
-                    modifier = modifier,
-                    style = style,
-                    session = session,
-                    timeSignature = reading.timeSignature,
-                    grooves = grooves,
-                    subtitle = subtitle,
-                    edits = edits,
-                    actions = style?.name?.let { name ->
-                        {
-                            GrooveActions(
-                                onRename = { naming = GrooveNaming(name, step = null) },
-                                onRemove = { session.remove(name) },
-                            )
-                        }
-                    },
+        val note = groovePlaysNoteOf(reading, style?.name, builtIns, parts)
+        // A song on the automatic style has no groove to edit there: it is offered one instead.
+        AnimatedContent(targetState = style == null, transitionSpec = { fadeIn() togetherWith fadeOut() }) { isAutomatic ->
+            if (isAutomatic) {
+                SongAutomaticGroove(
+                    reading = reading,
+                    note = note,
+                    contentPadding = contentPadding,
+                    onSongGroovePicked = session::nameSongGroove,
+                    onNewGroove = { isNewGroovePicked = true },
                 )
-            },
-            onNewGroove = null,
-            contentPadding = contentPadding,
-            areChipsShown = false,
-            chipsNote = groovePlaysNoteOf(reading, style?.name, builtIns, parts),
-        )
+            } else {
+                SongEditedGroove(
+                    session = session,
+                    grooves = grooves,
+                    reading = reading,
+                    style = style,
+                    grid = grid,
+                    edits = edits,
+                    subtitle = subtitle,
+                    note = note,
+                    contentPadding = contentPadding,
+                    onRename = { name -> naming = GrooveNaming(name, step = null) },
+                )
+            }
+        }
     }
 }
+
+/** The groove picked in the panel's row ([style]), edited as song details' groove sheet edits it, its [note] under its head. */
+@Composable
+private fun SongEditedGroove(
+    session: BackingSession,
+    grooves: BackingGrooves,
+    reading: BackingDraftReading,
+    style: BackingStyle?,
+    grid: StepGrid?,
+    edits: BackingEdits,
+    subtitle: String,
+    note: HeadNote,
+    contentPadding: PaddingValues,
+    onRename: (name: String) -> Unit,
+) = BackingEditedGroove(
+    session = session,
+    grooves = grooves,
+    reading = reading,
+    style = style,
+    grid = grid,
+    edits = edits,
+    isSongs = true,
+    // The row above names the groove, picked there.
+    title = null,
+    styleControls = { modifier, _ ->
+        GrooveResetControls(
+            modifier = modifier,
+            style = style,
+            session = session,
+            timeSignature = reading.timeSignature,
+            grooves = grooves,
+            subtitle = subtitle,
+            edits = edits,
+            actions = style?.name?.let { name ->
+                {
+                    GrooveActions(
+                        onRename = { onRename(name) },
+                        onRemove = { session.remove(name) },
+                    )
+                }
+            },
+        )
+    },
+    onNewGroove = null,
+    contentPadding = contentPadding,
+    areChipsShown = false,
+    chipsNote = note,
+)
 
 /** The name sheet of the groove [naming] names: a groove just made, or one renamed, wherever the song names it. */
 @Composable

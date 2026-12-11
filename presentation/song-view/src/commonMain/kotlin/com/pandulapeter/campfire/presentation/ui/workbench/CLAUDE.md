@@ -41,7 +41,7 @@ going to the field holding it, so a header line or a groove lands where it belon
   opens it), so the page has no Tempo part or time signature pill of its own. Under the transport, always shown whole
   (nothing folds), the Grooves part (`SongGroovePart`): a row of the song's grooves scrolling sideways
   (`SongGroovesRow`), each by its full name in the chip the parts' heads name a groove by (`songView`'s
-  `GrooveNameChip`; the song's first, "Automatic" where it names none), opening the groove sheet on it, then New
+  `GrooveNameChip`; the song's first, "Song's groove · Automatic" where it names none), opening the groove sheet on it, then New
   groove. From `WindowSize.EXPANDED`, with the backing shown, the Grooves part is a pinned side panel's at the end edge
   (`SongGroovePanel`; `SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under
   the transport: the same row, a radio group here, the groove the panel edits filled in the accent (the song's at
@@ -49,7 +49,11 @@ going to the field holding it, so a header line or a groove lands where it belon
   own): Reset, the swing, the groove's Rename and Remove in one wrapping row, which parts play it, each a link to the
   part as the heads' notes are (`groovePlaysNoteOf`: named as the page heads them, the section holding an unlabelled
   grid, a part played over a grid by its own title, each once; one `PartJumps` for the panel and the song), and the
-  step grid; the groove heard shown while the backing plays until the panel is touched. The song scrolls beside it
+  step grid. The automatic style picked has no editor (`SongAutomaticGroove`): it says the song has no groove of its
+  own, so its parts naming none play a simple accompaniment, and offers Choose (`ui/songBacking`'s `SongsGrooveChoice`:
+  a groove the song holds of its meter made its own, `BackingSession.nameSongGroove`, one undo step) and New groove
+  (a starting point made the song's), over which parts play it. The groove heard is shown while the backing plays
+  until the panel is touched. The song scrolls beside it
   from the top, its sections' drag scrolling the song alone; crossing the width
   travels in stages (`SongPanelMotion`). A song's part picks its groove from the groove chip on its head alone, its
   sheet offering none; the Backing screen's section sheet has a groove pill opening the library's picker

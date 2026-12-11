@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songBacking
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.backing.SongGroove
@@ -24,7 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
  * section's grid's, [SongGroovePick.gridGroove]): what that row says it plays ([defaultDescription]), whether the
  * section plays it ([isDefaultPlayed]), and the groove its Edit opens ([defaultEdited], none for the automatic style);
  * then the song's other grooves of the section's meter ([grooves]), the one the section plays named [played] as its file
- * names it.
+ * names it; and where the song plays the automatic style, the grooves it holds of its own meter ([songChoices]) that may
+ * become its own groove instead (a built-in its sections name by id among them, by its name), else null.
  */
 @Immutable
 internal data class SongGrooveRows(
@@ -33,6 +35,7 @@ internal data class SongGrooveRows(
     val defaultEdited: String?,
     val grooves: List<SongGroove>,
     val played: String?,
+    val songChoices: List<SongGroove>?,
 )
 
 /** The [SongGrooveRows] of [pick]'s section, the automatic style described as [automatic]. */
@@ -53,6 +56,11 @@ private fun rowsOf(pick: SongGroovePick, builtIns: List<Pair<String, BackingStyl
     defaultEdited = edited,
     grooves = songGroovesOf(pick.text, builtIns, pick.timeSignature),
     played = pick.groove.takeIf { it.isOwn }?.let { (it.origin as? GrooveOrigin.BuiltIn)?.id ?: it.name },
+    songChoices = if (songsGrooveOf(pick.text, builtIns) == null) {
+        songGroovesOf(pick.text, builtIns, BackingDraftReading(pick.text).timeSignature)
+    } else {
+        null
+    },
 )
 
 /** The title the grooves sheet lists [groove], a grid's own, under ([songGroovesOf]): a built-in's by its copy's name. */

@@ -47,6 +47,8 @@ private class SongFileGrooveWrites(
         is BackingPlace.Sung -> sectionGrooves.pickSung(pick.fileName, place.ordinal, groove)
     }
 
+    override fun pickSongs(fileName: String, groove: String) = sectionGrooves.pickSongs(fileName, groove)
+
     override suspend fun writeEdited(edit: SongGrooveEdit) = sectionGrooves.writeEdited(edit)
 
     override fun launch(write: suspend () -> Unit) = sectionGrooves.launch(write)

@@ -28,7 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -61,7 +61,7 @@ internal fun SongGroovesRow(
 ) {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val chips = remember(reading, builtIns) { songGrooveChipsOf(reading, builtIns) }
-    val automatic = stringResource(Res.string.backing_groove_automatic)
+    val automatic = stringResource(Res.string.backing_songs_groove_automatic)
     val editLabel = stringResource(Res.string.edit_groove)
     val style = MaterialTheme.typography.titleSmall
     LazyRow(

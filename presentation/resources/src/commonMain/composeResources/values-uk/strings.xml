@@ -1999,6 +1999,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Стиль пісні</string>
     <string name="backing_groove_automatic">Автоматичний</string>
+    <string name="backing_songs_groove_automatic">Стиль пісні · Автоматичний</string>
+    <string name="backing_songs_groove_choose">Вибрати</string>
+    <string name="backing_songs_groove_choose_label">Вибрати стиль пісні</string>
+    <string name="backing_songs_groove_automatic_note">Пісня не має власного стилю, тож її частини, які не називають жодного, грають простий акомпанемент. Вибери один з її стилів або почни новий.</string>
     <string name="song_details_backing_play">Відтворити акомпанемент</string>
     <string name="song_details_backing_stop">Зупинити акомпанемент</string>
     <string name="song_details_backing_heard_part">Звучить: %1$s</string>

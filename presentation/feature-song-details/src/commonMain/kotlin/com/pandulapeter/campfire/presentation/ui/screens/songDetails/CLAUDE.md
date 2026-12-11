@@ -182,7 +182,10 @@ style or a groove of the library. The sheets are `ui/songBacking`'s (`SongGroove
   grid's own, else the song's), which takes the section's own away, then the file's other grooves of the section's meter
   by name (`songGroovesOf`; a built-in named by id under its copy's name, `builtInCopiesOf`), the one played marked. A
   row picked is named on the section, written at once (`SongSectionGrooves.pick` / `pickSung`), nothing copied. Each
-  row's Edit groove (none for the automatic style) opens the groove sheet on it, and New groove, always last, the
+  row's Edit groove opens the groove sheet on it; on the automatic style, which has nothing to edit, the song's row
+  offers Choose in its place (`SongsGrooveChoice`, a dropdown of the grooves the file holds of the song's meter, a
+  built-in its sections name by id by its name, `SongGrooveRows.songChoices`): the one picked is written as the song's
+  own groove line (`SongSectionGrooves.pickSongs`, breadcrumb `Song's groove picked`). New groove, always last, the
   Starting point picker (`SongGrooveStartHost`, `GrooveStartSheet`: From scratch first on every tab, then the starting
   points, none marked, browsed with no caret in the search); a start picked opens the groove sheet on a copy that is the
   song's own (below). Both are disabled, not left out, until the built-ins are read. Every one of these sheets names the

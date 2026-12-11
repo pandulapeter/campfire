@@ -1945,6 +1945,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Song’s groove</string>
     <string name="backing_groove_automatic">Automatic</string>
+    <string name="backing_songs_groove_automatic">Song’s groove · Automatic</string>
+    <string name="backing_songs_groove_choose">Choose</string>
+    <string name="backing_songs_groove_choose_label">Choose the song’s groove</string>
+    <string name="backing_songs_groove_automatic_note">The song has no groove of its own, so its parts that name none play a simple accompaniment. Choose one of its grooves, or start a new one.</string>
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_stop">Stop the backing</string>
     <string name="song_details_backing_heard_part">Playing: %1$s</string>

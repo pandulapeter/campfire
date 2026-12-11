@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -199,6 +200,18 @@ class BackingSession(
             is GrooveStart.Blank -> newGroove(name)
             is GrooveStart.StartingPoint -> pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)
         }
+    }
+
+    /**
+     * The groove named [groove], one the song holds, made the song's own (its header's `{x_campfire_groove}`): a song on
+     * the automatic style given a groove its sections play already, every part naming none playing it then. One undo
+     * step; the song's groove is edited next.
+     */
+    fun nameSongGroove(groove: String) {
+        println("Backing song's groove named")
+        val written = draft.update { ChordProBacking.withStyleName(it, groove) } ?: return
+        setEdited(null)
+        heard(written)
     }
 
     /**

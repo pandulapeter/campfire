@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
@@ -49,6 +50,17 @@ class SongSectionGrooves(
         println(if (groove == null) "Sung section's groove cleared" else "Sung section's groove picked")
         messageSink.launchLibraryChange("pick a sung section's groove") {
             songTextStore.editSongText(fileName) { text -> SongBackingText.withSungGroove(text, sung, groove) }
+        }
+    }
+
+    /**
+     * Makes the groove its file names [groove] (one it holds, [songGroovesOf]) the song [fileName]'s own, written into its
+     * header's groove line: a song on the automatic style given one of its sections' grooves.
+     */
+    fun pickSongs(fileName: String, groove: String) {
+        println("Song's groove picked")
+        messageSink.launchLibraryChange("pick a song's groove") {
+            songTextStore.editSongText(fileName) { text -> ChordProBacking.withStyleName(text, groove) }
         }
     }
 

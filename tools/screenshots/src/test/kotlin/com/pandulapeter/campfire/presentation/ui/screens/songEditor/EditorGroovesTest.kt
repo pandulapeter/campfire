@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.backing_swing
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -69,7 +69,7 @@ internal class EditorGroovesTest {
         assertEquals(1, onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().size, "The pane showed a card of the song.")
         assertTrue(onAllNodes(hasContentDescription(string(Res.string.metronome_tempo_slider))).fetchSemanticsNodes().isEmpty(), "The tempo was edited twice.")
         val editGroove = string(Res.string.edit_groove)
-        tap(hasText(string(Res.string.backing_groove_automatic)) and SemanticsMatcher("edits the groove") { it.config.getOrNull(SemanticsActions.OnClick)?.label == editGroove })
+        tap(hasText(string(Res.string.backing_songs_groove_automatic)) and SemanticsMatcher("edits the groove") { it.config.getOrNull(SemanticsActions.OnClick)?.label == editGroove })
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.backing_songs_groove)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }

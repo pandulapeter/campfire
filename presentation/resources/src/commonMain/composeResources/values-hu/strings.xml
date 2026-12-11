@@ -1934,6 +1934,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">A dal stílusa</string>
     <string name="backing_groove_automatic">Automatikus</string>
+    <string name="backing_songs_groove_automatic">A dal stílusa · Automatikus</string>
+    <string name="backing_songs_groove_choose">Kiválasztás</string>
+    <string name="backing_songs_groove_choose_label">A dal stílusának kiválasztása</string>
+    <string name="backing_songs_groove_automatic_note">A dalnak nincs saját stílusa, így azok a részei, amelyek nem neveznek meg egyet, egyszerű kíséretet játszanak. Válassz egyet a stílusai közül, vagy kezdj egy újat.</string>
     <string name="song_details_backing_play">Kíséret lejátszása</string>
     <string name="song_details_backing_stop">Kíséret leállítása</string>
     <string name="song_details_backing_heard_part">Szól: %1$s</string>

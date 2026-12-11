@@ -22,4 +22,7 @@ interface SongGrooveWrites : SongGrooveWriter {
 
     /** Names [groove] (null for the song's, or a lyric section's grid's) as the groove of the section [pick] names. */
     fun pick(pick: SongGroovePick, groove: String?)
+
+    /** Makes [groove], one the song [fileName] holds, the song's own groove: a song on the automatic style given one. */
+    fun pickSongs(fileName: String, groove: String)
 }

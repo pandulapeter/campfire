@@ -1935,6 +1935,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Στιλ του τραγουδιού</string>
     <string name="backing_groove_automatic">Αυτόματος</string>
+    <string name="backing_songs_groove_automatic">Στιλ του τραγουδιού · Αυτόματος</string>
+    <string name="backing_songs_groove_choose">Επιλογή</string>
+    <string name="backing_songs_groove_choose_label">Επιλογή στιλ του τραγουδιού</string>
+    <string name="backing_songs_groove_automatic_note">Το τραγούδι δεν έχει δικό του στιλ, οπότε τα μέρη του που δεν ορίζουν κανένα παίζουν απλή συνοδεία. Διάλεξε ένα από τα στιλ του ή ξεκίνα ένα καινούργιο.</string>
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
     <string name="song_details_backing_heard_part">Παίζει: %1$s</string>

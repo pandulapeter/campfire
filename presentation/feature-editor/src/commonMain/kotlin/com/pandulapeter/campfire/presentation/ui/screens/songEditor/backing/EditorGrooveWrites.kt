@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
 import androidx.compose.foundation.text.input.TextFieldState
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
@@ -57,6 +58,11 @@ internal class EditorGrooveWrites(
                 is BackingPlace.Sung -> SongBackingText.withSungGroove(text, place.ordinal, groove)
             }
         }
+    }
+
+    override fun pickSongs(fileName: String, groove: String) {
+        println("Editor song's groove picked")
+        write { text -> ChordProBacking.withStyleName(text, groove) }
     }
 
     override suspend fun writeEdited(edit: SongGrooveEdit): String? {

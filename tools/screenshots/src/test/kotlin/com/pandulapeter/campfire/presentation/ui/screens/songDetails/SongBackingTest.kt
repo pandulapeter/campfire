@@ -17,6 +17,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.hasContentDescription
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove_choose_label
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.close
@@ -40,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_sto
 import com.pandulapeter.campfire.presentation.resources.song_groove_not_written
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
@@ -149,6 +152,20 @@ internal class SongBackingTest {
     }
 
     @Test
+    fun `a song on the automatic style takes a built-in its sections play as its own groove from the grooves sheet`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to FOLK_SECTIONS_SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        tap(hasContentDescription(text(Res.string.song_details_backing_groove, FOLK)) and hasClickAction())
+        // The song's row says it plays the automatic style and offers Choose, which lists the built-in by its name.
+        tap(hasClickLabel(string(Res.string.backing_songs_groove_choose_label)) and hasAnyAncestor(isDialog()))
+        tap(hasText(FOLK) and hasAnyAncestor(isPopup()))
+        // The song names it by the built-in's id, as its sections do, nothing copied.
+        waitForLibrary { songFile().readText().lines().count { it == "{x_campfire_groove: folk}" } == 2 }
+        assertEquals(null, ChordProBacking.styleIn(songFile().readText(), FOLK), "The built-in was copied into the song.")
+    }
+
+    @Test
     fun `a new groove started while the song’s backing plays goes on playing in its groove sheet`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
@@ -246,6 +263,22 @@ internal class SongBackingTest {
             {end_of_verse}
 
             {start_of_grid: label="Chorus"}
+            | D . . . | G . . . |
+            {end_of_grid}
+        """.trimIndent() + "\n"
+
+        /** A song on the automatic style whose grid plays the built-in Folk by its id, as a song made in an older version does. */
+        val FOLK_SECTIONS_SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {key: G}
+
+            {start_of_verse}
+            [G]Down by the [C]water
+            {end_of_verse}
+
+            {start_of_grid: label="Chorus"}
+            {x_campfire_groove: folk}
             | D . . . | G . . . |
             {end_of_grid}
         """.trimIndent() + "\n"

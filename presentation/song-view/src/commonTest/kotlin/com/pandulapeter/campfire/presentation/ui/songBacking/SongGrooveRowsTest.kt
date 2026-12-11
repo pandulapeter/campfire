@@ -79,7 +79,23 @@ class SongGrooveRowsTest {
         assertEquals("Kick", rows.defaultEdited)
     }
 
-    private fun pick(groove: SongGridGroove, place: BackingPlace = BackingPlace.Grids(listOf(0)), gridGroove: SongGridGroove? = null) = SongGroovePick(
+    @Test
+    fun `a song on the automatic style offers the grooves it holds to become its own with a built-in by its name`() {
+        val automatic = text.replace("{x_campfire_groove: Kick}\n", "")
+        val rows = songGrooveRowsOf(pick(SongGridGroove(name = "Folk", isOwn = true, style = folk, origin = GrooveOrigin.BuiltIn("folk")), text = automatic), builtIns, AUTOMATIC)
+        assertEquals(
+            listOf(SongGroove(name = "folk", title = "Folk"), SongGroove(name = "Kick", title = "Kick"), SongGroove(name = "Pad", title = "Pad")),
+            rows.songChoices,
+        )
+    }
+
+    @Test
+    fun `a song with a groove of its own offers none to become it`() {
+        val rows = songGrooveRowsOf(pick(SongGridGroove(name = null, isOwn = false, style = null, origin = null)), builtIns, AUTOMATIC)
+        assertEquals(null, rows.songChoices)
+    }
+
+    private fun pick(groove: SongGridGroove, place: BackingPlace = BackingPlace.Grids(listOf(0)), gridGroove: SongGridGroove? = null, text: String = this.text) = SongGroovePick(
         fileName = "song.cho",
         text = text,
         place = place,

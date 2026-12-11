@@ -14,20 +14,26 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove_choose_label
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove_automatic_note
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
@@ -82,7 +88,7 @@ internal class EditorVisualGroovePanelTest {
         assertTrue(onAllNodes(hasText(note)).fetchSemanticsNodes().isNotEmpty(), "The panel does not show the groove the pencil named.")
         // The panel's row of the song's grooves shows the one it edits picked, and a press on another edits that one.
         onNode(hasText(BASS_GROOVE) and isSelected()).assertExists("The panel's row does not show its groove picked.")
-        tap(hasText(string(Res.string.backing_groove_automatic)) and isSelectable())
+        tap(hasText(string(Res.string.backing_songs_groove_automatic)) and isSelectable())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(BASS_GROOVE) and isSelected()).fetchSemanticsNodes().isEmpty() }
         tap(hasText(BASS_GROOVE) and isSelectable())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(note)).fetchSemanticsNodes().isNotEmpty() }
@@ -95,6 +101,25 @@ internal class EditorVisualGroovePanelTest {
     }
 
     @Test
+    fun `a song on the automatic style is offered one of its grooves as its own in the side panel`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openVisualPane()
+        // The panel opens on the song's groove, which the song does not have: it says so and offers its grooves.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(string(Res.string.backing_songs_groove_automatic_note))).fetchSemanticsNodes().isNotEmpty()
+        }
+        tap(hasClickLabel(string(Res.string.backing_songs_groove_choose_label)))
+        tap(hasText(BASS_GROOVE) and hasAnyAncestor(isPopup()))
+        // The song names it as its own, and the panel edits it.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.groove_reset))).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().count { it == "{x_campfire_groove: $BASS_GROOVE}" } == 3 }
+    }
+
+    @Test
     fun `on a phone the page’s head lists the song’s grooves, each opening its groove sheet, and offers a new one`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.PHONE,
@@ -104,8 +129,11 @@ internal class EditorVisualGroovePanelTest {
         // The song plays the automatic style and holds one groove of its own: a pill for each.
         val pill = { name: String -> hasText(name) and hasClickLabel(string(Res.string.edit_groove)) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pill(BASS_GROOVE)).fetchSemanticsNodes().isNotEmpty() }
-        onNode(pill(string(Res.string.backing_groove_automatic))).assertExists("The song's own groove has no pill.")
-        onNode(hasContentDescription(string(Res.string.backing_new_groove)) and hasClickAction()).assertExists("No new groove is offered.")
+        onNode(pill(string(Res.string.backing_songs_groove_automatic))).assertExists("The song's own groove has no pill.")
+        // New groove ends the row, scrolled to past the song's own.
+        val newGroove = hasContentDescription(string(Res.string.backing_new_groove)) and hasClickAction()
+        onNode(hasScrollToNodeAction() and hasAnyDescendant(pill(BASS_GROOVE))).performScrollToNode(newGroove)
+        onNode(newGroove).assertExists("No new groove is offered.")
         tap(pill(BASS_GROOVE))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.groove_reset)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()

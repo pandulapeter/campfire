@@ -1999,6 +1999,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Stilul cântecului</string>
     <string name="backing_groove_automatic">Automat</string>
+    <string name="backing_songs_groove_automatic">Stilul cântecului · Automat</string>
+    <string name="backing_songs_groove_choose">Alege</string>
+    <string name="backing_songs_groove_choose_label">Alege stilul cântecului</string>
+    <string name="backing_songs_groove_automatic_note">Cântecul nu are un stil propriu, așa că părțile lui care nu numesc niciunul cântă un acompaniament simplu. Alege unul dintre stilurile lui sau începe unul nou.</string>
     <string name="song_details_backing_play">Pornește acompaniamentul</string>
     <string name="song_details_backing_stop">Oprește acompaniamentul</string>
     <string name="song_details_backing_heard_part">Se aude: %1$s</string>

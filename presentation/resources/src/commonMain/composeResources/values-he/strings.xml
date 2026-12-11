@@ -1996,6 +1996,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">סגנון השיר</string>
     <string name="backing_groove_automatic">אוטומטי</string>
+    <string name="backing_songs_groove_automatic">סגנון השיר · אוטומטי</string>
+    <string name="backing_songs_groove_choose">בחירה</string>
+    <string name="backing_songs_groove_choose_label">בחירת סגנון השיר</string>
+    <string name="backing_songs_groove_automatic_note">לשיר אין סגנון משלו, ולכן החלקים שלו שאינם מציינים סגנון מנגנים ליווי פשוט. בחר אחד מהסגנונות שלו, או התחל סגנון חדש.</string>
     <string name="song_details_backing_play">הפעלת הליווי</string>
     <string name="song_details_backing_stop">עצירת הליווי</string>
     <string name="song_details_backing_heard_part">מתנגן: %1$s</string>

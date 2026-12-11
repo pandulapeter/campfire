@@ -56,8 +56,10 @@ import org.jetbrains.compose.resources.painterResource
  * file's other grooves of the section's meter by name ([songGrooveRowsOf]), the one the section plays marked; one picked
  * is named on the section, written at once ([SongGrooveWrites.pick]), nothing copied. Each row's Edit groove opens the
  * groove sheet on it (a lyric section's first row, Grid's groove, the grid's), and New groove, always last, the
- * start-from picker ([SongBackingControls.startFrom]); both wait, disabled, for the built-ins, which the groove sheet reads
- * the song with. The title names the part ([partNameOf]: "Groove for Verse 1"), the song under it ([subtitle]).
+ * start-from picker ([SongBackingControls.startFrom]); where the song plays the automatic style, the song's row offers
+ * Choose instead of its Edit ([SongsGrooveChoice]: a groove the song holds made its own, [SongGrooveWrites.pickSongs]).
+ * All wait, disabled, for the built-ins, which the groove sheet reads the song with. The title names the part
+ * ([partNameOf]: "Groove for Verse 1"), the song under it ([subtitle]).
  */
 @Composable
 fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites, subtitle: String) {
@@ -94,6 +96,19 @@ fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites, su
                 },
                 onEdit = rows.defaultEdited?.let(::edit),
                 isEditable = isRead,
+                // A song on the automatic style is given a groove of its own here, one its sections play already.
+                choice = rows.songChoices?.takeIf { it.isNotEmpty() }?.let { choices ->
+                    {
+                        SongsGrooveChoice(
+                            choices = choices,
+                            isEnabled = isRead,
+                            onPicked = { groove ->
+                                writes.pickSongs(pick.fileName, groove)
+                                sheet.close()
+                            },
+                        )
+                    }
+                },
             )
             rows.grooves.forEach { groove ->
                 SongGrooveRow(
@@ -124,7 +139,7 @@ fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites, su
 
 /**
  * A groove of the song: a radio row picking it for the section, with an Edit groove button where it can be edited,
- * disabled until it can be opened ([isEditable]) rather than popping in.
+ * disabled until it can be opened ([isEditable]) rather than popping in, else the [choice] where there is one.
  */
 @Composable
 private fun SongGrooveRow(
@@ -134,6 +149,7 @@ private fun SongGrooveRow(
     onPicked: () -> Unit,
     onEdit: (() -> Unit)?,
     isEditable: Boolean,
+    choice: (@Composable () -> Unit)? = null,
 ) = CampfireListItem(
     modifier = Modifier.padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -149,7 +165,7 @@ private fun SongGrooveRow(
                 onClick = edit,
             )
         }
-    },
+    } ?: choice,
     isSelected = isSelected,
     onClick = onPicked,
 )

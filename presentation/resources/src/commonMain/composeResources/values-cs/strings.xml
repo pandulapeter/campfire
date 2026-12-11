@@ -1992,6 +1992,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Styl písně</string>
     <string name="backing_groove_automatic">Automatický</string>
+    <string name="backing_songs_groove_automatic">Styl písně · Automatický</string>
+    <string name="backing_songs_groove_choose">Vybrat</string>
+    <string name="backing_songs_groove_choose_label">Vybrat styl písně</string>
+    <string name="backing_songs_groove_automatic_note">Píseň nemá vlastní styl, takže její části, které žádný neuvádějí, hrají jednoduchý doprovod. Vyber jeden z jejích stylů, nebo začni nový.</string>
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>
     <string name="song_details_backing_heard_part">Hraje: %1$s</string>

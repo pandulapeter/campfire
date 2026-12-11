@@ -1936,6 +1936,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Estilo da música</string>
     <string name="backing_groove_automatic">Automático</string>
+    <string name="backing_songs_groove_automatic">Estilo da música · Automático</string>
+    <string name="backing_songs_groove_choose">Escolher</string>
+    <string name="backing_songs_groove_choose_label">Escolher o estilo da música</string>
+    <string name="backing_songs_groove_automatic_note">A música não tem um estilo próprio, então as partes dela que não nomeiam nenhum tocam um acompanhamento simples. Escolha um dos estilos dela ou comece um novo.</string>
     <string name="song_details_backing_play">Tocar o acompanhamento</string>
     <string name="song_details_backing_stop">Parar o acompanhamento</string>
     <string name="song_details_backing_heard_part">Tocando: %1$s</string>

@@ -1935,6 +1935,10 @@
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Stil des Lieds</string>
     <string name="backing_groove_automatic">Automatisch</string>
+    <string name="backing_songs_groove_automatic">Stil des Lieds · Automatisch</string>
+    <string name="backing_songs_groove_choose">Auswählen</string>
+    <string name="backing_songs_groove_choose_label">Stil des Lieds auswählen</string>
+    <string name="backing_songs_groove_automatic_note">Das Lied hat keinen eigenen Stil, daher spielen seine Teile, die keinen nennen, eine einfache Begleitung. Wähle einen seiner Stile oder beginne einen neuen.</string>
     <string name="song_details_backing_play">Begleitung abspielen</string>
     <string name="song_details_backing_stop">Begleitung stoppen</string>
     <string name="song_details_backing_heard_part">Läuft: %1$s</string>
