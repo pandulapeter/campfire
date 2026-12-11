@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.ui.songView.AddBackingChip
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlayChip
 import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
@@ -34,8 +33,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
  * What a part's head plays and with what, as song details' headings show it ([GridBackingControls]): song details' play
  * button and the chip naming the style the part plays, which opens the song's styles for it. A hidden grid has the
  * play button alone ([isHidden]): it plays no style at a place of its own, the parts played over it naming theirs. A
- * part that plays nothing ([place] null) and can be given backing has Add backing in their place ([onBackingAdded],
- * read with its [title]), which turns into them as the backing it writes lands.
+ * part that plays nothing ([place] null) and can be given backing has Add backing in their place ([backingOffer],
+ * [AddBackingMenu], read with its [title]), which turns into them as the backing it writes lands.
  * Level with the pencil on the head's top line ([isOnOwnLine] false), or on a line of its own under the pill, starting
  * at the pill's edge, where the window is too narrow to keep the name whole beside them ([isSectionHeadNarrow]).
  */
@@ -46,7 +45,7 @@ internal fun SectionHeadControls(
     isHidden: Boolean,
     isOnOwnLine: Boolean,
     title: String,
-    onBackingAdded: (() -> Unit)?,
+    backingOffer: BackingOffer?,
 ) {
     val backing = LocalGridBacking.current
     val style = MaterialTheme.typography.titleSmall
@@ -65,7 +64,7 @@ internal fun SectionHeadControls(
             contentAlignment = Alignment.CenterStart,
         ) {
             when {
-                shown == null -> onBackingAdded?.let { AddBackingChip(title = title, style = style, onClick = it) }
+                shown == null -> backingOffer?.let { AddBackingMenu(offer = it, title = title, style = style) }
                 backing == null -> Unit
                 isHidden -> BackingPlayChip(backing = backing, place = shown, style = style)
                 else -> GridBackingControls(place = shown, style = style)

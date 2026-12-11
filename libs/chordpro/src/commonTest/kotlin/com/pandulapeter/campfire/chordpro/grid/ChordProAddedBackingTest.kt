@@ -113,4 +113,29 @@ class ChordProAddedBackingTest {
             ChordProAddedBacking.withBackingAddedEverywhere(added.text, labels::get, beatsPerBar = 4),
         )
     }
+
+    @Test
+    fun `a section is played over similar bars it picks and no grid is written`() {
+        val text = text(
+            "{start_of_grid: Verse}",
+            "| G . | C . | D . | G . |",
+            "{x_campfire_hidden}",
+            "{end_of_grid}",
+            "",
+            "{start_of_verse: label=\"Second\"}",
+            "[G]One [C]two [D]three [Em]four",
+            "{end_of_verse}",
+        )
+        val verse = ChordProSungSections.sectionsOf(text).single()
+        val added = written(ChordProAddedBacking.withSimilarBars(text, verse.section, verse.similarGrids.single().environment))
+        assertEquals(0, added.newGrids)
+        assertEquals(listOf("Verse"), sungOver(added.text))
+        assertEquals(1, ChordProGridSections.sectionsOf(added.text).size)
+    }
+
+    @Test
+    fun `similar bars are refused where the grid no longer comes close`() {
+        val refused = ChordProAddedBacking.withSimilarBars(song, section = 0, environment = 0)
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.NOT_SIMILAR), refused)
+    }
 }

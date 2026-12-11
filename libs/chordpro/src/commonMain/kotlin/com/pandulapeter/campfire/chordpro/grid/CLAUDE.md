@@ -212,8 +212,10 @@ else a hidden grid of its chords by the rule above, labelled as asked, goes befo
 (`ChordProOwnGrids`), every other section of those chords (line breaks aside) playing nothing played over it too. A
 section saying `none` (`LyricSection.isNone`) keeps it, unless it is the one asked for. No style line is written. The
 label is numbered further until no other section that played nothing binds to it by its label (`SungOver.isImplicit`). A
-recall plays what its chorus plays (its `section` is the chorus's), so it is never asked for nor written for.
-`withBackingAddedEverywhere` does it to every such section in the order sung.
+recall plays its chorus's, so it is never asked for nor written for. `withBackingAddedEverywhere` does it to every such
+section in the order sung. `LyricSection.similarGrids` are the named grids its chords come close to without matching
+(`SimilarGrids`: at most a quarter of them added, dropped, or changed, over the closest passes), which the caller offers
+and `withSimilarBars` plays it over, that section alone.
 
 ## Copying a chart
 

@@ -43,6 +43,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
 import com.pandulapeter.campfire.presentation.ui.chart.followedWhileHeard
+import com.pandulapeter.campfire.presentation.ui.chart.BackingOffer
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
@@ -73,7 +74,7 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param backing What plays under it, with the name of the grid it is sung over ([gridTitle]); null where the song has
  *   no grid to sing over, which leaves it no note.
- * @param onBackingAdded Add backing on its head, where it holds chords and plays nothing; null for none.
+ * @param backingOffer Add backing on its head, where it holds chords and plays nothing; null for none.
  * @param sungLines Each of its lines' index among its section's as the backing names them (`sungLineIndicesOf`).
  * @param playOrder The order the pane dims what the backing has played by (`visualPlayOrderOf`), null while it plays nothing.
  */
@@ -96,7 +97,7 @@ internal fun VisualLyricPart(
     isPasteOffered: Boolean,
     typedLines: List<Int>,
     playOrder: SongPlayOrder?,
-    onBackingAdded: (() -> Unit)?,
+    backingOffer: BackingOffer?,
 ) {
     // What the backing has played of the part is dimmed as song details dims a section: the whole part once it is played,
     // else each line sung.
@@ -124,7 +125,7 @@ internal fun VisualLyricPart(
                 actions = actions,
                 isPasteOffered = isPasteOffered,
                 typedLines = typedLines,
-                onBackingAdded = onBackingAdded,
+                backingOffer = backingOffer,
             )
         }
     }
@@ -149,7 +150,7 @@ private fun VisualLyricPartContent(
     actions: VisualSongActions,
     isPasteOffered: Boolean,
     typedLines: List<Int>,
-    onBackingAdded: (() -> Unit)?,
+    backingOffer: BackingOffer?,
 ) {
     val isSungOver = backing != null && gridTitle != null
     val place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung)
@@ -172,7 +173,7 @@ private fun VisualLyricPartContent(
         },
         progress = rememberSectionFill(place),
         place = place,
-        onBackingAdded = onBackingAdded,
+        backingOffer = backingOffer,
         onEdit = { actions.onPartClicked(part.block) },
     )
     val ordinal = backing?.ordinal

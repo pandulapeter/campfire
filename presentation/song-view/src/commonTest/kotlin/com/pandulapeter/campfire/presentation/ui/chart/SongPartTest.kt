@@ -123,6 +123,19 @@ class SongPartTest {
     }
 
     @Test
+    fun `the grids a row offers come matching first then close then the rest saying how many chords differ`() {
+        val text = listOf(
+            "{start_of_grid: Other}", "| A | B |", "{x_campfire_hidden}", "{end_of_grid}", "",
+            "{start_of_grid: Close}", "| G | C | D | G |", "{x_campfire_hidden}", "{end_of_grid}", "",
+            "{start_of_grid: Same}", "| G | C | D | Em |", "{x_campfire_hidden}", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: none}", "[G]One [C]two [D]three [Em]four", "{end_of_verse}",
+        ).joinToString("\n")
+        val choices = sungChoicesOf(ChordProSungSections.sectionsOf(text).single(), chordLaneOf(text)!!, ChordProSungSections.gridNamesOf(text), emptyMap())
+        assertEquals(listOf("Same", "Close", "Other"), choices.map { it.name })
+        assertEquals(listOf(null, 1, null), choices.map { it.differences })
+    }
+
+    @Test
     fun `a lyric section heard over its grid is lit with the pass heard`() {
         val heard = (0..5).map { lane.litSungOf(it) }
         assertEquals(listOf(null, null, LitSung(0, 1), LitSung(0, 1), LitSung(0, 2), LitSung(0, 2)), heard)

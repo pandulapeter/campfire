@@ -867,6 +867,12 @@
     <string name="backing_bars_style">Stile delle sue battute</string>
     <string name="backing_add">Aggiungi base</string>
     <string name="backing_add_to">Aggiungi base a %1$s</string>
+    <string name="backing_play_over">Suona sulle battute di %1$s</string>
+    <string name="backing_new_bars">Nuove battute dagli accordi di questa parte</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">%1$s accordo diverso</item>
+        <item quantity="other">%1$s accordi diversi</item>
+    </plurals>
     <string name="backing_add_everywhere">Aggiungi base a ogni sezione</string>
     <string name="backing_hidden">Non mostrata nella canzone</string>
     <string name="backing_hidden_note">Battute nascoste, suonate solo sotto le parti suonate su di esse</string>

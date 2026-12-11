@@ -867,6 +867,12 @@
     <string name="backing_bars_style">Stijl van zijn maten</string>
     <string name="backing_add">Begeleiding toevoegen</string>
     <string name="backing_add_to">Begeleiding toevoegen aan %1$s</string>
+    <string name="backing_play_over">Over de maten van %1$s spelen</string>
+    <string name="backing_new_bars">Nieuwe maten van de akkoorden van dit deel</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">%1$s akkoord wijkt af</item>
+        <item quantity="other">%1$s akkoorden wijken af</item>
+    </plurals>
     <string name="backing_add_everywhere">Begeleiding toevoegen aan elke sectie</string>
     <string name="backing_hidden">Niet getoond in het lied</string>
     <string name="backing_hidden_note">Verborgen maten, alleen te horen onder de delen die erover worden gespeeld</string>

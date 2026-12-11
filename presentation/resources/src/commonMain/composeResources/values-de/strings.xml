@@ -867,6 +867,12 @@
     <string name="backing_bars_style">Stil seiner Takte</string>
     <string name="backing_add">Begleitung hinzufügen</string>
     <string name="backing_add_to">Begleitung zu %1$s hinzufügen</string>
+    <string name="backing_play_over">Über die Takte von %1$s spielen</string>
+    <string name="backing_new_bars">Neue Takte aus den Akkorden dieses Teils</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">%1$s Akkord weicht ab</item>
+        <item quantity="other">%1$s Akkorde weichen ab</item>
+    </plurals>
     <string name="backing_add_everywhere">Begleitung zu jedem Abschnitt hinzufügen</string>
     <string name="backing_hidden">Im Lied nicht angezeigt</string>
     <string name="backing_hidden_note">Verborgene Takte, nur unter den Teilen zu hören, die darüber gespielt werden</string>

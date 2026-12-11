@@ -65,9 +65,11 @@ workbench's `VisualSongHost`.
   the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`, `:libs:chordpro`'s `ChordProAddedBacking`): over
   a grid already holding its chords, else a hidden grid of them made for it (named as the pane heads the part, numbered
   where that name would bind another part), which every other part of the same chords playing nothing is played over
-  too; no style line. The chip turns into the play button and the style chip in place, no sheet opening, nothing
+  too; no style line. Where the song holds bars its chords come close to (`similarGrids`), the chip opens a dropdown
+  instead (`ui/chart`'s `AddBackingMenu`): "Play over the bars of Verse" for each, closest first, how many chords differ
+  under it, then New bars, so a part a chord off reuses bars rather than copying them. The chip turns into the play button and the style chip in place, no sheet opening, nothing
   playing, and the part holds still on the screen as the grid comes in above it (`PartJumps.holdStill`). The part's
-  sheet offers the same. Breadcrumbs: `Visual backing added: new bars` / `shared bars` with the parts played over them,
+  sheet offers the same. Breadcrumbs: `Visual backing added: new bars` / `shared bars` with the parts played over them, `similar bars`,
   `Visual backing not added: <reason>`.
 - **The backing is followed as song details follows it** (`songView`'s `BackingFollower`, provided by `VisualSongHost`
   over `visualGridBackingOf`), however it was started: the part heard shows stop and its pill fills, the chord and the

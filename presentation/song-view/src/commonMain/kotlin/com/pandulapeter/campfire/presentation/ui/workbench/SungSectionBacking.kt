@@ -67,11 +67,17 @@ internal fun SungSectionBacking(
 /**
  * [text] with [lyric] sung over [choice], or over nothing where that is null ([ChordProSungSections.withoutBacking], which
  * writes `none` where a hidden grid's label would bind it otherwise); a grid its chords match written with no `times`, so
- * it plays as many passes as the match needs, any other with the `times` its directive wrote ([times], none where null),
- * the style its directive named kept.
+ * it plays as many passes as the match needs, one they come close to, for a part playing nothing yet, with the passes
+ * coming closest, any other with the `times` its directive wrote ([times], none where null), the style its directive
+ * named kept.
  */
 private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?, times: Int?) = if (choice == null) {
     ChordProSungSections.withoutBacking(text, lyric.section)
 } else {
-    ChordProSungSections.withSungOver(text, lyric.section, choice.name, lyric.sungOver?.styleName, if (choice.matchingTimes != null) null else times)
+    val written = when {
+        choice.matchingTimes != null -> null
+        choice.closestTimes != null && lyric.grid == null -> choice.closestTimes.takeIf { it > 1 }
+        else -> times
+    }
+    ChordProSungSections.withSungOver(text, lyric.section, choice.name, lyric.sungOver?.styleName, written)
 }

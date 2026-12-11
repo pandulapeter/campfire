@@ -907,6 +907,13 @@
     <string name="backing_bars_style">Styl jejích taktů</string>
     <string name="backing_add">Přidat doprovod</string>
     <string name="backing_add_to">Přidat doprovod: %1$s</string>
+    <string name="backing_play_over">Hrát na takty části %1$s</string>
+    <string name="backing_new_bars">Nové takty z akordů této části</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">Liší se %1$s akord</item>
+        <item quantity="few">Liší se %1$s akordy</item>
+        <item quantity="other">Liší se %1$s akordů</item>
+    </plurals>
     <string name="backing_add_everywhere">Přidat doprovod ke každé části</string>
     <string name="backing_hidden">V písni se nezobrazuje</string>
     <string name="backing_hidden_note">Skryté takty, zní jen pod částmi, které se na ně hrají</string>

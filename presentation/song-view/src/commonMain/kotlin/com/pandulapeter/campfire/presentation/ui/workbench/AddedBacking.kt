@@ -42,6 +42,20 @@ internal fun LaneEdits.backingAdded(section: Int, label: String): Int {
 }
 
 /**
+ * The draft with the lyric section [section] played over the bars of the grid at [environment], which its chords come
+ * close to (`ChordProAddedBacking.withSimilarBars`), one undo step of the editor's field; nothing is written before it,
+ * so the part stays where it stands.
+ */
+internal fun LaneEdits.similarBarsTaken(section: Int, environment: Int) {
+    changeText { current ->
+        when (val addition = ChordProAddedBacking.withSimilarBars(current, section, environment)) {
+            is BackingAddition.Written -> addition.text.also { println("Visual backing added: similar bars") }
+            is BackingAddition.Refused -> current.also { println("Visual backing not added: ${addition.reason.breadcrumb}") }
+        }
+    }
+}
+
+/**
  * [text] with every lyric section holding chords that plays nothing given backing as [withBackingAdded] gives it, each
  * grid written labelled by [labels] the section's place among the lyric sections that are no recall; [text] itself where
  * nothing was written. The editor's Add backing to every section.

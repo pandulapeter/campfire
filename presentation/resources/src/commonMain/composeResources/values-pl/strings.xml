@@ -902,6 +902,13 @@
     <string name="backing_bars_style">Styl jej taktów</string>
     <string name="backing_add">Dodaj podkład</string>
     <string name="backing_add_to">Dodaj podkład: %1$s</string>
+    <string name="backing_play_over">Graj na taktach części %1$s</string>
+    <string name="backing_new_bars">Nowe takty z akordów tej części</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">Różni się %1$s akord</item>
+        <item quantity="few">Różnią się %1$s akordy</item>
+        <item quantity="other">Różni się %1$s akordów</item>
+    </plurals>
     <string name="backing_add_everywhere">Dodaj podkład do każdej sekcji</string>
     <string name="backing_hidden">Niewidoczna w piosence</string>
     <string name="backing_hidden_note">Ukryte takty, słychać je tylko pod częściami na nich granymi</string>

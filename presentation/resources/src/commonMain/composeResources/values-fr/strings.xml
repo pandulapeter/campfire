@@ -870,6 +870,12 @@
     <string name="backing_bars_style">Style de ses mesures</string>
     <string name="backing_add">Ajouter un accompagnement</string>
     <string name="backing_add_to">Ajouter un accompagnement à %1$s</string>
+    <string name="backing_play_over">Jouer sur les mesures de %1$s</string>
+    <string name="backing_new_bars">Nouvelles mesures avec les accords de cette partie</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">%1$s accord diffère</item>
+        <item quantity="other">%1$s accords diffèrent</item>
+    </plurals>
     <string name="backing_add_everywhere">Ajouter un accompagnement à chaque section</string>
     <string name="backing_hidden">Non affichée dans la chanson</string>
     <string name="backing_hidden_note">Mesures masquées, jouées seulement sous les parties jouées dessus</string>

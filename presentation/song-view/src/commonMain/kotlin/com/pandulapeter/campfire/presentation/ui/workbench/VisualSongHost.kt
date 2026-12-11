@@ -261,11 +261,15 @@ private fun rememberVisualSongActions(
                 println("Backing suggestion taken: ${currentParts.suggestions.firstOrNull { it.environment == environment }?.sections?.size} parts")
                 edits.changeText { current -> ChordProSungSuggestions.withSuggestionTaken(current, environment) }
             },
-            onBackingAdded = { block, section, label ->
-                // A grid written for it lands above it: the part keeps its place on the screen as the grid comes in.
-                val top = jumps.topOf(PartJump.Lyrics(block))
-                val inserted = edits.backingAdded(section, label)
-                if (top != null && inserted != 0) scope.launch { jumps.holdStill(PartJump.Lyrics(block + inserted), top) }
+            onBackingAdded = { block, section, label, similar ->
+                if (similar != null) {
+                    edits.similarBarsTaken(section, similar)
+                } else {
+                    // A grid written for it lands above it: the part keeps its place on the screen as the grid comes in.
+                    val top = jumps.topOf(PartJump.Lyrics(block))
+                    val inserted = edits.backingAdded(section, label)
+                    if (top != null && inserted != 0) scope.launch { jumps.holdStill(PartJump.Lyrics(block + inserted), top) }
+                }
             },
             onBarsAdded = { label -> edits.barsAdded(label, hasGrid = currentLane != null) },
             onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, "Visual section added") },

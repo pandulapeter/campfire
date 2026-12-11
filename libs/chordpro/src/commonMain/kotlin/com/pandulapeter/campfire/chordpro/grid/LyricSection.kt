@@ -32,6 +32,8 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   ([PlayableGrid.pass]), are
  *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, in the order the
  *   file writes them, each with the fewest passes it must play.
+ * @param similarGrids The song's grids a name finds that come close to [lines]' chords without matching them ([SimilarGrids]), the
+ *   closest first: what Add backing offers beside new bars, so that a part a chord or two off plays bars the song has.
  * @param gridsBefore How many of the song's grids are written before it, which places it among them in the song's order.
  * @param block Where it stands among the top-level blocks of the song `ChordProParser.parse` reads of the text: its first
  *   piece, or the recall: what a viewer names it by as it names the song's sections.
@@ -48,6 +50,7 @@ public data class LyricSection(
     val times: Int,
     val isMatched: Boolean,
     val matchingGrids: List<MatchingGrid>,
+    val similarGrids: List<SimilarGrid>,
     val gridsBefore: Int,
     val block: Int,
 )

@@ -911,6 +911,13 @@
     <string name="backing_bars_style">Стиль її тактів</string>
     <string name="backing_add">Додати акомпанемент</string>
     <string name="backing_add_to">Додати акомпанемент: %1$s</string>
+    <string name="backing_play_over">Грати на такти частини %1$s</string>
+    <string name="backing_new_bars">Нові такти з акордів цієї частини</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">Відрізняється %1$s акорд</item>
+        <item quantity="few">Відрізняються %1$s акорди</item>
+        <item quantity="other">Відрізняються %1$s акордів</item>
+    </plurals>
     <string name="backing_add_everywhere">Додати акомпанемент до кожної частини</string>
     <string name="backing_hidden">Не показано в пісні</string>
     <string name="backing_hidden_note">Приховані такти, звучать лише під частинами, що на них граються</string>

@@ -53,8 +53,9 @@ public object ChordProSungSections {
     }
 
     /**
-     * The lyric sections of [reading]; [withMatchingGrids] works out [LyricSection.matchingGrids] (every grid tried
-     * against every section, only for the choices a sheet offers), left empty otherwise.
+     * The lyric sections of [reading]; [withMatchingGrids] works out [LyricSection.matchingGrids] and
+     * [LyricSection.similarGrids] (every grid tried against every section, only for the choices a sheet offers), left
+     * empty otherwise.
      */
     private fun sectionsOf(reading: Reading, withMatchingGrids: Boolean): List<LyricSection> {
         val song = reading.song
@@ -62,6 +63,8 @@ public object ChordProSungSections {
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
         val seenGrids = mutableSetOf<Int>()
         val sections = mutableListOf<LyricSection>()
+        // Bars are offered as similar only where a directive can name them.
+        val namedGrids by lazy { finder.grids.filter { grid -> finder.names[grid.environment]?.let(finder::named)?.environment == grid.environment } }
         fun add(index: Int, block: Int, pieces: List<ChordProBlock.Section>, label: String?, isRecall: Boolean) {
             val lines = pieces.flatMap { it.lines }
             if (lines.none { it is ChordProLine.Lyrics } || lines.any { it is ChordProLine.Grid }) return
@@ -73,19 +76,26 @@ public object ChordProSungSections {
             } else {
                 emptyList()
             }
+            val chordLines = ChordProChartFromChords.chordLinesOf(lines)
+            val similarGrids = if (withMatchingGrids) {
+                SimilarGrids.of(namedGrids, chordLines, matching = matchingGrids.mapTo(mutableSetOf()) { it.environment })
+            } else {
+                emptyList()
+            }
             val times = sungOver?.times ?: played?.let { ChordProPlays.matchingTimesOf(it, lines) } ?: 1
             sections += LyricSection(
                 section = index,
                 type = if (isRecall) SectionType.Chorus else pieces.first().type,
                 label = label,
                 isRecall = isRecall,
-                lines = ChordProChartFromChords.chordLinesOf(lines),
+                lines = chordLines,
                 sungOver = sungOver,
                 isNone = reading.groups[index].directive?.isNone == true,
                 grid = grid,
                 times = times,
                 isMatched = played != null && ChordProSungBars.matches(lines, played.passesPlayed(times)),
                 matchingGrids = matchingGrids,
+                similarGrids = similarGrids,
                 gridsBefore = seenGrids.size,
                 block = block,
             )

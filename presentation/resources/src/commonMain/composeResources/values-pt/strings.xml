@@ -868,6 +868,12 @@
     <string name="backing_bars_style">Estilo dos seus compassos</string>
     <string name="backing_add">Adicionar base</string>
     <string name="backing_add_to">Adicionar base a %1$s</string>
+    <string name="backing_play_over">Tocar sobre os compassos de %1$s</string>
+    <string name="backing_new_bars">Compassos novos com os acordes desta parte</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">%1$s acorde diferente</item>
+        <item quantity="other">%1$s acordes diferentes</item>
+    </plurals>
     <string name="backing_add_everywhere">Adicionar base a cada parte</string>
     <string name="backing_hidden">Não aparece na música</string>
     <string name="backing_hidden_note">Compassos ocultos, tocados só sob as partes tocadas sobre eles</string>

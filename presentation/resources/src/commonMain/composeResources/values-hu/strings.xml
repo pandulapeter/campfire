@@ -867,6 +867,12 @@
     <string name="backing_bars_style">Az ütemei stílusa</string>
     <string name="backing_add">Kíséret hozzáadása</string>
     <string name="backing_add_to">Kíséret hozzáadása: %1$s</string>
+    <string name="backing_play_over">Kísérjék %1$s ütemei</string>
+    <string name="backing_new_bars">Új ütemek ennek a résznek az akkordjaiból</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">%1$s akkord eltér</item>
+        <item quantity="other">%1$s akkord eltér</item>
+    </plurals>
     <string name="backing_add_everywhere">Kíséret minden részhez</string>
     <string name="backing_hidden">Nem látszik a dalban</string>
     <string name="backing_hidden_note">Rejtett ütemek, csak az általuk kísért részek alatt szólnak</string>

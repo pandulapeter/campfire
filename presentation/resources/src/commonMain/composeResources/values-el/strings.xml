@@ -867,6 +867,12 @@
     <string name="backing_bars_style">Στιλ των μέτρων του</string>
     <string name="backing_add">Προσθήκη συνοδείας</string>
     <string name="backing_add_to">Προσθήκη συνοδείας: %1$s</string>
+    <string name="backing_play_over">Παίξιμο πάνω στα μέτρα του %1$s</string>
+    <string name="backing_new_bars">Νέα μέτρα από τις συγχορδίες αυτού του μέρους</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">Διαφέρει %1$s συγχορδία</item>
+        <item quantity="other">Διαφέρουν %1$s συγχορδίες</item>
+    </plurals>
     <string name="backing_add_everywhere">Προσθήκη συνοδείας σε κάθε ενότητα</string>
     <string name="backing_hidden">Δεν εμφανίζεται στο τραγούδι</string>
     <string name="backing_hidden_note">Κρυφά μέτρα, ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους</string>

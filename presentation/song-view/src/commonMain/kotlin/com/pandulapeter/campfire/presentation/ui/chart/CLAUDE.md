@@ -49,7 +49,7 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
 - **A song's sections** (the editor's Visual pane) are drawn and edited by `ui/visual`, which reuses the lane's section
   for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):
   Played over (No backing, writing `none` where a hidden grid's label would bind the part otherwise, then the grids a
-  name finds, matching ones first and marked, `sungChoicesOf`), Times and Style while sung over one, Add backing where
+  name finds, matching ones first and marked, then close ones saying how many chords differ, `sungChoicesOf`), Times and Style while sung over one, Add backing where
   it has chords and plays nothing (`ui/visual`'s rules). Its parts are `SongPart`s (`songPartsOf`), named as the song
   view names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
   words), lit with the pass heard (`litSungOf`). An edit the chart offers rather than makes is a `SuggestionRow` (a

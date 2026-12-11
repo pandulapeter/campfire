@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 /** What Add backing wrote ([ChordProAddedBacking]), or why it wrote nothing. */
 public sealed interface BackingAddition {
 
-    /** The [text] written: [newGrids] hidden grids written (none where a grid the song holds matched), [parts] sections played over them. */
+    /** The [text] written: [newGrids] hidden grids written (none where a grid the song holds was used), [parts] sections played over them. */
     public data class Written(val text: String, val newGrids: Int, val parts: Int) : BackingAddition
 
     /** Nothing written, for [reason]. */
@@ -25,5 +25,6 @@ public sealed interface BackingAddition {
         ALREADY_BACKED("already backed"),
         NO_FREE_NAME("no free name"),
         NOTHING_TO_BACK("nothing to back"),
+        NOT_SIMILAR("bars no longer similar"),
     }
 }

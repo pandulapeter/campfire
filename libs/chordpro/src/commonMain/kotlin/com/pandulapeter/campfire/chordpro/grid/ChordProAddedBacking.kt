@@ -31,16 +31,33 @@ public object ChordProAddedBacking {
         if (lyric.lines.isEmpty()) return BackingAddition.Refused(BackingAddition.Reason.NO_CHORDS)
         if (lyric.grid != null) return BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED)
         val names = ChordProSungSections.gridNamesOf(text)
-        lyric.matchingGrids.firstNotNullOfOrNull { names[it.environment] }?.let { name ->
-            val styleName = ChordProParser.readAsWritten(text).groups.getOrNull(section)?.styleName
-            return BackingAddition.Written(ChordProSungSections.withSungOver(text, section, name, styleName, times = null), newGrids = 0, parts = 1)
-        }
+        lyric.matchingGrids.firstNotNullOfOrNull { names[it.environment] }?.let { name -> return sungOver(text, section, name, times = null) }
         val sung = ChordProOwnGrids.sharingChordsWith(sections, lyric).filter { index -> index == section || sections.none { it.section == index && it.isNone } }
         val grid = ChordProChartFromChords.sectionOf(label, lyric.lines, beatsPerBar)
         val written = labelsOf(label).firstNotNullOfOrNull { candidate ->
             ChordProOwnGrids.withOwnGrids(text, listOf(OwnGrid(grid.copy(label = candidate), sung))).takeUnless { capturesOthers(sections, it, sung) }
         } ?: return BackingAddition.Refused(BackingAddition.Reason.NO_FREE_NAME)
         return BackingAddition.Written(written, newGrids = 1, parts = sung.size)
+    }
+
+    /**
+     * [text] with the lyric section [section] given the bars of a grid its chords come close to
+     * ([LyricSection.similarGrids], by [environment]) rather than new ones: played over it as many passes as come closest
+     * (none written where one), or why not. Only that section: the others of its chords are its own to decide.
+     */
+    public fun withSimilarBars(text: String, section: Int, environment: Int): BackingAddition {
+        val lyric = ChordProSungSections.sectionsOf(text).firstOrNull { it.section == section && !it.isRecall }
+            ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_A_LYRIC_SECTION)
+        if (lyric.grid != null) return BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED)
+        val similar = lyric.similarGrids.firstOrNull { it.environment == environment }
+        val name = similar?.let { ChordProSungSections.gridNamesOf(text)[it.environment] } ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_SIMILAR)
+        return sungOver(text, section, name, times = similar.times.takeIf { it > 1 })
+    }
+
+    /** [text] with [section] played over the grid [name] finds, [times] passes, the style it names kept: one part, no grid. */
+    private fun sungOver(text: String, section: Int, name: String, times: Int?): BackingAddition.Written {
+        val styleName = ChordProParser.readAsWritten(text).groups.getOrNull(section)?.styleName
+        return BackingAddition.Written(ChordProSungSections.withSungOver(text, section, name, styleName, times), newGrids = 0, parts = 1)
     }
 
     /**

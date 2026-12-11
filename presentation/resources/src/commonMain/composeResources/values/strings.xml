@@ -872,6 +872,12 @@
     <string name="backing_bars_style">Style of its bars</string>
     <string name="backing_add">Add backing</string>
     <string name="backing_add_to">Add backing to %1$s</string>
+    <string name="backing_play_over">Play over the bars of %1$s</string>
+    <string name="backing_new_bars">New bars from this part’s chords</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">%1$s chord differs</item>
+        <item quantity="other">%1$s chords differ</item>
+    </plurals>
     <string name="backing_add_everywhere">Add backing to every section</string>
     <string name="backing_hidden">Not shown in the song</string>
     <string name="backing_hidden_note">Hidden bars, heard only under the parts played over them</string>

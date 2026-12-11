@@ -911,6 +911,13 @@
     <string name="backing_bars_style">Stilul măsurilor sale</string>
     <string name="backing_add">Adaugă acompaniament</string>
     <string name="backing_add_to">Adaugă acompaniament la %1$s</string>
+    <string name="backing_play_over">Acompaniază cu măsurile din %1$s</string>
+    <string name="backing_new_bars">Măsuri noi din acordurile acestei părți</string>
+    <plurals name="backing_sung_similar">
+        <item quantity="one">Diferă %1$s acord</item>
+        <item quantity="few">Diferă %1$s acorduri</item>
+        <item quantity="other">Diferă %1$s de acorduri</item>
+    </plurals>
     <string name="backing_add_everywhere">Adaugă acompaniament la fiecare secțiune</string>
     <string name="backing_hidden">Nu apare în cântec</string>
     <string name="backing_hidden_note">Măsuri ascunse, se aud doar sub părțile acompaniate de ele</string>
