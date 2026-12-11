@@ -24,8 +24,8 @@ data class SongGroove(val name: String, val title: String)
 /**
  * The grooves the song [text] holds besides the song's own, of [timeSignature]'s meter, by title: each block it defines,
  * and each built-in ([builtIns]) a section names by its id alone, titled as the groove sheet opens its copy
- * ([SongBackingText.builtInCopiesOf]: apart from a block of the built-in's name). What a section's groove chip offers on
- * song details, under the song's own: the song's file is where its grooves live, so nothing of the library is listed.
+ * ([SongBackingText.builtInCopiesOf]: apart from a block of the built-in's name). What a part's groove chip offers on
+ * the editor's Visual pane, under the song's own: the song's file is where its grooves live, so nothing of the library is listed.
  */
 fun songGroovesOf(text: String, builtIns: List<Pair<String, BackingStyle>>, timeSignature: TimeSignature): List<SongGroove> {
     val reading = BackingDraftReading(text)

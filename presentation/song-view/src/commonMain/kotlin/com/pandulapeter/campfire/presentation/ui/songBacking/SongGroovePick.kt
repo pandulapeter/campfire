@@ -20,8 +20,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 /**
  * The grooves sheet of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, or a lyric
  * section sung over a grid), which plays [groove] in [timeSignature], the song's [text] being played as [playback] (what
- * its groove sheet plays it at). [partName] is the heading's name as the page shows it, which titles the sheet; null where
- * the sheet was opened from no heading that names it, which then takes the part's label from the text ([sectionLabelOf]).
+ * its groove sheet plays it at).
  */
 @Immutable
 data class SongGroovePick(
@@ -32,7 +31,6 @@ data class SongGroovePick(
     val timeSignature: TimeSignature,
     val playback: SongPlayback,
     val gridGroove: SongGridGroove?,
-    val partName: String? = null,
 )
 
 /**
@@ -56,10 +54,10 @@ private fun SongGridBacking.timeSignatureAt(place: BackingPlace): TimeSignature 
 
 /**
  * The grooves sheet of the section at [place] of the song [fileName], whose [text] these grids were read from, played as
- * [playback], named [partName] as its heading shows it; null where the section plays nothing.
+ * [playback]; null where the section plays nothing.
  */
-fun SongGridBacking.pickOf(fileName: String, text: String, place: BackingPlace, playback: SongPlayback, partName: String? = null): SongGroovePick? {
+fun SongGridBacking.pickOf(fileName: String, text: String, place: BackingPlace, playback: SongPlayback): SongGroovePick? {
     val groove = grooveAt(place) ?: return null
     val gridGroove = (place as? BackingPlace.Sung)?.let { gridGrooveOfSung(it.ordinal) }
-    return SongGroovePick(fileName, text, place, groove, timeSignatureAt(place), playback, gridGroove, partName)
+    return SongGroovePick(fileName, text, place, groove, timeSignatureAt(place), playback, gridGroove)
 }

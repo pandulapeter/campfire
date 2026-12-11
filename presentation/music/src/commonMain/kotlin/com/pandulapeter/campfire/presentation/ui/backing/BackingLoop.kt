@@ -44,7 +44,7 @@ import kotlinx.coroutines.ensureActive
  *
  * @param tempo The tempo the song opens at on this device where it is not the file's, null where it is: every later
  *   tempo of the song keeps its ratio to the file's opening one, as the click plays them (`ui/playing`'s `withTempo`).
- * @param onlyGroove The one groove whose plays the loop is made of, null for every play: song details' groove sheet
+ * @param onlyGroove The one groove whose plays the loop is made of, null for every play: a song's groove sheet
  *   loops only what it edits, so that an edit is heard again within a few bars rather than after the whole song.
  */
 data class BackingSource(

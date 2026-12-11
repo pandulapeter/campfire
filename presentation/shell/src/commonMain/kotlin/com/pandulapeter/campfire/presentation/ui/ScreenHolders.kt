@@ -192,7 +192,6 @@ internal fun CampfireViewModel.songDetailsHolders() = SongDetailsHolders(
     userPreferences = userPreferences,
     openTunerSheet = this::openTunerSheet,
     backingGrooves = backingGrooves,
-    songSectionGrooves = songSectionGrooves,
 )
 
 /** The holders the export screen takes. */

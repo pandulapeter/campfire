@@ -138,18 +138,6 @@ class BackingPlayer(
     /** Whether [trackMix] reaches the backing that plays ([start]'s `isTrackMixed`), kept as [isPlayedOnce] is. */
     private var isTrackMixed = true
 
-    /**
-     * Whether the next loop handed the engine comes in at the next bar line rather than the next beat ([takeOver]);
-     * cleared by the first loop handed it.
-     */
-    private var isMovedAtBarLine = false
-
-    /**
-     * Whether the beats heard are still the loop [takeOver] took over, not the one handed the engine from the next bar
-     * line: until then they name bars of another loop, so [heardBeat] stays null.
-     */
-    private var isAwaitingTakeOver = false
-
     /** The engine's count of loops played once that reached their end, as far as this player has dealt with them. */
     private var accompanimentEndsSeen = metronome.accompanimentEnds.value
 
@@ -188,26 +176,6 @@ class BackingPlayer(
         val loop = _loop.value ?: return
         println("Backing moved to another bar")
         metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = true)
-    }
-
-    /**
-     * Makes the backing that plays the groove editor's that takes it over (a song's groove sheet opened over the song's
-     * backing): the next source it is handed plays from the next bar line at its first bar, looped, its [trackMix] heard,
-     * with no count-in, the clicks then its own layer, which its Stop stops; [heardBeat] is null until that loop is heard.
-     * Nothing while none is on the engine: one still being arranged has nothing to go on from.
-     */
-    fun takeOver() {
-        if (!isOnEngine) return
-        println("Backing taken over")
-        startBar = 0
-        isPlayedOnce = false
-        isTrackMixed = true
-        // A song's backing that joined the song's playing click would otherwise leave that click playing after the
-        // sheet's Stop, with the dock covered and nothing to stop it.
-        hasJoinedClick = false
-        isMovedAtBarLine = true
-        isAwaitingTakeOver = true
-        _heardBeat.value = null
     }
 
     /**
@@ -285,8 +253,6 @@ class BackingPlayer(
         startBar = 0
         isPlayedOnce = false
         isTrackMixed = true
-        isMovedAtBarLine = false
-        isAwaitingTakeOver = false
         _heardBeat.value = null
         requests.value = null
     }
@@ -322,13 +288,9 @@ class BackingPlayer(
             return
         }
         val loop = arranged.copy(accompaniment = arranged.mixedBy(mixer.value, heardTrackMix(_trackMix.value)))
-        val isMovedAtBarLine = isMovedAtBarLine
-        // Cleared by whichever loop reaches the engine first, a start from silence too, so that no later edit jumps the
-        // loop back to its first bar at a bar line.
-        this.isMovedAtBarLine = false
         if (isOnEngine) {
             _loop.value = loop
-            metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = isMovedAtBarLine)
+            metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = false)
             return
         }
         // A click already playing counted the player in and goes on sounding; the backing comes in on its next bar. From
@@ -401,11 +363,6 @@ class BackingPlayer(
     private fun startFollowingBeats() = scope.launch {
         metronome.beats.collect { beat ->
             if (endIfPlayedOut()) return@collect
-            if (isAwaitingTakeOver) {
-                // The beats are the song's until the sheet's loop, waiting for its bar line, is heard.
-                if (isMovedAtBarLine || (metronome.playback.value as? MetronomePlayback.Playing)?.pendingPattern != null) return@collect
-                isAwaitingTakeOver = false
-            }
             if (isOnEngine && !beat.isSubdivision) _heardBeat.value = beat
         }
     }

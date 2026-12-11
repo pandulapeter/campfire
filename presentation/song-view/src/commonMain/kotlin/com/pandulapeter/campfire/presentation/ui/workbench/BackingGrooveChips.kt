@@ -70,7 +70,7 @@ import org.jetbrains.compose.resources.painterResource
  * one: the song's first, then each groove a section plays, the one picked being the groove the step grid edits and the
  * saves act on ([BackingSession.edit]). Each carries its own name and `*` while it differs from the version it was picked
  * or saved as (none for a song's own grooves, [isSongs], which have no saved version), and the one heard is marked while
- * the loop plays. A chip coming or going slides in or out of the row. Where [onNewGroove] is given (song details' groove
+ * the loop plays. A chip coming or going slides in or out of the row. Where [onNewGroove] is given (a song's groove
  * sheet) the row is always shown, even with one groove, and ends in a New groove chip.
  */
 @Composable
@@ -135,7 +135,7 @@ internal fun BackingGrooveChips(
 }
 
 /**
- * The chip ending a row of a song's grooves (song details' groove sheet, the Visual page's head): New groove, from the
+ * The chip ending a row of a song's grooves (a song's groove sheet, the Visual page's head): New groove, from the
  * start-from picker.
  */
 @Composable

@@ -142,8 +142,7 @@ fun SongDetailsScreen(
     val setlistSlots = rememberSetlistSlots(setlist, songs)
     val shouldShowChords = userPreferences?.areChordsEnabled != false
     val tools = songDetailsToolsOf(userPreferences, isImportPreview)
-    val backingControls = rememberSongBackingControls(holders, tools.isBackingEnabled, isReadOnly, destination, readFileName = currentSong?.fileName)
-    SongDetailsGrooveSheets(backingControls, holders, songs)
+    val backingControls = rememberSongBackingControls(holders, tools.isBackingEnabled, destination, readFileName = currentSong?.fileName)
     val chordDiagrams = rememberChordDiagrams(userPreferences = userPreferences, isTunerInCard = tools.isTunerInCard)
     val isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true
     val openCurrentSongInfo = rememberOpenSongInfo(
@@ -158,7 +157,7 @@ fun SongDetailsScreen(
     val dock = rememberSongDock(userPreferences, chordDiagrams, hasPagerBar = hasPagerControls, isImportPreview = isImportPreview, canPlayBacking = backingControls != null, contentPadding = contentPadding, targetPage = pagerState.targetPage, songKeyOf = { page -> songs.getOrNull(page)?.fileName }, songText = songs.getOrNull(pagerState.targetPage)?.let { songTexts[it.fileName] }, dockFacts = holders.songTextStore.dockFacts, tuner = remember(holders.openTunerSheet) { DockTuner(onClick = holders.openTunerSheet, isOpen = { visibleDialog is DialogType.Tuner }) }.takeIf { tools.isTunerInCard })
     // The side panel covers the end inset for what stands beside it, which keeps only what of it is still its own.
     val songPadding = remember(contentPadding, dock) { PaddingBesidePanel(contentPadding) { dock.panelWidth } }
-    val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull(), isGrooveSheetOpen = backingControls?.grooveSheet != null)
+    val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull())
     val steps = rememberSongDetailsSteps(
         pagerState = pagerState,
         songs = songs,

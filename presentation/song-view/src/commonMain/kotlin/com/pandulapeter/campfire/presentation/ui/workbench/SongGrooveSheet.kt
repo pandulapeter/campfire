@@ -47,12 +47,11 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 
 /**
- * Song details' groove sheet: the groove a song's [editing] edits, over the song's own grids, and nothing else of the
+ * The song editor's groove sheet, which its Visual pane opens: the groove a song's [editing] edits, over the song's own grids, and nothing else of the
  * song, titled by the groove's name alone (a song's groove has no saved version to differ from, so there is no `*`; the automatic style, which
  * has none, is the song's groove), which a press renames wherever the song names it ([GrooveNameSheet],
- * [SongGrooveEditing.rename]), the song named under it ([subtitle]), Remove in its header taking the groove out of the song
- * ([BackingSession.remove], one undo step; not offered for the automatic style), and where [canSaveAsNew] (the song
- * editor's) Save groove as new… before it, keeping the groove as a library groove ([BackingGrooves.saveAsNew], the song
+ * [SongGrooveEditing.rename]), Remove in its header taking the groove out of the song
+ * ([BackingSession.remove], one undo step; not offered for the automatic style), and Save groove as new… before it, keeping the groove as a library groove ([BackingGrooves.saveAsNew], the song
  * untouched; not for the automatic style either). Pinned under its header, the workbench's transport
  * ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the groove part alone ([BackingEditedGroove], no heading of its own): the song's grooves as chips
@@ -66,8 +65,6 @@ fun SongGrooveSheet(
     editing: SongGrooveEditing,
     grooves: BackingGrooves,
     controller: MetronomeController,
-    subtitle: String,
-    canSaveAsNew: Boolean,
     onDismiss: () -> Unit,
 ) {
     val session = editing.session
@@ -80,7 +77,6 @@ fun SongGrooveSheet(
     val renameLabel = stringResource(Res.string.rename_groove)
     CampfireBottomSheet(
         title = name ?: stringResource(Res.string.backing_songs_groove),
-        subtitle = subtitle,
         keyShortcut = KeyShortcut.PLAY to session::toggle,
         // The automatic style has no groove to name.
         titleEdit = name?.let { TitleEdit(label = renameLabel, onClick = { renamed = it }) },
@@ -88,7 +84,7 @@ fun SongGrooveSheet(
         // Remove does: closing would write the removal before Undo could take it back.
         actions = name?.let { removed ->
             {
-                if (canSaveAsNew) SaveGrooveAsNewButton(onClick = { grooves.saveAsNew(from = session) })
+                SaveGrooveAsNewButton(onClick = { grooves.saveAsNew(from = session) })
                 SheetRemoveButton(onRemove = { session.remove(removed) }, close = {})
             }
         },
@@ -131,7 +127,6 @@ fun SongGrooveSheet(
                 editedGroove = editedGroove,
                 grooves = grooves,
                 controller = controller,
-                subtitle = subtitle,
                 contentPadding = contentPadding,
             )
         }
@@ -146,7 +141,6 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
     editedGroove: String?,
     grooves: BackingGrooves,
     controller: MetronomeController,
-    subtitle: String,
     contentPadding: PaddingValues,
 ) {
     val session = editing.session
@@ -194,7 +188,7 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
                     session = session,
                     timeSignature = editing.target.timeSignature,
                     grooves = grooves,
-                    subtitle = subtitle,
+                    subtitle = "",
                     edits = edits,
                 )
             },
@@ -208,7 +202,7 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
         GrooveStartSheet(
             grooves = grooves,
             timeSignature = editing.target.timeSignature,
-            subtitle = subtitle,
+            subtitle = "",
             onPicked = { choice, tab -> editing.create(GrooveStart.StartingPoint(choice, tab)) },
             onBlank = { name -> editing.create(GrooveStart.Blank(name)) },
             onDismiss = { isNewGroovePicked = false },

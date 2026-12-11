@@ -230,7 +230,7 @@ private fun SectionHeading(
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
     val backingPlace = section.headedBackingPlace()
-    // Grids headed by rows of their own (headedGrids) take the chips over while the section is open; folded, its heading
+    // Grids headed by rows of their own (headedGrids) take the play chip over while the section is open; folded, its heading
     // keeps play alone, from its first grid, so that it is still played. Its name fills with all of its grids' bars.
     val isGridsHeaded = section.headedGrids() != null
     val controlsPlace = backingPlace.takeUnless { isGridsHeaded && hasBody }
@@ -243,8 +243,6 @@ private fun SectionHeading(
             style = style,
             headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
             backingPlace = controlsPlace,
-            backingName = wholeLabel,
-            hasGrooveChip = !isGridsHeaded,
         ) {
             FoldToggleRow(
                 kind = wholeSectionKind,
@@ -272,7 +270,6 @@ private fun SectionHeading(
             chevronSize = chevronSize,
             backingPlace = backingPlace,
             controlsPlace = controlsPlace,
-            hasGrooveChip = !isGridsHeaded,
         )
 
         else -> HeadingWithPartPicker(
@@ -280,8 +277,6 @@ private fun SectionHeading(
             style = style,
             headingOverhang = HEADER_HORIZONTAL_PADDING,
             backingPlace = controlsPlace,
-            backingName = header.takeIf { it != UNNAMED_SECTION_HEADER },
-            hasGrooveChip = !isGridsHeaded,
         ) {
             SectionHeaderPill(
                 header = header,
@@ -336,7 +331,6 @@ private fun SectionRun(
             style = headerStyle,
             headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
             backingPlace = gridEnvironment?.let { BackingPlace.Grids(listOf(it)) },
-            backingName = runLabel,
         ) {
             FoldToggleRow(
                 kind = kind,
@@ -421,8 +415,8 @@ private fun SectionRun(
 /**
  * The title row of a section drawn on a card, which folds the section where it has anything to fold ([toggle]), pressed
  * as [FoldGestures] says. It is as wide as the card and pressed as a whole, with the chevron at its far end, since a
- * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name ([controlsPlace],
- * [hasGrooveChip]), as they stand beside every heading; the row keeps their height with or without them, so that they
+ * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name ([controlsPlace]),
+ * as they stand beside every heading; the row keeps their height with or without them, so that they
  * never make the card taller, and shows how far it has played as a header pill does ([sectionProgress]).
  */
 @Composable
@@ -434,7 +428,6 @@ private fun CardTitleRow(
     chevronSize: Dp,
     backingPlace: BackingPlace?,
     controlsPlace: BackingPlace?,
-    hasGrooveChip: Boolean,
 ) = FoldGestures(toggle = toggle) { gestures ->
     SectionTitle(
         modifier = Modifier
@@ -450,7 +443,7 @@ private fun CardTitleRow(
         chevronSize = chevronSize,
         isChevronAtEnd = true,
         afterHeader = {
-            GridBackingControls(place = controlsPlace, style = style, name = header.takeIf { it != UNNAMED_SECTION_HEADER }, hasGrooveChip = hasGrooveChip)
+            GridBackingControls(place = controlsPlace, style = style)
         },
     )
 }

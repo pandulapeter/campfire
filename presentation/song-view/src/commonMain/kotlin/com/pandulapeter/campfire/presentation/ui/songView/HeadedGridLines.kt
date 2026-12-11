@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLayout
 /**
  * The [shownSlots] of a run of a section whose grids are headed by rows of their own ([headedGrids]): each grid's first
  * line under its row, its name ([names], by environment) filling with its bars as they are heard ([sectionProgress]),
- * then its play and groove chips ([GridBackingControls]). The rows fold with the section, having no fold of their own;
+ * then its play chip ([GridBackingControls]). The rows fold with the section, having no fold of their own;
  * each is drawn with its grid's first line, so a section cut there takes it along. Laid out left to right as the music
  * is, the rows in the song's direction ([isAtEnd] for a right-to-left song, whose lines move to its end by [extent]).
  */
@@ -84,7 +84,6 @@ private fun GridHeadingRow(
         style = style,
         headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
         backingPlace = place,
-        backingName = name,
     ) {
         FoldToggleRow(kind = FoldableKind.GRID, label = name, toggle = null, style = style, chevronSize = chevronSize, backingPlace = place)
     }

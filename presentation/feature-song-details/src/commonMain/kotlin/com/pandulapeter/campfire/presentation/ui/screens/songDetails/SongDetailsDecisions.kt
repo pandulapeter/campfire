@@ -28,10 +28,6 @@ internal fun shouldCloseSongDetails(
     destination: CampfireDestination.SongDetails,
 ) = !isImportPreview && resolvedSongs?.isEmpty() == true && top == destination
 
-/**
- * Whether the song being read is what the keys and the scroll are for: no dialog over it, a song on top, and no groove
- * sheet open ([isGrooveSheetOpen]), which is the screen's own rather than a dialog, and under which Space must not play
- * the song's backing.
- */
-internal fun isSongDetailsUncovered(visibleDialog: DialogType?, top: CampfireDestination?, isGrooveSheetOpen: Boolean) =
-    visibleDialog == null && top is CampfireDestination.SongDetails && !isGrooveSheetOpen
+/** Whether the song being read is what the keys and the scroll are for: no dialog over it, and a song on top. */
+internal fun isSongDetailsUncovered(visibleDialog: DialogType?, top: CampfireDestination?) =
+    visibleDialog == null && top is CampfireDestination.SongDetails

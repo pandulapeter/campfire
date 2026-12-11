@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 
 /**
- * The head of a song's groove edited (song details' groove sheet, the song editor's Visual pane): Reset, opening the
+ * The head of a song's groove edited (a song's groove sheet, the song editor's Visual pane): Reset, opening the
  * starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
  * name kept), offered in the groove's meter (else [timeSignature]), the swing where the groove can swing, then the
  * [actions] where given (the side panel's Rename and Remove), wrapping as the row narrows.

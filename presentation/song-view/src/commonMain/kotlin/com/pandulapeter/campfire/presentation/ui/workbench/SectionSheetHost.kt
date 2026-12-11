@@ -27,8 +27,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.fits
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
  * sheet follow it) as far as [canMove] lets it, and its
- * groove picker: on the Backing screen the library's ([SectionGroovePicker]), on a song the song's own grooves, the sheets
- * song details opens ([LocalSongGrooveOpener]); its timing, groove, and Show in the song only with the backing
+ * groove picker: on the Backing screen the library's ([SectionGroovePicker]), on a song the song's own grooves, their sheets
+ * ([LocalSongGrooveOpener]); its timing, groove, and Show in the song only with the backing
  * ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
  * as the section's head is ([sectionTitleOf] with [gridTitles]).

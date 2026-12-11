@@ -64,8 +64,7 @@ clock with the metronome" rules:
 - Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping a backing whose clicks sound and are a
   click of their own (one it joined, or any under a song's backing played on its screen, whichever came first:
   `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the backing stops the engine, a
-  groove sheet's or the editor's among them, whose clicks nothing but the backing's controls could stop; a backing
-  taken over by a groove sheet (`takeOver`) is the sheet's, its clicks its own layer whatever it joined. The
+  groove sheet's or the editor's among them, whose clicks nothing but the backing's controls could stop. The
   engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
 - A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
   that sound play on, back at the song's click, else it stops); the player tells the end from a stop by

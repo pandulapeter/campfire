@@ -10,15 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.performClick
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_for_part
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_numbered
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -30,27 +25,18 @@ import kotlin.test.assertEquals
 
 /**
  * A section of two grids the backing plays, as an intro of a riff after its opening bars: each grid is headed by a row of
- * its own, named by its label or its place, with its play and groove chips, while the section's heading leaves the chips to
- * them until it is folded; the sheet a groove chip opens names the part. With the backing tracks off, no row is added.
+ * its own, named by its label or its place, with its play chip, while the section's heading leaves it to them until it
+ * is folded. With the backing tracks off, no row is added.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongSectionGridsBackingTest {
 
     @Test
-    fun `each grid of a section is played and grooved from a row of its own`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
+    fun `each grid of a section is played from a row of its own`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
         openSong()
         assertEquals(2, onAllNodes(playButton()).fetchSemanticsNodes().size, "The section's grids were not each offered a play button.")
-        assertEquals(2, onAllNodes(grooveChip(INTRO_GROOVE) or grooveChip(MAIN_GROOVE)).fetchSemanticsNodes().size, "The grids were not each offered a groove.")
         assertEquals(1, onAllNodes(hasText(text(Res.string.song_details_grid_numbered, INTRO, "1"))).fetchSemanticsNodes().size, "The unnamed grid was not named by its place.")
         assertEquals(1, onAllNodes(hasText(RIFF)).fetchSemanticsNodes().size, "The riff was not named by its label.")
-    }
-
-    @Test
-    fun `the sheet of a grid's groove names the grid`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
-        openSong()
-        onAllNodes(grooveChip(MAIN_GROOVE))[0].performClick()
-        val title = hasText(text(Res.string.backing_groove_for_part, RIFF)) and hasAnyAncestor(isDialog())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -60,7 +46,6 @@ internal class SongSectionGridsBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(RIFF)).fetchSemanticsNodes().isEmpty() && onAllNodes(playButton()).fetchSemanticsNodes().size == 1
         }
-        assertEquals(0, onAllNodes(grooveChip(INTRO_GROOVE) or grooveChip(MAIN_GROOVE)).fetchSemanticsNodes().size, "The folded heading offered a groove.")
     }
 
     @Test
@@ -81,8 +66,6 @@ internal class SongSectionGridsBackingTest {
     }
 
     private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
-
-    private fun AppTestScope.grooveChip(groove: String) = hasContentDescription(text(Res.string.song_details_backing_groove, groove)) and hasClickAction()
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

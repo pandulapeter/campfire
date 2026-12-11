@@ -41,9 +41,6 @@ sealed interface Message {
     /** The Backing screen's groove written into the library, by Save, Save as new, or Replace. */
     data object GrooveSaved : Message
 
-    /** Song details' groove sheet closed over a song whose file changed meanwhile (sync, another write): nothing written. */
-    data object SongGrooveNotWritten : Message
-
     /** Play pressed on a backing whose bars name no chord, which the player stopped at once: nothing heard. */
     data object BackingNothingToPlay : Message
 

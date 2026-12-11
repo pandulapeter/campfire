@@ -19,27 +19,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
- * Song details' groove sheet over the song [fileName], whose file held [fileText] as it opened: a [session] of its own
+ * A song's groove sheet over the song [fileName], whose file held [fileText] as it opened: a [session] of its own
  * over the song's text, a built-in the song or a section names by its id alone read as a copy, as the song editor opens it
- * ([SongBackingText.openedTextOf]), with a history of its own and nothing written while it is open but when the app is
- * paused or left, a write the pause or exit awaits ([start], [close]). It plays through [player] at the song's [playback] (its pitch and per-device tempo,
+ * ([SongBackingText.openedTextOf]), with a history of its own and nothing written while it is open ([close]). It plays through [player] at the song's [playback] (its pitch and per-device tempo,
  * [SongBackingPlayback.sourceOf]), looping only the plays of the groove edited ([OnlyGroove]), with a track mix of its own
  * (the player's is put back as it closes, so that what the sheet mutes never reaches the Backing screen's or the editor's
  * grooves of the same name). It opens editing [groove], a groove of the song by its name, the song's where null, or,
  * where [startingPoint] is given (New groove), a new groove made from it for [target], the section it was opened for
- * ([create]), as the first step of its history. Opened over the song's backing playing, it takes the backing over
- * ([BackingPlayer.takeOver]): the sheet's loop from the next bar line.
+ * ([create]), as the first step of its history.
  *
  * Built in composition and started from an effect ([start]): building it does nothing.
  */
 class SongGrooveEditing(
     private val scope: CoroutineScope,
     val fileName: String,
-    private var fileText: String,
+    private val fileText: String,
     playback: SongPlayback,
     private val builtIns: List<Pair<String, BackingStyle>>,
     private val player: BackingPlayer,
@@ -49,10 +45,8 @@ class SongGrooveEditing(
     private val sectionGrooveName: String?,
 ) {
     private val copies = SongBackingText.builtInCopiesOf(fileText, builtIns)
-    private var openedText = SongBackingText.openedTextOf(fileText, builtIns, startingChart = emptyList())
+    private val openedText = SongBackingText.openedTextOf(fileText, builtIns, startingChart = emptyList())
     private var heldMix: BackingTrackMixes? = null
-    private var stopFlushing: (() -> Unit)? = null
-    private val writing = Mutex()
     private val _naming = MutableStateFlow<String?>(null)
     private var namingStep: Any? = null
 
@@ -80,25 +74,19 @@ class SongGrooveEditing(
 
     /**
      * Opens the sheet's session: the player's track mix held and an empty one of the sheet's own heard instead, the groove
-     * it opened on edited, a new groove made where it was opened for one, and its write registered for the app's pause
-     * ([SongGrooveWriter.whileOpen]).
+     * it opened on edited, a new groove made where it was opened for one.
      */
-    fun start(writer: SongGrooveWriter) {
+    fun start() {
         heldMix = player.trackMix.value
         player.updateTrackMix { BackingTrackMixes() }
         val songs = BackingDraftReading(openedText).style?.name
         session.edit(groove?.takeUnless { it == songs })
-        // Only a song's backing handed over can be playing as the sheet opens: opening it stopped anything else.
-        val isHandedOver = player.isPlaying.value
-        if (isHandedOver || startingPoint != null) {
+        if (startingPoint != null) {
             scope.launch {
                 draft.text.first { it != null }
-                // The song's backing handed over plays the groove edited from the next bar line ([BackingPlayer.takeOver]).
-                if (isHandedOver) draft.current?.let(session::heard)
-                startingPoint?.let(::create)
+                create(startingPoint)
             }
         }
-        stopFlushing = writer.whileOpen { write(writer) }
     }
     /**
      * New groove, one undo step with the name it is given next ([named]): a copy of [start] (a starting point picked, or a blank
@@ -138,33 +126,13 @@ class SongGrooveEditing(
     /**
      * Stops the sheet's loop, puts the player's track mix back, and writes the grooves edited into the song's file through
      * [writer], once, and only where they changed ([songGrooveWriteOf]), launched where the write outlives the sheet
-     * ([SongGrooveWriter.launch]) after any write of the app's pause still running.
+     * ([SongGrooveWriter.launch]), never on [scope], which ends with the sheet.
      */
     fun close(writer: SongGrooveWriter) {
         if (player.isPlaying.value) player.stop()
         heldMix?.let { held -> player.updateTrackMix { held } }
-        val stop = stopFlushing
-        stopFlushing = null
-        // Registered until the close's write has run: a view model cleared before it starts (its scope cancelled, so the
-        // launched write never runs) still writes it through onCleared's own scope; a second write finds nothing to do.
-        writer.launch {
-            write(writer)
-            stop?.invoke()
-        }
-    }
-
-    /**
-     * Writes the draft as it is now, where it changed since the file was last written; the text written becomes what the
-     * next write compares with, so that a write on the app's pause is not taken for a change made underneath at the close.
-     * Writes run one at a time, each edit built after the one before moved that baseline. Never run on [scope], which ends
-     * with the sheet.
-     */
-    private suspend fun write(writer: SongGrooveWriter) = writing.withLock {
         val edit = SongGrooveEdit(fileName, fileText, openedText, draft.current ?: openedText, builtIns, copies)
-        writer.writeEdited(edit)?.let { written ->
-            fileText = written
-            openedText = edit.draft
-        }
+        writer.launch { writer.writeEdited(edit) }
     }
 }
 

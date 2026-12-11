@@ -16,13 +16,13 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * A text the workbench edits and plays: the Backing screen's groovebox draft, a song's whole file on the song editor's
- * Backing pane, or a song's grooves in song details' groove sheet. Each is a [draft] played by the one [player]. Each
+ * Backing pane, or a song's grooves in its groove sheet. Each is a [draft] played by the one [player]. Each
  * edits one groove at a time ([editedGroove]): the song's, or one a section plays.
  *
  * @param sourceOf What the player hears of a text of the draft while [editedGroove] is the groove edited: the groove
  *   sheet's, the song's pitch and tempo on this device and only the plays of the groove edited, so that picking another
  *   groove moves the loop to it ([edit]). Null for a text heard as it is (the groovebox, the song editor).
- * @param keepsGrooves Whether the draft is a song's file (the song editor's, song details' groove sheet), which keeps
+ * @param keepsGrooves Whether the draft is a song's file (the song editor's, its groove sheet), which keeps
  *   every groove it holds when a section is given another, only [remove] taking one out; the groovebox drops a groove
  *   nothing plays any more.
  */

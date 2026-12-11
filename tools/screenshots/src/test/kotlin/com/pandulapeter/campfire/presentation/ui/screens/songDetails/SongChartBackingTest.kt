@@ -13,34 +13,27 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
-import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
  * The backing of a song written as a chart: a grid row over each sung line, bars of two beats among bars of four, a named
  * grid, and a chorus that is a grid on a card. Every grid plays in the song's order, each heading offers it (the lyric
- * paragraph's for its lone rows, the card's title for its grid), the bar heard is lit in a lone row too, and a groove
- * of the song picked on the paragraph is named on each of its rows.
+ * paragraph's for its lone rows, the card's title for its grid), and the bar heard is lit in a lone row too.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongChartBackingTest {
@@ -64,15 +57,6 @@ internal class SongChartBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { screen() != firstBarLit }
     }
 
-    @Test
-    fun `a groove of the song picked on a lyric paragraph is named on each of its grid rows`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
-        openSong()
-        assertEquals(3, onAllNodes(grooveChip()).fetchSemanticsNodes().size, "A heading over the chart's grids offered no groove.")
-        onAllNodes(grooveChip())[1].performClick()
-        tap(hasText(PAD) and hasClickAction() and hasAnyAncestor(isDialog()))
-        waitForLibrary { ChordProGridSections.groovesOf(songFile().readText()) == listOf(null, PAD, PAD, null) }
-    }
-
     private fun AppTestScope.openSong() {
         tap(hasText(TITLE) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size >= 3 }
@@ -80,28 +64,19 @@ internal class SongChartBackingTest {
 
     private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
 
-    private fun AppTestScope.grooveChip() =
-        hasContentDescription(text(Res.string.song_details_backing_groove, string(Res.string.backing_groove_automatic))) and hasClickAction()
-
     /** The app's window, the first root: a press leaves the play button's tooltip up as a root of its own. */
     private fun AppTestScope.screen() = onAllNodes(isRoot()).onFirst().captureToImage().toPixelMap().let { pixels ->
         IntArray(pixels.width * pixels.height) { pixels.buffer[it] }.toList()
     }
 
-    private fun AppTestScope.songFile() = File(library, SONG_PATH)
-
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val TITLE = "Campfire chart backing test"
         const val SONG_PATH = "songs/campfire_tests-chart_backing.cho"
-        const val PAD = "Pad"
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
             {time: 4/4}
-            {x_campfire_start_of_groove: label="$PAD"}
-            {x_campfire_track: pad: ~}
-            {x_campfire_end_of_groove}
 
             {start_of_grid: label="Intro"}
             | F . . . | Am . . . | G . |

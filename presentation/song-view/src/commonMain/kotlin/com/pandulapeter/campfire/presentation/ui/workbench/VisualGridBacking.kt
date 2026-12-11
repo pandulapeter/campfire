@@ -32,7 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
  * playing the song from its part's first bar (a hidden grid's: the first it is heard under a part played over it) and
  * showing stop on the part heard. The grid lines' own light is the chord
  * lane's, which draws the pane's grids. Each part's groove ([GridBacking.grooveOf]) is named on a chip beside its play
- * button that opens the song's grooves for it ([opener]), as song details' do.
+ * button that opens the song's grooves for it ([opener]): the one place a song's grooves are picked, song details only
+ * playing them.
  */
 internal fun visualGridBackingOf(
     reading: BackingDraftReading,
@@ -78,7 +79,7 @@ internal fun visualGridBackingOf(
                 state = playStateOf(place),
             )
         },
-        onGrooveSelected = opener?.let { { place, _ -> it.openGrooves(place) } },
+        onGrooveSelected = opener?.let { { place -> it.openGrooves(place) } },
     )
 }
 

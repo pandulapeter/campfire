@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
-/** What closing song details' groove sheet writes into the song's file ([songGrooveWriteOf]). */
+/** What closing a song's groove sheet writes into the song ([songGrooveWriteOf]). */
 sealed interface SongGrooveWrite {
 
     /** Nothing: the grooves were left as the file holds them. */
@@ -61,7 +61,7 @@ fun songGrooveWriteOf(
 }
 
 /**
- * One write of song details' groove sheet into the song [fileName]: the file held [fileText] when the draft was [openedText]
+ * One write of a song's groove sheet into the song [fileName]: the file held [fileText] when the draft was [openedText]
  * (as the sheet opened, or as it was last written), the draft is [draft] now; what [write] makes of that against the file
  * as it is then ([songGrooveWriteOf]).
  */
@@ -76,7 +76,7 @@ data class SongGrooveEdit(
     fun write(file: String) = songGrooveWriteOf(fileText, openedText, draft, file, builtIns, copies)
 }
 
-/** What writes song details' groove sheet into its song, [SongSectionGrooves] in the app. */
+/** What writes a song's groove sheet into its song: the song editor's field (`EditorGrooveWrites`). */
 interface SongGrooveWriter {
 
     /**
@@ -85,11 +85,8 @@ interface SongGrooveWriter {
      */
     suspend fun writeEdited(edit: SongGrooveEdit): String?
 
-    /** Runs [write] where it outlives the sheet, as a change of the library. */
+    /** Runs [write] where it outlives the sheet. */
     fun launch(write: suspend () -> Unit)
-
-    /** Has [flush] run, and awaited, whenever the app is paused or left, until the returned call takes it back. */
-    fun whileOpen(flush: suspend () -> Unit): () -> Unit
 }
 
 /** How a write of the groove sheet ended ([songGrooveOutcomeOf]), and its [breadcrumb]. */

@@ -35,7 +35,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Which groove each part of the editor's Visual pane plays is named on its head, as on song details: a chip beside its
+ * Which groove each part of the editor's Visual pane plays is named on its head, the one place it is picked: a chip beside its
  * play button, beside the name in a desktop's window and under it on a phone, opening the song's grooves for that part;
  * a hidden grid has the play button alone.
  */

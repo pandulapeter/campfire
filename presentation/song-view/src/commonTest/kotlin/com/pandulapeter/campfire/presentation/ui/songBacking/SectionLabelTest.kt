@@ -19,7 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class PartNameTest {
+class SectionLabelTest {
 
     private val text = listOf(
         "{start_of_intro: Intro}",
@@ -33,23 +33,16 @@ class PartNameTest {
     ).joinToString("\n")
 
     @Test
-    fun `the heading’s name titles the sheet`() {
-        assertEquals("Intro 1", partNameOf(pick(BackingPlace.Grids(listOf(0)), partName = "Intro 1")))
-        assertEquals("Verse 1", partNameOf(pick(BackingPlace.Grids(listOf(1)), partName = "Verse 1")))
+    fun `the grid’s own label titles the sheet`() {
+        assertEquals("Riff", sectionLabelOf(pick(BackingPlace.Grids(listOf(1)))))
     }
 
     @Test
-    fun `with no heading named the grid’s own label titles the sheet`() {
-        assertEquals("Riff", partNameOf(pick(BackingPlace.Grids(listOf(1)), partName = null)))
-        assertEquals("Riff", partNameOf(pick(BackingPlace.Grids(listOf(1)), partName = " ")))
+    fun `an unlabelled grid has no name`() {
+        assertNull(sectionLabelOf(pick(BackingPlace.Grids(listOf(0)))))
     }
 
-    @Test
-    fun `an unlabelled grid opened from no heading has no name`() {
-        assertNull(partNameOf(pick(BackingPlace.Grids(listOf(0)), partName = null)))
-    }
-
-    private fun pick(place: BackingPlace, partName: String?) = SongGroovePick(
+    private fun pick(place: BackingPlace) = SongGroovePick(
         fileName = "song.cho",
         text = text,
         place = place,
@@ -61,6 +54,5 @@ class PartNameTest {
             tempo = EffectiveTempo(bpm = 120, source = EffectiveTempo.Source.LIBRARY_OVERRIDE, songBpm = 120),
         ),
         gridGroove = null,
-        partName = partName,
     )
 }

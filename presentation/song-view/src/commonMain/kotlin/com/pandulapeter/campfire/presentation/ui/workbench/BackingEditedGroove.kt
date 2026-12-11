@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 
 /**
- * The groove [session] edits ([style], the song's or a section's, and its [grid]), as the workbench and song details'
+ * The groove [session] edits ([style], the song's or a section's, and its [grid]), as the workbench and a song's
  * groove sheet show it: its part ([BackingGroovePart]) headed by [title] (Groove, never the groove's name, which its pill
  * says), the controls at the groove's head ([styleControls], given the groove's origin: the workbench's style and time signature pills and swing,
  * [BackingStyleControls], or the groove sheet's own), the chart's grooves to pick the one edited from ([BackingGrooveChips],

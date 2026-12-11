@@ -68,21 +68,6 @@ class SongBackingPlayback(
         stop()
     }
 
-    /**
-     * Lets go of the backing of [fileName] without stopping it, for the groove sheet that takes it over
-     * ([BackingPlayer.takeOver]): the page lights nothing of it any more. Answers whether it was handed over: only one
-     * the engine plays, heard or counting in; one still being arranged has nothing to go on from, and another song's is
-     * not this one's.
-     */
-    fun handOver(fileName: String): Boolean {
-        if (_song.value != fileName || !player.isOnEngine) return false
-        println("Song backing handed to the groove sheet")
-        _song.value = null
-        _pending.value = null
-        player.takeOver()
-        return true
-    }
-
     /** Hands the playing backing of [fileName] its new [text] or [playback], heard from the next beat; nothing where another plays. */
     fun update(fileName: String, text: String, playback: SongPlayback) {
         if (_song.value == fileName && player.isPlaying.value) player.update(sourceOf(text, playback))

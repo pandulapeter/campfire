@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
- * What a song's backing is on song details: the groove each of its grids plays ([grooves], by the grid's environment) and
+ * What a song's backing is as its page plays it: the groove each of its grids plays ([grooves], by the grid's environment) and
  * each lyric section sung over a grid ([sungGrooves], by its directive's ordinal), the bars in the order the loop hears
  * them ([heard], by which the loop's bar is found among the drawn ones), the meter each grid plays in, which its grooves
  * are offered in ([timeSignatures], by the grid's environment, a section sung over a grid being in its grid's), and how

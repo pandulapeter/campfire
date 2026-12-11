@@ -13,8 +13,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 
 /**
- * How the song editor's Visual pane opens the sheets of the song's grooves ([SongGrooveSheets]), the ones song details
- * opens from a section's groove chip, so that a song's grooves are picked and edited in one way on every screen.
+ * How the song editor's Visual pane opens the sheets of the song's grooves ([SongGrooveSheets]): from a part's groove
+ * chip, its Grooves row, and a part's sheet, so that a song's grooves are picked and edited in one way wherever it offers
+ * them. Song details only plays them.
  */
 interface SongGrooveOpener {
 

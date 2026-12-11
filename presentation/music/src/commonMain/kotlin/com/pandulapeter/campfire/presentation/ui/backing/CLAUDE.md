@@ -53,8 +53,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
 - **A song's backing on its screen** (`SongBackingPlayback`, the controller's): one song at a time by file name, its
   text at the song's pitch and per-device tempo (`sourceOf`, `BackingSource.tempo`: every later tempo scaled by the
   same ratio, `ui/playing`'s `withTempo`, as the click's), updated from the next beat, let go of however the player
-  stops, or handed to the groove sheet opened over it (`handOver`, the player's `takeOver`: looped, mixed, from the next
-  bar line at bar zero, the song let go, the heard beat null until the sheet's loop is heard). **A song is played once** (`BackingPlayer.start`'s `isPlayedOnce`, kept on every pattern as `startBar` is):
+  stops. **A song is played once** (`BackingPlayer.start`'s `isPlayedOnce`, kept on every pattern as `startBar` is):
   the engine ends it after its last bar and the player ends with it (`Backing ended by itself`), as a stop on that bar
   line; the groovebox's draft and the editor's Backing pane loop. A section plays it from its first bar (`BackingPlayer.start`'s
   `startBar`, the engine's `Accompaniment.startBar`),
@@ -63,8 +62,8 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   its bar line replaces it. The section pressed is `pending` until its first bar is heard. `songGridBackingOf` names
   each grid's and sung section's groove (`grooveOfSung`) and finds the loop's bar among the drawn ones (`SongHeardBar.sung`:
   a grid lights only where `sung` is null; `firstBarOf` counts a grid's own place, `firstBarOfSung` a sung section's);
-  a section's groove picked there, among the song's own (`songGroovesOf`, `songsGrooveOf`), is named on it and written
-  at once, nothing copied (`SongSectionGrooves`, `withSectionGroove`, `withSungGroove`, tested). A
+  a section's groove picked on the song editor's Visual pane, among the song's own (`songGroovesOf`, `songsGrooveOf`),
+  is named on it and written at once, nothing copied (`withSectionGroove`, `withSungGroove`, tested). A
   chip names a grid's `environments` or a sung section (`SongBackingSection.sung`, `songSectionPlayStateOf`), and its
   pill how far it has played (`songSectionProgressOf`: a grid section's bars at their own places, a sung section's of the
   play heard, `SongHeardBar.occurrence`). What is heard in a sung section (`SongSungLines.heardAt`: its line, its chord
@@ -75,8 +74,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   that play's `SungPlayKey`): `heardAt` names the next section there, so the page moves on as they are sung. The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 
-- **A song's groove sheet** (song details', `SongGrooveEditing`; opened over the song's backing it takes that backing
-  over, `takeOver`): a `BackingSession` of its own over the song's file as the
+- **A song's groove sheet** (the song editor's, `SongGrooveEditing`; opening it stops whatever plays): a `BackingSession` of its own over the song's file as the
   editor opens it (`openedTextOf`, built-ins named by id read as copies, `builtInCopiesOf`: named apart where the song
   holds a groove of the built-in's name), with a history of its own (no field, nothing stored; each step keeps the groove
   edited at it, `BackingDraft.editedGroove`, so an undo or a redo edits that groove again, a renamed one's mix following
@@ -92,14 +90,12 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   shared with the song editor's style pill; From scratch a blank one) keeps the groove's name. A rename (`rename`, `BackingSession.rename`, `BackingDraft.renamed`)
   is one undo step naming the groove anew wherever the song names it (`withGrooveRenamed`, refused where
   `isGrooveNameFree` says no, also to a built-in's title a row is shown under, tested), its origin, session mix, and loop
-  limit moved with it. Closing stops its loop and writes once (`SongGrooveWriter.writeEdited`, `SongSectionGrooves`,
-  `songGrooveWriteOf`, tested), as the app's pause or exit does meanwhile (`whileOpen`, `PendingWrites.whileOpen`, which
-  awaits it); writes run one at a time (a `Mutex`), each built on the text the one before wrote, and the close's, launched
-  where it outlives the sheet (`SongGrooveWriter.launch`), stays registered until it has run. The text written is then the
-  baseline the next write compares with (a file already holding it is a write of it, written by nothing): nothing where the draft is as last written or saves back
-  as the file was (`savedTextOf`: in full, but the built-ins the file named by id, unchanged, by their id again), nothing and a message (`SongGrooveNotWritten`,
-  `songGrooveOutcomeOf`, tested) where the file changed meanwhile in or next to a line the sheet changed (`linesMerged`,
-  tested), or so that the merge would name a groove it does not hold or hold one twice (`isMergeSound`), or is gone; a
+  limit moved with it. Closing stops its loop and writes once (`SongGrooveWriter.writeEdited`, the editor's field,
+  `songGrooveWriteOf`, tested), launched where it outlives the sheet (`SongGrooveWriter.launch`): nothing where the draft
+  is as it opened or saves back as the file was (`savedTextOf`: in full, but the built-ins the file named by id,
+  unchanged, by their id again), nothing (`songGrooveOutcomeOf`, tested) where the text changed meanwhile in or next to
+  a line the sheet changed (`linesMerged`, tested), or so that the merge would name a groove it does not hold or hold
+  one twice (`isMergeSound`), or is gone; a
   change elsewhere is kept, the sheet's written over it.
 
 ## The draft
@@ -114,7 +110,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   the Backing screen a block nothing plays any longer goes (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart
   edit; every groove line counts as played, a later version's too,
   `BackingDraftReading.referencedGrooves`). **A song's file keeps every groove it holds** (`keepsGrooves`: the song
-  editor's session and lanes, song details' groove sheet and at-once picks, `SongBackingText.withSectionGroove`): a
+  editor's session and lanes, its groove sheet and at-once picks, `SongBackingText.withSectionGroove`): a
   section given another groove never takes the one it played out; only Remove does (`BackingSession.remove`,
   `withGrooveRemoved`, tested: the block goes, every section naming it plays the song's groove, the song's own leaves the
   song on the automatic style). Its grooves are read with `heldGrooves`, played or not.
@@ -124,7 +120,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   (`BackingDraft.follow`). A built-in a song or section names alone is read as a copy and named alone again while
   unchanged (`SongBackingText.savedTextOf`, given the copies the file opened with, `builtInCopiesOf`), so a file is not
   rewritten until its grooves are edited; **a groove made in a song is always written in full**, a starting point
-  copied included, never as a built-in's id (the song editor's Save and song details' groove sheet alike; the Backing
+  copied included, never as a built-in's id (the song editor's Save and its groove sheet alike; the Backing
   screen's Save as song still names a built-in it plays unchanged by its id, `asSong`); Chart from chords is offered once where the song has chords and no grid, its hidden
   chart written by `openedTextWithHiddenChart`, which falls back to the shown one where the sheet's sections and the
   song's lyric sections do not line up. Its tempo is the song's `{tempo}`, written like any other edit.

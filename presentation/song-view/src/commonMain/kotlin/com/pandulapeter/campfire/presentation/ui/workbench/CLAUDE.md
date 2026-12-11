@@ -15,7 +15,7 @@ that the song editor's Visual pane shows them too (`isSong`: no Text view and no
 nor its pill and menu, play and stop a floating button at the song column's bottom end, `VisualPlayFab` over
 `BackingPlayFab`, the editor's bar holding the text's history; no key pill, the editor's own stepper above the pane
 being the song's key; no groove
-part or step grid either, a song's grooves being edited in song details' sheets, `SongGroovePart`, below;
+part or step grid either, a song's grooves being edited in their groove sheets, `SongGroovePart`, below;
 `isBackingShown` false, the Backing tracks switched off: the chart part alone, no groove, tempo, or Chart
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
@@ -26,7 +26,7 @@ field of the two joined, with the active field's caret), whatever they write spl
 going to the field holding it, so a header line or a groove lands where it belongs; one search runs over it too
 (`BackingWholeDraft.search`, its matches drawn in the field holding each, `highlightsIn`).
 
-- **Song details' groove sheet** (`SongGrooveSheet`, its rules in `ui/screens/songDetails/CLAUDE.md`) is built of the
+- **A song's groove sheet** (`SongGrooveSheet`, its rules in `ui/songBacking/CLAUDE.md`) is built of the
   same parts, never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and
   the groove part with its track sheet (`BackingEditedGroove`, whose slots the sheet fills: no heading, the Reset pill
   (`GrooveResetControls`) beside the swing pouring a starting point in in place of `BackingStyleControls`, the chips always shown and ending
@@ -37,8 +37,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   nothing plays too. Space plays and stops it (the sheet's `keyShortcut`); its Undo and Redo keys are not heard, the
   sheet taking one key of its own.
 
-- **A song's groove is edited in one way on every screen**: the song editor's Visual pane opens song details' sheets
-  (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
+- **A song's groove is edited in one way, on the song editor's Visual pane alone** (song details only plays it): the
+  pane opens the song's groove sheets (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
   the page. The key, capo, tempo, and time signature are the About the song sheet's Song defaults (the editor's title
   opens it), so the page has no Tempo part or time signature pill of its own. At the page's top, always shown whole
   (nothing folds), the Grooves part (`SongGroovePart`): a row of the song's grooves scrolling sideways
@@ -49,7 +49,7 @@ going to the field holding it, so a header line or a groove lands where it belon
   the top: the same row, a radio group here, the groove the panel edits filled in the accent (the song's at
   first), the others outlined as the heads' chips are, and under it the groove sheet's editor on the pane's own session (`BackingEditedGroove`, no chips of its
   own): Reset, the swing, the groove's Rename, Save groove as new… (`SaveGrooveAsNewButton`, as in the editor's groove
-  sheet's header, `SongGrooveSheet`'s `canSaveAsNew`), and Remove in one wrapping row, which parts play it, each a link to the
+  sheet's header, `SongGrooveSheet`), and Remove in one wrapping row, which parts play it, each a link to the
   part as the heads' notes are (`groovePlaysNoteOf`: named as the page heads them, the section holding an unlabelled
   grid, a part played over a grid by its own title, each once; one `PartJumps` for the panel and the song), and the
   step grid. The automatic style picked has no editor (`SongAutomaticGroove`): it says the song has no groove of its
@@ -65,7 +65,7 @@ going to the field holding it, so a header line or a groove lands where it belon
 - **One place names the groove**: the Backing screen's groove part is headed Groove alone, its style pill naming the
   groove (`*` beside it while it differs from the version picked or saved); the groove sheet's title names it, no
   heading under it. Every pill that picks a groove (the style pill, a section's groove pill) is a `GroovePill`
-  (`ui/groovePicker`), led by the groove mark song details' chips carry; Reset, acting on the groove already open, is a
+  (`ui/groovePicker`), led by the groove mark the parts' groove chips carry; Reset, acting on the groove already open, is a
   plain `PickerChip`.
 
 ## The step grid

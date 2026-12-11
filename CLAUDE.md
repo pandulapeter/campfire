@@ -146,7 +146,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Tags, languages, covers, links, pictures, and attachments are named in the song file, so they travel with it:
   `ui/songInfo`, `ui/pictures`, `chordpro`.
 - A song keeps every groove it holds (only the groove sheet's Remove takes one out), writes one made in it in full, never
-  as a built-in's id, and defines its grooves at the top, after its metadata: `ui/backing`, `chordpro/backing`.
+  as a built-in's id, and defines its grooves at the top, after its metadata: `ui/backing`, `chordpro/backing`. Song
+  details only plays a song's backing; its grooves are picked and edited on the song editor's Visual pane: `ui/songBacking`.
 - Transposition, capo, and tempo are overridden per setlist or per device; only the time signature is written:
   `ui/playing`.
 - Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in

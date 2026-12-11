@@ -41,7 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFiel
 
 /**
  * A name asked for the groove (Save as new…), for the song the draft becomes (Save as song…), or for a song's groove
- * renamed in song details' groove sheet: one field, its caret in it, the [name] offered selected so that a key typed
+ * renamed in a song's groove sheet: one field, its caret in it, the [name] offered selected so that a key typed
  * replaces it, and [confirmLabel] in the header, disabled while the name is blank, reserved ([isNameReserved]: `none`,
  * which names no groove), or not free ([isNameFree]: another groove's of the song), the field then in its error state,
  * saying under it why. The name is handed over only once the sheet has slid away

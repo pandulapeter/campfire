@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 internal data class SectionGrid(val environment: Int, val label: String?, val number: Int)
 
 /**
- * The grids of a section of [lines], each headed by a row of its own with its play and groove chips, or null where the
+ * The grids of a section of [lines], each headed by a row of its own with its play chip, or null where the
  * section's heading is enough: a section of anything but grids ([wholeKind]), whose runs are headed already where they
  * fold, and one of grids its backing plays ([isPlayed]) fewer than two of, which plays as one part from its heading.
  * Every grid of the section is headed once two are played, so that the rows name them all alike.

@@ -41,7 +41,7 @@ internal fun rememberClickBeat(controller: MetronomeController, isClickSounding:
 
 /**
  * The pinned transport: the [viewToggle], then the pill of Undo, Redo, the click, and the [menu], and play and stop: the
- * Backing screen's, and song details' groove sheet's, which has neither a toggle nor a menu.
+ * Backing screen's, and a song's groove sheet's, which has neither a toggle nor a menu.
  */
 @Composable
 internal fun BackingTopControls(

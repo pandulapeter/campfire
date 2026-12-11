@@ -71,7 +71,7 @@ import kotlinx.coroutines.flow.StateFlow
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
  * only) the page is the chart alone, the song edited as it is drawn: no groove or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Chart from chords); the Backing screen has none.
- * A song's grooves are edited in the groove sheet song details opens ([SongGroovePart]), or in a wide window's side
+ * A song's grooves are edited in their groove sheet ([SongGroovePart]), or in a wide window's side
  * panel ([SongGroovePanel]).
  */
 @Composable

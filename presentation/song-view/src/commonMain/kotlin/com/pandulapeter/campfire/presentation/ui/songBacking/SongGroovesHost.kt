@@ -59,20 +59,20 @@ import org.jetbrains.compose.resources.painterResource
  * start-from picker ([SongBackingControls.startFrom]); where the song plays the automatic style, the song's row offers
  * Choose instead of its Edit ([SongsGrooveChoice]: a groove the song holds made its own, [SongGrooveWrites.pickSongs]).
  * All wait, disabled, for the built-ins, which the groove sheet reads the song with. The title names the part
- * ([partNameOf]: "Groove for Verse 1"), the song under it ([subtitle]).
+ * by its label in the text ([sectionLabelOf]: "Groove for Verse 1").
  */
 @Composable
-fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites, subtitle: String) {
+fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites) {
     val pick = controls?.pick ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val automatic = stringResource(Res.string.backing_groove_automatic)
     val rows = remember(pick, builtIns, automatic) { songGrooveRowsOf(pick, builtIns.orEmpty(), automatic) }
     val isRead = builtIns != null
-    val partName = remember(pick) { partNameOf(pick) }
+    val partName = remember(pick) { sectionLabelOf(pick) }
     val title = partName?.let { textResource(Res.string.backing_groove_for_part, it) } ?: stringResource(Res.string.backing_groove)
     LaunchedEffect(pick) { println("Song grooves sheet opened: ${if (pick.place is BackingPlace.Sung) "lyric section" else "grid"}") }
     // Each choice closes the sheet, which clears its own pick once it has slid away, as for any other way it closes.
-    CampfireBottomSheet(title = title, subtitle = subtitle, onDismiss = { controls.pick = null }) { contentPadding ->
+    CampfireBottomSheet(title = title, onDismiss = { controls.pick = null }) { contentPadding ->
         CountAsOverlay()
         val sheet = this
         fun edit(groove: String?) = { controls.openGrooveSheet(SongGrooveOpening(pick, groove, start = null)).also { sheet.close() } }

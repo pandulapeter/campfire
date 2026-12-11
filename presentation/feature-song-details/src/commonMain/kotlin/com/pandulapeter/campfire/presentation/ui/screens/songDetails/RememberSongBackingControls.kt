@@ -34,18 +34,16 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 internal fun rememberSongBackingControls(
     holders: SongDetailsHolders,
     isEnabled: Boolean,
-    isReadOnly: Boolean,
     destination: CampfireDestination.SongDetails,
     readFileName: String?,
 ): SongBackingControls? {
     val metronome = holders.metronomeController
-    val controls = remember(metronome, holders.backingGrooves, isEnabled, isReadOnly) {
+    val controls = remember(metronome, holders.backingGrooves, isEnabled) {
         if (isEnabled) {
             SongBackingControls(
                 playback = metronome.songBackingPlayback,
                 player = metronome.backingPlayer,
                 builtIns = holders.backingGrooves.builtIns,
-                canPickGrooves = !isReadOnly,
                 stopSound = metronome::stopSound,
             )
         } else {

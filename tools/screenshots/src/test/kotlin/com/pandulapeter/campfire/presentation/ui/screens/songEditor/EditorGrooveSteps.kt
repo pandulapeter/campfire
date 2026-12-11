@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
@@ -35,7 +35,7 @@ import com.pandulapeter.campfire.screenshots.tap
 /**
  * From a section's open grooves sheet, a new groove started from the starting point [startingPoint] (New groove, then
  * the start-from picker), the name it is offered kept, and its groove sheet closed once it is up, which writes it into
- * the song as the section's.
+ * the editor's text as the section's.
  */
 internal fun AppTestScope.startGrooveFrom(startingPoint: String) {
     openNewGrooveSheetFrom(startingPoint)
@@ -63,8 +63,8 @@ internal fun AppTestScope.openNewGrooveSheetFrom(startingPoint: String) {
 }
 
 /**
- * From the song's screen, the groove [from] a section plays opened through its grooves sheet's pencil, renamed [to]
- * through the groove sheet's title, and the sheet closed, which writes the rename into the song.
+ * From the Visual pane, the groove [from] a part plays opened through its grooves sheet's pencil, renamed [to]
+ * through the groove sheet's title, and the sheet closed, which writes the rename into the editor's text.
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun AppTestScope.renameGroove(from: String, to: String) {
@@ -73,12 +73,12 @@ internal fun AppTestScope.renameGroove(from: String, to: String) {
     tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog()))
 }
 
-/** From the song's screen, the groove sheet of the groove [groove] a section plays, opened through its grooves sheet's pencil. */
+/** From the Visual pane, the groove sheet of the groove [groove] a part plays, opened through its grooves sheet's pencil. */
 @OptIn(ExperimentalTestApi::class)
 internal fun AppTestScope.openGrooveSheet(groove: String) {
     val chip = hasContentDescription(text(Res.string.song_details_backing_groove, groove)) and hasClickAction()
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chip).fetchSemanticsNodes().isNotEmpty() }
-    onAllNodes(chip)[0].performClick()
+    onAllNodes(chip)[0].performScrollTo().performClick()
     val pencil = hasContentDescription(string(Res.string.edit_groove)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencil).fetchSemanticsNodes().any { it.config.getOrNull(SemanticsProperties.Disabled) == null } }
     tap(pencil)

@@ -37,27 +37,24 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_gro
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 
 /**
- * What stands after a grid's heading, or a lyric section's sung over a grid, on song details ([LocalGridBacking]): play
- * of the song's backing from the heading's section, or stop where that section is the one heard, its mark also the wait for the first bar (the count-in's beat), and the groove the grid's section plays, which opens its picker
- * (not in read only mode). Both are chips no taller than the heading they stand beside, so the section is as tall with
- * them as without them and the song takes no page more; they come and go travelling sideways.
+ * What stands after a grid's heading, or a lyric section's sung over a grid ([LocalGridBacking]): play of the song's
+ * backing from the heading's section, or stop where that section is the one heard, its mark also the wait for the first
+ * bar (the count-in's beat), and on the editor's Visual pane the groove the section plays, which opens the song's grooves
+ * for it ([GridBacking.onGrooveSelected]; song details only plays). Both are chips no taller than the heading they stand
+ * beside, so the section is as tall with them as without them and the song takes no page more; they come and go
+ * travelling sideways.
  *
  * The chips are the same beside every heading: a card's title, a line of text alone, keeps room for them
  * ([backingChipHeight]) whether they are there or not.
  *
  * @param place What the heading plays ([headedBackingPlace]), the groove of a grid's first one named; null for a heading
  *   of nothing played, which shows nothing.
- * @param name The heading's name as the page shows it, which titles the sheet its groove chip opens; null where it has
- *   none to show. * @param hasGrooveChip Whether the groove chip stands after the play chip: not on the heading of a section whose grids
- *   are headed by rows of their own ([headedGrids]), each naming its own groove.
  */
 @Composable
 internal fun GridBackingControls(
     modifier: Modifier = Modifier,
     place: BackingPlace?,
     style: TextStyle,
-    name: String? = null,
-    hasGrooveChip: Boolean = true,
 ) {
     val backing = LocalGridBacking.current
     val groove = place?.let { backing?.grooveOf(it) }
@@ -79,14 +76,14 @@ internal fun GridBackingControls(
             BackingPlayChip(backing = shownBacking, place = shownPlace, style = style)
             val onGrooveSelected = shownBacking.onGrooveSelected
             AnimatedVisibility(
-                visible = onGrooveSelected != null && place != null && hasGrooveChip,
+                visible = onGrooveSelected != null && place != null,
                 enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
                 exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
             ) {
                 GrooveChip(
                     groove = shownGroove,
                     style = style,
-                    onClick = { onGrooveSelected?.invoke(shownPlace, name) },
+                    onClick = { onGrooveSelected?.invoke(shownPlace) },
                 )
             }
         }

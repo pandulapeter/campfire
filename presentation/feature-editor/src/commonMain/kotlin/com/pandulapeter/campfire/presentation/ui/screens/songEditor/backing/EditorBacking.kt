@@ -248,7 +248,6 @@ internal fun rememberEditorBacking(
                 playback = controller.songBackingPlayback,
                 player = controller.backingPlayer,
                 builtIns = grooves.builtIns,
-                canPickGrooves = true,
                 stopSound = controller::stopSound,
             ),
             grooveWrites = EditorGrooveWrites(

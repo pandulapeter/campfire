@@ -60,20 +60,18 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   colours from the scheme. Read aloud as chords and beats (`gridLineDescription`), never bar characters.
   A drawn bar is the heard one with the same grid environment, line, and bar index (`:libs:chordpro`'s `grid/`).
 - A paragraph holding only one tab or grid run is headed "Tab" / "Grid" (screen and PDF).
-- **A grid's backing** (song details alone, `LocalGridBacking`): a grid heading that plays a chord has a play chip and
-  a groove chip after it (the Backing icon before its name; outlined, every part's alike: which part names its groove and
-  which plays the song's is the sheet's to say, not a fill's), as tall as the heading (`GridBackingControls`; read only mode keeps play alone, naming an
-  unlabelled grid chevron-less to hold it), and the bar heard is lit, read only by the line's drawing (`GridBarProgress`):
+- **A grid's backing** (song details and the editor's Preview, `LocalGridBacking`): a grid heading that plays a chord
+  has a play chip after it, as tall as the heading (`GridBackingControls`, read only mode naming an unlabelled grid
+  chevron-less to hold it; no groove chip: a part's groove is picked on the editor's Visual pane alone, whose heads add
+  it, `GridBacking.onGrooveSelected`), and the bar heard is lit, read only by the line's drawing (`GridBarProgress`):
   a faint box, the track, filled from its left edge like a progress bar (music is LTR) through its chords by their
   beats, gliding through each beat by its tempo and held at the beat's end until the next is heard (`gridBarFillEndOf`).
   A lone unnamed grid row among lyrics has no heading of its own (it would add a line per sung line): the section's
-  heading plays it, its pill or its card's title, and its groove chip picks one groove for every such row of the section,
-  so a verse charted a row over each line grooves as one verse; a lyric section sung over a grid is headed so too
+  heading plays it, its pill or its card's title, so a verse charted a row over each line plays as one verse; a lyric section sung over a grid is headed so too
   (`headedBackingPlace`, a `BackingPlace`). A section of nothing but grids, two or more of them played, heads each with
   a row of its own (`headedGrids`, `HeadedGridLines`): its label, else the section's name and its place ("Intro 1"), and
-  its chips; the rows fold with the section, and come only with a backing. Its heading then keeps play alone, and only
-  while folded (from its first grid). The groove chip's sheet is titled by its heading's name ("Groove for Riff",
-  `partNameOf`; opened from no heading, as in the Visual pane, the text's label). The chips are alike beside every
+  its play chip; the rows fold with the section, and come only with a backing. Its heading then keeps play alone, and only
+  while folded (from its first grid). The chips are alike beside every
   heading; a card's title row is as tall as them (`backingChipHeight`) with or without them, its padding the less, so they never change what the song measures.
   Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, a chorus card's
   title row, or a grid's heading fills from its start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be

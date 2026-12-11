@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.songBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongGrooveWriter
 
 /**
- * Where the sheets of a song's grooves ([SongGrooveSheets]) read and write the song: song details' writes its file, the
- * song editor's its field, one undo step, so that a groove picked or edited is the same sheets' work on either screen.
+ * Where the sheets of a song's grooves ([SongGrooveSheets]) read and write the song: the song editor's field, one undo
+ * step each (`EditorGrooveWrites`).
  */
 interface SongGrooveWrites : SongGrooveWriter {
 

@@ -104,7 +104,7 @@ object SongBackingText {
 
     /**
      * A song's [text] with the section of the grid [environment] playing the groove the text names [groove] (a block of
-     * its own, or a built-in by its id), picked on song details, or the song's groove where that is null: one name is one
+     * its own, or a built-in by its id), picked on the editor's Visual pane, or the song's groove where that is null: one name is one
      * groove, so nothing is copied, and the groove the section played before stays in the file, which keeps every groove
      * it holds until one is removed. Every other line is kept.
      */

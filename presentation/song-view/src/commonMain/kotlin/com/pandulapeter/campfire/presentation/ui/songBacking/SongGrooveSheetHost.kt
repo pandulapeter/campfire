@@ -41,8 +41,6 @@ fun SongGrooveSheetHost(
     grooves: BackingGrooves,
     writes: SongGrooveWrites,
     controller: MetronomeController,
-    subtitle: String,
-    canSaveAsNew: Boolean,
 ) {
     val opening = controls?.grooveSheet ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
@@ -72,22 +70,18 @@ fun SongGrooveSheetHost(
         // The page's text is read before its groove chips are drawn, so this is a song whose file went meanwhile.
         LaunchedEffect(opening) {
             println("Song groove sheet not opened: the song's text is not read")
-            // A backing handed over to the sheet would otherwise play on behind no sheet; nothing else can be playing.
-            if (controller.backingPlayer.isPlaying.value) controller.backingPlayer.stop()
             controls.grooveSheet = null
         }
         return
     }
     DisposableEffect(editing) {
-        editing.start(writes)
+        editing.start()
         onDispose { editing.close(writes) }
     }
     SongGrooveSheet(
         editing = editing,
         grooves = grooves,
         controller = controller,
-        subtitle = subtitle,
-        canSaveAsNew = canSaveAsNew,
         onDismiss = { controls.grooveSheet = null },
     )
 }
@@ -101,12 +95,9 @@ internal fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
 )
 
 /**
- * The name of the part [pick] is for, which titles the sheet of its grooves: its heading's as the page shows it, else the
- * label the text gives it (a grid's, or a lyric section's sung over a grid), or null where it has neither.
+ * The label the section [pick] names shows, which titles the sheet of its grooves and names a new groove made for it, or
+ * null where it has none.
  */
-internal fun partNameOf(pick: SongGroovePick): String? = pick.partName?.takeIf { it.isNotBlank() } ?: sectionLabelOf(pick)
-
-/** The label the section [pick] names shows, which a new groove made for it is named after, or null where it has none. */
 internal fun sectionLabelOf(pick: SongGroovePick): String? = sectionLabelOf(pick.text, pick.place)
 
 /** The label the section at [place] of the song [text] shows, or null where it has none. */

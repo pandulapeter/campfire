@@ -25,9 +25,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 
 /**
  * A song's backing as its headings show it on song details: each grid's head, and each lyric section's sung over a grid,
- * plays the song's backing from there (or stops it where that section is the one heard) and names the groove it plays;
- * the bar heard is lit, and in a section sung over a grid the chord heard over its syllable. Song details provides one
- * ([LocalGridBacking]) for a song with a grid that has a chord; the editor's preview and the PDF have none.
+ * plays the song's backing from there (or stops it where that section is the one heard); the bar heard is lit, and in a
+ * section sung over a grid the chord heard over its syllable. Song details and the editor's Preview provide one
+ * ([LocalGridBacking]) for a song with a grid that has a chord, the Visual pane one that also names each part's groove
+ * ([onGrooveSelected]); the PDF has none.
  *
  * [playStateOf], [isPressedBySpace], [litBar], [heardBeat], [heardSung], and [progressOf] read state, and are read only
  * where they are drawn (the play mark, a line's drawing), so a beat or a bar heard recomposes nothing else.
@@ -44,9 +45,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * @param grooveOf The groove a place plays (a grid's, the first of several), or null for one that plays nothing.
  * @param isPressedBySpace Whether Space presses the play chip of a place (`KeyShortcut.PLAY`), which its tooltip then names.
  * @param onPlayStop Plays the song from the first bar of the place it is handed, or stops it where its chip shows stop.
- * @param onGrooveSelected Opens the groove picker of the place a heading stands for, the pick written to each of its grids
- *   or into its directive, titled by the heading's name as the page shows it (null where it shows none); null where the
- *   file is not to be written (read only mode), which takes the groove chips away.
+ * @param onGrooveSelected Opens the song's grooves for the place a head stands for, which a chip naming its groove does
+ *   beside the play chip: the editor's Visual pane's alone, song details only playing the grooves (null, no chip).
  */
 @Stable
 class GridBacking(
@@ -59,7 +59,7 @@ class GridBacking(
     val grooveOf: (place: BackingPlace) -> SongGridGroove?,
     val isPressedBySpace: (place: BackingPlace) -> Boolean,
     val onPlayStop: (place: BackingPlace) -> Unit,
-    val onGrooveSelected: ((place: BackingPlace, name: String?) -> Unit)?,
+    val onGrooveSelected: ((place: BackingPlace) -> Unit)?,
 )
 
 /** The backing of the song drawn, see [GridBacking]. */
@@ -76,7 +76,7 @@ internal fun List<ChordProLine>.backedGridEnvironment(): Int? {
 }
 
 /**
- * What a section's heading plays and picks the groove of, where the song drawn has a backing that plays it: the
+ * What a section's heading plays (and on the Visual pane picks the groove of), where the song drawn has a backing that plays it: the
  * section's own grids where it is nothing but grids (several each headed by a row of their own besides, [headedGrids]), else every lone unnamed row among its lyrics ([SectionItem.RunSlot.isFoldable]
  * false), which has no heading of its own and would otherwise have no play button, else the grid the section is sung
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over

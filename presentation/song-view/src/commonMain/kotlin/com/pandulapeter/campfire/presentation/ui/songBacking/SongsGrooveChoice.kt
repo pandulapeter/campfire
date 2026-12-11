@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Choose, a song on the automatic style's way of naming a groove of its own: a [GroovePill] opening a dropdown of the
  * grooves the song holds ([choices], by title: a built-in its sections name by id, by its name), the one picked handed
- * to [onPicked] by the name the file names it by. Song details' grooves sheet has it on the song's groove row, the
+ * to [onPicked] by the name the file names it by. The song's grooves sheet has it on the song's groove row, the
  * song editor's side panel under the automatic style's chip.
  */
 @Composable

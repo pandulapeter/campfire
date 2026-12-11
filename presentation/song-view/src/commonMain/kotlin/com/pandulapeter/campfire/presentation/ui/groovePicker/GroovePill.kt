@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * A pill that changes a groove: the shared [PickerChip] led by the groove mark song details' groove chips carry, so that
+ * A pill that changes a groove: the shared [PickerChip] led by the groove mark the Visual pane's groove chips carry, so that
  * every control picking, starting, or pouring a groove reads as one, wherever it stands.
  */
 @Composable

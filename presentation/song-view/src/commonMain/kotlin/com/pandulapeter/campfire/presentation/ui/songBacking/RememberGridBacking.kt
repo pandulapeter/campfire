@@ -141,11 +141,8 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                     section != null -> controls.playback.play(current.fileName, current.text, current.playback, section)
                 }
             },
-            onGrooveSelected = if (controls.canPickGrooves) {
-                { place, name -> grids.pickOf(page.fileName, currentPage.text, place, currentPage.playback, name)?.let { controls.pick = it } }
-            } else {
-                null
-            },
+            // Song details and the Preview only play the song's grooves: the Visual pane picks them.
+            onGrooveSelected = null,
         )
     }
 }

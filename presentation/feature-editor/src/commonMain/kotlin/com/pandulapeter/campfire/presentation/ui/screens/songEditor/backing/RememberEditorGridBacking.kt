@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 
 /**
  * The Preview's backing, song details' own ([rememberGridBacking]): a play chip beside each section's heading playing the
- * song from there, played once, and its groove chip opening the song's grooves ([EditorBacking.songControls]), over the
+ * song from there, played once ([EditorBacking.songControls]), its grooves picked on the Visual pane alone, over the
  * field's text as written ([EditorBacking.playbackOf]). Whatever it plays stops as the Preview is left (for Text, Visual,
  * or the editor closing), so that no backing outlives the pane it was started from.
  */

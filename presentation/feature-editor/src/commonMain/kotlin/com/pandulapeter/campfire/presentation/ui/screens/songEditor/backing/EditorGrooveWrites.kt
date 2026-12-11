@@ -29,8 +29,7 @@ import kotlinx.coroutines.launch
  * The sheets of the song's grooves ([SongGrooveWrites]) over the editor's field rather than the file: they read the song
  * as the field holds it, in the standard notation, and write a groove picked, or the grooves the groove sheet edited as it
  * closes, through the Visual pane's draft ([session]) into the field as the stretch that changed, one undo step each, as
- * every Visual edit is; only Save writes the file. Nothing is written while the app is paused: the field, the editor's
- * draft, is what is kept, and the sheet writes into it as it closes.
+ * every Visual edit is; only Save writes the file.
  *
  * @param isHeard Whether the Visual pane is shown, so that its backing hears a write from the next beat; the Preview's
  * player is song details' and plays the file as it was started.
@@ -76,8 +75,6 @@ internal class EditorGrooveWrites(
     override fun launch(write: suspend () -> Unit) {
         scope.launch { write() }
     }
-
-    override fun whileOpen(flush: suspend () -> Unit): () -> Unit = {}
 
     /**
      * Writes what [change] makes of the draft's text as the Visual pane's own edit, which closes none of its open sheets

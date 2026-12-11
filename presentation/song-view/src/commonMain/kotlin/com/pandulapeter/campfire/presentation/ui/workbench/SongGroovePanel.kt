@@ -72,7 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpening
 import com.pandulapeter.campfire.presentation.ui.songBacking.sectionLabelOf
 
 /**
- * A song's grooves edited in a wide window's side panel on the song editor's Visual pane, in place of song details'
+ * A song's grooves edited in a wide window's side panel on the song editor's Visual pane, in place of the
  * groove sheet: under the Grooves heading the row of the song's grooves the narrow page heads the song with
  * ([SongGroovesRow]), here picking the one the panel edits (the song's at first) and ending in New groove; under it the
  * same groove editor as the sheet's ([BackingEditedGroove]: [GrooveResetControls] with the groove's Rename, Save groove
@@ -193,7 +193,7 @@ internal fun SongGroovePanel(
     }
 }
 
-/** The groove picked in the panel's row ([style]), edited as song details' groove sheet edits it, its [note] under its head. */
+/** The groove picked in the panel's row ([style]), edited as the groove sheet edits it, its [note] under its head. */
 @Composable
 private fun SongEditedGroove(
     session: BackingSession,

@@ -55,7 +55,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongBackingControls
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBacking
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorGrooveSheets
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
@@ -82,9 +81,8 @@ import kotlinx.coroutines.withContext
  *
  * @param scrollState Where the preview is scrolled to, hoisted so that it survives the pane being composed again.
  * @param backing The editor's backing, where the Backing tracks are on: the preview then plays the song from each section's
- *   heading and picks its grooves as song details does ([rememberEditorGridBacking]), the sheets of those grooves hosted
- *   here while the preview is the pane shown ([EditorGrooveSheets]), and it has the Visual pane's play and stop at its
- *   bottom end ([EditorPreviewPlayFab]), the song's last lines kept clear of it.
+ *   heading as song details does ([rememberEditorGridBacking]), its grooves picked on the Visual pane alone, and it has
+ *   the Visual pane's play and stop at its bottom end ([EditorPreviewPlayFab]), the song's last lines kept clear of it.
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @Composable
@@ -173,7 +171,6 @@ internal fun SongPreview(
     // Song details' backing controls, which the grid backing reads as the chips drawn under it do.
     CompositionLocalProvider(LocalSongBackingControls provides backing?.songControls) {
         val gridBacking = backing?.let { rememberEditorGridBacking(it, text, preview.second.song) }
-        backing?.let { EditorGrooveSheets(it) }
         BoxWithConstraints(modifier = modifier) {
             CompositionLocalProvider(LocalGridBacking provides gridBacking) {
                 SongLyrics(

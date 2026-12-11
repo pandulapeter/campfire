@@ -21,17 +21,16 @@ import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
- * How song details plays its songs' backings (`ui/backing`'s [SongBackingPlayback], one song at a time) and picks their
- * sections' grooves among the song's ([pick], the sheet [SongGroovesHost] opens), starts new ones ([startFrom]), or edits
- * them ([grooveSheet]). None with the Backing tracks feature off, nor over
- * an import preview, which has no metronome; in read only mode the grooves are not picked ([canPickGrooves]).
+ * How song details and the song editor play their songs' backings (`ui/backing`'s [SongBackingPlayback], one song at a
+ * time), and how the editor's Visual pane picks its sections' grooves among the song's ([pick], the sheet [SongGroovesHost]
+ * opens), starts new ones ([startFrom]), or edits them ([grooveSheet]); song details only plays them. None with the
+ * Backing tracks feature off, nor over an import preview, which has no metronome.
  */
 @Stable
 class SongBackingControls(
     val playback: SongBackingPlayback,
     val player: BackingPlayer,
     val builtIns: StateFlow<List<Pair<String, BackingStyle>>?>,
-    val canPickGrooves: Boolean,
     private val stopSound: () -> Unit,
 ) {
     /** The section whose sheet of the song's grooves is open ([SongGroovesHost]), or null while none is. */
@@ -51,9 +50,7 @@ class SongBackingControls(
 
     /**
      * Opens the groove sheet as [opening] says, or hands it to the groove edited in place ([inPlace]), which plays on as it
-     * was. A backing its song plays on the engine is handed over to the sheet, whose
-     * loop plays on from the next bar line ([SongBackingPlayback.handOver]); otherwise that backing (one still being
-     * arranged) and the song's click, which the sheet covers the dock of and has no control to stop, are stopped.
+     * was. Otherwise what plays (the Visual pane's transport, a click), which the sheet covers the controls of, is stopped.
      */
     fun openGrooveSheet(opening: SongGrooveOpening) {
         inPlace?.let { edit ->
@@ -61,10 +58,8 @@ class SongBackingControls(
             return edit(opening)
         }
         println(if (opening.start == null) "Song groove sheet opened" else "Song groove sheet opened on a new groove")
-        if (!playback.handOver(opening.pick.fileName)) {
-            playback.stop(opening.pick.fileName)
-            stopSound()
-        }
+        playback.stop(opening.pick.fileName)
+        stopSound()
         grooveSheet = opening
     }
 

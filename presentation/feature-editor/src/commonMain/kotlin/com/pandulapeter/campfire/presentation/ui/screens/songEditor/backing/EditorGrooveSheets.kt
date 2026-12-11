@@ -14,11 +14,10 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveSheets
 import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
 
 /**
- * The sheets of the song's grooves, song details' own ([SongGrooveSheets]), over the editor's field ([EditorGrooveWrites]):
- * hosted by whichever pane is shown, the Visual pane or the Preview, one at a time. No song is named under their titles:
- * the editor is about one song, named in its bar. Their groove sheet keeps its groove as a library groove too (Save
- * groove as new…, as the Visual pane's side panel and Ctrl / Cmd + Shift + S do), whose questions are asked here
- * ([GrooveSavingHost]), after the sheets, so that they stand over the groove sheet that asked.
+ * The sheets of the song's grooves ([SongGrooveSheets]) over the editor's field ([EditorGrooveWrites]), hosted by the
+ * Visual pane, the one place a song's grooves are picked and edited. Their groove sheet keeps its groove as a library
+ * groove too (Save groove as new…, as the Visual pane's side panel and Ctrl / Cmd + Shift + S do), whose questions are
+ * asked here ([GrooveSavingHost]), after the sheets, so that they stand over the groove sheet that asked.
  */
 @Composable
 internal fun EditorGrooveSheets(backing: EditorBacking) {
@@ -27,8 +26,6 @@ internal fun EditorGrooveSheets(backing: EditorBacking) {
         grooves = backing.grooves,
         writes = backing.grooveWrites,
         controller = backing.controller,
-        subtitle = "",
-        canSaveAsNew = true,
     )
     GrooveSavingHost(grooves = backing.grooves)
 }

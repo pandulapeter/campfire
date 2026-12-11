@@ -323,7 +323,7 @@ private fun GridSheetHosts(
 /**
  * The backing the lines are lit by and the parts' heads played from ([visualGridBackingOf]), reading the beat through
  * the latest [beat], which names the loop playing now: the first would light nothing for good where the pane was opened
- * while stopped. Its groove chips open the song's grooves as song details' do ([LocalSongGrooveOpener]), a built-in a
+ * while stopped. Its groove chips open the song's grooves ([LocalSongGrooveOpener]), a built-in a
  * song names by its id named as [grooves] name it.
  */
 @Composable

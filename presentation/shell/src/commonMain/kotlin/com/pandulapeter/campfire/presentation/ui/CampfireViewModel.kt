@@ -93,7 +93,6 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongContr
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.backing.SongSectionGrooves
 import com.pandulapeter.campfire.presentation.ui.state.ModeEndings
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -420,8 +419,6 @@ class CampfireViewModel(
         normalizeForSearch = songRenderer::normalizeForSearch,
         isLibraryReadOnly = preferencesController.isPerformanceModeEnabled,
     )
-
-    internal val songSectionGrooves = SongSectionGrooves(messageSink = messageSink, songTextStore = songTextStore, pendingWrites = pendingWrites)
 
     internal val songPickerState: SongPickerState = SongPickerState(
         scope = viewModelScope,

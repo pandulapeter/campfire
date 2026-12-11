@@ -20,13 +20,11 @@ import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +32,7 @@ import kotlin.test.assertEquals
 class SongGrooveEditingTest {
 
     private val metronome = RecordingMetronome()
-    private val writer = RecordingWriter()
+    private val writer = SilentWriter()
 
     private val text = listOf(
         "{title: Invented}",
@@ -161,63 +159,6 @@ class SongGrooveEditingTest {
     }
 
     @Test
-    fun `a write on the app’s pause is what the close then compares with`() = runTest(UnconfinedTestDispatcher()) {
-        val editing = editing(groove = "Pad")
-        editing.rename(from = "Pad", name = "Strings")
-        writer.flush()
-        val paused = writer.edits.single()
-        assertEquals(text, paused.fileText)
-        editing.close(writer)
-        val closed = writer.edits.last()
-        assertEquals(paused.write(paused.fileText).let { (it as SongGrooveWrite.Write).text }, closed.fileText)
-        assertEquals(SongGrooveWrite.Unchanged, closed.write(closed.fileText))
-    }
-
-    @Test
-    fun `a close during the pause’s write waits for it and writes only what changed since`() = runTest(UnconfinedTestDispatcher()) {
-        val editing = editing(groove = "Pad")
-        editing.rename(from = "Pad", name = "Strings")
-        val gate = CompletableDeferred<Unit>().also { writer.gate = it }
-        launch { writer.flush() }
-        editing.rename(from = "Strings", name = "Keys")
-        editing.close(writer)
-        gate.complete(Unit)
-        advanceUntilIdle()
-        val (paused, closed) = writer.edits
-        assertEquals((paused.write(paused.fileText) as SongGrooveWrite.Write).text, closed.fileText)
-        val written = closed.write(closed.fileText) as SongGrooveWrite.Write
-        assertEquals(listOf(null, "Keys"), ChordProGridSections.groovesOf(written.text))
-    }
-
-    @Test
-    fun `a close during the pause’s write with nothing edited since writes nothing more`() = runTest(UnconfinedTestDispatcher()) {
-        val editing = editing(groove = "Pad")
-        editing.rename(from = "Pad", name = "Strings")
-        val gate = CompletableDeferred<Unit>().also { writer.gate = it }
-        launch { writer.flush() }
-        editing.close(writer)
-        gate.complete(Unit)
-        advanceUntilIdle()
-        assertEquals(SongGrooveWrite.Unchanged, writer.outcomes.last())
-        assertEquals(2, writer.edits.size)
-    }
-
-    @Test
-    fun `the flush stays registered until the close’s write has run`() = runTest(UnconfinedTestDispatcher()) {
-        val editing = editing(groove = "Pad")
-        editing.rename(from = "Pad", name = "Strings")
-        val gate = CompletableDeferred<Unit>().also { writer.gate = it }
-        editing.close(writer)
-        // Launched, not called: the flush waits for the close's write, which waits for the gate.
-        launch { writer.flush() }
-        gate.complete(Unit)
-        advanceUntilIdle()
-        assertEquals(2, writer.edits.size)
-        assertEquals(1, writer.outcomes.count { it is SongGrooveWrite.Write })
-        assertEquals(1, writer.outcomes.count { it == SongGrooveWrite.Unchanged })
-    }
-
-    @Test
     fun `a new groove for a sung section is written into its directive`() = runTest(UnconfinedTestDispatcher()) {
         val sung = text + "\n\n{x_campfire_over: Verse}\n[C]Words\n"
         val preset = ChordProBacking.styleIn(text, "Pad")!!
@@ -286,38 +227,6 @@ class SongGrooveEditingTest {
         assertEquals("New groove", songs.naming.value)
     }
 
-    @Test
-    fun `a sheet opened over the song’s backing playing takes it over from the next bar line`() = runTest(UnconfinedTestDispatcher()) {
-        val player = songPlayingFromItsChorus(text)
-        editing(groove = "Pad", player = player)
-        assertEquals(1, metronome.starts.size)
-        // The sheet's loop comes in at the next bar line; a request of the same text after it is an update of the loop
-        // the engine is already waiting to play, which leaves the wait as it is.
-        assertEquals(1, metronome.updates.count { (_, fromNextBar) -> fromNextBar })
-        val taken = metronome.updates.last().first
-        assertEquals(1, taken.accompaniment?.bars)
-        assertEquals(false, taken.accompaniment?.isPlayedOnce)
-        assertEquals(true, player.isPlaying.value)
-    }
-
-    @Test
-    fun `a new groove started over the automatic song’s backing playing goes on in the new groove`() = runTest(UnconfinedTestDispatcher()) {
-        val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
-        val player = songPlayingFromItsChorus(plain)
-        val pad = ChordProBacking.styleIn(text, "Pad")!!
-        val start = GrooveStart.StartingPoint(GrooveChoice(pad, origin = null, description = null), GroovePickerTab.BUILT_IN)
-        editing(groove = null, text = plain, start = start, isAutomatic = true, player = player)
-        assertEquals(1, metronome.starts.size)
-        assertEquals(true, player.isPlaying.value)
-        assertEquals(1, metronome.updates.last().first.accompaniment?.tracks?.size, "The loop handed over is not the new groove's, a pad alone.")
-    }
-
-    /** A player playing the song [text] once from a later bar, as its page plays it, then handed over ([BackingPlayer.takeOver]). */
-    private fun TestScope.songPlayingFromItsChorus(text: String) = player().also { player ->
-        player.start(SongBackingPlayback.sourceOf(text, songPlayback), startBar = 0, isPlayedOnce = true, isTrackMixed = false)
-        player.takeOver()
-    }
-
     private fun TestScope.editing(groove: String?, text: String = this@SongGrooveEditingTest.text, start: GrooveStart? = null, isAutomatic: Boolean = false, target: SongGrooveTarget? = null, player: BackingPlayer? = null, sectionGrooveName: String? = null) = SongGrooveEditing(
         scope = backgroundScope,
         fileName = "song.cho",
@@ -331,7 +240,7 @@ class SongGrooveEditingTest {
         sectionGrooveName = sectionGrooveName,
     ).also {
         writer.scope = backgroundScope
-        it.start(writer)
+        it.start()
     }
 
     private val songPlayback = SongPlayback(
@@ -353,34 +262,15 @@ class SongGrooveEditingTest {
         onNothingToPlay = {},
     )
 
-    /**
-     * Writes nothing, keeping each edit it is handed and the flush the sheet registered for the app's pause; where [gate] is
-     * set, each write waits for it before answering, as a write of the file takes its time.
-     */
-    private class RecordingWriter : SongGrooveWriter {
-        val edits = mutableListOf<SongGrooveEdit>()
+    /** Writes nothing. */
+    private class SilentWriter : SongGrooveWriter {
         lateinit var scope: CoroutineScope
-        var gate: CompletableDeferred<Unit>? = null
-        private val flushes = mutableListOf<suspend () -> Unit>()
 
-        val outcomes get() = edits.map { it.write(it.fileText) }
-
-        override suspend fun writeEdited(edit: SongGrooveEdit): String? {
-            edits += edit
-            gate?.await()
-            return (edit.write(edit.fileText) as? SongGrooveWrite.Write)?.text
-        }
+        override suspend fun writeEdited(edit: SongGrooveEdit): String? = null
 
         override fun launch(write: suspend () -> Unit) {
             scope.launch { write() }
         }
-
-        override fun whileOpen(flush: suspend () -> Unit): () -> Unit {
-            flushes += flush
-            return { flushes -= flush }
-        }
-
-        suspend fun flush() = flushes.toList().forEach { it() }
     }
 
     private companion object {

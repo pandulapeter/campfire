@@ -50,7 +50,7 @@ import kotlin.test.assertTrue
 /**
  * The song's grooves in the editor: the Visual pane shows no card of the song (its tempo and time signature are among
  * the Song defaults of the sheet the editor's title opens, edited nowhere else) and the song's groove whole from the start, its groove
- * pill opening song details' groove sheet, the swing in it; the Preview plays the song's
+ * pill opening its groove sheet, the swing in it; the Preview plays the song's
  * backing from a section's heading as song details does, and closing the editor stops it; a part's play button on the
  * Visual pane plays the song from it, and leaving the pane stops it.
  */
