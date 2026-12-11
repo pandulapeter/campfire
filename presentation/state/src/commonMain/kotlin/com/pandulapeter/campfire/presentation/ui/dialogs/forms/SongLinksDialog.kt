@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -55,7 +56,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.ic_add
-import com.pandulapeter.campfire.presentation.resources.ic_delete
 import com.pandulapeter.campfire.presentation.resources.ic_move_down
 import com.pandulapeter.campfire.presentation.resources.ic_move_up
 import com.pandulapeter.campfire.presentation.resources.save
@@ -258,8 +258,7 @@ private fun SongLinkFields(
                 enabled = onMoveDown != null,
                 onClick = { onMoveDown?.invoke() },
             )
-            CampfireIconButton(
-                icon = painterResource(Res.drawable.ic_delete),
+            RemoveButton(
                 label = textResource(Res.string.song_details_link_remove, label),
                 onClick = onRemove,
             )

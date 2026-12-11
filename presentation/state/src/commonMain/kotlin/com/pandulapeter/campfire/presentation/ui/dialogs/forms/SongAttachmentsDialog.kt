@@ -47,7 +47,6 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.ic_add
-import com.pandulapeter.campfire.presentation.resources.ic_delete
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_attachment_add
 import com.pandulapeter.campfire.presentation.resources.song_details_attachment_missing
@@ -56,6 +55,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_attachments
 import com.pandulapeter.campfire.presentation.resources.song_details_attachments_hint
 import com.pandulapeter.campfire.presentation.resources.song_details_link_name
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.HideKeyboardWhenScrolledDown
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
@@ -200,8 +200,7 @@ private fun SongAttachmentFields(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
         )
-        CampfireIconButton(
-            icon = painterResource(Res.drawable.ic_delete),
+        RemoveButton(
             label = textResource(Res.string.song_details_attachment_remove, attachment.name?.takeIf { it.isNotBlank() } ?: unnamed),
             onClick = onRemove,
         )

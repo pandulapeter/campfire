@@ -344,7 +344,7 @@ internal class BackingFlowTest {
 
         openTrackSheet(guitar)
         mainClock.autoAdvance = false
-        onNode(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet).performClick()
+        onNode(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet).performClick()
         repeat(2) { mainClock.advanceTimeByFrame() }
         onNode(hasText(guitar) and isSelected() and inSheet).assertExists("The sheet sliding out shows another track.")
         onNode(mute).assertIsOff()
@@ -364,7 +364,7 @@ internal class BackingFlowTest {
         val repeatBar = hasText(string(Res.string.backing_repeat_bar)) and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(repeatBar).fetchSemanticsNodes().isNotEmpty() }
         mainClock.autoAdvance = false
-        onNode(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet).performClick()
+        onNode(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet).performClick()
         mainClock.advanceTimeByFrame()
         onNode(repeatBar).assertExists("The removed bar's sheet left at once instead of sliding out.")
         mainClock.autoAdvance = true

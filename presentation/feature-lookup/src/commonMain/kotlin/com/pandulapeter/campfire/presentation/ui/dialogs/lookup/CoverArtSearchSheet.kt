@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.lookup
 
-import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -44,14 +44,12 @@ import com.pandulapeter.campfire.presentation.resources.cover_art_address_mode
 import com.pandulapeter.campfire.presentation.resources.cover_art_search
 import com.pandulapeter.campfire.presentation.resources.cover_art_search_remove
 import com.pandulapeter.campfire.presentation.resources.done
-import com.pandulapeter.campfire.presentation.resources.ic_delete
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_change_cover_art
 import com.pandulapeter.campfire.presentation.resources.song_details_set_cover_art
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The cover search: the song's artist, album and title as fields, and under them the records MusicBrainz and iTunes
@@ -233,8 +231,7 @@ private fun CoverArtSearchActions(
 ) {
     if (canRemove) {
         val isClosing = LocalIsSheetClosing.current
-        CampfireIconButton(
-            icon = painterResource(Res.drawable.ic_delete),
+        RemoveButton(
             label = stringResource(Res.string.cover_art_search_remove),
             onClick = { if (!isClosing()) onRemove() },
         )

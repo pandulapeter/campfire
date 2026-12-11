@@ -88,7 +88,7 @@ internal class EditorVisualContentsTest {
     @Test
     fun `a comment is removed from its sheet`() = runContentsTest {
         tap(hasText(COMMENT) and hasClickAction() and !inSheet)
-        tap(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
+        tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         save()
         assertTrue(COMMENT !in songFile().readText(), songFile().readText())

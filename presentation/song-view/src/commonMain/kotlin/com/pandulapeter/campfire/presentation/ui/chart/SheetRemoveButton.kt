@@ -9,31 +9,35 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 
 /**
- * The Remove of a groovebox sheet's header (a track, a bar, a section): a plain text button, since these sheets have no
- * Save for it to stand beside and an undoable removal is no action to draw the eye. Pressed once: a sheet stays tappable
- * while it slides out, and Ctrl / Cmd + S, which presses a sheet's Save, never presses it.
+ * The Remove of a groovebox sheet's or panel's header (a track, a bar, a section, a chord, a groove): the app's trash
+ * [RemoveButton], since these sheets have no Save for it to stand beside and an undoable removal is no action to draw the
+ * eye. Pressed once: a sheet stays tappable while it slides out, and Ctrl / Cmd + S, which presses a sheet's Save, never
+ * presses it.
  */
 @Composable
 fun SheetRemoveButton(
     onRemove: () -> Unit,
     close: () -> Unit,
+    iconModifier: Modifier = Modifier,
 ) {
     val isClosing = LocalIsSheetClosing.current
-    TextButton(
+    RemoveButton(
+        label = stringResource(Res.string.song_file_remove),
         onClick = {
             if (!isClosing()) {
                 onRemove()
                 close()
             }
         },
-    ) { Text(stringResource(Res.string.song_file_remove)) }
+        iconModifier = iconModifier,
+    )
 }

@@ -21,7 +21,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.song_image_add
 import com.pandulapeter.campfire.presentation.resources.song_image_download
 import com.pandulapeter.campfire.presentation.resources.song_image_not_found
+import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.PictureSourceMenu
 import com.pandulapeter.campfire.presentation.ui.platform.PictureSource
 import org.jetbrains.compose.resources.painterResource
@@ -48,8 +48,8 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What stands where a song names a picture the library lacks: a box saying so, with Add image where [actions] is given,
  * which first asks where from in a [PictureSourceMenu] where the platform has a photo library apart from its files,
- * Download before it where the song names the picture by its address ([PictureLinks]), and Remove after it, which takes the
- * picture out of the song.
+ * Download before it where the song names the picture by its address ([PictureLinks]), and Remove (the trash
+ * [RemoveButton]) after it, which takes the picture out of the song.
  * Its room never depends on [actions]: the buttons keep their room where they are hidden (read only mode, a preview) and fade,
  * since a song is measured by what it holds and read only mode changes nothing it holds. Where [isShown] is false it only
  * takes its room, empty: a picture whose size is still being read.
@@ -90,6 +90,7 @@ fun MissingImage(
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         // Offered by the name alone, never by whether the actions is there, for the room it takes to stay the same.
         if (PictureLinks.isLink(name)) {
@@ -115,12 +116,11 @@ fun MissingImage(
         } else {
             addButton { actions?.add(name, PictureSource.FILES) }
         }
-        TextButton(
+        RemoveButton(
             modifier = buttonModifier,
+            label = stringResource(Res.string.song_file_remove),
             onClick = { actions?.remove(name) },
             enabled = isEnabled,
-        ) {
-            Text(stringResource(Res.string.song_file_remove))
-        }
+        )
     }
 }

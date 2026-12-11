@@ -279,7 +279,7 @@ private fun GrooveActions(onRename: () -> Unit, onRemove: () -> Unit) = Row(vert
         onClick = onRename,
         iconModifier = Modifier.size(18.dp),
     )
-    SheetRemoveButton(onRemove = onRemove, close = {})
+    SheetRemoveButton(onRemove = onRemove, close = {}, iconModifier = Modifier.size(18.dp))
 }
 
 /**

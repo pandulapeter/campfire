@@ -100,7 +100,7 @@ internal class BackingSectionsTest {
     ) {
         openBacking()
         openSheetOf(VERSE)
-        val remove = hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet
+        val remove = hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet
         mainClock.autoAdvance = false
         onNode(remove).performClick()
         repeat(2) { mainClock.advanceTimeByFrame() }

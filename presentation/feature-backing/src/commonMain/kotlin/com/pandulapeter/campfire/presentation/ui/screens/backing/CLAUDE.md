@@ -103,7 +103,7 @@
   width for every key. A draft naming no key is in
   the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can be told.
 - **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
-  close the sheet, never the screen behind it. A sheet's Remove is a plain text button (`SheetRemoveButton`).
+  close the sheet, never the screen behind it. A sheet's Remove is the trash icon (`SheetRemoveButton`).
 - **Play shows the wait for the first beat** (a spinner, the count-in's beat number, then Stop; `BackingPlayMark`).
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,
   the loop keeping its place.

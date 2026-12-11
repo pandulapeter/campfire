@@ -24,6 +24,9 @@ The shared building blocks of the screens; subpackages with something to say hav
   a label the control sometimes shows itself turns it off (`isEnabled`). A toggle's tooltip names what a press does. Drawn as the app's tonal pills are,
   not Material's dark slab. Kept off every inset, keyboard included (`TooltipPosition.kt`, `PopupRoom`). Settings → General's Tooltips switch turns every one off
   (`LocalAreTooltipsEnabled`). `HoverTooltip`: text a mouse rests on.
+- **Removing what a sheet, a panel, or a row is about is `RemoveButton`** (`SheetRemoveButton` in a sheet's header): the
+  trash icon alone, its tooltip what it takes ("Remove", "Remove cover"), in the content color (the error color is a
+  confirmation dialog's); never a text button. A menu's entries keep their text.
 - **Every keyboard shortcut is an entry of `shortcuts/KeyShortcut.kt`**, matched through it (`KeyShortcut.X.matches`),
   never by comparing keys by hand, and the control it presses names it (`shortcut` on `CampfireTooltip`,
   `CampfireIconButton`, `PillIconButton`, `ActionsMenuItem`; `menuShortcutHint` in a `DropdownMenuItem`'s trailing

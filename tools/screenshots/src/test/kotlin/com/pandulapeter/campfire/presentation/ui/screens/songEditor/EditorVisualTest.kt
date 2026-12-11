@@ -104,7 +104,7 @@ internal class EditorVisualTest {
 
         // A chord is removed.
         onNode(verseLine).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
-        tap(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
+        tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         assertDrawn(hasText(VERSE_WORDS))
         undo()
@@ -169,7 +169,7 @@ internal class EditorVisualTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencilOf(recall)).fetchSemanticsNodes().isEmpty() }
 
         openSectionSheet(CHORUS)
-        tap(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
+        tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencilOf(CHORUS)).fetchSemanticsNodes().isEmpty() }
         undo()
         assertDrawn(pencilOf(CHORUS))
