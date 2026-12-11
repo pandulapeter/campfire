@@ -73,7 +73,8 @@ only.
   `instance.endpoint`; a newcomer hands over its args and exits. On Windows the window comes forward by toggling
   `isAlwaysOnTop` (`toFront()` only flashes the taskbar). Fails open.
 - Lock held and no endpoint file means the holder is closing: wait up to 60 s, the 30 + 15 + 2 s of
-  `settleSynchronizationBeforeExit` (`MAX_EXIT_SETTLE_DURATION`) and a margin. An endpoint that doesn't answer: give up after ~5 s.
+  `settleSynchronizationBeforeExit` (`MAX_EXIT_SETTLE_DURATION`) and a margin. An endpoint that doesn't answer: give up
+  after ~5 s.
 - An exiting instance stops listening but keeps the lock, so it never acknowledges files it won't open.
 
 ## Input
@@ -110,7 +111,7 @@ only.
   installed build — rerun `suggestRuntimeModules` after adding a JVM dependency.
 - After every jlink, `-Xshare:dump` restores the JDK's CDS archive.
 - `-XX:-DontCompileHugeMethods`: a composable is one method, and HotSpot otherwise never compiles one past 8,000 bytes
-  of bytecode (`SongDetailsScreen` and `CampfireDialog` were).
+  of bytecode.
 - Windows/Linux: `recordClassDataArchive` trains `campfire.jsa` by starting the release image once
   (`-Dcampfire.trainingRun=true` leaves the onboarding, opens and closes a demo song and the Preferences sheet, then
   exits itself, all within 15 s, so the first song and sheet of a real process find their classes archived; a killed
@@ -138,8 +139,8 @@ only.
 - Output is one jar (Windows Defender rescans per file). The merge keeps the first of duplicate resources, so no two
   dependencies may ship the same `META-INF/services` file.
 - `verifyReleaseBytecode` links every class in the JetBrains Runtime. A class refused with a `VerifyError` gets its
-  stack maps computed again by ASM (ProGuard's dead code passes leave wrong ones that no keep rule prevents, as in
-  Material 3's list item; the build log names each) and is checked again; what is still refused fails the build.
+  stack maps computed again by ASM (ProGuard's dead code passes leave wrong ones that no keep rule prevents; the build
+  log names each) and is checked again; what is still refused fails the build.
   Fix that with a rule here, never by dropping the check or the optimizer. That JDK has every module, so a class
   needing one the image leaves out still passes.
 - **Start a release build before shipping it** (`runRelease`): what ProGuard breaks for reflection only shows then, in
@@ -185,4 +186,4 @@ only.
   integration tool copies the entry out. The runtime's libraries are credited for `AppBuild.LINUX`.
 - Only on Linux does the running window icon follow the theme color: Windows' Store taskbar uses the package logos,
   and a `Taskbar` Dock image misses macOS's tinted/dark styles. A debug `run` shows `app_icon_debug*.png` (the logo
-  drawn with a dashed line, its long shadow cast again by the dashes, made once from `app_icon*.png`), the Dock's too.
+  drawn with a dashed line, its long shadow cast again by the dashes, made from `app_icon*.png`), the Dock's too.
