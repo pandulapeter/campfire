@@ -25,11 +25,11 @@
   export file, a PDF's too, is numbered where its name is in the folder (`createUnique`), and read and discarded by the
   name it is stored under (`TemporaryFile.storedName`), so two of one name in flight never share a file.
 - A zip is dated; a shared link's copy is no export but sync's own build (`SharedCopyBuilder`), undated. A zip's entries
-  are compressed, so an `ExportedFile` carries what an import
-  unpacks it to (`exportedArchive`), how much of it is pictures and how much attachments (a file no song of the archive shows as a
-  picture), and how many entries it holds; `isTooLargeToImport` flags only what the streaming import refuses: an
-  archive past `MAX_STAGED_ARCHIVE_SIZE` or `MAX_ARCHIVE_ENTRIES`, song text past `MAX_IMPORT_SIZE`, or pictures and
-  attachments past `MAX_IMPORT_STAGED_SIZE`. One past 4 GB or 65,534 entries is ZIP64 and imports back.
+  are compressed, so an `ExportedFile` carries what an import unpacks it to (`exportedArchive`), how much of it is
+  pictures and how much attachments (a file no song of the archive shows as a picture), and how many entries it holds;
+  `isTooLargeToImport` flags only what the streaming import refuses: an archive past `MAX_STAGED_ARCHIVE_SIZE` or
+  `MAX_ARCHIVE_ENTRIES`, song text past `MAX_IMPORT_SIZE`, or pictures and attachments past `MAX_IMPORT_STAGED_SIZE`.
+  One past 4 GB or 65,534 entries is ZIP64 and imports back.
 - A single song is named by the import's rule (`SongRepository.importFileName`), so it comes back under the same name.
   Inside an archive, library names are kept, since setlists point at songs by file name.
 - A setlist is exported whole, its document the stored file unchanged; a song missing from the library is still named.
@@ -39,9 +39,8 @@
 - **A library export must fit `ExportLibraryUseCase.MEMORY_BUDGET`** (115 MiB of a 128 MiB heap): the writer's
   per-file bookkeeping (`BYTES_PER_FILE`, every song, setlist, and library file counted from the listings) plus twice
   the largest file, read whole beside its deflated copy. One that does not throws `TooLargeException` before its file
-  is made, which the app says in a sentence of its own; about 100,000 small files fit, or 14,000 beside a 50 MiB
-  attachment. The KDoc has the measurements, and `LargeArchiveImportTest` exports a library at the budget's edge under
-  that heap. `DomainModule` passes the budget, so the tests can lower it.
+  is made, which the app says in a sentence of its own. The KDoc has the measurements; `LargeArchiveImportTest` exports
+  a library at the budget's edge under that heap. `DomainModule` passes the budget, so the tests can lower it.
 - An attachment opened from a song is copied whole into `exports/` under the name the song shows it by
   (`attachmentFileName`: no character a file system refuses, its file's extension kept), numbered (`_2`, `_3`…) where a
   copy of that name is there, which the app it went to may still have open; the platform's opener owns it from then on.

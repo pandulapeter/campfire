@@ -18,11 +18,11 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
   listed and ticked; names taken by something *different* each get keep-both or replace, plus one choice for all
   (`ImportChoices`); unticking leaves an entry out. A batch that is one song is previewed instead, on the song details
   screen, and written only by its Import.
-- **A song finds its files** (`LooseSongFiles`): pictures and attachments imported outside an archive go with the batch's
-  song naming them (where the platform says which folder each file lay in, first where the desktop looks beside it, and
-  never by name alone one another song finds there; then by name, or by content under any name), then with the library
-  song missing them (by content alone), which an import holding nothing else to tick puts back with no review. The
-  desktop also looks beside each song on the disk, never outside its folder (`FilesBesideSong`).
+- **A song finds its files** (`LooseSongFiles`): pictures and attachments imported outside an archive go with the
+  batch's song naming them (where the platform says which folder each file lay in, first where the desktop looks beside
+  it, and never by name alone one another song finds there; then by name, or by content under any name), then with the
+  library song missing them (by content alone), which an import holding nothing else to tick puts back with no review.
+  The desktop also looks beside each song on the disk, never outside its folder (`FilesBesideSong`).
 - `ImportChoices.tags` go into every song written (new, numbered, or replacing) in the text it is written with, so a
   file is written once; identical songs, which are never written, are left untagged.
 - **Replacing is the only overwrite in the app**: a choice on that screen plus a confirmation, and only
@@ -47,13 +47,12 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
 
 ## Others with logic
 
-- `SetChordProTagUseCaseImpl` is the one `:libs:chordpro` wrapper left, for the NFC fold (tag matching ignores case);
-  `:presentation` calls the rest directly.
+- `SetChordProTagUseCaseImpl` is the one `:libs:chordpro` wrapper, for the NFC fold (tag matching ignores case).
 - `NormalizeTextUseCaseImpl` uses `:data:model`'s `withoutAccent` table (shared with file names) and drops combining
   marks; the marks and word-final letter forms of other scripts come from `ScriptFolding`, which file names never use.
   `NormalizeSearchTextUseCaseImpl` also strips spaces, punctuation, and symbols, so it must never be used for sorting
   (`a b` would sort after `ab c`).
 - Connecting and restoring at startup start a sync run at once (not debounced) and do not wait for it.
 - `CreateShareLinkUseCaseImpl` answers an existing share of the item (never one whose copy is gone,
-  `ShareState.COPY_MISSING`, which the new share replaces), else leaves the share to `SharedLinksRepository.share`, which
-  builds the copy as every sync run builds it again, and answers a missing item or a copy too large.
+  `ShareState.COPY_MISSING`, which the new share replaces), else leaves the share to `SharedLinksRepository.share`,
+  which builds the copy as every sync run builds it again, and answers a missing item or a copy too large.
