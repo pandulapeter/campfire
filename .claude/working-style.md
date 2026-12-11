@@ -10,14 +10,13 @@
 
 # Working with the owner
 
-How Claude works on Campfire with its owner, imported by the root `CLAUDE.md` so that every session on every machine
-starts with it. Each line is a ruling of the owner's, with its reason; the details of an area are in the `CLAUDE.md` or
-skill it names.
+How Claude works on Campfire with its owner, imported by the root `CLAUDE.md`. Each line is a ruling of the owner's;
+the details of an area are in the `CLAUDE.md` or skill it names.
 
 ## Deciding
 
 - **Decide design choices yourself**: a UX or layout choice you can argue a recommendation for is built, and the report
-  says what was chosen ("I'm fine with your recommendations"). Ask only for a real product choice: a ruling recorded
+  says what was chosen. Ask only for a real product choice: a ruling recorded
   here or in a `CLAUDE.md`, a data format, sync behaviour, or anything destructive or outward-facing.
 - **Fix clear rough edges unasked**: a retry that needs retyping, a lost input, or a misleading message that a check, a
   test, or a subagent turns up is fixed, tested, committed on its own, and mentioned, never offered as "say if you want
@@ -27,8 +26,7 @@ skill it names.
 - **Keep the high-level picture**: the smallest design that serves the goal. Before adding a doc paragraph, a test
   helper, a fake, or a process step, weigh what it costs the whole system over time; when a plan grows, cut scope
   before adding machinery; when an area keeps producing findings, question its design before planning patches. Never
-  answer a process failure with more process: remove or replace a step. (PDF re-import grew by a geometry threshold per
-  failure, and the first answer was four more review steps; the fix was a design change.)
+  answer a process failure with more process: remove or replace a step.
 - **Small changes stay small**: "an if block and a message" is done inline: the check, its string in every language,
   one or two unit tests, and the pre-commit hook, with no measuring campaigns or extra suites. Judge a diff's size
   before delegating (a few dozen lines are done yourself), and prefer a threshold reasoned from figures already
@@ -42,8 +40,8 @@ skill it names.
   before every commit (`.githooks/pre-commit`), CI only the backstop, since the owner commits straight to `main` and CI
   failures surface late. A check fails only what a change crosses, judged against the base revision: no exception
   lists, ratchets, `--update` steps, or hard word-count gates (`check_sizes.py` is the model).
-- **Work with the platform's input**: never swallow wheel or trackpad events to make a pager snap harder (it blocked
-  every swipe after the first, and vertical scrolling); Foundation's `MouseWheelScrollingLogic` snaps 50 ms after the
+- **Work with the platform's input**: never swallow wheel or trackpad events to make a pager snap harder (it blocks
+  later swipes and vertical scrolling); Foundation's `MouseWheelScrollingLogic` snaps 50 ms after the
   last event, so look for a `flingBehavior` or snap settings, or say no clean option exists.
 - **No temporary tooling in the repo**: review aids, QA dumps, env-gated contact-sheet tests, and generators are
   scratchpad scripts or temporary tests, deleted before committing, and never named in docs.
@@ -51,7 +49,7 @@ skill it names.
 ## Verifying
 
 - **Proportionate**: while iterating on a look the owner may reject, only compile and hand it over: no app launches,
-  screenshots, new tests, or suite runs per attempt ("It's much faster for me to take a look"). Once a design is
+  screenshots, new tests, or suite runs per attempt. Once a design is
   accepted, update the tests it broke and run the affected ones. Otherwise by risk: pure logic, its unit test; a visual
   tweak, a compile and at most one look; the full suites before a commit, not per attempt.
 - **No manual check lists**: never write or keep lists of checks owed (in plans, review READMEs, memory, or the repo;
@@ -66,15 +64,14 @@ skill it names.
   runners); the one exception is the daily `ui-test-gaps.yml`, which writes tests rather than gating.
 - **A clean build after moving code between modules** (or widening `internal` across one): batch the moves, then
   `./gradlew clean`, every target, `desktopTest`, and `:tools:screenshots:test` before `.githooks/verify --branch` and
-  landing; incremental compilation passed stale results twice in the `:presentation` split.
+  landing: incremental compilation passes stale results there.
 - **A change to how a song is laid out** is judged as the owner judges it: the demo "House of the Rising Sun" at the
   default desktop window (800 × 600, default text size) and at phone width, with the text's x measured in a render
   (chips and pills hang into the margin so their text stands on the lyrics' keyline).
-- **Where the recipes are**: the `platform-verification` skill drives, captures, and measures the app on the desktop,
-  Android (emulator, the smallest supported screen, device profiling), iOS (simulator, iPhone Duo, widgets), the web
-  (Chrome and mobile Chrome), a Linux VM, and live sync; `tools/screenshots/CLAUDE.md` renders it offscreen.
+- **Where the recipes are**: the `platform-verification` skill drives, captures, and measures the app on every platform
+  and tests live sync; `tools/screenshots/CLAUDE.md` renders it offscreen.
 - **Files the owner should open** (renders, previews, exports) go into a clearly named folder on `~/Desktop`, named in
-  the reply; never a scratchpad or `/tmp` path, which is hard to find and not clickable in the terminal.
+  the reply; never a scratchpad or `/tmp` path.
 
 ## Commits, plans, and releases
 
@@ -92,8 +89,7 @@ skill it names.
   has already tried. Website work lands on the website repository's `main`, unpushed, never on a branch.
 - **Dependency updates** cover the Gradle catalog, the Gradle wrapper, and every `package.json` (`git ls-files | grep
   package.json`; `npm install`, then `npx tsc --noEmit -p .` there), committed together. The catalog's comments say
-  what moves together and what to re-check on a bump (Kotlin with the Koin compiler plugin; Compose Multiplatform with
-  its Material 3, lifecycle, and Navigation 3; the Android-only Navigation 3; the lazy grid prefetch flag). A
+  what moves together and what to re-check on a bump. A
   `commonMain` dependency must publish a wasmJs variant (`code-style` skill).
 
 ## Subagents and tokens
@@ -145,9 +141,8 @@ The rules are in `presentation/CLAUDE.md` and the packages named; these decide w
   spending the primary colour (the rest faded to 60 %, never the disabled 38 %); icons name their controls.
 - **Overflow buttons always open a dropdown**, touch included (`ui/components/menu`); sheets are for a long press or a
   dedicated action.
-- **Motion**: a whole-page rearrangement is staged (what leaves fades with the old layout held, everything glides by
-  position on one spring, what arrives fades in), never a crossfade ("lazy") nor every element at once ("chaotic");
-  data arriving is made right at its source, never animated.
+- **Motion**: a whole-page rearrangement is staged (`presentation/CLAUDE.md`), never a crossfade ("lazy") nor every
+  element at once ("chaotic"); data arriving is made right at its source, never animated.
 - **Pedal-only reading** (`ui/screens/songDetails`, `ui/songView/grid`): every line reachable with Up and Down; fewest
   pages beats whole sections (a cut needs one line either side); a mostly empty page is never acceptable, slack goes
   at the song's end; no extra space above a page's first line, little padding; every column centered on its own (cut
