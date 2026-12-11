@@ -51,8 +51,9 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
 
 The Android/iOS system backup copies `library/` (its songs, setlists, and grooves; Android without `library/files/`,
 whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
-credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the Backing screen's draft, the microphone
-answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`, `exports/`, or `imports/`
+credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the Backing
+screen's draft, the microphone answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`,
+`exports/`, or `imports/`
 (`app/android/src/main/res/xml`; on iOS a device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`),
 and the share inbox's own exclusion). A first run forgets any credentials it finds, since the iOS Keychain outlives an
 uninstall.

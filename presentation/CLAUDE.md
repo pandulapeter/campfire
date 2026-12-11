@@ -25,10 +25,10 @@ in one module, and only the shell's `ui` package takes the view model.
 `campfire-presentation`, which hands it the shared modules through `song-view` and fails a dependency on another feature
 or on the shell. Its packages keep their names. Its destination's entry file (`*Screen.kt` directly in
 `ui.screens.<a>`, or `ExportHost.kt`) takes its screen's `*Holders`, which the shell's `ui/ScreenHolders.kt` builds from
-the view model, and the shell registers it in `CampfireScreens` (a tool's in `ToolEntries`) and depends on the module; a feature opens another by
-its destination. A feature with Koin definitions has a `@Module @ComponentScan` object of its own, named in `:app:di`.
-Its tests sit in it; a test that drives the shell or two features sits in the shell. Its `CLAUDE.md` says what it holds;
-its packages keep theirs.
+the view model; the shell registers it in `CampfireScreens` (a tool's in `ToolEntries`) and depends on the module. A
+feature opens another by its destination. A feature with Koin definitions has a `@Module @ComponentScan` object of its
+own, named in `:app:di`. Its tests sit in it; a test that drives the shell or two features sits in the shell. Its
+`CLAUDE.md` says what it holds; its packages keep theirs.
 
 ## UI rules
 
@@ -55,8 +55,8 @@ its packages keep theirs.
 
 ## Feature switches and preferences
 
-Every switch is a `UserPreferences` field, never exported or synced, and **only hides**: nothing is written or deleted.
-What a switch takes is gone everywhere, Song defaults and About the song included; an override nobody is shown is
+Every switch is a `UserPreferences` field, never exported or synced, and only hides (root `CLAUDE.md`). What a switch
+takes is gone everywhere, Song defaults and About the song included; an override nobody is shown is
 neither named nor reset. How a disabled feature leaves the chrome and the back stack: `navigation/`.
 The Features are listed in `ui/screens/settings`, the song preferences in `ui/preferences`.
 
@@ -66,9 +66,10 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
   while the songs are on; with the songs off it is off in effect, `isReadOnlyInEffect`, the preference kept). Song
   details' bar shows a mark while it is on, opening the Preferences on General.
 - Hides every way to change the library: both "New" buttons, song menus (and their long press / right click), setlist
-  header actions, reorder handles and row menus, "Add to setlist", "Choose songs", Edit song file, which is every way into the editor, the Playing and Tempo sheets the dock's chips open, the
-  Backing screen's Save, Save groove as new…, and Save as song… (and their keys), and the groove picker's Rename and Delete;
-  the Backing screen's draft, the device's, stays editable. Search, sorting, filters, text size, and the chords switch stay.
+  header actions, reorder handles and row menus, "Add to setlist", "Choose songs", Edit song file (every way into the
+  editor), the Playing and Tempo sheets the dock's chips open, the Backing screen's Save, Save groove as new…, and Save
+  as song… (and their keys), and the groove picker's Rename and Delete; the Backing screen's draft, the device's, stays
+  editable. Search, sorting, filters, text size, and the chords switch stay.
 - Folds nothing: every section is shown whole and no fold toggle is offered, so nothing goes missing on stage; the
   saved folds are kept, and come back once the mode is off.
 - Settings keeps every row; its two library actions are disabled, not hidden.
@@ -79,17 +80,17 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
 ## Haptics
 
 - Only what the eye cannot easily follow, through `LocalHapticFeedback` (no app switch; nothing on desktop). Felt: the
-  fast scroller, setlist and Backing section reorder lift/pass/drop, each repeat of a held stepper (not a tap), a `SwitchListItem` flip, and
-  a song row's long press (a missing song's too).
+  fast scroller, setlist and Backing section reorder lift/pass/drop, each repeat of a held stepper (not a tap), a
+  `SwitchListItem` flip, and a song row's long press (a missing song's too).
 - Not felt: plain buttons, menus, sheets, checkboxes, and **Tap tempo** (a buzz would compete with the beat).
 
 ## Accessibility
 
 - A `Stepper`'s buttons both carry its value as state description (`valueDescription` for a spoken form).
-- A part of a clickable row (a key, an icon) is spoken with `Modifier.readAs`, never a content description: the web reads
-  one merged into a row in place of all its texts.
-- A name drawn by itself (a title, an artist, a key, a chord) takes its style from `nameStyle`, so that it reads in its own
-  direction in a Hebrew interface and a Hebrew one in any other.
+- A part of a clickable row (a key, an icon) is spoken with `Modifier.readAs`, never a content description: the web
+  reads one merged into a row in place of all its texts.
+- A name drawn by itself (a title, an artist, a key, a chord) takes its style from `nameStyle`, so that it reads in its
+  own direction in a Hebrew interface and a Hebrew one in any other.
 - Section titles use `heading()` on their own `Text` so it merges into a clickable header.
 - A notice that appears on its own is a polite live region (`SettingsMessage(isAnnounced = true)`); one present from the
   start is not.
