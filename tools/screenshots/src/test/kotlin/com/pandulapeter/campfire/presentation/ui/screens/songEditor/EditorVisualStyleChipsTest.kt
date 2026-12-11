@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_bars_style
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -30,6 +31,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -68,6 +70,11 @@ internal class EditorVisualStyleChipsTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.backing_bars_style)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
+        // Picking the bars' own style clears the first verse's, which the field and then the file lose.
+        tap(hasText(string(Res.string.backing_bars_style)) and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chip).fetchSemanticsNodes().size == 1 }
+        tap(hasContentDescription(string(Res.string.save)) and hasClickAction())
+        waitForLibrary { File(library, SONG_PATH).readText().split("{x_campfire_style: $PAD}").size == 2 }
     }
 
     private fun AppTestScope.openVisualPane() {
