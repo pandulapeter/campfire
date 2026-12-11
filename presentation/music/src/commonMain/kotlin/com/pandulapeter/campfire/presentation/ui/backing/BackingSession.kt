@@ -129,6 +129,16 @@ class BackingSession(
         pickFor(choice, merge) { text -> BackingDraftText.withSungSectionGroove(text, ordinal, choice?.style, keepsGrooves) }
     }
 
+    /**
+     * Adds a copy of [choice]'s groove to the draft as a groove nothing plays yet, which a song's session keeps
+     * ([keepsGrooves]) and a section's groove chip can then name; its origin the choice's, one undo step; the groove
+     * edited becomes it. Breadcrumb: the [tab], or blank.
+     */
+    fun pickHeld(choice: GrooveChoice, tab: GroovePickerTab?, merge: Any? = null) {
+        println("Backing groove added: ${tab?.name?.lowercase() ?: "blank"}")
+        pickFor(choice, merge) { text -> BackingDraftText.withEditedStyle(text, choice.style) }
+    }
+
     private fun pickFor(choice: GrooveChoice?, merge: Any?, change: (String) -> String) {
         val written = if (choice == null) draft.update(merge = merge, change = change) else draft.pick(choice.origin, groove = choice.style.normalized().name, merge = merge, change = change)
         setEdited(choice?.style?.normalized()?.name)

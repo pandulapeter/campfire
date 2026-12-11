@@ -100,6 +100,19 @@ class SongGrooveEditingTest {
     }
 
     @Test
+    fun `a new groove made for a song that has one is held by it and played nowhere`() = runTest(UnconfinedTestDispatcher()) {
+        val song = SongGrooveTarget(environments = emptyList(), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = false)
+        val editing = editing(groove = null, start = GrooveStart.Blank("New groove"), target = song)
+        val reading = BackingDraftReading(editing.session.draft.current!!)
+        assertEquals(setOf("Kick", "Pad", "New groove"), reading.heldGrooves.map { it.name }.toSet())
+        assertEquals("Kick", reading.style?.name)
+        assertEquals(listOf(null, "Pad"), ChordProGridSections.groovesOf(reading.text))
+        assertEquals("New groove", editing.session.editedGroove.value)
+        assertEquals(true, editing.session.undo())
+        assertEquals(text, editing.session.draft.current)
+    }
+
+    @Test
     fun `a starting point poured into the groove edited keeps its name`() = runTest(UnconfinedTestDispatcher()) {
         val editing = editing(groove = "Pad")
         val kick = ChordProBacking.styleIn(text, "Kick")!!

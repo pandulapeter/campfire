@@ -13,8 +13,9 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
  * New groove for a song's session: a copy of [start] (a starting point picked, or a blank groove), the song's own, made
- * the groove of [target], or the song's groove where the song has none and the section plays the automatic style; the
- * groove edited becomes the new one, one undo step ([merge] the step's). It is named for its section
+ * the groove of [target], or the song's groove where the song has none and the section plays the automatic style; made for
+ * the song where it has a groove (the editor's side panel, [SongGrooveTarget.isSong]), a groove it holds that nothing plays
+ * yet. The groove edited becomes the new one, one undo step ([merge] the step's). It is named for its section
  * ([sectionGrooveName], "Chorus groove"), or where the section has no label or the groove becomes the song's, as its
  * starting point (a blank one "New groove"), apart from every groove the song holds ([numberedGrooveName]). Its name,
  * which the caller asks to be changed next; null where the draft is not read yet.
@@ -42,6 +43,7 @@ fun BackingSession.createSongGroove(start: GrooveStart, target: SongGrooveTarget
             if (tab == null) newGroove(style.name, merge = merge) else pick(choice, tab, merge = merge)
         }
         target.sung != null -> pickForSung(target.sung, choice, tab, merge = merge)
+        target.isSong -> pickHeld(choice, tab, merge = merge)
         else -> pickForSections(target.environments, choice, tab, merge = merge)
     }
     return style.name
