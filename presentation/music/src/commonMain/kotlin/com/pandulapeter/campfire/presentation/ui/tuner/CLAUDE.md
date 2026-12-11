@@ -7,8 +7,6 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-
-
 # :presentation — ui/tuner
 
 What the Tuner tab and song details' tuner sheet share.
@@ -18,8 +16,9 @@ What the Tuner tab and song details' tuner sheet share.
 - Listens for the player's instrument and tuning (the keyboard and Other read every note) plus the reference pitch,
   following changes made on any screen. `hasTurnedOnMicrophone` is device-only, never exported or synced.
 - **Nothing of the tuner outlives its screen** (`metronome/SoundLifetime.kt`): it stops whenever the top of the back
-  stack changes, whenever the tuner sheet is no longer the visible dialog, and on exit; `TunerListeningEffect` follows the screen's lifecycle (app hidden, screen locked, required update drawn over),
-  so the recording indicator is lit exactly while a tuner shows.
+  stack changes, whenever the tuner sheet is no longer the visible dialog, and on exit; `TunerListeningEffect` follows
+  the screen's lifecycle (app hidden, screen locked, required update drawn over), so the recording indicator is lit
+  exactly while a tuner shows.
 
 ### Microphone permission
 
@@ -32,10 +31,11 @@ What the Tuner tab and song details' tuner sheet share.
 - Where the platform cannot say (desktop), the first ask is remembered and later openings listen without a tap; a later
   refusal is heard as silence and shown with Open settings.
 - Android reports a question never asked, a grant that lapsed, and one refused for good alike (no rationale owed), so a
-  refusal for good is judged from the rationale before and after each request and stored on the device by itself
-  (never backed up, cleared by any grant): with it, no rationale offers Open settings without Ask again, which the
-  system would answer silently. A return from Open settings with the microphone still off offers the question once more
-  (the settings' "Ask every time" shows it with no rationale owed). Android never reads or sets the desktop's flag, which would hide the never-asked notice.
+  refusal for good is judged from the rationale before and after each request and stored on the device by itself (never
+  backed up, cleared by any grant): with it, no rationale offers Open settings without Ask again, which the system would
+  answer silently. A return from Open settings with the microphone still off offers the question once more (the
+  settings' "Ask every time" shows it with no rationale owed). Android never reads or sets the desktop's flag, which
+  would hide the never-asked notice.
 - Notice order (`tunerNoticeOf`, tested): a stop reason, then a refusal, then a never-asked question. Notices are polite
   live regions, since they arrive without a tap.
 - On Windows the silent line names the system's audio enhancements, which remove a held note as noise and which Java
@@ -60,13 +60,12 @@ What the Tuner tab and song details' tuner sheet share.
   for the keyboard and Other. Another instrument's strings crossfade in while their room resizes unclipped; a row
   leaving is drawn as it was but plays nothing.
 - Both offer the reference pitch (`ReferencePitchControls`; its stepper alone, `ReferencePitchStepper`, is also the
-  Preferences' Backing page's, the backing being played at it) and the Strings / Chromatic toggle, stored as `mode` (an
-  older document's `isChromatic` is a dropped switch's, ignored). Only the tab has the instrument pill: the sheet over a
-  song tunes the instrument the song's dock card names, where it is changed. Chromatic dims the tab's pill without
-  changing the instrument, which the diagrams and scales share. The toggle is hidden for the keyboard and Other (pill
-  never dimmed); on the tab it only fades, keeping its line, so the display never moves. Without microphone permission
-  it fades to disabled and the pill is not dimmed, since the mode only changes what is heard. The refusal notice points
-  to the strings' tones only where there are strings.
+  Preferences' Backing page's, the backing being played at it) and the Strings / Chromatic toggle, stored as `mode`.
+  Only the tab has the instrument pill: the sheet over a song tunes the instrument the song's dock card names, where it
+  is changed. Chromatic dims the tab's pill without changing the instrument, which the diagrams and scales share. The
+  toggle is hidden for the keyboard and Other (pill never dimmed); on the tab it only fades, keeping its line, so the
+  display never moves. Without microphone permission it fades to disabled and the pill is not dimmed, since the mode
+  only changes what is heard. The refusal notice points to the strings' tones only where there are strings.
 - **A tuning's note follows the chord notation, not the language** (tested): names hold a MIDI note, so Drop B is Drop H
   in German and Drop Si in Latin; notes too, with a spoken form for screen readers.
 
