@@ -72,7 +72,8 @@ internal fun Modifier.pickedChordPlace(line: Int, placement: LyricLinePlacement)
         snapshotFlow { picked.readSheetTop() }.filterNotNull().collectLatest { sheetTop ->
             val placed = coordinates.value?.takeIf { it.isAttached } ?: return@collectLatest
             val windowBottom = placed.positionOnScreen().y - placed.positionInWindow().y + windowHeight
-            val covered = windowBottom - sheetTop + margin
+            // A sheet still below the window's bottom (sliding in, or the window just made taller) covers nothing.
+            val covered = (windowBottom - sheetTop + margin).coerceAtLeast(0f)
             picked.onCovered(covered)
             if (placed.positionOnScreen().y + placed.size.height + margin <= sheetTop) return@collectLatest
             // The room asked for is laid out in the next frame, which the scroll would otherwise be clamped short of.
