@@ -97,7 +97,8 @@ fun BackingWorkbench(
     val settledText by session.draft.settled.collectAsStateWithLifecycle()
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
-    val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
+    // The song editor sounds no click, so its transport has none.
+    val clickBeat = if (isSong) null else rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
     val sectionDragScroll = remember(scrollState) { SectionDragScroll(scrollState) }
     val density = LocalDensity.current
     SideEffect { sectionDragScroll.bottomInset = with(density) { contentPadding.calculateBottomPadding().toPx() } }

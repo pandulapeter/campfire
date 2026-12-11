@@ -112,7 +112,7 @@
   the loop keeping its place.
 - **The click** under a backing is the backing's own (`BackingPlayer.toggleClick`), always available: while the backing
   plays it sounds or silences the clicks on the running clock, while stopped it chooses whether they sound under the
-  next one (the session's choice). It never starts a click alone, which would count the Metronome tab's tempo, not the
+  next one, never remembered past it: every backing ends with its clicks silent. It never starts a click alone, which would count the Metronome tab's tempo, not the
   draft's. Its mark, never the navigation's, moves with the beats while the clicks sound. On the pill it is primary
   while sounding or chosen and the pill's quiet color otherwise.
 - **The style picker** is a sheet (`StylePickerSheet`) of three tabs, each listing only the grid's meter: Built-in

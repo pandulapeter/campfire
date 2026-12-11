@@ -78,7 +78,6 @@ fun SongStyleSheetHost(
     SongStyleSheet(
         editing = editing,
         styles = styles,
-        controller = controller,
         onDismiss = { controls.styleSheet = null },
     )
 }

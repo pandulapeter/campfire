@@ -70,6 +70,7 @@ class SongStyleEditing(
             SongBackingPlayback.sourceOf(text, playback).copy(onlyStyle = OnlyStyle(draft.readingOf(text).styleNamed(edited)?.name, over = target.over))
         },
         keepsStyles = true,
+        isClickHeard = false,
     )
 
     /**

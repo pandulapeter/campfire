@@ -81,10 +81,10 @@ class BackingPlayer(
     private val _isClickSounding = MutableStateFlow(false)
 
     /**
-     * Whether the player wants the clicks under a backing started from silence: the Backing screen's toggle, kept from one
-     * backing to the next for the session and set while none plays, so the click is chosen before Play as well as during.
+     * Whether the backing that plays, or is being arranged, may sound clicks at all ([start]'s `isClickHeard`): the song
+     * editor's never do, as nothing there is a metronome.
      */
-    private var isClickChosen = false
+    private var isClickHeard = true
 
     /**
      * Whether the loop on the engine came in over a click already playing, which then outlives the backing's stop: the
@@ -96,7 +96,8 @@ class BackingPlayer(
 
     /**
      * Whether the clicks sound under the backing that plays, the click's own layer; while none does, whether they will
-     * under the next one started from silence (one joining a playing click sounds it whatever was chosen).
+     * under the next one started from silence (one joining a playing click sounds it whatever was chosen). Never
+     * remembered: every backing ends with its clicks silent, so each one sounds them only when asked for it.
      */
     val isClickSounding = _isClickSounding.asStateFlow()
 
@@ -155,11 +156,19 @@ class BackingPlayer(
      * Plays [source] as [start] does, from the loop's bar [startBar] (a song's later section), the whole loop played on from
      * there, and, where [isPlayedOnce] (a song, not the groovebox), only to the end of its last bar, where the backing
      * ends by itself as a stop made on that bar line would end it. Where not [isTrackMixed] (a song on its screen), the
-     * groovebox's [trackMix] is not heard in it, every track at the device's mixer's level alone.
+     * groovebox's [trackMix] is not heard in it, every track at the device's mixer's level alone. Where not [isClickHeard]
+     * (the song editor), no click sounds under it but its count-in, whatever was chosen or plays already.
      */
-    fun start(source: BackingSource, startBar: Int = 0, isPlayedOnce: Boolean = false, isTrackMixed: Boolean = true) {
+    fun start(
+        source: BackingSource,
+        startBar: Int = 0,
+        isPlayedOnce: Boolean = false,
+        isTrackMixed: Boolean = true,
+        isClickHeard: Boolean = true,
+    ) {
         if (_isPlaying.value) return update(source)
         _isPlaying.value = true
+        this.isClickHeard = isClickHeard
         this.startBar = startBar
         this.isPlayedOnce = isPlayedOnce
         this.isTrackMixed = isTrackMixed
@@ -229,12 +238,12 @@ class BackingPlayer(
 
     /**
      * Sounds or silences the clicks under the backing on the running clock, the backing playing on; while none is on the
-     * engine, chooses whether they will sound under the next one.
+     * engine, chooses whether they will sound under the next one. Nothing under a backing that sounds no click.
      */
     fun toggleClick() {
+        if (_isPlaying.value && !isClickHeard) return
         val isClickSounding = !_isClickSounding.value
         _isClickSounding.value = isClickSounding
-        isClickChosen = isClickSounding
         println(if (isClickSounding) "Backing click sounded" else "Backing click silenced")
         val loop = _loop.value ?: return
         metronome.update(clickPattern().withBacking(loop, isClickSounding), fromNextBar = false)
@@ -253,7 +262,8 @@ class BackingPlayer(
     private fun end() {
         _isPlaying.value = false
         _loop.value = null
-        _isClickSounding.value = isClickChosen
+        _isClickSounding.value = false
+        isClickHeard = true
         hasJoinedClick = false
         startBar = 0
         isPlayedOnce = false
@@ -302,7 +312,7 @@ class BackingPlayer(
         // silence the engine counts in the bars the player asked for, with the clicks heard for those bars alone.
         val isJoiningClick = metronome.playback.value is MetronomePlayback.Playing
         val countInBars = if (isJoiningClick) 0 else countInBars()
-        val isClickSounding = isJoiningClick || isClickChosen
+        val isClickSounding = isClickHeard && (isJoiningClick || _isClickSounding.value)
         _isClickSounding.value = isClickSounding
         hasJoinedClick = isJoiningClick
         _loop.value = loop

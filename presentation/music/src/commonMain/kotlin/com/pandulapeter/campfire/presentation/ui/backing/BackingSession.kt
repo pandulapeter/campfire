@@ -25,12 +25,14 @@ import kotlinx.coroutines.flow.asStateFlow
  * @param keepsStyles Whether the draft is a song's file (the song editor's, its style sheet), which keeps
  *   every style it holds when a section is given another, only [remove] taking one out; the groovebox drops a style
  *   nothing plays any more.
+ * @param isClickHeard Whether a click may sound under its backing (`BackingPlayer.start`): never in the song editor.
  */
 class BackingSession(
     val draft: BackingDraft,
     val player: BackingPlayer,
     private val sourceOf: ((text: String, editedStyleName: String?) -> BackingSource)? = null,
     private val keepsStyles: Boolean = false,
+    private val isClickHeard: Boolean = true,
 ) {
 
     private val _editedStyleName = MutableStateFlow<String?>(null)
@@ -184,7 +186,7 @@ class BackingSession(
             player.stop()
         } else {
             val text = draft.settled.value ?: return
-            player.start(sourceOf(text))
+            player.start(sourceOf(text), isClickHeard = isClickHeard)
         }
     }
 
@@ -195,7 +197,7 @@ class BackingSession(
     fun playFrom(startBar: Int) {
         if (player.isPlaying.value) return player.moveTo(startBar)
         val text = draft.settled.value ?: return
-        player.start(sourceOf(text), startBar = startBar)
+        player.start(sourceOf(text), startBar = startBar, isClickHeard = isClickHeard)
     }
 
     /**

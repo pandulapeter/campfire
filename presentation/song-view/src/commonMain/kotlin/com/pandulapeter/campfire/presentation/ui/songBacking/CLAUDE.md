@@ -42,7 +42,8 @@ a style or a style of the library.
 
 - **Only the song's style(s), over its own grids** (`SongStyleSheet`, `ui/workbench`), titled by the style's name
   alone (no `*`, no starting point named; "Song's style" on the automatic style): pinned, the workbench's transport
-  (play and stop with the wait and the count-in, the click, Undo, and Redo of a history of its own); scrolling, the
+  (play and stop with the wait and the count-in, Undo, and Redo of a history of its own; no click, as nowhere in the
+  song editor); scrolling, the
   style part alone, with no heading of its own: the Reset pill (a starting point poured into the style, From scratch
   emptying it, its name kept, one undo step, `BackingSession.pour`, tested; on the automatic style it gives the song a
   style) beside the swing, the chips of every style the song holds of its meter, played or not (always shown), ending

@@ -219,7 +219,7 @@ internal fun rememberEditorBacking(
             namesKey = false,
             field = field,
         )
-        val session = BackingSession(draft = draft, player = controller.backingPlayer, keepsStyles = true)
+        val session = BackingSession(draft = draft, player = controller.backingPlayer, keepsStyles = true, isClickHeard = false)
         // The draft is the song's whole text at its own tempo, as Save will write it.
         EditorBacking(
             editorField = editorField,

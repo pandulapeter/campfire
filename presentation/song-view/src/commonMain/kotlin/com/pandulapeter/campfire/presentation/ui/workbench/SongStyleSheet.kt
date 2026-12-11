@@ -44,7 +44,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TitleEdit
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
-import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 
 /**
  * The song editor's style sheet, which its Visual pane opens: the style a song's [editing] edits, over the song's own grids, and nothing else of the
@@ -53,7 +52,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
  * [SongStyleEditing.rename]), Remove in its header taking the style out of the song
  * ([BackingSession.remove], one undo step; not offered for the automatic style), and Save style as new… before it, keeping the style as a library style ([BackingStyles.saveAsNew], the song
  * untouched; not for the automatic style either). Pinned under its header, the workbench's transport
- * ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and no Visual / Text choice;
+ * ([BackingTopControls]: Undo, Redo, and play and stop; no click, which the song editor never sounds) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the style part alone ([BackingEditedStyle], no heading of its own): the song's styles as chips
  * ending in New style ([SongStyleEditing.create]), the Reset pill (a starting point poured in,
  * [BackingSession.pour], which gives the automatic style's song a style) beside the swing, and the step grid; no time
@@ -64,7 +63,6 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 fun SongStyleSheet(
     editing: SongStyleEditing,
     styles: BackingStyles,
-    controller: MetronomeController,
     onDismiss: () -> Unit,
 ) {
     val session = editing.session
@@ -126,7 +124,6 @@ fun SongStyleSheet(
                 reading = reading,
                 editedStyleName = editedStyleName,
                 styles = styles,
-                controller = controller,
                 contentPadding = contentPadding,
             )
         }
@@ -140,14 +137,10 @@ private fun BottomSheetContentScope.SongStyleSheetContent(
     reading: BackingDraftReading,
     editedStyleName: String?,
     styles: BackingStyles,
-    controller: MetronomeController,
     contentPadding: PaddingValues,
 ) {
     val session = editing.session
-    val player = session.player
-    val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
-    val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
-    val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
+    val isPlaying by session.player.isPlaying.collectAsStateWithLifecycle()
     val edits = remember(session) { BackingEdits(session) }
     val style = reading.styleNamed(editedStyleName)
     val grid = remember(style) { style?.let(::stepGridOf) }
@@ -155,8 +148,8 @@ private fun BottomSheetContentScope.SongStyleSheetContent(
     BackingTopControls(
         session = session,
         isPlaying = isPlaying,
-        isClickSounding = isClickSounding,
-        clickBeat = clickBeat,
+        isClickSounding = false,
+        clickBeat = null,
         contentPadding = PaddingValues(),
         menu = {},
         viewToggle = {},

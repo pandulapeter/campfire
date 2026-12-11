@@ -106,7 +106,7 @@ class BackingPlayerTest {
     }
 
     @Test
-    fun `the click chosen while nothing plays sounds under the next backing from silence and stays chosen after it`() =
+    fun `the click chosen while nothing plays sounds under the next backing from silence and is forgotten once it stops`() =
         runTest(UnconfinedTestDispatcher()) {
             val player = player()
             player.toggleClick()
@@ -118,22 +118,43 @@ class BackingPlayerTest {
             assertTrue(started.isClickSounding)
             assertEquals(1, started.accompaniment?.countInBars)
             player.stop()
-            assertTrue(player.isClickSounding.value)
-            player.toggleClick()
+            assertFalse(player.isClickSounding.value)
             player.start(draft("C . . ."))
             assertFalse(metronome.starts.last().isClickSounding)
         }
 
     @Test
-    fun `the click silenced while a backing plays stays silenced for the next one`() = runTest(UnconfinedTestDispatcher()) {
+    fun `the click sounded under a backing is silent again under the next one`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        player.toggleClick()
         player.start(draft("C . . ."))
         player.toggleClick()
         player.stop()
         assertFalse(player.isClickSounding.value)
         player.start(draft("C . . ."))
         assertFalse(metronome.starts.last().isClickSounding)
+    }
+
+    @Test
+    fun `a backing that hears no click sounds none whatever was chosen and its toggle does nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.toggleClick()
+        player.start(BackingSource(text = draft("C . . .")), isClickHeard = false)
+        val started = metronome.starts.single()
+        assertFalse(started.isClickSounding)
+        assertEquals(1, started.accompaniment?.countInBars)
+        player.toggleClick()
+        assertFalse(player.isClickSounding.value)
+        assertTrue(metronome.updates.isEmpty())
+    }
+
+    @Test
+    fun `a backing that hears no click silences a click it joins and stops the engine with it`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        metronome.start(click)
+        player.start(BackingSource(text = draft("C . . .")), isClickHeard = false)
+        assertFalse(metronome.updates.single().first.isClickSounding)
+        player.stop()
+        assertEquals(1, metronome.stops)
     }
 
     @Test

@@ -53,10 +53,12 @@ on Android with Vibrate on and a click felt (`canBeFelt`; iOS has no background 
 
 A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment`, `isClickSounding`), on its clock:
 
-- Started from silence it starts the engine with the clicks as last chosen (silent until the Backing screen's toggle
-  sounds them; the choice is the session's, set while playing or not) and the device's count-in
+- Started from silence it starts the engine with the clicks silent unless the Backing screen's toggle sounded them for
+  this backing (pressed while playing or before Play; every backing ends with them silent, nothing remembered) and the device's count-in
   (`UserPreferences.backingCountInBars`: none, one bar by default, or two); started under a playing click it comes in
-  from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. An edit or a mixer change reaches
+  from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. **The song editor never sounds a
+  click** (`BackingSession`'s `isClickHeard`, its transports showing none): its backing's clicks stay silent but for the
+  count-in, a click it joins included. An edit or a mixer change reaches
   the engine from the next beat, the loop keeping its place.
 - Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping a backing whose clicks sound and are a
   click of their own (one it joined, or any under a song's backing played on its screen, whichever came first:

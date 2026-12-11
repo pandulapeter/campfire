@@ -41,14 +41,15 @@ internal fun rememberClickBeat(controller: MetronomeController, isClickSounding:
 
 /**
  * The pinned transport: the [viewToggle], then the pill of Undo, Redo, the click, and the [menu], and play and stop: the
- * Backing screen's, and a song's style sheet's, which has neither a toggle nor a menu.
+ * Backing screen's, the song editor's, and a song's style sheet's, which has neither a toggle nor a menu. The song
+ * editor's two have no click ([clickBeat] null): no metronome sounds there.
  */
 @Composable
 internal fun BackingTopControls(
     session: BackingSession,
     isPlaying: Boolean,
     isClickSounding: Boolean,
-    clickBeat: MetronomeIconBeat,
+    clickBeat: MetronomeIconBeat?,
     contentPadding: PaddingValues,
     menu: @Composable () -> Unit,
     viewToggle: @Composable () -> Unit,

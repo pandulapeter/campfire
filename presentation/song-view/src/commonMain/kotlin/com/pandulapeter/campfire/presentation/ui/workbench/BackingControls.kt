@@ -71,14 +71,14 @@ import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
  * @param isClickSounding Whether the clicks sound under the backing, or will under the next one while none plays: the
  *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.
  * @param clickBeat Where the click's mark is in the beat: it swings and pulses with the clicks heard, still while they
- *   are silent.
+ *   are silent. Null for no click at all: the song editor sounds none.
  */
 @Composable
 internal fun BackingControls(
     modifier: Modifier = Modifier,
     playState: BackingPlayState,
     isClickSounding: Boolean,
-    clickBeat: MetronomeIconBeat,
+    clickBeat: MetronomeIconBeat?,
     canUndo: Boolean,
     canRedo: Boolean,
     onUndo: () -> Unit,
@@ -134,7 +134,7 @@ private fun BackingPill(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     isClickSounding: Boolean,
-    clickBeat: MetronomeIconBeat,
+    clickBeat: MetronomeIconBeat?,
     onClickToggled: () -> Unit,
     menu: @Composable () -> Unit,
 ) = FloatingPill(
@@ -147,11 +147,13 @@ private fun BackingPill(
 ) {
     HistoryButton(label = stringResource(Res.string.song_editor_undo), icon = Res.drawable.ic_undo, shortcut = KeyShortcut.UNDO, isEnabled = canUndo, onClick = onUndo)
     HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
-    ClickToggle(
-        isSounding = isClickSounding && !LocalScreenPlayback.current.isStopPreviewed,
-        beat = clickBeat,
-        onToggled = onClickToggled,
-    )
+    if (clickBeat != null) {
+        ClickToggle(
+            isSounding = isClickSounding && !LocalScreenPlayback.current.isStopPreviewed,
+            beat = clickBeat,
+            onToggled = onClickToggled,
+        )
+    }
     menu()
 }
 
