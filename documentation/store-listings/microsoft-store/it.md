@@ -32,7 +32,7 @@ Un canzoniere per le canzoni che suoni: testi e accordi impaginati per essere le
 ## Description (10,000 characters max)
 
 ```
-Campfire è un canzoniere per le canzoni che suoni: i tuoi testi e i tuoi accordi, impaginati per essere letti mentre hai le mani occupate con uno strumento, con un metronomo che conosce il tempo di ogni canzone e un accordatore per il minuto prima di cominciare.
+Campfire è un canzoniere per le canzoni che suoni: i tuoi testi e i tuoi accordi, impaginati per essere letti mentre hai le mani occupate con uno strumento, con un metronomo che conosce il tempo di ogni canzone, un accordatore e una band che suona con te.
 
 Gli accordi stanno proprio sopra le sillabe a cui appartengono, e una canzone si distribuisce su tutte le colonne che lo schermo può contenere, così giri meno pagine possibile.
 
@@ -65,6 +65,10 @@ Metronomo
 • Tempo battuto con un clic, accenti, suddivisioni e cinque suoni: clic, woodblock, bip, hi-hat e campanaccio
 • Un lampo su ogni movimento, e continua a battere mentre usi altre app
 
+Basi di accompagnamento
+• Una band sintetizzata di batteria, basso, tastiere e altro suona gli accordi di una canzone dalla sua pagina, sezione per sezione
+• Una schermata Basi per improvvisare su una progressione come il blues di 12 battute, in stili che modifichi passo dopo passo e salvi
+
 Scalette
 • Metti in ordine le canzoni e suona tutta la scaletta senza fermarti, con il tempo che cambia alla battuta o al movimento successivo
 • Ogni scaletta conserva tonalità, capotasto e tempo propri per ogni canzone
@@ -79,7 +83,7 @@ Organizzazione
 • Fai clic con il tasto destro su una canzone o una scaletta per aprirne il menu
 
 Scrittura e modifica
-• Editor ChordPro con evidenziazione della sintassi, segnalazione degli errori, anteprima dal vivo e grassetto, corsivo, sottolineato e colori
+• Modifica una canzone com'è disegnata, trascinando gli accordi sulle sillabe, o come testo ChordPro con evidenziazione della sintassi, segnalazione degli errori e grassetto, corsivo, sottolineato e colori
 • Allega a una canzone un PDF, una registrazione o un video, e aprilo dalla canzone
 
 Importa, esporta, condividi e sincronizza
@@ -94,7 +98,7 @@ Importa, esporta, condividi e sincronizza
 Rendila tua
 • Temi chiaro e scuro, un cursore Seppia che riscalda lo sfondo e dieci combinazioni di colori
 • L'icona nella barra delle applicazioni segue il colore che scegli
-• Disattiva il metronomo, l'accordatore, le scale, le scalette, gli accordi o le copertine, se non li usi mai
+• Disattiva il metronomo, l'accordatore, le basi di accompagnamento, le scale, le scalette, gli accordi o le copertine, se non li usi mai
 • Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino, olandese e greco, da cambiare dentro l'app
 
 Le tue canzoni sono tue
@@ -136,13 +140,13 @@ Scalette con tonalità, capotasto e tempo propri per ogni canzone, la data del c
 Seleziona più canzoni insieme per aggiungerle alle scalette, assegnare loro dei tag, impostarne le lingue o esportarle
 ```
 ```
-Tag e lingue che viaggiano dentro i file delle canzoni, e uno di 14 colori per ogni tag
+Basi di accompagnamento: una band sintetizzata suona gli accordi di una canzone, e una schermata Basi per improvvisare su progressioni come il blues di 12 battute
 ```
 ```
 Immagini sulle pagine di una canzone, come la foto di uno spartito, e PDF, registrazioni o video allegati
 ```
 ```
-Editor ChordPro con evidenziazione della sintassi, segnalazione degli errori, anteprima dal vivo e grassetto, corsivo, sottolineato e colori
+Modifica una canzone com'è disegnata, trascinando gli accordi sulle sillabe, o come testo ChordPro con evidenziazione della sintassi e segnalazione degli errori
 ```
 ```
 Incolla o trascina un foglio di accordi o una pagina web intera, o incolla solo il suo link, e la canzone si apre nell'editor senza il resto della pagina, con veri accordi da trasporre

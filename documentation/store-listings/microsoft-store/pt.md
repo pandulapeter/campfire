@@ -33,7 +33,7 @@ Um cancioneiro para as músicas que você toca: letras e cifras dispostas para l
 ## Description (10,000 characters max)
 
 ```
-O Campfire é um cancioneiro para as músicas que você toca: suas letras e cifras, dispostas para ler enquanto as suas mãos estão ocupadas com um instrumento, com um metrônomo que sabe o andamento de cada música e um afinador para o minuto antes de começar.
+O Campfire é um cancioneiro para as músicas que você toca: suas letras e cifras, dispostas para ler enquanto as suas mãos estão ocupadas com um instrumento, com um metrônomo que sabe o andamento de cada música, um afinador e uma banda que toca junto.
 
 Os acordes ficam bem em cima das sílabas a que pertencem, e cada música se espalha em tantas colunas quanto couberem na tela, para você virar o mínimo de páginas possível.
 
@@ -66,6 +66,10 @@ Metrônomo
 • Tap tempo, acentos, subdivisões e cinco sons: clique, woodblock, bipe, chimbal e cowbell
 • Um flash a cada tempo, e ele continua tocando enquanto você usa outros apps
 
+Faixas de acompanhamento
+• Uma banda sintetizada de bateria, baixo, teclados e mais toca os acordes de uma música a partir da página dela, seção por seção
+• Uma tela Bases para improvisar sobre uma progressão como o blues de 12 compassos, em estilos que você edita passo a passo e salva
+
 Repertórios
 • Coloque as músicas em ordem e toque o repertório inteiro sem parar, com o andamento mudando no próximo compasso ou tempo
 • Cada repertório guarda seu próprio tom, capotraste e andamento para cada música
@@ -80,7 +84,7 @@ Organização
 • Clique com o botão direito em qualquer música ou repertório para abrir o menu dele
 
 Escrita e edição
-• Editor ChordPro com destaque de sintaxe, marcas de erro, prévia ao vivo, e negrito, itálico, sublinhado e cores
+• Edite uma música como ela é desenhada, arrastando os acordes para as sílabas, ou como texto ChordPro com destaque de sintaxe, marcas de erro, e negrito, itálico, sublinhado e cores
 • Anexe um PDF, uma gravação ou um vídeo a uma música e abra-o a partir dela
 
 Importar, exportar, compartilhar e sincronizar
@@ -95,7 +99,7 @@ Importar, exportar, compartilhar e sincronizar
 Do seu jeito
 • Temas claro e escuro, um controle de sépia que esquenta o fundo e dez esquemas de cores
 • O ícone da barra de tarefas segue a cor que você escolher
-• Desative o metrônomo, o afinador, as escalas, os repertórios, os acordes ou as capas se você não usa
+• Desative o metrônomo, o afinador, as faixas de acompanhamento, as escalas, os repertórios, os acordes ou as capas se você não usa
 • Inglês, húngaro, romeno, alemão, espanhol, francês, italiano, hebraico, português, polonês, tcheco, eslovaco, ucraniano, holandês e grego, alternáveis dentro do app
 
 Suas músicas são suas
@@ -137,13 +141,13 @@ Repertórios com tom, capotraste e andamento próprios para cada música, data d
 Selecione várias músicas de uma vez para adicioná-las a repertórios, marcá-las com tags, definir os idiomas ou exportá-las
 ```
 ```
-Tags e idiomas que viajam dentro dos arquivos das músicas, e uma de 14 cores para cada tag
+Faixas de acompanhamento: uma banda sintetizada toca os acordes de uma música, e uma tela Bases improvisa sobre progressões como o blues de 12 compassos
 ```
 ```
 Imagens nas páginas da música, como uma foto da partitura, e PDFs, gravações ou vídeos anexados a ela
 ```
 ```
-Editor ChordPro com destaque de sintaxe, marcas de erro, prévia ao vivo, e negrito, itálico, sublinhado e cores
+Edite uma música como ela é desenhada, arrastando os acordes para as sílabas, ou como texto ChordPro com destaque de sintaxe e marcas de erro
 ```
 ```
 Cole ou solte uma cifra ou uma página da web inteira, ou cole só o link dela, e a música abre no editor sem o resto da página, com acordes de verdade que você pode transpor

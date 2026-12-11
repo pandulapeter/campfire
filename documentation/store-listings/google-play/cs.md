@@ -30,7 +30,7 @@ Texty, akordy, stupnice a setlisty, k tomu metronom a ladička. Funguje offline.
 ## Full description (4,000 characters max)
 
 ```
-Campfire je zpěvník pro písně, které hraješ: texty a akordy připravené ke čtení, i když máš ruce plné nástroje, metronom, který zná tempo každé písně, a ladička na tu chvíli, než začneš.
+Campfire je zpěvník pro písně, které hraješ: texty a akordy připravené ke čtení, i když máš ruce plné nástroje, metronom, který zná tempo každé písně, ladička a kapela, která hraje s tebou.
 
 Akordy stojí přesně nad svými slabikami, a píseň se rozloží do tolika sloupců, kolik se jich vejde na obrazovku, takže otáčíš co nejméně stránek.
 
@@ -38,9 +38,9 @@ Campfire nemá vlastní písně: je domovem pro ty tvoje.
 
 Čtení
 • Otáčej stránku nebo sloupec klepnutím, klávesou nebo pedálem Bluetooth a ke každému řádku se dostaneš jen šipkami nahoru a dolů
-• Nebo jeden sloupec, který se posouvá sám, rychlostí nastavenou pro každou píseň
-• Melodie ABC vykreslené jako noty, i v PDF
-• Obrázky na stránkách písně, například fotka not, i v PDF
+• Nebo jeden sloupec, který se posouvá sám, rychlostí každé písně
+• Melodie ABC vykreslené jako noty
+• Obrázky na stránkách písně, například fotka not
 • Nastavitelná velikost písma, sbalitelné sekce, obaly a odkazy na nahrávky
 • Zobrazení „Jen text“ pro zpěváky
 • Režim jen pro čtení: náhodné klepnutí nezmění píseň při vystoupení
@@ -54,16 +54,17 @@ Akordy a stupnice
 
 Ladička
 • Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo struna po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
-• Referenční tóny pro ladění podle sluchu, přímo nad písní, kterou budeš hrát
+• Referenční tóny pro ladění podle sluchu
 • Poslouchá, jen když je na obrazovce, a nic si neuchovává
 
-Metronom
+Metronom a doprovodné stopy
 • Každá píseň má vlastní tempo, takt a přízvuky, včetně změn tempa
 • Vyťukání tempa, dělení doby a pět zvuků
-• Bliknutí na každou dobu a klikání pokračuje i při zamčené obrazovce
+• Bliknutí na každou dobu, klikání pokračuje i při zamčené obrazovce
+• Kapela zahraje akordy písně či jakýkoli postup ve stylech, které můžeš upravit
 
 Setlisty
-• Odehraj celý set bez zastavení, tempo se změní od dalšího taktu nebo doby
+• Odehraj celý set bez zastavení, tempo se změní od dalšího taktu či doby
 • Každý setlist si pamatuje vlastní tóninu, kapodastr a tempo každé písně
 • Datum koncertu s odpočtem a celková délka setu
 
@@ -71,9 +72,9 @@ Organizace a úpravy
 • Hledej podle názvu, interpreta nebo štítku
 • Vyber několik písní najednou a přidej je do setlistů, označ štítky nebo exportuj
 • Štítky a jazyky uložené v souborech písní, se 14 barvami štítků
-• Obaly a podrobnosti písní z internetu, jen na požádání
-• Editor ChordPro se zvýrazněním syntaxe, označením chyb, živým náhledem, tučným písmem, kurzívou, podtržením a barvami
-• Přilož k písni PDF, nahrávku nebo video a otevři je z písně
+• Obaly a podrobnosti písní online, jen na požádání
+• Uprav píseň tak, jak je vykreslená, nebo jako text ChordPro se zvýrazněním syntaxe a označením chyb
+• Přilož k písni PDF, nahrávku či video a otevři je z ní
 
 Import, export, sdílení a synchronizace
 • Vlož, přetáhni nebo nasdílej text s akordy, webovou stránku či jen odkaz: zbytek stránky se vynechá a akordy půjdou transponovat

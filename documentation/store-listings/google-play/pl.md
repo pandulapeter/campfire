@@ -30,7 +30,7 @@ Teksty, akordy, skale i setlisty, do tego metronom i tuner. Działa offline.
 ## Full description (4,000 characters max)
 
 ```
-Campfire to śpiewnik na piosenki, które grasz: teksty i akordy do czytania, gdy ręce są zajęte instrumentem, metronom znający tempo każdej piosenki i tuner na minutę przed startem.
+Campfire to śpiewnik na piosenki, które grasz: teksty i akordy do czytania, gdy ręce są zajęte instrumentem, metronom znający tempo każdej piosenki, tuner i zespół, który gra razem z tobą.
 
 Akordy stoją nad swoimi sylabami, a piosenka zajmuje tyle kolumn, ile zmieści ekran, więc przewracasz jak najmniej stron.
 
@@ -39,8 +39,8 @@ Campfire nie ma własnych piosenek: to dom dla twoich.
 Czytanie
 • Przewracaj stronę lub kolumnę dotknięciem, klawiszem albo pedałem Bluetooth i docieraj do każdej linijki samymi strzałkami
 • Albo jedna kolumna przewijana sama w tempie piosenki
-• Melodie ABC rysowane jako nuty, także w PDF
-• Obrazy na stronach piosenki, na przykład zdjęcie nut, także w PDF
+• Melodie ABC rysowane jako nuty
+• Obrazy na stronach piosenki, na przykład zdjęcie nut
 • Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań
 • Widok „Tylko tekst” dla wokalistów
 • Tryb tylko do odczytu: przypadkowe dotknięcie nie zmieni piosenki na scenie
@@ -54,13 +54,14 @@ Akordy i skale
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie
-• Dźwięki wzorcowe do strojenia ze słuchu, nad piosenką, którą zaraz zagrasz
+• Dźwięki wzorcowe do strojenia ze słuchu
 • Słucha tylko na ekranie i niczego nie zachowuje
 
-Metronom
+Metronom i podkłady
 • Każda piosenka ma własne tempo, metrum i akcenty, razem ze zmianami tempa
 • Wystukiwanie tempa, podziały i pięć dźwięków
 • Błysk na każde uderzenie, a przy zablokowanym ekranie klika dalej
+• Zespół gra akordy piosenki lub dowolny przebieg, w edytowalnych stylach
 
 Setlisty
 • Zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub uderzenia
@@ -72,7 +73,7 @@ Porządkowanie i edycja
 • Zaznacz kilka piosenek, by dodać je do setlist, otagować lub wyeksportować
 • Tagi i języki zapisane w plikach piosenek, z 14 kolorami tagów
 • Okładki i szczegóły piosenek z internetu, tylko na życzenie
-• Edytor ChordPro z podświetlaniem składni, znacznikami błędów, podglądem na żywo, pogrubieniem, kursywą, podkreśleniem i kolorami
+• Edytuj piosenkę tak, jak wygląda, albo jako tekst ChordPro ze składnią i błędami
 • Załącz do piosenki PDF, nagranie lub wideo i otwieraj je z niej
 
 Import, eksport, udostępnianie i synchronizacja

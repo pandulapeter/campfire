@@ -28,7 +28,7 @@ Lyrics, chords, scales, and setlists, with a metronome and tuner. Works offline.
 ## Full description (4,000 characters max)
 
 ```
-Campfire is a songbook for the songs you play: your lyrics and chords, laid out to be read while your hands are busy with an instrument, with a metronome that knows the tempo of every song and a tuner for the minute before it starts.
+Campfire is a songbook for the songs you play: your lyrics and chords, laid out to be read while your hands are busy with an instrument, with a metronome that knows every song's tempo, a tuner, and a band that plays along.
 
 Chords sit right above the syllables they belong to, and a song flows into as many columns as the screen has room for, so you turn as few pages as possible.
 
@@ -37,8 +37,8 @@ Campfire doesn't come with songs of its own. It is a home for yours.
 Reading
 • Turn a page or a column with a tap, a key, or a Bluetooth page-turner pedal, and reach every line with Up and Down alone
 • Or one column that scrolls by itself at each song's own speed
-• ABC tunes drawn as sheet music, in the PDF too
-• Pictures on a song's pages, such as a photo of the sheet music, in the PDF too
+• ABC tunes drawn as sheet music
+• Pictures on a song's pages, such as a photo of the sheet music
 • Adjustable text size, foldable sections, cover art, and links to recordings
 • A lyrics-only view for singers
 • Read only mode keeps a stray tap from changing a song mid-set
@@ -52,13 +52,14 @@ Chords and scales
 
 Tuner
 • Tune a guitar, bass, ukulele, violin, mandolin, or banjo string by string, in many tunings, or any instrument chromatically
-• Reference tones to tune by ear, opened over the song you are about to play
+• Reference tones to tune by ear
 • It listens only while it is on screen, and keeps nothing it hears
 
-Metronome
+Metronome and backing tracks
 • Every song keeps its own tempo, time signature, and accents, tempo changes included
 • Tap tempo, subdivisions, and five sounds
 • A flash on every beat, and it keeps clicking with the screen locked
+• A synthesized band plays a song's chords, or any progression, in styles you can edit
 
 Setlists
 • Play through the whole set without stopping, the tempo changing on the next bar or beat
@@ -70,7 +71,7 @@ Organizing and editing
 • Select several songs at once to add them to setlists, tag them, or export them
 • Tags and languages stored in the song files, with 14 tag colors
 • Find a song's cover art and details online, only when you ask
-• A ChordPro editor with syntax highlighting, error marks, a live preview, and bold, italic, underline, and colors
+• Edit a song as it is drawn, or as ChordPro text with syntax highlighting and error marks
 • Attach a PDF, a recording, or a video to a song and open it there
 
 Import, export, share, and sync

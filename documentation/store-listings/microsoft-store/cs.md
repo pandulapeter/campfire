@@ -32,7 +32,7 @@ Zpěvník pro písně, které hraješ: texty a akordy připravené ke čtení p�
 ## Description (10,000 characters max)
 
 ```
-Campfire je zpěvník pro písně, které hraješ: tvoje texty a akordy připravené ke čtení, i když máš ruce plné nástroje, metronom, který zná tempo každé písně, a ladička na tu chvíli, než začneš.
+Campfire je zpěvník pro písně, které hraješ: tvoje texty a akordy připravené ke čtení, i když máš ruce plné nástroje, metronom, který zná tempo každé písně, ladička a kapela, která hraje s tebou.
 
 Akordy stojí přesně nad slabikami, ke kterým patří, a píseň se rozloží do tolika sloupců, kolik se jich vejde na obrazovku, takže otáčíš co nejméně stránek.
 
@@ -41,8 +41,8 @@ Campfire nemá vlastní písně. Je domovem pro ty tvoje. Napiš je ve vestavěn
 Čtení
 • Otáčej stránku nebo sloupec kliknutím, šipkami na klávesnici nebo pedálem Bluetooth na otáčení stránek a ke každému řádku se dostaneš jen šipkami nahoru a dolů
 • Nebo jeden sloupec, který se posouvá sám, rychlostí nastavenou pro každou píseň
-• Melodie ABC vykreslené jako noty, i v PDF
-• Obrázky na stránkách písně, například fotka not, i v PDF
+• Melodie ABC vykreslené jako noty
+• Obrázky na stránkách písně, například fotka not
 • Nastavitelná velikost písma, sekce, které můžeš sbalit, a u každé písně obal a odkazy na nahrávky
 • Vypni akordy pro ty, kdo jen zpívají
 • Režim jen pro čtení: náhodné kliknutí nezmění píseň uprostřed vystoupení
@@ -65,6 +65,10 @@ Metronom
 • Vyťukání tempa, přízvuky, dělení doby a pět zvuků: cvaknutí, woodblock, pípnutí, hi-hat a cowbell
 • Bliknutí na každou dobu a klikání pokračuje, i když používáš jiné aplikace
 
+Doprovodné stopy
+• Syntetizovaná kapela z bicích, basy, kláves a dalších hraje akordy písně z její stránky, sekci po sekci
+• Obrazovka Doprovod pro hraní nad postupem, například dvanáctitaktovým bluesem, ve stylech, které upravuješ krok za krokem a ukládáš
+
 Setlisty
 • Seřaď písně a odehraj celý set bez zastavení, tempo se změní od dalšího taktu nebo doby
 • Každý setlist si pamatuje vlastní tóninu, kapodastr a tempo každé písně
@@ -79,7 +83,7 @@ Organizace
 • Pravým kliknutím na kteroukoli píseň nebo setlist otevřeš jeho nabídku
 
 Psaní a úpravy
-• Editor ChordPro se zvýrazněním syntaxe, označením chyb, živým náhledem, tučným písmem, kurzívou, podtržením a barvami
+• Uprav píseň tak, jak je vykreslená, přetažením akordů na jejich slabiky, nebo jako text ChordPro se zvýrazněním syntaxe, označením chyb a tučným písmem, kurzívou, podtržením a barvami
 • Přilož k písni PDF, nahrávku nebo video a otevři je z písně
 
 Import, export, sdílení a synchronizace
@@ -94,7 +98,7 @@ Import, export, sdílení a synchronizace
 Po tvém
 • Světlý a tmavý motiv, posuvník sépie, který zahřeje pozadí, a deset barevných schémat
 • Ikona na hlavním panelu se přizpůsobí barvě, kterou si vybereš
-• Vypni metronom, ladičku, stupnice, setlisty, akordy nebo obaly, pokud je nepoužíváš
+• Vypni metronom, ladičku, doprovodné stopy, stupnice, setlisty, akordy nebo obaly, pokud je nepoužíváš
 • Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština a řečtina, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
@@ -136,13 +140,13 @@ Setlisty s vlastní tóninou, kapodastrem a tempem každé písně, datem koncer
 Vyber několik písní najednou a přidej je do setlistů, označ štítky, nastav jejich jazyky nebo je exportuj
 ```
 ```
-Štítky a jazyky uložené přímo v souborech písní, takže putují s nimi, a jedna ze 14 barev pro každý štítek
+Doprovodné stopy: syntetizovaná kapela hraje akordy písně a obrazovka Doprovod hraje nad postupy, například dvanáctitaktovým bluesem
 ```
 ```
 Obrázky na stránkách písně, například fotka not, a k ní přiložená PDF, nahrávky nebo videa
 ```
 ```
-Editor ChordPro se zvýrazněním syntaxe, označením chyb, živým náhledem, tučným písmem, kurzívou, podtržením a barvami
+Uprav píseň tak, jak je vykreslená, přetažením akordů na jejich slabiky, nebo jako text ChordPro se zvýrazněním syntaxe a označením chyb
 ```
 ```
 Vlož nebo přetáhni text s akordy či celou webovou stránku, nebo vlož jen její odkaz, a píseň se otevře v editoru bez zbytku stránky, se skutečnými akordy, které můžeš transponovat

@@ -32,13 +32,13 @@ Chansonnier et setlists
 ## Promotional text (170 characters max)
 
 ```
-Nouveau en 5.8.2 : accords en Sargam, accords fixés sur leurs syllabes dans toute écriture, chansons indiennes mieux importées et recherche quotidienne de mises à jour.
+Nouveau en 6.0 : pistes d'accompagnement qui jouent les accords de tes chansons, éditeur qui modifie la chanson telle qu'elle s'affiche, et synchro via Google Drive.
 ```
 
 ## Description (4,000 characters max)
 
 ```
-Campfire est le chansonnier des morceaux que tu joues : paroles et accords mis en page pour être lus les mains sur l'instrument, un métronome qui connaît le tempo de chaque chanson et un accordeur pour la minute d'avant.
+Campfire est le chansonnier des morceaux que tu joues : paroles et accords mis en page pour être lus les mains sur l'instrument, un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
 
 Les accords se posent sur leurs syllabes, et une chanson remplit autant de colonnes que l'écran le permet : moins de pages à tourner.
 
@@ -47,11 +47,11 @@ Campfire n'a pas de chansons à lui : il accueille les tiennes.
 Lecture
 • Tourne une page ou une colonne d'un toucher, d'une touche ou d'une pédale tourne-page Bluetooth, et atteins chaque ligne avec Haut et Bas
 • Ou une colonne qui défile seule, à la vitesse de chaque chanson
-• Airs ABC en partition, PDF compris
-• Images sur les pages d'une chanson, comme une photo de la partition, PDF compris
+• Airs ABC en partition
+• Images sur les pages d'une chanson, comme une photo de la partition
 • Taille du texte réglable, sections repliables, pochettes et liens d'écoute
 • Affichage Paroles seules pour les chanteurs
-• Le mode Lecture seule protège tes chansons d'un toucher égaré en plein concert
+• Lecture seule protège d'un toucher égaré en plein concert
 
 Accords et gammes
 • Diagrammes d'accords pour guitare, ukulélé, mandoline, banjo ou clavier, même en accordage alternatif, aux doigtés que tu joues
@@ -62,13 +62,14 @@ Accords et gammes
 
 Accordeur
 • Guitare, basse, ukulélé, violon, mandoline ou banjo corde par corde, en de nombreux accordages, ou tout instrument en chromatique
-• Sons de référence pour accorder à l'oreille, sur la chanson à jouer
-• Il n'écoute qu'à l'écran et ne garde rien de ce qu'il entend
+• Sons de référence pour accorder à l'oreille
+• Il n'écoute qu'à l'écran, et ne garde rien
 
-Métronome
+Métronome et pistes d'accompagnement
 • Chaque chanson a son tempo, sa mesure et ses accents, changements de tempo compris
 • Tap tempo, subdivisions et cinq sons
 • Un flash à chaque temps, et il continue écran verrouillé
+• Un groupe synthétisé joue les accords d'une chanson ou d'une progression, en styles modifiables
 
 Setlists
 • Enchaîne toute la setlist, le tempo changeant à la mesure ou au temps suivant
@@ -79,9 +80,9 @@ Setlists
 Organisation et édition
 • Recherche par titre, artiste ou étiquette
 • Sélection multiple pour ajouter à une setlist, étiqueter ou exporter
-• Étiquettes et langues stockées dans les fichiers, 14 couleurs d'étiquette
+• Étiquettes et langues dans les fichiers, 14 couleurs
 • Pochette et infos trouvées en ligne, à ta demande seulement
-• Éditeur ChordPro avec coloration syntaxique, erreurs signalées, aperçu en direct, gras, italique, souligné et couleurs
+• Modifie la chanson telle qu'elle s'affiche, ou en ChordPro avec coloration syntaxique et erreurs signalées
 • Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le de là
 
 Import, export, partage et synchro

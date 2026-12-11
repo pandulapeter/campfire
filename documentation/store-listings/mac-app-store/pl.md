@@ -21,13 +21,13 @@ Paste into App Store Connect's pl localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 5.8.2: akordy w Sargam, akordy nad swoimi sylabami w każdym piśmie, czystszy import indyjskich piosenek i codzienne sprawdzanie aktualizacji.
+Nowość w 6.0: podkłady grające akordy twoich piosenek, edytor, który edytuje piosenkę tak, jak wygląda, i synchronizacja przez Dysk Google.
 ```
 
 ## Description (4,000 characters max)
 
 ```
-Campfire to śpiewnik na piosenki, które grasz: teksty i akordy do czytania, gdy ręce są zajęte instrumentem, metronom znający tempo każdej piosenki i tuner na minutę przed startem.
+Campfire to śpiewnik na piosenki, które grasz: teksty i akordy do czytania, gdy ręce są zajęte instrumentem, metronom znający tempo każdej piosenki, tuner i zespół, który gra razem z tobą.
 
 Akordy stoją nad swoimi sylabami, a piosenka zajmuje tyle kolumn, ile zmieści ekran, więc przewracasz jak najmniej stron.
 
@@ -36,8 +36,8 @@ Campfire nie ma własnych piosenek: to dom dla twoich.
 Czytanie
 • Przewracaj stronę lub kolumnę kliknięciem, z klawiatury albo pedałem Bluetooth i docieraj do każdej linijki samymi strzałkami
 • Albo jedna kolumna przewijana sama w tempie piosenki
-• Melodie ABC rysowane jako nuty, także w PDF
-• Obrazy na stronach piosenki, na przykład zdjęcie nut, także w PDF
+• Melodie ABC rysowane jako nuty
+• Obrazy na stronach piosenki, na przykład zdjęcie nut
 • Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań
 • Widok „Tylko tekst” dla wokalistów
 • Tryb tylko do odczytu: przypadkowe kliknięcie nie zmieni piosenki na scenie
@@ -51,13 +51,14 @@ Akordy i skale
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie
-• Dźwięki wzorcowe do strojenia ze słuchu, nad piosenką, którą zaraz zagrasz
+• Dźwięki wzorcowe do strojenia ze słuchu
 • Słucha tylko na ekranie i niczego nie zachowuje
 
-Metronom
+Metronom i podkłady
 • Każda piosenka ma własne tempo, metrum i akcenty, razem ze zmianami tempa
 • Wystukiwanie tempa, podziały i pięć dźwięków
 • Błysk na każde uderzenie i klikanie także w tle
+• Zespół gra akordy piosenki lub dowolny przebieg, w edytowalnych stylach
 
 Setlisty
 • Zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub uderzenia
@@ -71,7 +72,7 @@ Porządkowanie i edycja
 • Tagi i języki zapisane w plikach piosenek, z 14 kolorami tagów
 • Okładki i szczegóły piosenek z internetu, tylko na życzenie
 • Menu piosenki lub setlisty pod prawym przyciskiem myszy
-• Edytor ChordPro z podświetlaniem składni, znacznikami błędów, podglądem na żywo, pogrubieniem, kursywą, podkreśleniem i kolorami
+• Edytuj piosenkę tak, jak wygląda, albo jako tekst ChordPro ze składnią i błędami
 • Załącz do piosenki PDF, nagranie lub wideo i otwieraj je z niej
 
 Import, eksport, udostępnianie i synchronizacja

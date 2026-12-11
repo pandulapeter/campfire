@@ -32,7 +32,7 @@ Un caiet de cântece pentru piesele pe care le cânți: versuri și acorduri aș
 ## Description (10,000 characters max)
 
 ```
-Campfire este caietul de cântece pentru piesele pe care le cânți: versurile și acordurile tale, așezate ca să le poți citi cât timp mâinile îți sunt ocupate cu instrumentul, cu un metronom care știe tempoul fiecărui cântec și un acordor pentru minutul dinainte de început.
+Campfire este caietul de cântece pentru piesele pe care le cânți: versurile și acordurile tale, așezate ca să le poți citi cât timp mâinile îți sunt ocupate cu instrumentul, cu un metronom care știe tempoul fiecărui cântec, un acordor și o trupă care cântă alături.
 
 Acordurile stau chiar deasupra silabelor cărora le aparțin, iar un cântec se întinde pe atâtea coloane câte încap pe ecran, ca să întorci cât mai puține pagini.
 
@@ -41,8 +41,8 @@ Campfire nu vine cu cântece proprii. Este o casă pentru ale tale. Scrie-le în
 Citire
 • Întoarce o pagină sau o coloană cu un clic, cu tastele săgeți sau cu o pedală Bluetooth de întors pagini și ajungi la fiecare rând doar cu Sus și Jos
 • Sau o singură coloană care se derulează singură, cu o viteză setată pentru fiecare cântec
-• Melodii ABC desenate ca partitură, și în PDF
-• Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și în PDF
+• Melodii ABC desenate ca partitură
+• Imagini în paginile cântecului, de exemplu o fotografie a partiturii
 • Mărimea textului reglabilă, secțiuni pe care le poți plia, iar la fiecare cântec coperta și linkuri spre înregistrări
 • Ascunde acordurile pentru cei din încăpere care doar cântă vocal
 • Modul Doar citire te ferește ca un clic rătăcit să schimbe un cântec în mijlocul concertului
@@ -65,6 +65,10 @@ Metronom
 • Tempo bătut cu degetul, accente, subdiviziuni și cinci sunete: click, woodblock, beep, hi-hat și talăngă
 • Un flash la fiecare bătaie, și continuă să bată cât timp folosești alte aplicații
 
+Piste de acompaniament
+• O trupă sintetizată cu tobe, bas, clape și altele cântă acordurile unui cântec din pagina lui, secțiune cu secțiune
+• Un ecran Acompaniament pentru improvizat peste o progresie, precum blues-ul de 12 măsuri, în stiluri pe care le editezi pas cu pas și le salvezi
+
 Liste
 • Pune cântecele în ordine și cântă tot setul fără oprire, cu tempoul schimbându-se de la următoarea măsură sau bătaie
 • Fiecare listă păstrează propria tonalitate, propriul capodastru și propriul tempo pentru fiecare cântec
@@ -79,7 +83,7 @@ Organizare
 • Clic dreapta pe orice cântec sau listă îi deschide meniul
 
 Scriere și editare
-• Editor ChordPro cu evidențierea sintaxei, marcarea erorilor, previzualizare în timp real și aldin, cursiv, subliniat și culori
+• Editezi un cântec așa cum e desenat, trăgând acordurile peste silabele lor, sau ca text ChordPro cu sintaxă colorată, erori marcate și aldin, cursiv, subliniat și culori
 • Atașează la un cântec un PDF, o înregistrare sau un videoclip și deschide-l din cântec
 
 Import, export, partajare și sincronizare
@@ -94,7 +98,7 @@ Import, export, partajare și sincronizare
 Pe gustul tău
 • Temă deschisă sau întunecată, un glisor sepia care încălzește fundalul și zece scheme de culori
 • Pictograma din bara de activități preia culoarea pe care o alegi
-• Dezactivează metronomul, acordorul, gamele, listele, acordurile sau copertele, dacă nu le folosești
+• Dezactivează metronomul, acordorul, pistele de acompaniament, gamele, listele, acordurile sau copertele, dacă nu le folosești
 • Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză și greacă, de ales din aplicație
 
 Cântecele tale sunt ale tale
@@ -136,13 +140,13 @@ Liste cu propria tonalitate, capodastru și tempo pentru fiecare cântec, data c
 Selectează mai multe cântece deodată ca să le adaugi în liste, să le etichetezi, să le setezi limbile sau să le exporți
 ```
 ```
-Etichete și limbi care călătoresc în fișierele cântecelor și una din 14 culori pentru fiecare etichetă
+Piste de acompaniament: o trupă sintetizată cântă acordurile unui cântec, iar ecranul Acompaniament improvizează peste progresii precum blues-ul de 12 măsuri
 ```
 ```
 Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și PDF-uri, înregistrări sau videoclipuri atașate lui
 ```
 ```
-Editor ChordPro cu evidențierea sintaxei, marcarea erorilor, previzualizare în timp real și aldin, cursiv, subliniat și culori
+Editezi un cântec așa cum e desenat, trăgând acordurile peste silabele lor, sau ca text ChordPro cu sintaxă colorată și erori marcate
 ```
 ```
 Lipește sau trage o foaie cu acorduri ori o pagină web întreagă, sau lipește doar linkul ei, iar cântecul se deschide în editor fără restul paginii, cu acorduri pe care le poți transpune

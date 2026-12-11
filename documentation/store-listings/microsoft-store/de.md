@@ -32,7 +32,7 @@ Ein Songbook für die Songs, die du spielst: Texte und Akkorde zum Lesen beim Sp
 ## Description (10,000 characters max)
 
 ```
-Campfire ist ein Songbook für die Songs, die du spielst: deine Texte und Akkorde, so gesetzt, dass du sie lesen kannst, während deine Hände am Instrument beschäftigt sind, mit einem Metronom, das das Tempo jedes Songs kennt, und einem Stimmgerät für die Minute vor dem Einsatz.
+Campfire ist ein Songbook für die Songs, die du spielst: deine Texte und Akkorde, so gesetzt, dass du sie lesen kannst, während deine Hände am Instrument beschäftigt sind, mit einem Metronom, das das Tempo jedes Songs kennt, einem Stimmgerät und einer Band, die mitspielt.
 
 Die Akkorde stehen genau über den Silben, zu denen sie gehören, und ein Song verteilt sich auf so viele Spalten, wie der Bildschirm Platz bietet, damit du so selten wie möglich umblättern musst.
 
@@ -65,6 +65,10 @@ Metronom
 • Tempo eintappen, Akzente, Unterteilungen und fünf Klänge: Klick, Woodblock, Piepton, Hi-Hat und Kuhglocke
 • Ein Aufblitzen auf jedem Schlag, und es läuft weiter, während du andere Apps nutzt
 
+Begleitspuren
+• Eine synthetische Band aus Schlagzeug, Bass, Keys und mehr spielt die Akkorde eines Songs von seiner Seite aus, Abschnitt für Abschnitt
+• Ein Bildschirm „Begleitung“ zum Jammen über eine Akkordfolge wie den 12-Takte-Blues, in Stilen, die du Schritt für Schritt bearbeitest und speicherst
+
 Setlists
 • Bring Songs in eine Reihenfolge und spiel das ganze Set ohne Pause durch, das Tempo wechselt mit dem nächsten Takt oder Schlag
 • Jede Setlist merkt sich für jeden Song ihre eigene Tonart, ihren Kapodaster und ihr Tempo
@@ -79,7 +83,7 @@ Organisieren
 • Rechtsklick auf einen Song oder eine Setlist öffnet ihr Menü
 
 Schreiben und Bearbeiten
-• ChordPro-Editor mit Syntaxhervorhebung, Fehlermarkierungen, Live-Vorschau sowie fett, kursiv, unterstrichen und farbig
+• Einen Song bearbeiten, wie er gezeichnet ist, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung, Fehlermarkierungen sowie fett, kursiv, unterstrichen und farbig
 • Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und aus dem Song öffnen
 
 Importieren, exportieren, teilen und synchronisieren
@@ -94,7 +98,7 @@ Importieren, exportieren, teilen und synchronisieren
 Mach sie zu deiner
 • Helles und dunkles Design, ein Sepia-Regler, der den Hintergrund wärmer macht, und zehn Farbschemata
 • Das Symbol in der Taskleiste folgt der Farbe, die du wählst
-• Schalte Metronom, Stimmgerät, Tonleitern, Setlists, Akkorde oder Cover ab, wenn du sie nie nutzt
+• Schalte Metronom, Stimmgerät, Begleitspuren, Tonleitern, Setlists, Akkorde oder Cover ab, wenn du sie nie nutzt
 • Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch und Griechisch, in der App umschaltbar
 
 Deine Songs gehören dir
@@ -136,13 +140,13 @@ Setlists mit eigener Tonart, eigenem Kapodaster und Tempo für jeden Song, einem
 Wähle mehrere Songs auf einmal aus, um sie zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
 ```
 ```
-Tags und Sprachen, die in den Songdateien mitreisen, und eine von 14 Farben für jeden Tag
+Begleitspuren: Eine synthetische Band spielt die Akkorde eines Songs, und ein Bildschirm „Begleitung“ jammt über Akkordfolgen wie den 12-Takte-Blues
 ```
 ```
 Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, und an ihn angehängte PDFs, Aufnahmen oder Videos
 ```
 ```
-ChordPro-Editor mit Syntaxhervorhebung, Fehlermarkierungen, Live-Vorschau sowie fett, kursiv, unterstrichen und farbig
+Einen Song bearbeiten, wie er gezeichnet ist, mit Akkorden, die du auf ihre Silben ziehst, oder als ChordPro-Text mit Syntaxhervorhebung und Fehlermarkierungen
 ```
 ```
 Füge ein Akkordblatt oder eine ganze Webseite ein, zieh sie herein oder füge nur den Link ein: Der Song öffnet sich im Editor ohne den Rest der Seite, mit echten Akkorden zum Transponieren

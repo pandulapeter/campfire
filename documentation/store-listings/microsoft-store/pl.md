@@ -32,7 +32,7 @@ Campfire: Śpiewnik z akordami
 ## Description (10,000 characters max)
 
 ```
-Campfire to śpiewnik na piosenki, które grasz: twoje teksty i akordy ułożone tak, by dało się je czytać, gdy ręce są zajęte instrumentem, metronom, który zna tempo każdej piosenki, i tuner na minutę przed startem.
+Campfire to śpiewnik na piosenki, które grasz: twoje teksty i akordy ułożone tak, by dało się je czytać, gdy ręce są zajęte instrumentem, metronom, który zna tempo każdej piosenki, tuner i zespół, który gra razem z tobą.
 
 Akordy stoją dokładnie nad sylabami, do których należą, a piosenka rozkłada się na tyle kolumn, ile zmieści ekran, więc przewracasz jak najmniej stron.
 
@@ -41,8 +41,8 @@ Campfire nie ma własnych piosenek. To dom dla twoich. Napisz je we wbudowanym e
 Czytanie
 • Przewracaj stronę lub kolumnę kliknięciem, z klawiatury albo pedałem Bluetooth do przewracania stron, a do każdej linijki dotrzesz samymi strzałkami w górę i w dół
 • Albo jedna kolumna, która przewija się sama, z prędkością ustawioną dla każdej piosenki
-• Melodie ABC rysowane jako nuty, także w PDF
-• Obrazy na stronach piosenki, na przykład zdjęcie nut, także w PDF
+• Melodie ABC rysowane jako nuty
+• Obrazy na stronach piosenki, na przykład zdjęcie nut
 • Regulowany rozmiar tekstu, sekcje, które możesz zwinąć, a przy każdej piosence okładka i linki do nagrań
 • Wyłącz akordy dla tych, którzy tylko śpiewają
 • Tryb tylko do odczytu: przypadkowe kliknięcie nie zmieni piosenki w trakcie koncertu
@@ -65,6 +65,10 @@ Metronom
 • Wystukiwanie tempa, akcenty, podziały i pięć dźwięków: klik, woodblock, bip, hi-hat i cowbell
 • Błysk na każde uderzenie, a gdy korzystasz z innych aplikacji, klika dalej
 
+Podkłady
+• Syntezowany zespół z perkusją, basem, klawiszami i nie tylko gra akordy piosenki z jej strony, sekcja po sekcji
+• Ekran Podkład do grania nad przebiegiem, takim jak 12-taktowy blues, w stylach, które edytujesz krok po kroku i zapisujesz
+
 Setlisty
 • Ułóż piosenki w kolejności i zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub uderzenia
 • Każda setlista pamięta własną tonację, kapodaster i tempo każdej piosenki
@@ -79,7 +83,7 @@ Porządkowanie
 • Kliknij prawym przyciskiem dowolną piosenkę lub setlistę, by otworzyć jej menu
 
 Pisanie i edycja
-• Edytor ChordPro z podświetlaniem składni, oznaczaniem błędów, podglądem na żywo oraz pogrubieniem, kursywą, podkreśleniem i kolorami
+• Edytuj piosenkę tak, jak wygląda, przeciągając akordy na ich sylaby, albo jako tekst ChordPro z podświetlaniem składni, oznaczaniem błędów oraz pogrubieniem, kursywą, podkreśleniem i kolorami
 • Załącz do piosenki PDF, nagranie lub wideo i otwieraj je z poziomu piosenki
 
 Import, eksport, udostępnianie i synchronizacja
@@ -94,7 +98,7 @@ Import, eksport, udostępnianie i synchronizacja
 Po twojemu
 • Jasny i ciemny motyw, suwak sepii, który ociepla tło, i dziesięć schematów kolorów
 • Ikona na pasku zadań przyjmuje wybrany przez ciebie kolor
-• Wyłącz metronom, tuner, skale, setlisty, akordy lub okładki, jeśli ich nie używasz
+• Wyłącz metronom, tuner, podkłady, skale, setlisty, akordy lub okładki, jeśli ich nie używasz
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki i grecki, do przełączenia w aplikacji
 
 Twoje piosenki należą do ciebie
@@ -136,13 +140,13 @@ Setlisty z własną tonacją, kapodastrem i tempem każdej piosenki, datą konce
 Zaznacz kilka piosenek naraz, by dodać je do setlist, otagować, ustawić ich języki lub wyeksportować
 ```
 ```
-Tagi i języki zapisane w plikach piosenek, które z nimi wędrują, i jeden z 14 kolorów dla każdego tagu
+Podkłady: syntezowany zespół gra akordy piosenki, a ekran Podkład gra nad przebiegami, takimi jak 12-taktowy blues
 ```
 ```
 Obrazy na stronach piosenki, na przykład zdjęcie nut, oraz załączone do niej pliki PDF, nagrania lub wideo
 ```
 ```
-Edytor ChordPro z podświetlaniem składni, oznaczaniem błędów, podglądem na żywo oraz pogrubieniem, kursywą, podkreśleniem i kolorami
+Edytuj piosenkę tak, jak wygląda, przeciągając akordy na ich sylaby, albo jako tekst ChordPro z podświetlaniem składni i znacznikami błędów
 ```
 ```
 Wklej lub upuść tekst z akordami albo całą stronę internetową, albo wklej tylko jej link, a piosenka otworzy się w edytorze bez reszty strony, z prawdziwymi akordami do transponowania

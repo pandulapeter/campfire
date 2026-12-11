@@ -33,13 +33,13 @@ Letras, acordes y repertorios
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 5.8.2: acordes en Sargam, acordes sobre sus sílabas en toda escritura, importación más limpia de canciones indias y búsqueda diaria de actualizaciones.
+Novedad en 6.0: pistas de acompañamiento que tocan los acordes de tus canciones, un editor que edita la canción tal como se dibuja y sincronización con Google Drive.
 ```
 
 ## Description (4,000 characters max)
 
 ```
-Campfire es un cancionero para las canciones que tocas: tus letras y acordes, listos para leer con las manos en el instrumento, con un metrónomo que conoce el tempo de cada canción y un afinador para antes de empezar.
+Campfire es un cancionero para las canciones que tocas: tus letras y acordes, listos para leer con las manos en el instrumento, con un metrónomo que conoce el tempo de cada canción, un afinador y una banda que toca contigo.
 
 Cada acorde va sobre su sílaba, y la canción ocupa tantas columnas como quepan, para pasar las menos páginas posibles.
 
@@ -48,8 +48,8 @@ Campfire no trae canciones: es un hogar para las tuyas.
 Lectura
 • Pasa página o columna con un toque, una tecla o un pedal Bluetooth, y llega a cada línea solo con Arriba y Abajo
 • O una columna que avanza sola a la velocidad de cada canción
-• Melodías ABC como partitura, también en PDF
-• Imágenes en las páginas de una canción, como una foto de la partitura, también en PDF
+• Melodías ABC como partitura
+• Imágenes en las páginas de una canción, como una foto de la partitura
 • Tamaño de texto ajustable, secciones plegables, portadas y enlaces a grabaciones
 • Vista Solo letra para cantantes
 • El modo Solo lectura evita que un toque por error cambie la canción
@@ -63,37 +63,38 @@ Acordes y escalas
 
 Afinador
 • Afina guitarra, bajo, ukelele, violín, mandolina o banjo cuerda a cuerda, en muchas afinaciones, o cualquier instrumento en cromático
-• Tonos de referencia para afinar de oído, sobre la canción que vas a tocar
+• Tonos de referencia para afinar de oído
 • Solo escucha mientras está en pantalla y no guarda nada
 
-Metrónomo
+Metrónomo y pistas de acompañamiento
 • Cada canción guarda su tempo, compás y acentos, cambios de tempo incluidos
 • Tap tempo, subdivisiones y cinco sonidos
 • Un destello en cada pulso, y sigue sonando con la pantalla bloqueada
+• Una banda sintetizada toca los acordes de una canción o una progresión, en estilos editables
 
 Repertorios
 • Toca todo el repertorio sin parar; el tempo cambia en el compás o el pulso siguiente
-• Cada repertorio guarda la tonalidad, el capo y el tempo de cada canción
+• Cada repertorio guarda tonalidad, capo y tempo de cada canción
 • Fecha del concierto con cuenta atrás y duración total
-• Archiva un repertorio tras el concierto en vez de borrarlo
+• Archiva un repertorio tras el concierto, sin borrarlo
 
 Organización y edición
 • Busca por título, artista o etiqueta
 • Selecciona varias canciones para añadirlas a repertorios, etiquetarlas o exportarlas
-• Etiquetas e idiomas guardados en el propio archivo, con 14 colores
+• Etiquetas e idiomas guardados en el archivo, con 14 colores
 • Portada y datos de la canción buscados en línea, solo si lo pides
-• Editor ChordPro con resaltado, marcas de error, vista previa en vivo, y negrita, cursiva, subrayado y colores
+• Edita una canción como se dibuja, o como texto ChordPro con resaltado y marcas de error
 • Adjunta un PDF, una grabación o un vídeo a una canción y ábrelo desde ella
 
 Importar, exportar, compartir y sincronizar
-• Pega, suelta o comparte una hoja de acordes, una página web o solo su enlace: se deja fuera el resto de la página, y los acordes se pueden transponer
+• Pega, suelta o comparte una hoja de acordes, una página web o solo su enlace: sin el resto de la página y con acordes transponibles
 • Importa ChordPro, texto, PDF, Word, ABC, zip y copias de seguridad de otras apps de cancioneros
 • PDF listo para imprimir, con tu tamaño de papel y columnas
 • Comparte canciones o repertorios como enlace o QR que cualquiera abre en Campfire, al día
 • Sincronización automática opcional con tu Dropbox o Google Drive
 
 A tu manera
-• Temas claro y oscuro, un control de sepia y diez paletas de colores
+• Temas claro y oscuro, control de sepia y diez paletas
 • El icono de la app sigue el color que elijas
 • Desactiva cualquier función que no uses
 • Widgets de la pantalla de inicio y acciones rápidas del icono de la app

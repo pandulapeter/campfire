@@ -30,7 +30,7 @@ Letras, cifras, escalas e repertórios, metrônomo e afinador. Funciona offline.
 ## Full description (4,000 characters max)
 
 ```
-O Campfire é um cancioneiro para as músicas que você toca: letras e cifras para ler com as mãos no instrumento, um metrônomo que sabe o andamento de cada música e um afinador para o minuto antes de começar.
+O Campfire é um cancioneiro para as músicas que você toca: letras e cifras para ler com as mãos no instrumento, um metrônomo que sabe o andamento de cada música, um afinador e uma banda que toca junto.
 
 Cada acorde fica sobre a sua sílaba, e a música ocupa todas as colunas que cabem na tela: você vira o mínimo de páginas.
 
@@ -38,29 +38,30 @@ O Campfire não traz músicas: é a casa das suas.
 
 Leitura
 • Vire página ou coluna com um toque, uma tecla ou um pedal Bluetooth, e chegue a cada linha só com Cima e Baixo
-• Ou uma coluna que rola sozinha na velocidade de cada música
-• Melodias ABC desenhadas como partitura, também no PDF
-• Imagens nas páginas da música, como uma foto da partitura, também no PDF
-• Texto ajustável, seções recolhíveis, capas e links para gravações
+• Ou uma coluna que rola sozinha na velocidade da música
+• Melodias ABC desenhadas como partitura
+• Imagens nas páginas da música, como uma foto da partitura
+• Texto ajustável, seções recolhíveis, capas e links de gravações
 • Uma visualização Só a letra para quem canta
-• Somente leitura evita que um toque sem querer altere a música no show
+• Somente leitura evita alterações sem querer no show
 
 Acordes e escalas
 • Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nas formas que você toca
 • Aba Acordes com os acordes comuns de cada tom, e aba Escalas que desenha e toca cada escala no seu instrumento
-• Cada música sugere suas escalas e passa as tablaturas para o seu instrumento
-• Transponha, ponha o capotraste e veja o tom que a banda ouve
+• Cada música sugere escalas e passa as tablaturas para o seu instrumento
+• Transponha, ponha o capotraste e veja o tom da banda
 • Acordes em notação padrão, alemã (H), latina (Dó Ré Mi), Nashville, algarismos romanos ou Sargam
 
 Afinador
-• Afine violão, baixo, ukulele, violino, bandolim ou banjo corda por corda, em várias afinações, ou qualquer instrumento no cromático
-• Notas de referência para afinar de ouvido, sobre a música que você vai tocar
+• Afine violão, baixo, ukulele, violino, bandolim ou banjo corda por corda, em várias afinações, ou qualquer instrumento
+• Notas de referência para afinar de ouvido
 • Só escuta enquanto está na tela e não guarda nada
 
-Metrônomo
+Metrônomo e faixas de acompanhamento
 • Cada música guarda andamento, compasso e acentos, mudanças de andamento incluídas
 • Tap tempo, subdivisões e cinco sons
 • Um flash a cada tempo, e segue tocando com a tela bloqueada
+• Uma banda sintetizada toca os acordes da música, ou qualquer progressão, em estilos editáveis
 
 Repertórios
 • Toque o repertório inteiro sem parar; o andamento muda no próximo compasso ou tempo
@@ -71,8 +72,8 @@ Organização e edição
 • Busque por título, artista ou tag
 • Selecione várias músicas para pô-las em repertórios, marcá-las com tags ou exportá-las
 • Tags e idiomas guardados no próprio arquivo, com 14 cores
-• Capa e detalhes da música buscados online, só se você pedir
-• Editor ChordPro com destaque de sintaxe, marcas de erro, prévia ao vivo, e negrito, itálico, sublinhado e cores
+• Capa e detalhes buscados online, só se você pedir
+• Edite a música como é desenhada, ou como texto ChordPro com destaque de sintaxe e marcas de erro
 • Anexe um PDF, uma gravação ou um vídeo a uma música e abra-o a partir dela
 
 Importar, exportar, compartilhar e sincronizar

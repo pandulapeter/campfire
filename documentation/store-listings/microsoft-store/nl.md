@@ -32,7 +32,7 @@ Een songboek voor de nummers die jij speelt: songteksten en akkoorden opgemaakt 
 ## Description (10,000 characters max)
 
 ```
-Campfire is een songboek voor de nummers die jij speelt: je songteksten en akkoorden, opgemaakt om te lezen terwijl je handen bezig zijn met een instrument, met een metronoom die het tempo van elk nummer kent en een tuner voor de minuut voordat je begint.
+Campfire is een songboek voor de nummers die jij speelt: je songteksten en akkoorden, opgemaakt om te lezen terwijl je handen bezig zijn met een instrument, met een metronoom die het tempo van elk nummer kent, een tuner en een band die meespeelt.
 
 Akkoorden staan precies boven de lettergrepen waar ze bij horen, en een nummer vult zoveel kolommen als er op het scherm passen, zodat je zo weinig mogelijk hoeft om te slaan.
 
@@ -41,8 +41,8 @@ Campfire heeft zelf geen nummers aan boord. Het is een thuis voor de jouwe. Schr
 Lezen
 • Sla een pagina of kolom om met een klik, de pijltoetsen of een Bluetooth-bladerpedaal, en bereik elke regel met alleen Omhoog en Omlaag
 • Of één kolom die vanzelf scrollt, met een snelheid die je per nummer instelt
-• ABC-melodieën getekend als bladmuziek, ook in de PDF
-• Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, ook in de PDF
+• ABC-melodieën getekend als bladmuziek
+• Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek
 • Instelbare tekstgrootte, secties die je kunt inklappen, en bij elk nummer een albumhoes en links naar opnames
 • Zet de akkoorden uit voor iedereen in de zaal die alleen zingt
 • ‘Alleen lezen’ voorkomt dat een verdwaalde klik midden in een set een nummer verandert
@@ -65,6 +65,10 @@ Metronoom
 • Tempo tikken, accenten, onderverdelingen en vijf geluiden: klik, woodblock, piep, hi-hat en koebel
 • Een flits op elke tel, en hij loopt door terwijl je andere apps gebruikt
 
+Begeleidingstracks
+• Een gesynthetiseerde band met drums, bas, keys en meer speelt de akkoorden van een nummer vanaf de nummerpagina, sectie voor sectie
+• Een scherm Begeleiding om te jammen over een akkoordenreeks zoals de twaalftaktenblues, in stijlen die je stap voor stap bewerkt en bewaart
+
 Setlists
 • Zet nummers op volgorde en speel de hele set zonder te stoppen, met het tempo dat wisselt op de volgende maat of tel
 • Elke setlist bewaart per nummer zijn eigen toonsoort, capo en tempo
@@ -79,7 +83,7 @@ Ordenen
 • Klik met rechts op een nummer of setlist om het menu te openen
 
 Schrijven en bewerken
-• ChordPro-editor met syntaxiskleuring, foutmarkeringen, een live voorbeeld, en vet, cursief, onderstreept en kleuren
+• Bewerk een nummer zoals het getekend wordt, met akkoorden die je op hun lettergrepen sleept, of als ChordPro-tekst met syntaxiskleuring, foutmarkeringen, en vet, cursief, onderstreept en kleuren
 • Koppel een PDF, opname of video aan een nummer en open die vanuit het nummer
 
 Importeren, exporteren, delen en synchroniseren
@@ -94,7 +98,7 @@ Importeren, exporteren, delen en synchroniseren
 Helemaal van jou
 • Lichte en donkere thema's, een sepiaschuif die de achtergrond warmer maakt, en tien kleurenschema's
 • Het icoon op de taakbalk volgt de kleur die je kiest
-• Zet de metronoom, tuner, toonladders, setlists, akkoorden of albumhoezen uit als je ze nooit gebruikt
+• Zet de metronoom, tuner, begeleidingstracks, toonladders, setlists, akkoorden of albumhoezen uit als je ze nooit gebruikt
 • Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens, Nederlands en Grieks, te wisselen in de app
 
 Je nummers zijn van jou
@@ -136,13 +140,13 @@ Setlists met per nummer een eigen toonsoort, capo en tempo, een optreeddatum met
 Selecteer meerdere nummers tegelijk om ze aan setlists toe te voegen, te taggen, hun talen in te stellen of te exporteren
 ```
 ```
-Tags en talen die in de nummerbestanden meereizen, en een van 14 kleuren voor elke tag
+Begeleidingstracks: een gesynthetiseerde band speelt de akkoorden van een nummer, en een scherm Begeleiding jamt over akkoordenreeksen zoals de twaalftaktenblues
 ```
 ```
 Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, en gekoppelde PDF's, opnames of video's
 ```
 ```
-ChordPro-editor met syntaxiskleuring, foutmarkeringen, een live voorbeeld, en vet, cursief, onderstreept en kleuren
+Bewerk een nummer zoals het getekend wordt, met akkoorden die je op hun lettergrepen sleept, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
 ```
 ```
 Plak of sleep een akkoordenblad of een hele webpagina, of plak alleen de link, en het nummer opent in de editor zonder de rest van de pagina, met echte akkoorden die je kunt transponeren

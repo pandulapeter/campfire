@@ -18,13 +18,13 @@ sheet, or the wallpaper's colors.
 ## Promotional text (170 characters max)
 
 ```
-New in 5.8.2: chords in Sargam, chords kept over their syllables in every script, cleaner imports of Indian songs, and a daily update check.
+New in 6.0: backing tracks that play your songs' chords, a song editor that edits the song as it is drawn, and sync through Google Drive.
 ```
 
 ## Description (4,000 characters max)
 
 ```
-Campfire is a songbook for the songs you play: your lyrics and chords, laid out to be read while your hands are busy with an instrument, with a metronome that knows the tempo of every song and a tuner for the minute before it starts.
+Campfire is a songbook for the songs you play: your lyrics and chords, laid out to be read while your hands are busy with an instrument, with a metronome that knows every song's tempo, a tuner, and a band that plays along.
 
 Chords sit right above the syllables they belong to, and a song flows into as many columns as the screen has room for, so you turn as few pages as possible.
 
@@ -33,8 +33,8 @@ Campfire doesn't come with songs of its own. It is a home for yours.
 Reading
 • Turn a page or a column with a click, the arrow keys, or a Bluetooth page-turner pedal, and reach every line with Up and Down alone
 • Or one column that scrolls by itself at each song's own speed
-• ABC tunes drawn as sheet music, in the PDF too
-• Pictures on a song's pages, such as a photo of the sheet music, in the PDF too
+• ABC tunes drawn as sheet music
+• Pictures on a song's pages, such as a photo of the sheet music
 • Adjustable text size, foldable sections, cover art, and links to recordings
 • A lyrics-only view for singers
 • Read only mode keeps a stray click from changing a song mid-set
@@ -48,13 +48,14 @@ Chords and scales
 
 Tuner
 • Tune a guitar, bass, ukulele, violin, mandolin, or banjo string by string, in many tunings, or any instrument chromatically
-• Reference tones to tune by ear, opened over the song you are about to play
+• Reference tones to tune by ear
 • It listens only while on screen and keeps nothing it hears
 
-Metronome
+Metronome and backing tracks
 • Every song keeps its own tempo, time signature, and accents, tempo changes included
 • Tap tempo, subdivisions, and five sounds
 • A flash on every beat, and it keeps going while you use other apps
+• A synthesized band plays a song's chords, or any progression, in styles you can edit
 
 Setlists
 • Play through the whole set without stopping, the tempo changing on the next bar or beat
@@ -68,7 +69,7 @@ Organizing and editing
 • Tags and languages stored in the song files, with 14 tag colors
 • Find a song's cover art and details online, only when you ask
 • Right-click any song or setlist to open its menu
-• A ChordPro editor with syntax highlighting, error marks, a live preview, and bold, italic, underline, and colors
+• Edit a song as it is drawn, or as ChordPro text with syntax highlighting and error marks
 • Attach a PDF, a recording, or a video to a song and open it there
 
 Import, export, share, and sync
@@ -101,10 +102,10 @@ tuner,metronome,chordpro,guitar,ukulele,mandolin,banjo,bass,piano,capo,transpose
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
-New in 5.8.2:
-• Settings → Chords → Chord notation (also in a song's menu → Preferences, on its Chords page): Sargam, a sixth notation, names chords Sa Re Ga Ma Pa Dha Ni counted from the song's key; the demo songs show it.
-• Settings → Features → Update check: the daily update check described below, on by default.
-• Settings → Song → Confirm the next song (also in a song's menu → Preferences, which opens on its Song page; shown while Setlists are on): switched off, a step past the end of a song opened from a setlist goes straight to the next song instead of first naming it in the bar at the bottom.
+New in 6.0.0:
+• Backing tracks (Settings → Features → Backing tracks, on by default): the new Backing screen, behind the Tools item in the navigation with Metronome, Tuner, Chords, and Scales, plays a synthesized band over a chord progression; click the play button at the bottom right. Its style and chart are edited on the screen itself (Visual, or Text for the ChordPro), and Replace… beside Chart offers progressions such as the 12-bar blues. In a song, a section played over a chord grid has a play chip that starts the backing from there; the demo "House of the Rising Sun" has one.
+• The song editor (a song's menu → Edit song file) now opens on a Visual pane that edits the song as it is drawn: click a place between letters to add a chord, drag a chord to move it, or type into a line. The Text pane is the ChordPro text, as before; the Edit, Preview, and Split modes are gone.
+• Settings → Sync → Connect Google Drive: sync and shared links through the user's own Google Drive, as with Dropbox; one service at a time, and Disconnect offers Move to another service.
 
 Files are only read and written where the user picks them in the system's open and save panels (Import files in the New button's menu on the Songs screen or in Settings → Library; Share or export in a song's or setlist's menu; Save QR code for a shared link; Files in the song editor's Image menu and Attachment), or dropped onto the window; the library itself stays inside the app's sandbox container.
 

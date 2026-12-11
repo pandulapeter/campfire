@@ -30,7 +30,7 @@ Testi, accordi, scale e scalette, con metronomo e accordatore. Funziona offline.
 ## Full description (4,000 characters max)
 
 ```
-Campfire è un canzoniere per le canzoni che suoni: testi e accordi da leggere con le mani sullo strumento, un metronomo che conosce il tempo di ogni canzone e un accordatore per il minuto prima di iniziare.
+Campfire è un canzoniere per le canzoni che suoni: testi e accordi da leggere con le mani sullo strumento, un metronomo che conosce il tempo di ogni canzone, un accordatore e una band che suona con te.
 
 Gli accordi stanno sopra le sillabe giuste e la canzone riempie tutte le colonne dello schermo: giri meno pagine possibile.
 
@@ -39,11 +39,11 @@ Campfire non ha canzoni sue: è la casa delle tue.
 Lettura
 • Gira pagina o colonna con un tocco, un tasto o un pedale Bluetooth, e raggiungi ogni riga con Su e Giù
 • Oppure una colonna che scorre da sola al ritmo di ogni canzone
-• Melodie ABC come spartito, anche in PDF
-• Immagini sulle pagine di una canzone, come la foto di uno spartito, anche in PDF
+• Melodie ABC come spartito
+• Immagini sulle pagine di una canzone, come la foto di uno spartito
 • Testo ridimensionabile, sezioni richiudibili, copertine e link alle registrazioni
 • Vista Solo testo per chi canta
-• Sola lettura protegge le canzoni da un tocco accidentale sul palco
+• Sola lettura evita tocchi accidentali sul palco
 
 Accordi e scale
 • Diagrammi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle posizioni che usi
@@ -54,13 +54,14 @@ Accordi e scale
 
 Accordatore
 • Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o ogni strumento in cromatico
-• Toni di riferimento per accordare a orecchio, sopra la canzone da suonare
+• Toni di riferimento per accordare a orecchio
 • Ascolta solo mentre è sullo schermo e non conserva nulla
 
-Metronomo
+Metronomo e basi
 • Ogni canzone ha tempo, indicazione di tempo e accenti propri, cambi di tempo compresi
 • Tempo battuto con un tocco, suddivisioni e cinque suoni
 • Un lampo su ogni movimento, e batte anche a schermo bloccato
+• Una band sintetizzata suona gli accordi di una canzone o di una progressione, in stili modificabili
 
 Scalette
 • Suona tutta la scaletta senza pause, cambiando tempo alla battuta o al movimento successivo
@@ -72,7 +73,7 @@ Organizzazione e modifica
 • Seleziona più canzoni per aggiungerle alle scalette, taggarle o esportarle
 • Tag e lingue salvati nei file delle canzoni, tag in 14 colori
 • Copertina e dati di una canzone online, solo su richiesta
-• Editor ChordPro con sintassi evidenziata, errori segnalati, anteprima dal vivo, grassetto, corsivo, sottolineato e colori
+• Modifica la canzone com'è disegnata, o come testo ChordPro con sintassi evidenziata ed errori
 • Allega a una canzone un PDF, una registrazione o un video e aprilo da lì
 
 Importa, esporta, condividi e sincronizza

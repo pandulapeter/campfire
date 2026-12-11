@@ -30,7 +30,7 @@ Dalszöveg, akkordok, skálák és listák, metronómmal és hangolóval. Offlin
 ## Full description (4,000 characters max)
 
 ```
-A Campfire daloskönyv a te dalaidhoz: dalszöveg és akkordok, hangszerrel a kézben is olvashatóan. Mellette metronóm, amely ismeri minden dal tempóját, és hangoló a kezdés előtti percre.
+A Campfire daloskönyv a te dalaidhoz: dalszöveg és akkordok, hangszerrel a kézben is olvashatóan. Mellette metronóm minden dal tempójával, hangoló és együtt játszó zenekar.
 
 Az akkordok a saját szótagjuk fölött állnak, a dal pedig annyi hasábba rendeződik, amennyi kifér, így a lehető legkevesebbet lapozol.
 
@@ -39,8 +39,8 @@ A Campfire nem hoz saját dalokat: a tieidnek ad otthont.
 Olvasás
 • Lapozz oldalt vagy hasábot koppintással, billentyűvel vagy Bluetooth-pedállal; minden sor elérhető csak a fel és le gombbal
 • Vagy olvasd egy magától gördülő hasábban, dalonként saját sebességgel
-• ABC-dallamok kottaként, a PDF-ben is
-• Képek a dal oldalain, például a kotta fényképe, a PDF-ben is
+• ABC-dallamok kottaként
+• Képek a dal oldalain, például a kotta fényképe
 • Állítható szövegméret, összecsukható szakaszok, borítókép, linkek a felvételekhez
 • Csak dalszöveg nézet énekeseknek
 • Csak olvasás módban egy véletlen koppintás sem írja át a dalt fellépés közben
@@ -54,13 +54,14 @@ Akkordok és skálák
 
 Hangoló
 • Gitár, basszusgitár, ukulele, hegedű, mandolin vagy bendzsó hangolása húronként, sokféle hangolásban, kromatikusan bármely hangszeré
-• Referenciahangok fül utáni hangoláshoz, akár a következő dal fölött
+• Referenciahangok fül utáni hangoláshoz
 • Csak a képernyőn figyel, és semmit sem tárol abból, amit hall
 
-Metronóm
+Metronóm és kísérősávok
 • Minden dalnak saját tempója, ütemmutatója és hangsúlyai vannak, tempóváltásokkal együtt
 • Tempó koppintással, felosztások és ötféle hang
 • Villanás minden ütésre, és lezárt képernyőnél is kattog
+• Szintetizált zenekar játssza egy dal vagy bármely akkordmenet akkordjait, szerkeszthető stílusokban
 
 Listák
 • Játszd végig a listát megállás nélkül, a tempó a következő ütemre vagy ütésre vált
@@ -72,7 +73,7 @@ Rendszerezés és szerkesztés
 • Több dal kijelölése egyszerre: listához adás, címkézés vagy exportálás
 • Címkék és nyelvek a dalfájlokban tárolva, 14 címkeszínnel
 • Borítókép és daladatok keresése online, csak ha kéred
-• ChordPro-szerkesztő szintaxiskiemeléssel, hibajelzéssel, élő előnézettel, félkövér, dőlt, aláhúzott és színes betűkkel
+• Szerkeszd a dalt megjelenésében vagy ChordPro-szövegként, szintaxiskiemeléssel és hibajelzéssel
 • Csatolj PDF-et, felvételt vagy videót egy dalhoz, és nyisd meg a dalból
 
 Import, export, megosztás, szinkronizálás
@@ -80,12 +81,12 @@ Import, export, megosztás, szinkronizálás
 • Importálj ChordPro-, szöveg-, PDF-, Word- és ABC-fájlokat, zip archívumokat és más daloskönyv-appok mentéseit
 • Nyomtatásra kész PDF-export saját papírmérettel és hasábszámmal
 • Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, és a link naprakész marad
-• Opcionális, automatikus szinkronizálás a Dropboxodon vagy Google Drive-odon át
+• Opcionális szinkronizálás a Dropboxodon vagy Google Drive-odon át
 
 Szabd magadra
 • Világos és sötét téma, szépia csúszka és tíz színséma, vagy a háttérképed színei
 • Kapcsold ki, amit sosem használsz
-• Kezdőképernyő-widgetek és parancsikonok az alkalmazás ikonján
+• Kezdőképernyő-widgetek és ikon-parancsikonok
 • Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland és görög nyelv, az appban váltható
 
 A dalaid a tieid

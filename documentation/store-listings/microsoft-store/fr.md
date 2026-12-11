@@ -32,7 +32,7 @@ Un chansonnier pour les morceaux que tu joues : paroles et accords mis en page p
 ## Description (10,000 characters max)
 
 ```
-Campfire est un chansonnier pour les morceaux que tu joues : tes paroles et tes accords, mis en page pour être lus pendant que tes mains sont occupées par ton instrument, avec un métronome qui connaît le tempo de chaque chanson et un accordeur pour la minute qui précède.
+Campfire est un chansonnier pour les morceaux que tu joues : tes paroles et tes accords, mis en page pour être lus pendant que tes mains sont occupées par ton instrument, avec un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
 
 Les accords sont placés juste au-dessus des syllabes auxquelles ils appartiennent, et une chanson se répartit sur autant de colonnes que l'écran peut en contenir, pour tourner le moins de pages possible.
 
@@ -65,6 +65,10 @@ Métronome
 • Tap tempo, accents, subdivisions et cinq sons : clic, wood-block, bip, charleston et cloche
 • Un flash à chaque temps, et il continue de battre pendant que tu utilises d'autres apps
 
+Pistes d'accompagnement
+• Un groupe synthétisé de batterie, de basse, de claviers et plus encore joue les accords d'une chanson depuis sa page, section par section
+• Un écran Accompagnement pour jouer sur une progression comme le blues en 12 mesures, dans des styles que tu modifies pas à pas et enregistres
+
 Setlists
 • Mets les chansons dans l'ordre et enchaîne toute la setlist sans t'arrêter, le tempo changeant à la mesure ou au temps suivant
 • Chaque setlist garde sa propre tonalité, son capo et son tempo pour chaque chanson
@@ -79,7 +83,7 @@ Organisation
 • Un clic droit sur une chanson ou une setlist ouvre son menu
 
 Écriture et édition
-• Éditeur ChordPro avec coloration syntaxique, signalement des erreurs, aperçu en direct, et gras, italique, souligné et couleurs
+• Modifie une chanson telle qu'elle s'affiche, en faisant glisser les accords sur leurs syllabes, ou en texte ChordPro avec coloration syntaxique, signalement des erreurs, et gras, italique, souligné et couleurs
 • Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le depuis la chanson
 
 Import, export, partage et synchronisation
@@ -94,7 +98,7 @@ Import, export, partage et synchronisation
 À ton image
 • Thèmes clair et sombre, un curseur sépia qui réchauffe le fond, et dix palettes de couleurs
 • L'icône de la barre des tâches suit la couleur que tu choisis
-• Désactive le métronome, l'accordeur, les gammes, les setlists, les accords ou les pochettes si tu ne t'en sers jamais
+• Désactive le métronome, l'accordeur, les pistes d'accompagnement, les gammes, les setlists, les accords ou les pochettes si tu ne t'en sers jamais
 • Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais et grec, au choix dans l'application
 
 Tes chansons t'appartiennent
@@ -136,13 +140,13 @@ Des setlists avec leur propre tonalité, capo et tempo pour chaque chanson, une 
 Sélectionne plusieurs chansons à la fois pour les ajouter à des setlists, les étiqueter, définir leurs langues ou les exporter
 ```
 ```
-Des étiquettes et des langues qui voyagent dans les fichiers des chansons, et une couleur parmi 14 pour chaque étiquette
+Pistes d'accompagnement : un groupe synthétisé joue les accords d'une chanson, et un écran Accompagnement fait jouer des progressions comme le blues en 12 mesures
 ```
 ```
 Des images sur les pages d'une chanson, comme une photo de la partition, et des PDF, enregistrements ou vidéos qui lui sont joints
 ```
 ```
-Éditeur ChordPro avec coloration syntaxique, signalement des erreurs, aperçu en direct, et gras, italique, souligné et couleurs
+Modifie une chanson telle qu'elle s'affiche, en faisant glisser les accords sur leurs syllabes, ou en texte ChordPro avec coloration syntaxique et erreurs signalées
 ```
 ```
 Colle ou dépose une grille d'accords ou une page web entière, ou colle juste son lien : la chanson s'ouvre dans l'éditeur sans le superflu de la page, avec de vrais accords transposables

@@ -30,7 +30,7 @@ A songbook for the songs you play: lyrics and chords laid out to read while you 
 ## Description (10,000 characters max)
 
 ```
-Campfire is a songbook for the songs you play: your lyrics and chords, laid out to be read while your hands are busy with an instrument, with a metronome that knows the tempo of every song and a tuner for the minute before it starts.
+Campfire is a songbook for the songs you play: your lyrics and chords, laid out to be read while your hands are busy with an instrument, with a metronome that knows every song's tempo, a tuner, and a band that plays along.
 
 Chords sit right above the syllables they belong to, and a song flows into as many columns as the screen has room for, so you turn as few pages as possible.
 
@@ -63,6 +63,10 @@ Metronome
 • Tap tempo, accents, subdivisions, and five sounds: click, woodblock, beep, hi-hat, and cowbell
 • A flash on every beat, and it keeps going while you use other apps
 
+Backing tracks
+• A synthesized band of drums, bass, keys, and more plays a song's chords from its page, section by section
+• A Backing screen for jamming over a progression such as the 12-bar blues, in styles you edit step by step and save
+
 Setlists
 • Put songs in order and play through the whole set without stopping, the tempo changing on the next bar or beat
 • Every setlist keeps its own key, capo, and tempo for each song
@@ -77,7 +81,7 @@ Organizing
 • Right-click any song or setlist to open its menu
 
 Writing and editing
-• ChordPro editor with syntax highlighting, error marks, a live preview, and bold, italic, underline, and colors
+• Edit a song as it is drawn, dragging chords onto their syllables, or as ChordPro text with syntax highlighting, error marks, and bold, italic, underline, and colors
 • Attach a PDF, a recording, or a video to a song, and open it from the song
 
 Import, export, share, and sync
@@ -92,7 +96,7 @@ Import, export, share, and sync
 Make it yours
 • Light and dark themes, a sepia slider that warms the background, and ten color schemes
 • The taskbar icon follows the color you choose
-• Switch off the metronome, tuner, scales, setlists, chords, or cover art you never use
+• Switch off the metronome, tuner, backing tracks, scales, setlists, chords, or cover art you never use
 • English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, Ukrainian, Dutch, and Greek, switchable inside the app
 
 Your songs are yours
@@ -134,13 +138,13 @@ Setlists with their own key, capo, and tempo for each song, a gig date with a co
 Select several songs at once to add them to setlists, tag them, set their languages, or export them
 ```
 ```
-Tags and languages that travel inside the song files, and one of 14 colors for every tag
+Backing tracks: a synthesized band plays a song's chords, and a Backing screen jams over progressions such as the 12-bar blues
 ```
 ```
 Pictures on a song's pages, such as a photo of the sheet music, and PDFs, recordings, or videos attached to it
 ```
 ```
-ChordPro editor with syntax highlighting, error marks, a live preview, and bold, italic, underline, and colors
+Edit a song as it is drawn, dragging chords onto their syllables, or as ChordPro text with syntax highlighting and error marks
 ```
 ```
 Paste or drop a chord sheet or a whole web page, or paste just its link, and the song opens in the editor without the page's clutter, with real chords you can transpose

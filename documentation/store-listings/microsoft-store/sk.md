@@ -32,7 +32,7 @@ Spevník pre piesne, ktoré hráš: texty a akordy pripravené na čítanie pri 
 ## Description (10,000 characters max)
 
 ```
-Campfire je spevník pre piesne, ktoré hráš: tvoje texty a akordy pripravené na čítanie, aj keď máš ruky plné nástroja, metronóm, ktorý pozná tempo každej piesne, a ladička na tú chvíľu, než začneš.
+Campfire je spevník pre piesne, ktoré hráš: tvoje texty a akordy pripravené na čítanie, aj keď máš ruky plné nástroja, metronóm, ktorý pozná tempo každej piesne, ladička a kapela, ktorá hrá spolu s tebou.
 
 Akordy stoja presne nad slabikami, ku ktorým patria, a pieseň sa rozloží do toľkých stĺpcov, koľko sa ich zmestí na obrazovku, takže otáčaš čo najmenej strán.
 
@@ -65,6 +65,10 @@ Metronóm
 • Vyťukanie tempa, dôrazy, delenie doby a päť zvukov: klik, woodblock, pípnutie, hi-hat a kravský zvonec
 • Bliknutie na každú dobu a klikanie pokračuje, aj keď používaš iné aplikácie
 
+Sprievodné stopy
+• Syntetizovaná kapela z bicích, basy, kláves a ďalších nástrojov hrá akordy piesne priamo z jej stránky, časť po časti
+• Obrazovka Sprievod na hranie nad sledom akordov, napríklad dvanásttaktovým bluesom, v štýloch, ktoré upravuješ krok po kroku a ukladáš
+
 Setlisty
 • Zoraď piesne a odohraj celý set bez zastavenia, tempo sa zmení od ďalšieho taktu alebo doby
 • Každý setlist si pamätá vlastnú tóninu, kapodaster a tempo každej piesne
@@ -79,7 +83,7 @@ Organizácia
 • Ponuku ktorejkoľvek piesne alebo setlistu otvoríš pravým kliknutím
 
 Písanie a úpravy
-• Editor ChordPro so zvýraznením syntaxe, označením chýb, živým náhľadom, tučným písmom, kurzívou, podčiarknutím a farbami
+• Upravuj pieseň tak, ako je vykreslená, a presúvaj akordy na ich slabiky, alebo ako text ChordPro so zvýraznením syntaxe, označením chýb, tučným písmom, kurzívou, podčiarknutím a farbami
 • Prilož k piesni PDF, nahrávku alebo video a otvor ich z piesne
 
 Import, export, zdieľanie a synchronizácia
@@ -94,7 +98,7 @@ Import, export, zdieľanie a synchronizácia
 Po tvojom
 • Svetlý a tmavý motív, posuvník sépie, ktorý zohreje pozadie, a desať farebných schém
 • Ikona na paneli úloh sa prispôsobí farbe, ktorú si vyberieš
-• Vypni metronóm, ladičku, stupnice, setlisty, akordy alebo obaly, ak ich nepoužívaš
+• Vypni metronóm, ladičku, sprievodné stopy, stupnice, setlisty, akordy alebo obaly, ak ich nepoužívaš
 • Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina a gréčtina, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
@@ -136,13 +140,13 @@ Setlisty s vlastnou tóninou, kapodastrom a tempom každej piesne, dátumom konc
 Vyber niekoľko piesní naraz a pridaj ich do setlistov, označ štítkami, nastav ich jazyky alebo ich exportuj
 ```
 ```
-Štítky a jazyky uložené priamo v súboroch piesní, takže putujú s nimi, a jedna zo 14 farieb pre každý štítok
+Sprievodné stopy: syntetizovaná kapela hrá akordy piesne a obrazovka Sprievod hrá nad sledmi akordov, napríklad dvanásttaktovým bluesom
 ```
 ```
 Obrázky na stranách piesne, napríklad fotka nôt, a k nej priložené PDF, nahrávky alebo videá
 ```
 ```
-Editor ChordPro so zvýraznením syntaxe, označením chýb, živým náhľadom, tučným písmom, kurzívou, podčiarknutím a farbami
+Upravuj pieseň tak, ako je vykreslená, a presúvaj akordy na ich slabiky, alebo ako text ChordPro so zvýraznením syntaxe a označením chýb
 ```
 ```
 Vlož alebo pretiahni text s akordmi či celú webovú stránku, alebo vlož len jej odkaz, a pieseň sa otvorí v editore bez zvyšku stránky, so skutočnými akordmi, ktoré môžeš transponovať

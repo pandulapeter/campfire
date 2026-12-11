@@ -32,43 +32,44 @@ Teksten, akkoorden en setlists
 ## Promotional text (170 characters max)
 
 ```
-Nieuw in 5.8.2: akkoorden in Sargam, akkoorden die in elk schrift boven hun lettergrepen blijven, schonere import van Indiase nummers en een dagelijkse updatecontrole.
+Nieuw in 6.0: begeleidingstracks die de akkoorden van je nummers spelen, een nummereditor die het nummer bewerkt zoals het getekend wordt, en sync via Google Drive.
 ```
 
 ## Description (4,000 characters max)
 
 ```
-Campfire is een songboek voor de nummers die jij speelt: teksten en akkoorden om te lezen terwijl je handen op je instrument zijn, een metronoom die het tempo van elk nummer kent en een tuner voor de minuut voor je begint.
+Campfire is een songboek voor de nummers die jij speelt: teksten en akkoorden om te lezen terwijl je handen op je instrument zijn, een metronoom die het tempo van elk nummer kent, een tuner en een band die meespeelt.
 
-Akkoorden staan boven hun lettergrepen, en een nummer vult zoveel kolommen als er passen, zodat je zo weinig mogelijk omslaat.
+Akkoorden staan boven hun lettergrepen, en een nummer vult zoveel kolommen als er passen, zodat je weinig omslaat.
 
 Campfire heeft geen eigen nummers. Het is een thuis voor de jouwe.
 
 Lezen
 • Sla een pagina of kolom om met een tik, toets of Bluetooth-pedaal, en bereik elke regel met alleen Omhoog en Omlaag
 • Of één kolom die vanzelf scrollt, per nummer in eigen tempo
-• ABC-melodieën als bladmuziek, ook in de PDF
-• Afbeeldingen in een nummer, zoals een foto van de bladmuziek, ook in de PDF
+• ABC-melodieën als bladmuziek
+• Afbeeldingen in een nummer, zoals een foto van de bladmuziek
 • Instelbare tekstgrootte, inklapbare secties, albumhoezen en links naar opnames
 • ‘Alleen songtekst’ voor zangers
 • ‘Alleen lezen’ beschermt nummers midden in een set tegen een verdwaalde tik
 
 Akkoorden en toonladders
-• Akkoorddiagrammen voor gitaar, ukelele, mandoline, banjo of keyboard, ook in andere stemmingen, in de grepen die je speelt
+• Akkoorddiagrammen voor gitaar, ukelele, mandoline, banjo of keyboard, ook in andere stemmingen
 • ‘Akkoorden’ toont de gangbare akkoorden per toonsoort, ‘Toonladders’ tekent en speelt elke toonladder op je instrument
 • Elk nummer stelt passende toonladders voor, en de tabs gaan mee naar je instrument
-• Transponeer en zet een capo, en Campfire noemt de toonsoort die de band hoort
+• Transponeer en zet een capo; Campfire noemt de toonsoort die de band hoort
 • Akkoordnotatie: standaard, Duits (H), Latijns (Do Re Mi), Nashville, Romeins of Sargam
 
 Tuner
 • Stem gitaar, bas, ukelele, viool, mandoline of banjo snaar voor snaar, in allerlei stemmingen, of elk instrument chromatisch
-• Referentietonen om op gehoor te stemmen, direct boven het volgende nummer
+• Referentietonen om op gehoor te stemmen
 • Luistert alleen zolang hij in beeld is en bewaart niets
 
-Metronoom
+Metronoom en begeleidingstracks
 • Per nummer een eigen tempo, maatsoort en accenten, tempowisselingen inbegrepen
 • Tempo tikken, onderverdelingen en vijf geluiden
 • Flits op elke tel, tikt door bij vergrendeld scherm
+• Een band speelt de akkoorden van een nummer of elke reeks, in stijlen die je bewerkt
 
 Setlists
 • Speel de hele set zonder pauze, het tempo wisselt op de volgende maat of tel
@@ -81,7 +82,7 @@ Ordenen en bewerken
 • Meerdere nummers tegelijk aan setlists toevoegen, taggen of exporteren
 • Tags en talen in de nummerbestanden, 14 tagkleuren
 • Albumhoes en gegevens van een nummer online zoeken, alleen op verzoek
-• ChordPro-editor met syntaxiskleuring, foutmarkeringen, live voorbeeld, en vet, cursief, onderstreept en kleuren
+• Bewerk een nummer zoals getekend, of als ChordPro-tekst met syntaxiskleuring en foutmarkeringen
 • PDF, opname of video aan een nummer koppelen en daaruit openen
 
 Importeren, exporteren, delen en synchroniseren

@@ -32,7 +32,7 @@ Daloskönyv azokhoz a dalokhoz, amelyeket te játszol: dalszöveg és akkordok �
 ## Description (10,000 characters max)
 
 ```
-A Campfire daloskönyv a te dalaidhoz: dalszöveg és akkordok úgy elrendezve, hogy akkor is olvashatók legyenek, amikor a kezed a hangszeren van. Mellé jár egy metronóm, amely minden dal tempóját ismeri, és egy hangoló a kezdés előtti percre.
+A Campfire daloskönyv a te dalaidhoz: dalszöveg és akkordok úgy elrendezve, hogy akkor is olvashatók legyenek, amikor a kezed a hangszeren van. Mellé jár egy metronóm, amely minden dal tempóját ismeri, egy hangoló, és egy zenekar, amely együtt játszik veled.
 
 Az akkordok a hozzájuk tartozó szótag fölött állnak, a dal pedig annyi hasábba rendeződik, amennyi kifér a képernyőre, így a lehető legkevesebbet kell lapoznod.
 
@@ -65,6 +65,10 @@ Metronóm
 • Tempó megadása koppintással, hangsúlyok, felosztások és ötféle hang: kattanás, fadob, sípolás, lábcin és kolomp
 • Villanás minden ütésre, és akkor is tovább szól, amíg más alkalmazásokat használsz
 
+Kísérősávok
+• Egy szintetizált zenekar, dobbal, basszussal, billentyűkkel és még sok mással, szakaszról szakaszra játssza egy dal akkordjait az oldaláról
+• Kíséret képernyő, ahol akkordmenetekre, például a 12 ütemes bluesra játszhatsz, lépésenként szerkesztett és elmentett stílusokban
+
 Listák
 • Rendezd sorba a dalokat, és játszd végig az egész listát megállás nélkül, a tempó a következő ütemre vagy ütésre vált
 • Minden lista dalonként megőrzi a saját hangnemét, capóját és tempóját
@@ -79,7 +83,7 @@ Rendszerezés
 • Jobb kattintással bármelyik dal vagy lista menüje megnyílik
 
 Írás és szerkesztés
-• ChordPro-szerkesztő szintaxiskiemeléssel, hibajelzéssel, élő előnézettel, félkövér, dőlt, aláhúzott és színes betűkkel
+• Szerkeszd a dalt úgy, ahogy megjelenik, az akkordokat a szótagjaikra húzva, vagy ChordPro-szövegként, szintaxiskiemeléssel, hibajelzéssel, valamint félkövér, dőlt, aláhúzott és színes betűkkel
 • Csatolj PDF-et, felvételt vagy videót egy dalhoz, és nyisd meg a dalból
 
 Importálás, exportálás, megosztás és szinkronizálás
@@ -94,7 +98,7 @@ Importálás, exportálás, megosztás és szinkronizálás
 Szabd magadra
 • Világos és sötét téma, a hátteret melegebbre hangoló szépia csúszka és tíz színséma
 • A tálcaikon a választott színt követi
-• Kapcsold ki a metronómot, a hangolót, a skálákat, a listákat, az akkordokat vagy a borítóképeket, ha sosem használod őket
+• Kapcsold ki a metronómot, a hangolót, a kísérősávokat, a skálákat, a listákat, az akkordokat vagy a borítóképeket, ha sosem használod őket
 • Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland és görög nyelv, az appon belül váltható
 
 A dalaid a tieid
@@ -136,13 +140,13 @@ Listák dalonként saját hangnemmel, capóval és tempóval, a fellépés dátu
 Több dal kijelölése egyszerre, hogy listákhoz add, felcímkézd, beállítsd a nyelvüket vagy exportáld őket
 ```
 ```
-A címkék és a nyelvek a dalfájlokkal együtt utaznak, és minden címke 14 szín egyikét kaphatja
+Kísérősávok: egy szintetizált zenekar játssza a dal akkordjait, a Kíséret képernyőn pedig akkordmenetekre, például a 12 ütemes bluesra játszhatsz
 ```
 ```
 Képek a dal oldalain, például a kotta fényképe, és a dalhoz csatolt PDF-ek, felvételek vagy videók
 ```
 ```
-ChordPro-szerkesztő szintaxiskiemeléssel, hibajelzéssel, élő előnézettel, félkövér, dőlt, aláhúzott és színes betűkkel
+Szerkeszd a dalt úgy, ahogy megjelenik, az akkordokat a szótagjaikra húzva, vagy ChordPro-szövegként, szintaxiskiemeléssel és hibajelzéssel
 ```
 ```
 Illessz be vagy húzz az ablakra egy akkordlapot vagy egy teljes weboldalt, vagy csak a linkjét illeszd be, és a dal a lap sallangjai nélkül, transzponálható akkordokkal nyílik meg a szerkesztőben

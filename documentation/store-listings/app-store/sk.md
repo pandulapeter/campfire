@@ -32,13 +32,13 @@ Texty, akordy a setlisty
 ## Promotional text (170 characters max)
 
 ```
-Novinka v 5.8.2: akordy v zápise Sargam, akordy nad svojimi slabikami v každom písme, čistejší import indických piesní a denná kontrola aktualizácií.
+Novinka v 6.0: sprievodné stopy, ktoré hrajú akordy tvojich piesní, editor, ktorý upravuje pieseň tak, ako je vykreslená, a synchronizácia cez Disk Google.
 ```
 
 ## Description (4,000 characters max)
 
 ```
-Campfire je spevník pre piesne, ktoré hráš: texty a akordy pripravené na čítanie, aj keď máš ruky plné nástroja, metronóm, ktorý pozná tempo každej piesne, a ladička na tú chvíľu, než začneš.
+Campfire je spevník pre piesne, ktoré hráš: texty a akordy pripravené na čítanie, aj keď máš ruky plné nástroja, metronóm, ktorý pozná tempo každej piesne, ladička a kapela, ktorá hrá s tebou.
 
 Akordy stoja presne nad slabikami, ku ktorým patria, a pieseň sa rozloží do toľkých stĺpcov, koľko sa zmestí na obrazovku, takže otáčaš čo najmenej strán.
 
@@ -47,8 +47,8 @@ Campfire nemá vlastné piesne: je domovom pre tie tvoje.
 Čítanie
 • Otáčaj stranu alebo stĺpec ťuknutím, klávesom alebo pedálom Bluetooth a ku každému riadku sa dostaneš len šípkami hore a dole
 • Alebo jeden stĺpec, ktorý sa posúva sám, rýchlosťou každej piesne
-• Melódie ABC vykreslené ako noty, aj v PDF
-• Obrázky na stranách piesne, napríklad fotka nôt, aj v PDF
+• Melódie ABC vykreslené ako noty
+• Obrázky na stranách piesne, napríklad fotka nôt
 • Nastaviteľná veľkosť písma, zbaliteľné časti, obaly a odkazy na nahrávky
 • Zobrazenie „Len text“ pre spevákov
 • Režim len na čítanie: náhodné ťuknutie nezmení pieseň uprostred vystúpenia
@@ -57,18 +57,19 @@ Akordy a stupnice
 • Diagramy akordov pre gitaru, ukulele, mandolínu, banjo a klávesy, aj v iných ladeniach, v hmatoch, ktoré hráš
 • Karta Akordy s bežnými akordmi každej tóniny a karta Stupnice, ktorá nakreslí a zahrá každú stupnicu na tvojom nástroji
 • Každá pieseň navrhne stupnice, ktoré k nej sedia, a jej tabulatúry sa prenesú na tvoj nástroj
-• Transponuj a nasaď kapodaster a Campfire ti povie, akú tóninu počuje kapela
+• Transponuj a nasaď kapodaster a Campfire povie, akú tóninu kapela počuje
 • Akordy v štandardnom, nemeckom (H), latinskom (Do Re Mi) zápise, ako nashvillské čísla, rímske číslice či Sargam
 
 Ladička
 • Laď gitaru, basgitaru, ukulele, husle, mandolínu alebo banjo strunu po strune, v mnohých ladeniach, alebo akýkoľvek nástroj chromaticky
-• Referenčné tóny na ladenie podľa sluchu, priamo nad piesňou, ktorú ideš hrať
+• Referenčné tóny na ladenie podľa sluchu
 • Počúva, len keď je na obrazovke, a nič si nenecháva
 
-Metronóm
+Metronóm a sprievodné stopy
 • Každá pieseň má vlastné tempo, takt a dôrazy, vrátane zmien tempa
 • Vyťukanie tempa, delenie doby a päť zvukov
 • Bliknutie na každú dobu a klikanie aj pri zamknutej obrazovke
+• Syntetizovaná kapela hrá akordy piesne alebo sled akordov v štýloch, ktoré upravíš
 
 Setlisty
 • Odohraj celý set bez zastavenia, tempo sa zmení od ďalšieho taktu alebo doby
@@ -81,13 +82,13 @@ Organizácia a úpravy
 • Vyber viac piesní naraz a pridaj ich do setlistov, označ štítkami alebo exportuj
 • Štítky a jazyky uložené v súboroch piesní, so 14 farbami štítkov
 • Obaly a podrobnosti piesní z internetu, len keď o ne požiadaš
-• Editor ChordPro so zvýraznením syntaxe, označením chýb, živým náhľadom, tučným písmom, kurzívou, podčiarknutím a farbami
+• Úprava piesne tak, ako je vykreslená, alebo ako text ChordPro so zvýraznením syntaxe a chýb
 • Prilož k piesni PDF, nahrávku alebo video a otvor ich z piesne
 
 Import, export, zdieľanie a synchronizácia
 • Vlož, pretiahni alebo nazdieľaj text s akordmi, webovú stránku či len jej odkaz: zvyšok stránky sa vynechá a akordy sa dajú transponovať
 • Importuj súbory ChordPro, textové, PDF, Word a ABC, archívy zip aj zálohy iných spevníkových aplikácií
-• Export do PDF pripraveného na tlač, s tvojím formátom papiera a stĺpcami
+• Export do PDF na tlač, s tvojím formátom papiera a stĺpcami
 • Zdieľaj pieseň či setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire, vždy aktuálny
 • Voliteľná automatická synchronizácia cez tvoj Dropbox alebo Disk Google
 
@@ -99,7 +100,7 @@ Po tvojom
 • Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina a gréčtina, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
-Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Online ide len na tvoju žiadosť, pre obrázky piesní a na anonymnú dennú kontrolu aktualizácií. Všetko môžeš kedykoľvek exportovať.
+Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Online ide len na žiadosť, pre obrázky piesní a na anonymnú dennú kontrolu aktualizácií. Všetko môžeš kedykoľvek exportovať.
 
 Campfire je open source pod licenciou Mozilla Public License 2.0.
 ```
