@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -72,6 +74,7 @@ internal fun VisualNoteSheet(
                 onValueChange = { changed -> value = changed.copy(text = ChordProDirectiveValues.typed(changed.text)) },
                 trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                 singleLine = true,
+                textStyle = LocalTextStyle.current.forSingleLineField(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { save(sheet::close) }),
             )

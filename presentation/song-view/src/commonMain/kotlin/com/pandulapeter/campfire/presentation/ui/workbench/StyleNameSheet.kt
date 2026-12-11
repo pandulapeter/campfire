@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_name_taken_title
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_reserved
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -78,6 +80,7 @@ internal fun StyleNameSheet(
                 label = { Text(label) },
                 trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
                 singleLine = true,
+                textStyle = LocalTextStyle.current.forSingleLineField(),
                 isError = isReserved || isTaken,
                 // A blank name only keeps Done off, which says enough; a reserved or a taken one says why it is refused.
                 supportingText = when {

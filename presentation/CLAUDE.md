@@ -48,6 +48,8 @@ own, named in `:app:di`. Its tests sit in it; a test that drives the shell or tw
 - **Every modal with a text input is a bottom sheet** (`TextFieldBottomSheet` over `CampfireBottomSheet`), the date
   picker too (calendar only). Save, Create, Done, Delete, sorting, and Add link sit in the sheet header; its close
   button cancels. Ctrl/Cmd + S presses Save, Create, or Done (never Delete).
+- **A single-line Material text field's style takes `forSingleLineField()`** (`ui/components`), or it shrinks a little
+  as its first character is typed on the desktop, iOS, and the web; one of several lines never does.
 - **Pinned height budget**: a 360 × 640 dp phone with the keyboard up leaves ~330 dp. Pin only the header, tabs, and
   a field typed into throughout; set-once controls scroll; finishing actions go in the header.
 - **A short window** (`SHORT_WINDOW_HEIGHT`, 480 dp: a phone on its side, or the smallest with the keyboard up) gives

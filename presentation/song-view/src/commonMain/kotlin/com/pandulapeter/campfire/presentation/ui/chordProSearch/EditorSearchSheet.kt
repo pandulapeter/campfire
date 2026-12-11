@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProSearch
 
+import androidx.compose.material3.LocalTextStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.chordProField.replaceAll
@@ -152,6 +154,7 @@ fun EditorSearchSheet(
                 },
                 inputTransformation = TruncateSearchQuery,
                 lineLimits = TextFieldLineLimits.SingleLine,
+                textStyle = LocalTextStyle.current.forSingleLineField(),
                 // Autocorrect has no dictionary for "[Am]" and "{start_of_verse}", see ChordProTextField.
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = if (isReplacing) ImeAction.Next else ImeAction.Search),
                 onKeyboardAction = if (isReplacing) null else KeyboardActionHandler { search.selectNext() },
@@ -168,6 +171,7 @@ fun EditorSearchSheet(
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_find_replace), contentDescription = null) },
                     trailingIcon = rememberClearTextButton(isVisible = search.replacement.text.isNotEmpty(), focusRequester = replacementFocusRequester, onClear = { search.replacement.clearText() }),
                     lineLimits = TextFieldLineLimits.SingleLine,
+                    textStyle = LocalTextStyle.current.forSingleLineField(),
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
                     onKeyboardAction = KeyboardActionHandler { keyboardController?.hide() },
                 )

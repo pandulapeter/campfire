@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.lookup
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -128,6 +130,7 @@ private fun CatalogueQueryField(
         label = { Text(label) },
         trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
         singleLine = true,
+        textStyle = LocalTextStyle.current.forSingleLineField(),
         // A name is searched for as it is spelled, so autocorrect is off for the reason it is off in the list screens' search.
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),

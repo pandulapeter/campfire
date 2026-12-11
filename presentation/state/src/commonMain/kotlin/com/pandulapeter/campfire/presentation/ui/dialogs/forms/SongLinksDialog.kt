@@ -9,12 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
@@ -229,6 +231,7 @@ private fun SongLinkFields(
                 placeholder = { Text(linkLabel(link.url)) },
                 trailingIcon = rememberClearTextButton(isVisible = !link.name.isNullOrEmpty(), focusRequester = nameFocusRequester, onClear = { onChange(link.copy(name = null)) }),
                 singleLine = true,
+                textStyle = LocalTextStyle.current.forSingleLineField(),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             )
             AddressTextField(

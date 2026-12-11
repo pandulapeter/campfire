@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
@@ -59,6 +60,7 @@ import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.HideKeyboardWhenScrolledDown
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -197,6 +199,7 @@ private fun SongAttachmentFields(
             supportingText = { Text(if (size == null) stringResource(Res.string.song_details_attachment_missing) else formattedSize(size)) },
             trailingIcon = rememberClearTextButton(isVisible = !attachment.name.isNullOrEmpty(), focusRequester = focusRequester, onClear = { onChange(attachment.copy(name = null)) }),
             singleLine = true,
+            textStyle = LocalTextStyle.current.forSingleLineField(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
         )

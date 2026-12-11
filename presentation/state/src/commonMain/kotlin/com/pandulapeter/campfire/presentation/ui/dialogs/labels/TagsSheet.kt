@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
+import androidx.compose.material3.LocalTextStyle
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -134,17 +136,7 @@ internal fun TagsSheet(
         onChange(newDraft, key, newSpellings)
     }
     val focusRequester = rememberFirstFieldFocusRequester()
-    val keyboardController = LocalSoftwareKeyboardController.current
-    // The keyboard is put away two frames after Done rather than straight from it: the web build focuses its text input
-    // again whenever the field's text changes, which entering a tag does, once at once and once more on the next frame,
-    // and either would bring the keyboard back up the moment it had gone.
-    var keyboardHideRequests by remember { mutableIntStateOf(0) }
-    LaunchedEffect(keyboardHideRequests) {
-        if (keyboardHideRequests > 0) {
-            repeat(2) { withFrameNanos { } }
-            keyboardController?.hide()
-        }
-    }
+    val hideKeyboardAfterEntering = rememberKeyboardHideAfterEntering()
     val enterTypedTag = {
         if (typedTag.isNotEmpty()) {
             val key = typedTag.lowercase()
@@ -170,13 +162,14 @@ internal fun TagsSheet(
                     label = { Text(stringResource(Res.string.song_details_tags_search)) },
                     trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { query = "" }),
                     singleLine = true,
+                    textStyle = LocalTextStyle.current.forSingleLineField(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     // Done enters what is typed and puts the keyboard away, so that the list it narrowed is in view to
                     // be ticked; the next tag is a tap on the field away.
                     keyboardActions = KeyboardActions(
                         onDone = {
                             enterTypedTag()
-                            keyboardHideRequests++
+                            hideKeyboardAfterEntering()
                         },
                     ),
                 )
@@ -248,3 +241,21 @@ private const val MAX_TAG_LENGTH = 30
  * have written, and only the prefix keeps one spelled like this key from being listed under the same key as the row.
  */
 private const val CREATE_TAG_KEY = "create"
+
+/**
+ * Puts the keyboard away two frames after it is called rather than straight away: the web build focuses its text input
+ * again whenever the field's text changes, which entering a tag does, once at once and once more on the next frame, and
+ * either would bring the keyboard back up the moment it had gone.
+ */
+@Composable
+private fun rememberKeyboardHideAfterEntering(): () -> Unit {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var requests by remember { mutableIntStateOf(0) }
+    LaunchedEffect(requests) {
+        if (requests > 0) {
+            repeat(2) { withFrameNanos { } }
+            keyboardController?.hide()
+        }
+    }
+    return { requests++ }
+}

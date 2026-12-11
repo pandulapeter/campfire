@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import androidx.compose.material3.LocalTextStyle
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -141,6 +143,7 @@ fun DeleteLibraryDialog(
                     label = { Text(stringResource(Res.string.settings_library_delete_prompt, DELETE_LIBRARY_CONFIRMATION)) },
                     trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), onClear = { value = TextFieldValue() }),
                     singleLine = true,
+                    textStyle = LocalTextStyle.current.forSingleLineField(),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
                         autoCorrectEnabled = false,

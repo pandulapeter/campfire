@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
+import androidx.compose.material3.LocalTextStyle
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -146,6 +148,7 @@ internal fun LanguagesSheet(
                     label = { Text(stringResource(Res.string.song_details_language_search)) },
                     trailingIcon = rememberClearTextButton(isVisible = query.isNotEmpty(), onClear = { query = "" }),
                     singleLine = true,
+                    textStyle = LocalTextStyle.current.forSingleLineField(),
                     // What is typed here is as often a code as a name, and autocorrect would make a word of either.
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),

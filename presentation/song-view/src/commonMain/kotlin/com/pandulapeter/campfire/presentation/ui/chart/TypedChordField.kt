@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar_typed_error
 import com.pandulapeter.campfire.presentation.resources.confirm
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.LocalShowsShortcutHints
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 import org.jetbrains.compose.resources.painterResource
@@ -92,7 +93,7 @@ internal fun TypedChordField(
         },
         isError = isWrong,
         singleLine = true,
-        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr).forSingleLineField(),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,

@@ -9,8 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -156,6 +158,7 @@ fun SetlistDetailsDialog(
                     label = { Text(stringResource(Res.string.setlists_new_setlist_title)) },
                     trailingIcon = rememberClearTextButton(isVisible = setlistTitle.text.isNotEmpty(), focusRequester = focusRequester, onClear = { setlistTitle = TextFieldValue() }),
                     singleLine = true,
+                    textStyle = LocalTextStyle.current.forSingleLineField(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -293,6 +296,7 @@ private fun SetlistDateField(
         onValueChange = {},
         readOnly = true,
         singleLine = true,
+        textStyle = LocalTextStyle.current.forSingleLineField(),
         label = { Text(stringResource(Res.string.setlists_date)) },
         trailingIcon = {
             CampfireIconButton(

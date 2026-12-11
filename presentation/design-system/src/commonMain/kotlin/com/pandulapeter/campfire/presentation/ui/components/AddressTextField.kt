@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 
 /**
  * A single line field for a web address, which selects all of it whenever it gains the focus, however it gains it: an
@@ -77,6 +79,7 @@ fun AddressTextField(
         isError = isError,
         supportingText = supportingText,
         singleLine = true,
+        textStyle = LocalTextStyle.current.forSingleLineField(),
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = imeAction),
         keyboardActions = keyboardActions,
     )
