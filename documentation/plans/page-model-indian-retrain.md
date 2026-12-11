@@ -9,14 +9,11 @@
 -->
 # Plan: retrain the page model with Indian songs
 
-**Status (2026-12-08):** round 1 (all four gates on the corpus with the Indian pages) is done and read below; its runs
-are kept as `.runs/gate-{plain,marked}-indian-round1-s{7,11}`. The pages of every app language are merged (2,631 pages,
-1,224 new `urls.tsv` rows, 47 pages recollected; what they replaced is in `.runs/before-merge-2026-12-08`), and the
-documents were made up, dumped, and aligned again (2,665 labelled, 417 skipped). Round 2, the four gates that decide,
-runs from `.runs/round2/queue.sh` (its header says how to restart it after a reboot; a finished gate is skipped and an
-unfinished one resumes), logging to `.runs/round2/queue.log`, until about 2026-12-11. `.runs/round2/compare.py`
-compares runs page by page (`--base`, `--new`, the mean of each side's seeds). The queue runs this worktree's code:
-leave the worktree in place until it ends.
+**Status (2026-12-11):** round 2's four gates are done and both models pass (read below). Both are exported by
+`.runs/round2/export.sh` (started by `export-start.sh`, logging to `export.log`), which runs this worktree's code.
+Round 1's runs are kept as `.runs/gate-{plain,marked}-indian-round1-s{7,11}`; the merge replaced what is in
+`.runs/before-merge-2026-12-08`. `.runs/round2/compare.py` compares runs page by page (`--base`, `--new`, the mean of
+each side's seeds).
 
 ## Why
 
@@ -182,3 +179,58 @@ figure is the mean of two seeds.
 - **Song and no-song pages:** 220 and 226 of 232 told as none (baseline 172 and 173 of 185); titles 933 and 913 of
   1,074, artists 415 and 428 of 548.
 
+
+### Round 2, plain model: `gate-plain-indian-s7` and `-s11` against `gate-plain-greek`
+
+On the merged corpus, the 2,290 pages and documents all three runs scored. Each new figure is the mean of two seeds.
+
+| Group | Pages | F1, baseline → new | Song lines lost, baseline → new |
+|---|---|---|---|
+| Ultimate Guitar | 149 | 0.982 → 0.982 | 80 → 58.5 |
+| Documents | 895 | 0.944 → 0.951 | 281 → 152 |
+| English | 387 | 0.954 → 0.958 | 112 → 107 |
+| Hungarian | 48 | 0.948 → 0.968 | 8 → 8.5 |
+
+- **It passes.** Every Hungarian site holds or rises (magyargitartab.eu 0.386 → 1.0), and so does every row within
+  0.02 F1 but Russian's single page; Polish rises 0.841 → 0.931.
+- **New pages:** every app language crops at 0.95 to 0.99 against 0.44 to 0.64 for keeping everything. The Indian rows
+  are this model's baseline: Hindi in Latin letters (31) 0.908 with 22.5 lines lost, Hindi (7) 0.887, Kannada in Latin
+  letters (6) 0.865, Gujarati in Latin letters (3) 0.882, Telugu (4) 0.754, Malayalam (2) 0.818, every other one 0.91
+  or better with at most one line lost.
+- **Song and no-song pages:** 339 and 331 of 357 told as none; titles 1,898 and 1,911 of 2,153, artists 949 and 943
+  of 1,129.
+
+### Round 2, marked model: `gate-marked-indian-s7` and `-s11` against `flex-marks-s7` and `-s11`
+
+The 1,647 pages and documents all four runs scored. Each figure is the mean of two seeds.
+
+| Group | Pages | F1, baseline → new | Song lines lost, baseline → new |
+|---|---|---|---|
+| Ultimate Guitar | 86 | 0.973 → 0.987 | 9.5 → 27 |
+| Documents | 627 | 0.906 → 0.945 | 321.5 → 151 |
+| English | 383 | 0.925 → 0.964 | 50.5 → 66 |
+| Hungarian | 48 | 0.906 → 0.971 | 7 → 1 |
+| Spanish | 34 | 0.914 → 0.920 | 30 → 89.5 |
+
+- **It passes.** Every Hungarian site holds or rises: gitarkotta.com 0.615 → 0.968, and the single pages of chordu.com,
+  dalszoveg.hu, and magyargitartab.eu reach 0.99 to 1.0. Every other row rises but Russian's single page.
+- **Ultimate Guitar's lost lines** are one to seven lines on a few long tab pages, within seed noise; the one lost on
+  both seeds (`adad1a8ee523`, 5 lines) is a legend of tab symbols.
+- **Spanish's lost lines:** 25 are on acordesweb.com pages whose labels are shifted (below), which the new model crops
+  correctly; of acordes.lacuerda.net's 31 pages, 29 hold or rise. `5e53687d45f4` is lyrics alone, which the baseline
+  lost on one seed too, and `71ba422cf1e7` (0.95 → 0.59) prints a short chord version and then the whole lyrics, which
+  the model leaves out.
+- **New pages:** every app language crops at 0.97 to 0.99; the Indian rows, this model's baseline: Hindi in Latin
+  letters (31) 0.908 with 35 lines lost, Hindi (7) 0.895, Bengali (6) 0.930, Kannada in Latin letters (6) 0.933,
+  Telugu (4) 0.784, Malayalam (2) 0.820, every other one 0.98 or better.
+- **Song and no-song pages:** 339 and 333 of 357 told as none (baseline 173 and 168 of 185); titles 2,004 and 1,931 of
+  2,153, artists 1,004 and 982 of 1,129.
+
+### Shifted labels, found reading the drops
+
+Most of the "biggest page drops" are pages whose plain labels (`labels/`) no longer fit their text: the page was
+collected again after its labelling runs (`teacher/<id>.run1.json` older than `pages/<id>.json`), and a later `merge`
+put the old answers on the new lines. On acordesweb.com, accordiespartiti.it, azchords.com, and
+classic-country-song-lyrics.com, TITLE sits on "♪" or "Scopri di più" and the song span on the site's toolbar and
+related songs. 809 pages were collected after their runs, most with their text unchanged. The baselines trained on the
+same labels, so the gate's verdict stands; scoring, they count against the model that crops.
