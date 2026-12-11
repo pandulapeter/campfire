@@ -2001,8 +2001,8 @@
     <string name="song_details_backing_style">סגנון ליווי: %1$s</string>
     <string name="song_details_backing_style_choose">בחירת סגנון הליווי של החלק הזה</string>
     <string name="backing_style_heard">מתנגן</string>
-    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="style_loop_only">לחזור רק על הסגנון הזה</string>
+    <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
+    <string name="style_play">לנגן את הסגנון הזה</string>
     <string name="style_loop_status">רק “%1$s” מתנגן</string>
     <string name="style_loop_end">לנגן את כל השיר</string>
     <string name="shortcut_backing_save">שמירת הסגנון</string>

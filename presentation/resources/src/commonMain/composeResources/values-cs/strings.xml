@@ -1997,8 +1997,8 @@
     <string name="song_details_backing_style">Styl doprovodu: %1$s</string>
     <string name="song_details_backing_style_choose">Vybrat styl doprovodu této části</string>
     <string name="backing_style_heard">Hraje</string>
-    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="style_loop_only">Opakovat jen tento styl</string>
+    <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
+    <string name="style_play">Přehrát tento styl</string>
     <string name="style_loop_status">Hraje jen „%1$s“</string>
     <string name="style_loop_end">Hrát celou píseň</string>
     <string name="shortcut_backing_save">Uložit styl</string>

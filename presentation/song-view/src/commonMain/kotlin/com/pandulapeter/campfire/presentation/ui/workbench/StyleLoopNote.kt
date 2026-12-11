@@ -40,7 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisib
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The note floating beside the Visual pane's play button while the backing plays one style alone ([StyleLoopSwitch]),
+ * The note floating beside the Visual pane's play button while the backing plays one style alone ([StylePlayButton]),
  * naming it ("Only “Shuffle” plays"), where play is pressed, so that a loop of one style is never taken for the song;
  * its button ends the loop. Centred on the button, at its start side.
  */

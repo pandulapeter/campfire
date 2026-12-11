@@ -2004,8 +2004,8 @@
     <string name="song_details_backing_style">Stil de acompaniament: %1$s</string>
     <string name="song_details_backing_style_choose">Alege stilul de acompaniament al acestei secțiuni</string>
     <string name="backing_style_heard">Se aude</string>
-    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="style_loop_only">Repetă doar acest stil</string>
+    <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
+    <string name="style_play">Redă acest stil</string>
     <string name="style_loop_status">Se aude doar „%1$s”</string>
     <string name="style_loop_end">Cântă tot cântecul</string>
     <string name="shortcut_backing_save">Salvează stilul</string>

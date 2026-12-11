@@ -62,11 +62,11 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   the song holds of its meter made its own, `BackingSession.nameSongStyle`, one undo step) and New style (a starting
   point made the song's), over which parts play it. The style heard is shown while the backing plays until the panel is
   touched.
-- **Under the row, "Loop this style only"** (`StyleLoopSwitch`, a switch chip, a check when on, never a gesture on a
-  style's chip, so no press meant for something else limits the backing): the backing plays the style the panel shows
-  alone, following another picked; while it is on, a note beside the play button names it ("Only “Shuffle” plays",
-  `StyleLoopNote`) with a button ending it. A part's play button ends it too, playing the song from there; the panel
-  leaving ends it, as does Remove.
+- **Under the row, "Play this style"** (`StylePlayButton`, the style sheet's play button in the panel): a press plays
+  the style the panel shows alone (from the next beat where the song plays), following another picked, the chip filled
+  and stopping it while it plays; a note beside the floating play button names it ("Only “Shuffle” plays",
+  `StyleLoopNote`) with a button ending it. Any stop ends it, so the floating button always starts the whole song; a
+  part's play button ends it too, playing the song from there; the panel leaving ends it, as does Remove.
 - In every width, the chip of the style heard (the row's, the panel's) shows a dot in the accent in its style mark's
   place, "Playing" to a screen reader (`StyleNameChip.isHeard`, `rememberHeardStyle`); the parts' chips do not, their
   play buttons showing which plays.

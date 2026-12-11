@@ -1940,8 +1940,8 @@
     <string name="song_details_backing_style">Begleitstil: %1$s</string>
     <string name="song_details_backing_style_choose">Begleitstil dieses Abschnitts wählen</string>
     <string name="backing_style_heard">Läuft</string>
-    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="style_loop_only">Nur diesen Stil wiederholen</string>
+    <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
+    <string name="style_play">Diesen Stil abspielen</string>
     <string name="style_loop_status">Nur „%1$s“ läuft</string>
     <string name="style_loop_end">Ganzes Lied spielen</string>
     <string name="shortcut_backing_save">Den Stil speichern</string>

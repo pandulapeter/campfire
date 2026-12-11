@@ -165,7 +165,7 @@ internal fun SongStylePanel(
                 onPicked = session::edit,
                 onNewStyle = { isNewStylePicked = true },
             )
-            StyleLoopSwitch(
+            StylePlayButton(
                 modifier = Modifier.padding(start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN, bottom = 12.dp),
                 session = session,
             )
