@@ -166,7 +166,8 @@ internal fun isAddBackingOfferedFor(reading: BackingDraftReading): Boolean =
  * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in grooves have been
  * read, which the draft opens a built-in named by its id alone as a copy of; backing added to every section once where
  * [addsBacking] ([EditorBacking.takeAddBackingRequest]). The song's backing and grooves are named by its
- * [fileName], as song details names them.
+ * [fileName], as song details names them. What it plays stops as the editor shows neither Visual nor the Preview
+ * ([isBackingPaneShown], [StopBackingOffItsPanes]).
  */
 @Composable
 internal fun rememberEditorBacking(
@@ -180,6 +181,7 @@ internal fun rememberEditorBacking(
     typingEndFocus: FocusRequester,
     addsBacking: Boolean,
     fileName: String,
+    isBackingPaneShown: Boolean,
 ): EditorBacking? {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -225,5 +227,5 @@ internal fun rememberEditorBacking(
             grooves = grooves,
             controller = controller,
         )
-    }
+    }.also { backing -> StopBackingOffItsPanes(backing = backing, isBackingPaneShown = isBackingPaneShown) }
 }

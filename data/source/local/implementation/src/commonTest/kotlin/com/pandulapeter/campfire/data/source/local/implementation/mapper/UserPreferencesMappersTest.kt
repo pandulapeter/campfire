@@ -421,10 +421,10 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the song editor starts on Text and its Visual survives saving and reloading`() {
-        assertEquals(false, UserPreferencesDocumentFormat.decode("{}").document.toModel().isEditorVisualShown)
-        val preferences = UserPreferencesDocument().toModel().copy(isEditorVisualShown = true)
-        assertEquals(true, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel().isEditorVisualShown)
+    fun `the song editor starts on Visual and its Text survives saving and reloading`() {
+        assertEquals(true, UserPreferencesDocumentFormat.decode("{}").document.toModel().isEditorVisualShown)
+        val preferences = UserPreferencesDocument().toModel().copy(isEditorVisualShown = false)
+        assertEquals(false, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel().isEditorVisualShown)
     }
 
     @Test

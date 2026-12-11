@@ -288,7 +288,7 @@ internal fun LoadedSongEditor(
                 selectionReveals = focus.typingRequest.reveals,
             )
         }
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName)
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes != EditorPanes.EDIT)
         val preview: @Composable (Modifier) -> Unit = { paneModifier ->
             SongPreview(
                 modifier = paneModifier,

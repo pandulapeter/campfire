@@ -23,6 +23,8 @@ import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
+import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_editor_preview
@@ -37,10 +39,12 @@ import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The song editor's Preview's floating play button plays the song's backing from its first bar as song details does,
- * the first part's chip showing stop, and Space stops it again, the button showing play.
+ * the first part's chip showing stop, and Space stops it again, the button showing play. Whatever plays goes on between
+ * the Preview and Visual, and stops with Text.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorPreviewPlayTest {
@@ -71,6 +75,32 @@ internal class EditorPreviewPlayTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopChip()).fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `the backing plays on between the Preview and Visual and stops with Text`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
+        val play = hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(play).onLast().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitForIdle()
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "Visual picked, the Preview's backing stopped.")
+        tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
+        waitForIdle()
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "The Preview picked again, the backing stopped.")
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
     // The app's own root: the button's tooltip, shown after the click, is a root of its own.

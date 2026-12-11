@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.save
@@ -34,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_add_bars
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonNull
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,7 +71,6 @@ internal class EditorBackingTest {
 
         restart()
         // The draft reopens the editor as any draft does, on Visual, the editor last picked.
-        assertEquals("true", storedPreferences()["isEditorVisualShown"]?.toString())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 2 }
@@ -101,6 +102,28 @@ internal class EditorBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 1 }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isEmpty() }
         assertTrue(ChordProGridSections.sectionsOf(songFile().readText()).none { it.label == bridge })
+    }
+
+    @Test
+    fun `a player who never picked a pane is shown Visual and one who picked Text gets it back at a second start`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        // A null reads as a missing key: the device has never picked a pane.
+        extraPreferences = mapOf("isEditorVisualShown" to JsonNull),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedPreferences()["isEditorVisualShown"]?.toString() == "false" }
+        restart()
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        waitForIdle()
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isEmpty(), "Text picked, the editor opened on Visual.")
     }
 
     private fun AppTestScope.openBacking() {

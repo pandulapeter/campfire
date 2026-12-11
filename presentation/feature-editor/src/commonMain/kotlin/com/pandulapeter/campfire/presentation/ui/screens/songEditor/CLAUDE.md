@@ -21,8 +21,8 @@ and revert all edit the field (one undo step each).
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
   Text / Visual / Preview, the two controls that do not write at the caret, so they stay when the rest folds.
 - **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The editor
-  opens on Text or Visual, whichever was last picked (`UserPreferences.isEditorVisualShown`, the device's; Preview is
-  never remembered), so the song menu has one Edit song file. Visual is offered whatever the Backing tracks switch says
+  opens on Text or Visual, whichever was last picked, Visual until a pick (`UserPreferences.isEditorVisualShown`, the
+  device's; Preview is never remembered), so the song menu has one Edit song file. Visual is offered whatever the Backing tracks switch says
   (the owner's), the backing hidden from it while the switch is off. The pane choice is drawn whenever the row is, so the
   stepper is never alone; where its labels would not fit whole beside the stepper, at their full size and ending clear
   of the edge (360dp, the Text pane's toggle beside them), it takes a line of its own under it.
@@ -143,8 +143,9 @@ key leaves numbers nothing to count from.
 - **Plays the song's backing as song details does** (Backing tracks on, `rememberEditorGridBacking`): each section's
   heading has its play chip (the song from there, played once, its own capo and tempo), its grooves being the Visual
   pane's to pick; the Visual pane's floating play and stop at its bottom end (`EditorPreviewPlayFab`,
-  Space while nothing is typed): the song from its first bar, or the stop of whatever plays, wherever it was started. Leaving the Preview (for Text or
-  Visual, or closing the editor) stops it, as leaving Visual stops that pane's; opening the groove sheet stops either.
+  Space while nothing is typed): the song from its first bar, or the stop of whatever plays, wherever it was started.
+  Whatever plays goes on as the Preview and Visual change places, and stops with Text or the editor closing
+  (`StopBackingOffItsPanes`); opening the groove sheet stops it too.
   The text size preference reaches the preview but not the field (source; scaling would break tab columns).
 - Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
 

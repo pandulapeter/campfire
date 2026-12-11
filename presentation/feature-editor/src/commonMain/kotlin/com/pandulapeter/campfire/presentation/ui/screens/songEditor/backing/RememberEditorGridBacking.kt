@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -22,19 +21,13 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 /**
  * The Preview's backing, song details' own ([rememberGridBacking]): a play chip beside each section's heading playing the
  * song from there, played once ([EditorBacking.songControls]), its grooves picked on the Visual pane alone, over the
- * field's text as written ([EditorBacking.playbackOf]). Whatever it plays stops as the Preview is left (for Text, Visual,
- * or the editor closing), so that no backing outlives the pane it was started from.
+ * field's text as written ([EditorBacking.playbackOf]). It plays on into the Visual pane, and stops with Text or the
+ * editor closing ([StopBackingOffItsPanes]).
  */
 @Composable
 internal fun rememberEditorGridBacking(backing: EditorBacking, text: State<String>, song: ChordProSong): GridBacking? {
     val fileText = remember(backing, text.value) { backing.grooveWrites.fileText() }
     val page = remember(backing, fileText) { SongPageBacking(fileName = backing.fileName, text = fileText, playback = backing.playbackOf(fileText)) }
-    DisposableEffect(backing) {
-        onDispose {
-            if (backing.songControls.playback.song.value == backing.fileName) println("Editor preview backing stopped: the preview left")
-            backing.songControls.playback.stop(backing.fileName)
-        }
-    }
     // The Preview's model is rebuilt as the text is typed, so what its backing plays is worked out here, of the text written.
     return rememberGridBacking(page, remember(song, fileText) { songBackingPlaysOf(song, fileText) })
 }

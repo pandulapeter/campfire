@@ -332,6 +332,8 @@ private fun writeLibrary(
         put("isSongLayoutChosen", true)
         put("pageTurn", pageTurn.id)
         put("isChordNamesChosen", true)
+        // A returning player who last picked Text, as most of the editor's tests type into the field from its first frame.
+        put("isEditorVisualShown", false)
         extraPreferences.forEach { (key, value) -> put(key, value) }
     }
     File(dataDirectory, "preferences").mkdirs()

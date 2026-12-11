@@ -50,7 +50,7 @@ import kotlinx.coroutines.flow.first
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Nothing
  * is pinned over it: each part's head plays the song from there, and the groove sheet and the side panel keep a groove
  * as a library groove; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
- * through the controller while it is shown, and the backing stops as it is left. A line typed into hands the focus
+ * through the controller while it is shown, and the backing plays on into the Preview ([StopBackingOffItsPanes]). A line typed into hands the focus
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
  *
@@ -102,7 +102,7 @@ internal fun EditorBackingPage(
 }
 
 /**
- * What only the backing needs: the controller's keys, the player stopped as the pane is left, and the sheets of the
+ * What only the backing needs: the controller's keys while the pane is shown, and the sheets of the
  * song's grooves and of saving one ([EditorGrooveSheets]).
  */
 @Composable
@@ -115,7 +115,6 @@ private fun BackingHosts(
         controller.editorBackingSession = session
         onDispose {
             if (controller.editorBackingSession == session) controller.editorBackingSession = null
-            if (session.player.isPlaying.value) session.player.stop()
         }
     }
     EditorGrooveSheets(backing = backing)

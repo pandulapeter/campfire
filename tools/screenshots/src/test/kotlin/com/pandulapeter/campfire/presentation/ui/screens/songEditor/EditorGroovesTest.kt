@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.backing_swing
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.edit_groove
@@ -52,7 +53,7 @@ import kotlin.test.assertTrue
  * the Song defaults of the sheet the editor's title opens, edited nowhere else) and the song's groove whole from the start, its groove
  * pill opening its groove sheet, the swing in it; the Preview plays the song's
  * backing from a section's heading as song details does, and closing the editor stops it; a part's play button on the
- * Visual pane plays the song from it, and leaving the pane stops it.
+ * Visual pane plays the song from it, and picking Text stops it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorGroovesTest {
@@ -93,7 +94,7 @@ internal class EditorGroovesTest {
     }
 
     @Test
-    fun `a part’s play button on the Visual pane plays the song from it and leaving the pane stops it`() = runAppTest(
+    fun `a part’s play button on the Visual pane plays the song from it and picking Text stops it`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
@@ -104,7 +105,7 @@ internal class EditorGroovesTest {
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop))).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
