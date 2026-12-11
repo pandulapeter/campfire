@@ -23,13 +23,19 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.import_result_songs
+import com.pandulapeter.campfire.presentation.resources.import_result_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_already_there
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
+import com.pandulapeter.campfire.presentation.resources.import_review_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_title_empty
+import com.pandulapeter.campfire.presentation.resources.settings_library
+import com.pandulapeter.campfire.presentation.resources.settings_library_summary_with_styles
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -71,6 +77,17 @@ internal class ImportFlowTest {
             onAllNodesWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).assertCountEquals(0)
             assertEquals(before + FIRST_NAME + SECOND_NAME, songFileNames())
             pressBack()
+
+            // A backing style arrives as its own kind of file, counted apart from the songs from review to Settings.
+            runOnIdle { viewModel.importController.importFiles(listOf(style)) }
+            waitForText(pluralString(Res.plurals.import_review_styles, 1))
+            onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 1)).performClick()
+            waitForLibrary { File(library, "styles/$STYLE_NAME").isFile }
+            waitForText(pluralString(Res.plurals.import_result_styles, 1))
+            pressBack()
+            val setlistCount = File(library, "setlists").list().orEmpty().size
+            openSettingsTab(string(Res.string.settings_library))
+            waitForText(string(Res.string.settings_library_summary_with_styles, songFileNames().size, setlistCount, 1))
         }
 
     private fun AppTestScope.pickFromNewMenu() {
@@ -87,6 +104,12 @@ internal class ImportFlowTest {
 
     private val firstSong get() = ImportedFile(name = FIRST_NAME, bytes = resourceText("songs/$FIRST_NAME").encodeToByteArray())
 
+    private val style get() = ImportedFile(
+        name = STYLE_NAME,
+        bytes = "{x_campfire_start_of_style: label=\"Folk strum\" time=\"4/4\"}\n{x_campfire_track: kick: x . . . x . . .}\n{x_campfire_end_of_style}\n"
+            .encodeToByteArray(),
+    )
+
     private val secondSong get() = ImportedFile(name = SECOND_NAME, bytes = resourceText("songs/$SECOND_NAME").encodeToByteArray())
 }
 
@@ -94,4 +117,5 @@ private const val FIRST_NAME = "campfire_tests-a_new_song.cho"
 private const val SECOND_NAME = "campfire_tests-the_long_road_north.cho"
 private const val FIRST_TITLE = "A New Song"
 private const val SECOND_TITLE = "The Long Road North"
+private const val STYLE_NAME = "folk_strum.style"
 private const val TIMEOUT_MILLIS = 10_000L
