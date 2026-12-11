@@ -7,8 +7,6 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-
-
 # :presentation — ui/metronome
 
 The metronome's pure helpers and shared controls; the click is `:libs:metronome:api`'s, injected into the view model,
@@ -16,9 +14,9 @@ which hands it complete patterns. Where a tempo is stored: `ui/playing/`.
 
 ### The click belongs to the screen it is played from
 
-Only the Metronome tab, song details, the Backing screen, and the editor's Backing pane play one. **A click never outlives the screen it was
-started on**, a backing with it (it is a layer of the same engine), so nothing
-ever plays with no way on screen to stop it. Four rules stop it, and they are the whole lifecycle (the first two are
+Only the Metronome tab, song details, the Backing screen, and the editor's Backing pane play one. **A click never
+outlives the screen it was started on**, a backing with it (it is a layer of the same engine), so nothing ever plays
+with no way on screen to stop it. Four rules stop it, and they are the whole lifecycle (the first two are
 `SoundLifetime`'s):
 
 - `updateBackStack`: whenever the top is none of those, or another screen (the editor over a song, a song closed or
@@ -53,14 +51,13 @@ on Android with Vibrate on and a click felt (`canBeFelt`; iOS has no background 
 
 ### The backing (`ui/backing/BackingPlayer.kt`, tested)
 
-A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment`, `isClickSounding`), the plan's "One
-clock with the metronome" rules:
+A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment`, `isClickSounding`), on its clock:
 
 - Started from silence it starts the engine with the clicks as last chosen (silent until the Backing screen's toggle
   sounds them; the choice is the session's, set while playing or not) and the device's count-in
   (`UserPreferences.backingCountInBars`: none, one bar by default, or two); started under a playing click it comes in
-  from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. An edit or a mixer change reaches the
-  engine from the next beat, the loop keeping its place.
+  from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. An edit or a mixer change reaches
+  the engine from the next beat, the loop keeping its place.
 - Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping a backing whose clicks sound and are a
   click of their own (one it joined, or any under a song's backing played on its screen, whichever came first:
   `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the backing stops the engine, a
@@ -69,7 +66,7 @@ clock with the metronome" rules:
 - A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
   that sound play on, back at the song's click, else it stops); the player tells the end from a stop by
   `Metronome.accompanimentEnds`, which the engine counts before it shows anything of the end.
-- While a backing plays the click counts the loop's tempo and meter map (`Accompaniment.spans`, one span today: the
+- While a backing plays the click counts the loop's tempo and meter map (`Accompaniment.spans`, one span: the
   grid's tempo and time signature; the pattern takes the span the loop starts in), each beat heard carrying its bar's,
   which the playhead moves by; the click's own changes reach it from the next beat, never the next bar (which would
   start the loop over).
@@ -89,10 +86,11 @@ clock with the metronome" rules:
 - A click that stops on its own is a snackbar naming why.
 - The notification names what is heard (`metronomeNotificationTitleOf`, tested): the song, else the backing while one
   plays, else the metronome.
-- M (tab and song, not an import preview) toggles it on desktop and web, and on the Backing screen and the editor's Backing pane the backing (the
-  Shortcuts sheet's Backing group), under no dialog or menu and with no field typed into, only on a held key's first press (never Space, which a
-  focused button takes as its press, but on the Backing screen, where Space plays and stops the backing whatever is
-  focused: the app's root takes it in the preview pass, `isBackingPlayedBySpace`). T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
+- M (tab and song, not an import preview) toggles it on desktop and web, and on the Backing screen and the editor's
+  Backing pane the backing (the Shortcuts sheet's Backing group), under no dialog or menu and with no field typed into,
+  only on a held key's first press (never Space, which a focused button takes as its press, but on the Backing screen,
+  where Space plays and stops the backing whatever is focused: the app's root takes it in the preview pass,
+  `isBackingPlayedBySpace`). T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
   its own screen, wherever its dock's tempo chip is.
 
 ### The panel and the song's tempo chip
