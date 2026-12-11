@@ -59,3 +59,5 @@
   worked out once per frame for the list (`derivedStateOf`).
 - **Every sticky item is `pinnedOverList()`** (z 0.5): Foundation gives a pinned item no drawing order, and its grids
   place it before rows that then draw over it, its background, and its fade below. Below a dragged setlist row (z 1).
+- **Every sticky item animates with `pinnedItemAnimation`**: fades only, never a placement animation, which Foundation
+  applies to a pinned header as if it were at its slot, so a filter or sort moving the slot can leave it stuck elsewhere.

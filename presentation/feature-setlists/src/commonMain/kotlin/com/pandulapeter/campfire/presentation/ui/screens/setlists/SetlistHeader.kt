@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActio
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
-import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
+import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberSectionHeaderState
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
@@ -51,10 +51,7 @@ internal fun LazyGridScope.setlistHeader(
 ) { headerIndex ->
     val headerState = rememberSectionHeaderState(listState, headerIndex)
     SectionHeader(
-        // Sticky placement belongs to the grid. Animating it as a regular item can briefly
-        // pull an already-pinned header away when entering reorder mode changes the list.
-        // Keep only its appearance fades.
-        modifier = Modifier.pinnedOverList().then(listItemAnimation(listState, hasLoadedLibrary, placementSpec = null)),
+        modifier = Modifier.pinnedOverList().then(pinnedItemAnimation(listState, hasLoadedLibrary)),
         state = { headerState.value },
         // The card fade and animated placement can settle on different frames near the top.
         // Keep the pinned row opaque throughout reordering.

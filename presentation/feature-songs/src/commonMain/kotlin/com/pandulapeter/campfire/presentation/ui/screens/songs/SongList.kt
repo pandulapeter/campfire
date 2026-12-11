@@ -276,7 +276,6 @@ internal fun SongList(
                         groupHeader = group.header,
                         listState = listState,
                         hasLoadedLibrary = hasLoadedLibrary,
-                        itemPlacementSpec = itemPlacementSpec,
                         filterAnchor = filterAnchor,
                         headerEndPadding = headerEndPadding,
                         selection = selection,

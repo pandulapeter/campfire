@@ -374,6 +374,19 @@ fun LazyGridItemScope.listItemAnimation(
  *   already follow that fold frame by frame, and a placement animation on top of it would spring after every one of
  *   those frames and settle again once the fold had finished.
  */
+/**
+ * [listItemAnimation] for a sticky item: its fades, never a placement animation. Foundation's item animator follows the
+ * item at its slot in the list, while the grid pins it elsewhere after the animator has run and still draws it moved by
+ * the animator's delta for its key. A change that moves the slot of a pinned item (a filter, a sort) then draws it
+ * displaced by the slot's travel, and since the animator keeps treating the off-screen slot as an item moving away, it
+ * can stay there for good.
+ */
+@Composable
+fun LazyGridItemScope.pinnedItemAnimation(
+    listState: ScrollableState,
+    isEnabled: Boolean = true,
+) = listItemAnimation(listState, isEnabled, placementSpec = null)
+
 @Composable
 fun LazyItemScope.listItemAnimation(
     listState: ScrollableState,

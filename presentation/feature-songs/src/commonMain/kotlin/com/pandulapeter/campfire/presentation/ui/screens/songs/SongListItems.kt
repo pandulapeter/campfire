@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.ListPlaceholder
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.anchoredTransition
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
+import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberSectionHeaderState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -90,7 +91,6 @@ internal fun LazyGridScope.songGroupHeader(
     groupHeader: SongGroupHeader?,
     listState: LazyGridState,
     hasLoadedLibrary: Boolean,
-    itemPlacementSpec: FiniteAnimationSpec<IntOffset>,
     filterAnchor: ListAnchor,
     headerEndPadding: () -> Dp,
     selection: Set<String>,
@@ -107,7 +107,7 @@ internal fun LazyGridScope.songGroupHeader(
             val headerState = rememberSectionHeaderState(listState, headerIndex)
             SectionHeader(
                 modifier = Modifier.pinnedOverList()
-                    .then(listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec))
+                    .then(pinnedItemAnimation(listState, hasLoadedLibrary))
                     .anchoredTransition(filterAnchor, listState, header.itemKey),
                 state = { headerState.value },
                 endPadding = headerEndPadding,
