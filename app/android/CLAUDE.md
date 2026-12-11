@@ -28,10 +28,10 @@
   `build.gradle.kts`) from a file before `setContent`, so a redirect that started a killed process is waiting for the
   view model (the rest of sign-in: `data/source/remote/implementation/CLAUDE.md`).
 - Google Drive signs in through Play services, not a redirect: the activity launches the consent screens
-  `syncConsentRequests` hands it (`StartIntentSenderForResult`, registered so a rotation keeps the result) and hands each
-  result to `onSyncConsentResult`. Killed during the consent, nothing is restored: the user taps Connect again, which asks
-  only for the account (where the device has several) once the grant was given. Without Play services the device offers
-  no Google Drive.
+  `syncConsentRequests` hands it (`StartIntentSenderForResult`, registered so a rotation keeps the result) and hands
+  each result to `onSyncConsentResult`. Killed during the consent, nothing is restored: the user taps Connect again,
+  which asks only for the account (where the device has several) once the grant was given. Without Play services the
+  device offers no Google Drive.
 
 - **The screen tour** (`ScreenTourStart.kt`, `ScreenTour`) replaces the start when the system property
   `debug.campfire.screen_tour` is `true`, which only the shell sets (`start_android_release_build.sh`), and ends the
@@ -108,19 +108,22 @@
 - Random picks: `SizeMode.Responsive` with two layouts: the header over every pick of its draw, and below the header's
   and one row's height a compact one (a song and Shuffle, no header) for a launcher's shortest cell. The draw is a seed
   in the widget's own state, drawn again by Shuffle (`ShuffleAction`, its constructor kept by `proguard-rules.pro`,
-  since Glance makes it by reflection) and by `provideGlance` once 55 minutes old (the hourly `updatePeriodMillis` alarm repeats from itself, not from the draw).
-  Its pick count and tag and language filter are in its state too, set by `RandomPicksWidgetConfigurationActivity`.
+  since Glance makes it by reflection) and by `provideGlance` once 55 minutes old (the hourly `updatePeriodMillis` alarm
+  repeats from itself, not from the draw). Its pick count and tag and language filter are in its state too, set by
+  `RandomPicksWidgetConfigurationActivity`.
 - **The setup screens** (`WidgetConfigurationActivity`, `android:configure`, `reconfigurable`; own task affinity, out of
   Recents, so they never raise the app) show `:presentation:feature-widget`'s `SetlistWidgetSetup` and
-  `RandomPicksWidgetSetup`; only their Done writes the widget's state. A snapshot without the setup texts (none yet, or an older app's) adds the widget
-  as it is.
+  `RandomPicksWidgetSetup`; only their Done writes the widget's state. A snapshot without the setup texts (none yet, or
+  an older app's) adds the widget as it is.
 - **An app update leaves every placed widget in its loading layout**, and the snapshot it then writes is usually the
   file as it was, so both receivers hear `MY_PACKAGE_REPLACED` and redraw (`refreshAllAsync`).
 - **Add to home screen** (a setlist's menu, `SetlistWidgetPinner` from `:presentation:foundation`'s `ui/platform`,
-  offered where `isRequestPinAppWidgetSupported`): `SetlistWidgetPinning` asks the launcher, whose popup places the widget without
-  the configuration screen, and `SetlistWidgetPinnedReceiver` (its mutable callback, given the new widget's id) pins it.
+  offered where `isRequestPinAppWidgetSupported`): `SetlistWidgetPinning` asks the launcher, whose popup places the
+  widget without the configuration screen, and `SetlistWidgetPinnedReceiver` (its mutable callback, given the new
+  widget's id) pins it.
 - Setlist: `SetlistWidgetConfigurationActivity` keeps the file name (none for Next gig) in the widget's state. Today is
-  `LocalDate.now()`; the receiver also hears `DATE_CHANGED`, `TIME_SET`, and `TIMEZONE_CHANGED` (the date's isn't exempt from the background limits everywhere; the hourly update covers it).
+  `LocalDate.now()`; the receiver also hears `DATE_CHANGED`, `TIME_SET`, and `TIMEZONE_CHANGED` (the date's isn't exempt
+  from the background limits everywhere; the hourly update covers it).
 - A launcher lays a widget out in the system's direction, so one in an app language written the other way is mirrored
   by hand (`isMirrored`: lines aligned to their end, the header's button first).
 - Every tap is an app link aimed at the enabled launcher entry (`WidgetLaunchEntry`), whose icon (the theme's) the
@@ -140,11 +143,13 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 
 ## `sync/CampfireSyncService`
 
-- A foreground service with a Stop action that **does no syncing** — the run lives in `SyncRepository`; it only keeps the
-  process alive. Strings arrive in the intent, so the notification follows the in-app language.
-- **Runs only while the app is not in front**: otherwise every edit's run would flash a notification. `SyncServiceStarter`
-  starts it in `onPause` (not on rotation), or at once for a run handed over after that, and stops it in `onResume`.
-- Notification updates at most twice a second (`BackgroundNotificationScheduler`); Android sheds more than five a second.
+- A foreground service with a Stop action that **does no syncing** — the run lives in `SyncRepository`; it only keeps
+  the process alive. Strings arrive in the intent, so the notification follows the in-app language.
+- **Runs only while the app is not in front**: otherwise every edit's run would flash a notification.
+  `SyncServiceStarter` starts it in `onPause` (not on rotation), or at once for a run handed over after that, and stops
+  it in `onResume`.
+- Notification updates at most twice a second (`BackgroundNotificationScheduler`); Android sheds more than five a
+  second.
 - It watches `GetSyncStateUseCase` itself and stops when no run is going (the activity may be gone), after a 2 s grace
   so a chained run, typically started in the background where the service couldn't be restarted, keeps it.
 - **Only ever stops itself after `startForeground`**, or the system treats the missing foreground call as a crash.
@@ -190,7 +195,8 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
   the first switch.
 - A switch refused by device policy is logged, not recorded, and retried at the next change or stop.
 - Android Studio's "Default Activity" is `.CampfireActivity`, disabled after a switch, so use "Android"
-  (`.run/Android.run.xml`). From the command line, `adb shell monkey -p com.pandulapeter.campfire.debug -c android.intent.category.LAUNCHER 1`.
+  (`.run/Android.run.xml`). From the command line, `adb shell monkey -p com.pandulapeter.campfire.debug -c
+  android.intent.category.LAUNCHER 1`.
 - The debug build's logo is the ring drawn dashed: `src/debug/res/drawable/ic_launcher_foreground.xml`, a vector made
   from the release logo's path, which replaces the release vector the theme colors' aliases and the themed icon
   take, and which `src/debug/res/mipmap-anydpi/ic_launcher_foreground.xml` hands on to the app's own alias in place of
