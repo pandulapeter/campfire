@@ -85,19 +85,18 @@ virtual time.
   disagree; a loop comes and goes with the timing (next beat, or the bar line), except that one taken away from the next
   beat fades at once (unless a change from the next bar waits, which it waits with, as the clicks' switch does).
 - **The loop's place is latched in the sequencer** (a loop bar and the count-in bars left, moved on at each bar line),
-  never derived from the bar count: an update from the next beat bringing a loop while one plays keeps it (wrapped into
-  the new `bars`) and ignores the new `countInBars` and `startBar`; only a start, a loop arriving where none played, and
-  a change from the next bar start it at its `startBar` (bar zero unless named) after the count-in: a song played from
-  a later section starts there, or jumps there at the next bar line.
-- **A loop played once** (`Accompaniment.isPlayedOnce`) ends in the sequencer at the bar line after its last bar (no
-  hit or loop bar after it, whole bars on, the clicks going on; an update from the next beat keeps it ended, one from the
+  never derived from the bar count, so an update from the next beat keeps it (wrapped into the new `bars`) as
+  `:libs:metronome:api` says; a loop arriving where none played starts at its `startBar` after the count-in, as a start
+  does.
+- **A loop played once** (`Accompaniment.isPlayedOnce`) ends in the sequencer at the bar line after its last bar (no hit
+  or loop bar after it, whole bars on, the clicks going on; an update from the next beat keeps it ended, one from the
   next bar plays it again), its tick marked (`endsPlayedOnce`); an update from the next beat leaving it fewer bars than
-  the bar heard (a song edited shorter) ends it at that beat, never wrapping. The engine acts when that tick is heard, as a stop made
-  then: clicks that sound play on and the loop goes from the next beat (faded as a backing taken away), else `stop`'s
-  path (a fade of everything from the next frame rendered, a queue's depth after the bar line, so the last hits ring
-  as long as under a press); no beat is released after it. Platform outputs have no part in it. A change from the next
-  bar wins over the end: one applied at that bar line unmarks it, and one made after it was rendered (a press a queue's
-  depth before the end) leaves the engine playing on, the loop coming in again at the bar line after.
+  the bar heard (a song edited shorter) ends it at that beat, never wrapping. The engine acts when that tick is heard,
+  as a stop made then: clicks that sound play on and the loop goes from the next beat (faded as a backing taken away),
+  else `stop`'s path (a fade of everything from the next frame rendered, a queue's depth after the bar line, so the last
+  hits ring as long as under a press); no beat is released after it. Platform outputs have no part in it. A change from
+  the next bar wins over the end: one applied at that bar line unmarks it, and one made after it was rendered (a press a
+  queue's depth before the end) leaves the engine playing on, the loop coming in again at the bar line after.
 - **The tempo and meter map** (`Accompaniment.spans`, normalized by the renderer: within the loop, the pattern's timing
   at bar zero where no span starts there) is the loop's (`AccompanimentLoop.spanAt`, its beats indexed by each bar's
   start, `barStartsOf`). While a loop plays the sequencer times the bar by its span (beats, tempo, accents: the
@@ -131,7 +130,8 @@ virtual time.
 - `AudioOutputStart.Unavailable` (no device, refused `AudioContext`) swaps in `SilentAudioOutput` clocked by
   `TimeSource.Monotonic`, so the UI has one beat source. `Refused` (audio taken by a call) ends in `Stopped(reason)`.
 - A preview sounds only while stopped (a preview mixed into a playing click would be a doubled beat), holding the output
-  open 1.5 s after the last tap, with preview focus (Android transient duck, iOS playback mixed with others), not playback's.
+  open 1.5 s after the last tap, with preview focus (Android transient duck, iOS playback mixed with others), not
+  playback's.
 - A loop that cannot be rendered ends the session with `OUTPUT_FAILED`; outputs render before taking focus (iOS right
   after activating its session, whose rate it needs, the web after opening its context), and release what they took
   when it throws.
