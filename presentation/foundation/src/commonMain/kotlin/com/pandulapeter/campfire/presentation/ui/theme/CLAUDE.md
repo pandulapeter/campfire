@@ -83,9 +83,9 @@ uses no visible character the bundled files lack; a new one is drawn in there.
   (tested). Android does nothing: its system fallback's Hebrew is Noto Sans Hebrew. JetBrains Mono falls back the same
   way, so the editor's Hebrew is proportional.
 - **The web fetches every face at launch** (preloaded by `index.html`), since a song or a typed word may need one at any
-  moment and Compose asks Google for whatever no registered font has. **One resolver, the window's, draws the whole app**:
-  Compose registers what it downloads there alone, and text of another would ask for it without end. Widths and layouts
-  kept by a component are keyed on `LocalFallbackFontGeneration`, which a download moves.
+  moment and Compose asks Google for whatever no registered font has. **One resolver, the window's, draws the whole
+  app**: Compose registers what it downloads there alone, and text of another would ask for it without end. Widths and
+  layouts kept by a component are keyed on `LocalFallbackFontGeneration`, which a download moves.
 
 ## The app icon
 

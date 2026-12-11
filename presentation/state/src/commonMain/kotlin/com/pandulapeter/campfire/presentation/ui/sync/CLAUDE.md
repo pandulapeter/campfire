@@ -11,11 +11,11 @@
 # :presentation — ui/sync
 
 - A consent's answer is shown only onto a stack nobody has built on since start (home, Settings, or an owed onboarding
-  still on page one, moved to its Sync page), where Connect was tapped (`SyncConsentOrigin`). The export screen (`SyncConsentOrigin.Export`)
-  is reopened on Link over whatever stack the start has, once the library holds the item. The origin is kept in the
-  web's session storage, where every consent ends in a fresh start, and in the saved state, where Android restores the
-  back stack but not the export screen, a dialog. The answer's screen is shown when the redirect is found, not when the
-  exchange ends, and shows `Connecting` until it does.
+  still on page one, moved to its Sync page), where Connect was tapped (`SyncConsentOrigin`). The export screen
+  (`SyncConsentOrigin.Export`) is reopened on Link over whatever stack the start has, once the library holds the item.
+  The origin is kept in the web's session storage, where every consent ends in a fresh start, and in the saved state,
+  where Android restores the back stack but not the export screen, a dialog. The answer's screen is shown when the
+  redirect is found, not when the exchange ends, and shows `Connecting` until it does.
 - `rememberSyncNotifications` only reports "nothing to show" after showing something; otherwise opening the app onto a
   background run would stop the Android service.
 - A run on every ON_START but the process's first (the launch's run is the restore's), counted in saved state keyed

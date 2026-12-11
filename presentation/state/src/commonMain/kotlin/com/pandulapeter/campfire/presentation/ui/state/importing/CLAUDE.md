@@ -15,10 +15,9 @@ How files, texts, links, and pages become an import.
 ## The work
 
 - The import is parked on the import screen and dropped however that screen leaves the back stack.
-- **The import's work belongs to the app**: the queue, the preparation and its plan, and the Import write live in
-  `state/importing/ImportWork` (a `@Single` on `ApplicationScope`, the one holder Koin builds); `ImportController` is its
-  view. A cleared view model cancels none of it: the next one's `startQueue` takes a preparation left behind first and
-  waits out a write. A review waiting for the user is not work and goes with its view model. What a batch staged (its
+- **The import's work belongs to the app** (`ImportWork`, a `@Single` on `ApplicationScope`, the one holder Koin builds;
+  `ImportController` is its view): the next view model's `startQueue` takes a preparation left behind first and waits
+  out a write. A review waiting for the user is not work and goes with its view model. What a batch staged (its
   received or downloaded archive and the files unpacked from it, `ImportRequest.stagedFiles`) is deleted when
   `ImportWork.settle` lets it go, never before, so Try again reads the same staged archive. An Import that finds a
   staged file gone (`StagedFileMissingException`, nothing written) turns into the failure stage, whose Try again reads
@@ -32,15 +31,15 @@ How files, texts, links, and pages become an import.
 
 - A pasted, dropped, or shared text goes down the import as a `.txt` (`isNewSongFromText`), marked as a page's
   (`ImportedFile.isPageText`) where it is one text, so its page clutter is cropped on the device before it is converted
-  (`PageCropperImpl`: two page models, each read once on its first need, off the main thread: `files/page-model-marked.bin`
-  for a page that came with its lines' structure marks, `files/page-model.bin` for everything else, and for such a page
-  too, its marks left out, where the marked one cannot be read; any failure, unreadable weights included, keeps the whole text; a PDF's or Word file's lines are scored there too, for the converter to crop each
-  song). Several shared texts are not cropped. One song the library does not hold (a taken name included) opens the editor on it, unwritten (`EditorSession.openNewSongEditor`), read only mode too when shared,
-  with a snackbar saying how the text was read (chords over lyrics, ChordPro, lyrics only, or an ABC tune's or block's
-  notation kept), and **Use the whole page** where the crop left lines out; one the library holds is opened; anything
-  else (several ABC tunes among them) is the ordinary review. Both drafts declaring no key are given the one song details
-  would infer (`withInferredKey`, `writtenKeyOfText`), where the chords make one clear: the key of the chords as written,
-  so over a `{capo}` the shapes', as a typed `{key}` is.
+  (`PageCropperImpl`: each model read once on its first need, off the main thread; a marked page falls back on the plain
+  model, its marks left out, where the marked one cannot be read; any failure, unreadable weights included, keeps the
+  whole text). Several shared texts are not cropped. One song the library does not hold (a taken name included) opens
+  the editor on it, unwritten (`EditorSession.openNewSongEditor`), read only mode too when shared, with a snackbar
+  saying how the text was read (chords over lyrics, ChordPro, lyrics only, or an ABC tune's or block's notation kept),
+  and **Use the whole page** where the crop left lines out; one the library holds is opened; anything else (several ABC
+  tunes among them) is the ordinary review. Both drafts declaring no key are given the one song details would infer
+  (`withInferredKey`, `writtenKeyOfText`), where the chords make one clear: the key of the chords as written, so over a
+  `{capo}` the shapes', as a typed `{key}` is.
 - The editor waits, as the import screen does (`ImportReportState.awaitNothingInTheWay`), for any open dialog, unsaved
   editor text, and the onboarding; replaces an editor with nothing unsaved; and holds the queue until no editor is left,
   so texts arriving together (an iOS inbox drained at once) open one after another.
@@ -66,7 +65,7 @@ How files, texts, links, and pages become an import.
   connection); one not read otherwise (a bot check, an empty page), or one the page model finds no song on (asked before
   conversion; a model that cannot run throws, and the page is converted whole), is `PAGE_NOT_READ`'s (open it in the
   browser, bring the page itself); both with Try again, which reads it again. With Pages from links off it is the
-  links-only snackbar as before.
+  links-only snackbar.
 - **Every page left unread is brought over by hand** in one sheet (`DialogType.PageLink`): where the platform cannot
   read pages (the web, a desktop without WebView2 or WebKitGTK) a pasted, dropped, or shared address opens it at once,
   and both page failures offer it under their sentence. Open the page (the system browser, a new tab on the web), select

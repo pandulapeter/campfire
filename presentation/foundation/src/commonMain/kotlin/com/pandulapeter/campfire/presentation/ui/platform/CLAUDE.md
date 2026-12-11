@@ -81,9 +81,10 @@ reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) goes 
   is opened. The platform's `close` lets go of its stream once, also on a discard before the copy stops, so a blocked
   read ends. Android and the desktop copy an `InputStream` in `jvmSharedMain` (`copyInto`: a copy shorter than the size
   given is unreadable). Picture and attachment pickers (`receiver = null`) read whole, never staging.
-- **Attachments** are picked with `pickAttachment`: one file, read within 50 MB (decimal,
-  `MAX_PICKED_ATTACHMENT_SIZE`, as the messages and file managers count) rather than the import's budget
-  (`pickedAttachment`). Android's `OpenDocument` launcher of its own, whose orphaned result is let go of; iOS's document picker for `UTTypeItem` (a copy, mapped, then deleted); the desktop's dialog; the web's input.
+- **Attachments** are picked with `pickAttachment`: one file, read within 50 MB (decimal, `MAX_PICKED_ATTACHMENT_SIZE`,
+  as the messages and file managers count) rather than the import's budget (`pickedAttachment`). Android's
+  `OpenDocument` launcher of its own, whose orphaned result is let go of; iOS's document picker for `UTTypeItem` (a
+  copy, mapped, then deleted); the desktop's dialog; the web's input.
 - **Opening a file** (`FileOpener`, `rememberFileOpener`): a song's attachment, copied into `exports/` under its shown
   name first (`ExportAttachmentUseCase`), so the opening app shows that name and never writes into the library; numbered
   (`_2`, `_3`…) where a copy of that name is there, since the app it went to may still have it open. Android:
