@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_attachments_missing
 import com.pandulapeter.campfire.presentation.resources.song_details_duration
 import com.pandulapeter.campfire.presentation.resources.song_details_previous_page
 import com.pandulapeter.campfire.presentation.resources.song_details_previous_section
@@ -59,6 +60,15 @@ internal class SongDetailsBarTest {
         stepOn()
         onNode(stepBackButton()).performTouchInput { longClick() }
         waitUntil { scroll() == 0f }
+    }
+
+    @Test
+    fun `a song naming an attachment its library lacks warns of it in place of the title’s chevron`() = runAppTest(
+        songs = listOf("campfire_tests-a_missing_recording.cho"),
+    ) {
+        onNode(hasContentDescription(string(Res.string.song_details_attachments_missing))).assertDoesNotExist()
+        tap(hasText("A Missing Recording") and hasClickAction())
+        waitUntil { onAllNodes(hasContentDescription(string(Res.string.song_details_attachments_missing))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Steps the song on twice with the pedal's key, and checks that it has left its top. */
