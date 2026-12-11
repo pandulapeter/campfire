@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.FoldToggle
 /**
  * What a fold's header ([content]) is pressed by: a click or a tap folds or unfolds it at once, and so does a right
  * click. On song details the header takes the tap for itself, so a tap on it never steps the song (the rest of the song
- * still does); where there is no [toggle] (performance mode, read only mode, the preview) the header takes nothing and a
+ * still does); where there is no [toggle] (performance mode, read only mode, the editor's Visual pane) the header takes nothing and a
  * tap on it steps the song as anywhere else.
  *
  * [content] is handed what to put on the header: the gestures above, or nothing where there is no [toggle].

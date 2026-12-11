@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
  * grown to the 48dp touch target even where it can be clicked: a row of tags each reserving that much would be taller
  * than the song title above it.
  *
- * @param onClick Null where the pill is only read, which is what the editor's preview shows.
+ * @param onClick Null where the pill is only read.
  * @param leadingIconFill The color the tag was given, painted inside its mark ([TagIcon]); unspecified for none, and
  *   for a language, which has no color.
  * @param fontScale The song details' zoom, which the pills of its info card follow along with the lyrics; the text, the

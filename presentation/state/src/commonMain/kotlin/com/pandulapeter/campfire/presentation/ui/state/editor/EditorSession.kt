@@ -170,7 +170,7 @@ class EditorSession(
      * as it is opened ([SongRenderer.editorTextOf]) and back into it as it is saved ([SongRenderer.fileTextOf]). It never changes under an open
      * editor, since Settings is only reached by selecting a top level screen, which takes the editor off the stack.
      *
-     * Under a numbering it is the standard notation, and only the preview is in numbers: a field in numbers would make
+     * Under a numbering it is the standard notation, and only the Visual pane is in numbers: a field in numbers would make
      * correcting a wrong `{key}` move every chord of the song at Save, the numbers staying where they are, and a key
      * half typed would leave every number with nothing to count from (see [UserPreferences.Notation.forTyping]).
      */

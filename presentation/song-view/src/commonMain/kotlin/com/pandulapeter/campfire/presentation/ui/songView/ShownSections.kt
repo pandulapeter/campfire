@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.model.withScalesSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.chordCellsOf
-import com.pandulapeter.campfire.presentation.ui.songView.model.definitionCellsOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.withChordsSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.withPlacedDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.withoutPlacedCells
@@ -46,19 +45,18 @@ internal fun rememberShownSections(
 }
 
 /**
- * [model]'s own sections, the diagrams its `{chord}`s ask for drawn as [chordDiagrams] says: in the song's chords' shapes,
- * which in the editor's preview are the app's own and the song's.
+ * [model]'s own sections, the diagrams its `{chord}`s ask for drawn as [chordDiagrams] says: in the song's chords' shapes.
  */
 @Composable
 private fun rememberSongSections(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<RenderSection> {
     if (model.sections.none { it is RenderSection.Chords }) return model.sections
-    val cells = rememberChordCells(model, chordDiagrams?.copy(showsDefinitionsOnly = false))
+    val cells = rememberChordCells(model, chordDiagrams)
     return remember(model.sections, cells) { withPlacedDiagrams(model.sections, cells) }
 }
 
 /**
  * The diagrams of [model]'s chords as [chordDiagrams] asks for them, none where it is null: the song's chords in the
- * player's shapes, or in the editor's preview only the song's own definitions.
+ * player's shapes.
  */
 @Composable
 fun rememberChordCells(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<ChordCell> {
@@ -66,7 +64,7 @@ fun rememberChordCells(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): L
     // crossfades once, from the old shapes to the new, rather than through the old shapes drawn on the new strings.
     // Not a state: nothing is redrawn because of it.
     val lastCells = remember { LastChordCells() }
-    val cells = remember(model, chordDiagrams?.tuning, chordDiagrams?.storedShapes, chordDiagrams?.showsDefinitionsOnly) {
+    val cells = remember(model, chordDiagrams?.tuning, chordDiagrams?.storedShapes) {
         songChordCellsOf(model, chordDiagrams) ?: lastCells.value
     }
     lastCells.value = cells
@@ -79,7 +77,6 @@ fun rememberChordCells(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): L
  */
 fun songChordCellsOf(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<ChordCell>? = when {
     chordDiagrams == null -> emptyList()
-    chordDiagrams.showsDefinitionsOnly -> definitionCellsOf(model.song, chordDiagrams.notation)
     else -> chordDiagrams.tuning?.let { tuning -> chordCellsOf(model.chords, model.chordTuning, tuning, chordDiagrams.storedShapes) } ?: emptyList()
 }
 

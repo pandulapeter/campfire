@@ -67,7 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
  * longer than a column - may have a row of its own as wide as those lines, where that makes the song shorter. The rows
  * are told apart by a divider drawn in the gap between them. A width with room for a single column is cut into pages
  * the same way, a pair of narrow sections side by side on one where that is lower (see [flowIntoPages]); where nothing
- * is paged - the editor's preview, a songbook - it is laid out as a plain column, without dividers.
+ * is paged - the editor's Visual pane, a songbook - it is laid out as a plain column, without dividers.
  *
  * The [SectionGrid] is decided for the width the layout settles at ([extraWidth]), the columns themselves are laid
  * out in the width that is available right now, so that a layout that is still being resized keeps its sections

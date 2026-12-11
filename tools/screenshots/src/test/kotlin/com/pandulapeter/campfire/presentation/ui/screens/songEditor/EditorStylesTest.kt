@@ -35,7 +35,6 @@ import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
-import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -51,9 +50,8 @@ import kotlin.test.assertTrue
 /**
  * The song's styles in the editor: the Visual pane shows no card of the song (its tempo and time signature are among
  * the Song defaults of the sheet the editor's title opens, edited nowhere else) and the song's style whole from the start, its style
- * pill opening its style sheet, the swing in it; the Preview plays the song's
- * backing from a section's heading as song details does, and closing the editor stops it; a part's play button on the
- * Visual pane plays the song from it, and picking Text stops it.
+ * pill opening its style sheet, the swing in it; a part's play button on the Visual pane plays the song from it, plays
+ * on into Text, and stops as the editor closes.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorStylesTest {
@@ -78,11 +76,11 @@ internal class EditorStylesTest {
     }
 
     @Test
-    fun `the preview plays the song’s backing from a section and closing the editor stops it`() = runAppTest(
+    fun `the backing played from a part on the Visual pane stops as the editor closes`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
-        tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         val play = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(play)[0].performScrollTo().performClick()

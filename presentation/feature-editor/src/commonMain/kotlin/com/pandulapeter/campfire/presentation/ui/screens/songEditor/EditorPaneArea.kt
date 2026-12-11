@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.Edit
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The song editor's [panes], the one shown ([EditorPaneLayout]: the [editor]'s field, the [preview], or the Visual pane,
+ * The song editor's [panes], the one shown ([EditorPaneLayout]: the [editor]'s field or the Visual pane,
  * [EditorBackingPage], once there is a [backing]), and over them all the backing's one play and stop ([EditorPlayFab]),
  * which stays put as they change places rather than leaving and arriving with each.
  */
@@ -34,7 +34,6 @@ internal fun EditorPaneArea(
     modifier: Modifier = Modifier,
     panes: EditorPanes,
     editor: @Composable (Modifier) -> Unit,
-    preview: @Composable (Modifier) -> Unit,
     backing: EditorBacking?,
     text: State<String>,
     userPreferences: StateFlow<UserPreferences?>,
@@ -42,7 +41,7 @@ internal fun EditorPaneArea(
     isBackingShown: Boolean,
     onEditOnText: (line: Int) -> Unit,
 ) = Box(modifier = modifier) {
-    EditorPaneLayout(modifier = Modifier.fillMaxSize(), panes = panes, editor = editor, preview = preview) { paneModifier ->
+    EditorPaneLayout(modifier = Modifier.fillMaxSize(), panes = panes, editor = editor) { paneModifier ->
         if (backing != null) {
             EditorBackingPage(
                 modifier = paneModifier,

@@ -264,7 +264,7 @@ internal class TimingStretches(val starts: IntArray, val timingSections: List<In
  * The stretches of [sections]: 0, and every change some line of the song comes before, each of which starts a page and is
  * in force from its own section. A change written before the song's first line - inside an opening `{start_of_verse}`,
  * or under a comment above it - starts none, since its stretch would hold none of the song's lines: it stands in place
- * on the first page, as it does in the preview and the PDF, and is in force from section 0, so the click plays it from
+ * on the first page, as it does in the PDF, and is in force from section 0, so the click plays it from
  * the song's first page.
  */
 internal fun timingStretchesOf(sections: List<RenderSection>): TimingStretches {

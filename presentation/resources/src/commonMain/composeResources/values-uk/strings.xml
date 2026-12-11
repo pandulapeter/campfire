@@ -1237,7 +1237,6 @@
     <string name="scale_aliases_diminished">Октатонічний</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_preview">Перегляд</string>
     <string name="song_editor_undo">Скасувати дію</string>
     <string name="song_editor_redo">Повторити дію</string>
     <string name="song_editor_shortcuts">Комбінації клавіш</string>

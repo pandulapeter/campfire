@@ -105,12 +105,11 @@ internal fun LoadedSongEditor(
     // switch.
     val fieldScrollState = rememberScrollState()
     val fieldHorizontalScrollState = rememberScrollState()
-    val previewScrollState = rememberScrollState()
     LaunchedEffect(editorField) {
         if (editorField.isDraftLost) editorSession.onEditorDraftLost()
     }
     // The text as one string, copied once per edit and shared by everything that follows it: the draft, the summary
-    // in the bar, the toolbar and the preview would otherwise each copy and scan the whole song on every keystroke.
+    // in the bar, the toolbar and the Visual pane would otherwise each copy and scan the whole song on every keystroke.
     val text = remember(textFieldState) { derivedStateOf { textFieldState.text.toString() } }
     val textDirection = rememberEditorTextDirection(text)
     val notation = editorSession.editorNotation
@@ -146,12 +145,11 @@ internal fun LoadedSongEditor(
     // or the Tempo sheet's offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
     var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.addsBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
     val isBackingShown = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
-    // The matches are found in the field and shown there, so a search started over the preview brings the field back.
+    // The matches are found in the field and shown there, so a search started over the Visual pane brings the field back.
     val onOpenSearch = { mode: EditorSearchMode ->
         if (!panes.isFieldShown) panes = EditorPanes.EDIT
         search.open(mode)
     }
-    val fontScale = userPreferences?.fontScale ?: UserPreferences.DEFAULT_FONT_SCALE
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val onTransposed = rememberTextTransposition(textFieldState, songRenderer, chordSpelling.accidentals, notation)
     val keyboard = rememberEditorKeyboard()
@@ -161,7 +159,7 @@ internal fun LoadedSongEditor(
     val isControlRowHidden by keyboard.isControlRowHiddenState
     CompactKeyboardEffect(isEnabled = isTypingInShortWindow && LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT)
     var isToolbarExpanded by rememberSaveable { mutableStateOf(!isSmallScreen) }
-    // Nothing below can act on a preview, so the insertions leave with the field they write into.
+    // Nothing on the Visual pane takes an insertion, so the insertions leave with the field they write into.
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
     val focus = rememberEditorFocus(panes, editorField)
@@ -240,7 +238,7 @@ internal fun LoadedSongEditor(
                         onPanesSelected = { picked ->
                             println("Editor pane picked: ${picked.name.lowercase()}")
                             panes = picked
-                            if (picked != EditorPanes.PREVIEW) onEditorPicked(picked == EditorPanes.VISUAL)
+                            onEditorPicked(picked == EditorPanes.VISUAL)
                         },
                         isToolbarExpanded = isToolbarExpanded,
                         isToolbarToggleLabeled = windowSize != WindowSize.COMPACT,
@@ -278,27 +276,12 @@ internal fun LoadedSongEditor(
                 backing = backing?.takeIf { isBackingShown },
             )
         }
-        val preview: @Composable (Modifier) -> Unit = { paneModifier ->
-            SongPreview(
-                modifier = paneModifier,
-                userPreferencesFlow = userPreferencesFlow,
-                songRenderer = songRenderer,
-                editorSession = editorSession,
-                text = text,
-                scrollState = previewScrollState,
-                fontScale = fontScale,
-                chordSpelling = chordSpelling,
-                contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-                backing = backing?.takeIf { isBackingShown },
-            )
-        }
         // The panes take what the bar and the toggle above them leave, not the whole window: a Column measures a child that
         // weighs nothing against an unbounded height, and a long song then lays the field out past the window's bottom edge.
         EditorPaneArea(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             panes = panes,
             editor = editor,
-            preview = preview,
             backing = backing,
             text = text,
             userPreferences = userPreferencesFlow,

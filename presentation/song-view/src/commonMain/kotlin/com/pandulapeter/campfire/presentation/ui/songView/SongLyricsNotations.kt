@@ -34,8 +34,8 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalFallbackFontGenerati
  * for the widest ([MAX_COLUMN_WIDTH]), each SVG unit as large as the text size makes it. Its
  * words are laid out in the lyrics' typeface at the sizes abc2svg asks for, so the style they start from is not scaled.
  *
- * @param hasPartChoices Whether a score is engraved one part at a time; not in the editor's preview, which is there to
- * show what is being written.
+ * @param hasPartChoices Whether a score is engraved one part at a time; not on the editor's Visual pane, which is there
+ * to show what is being written.
  */
 @Composable
 internal fun rememberSongLyricsNotations(

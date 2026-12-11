@@ -24,7 +24,7 @@ class TabPlayersTest {
 
     @Test
     fun `a staff that names nothing is in the standard tuning of the player’s instrument where that has as many strings`() {
-        val ukulele = tabPlayerOf(Instrument.UKULELE, InstrumentTuning.UKULELE_LOW_G, ChordNotation.STANDARD, isMoved = true)
+        val ukulele = tabPlayerOf(Instrument.UKULELE, InstrumentTuning.UKULELE_LOW_G, ChordNotation.STANDARD)
 
         assertEquals(InstrumentTuning.UKULELE.strings, ukulele.assumedTuning(unnamed(4), null)?.strings)
         assertEquals("ukulele", ukulele.assumedTuning(unnamed(4), null)?.instrument)
@@ -32,16 +32,16 @@ class TabPlayersTest {
 
     @Test
     fun `a staff that names nothing is a bass’s of four or five strings and a guitar’s of six to eight elsewhere`() {
-        val ukulele = tabPlayerOf(Instrument.UKULELE, InstrumentTuning.UKULELE, ChordNotation.STANDARD, isMoved = true)
+        val ukulele = tabPlayerOf(Instrument.UKULELE, InstrumentTuning.UKULELE, ChordNotation.STANDARD)
 
         assertEquals(listOf("bass_five_string", "guitar", "guitar_seven_string", "guitar_eight_string"), (5..8).map { ukulele.assumedTuning(unnamed(it), null)?.instrument })
-        assertEquals("bass", tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD, isMoved = true).assumedTuning(unnamed(4), null)?.instrument)
+        assertEquals("bass", tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD).assumedTuning(unnamed(4), null)?.instrument)
         assertNull(ukulele.assumedTuning(unnamed(3), null))
     }
 
     @Test
     fun `a tab’s selector names the instrument it is in the standard tuning of`() {
-        val guitar = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD, isMoved = true)
+        val guitar = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD)
 
         assertEquals(InstrumentTuning.MANDOLIN.strings, guitar.assumedTuning(unnamed(4), "mandolin")?.strings)
         assertEquals("bass", guitar.assumedTuning(unnamed(4), "ukulele_baritone")?.instrument)
@@ -49,8 +49,8 @@ class TabPlayersTest {
 
     @Test
     fun `a staff that names its strings is of the instrument whose open strings sound them`() {
-        val guitar = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD, isMoved = true)
-        val bass = tabPlayerOf(Instrument.BASS, InstrumentTuning.BASS, ChordNotation.STANDARD, isMoved = true)
+        val guitar = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD)
+        val bass = tabPlayerOf(Instrument.BASS, InstrumentTuning.BASS, ChordNotation.STANDARD)
 
         assertEquals("ukulele", guitar.assumedTuning(pitchClasses(InstrumentTuning.UKULELE), null)?.instrument)
         assertEquals("mandolin", guitar.assumedTuning(pitchClasses(InstrumentTuning.MANDOLIN), null)?.instrument)
@@ -62,7 +62,7 @@ class TabPlayersTest {
 
     @Test
     fun `a twelve-string guitar is a guitar to the tabs`() {
-        val twelveString = tabPlayerOf(Instrument.GUITAR_TWELVE_STRING, InstrumentTuning.GUITAR_DROP_D, ChordNotation.STANDARD, isMoved = true)
+        val twelveString = tabPlayerOf(Instrument.GUITAR_TWELVE_STRING, InstrumentTuning.GUITAR_DROP_D, ChordNotation.STANDARD)
 
         assertEquals(listOf("guitar_twelve_string", "guitar"), twelveString.selectors)
         assertEquals("guitar", twelveString.tuning?.instrument)
@@ -71,21 +71,18 @@ class TabPlayersTest {
 
     @Test
     fun `only an instrument a tab cannot be played on hides the tabs`() {
-        assertTrue(tabPlayerOf(Instrument.KEYBOARD, null, ChordNotation.STANDARD, isMoved = true).hidesTabs)
-        assertTrue(tabPlayerOf(Instrument.VIOLIN, InstrumentTuning.VIOLIN, ChordNotation.STANDARD, isMoved = true).hidesTabs)
-        assertFalse(tabPlayerOf(Instrument.OTHER, null, ChordNotation.STANDARD, isMoved = true).hidesTabs)
-        assertFalse(tabPlayerOf(Instrument.KEYBOARD, null, ChordNotation.STANDARD, isMoved = false).hidesTabs)
+        assertTrue(tabPlayerOf(Instrument.KEYBOARD, null, ChordNotation.STANDARD).hidesTabs)
+        assertTrue(tabPlayerOf(Instrument.VIOLIN, InstrumentTuning.VIOLIN, ChordNotation.STANDARD).hidesTabs)
+        assertFalse(tabPlayerOf(Instrument.OTHER, null, ChordNotation.STANDARD).hidesTabs)
     }
 
     @Test
-    fun `a tab is moved for nobody where it is only shown as written`() {
-        assertNull(tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_D, ChordNotation.STANDARD, isMoved = false).tuning)
-        assertNull(tabPlayerOf(Instrument.OTHER, null, ChordNotation.STANDARD, isMoved = true).tuning)
-    }
+    fun `a tab is moved for nobody where the player plays no fretted instrument`() =
+        assertNull(tabPlayerOf(Instrument.OTHER, null, ChordNotation.STANDARD).tuning)
 
     @Test
     fun `strings are named in the reader’s notation`() {
-        assertEquals("H", tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.GERMAN, isMoved = true).stringName(59))
+        assertEquals("H", tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.GERMAN).stringName(59))
     }
 
     @Test
@@ -138,22 +135,13 @@ class TabPlayersTest {
 
     @Test
     fun `sheet music’s tabs are fretted on the player’s strings above the capo and named in their notation`() {
-        val tablature = TabReading(player = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_D, ChordNotation.LATIN, isMoved = true), labels = noticeLabels, selects = true)
+        val tablature = TabReading(player = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_D, ChordNotation.LATIN), labels = noticeLabels)
             .abcTablature(capo = 2)
 
         assertEquals(InstrumentTuning.GUITAR_DROP_D.strings, tablature.tuning)
         assertEquals(2, tablature.capo)
         assertEquals("Do", tablature.noteNames[0])
         assertEquals("Re", tablature.noteNames[2])
-    }
-
-    @Test
-    fun `sheet music’s tabs keep their own strings where nothing is moved`() {
-        val tablature = TabReading(player = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_D, ChordNotation.STANDARD, isMoved = false), labels = noticeLabels, selects = false)
-            .abcTablature(capo = 0)
-
-        assertNull(tablature.tuning)
-        assertEquals("E", tablature.noteNames[4])
     }
 
     @Test
@@ -178,13 +166,12 @@ class TabPlayersTest {
 
     @Test
     fun `the readings of one reader on two opens are equal`() {
-        fun reading(tuning: InstrumentTuning, isMoved: Boolean) =
-            TabReading(player = tabPlayerOf(Instrument.GUITAR, tuning, ChordNotation.STANDARD, isMoved = isMoved), labels = noticeLabels.copy(), selects = isMoved)
+        fun reading(tuning: InstrumentTuning) =
+            TabReading(player = tabPlayerOf(Instrument.GUITAR, tuning, ChordNotation.STANDARD), labels = noticeLabels.copy())
 
-        val reading = reading(InstrumentTuning.GUITAR, isMoved = true)
-        assertEquals(reading, reading(InstrumentTuning.GUITAR, isMoved = true))
-        assertEquals(reading.hashCode(), reading(InstrumentTuning.GUITAR, isMoved = true).hashCode())
-        assertNotEquals(reading, reading(InstrumentTuning.GUITAR_DROP_D, isMoved = true))
-        assertNotEquals(reading, reading(InstrumentTuning.GUITAR, isMoved = false))
+        val reading = reading(InstrumentTuning.GUITAR)
+        assertEquals(reading, reading(InstrumentTuning.GUITAR))
+        assertEquals(reading.hashCode(), reading(InstrumentTuning.GUITAR).hashCode())
+        assertNotEquals(reading, reading(InstrumentTuning.GUITAR_DROP_D))
     }
 }

@@ -137,7 +137,7 @@ internal class BackingFollower(private val backing: GridBacking) {
 
 /**
  * The page's [BackingFollower], provided around its sections where the song drawn has a backing ([LocalGridBacking]): song
- * details' and the preview's, and the song editor's Visual pane's.
+ * details', and the song editor's Visual pane's.
  */
 internal val LocalBackingFollower = staticCompositionLocalOf<BackingFollower?> { null }
 

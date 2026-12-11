@@ -83,7 +83,7 @@ another preference takes what it adds:
 
 - **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo.
 - **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): disabled
-  while chords are off; takes a song's diagrams (the dock's, the preview's and the PDF's Chords section), the dock's
+  while chords are off; takes a song's diagrams (the dock's and the PDF's Chords section), the dock's
   instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen
   shapes kept.
 - **Chord degrees** (`areChordDegreesEnabled`): off by default, since numerals a reader never asked for look like the
@@ -91,7 +91,7 @@ another preference takes what it adds:
   which needs the Scales and Chords tabs); takes the degree over each diagram's name, in the PDF too, and the scale
   sheet's numerals.
 - **Scale suggestions** (`areScaleSuggestionsEnabled`): disabled with the chords off (read off them); takes the dock's
-  scale chips (the preview's Scales section) and the chord sheets' scales.
+  scale chips and the chord sheets' scales.
 - **Chord names with a capo** (`chordNames`, after the accidentals): shapes fingered above the capo (default) or what
   sounds (`ui/playing`); disabled with their chords off and on the keyboard, which always reads what sounds, as its
   description says. Asked once, over the first song a capo matters on, never with the layout question.

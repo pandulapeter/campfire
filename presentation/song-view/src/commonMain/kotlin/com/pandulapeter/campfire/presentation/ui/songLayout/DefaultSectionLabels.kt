@@ -120,6 +120,6 @@ internal fun ChordProBlock.ChorusRecall.header(defaultLabels: DefaultSectionLabe
  * The header of a section the file gives no name and that has none of its own kind to fall back on — a paragraph of
  * lyrics, which is what a song pasted in as plain text with blank lines between its verses is made of, or the rest
  * of a section a chorus recall cut in two: a pill with nothing in it but the chevron that folds it, so that every
- * part of a song folds, and an empty one of the same size where nothing folds (the editor's preview).
+ * part of a song folds, and an empty one of the same size where nothing folds.
  */
 internal const val UNNAMED_SECTION_HEADER = ""

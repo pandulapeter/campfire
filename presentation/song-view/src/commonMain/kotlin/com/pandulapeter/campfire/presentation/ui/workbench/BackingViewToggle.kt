@@ -101,7 +101,7 @@ internal fun BackingViewToggle(
 }
 
 /**
- * A segment's name where [isLabeled], as the song editor's Text / Visual / Preview choice shows its panes, else its icon,
+ * A segment's name where [isLabeled], as the song editor's Text / Visual choice shows its panes, else its icon,
  * named to a screen reader; the one fades into the other as the segment's width changes.
  */
 @Composable

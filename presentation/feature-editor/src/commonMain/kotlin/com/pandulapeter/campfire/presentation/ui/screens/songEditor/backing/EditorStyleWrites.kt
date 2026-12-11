@@ -31,8 +31,7 @@ import kotlinx.coroutines.launch
  * closes, through the Visual pane's draft ([session]) into the field as the stretch that changed, one undo step each, as
  * every Visual edit is; only Save writes the file.
  *
- * @param isHeard Whether the Visual pane is shown, so that its backing hears a write from the next beat; the Preview's
- * player is song details' and plays the file as it was started.
+ * @param isHeard Whether the Visual pane is shown, so that its backing hears a write from the next beat.
  */
 internal class EditorStyleWrites(
     private val textFieldState: TextFieldState,
@@ -79,7 +78,7 @@ internal class EditorStyleWrites(
     /**
      * Writes what [change] makes of the draft's text as the Visual pane's own edit, which closes none of its open sheets
      * as a change from outside would (`rememberOpenedLyricSheets`). The draft first follows the field, which typing on
-     * Text or the Preview's sheets may have moved on while the pane was not shown.
+     * Text may have moved on while the pane was not shown.
      */
     private fun write(change: (String) -> String) {
         session.follow(field.draftTextOf(textFieldState.text.toString()), isHistoryMove = false)

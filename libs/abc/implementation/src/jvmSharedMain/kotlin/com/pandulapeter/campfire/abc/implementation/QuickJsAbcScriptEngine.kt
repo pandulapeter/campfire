@@ -51,7 +51,7 @@ internal class QuickJsAbcScriptEngine(
             engine.evaluate<String?>("campfireRender()", "render.js") ?: error("abc2svg returned no text")
         } catch (exception: CancellationException) {
             // quickjs-kt interrupts a cancelled render as it does one past its time, and the context renders the next
-            // tune after it. The editor's preview cancels a render on every keystroke, so the engine is kept here.
+            // tune after it. The song editor cancels a render on every keystroke, so the engine is kept here.
             throw exception
         } catch (throwable: Throwable) {
             // A context that ran out of memory fails every later evaluation, or answers null instead of throwing, and

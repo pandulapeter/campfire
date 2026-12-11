@@ -14,8 +14,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 
 /**
  * What a song's Scales section needs beyond the song, null where the section is off (the Scales or the Scale
- * suggestions switch, or the chords): what its chips do. Song details draws them in its dock, the editor's preview as
- * the section.
+ * suggestions switch, or the chords): what its chips do. Song details draws them in its dock.
  *
  * @param onScaleClicked Opens the sheet of a scale, by its id, the note it is played on in the standard notation, and
  *   [capo]. Offered in read only mode too: the sheet changes nothing.

@@ -143,7 +143,6 @@ internal fun chordCellAt(
 
 /**
  * The most slots a Chords section is cut into: one per chord the song details screen ever lists ([MAX_SONG_CHORDS]),
- * so that every row it can wrap into is a slot of its own and the last one never holds more than one row there. Only
- * the editor's preview, whose definitions are not bounded, has more cells, and it is never cut.
+ * so that every row it can wrap into is a slot of its own and the last one never holds more than one row there.
  */
 internal const val MAX_CHORD_SLOTS = MAX_SONG_CHORDS

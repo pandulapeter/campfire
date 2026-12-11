@@ -45,8 +45,8 @@ import org.jetbrains.compose.resources.painterResource
  * A card in [com.pandulapeter.campfire.presentation.ui.components.WarningCard]'s colors and shape, so it stands apart
  * from the bar and the field, edged like the field's text. Its height is one button row, since a pasted song opens with
  * the keyboard up; [isCompact] (typing in a short window) takes the gaps around it too. Under the toolbar, whose own
- * bottom padding already matches the gap below the card and the preview's top padding together, [isUnderToolbar] takes
- * the gap above it, so the card sits as far from the buttons as from the preview's first card.
+ * bottom padding already matches the gap below the card, [isUnderToolbar] takes the gap above it, so the card sits as far
+ * from the buttons as from the pane under it.
  */
 @Composable
 internal fun ColumnScope.WholePageBanner(

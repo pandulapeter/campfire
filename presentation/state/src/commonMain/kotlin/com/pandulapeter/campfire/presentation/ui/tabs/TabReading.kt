@@ -29,13 +29,11 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuni
 /**
  * How the tabs of a song are shown to one reader: the [player] they are chosen for and moved to, and the [labels] what
  * was done to them is said in. The [player] also picks the notation written for an instrument (`{start_of_abc-piano}`).
- * Where [selects] is false (the editor's preview) every tab and tune written for an instrument is shown, since the
- * preview shows the song as it is written.
  *
  * Equal to another of the same reader ([tabPlayerOf] hands back the same [player] for one), so a song's model built on an
  * earlier open is found again by its inputs.
  */
-data class TabReading(val player: TabPlayer, val labels: TabNoticeLabels, val selects: Boolean)
+data class TabReading(val player: TabPlayer, val labels: TabNoticeLabels)
 
 /**
  * The [TabReading] of the reader [preferences] describe, null until they are read. The same one is given back for as
@@ -43,20 +41,19 @@ data class TabReading(val player: TabPlayer, val labels: TabNoticeLabels, val se
  * moved again whenever it changes.
  */
 @Composable
-fun rememberTabReading(preferences: UserPreferences?, isMoved: Boolean = true): TabReading? {
+fun rememberTabReading(preferences: UserPreferences?): TabReading? {
     val labels = rememberTabNoticeLabels()
     preferences ?: return null
     val instrument = preferences.instrument
     val tuning = preferences.instrumentTuning
     val notation = preferences.chordSpelling.notation.toChordNotation()
-    return remember(instrument, tuning, notation, labels, isMoved) { tabReadingOf(preferences = preferences, labels = labels, isMoved = isMoved) }
+    return remember(instrument, tuning, notation, labels) { tabReadingOf(preferences = preferences, labels = labels) }
 }
 
 /** The [TabReading] of the reader [preferences] describe, telling what was done to the tabs in [labels]. */
-fun tabReadingOf(preferences: UserPreferences, labels: TabNoticeLabels, isMoved: Boolean) = TabReading(
-    player = tabPlayerOf(preferences.instrument, preferences.instrumentTuning, preferences.chordSpelling.notation.toChordNotation(), isMoved),
+fun tabReadingOf(preferences: UserPreferences, labels: TabNoticeLabels) = TabReading(
+    player = tabPlayerOf(preferences.instrument, preferences.instrumentTuning, preferences.chordSpelling.notation.toChordNotation()),
     labels = labels,
-    selects = isMoved,
 )
 
 /** The [TabNoticeLabels] in the app's language. */

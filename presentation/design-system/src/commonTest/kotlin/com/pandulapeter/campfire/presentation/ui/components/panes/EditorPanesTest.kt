@@ -18,10 +18,12 @@ class EditorPanesTest {
     @Test
     fun `saved panes restore without enum reflection`() {
         assertEquals(EditorPanes.EDIT, EditorPanes.Saver.restore("EDIT"))
-        assertEquals(EditorPanes.PREVIEW, EditorPanes.Saver.restore("PREVIEW"))
         assertEquals(EditorPanes.VISUAL, EditorPanes.Saver.restore("VISUAL"))
     }
 
     @Test
-    fun `an obsolete saved pane starts fresh`() = assertNull(EditorPanes.Saver.restore("SPLIT"))
+    fun `an obsolete saved pane starts fresh`() {
+        assertNull(EditorPanes.Saver.restore("SPLIT"))
+        assertNull(EditorPanes.Saver.restore("PREVIEW"))
+    }
 }

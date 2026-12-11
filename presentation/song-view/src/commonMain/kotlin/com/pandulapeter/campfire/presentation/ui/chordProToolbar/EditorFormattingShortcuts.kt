@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 
 /**
  * Answers Ctrl / Cmd + B, I, and U with [onToggle] and the style they stand for everywhere, while [isEnabled] (the
- * field is shown, so that a key pressed over the preview alone never edits text nobody sees). Like
+ * field is shown, so that a key pressed over the Visual pane never edits text nobody sees). Like
  * `editorSearchShortcuts` it hears the key only along the focus path and not with Alt held, since AltGr arrives as
  * Ctrl + Alt on Windows and the web and types a character with these keys on some layouts, and takes the key-up too, so
  * that nothing under this sees half a shortcut. On the web the browser's own bookmarks, page info, and page source are

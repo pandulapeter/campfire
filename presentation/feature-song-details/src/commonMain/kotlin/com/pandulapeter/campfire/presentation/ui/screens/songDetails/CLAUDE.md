@@ -75,7 +75,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   capo the shapes', the subtitle the sounding one). No tempo (the dock says it) and no duration.
 - **A file with no `{key}` is named by the key its chords are in** (`inferredKeyOf`), shown and moved as a written key
   is everywhere (bar, key chip, Transposition control, numbering, the dock's chords and scales, chord shape sheet,
-  editor preview, PDF). It is worked out off the main thread as the text is read, before handing it on, and kept by file
+  the editor's Visual pane, PDF). It is worked out off the main thread as the text is read, before handing it on, and kept by file
   name for the view model's life: a song reopened names it on its first frame; one never read gets it with its lyrics,
   crossfading in. The list cards never parse a file, so they name only a written key.
 - **The title opens the About the song sheet on every tap**, a chevron after it wherever the sheet is offered (never in
@@ -144,7 +144,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 ## A song's backing
 
 With Backing tracks on, never in an import preview (`RememberSongBackingControls.kt`, over `:presentation:song-view`'s
-`ui/songBacking`, which the song editor's Preview and Visual pane share): each page's grids, and its lyric sections sung
+`ui/songBacking`, which the song editor's Visual pane shares): each page's grids, and its lyric sections sung
 over one, play the song's backing (`ui/songView`, `ui/backing`); the pager resting on another song stops it. Song
 details only plays a song's styles: they are picked and edited on the song editor's Visual pane alone
 (`ui/songBacking`).

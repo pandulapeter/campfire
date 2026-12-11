@@ -11,7 +11,7 @@
 
 # :presentation — ui/songView
 
-The song renderer, drawn by song details and the editor's preview; `model/` builds what it draws, `grid/` places it.
+The song renderer, drawn by song details and in pieces by the editor's Visual pane (`ui/visual`); `model/` builds what it draws, `grid/` places it.
 
 ### Rendering
 
@@ -61,7 +61,7 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   beats (`gridLineDescription`), never bar characters. A drawn bar is the heard one with the same grid environment,
   line, and bar index (`:libs:chordpro`'s `grid/`).
 - A paragraph holding only one tab or grid run is headed "Tab" / "Grid" (screen and PDF).
-- **A grid's backing** (song details and the editor's Preview, `LocalGridBacking`): a grid heading that plays a chord
+- **A grid's backing** (song details, `LocalGridBacking`): a grid heading that plays a chord
   has a play chip after it, as tall as the heading (`GridBackingControls`, read only mode naming an unlabelled grid
   chevron-less to hold it; no style chip: a part's style is picked on the editor's Visual pane alone, whose heads add
   it, `GridBacking.onStyleSelected`), and the bar heard is lit, read only by the line's drawing (`GridBarProgress`): a
@@ -99,7 +99,7 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   (`model.SungLine`). The rows say where each grid line (`SongRows.gridLines`, a recalled chorus's first place) and each
   sung line is drawn (`sungLines`, every play's place), so the page follows the line heard (`BackingHeardLine`,
   `SongRows.pieceOf`).
-- **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the preview, the PDF), and a section of
+- **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the PDF), and a section of
   nothing else goes with its heading; the backing reads it from the song as built.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is
   placed right before it is decoded; it is fitted to `LocalSongImageRoom`, the page's room less a row gap (a rest shows
@@ -108,7 +108,7 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 
 ### The first, Chords, and Scales sections
 
-- Only where `SongLyrics.showsPlayingSections` (the editor's preview); song details draws what they hold in its dock
+- Only where `SongLyrics.showsPlayingSections`, which song details and the editor's Visual pane leave off; song details draws what they hold in its dock
   (`screens/songDetails/dock`), so a song there starts at its first line. None of them folds.
 
 ### The Scales section
@@ -128,7 +128,7 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   `UserPreferences.foldedSections`, the reader's: never in a setlist, an export, or sync; a rename carries it.
   Performance mode folds nothing (`presentation/CLAUDE.md`).
 - A plain paragraph, and the rest of a section a chorus recall cut, get a chevron-only pill, named for screen readers by
-  its first lyric. The preview folds nothing but draws that pill, so it lays out like details. A chorus has no pill and
+  its first lyric. Performance mode folds nothing but draws that pill, so it lays out alike. A chorus has no pill and
   folds from its whole title row.
 - **A tap or click on a header folds or unfolds it at once** (`FoldGestures`), and so does a right click, with no menu
   between; on song details the header keeps that tap, so it never steps the song (everywhere else on the song does).
@@ -147,11 +147,11 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   second press miss.
 - A song scrolling by itself is an unmeasured single column cut a chunk a line, so its rows name every line
   (`screens/songDetails/autoScroll`); a staff system plays two bars a line, a tune's title none.
-- The preview and a songbook (over `MAX_CUT_SECTION_COUNT` sections) keep a plain unmeasured single column, neither cut
-  nor narrowed: the search would rerun every pinch frame, and typing would move pieces. They show tempo and time changes
+- The editor's Visual pane and a songbook (over `MAX_CUT_SECTION_COUNT` sections) keep a plain unmeasured single column,
+  neither cut nor narrowed: the search would rerun every pinch frame, and typing would move pieces. They show tempo and time changes
   as lines.
 - **Every row shorter than the screen is followed by space down to its bottom**, so a rest shows one row; only where the
-  song scrolls anyway, never in the preview.
+  song scrolls anyway, never on the editor's Visual pane.
 - **A strip** (turned by column, `grid/`) is laid out as wide as its columns and scrolls sideways: the scroll gives it
   no width, so it is handed the viewport's (`viewportWidth`). Its rows are its column starts from the song's start edge
   (`SongRows.isAcross`).

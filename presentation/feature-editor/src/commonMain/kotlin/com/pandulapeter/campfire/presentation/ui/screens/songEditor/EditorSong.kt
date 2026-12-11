@@ -16,8 +16,8 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.normalizedTags
 
 /**
- * The song as the text being typed describes it, which is what the metadata dialogs of the preview's card and the cover
- * art sheet of the editor's menu are opened on: the library's entry describes the file, which the text may already
+ * The song as the text being typed describes it, which is what the About the song sheet and the cover art sheet of the
+ * editor's menu are opened on: the library's entry describes the file, which the text may already
  * have moved away from.
  *
  * @param untitledTitle The title of a text that declares none.

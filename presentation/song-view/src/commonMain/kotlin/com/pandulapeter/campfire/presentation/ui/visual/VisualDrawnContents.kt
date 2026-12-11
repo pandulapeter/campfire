@@ -33,7 +33,7 @@ internal val LocalVisualDrawnContents = compositionLocalOf<VisualDrawnContents?>
 @Composable
 internal fun rememberVisualDrawnContents(text: String, parts: List<SongPart>, title: String?): VisualDrawnContents? {
     val drawing = LocalVisualContentDrawing.current ?: return null
-    val selectors = drawing.tabs?.takeIf { it.selects }?.player?.selectors
+    val selectors = drawing.tabs?.player?.selectors
     return remember(text, parts, title, selectors) { visualDrawnContentsOf(text, parts.map { it.songBlock }, title, selectors) }
 }
 

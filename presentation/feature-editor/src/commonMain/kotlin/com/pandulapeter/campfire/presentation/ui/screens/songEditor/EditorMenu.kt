@@ -37,10 +37,10 @@ import org.jetbrains.compose.resources.painterResource
  * the song details screen uses: first Find and Find and replace, the two that come out of the menu as buttons of their
  * own where the bar has the room for them (as wide as the caller lets the menu be, see [editorMenuMaxWidth]), then the
  * About the song sheet over the text being typed — in every pane, so that the song's details are a tap away also while
- * the preview's card that edits them is out of sight — then prettifying, the ChordPro reference, the one place that
+ * the header lines that hold them are out of sight — then prettifying, the ChordPro reference, the one place that
  * explains every directive the Shortcuts write (a `{define}` above all, which is not something to guess the shape of),
  * the Preferences where the backing tracks are on ([onOpenPreferences], opened on the Backing page: its count-in and
- * mixer are what the Visual pane and the Preview play by), and the revert. Those stay in the menu however much room the
+ * mixer are what the Visual pane plays by), and the revert. Those stay in the menu however much room the
  * bar has ([ActionsMenuItem.isAlwaysInMenu]), since throwing away everything typed since the last save is not something to end
  * up in by mistapping the button next to Save.
  */

@@ -1189,7 +1189,6 @@
     <string name="scale_aliases_diminished">Octatónica</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_preview">Vista previa</string>
     <string name="song_editor_undo">Deshacer</string>
     <string name="song_editor_redo">Rehacer</string>
     <string name="song_editor_shortcuts">Atajos</string>

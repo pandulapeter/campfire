@@ -23,7 +23,6 @@ fun EditorPaneLayout(
     modifier: Modifier = Modifier,
     panes: EditorPanes,
     editor: @Composable (Modifier) -> Unit,
-    preview: @Composable (Modifier) -> Unit,
     visual: @Composable (Modifier) -> Unit,
 ) = AnimatedContent(
     modifier = modifier,
@@ -32,7 +31,6 @@ fun EditorPaneLayout(
 ) { shown ->
     when (shown) {
         EditorPanes.EDIT -> editor(Modifier.fillMaxSize())
-        EditorPanes.PREVIEW -> preview(Modifier.fillMaxSize())
         EditorPanes.VISUAL -> visual(Modifier.fillMaxSize())
     }
 }

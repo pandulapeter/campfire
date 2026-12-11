@@ -10,7 +10,7 @@
 # :presentation:feature-editor
 
 The song editor (`ui/screens/songEditor`): its bar and control row over `:presentation:song-view`'s text field
-(`ui/chordProField`), Shortcuts rows (`ui/chordProToolbar`), and search (`ui/chordProSearch`), the preview, and the
+(`ui/chordProField`), Shortcuts rows (`ui/chordProToolbar`), and search (`ui/chordProSearch`), the Visual pane, and the
 pictures and attachments it adds. The editor's session (its draft, kept against process death, and Save) is
 `:presentation:state`'s `ui/state/editor`; the screen's rules are in `ui/screens/songEditor/CLAUDE.md` and the packages
 under it.

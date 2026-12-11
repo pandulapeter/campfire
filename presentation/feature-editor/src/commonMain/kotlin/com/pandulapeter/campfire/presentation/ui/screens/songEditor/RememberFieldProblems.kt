@@ -32,10 +32,10 @@ import kotlinx.coroutines.flow.collectLatest
  * backing lines and grids off the main thread (a song's chords over its lyrics are never checked), and where something
  * renders notation the notation engine's complaints about the tunes are merged in.
  *
- * Each tune is engraved for its messages alone, apart from the preview, whose tunes are the reader's (a song title left
- * out, one part of a score): the positions reported have to be of the text as typed. The messages of the last tunes are
- * kept by their text, so an edit outside a tune engraves nothing again. It is remembered where the editor is, not in a
- * pane, which is composed afresh whenever Text, Preview, and Visual change places.
+ * Each tune is engraved for its messages alone, apart from the ones the Visual pane draws, which are the reader's (a song
+ * title left out, one part of a score): the positions reported have to be of the text as typed. The messages of the last
+ * tunes are kept by their text, so an edit outside a tune engraves nothing again. It is remembered where the editor is,
+ * not in a pane, which is composed afresh whenever Text and Visual change places.
  */
 @Composable
 internal fun rememberFieldProblems(text: State<String>): () -> FieldProblems? {

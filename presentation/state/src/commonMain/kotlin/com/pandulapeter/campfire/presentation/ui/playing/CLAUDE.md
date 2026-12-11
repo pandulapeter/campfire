@@ -71,6 +71,6 @@ The values a song is played with and where each is kept.
 
 - Of the overridden values, **only the time signature is written into the file** (`{time}`), and the click counts by it.
   The **Song defaults sheet** (only from About the song) edits the file's four values; empty means the default.
-- Chords off removes key and capo; metronome off removes tempo and time, everywhere but the editor's preview.
+- Chords off removes key and capo; metronome off removes tempo and time.
 - Card details after the artist are fixed per list (`SongCardOptions`): key and tempo on Songs, plus the duration on
   Setlists; the key goes with the chords switch and the tempo with the metronome's, nothing written.

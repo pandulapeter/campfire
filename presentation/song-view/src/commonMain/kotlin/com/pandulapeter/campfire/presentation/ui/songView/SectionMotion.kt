@@ -40,7 +40,7 @@ enum class SectionMotion {
     GLIDE,
 
     /**
-     * Every section is simply where the layout puts it, which is the editor's preview: it shows what is being typed rather
+     * Every section is simply where the layout puts it, which is the editor's Visual pane: it shows what is being typed rather
      * than narrating it, and every edit that changes a section's height would otherwise move every section below it.
      */
     NONE,

@@ -9,8 +9,7 @@
 -->
 # :presentation — ui/songBacking
 
-A song's backing played from its page (`SongBackingControls`, `rememberGridBacking`: song details and the song editor's
-Preview, which only play it) and the sheets its styles are picked and edited in (`SongStyleSheets`), which only the
+A song's backing played from its page (`SongBackingControls`, `rememberGridBacking`: song details, which only plays it) and the sheets its styles are picked and edited in (`SongStyleSheets`), which only the
 song editor's Visual pane opens (`LocalSongStyleOpener`, from a part's style chip, its Styles row, and a part's
 sheet), writing into the editor's field, one undo step each (`SongStyleWrites`, `EditorStyleWrites`); only Save writes
 the file. Nothing is named under the sheets' titles: the editor is about one song, named in its bar.

@@ -22,5 +22,4 @@
   adding backing to every section (`SongEditor.addsBacking`), one undo step; the editor's Save is the only write.
 - **The instrument is changed where its diagrams are**: the dock's instrument card, the Tuner, Chords, and Scales tabs,
   onboarding, and the Preferences' Chords page; neither the Playing sheet nor the tuner sheet has it.
-- The key chip, the dock, and the sheets are drawn at the interface's text size, never the song's; the editor's preview
-  shows the file's four values (Song defaults) in its About the song tiles.
+- The key chip, the dock, and the sheets are drawn at the interface's text size, never the song's.

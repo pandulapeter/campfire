@@ -28,12 +28,6 @@ class SongSpaceBackings(private val backStack: List<CampfireDestination>) {
     val onTop: Boolean?
         get() = (backStack.lastOrNull() as? CampfireDestination.SongDetails)?.let { hasBackingById[it.id] == true }
 
-    /**
-     * The song editor's Preview's play and stop while the Preview is shown with the Backing tracks on, which Space presses
-     * there as it does song details' backing.
-     */
-    var editorPreview: (() -> Unit)? = null
-
     /** Reported by the song details screen [destination] whenever the page it reads gains or loses a backing. */
     fun report(destination: CampfireDestination.SongDetails, hasBacking: Boolean) {
         val ids = backStack.mapNotNullTo(mutableSetOf()) { (it as? CampfireDestination.SongDetails)?.id }

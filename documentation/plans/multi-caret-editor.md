@@ -272,7 +272,7 @@ and per-caret paste with matching and different line counts.
 | Menu sheets (`EditOnRequest`), save respelling, file-follow      | Every caret mapped by `editedOffset` (`replaceAll`)         |
 | Revert                                                           | Collapse                                                    |
 | Find and Find and replace                                        | Opening either sheet collapses; its selection is one match |
-| Preview, Split, pane changes                                     | Carets kept (they live next to the `TextFieldState`)        |
+| Pane changes                                                     | Carets kept (they live next to the `TextFieldState`)        |
 | Undo, redo                                                       | Carets restored (step 9)                                    |
 | `leavesValueToType`, `TypingRequest`                             | The primary only                                            |
 

@@ -22,9 +22,6 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 /**
  * Who the tabs of a song are read by: the player of [instrument], tuned to [tuning], reading chords in [notation].
  *
- * Where [isMoved] is false (the editor's preview, which shows a song as it is written) the tabs are only named, a
- * staff that names no strings having the standard ones written in front of it, and nothing is moved or hidden.
- *
  * The same instance comes back for the same reader while it is among the last few asked for: a [TabPlayer] holds lambdas
  * and is compared by identity, and a [TabReading] built of it on another open of a song must equal the one before for
  * the song's model to be found again (`SongLyricsModelCache`). Main thread only, as every caller is (composition, and
@@ -34,9 +31,8 @@ internal fun tabPlayerOf(
     instrument: UserPreferences.Instrument,
     tuning: InstrumentTuning?,
     notation: ChordNotation,
-    isMoved: Boolean,
-): TabPlayer = TabPlayerKey(instrument, tuning, notation, isMoved).let { key ->
-    (tabPlayers.remove(key) ?: newTabPlayer(instrument, tuning, notation, isMoved)).also {
+): TabPlayer = TabPlayerKey(instrument, tuning, notation).let { key ->
+    (tabPlayers.remove(key) ?: newTabPlayer(instrument, tuning, notation)).also {
         tabPlayers[key] = it
         if (tabPlayers.size > MAX_KEPT_TAB_PLAYERS) tabPlayers.remove(tabPlayers.keys.first())
     }
@@ -46,7 +42,6 @@ private data class TabPlayerKey(
     val instrument: UserPreferences.Instrument,
     val tuning: InstrumentTuning?,
     val notation: ChordNotation,
-    val isMoved: Boolean,
 )
 
 /**
@@ -61,11 +56,10 @@ private fun newTabPlayer(
     instrument: UserPreferences.Instrument,
     tuning: InstrumentTuning?,
     notation: ChordNotation,
-    isMoved: Boolean,
 ) = TabPlayer(
     selectors = selectorsOf(instrument),
-    tuning = tuning?.takeIf { isMoved && instrument.hasFrets }?.let { TabTuning(instrument = instrument.tabInstrument, strings = it.strings) },
-    hidesTabs = isMoved && !instrument.hasFrets && instrument != UserPreferences.Instrument.OTHER,
+    tuning = tuning?.takeIf { instrument.hasFrets }?.let { TabTuning(instrument = instrument.tabInstrument, strings = it.strings) },
+    hidesTabs = !instrument.hasFrets && instrument != UserPreferences.Instrument.OTHER,
     assumedTuning = { notes, selector ->
         // A selector says who the tab is for, whatever its staff names; without one the names tell the instruments
         // with as many strings apart, where they are the open strings of one of them.

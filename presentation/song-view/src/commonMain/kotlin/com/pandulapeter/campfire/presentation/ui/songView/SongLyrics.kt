@@ -85,8 +85,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * squeezed into narrow columns).
  * @param foldedSections The keys of the sections, tabs and grids of this song the reader has folded away (see
  * [SongSectionContent]), which are saved per song, and [onFoldToggled] is handed each key a fold toggles to save it.
- * Null where nothing folds: the editor's preview, there to show what is being written, where a section folded on the
- * details screen would hide the lines being typed into it, and performance mode, where nothing may go missing on stage.
+ * Null where nothing folds: the editor's Visual pane, there to show what is being written, where a section folded on
+ * the details screen would hide the lines being typed into it, and performance mode, where nothing may go missing on stage.
  * @param onRowsPlaced Handed the rows of the song ([SongRows]: where a scroll comes to rest on each - the
  * bottom edge of the divider above it, so that the divider itself is just out of view - and where its content ends),
  * and the stops the song is stepped through, measured from the top of this composable's content, every time they are
@@ -95,7 +95,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * @param rowViewportHeight The height of the viewport the song is scrolled in, where that scroll comes to rest on the
  * dividers between the rows: every row is then followed by empty space down to the bottom of that viewport, so that
  * a scroll resting on a divider shows no row but the one under it, in the middle of the screen, and the last one can be
- * brought to the top like the others. Unspecified where nothing snaps, which is the editor's preview. It is the live
+ * brought to the top like the others. Unspecified where nothing snaps, which is the editor's Visual pane. It is the live
  * height, followed frame by frame, where [availableHeight] waits for the viewport to settle, so it is read only by the
  * layout's measure: handed over as a provider that reads a snapshot state, it is the same lambda on every one of those
  * frames, and the song is measured again on them without being composed again.
@@ -106,17 +106,17 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * @param stepButtonInset How much of the end edge a song that has to be scrolled leaves to what is drawn over it there:
  * the song details screen's buttons that step through it. A song that fits the screen has none of them, and takes the
  * width, unless [keepsStepButtonInset] is set: in a setlist the same buttons page to the songs beside it, whatever the
- * song. Zero where there are no buttons at all, which is the editor's preview.
+ * song. Zero where there are no buttons at all, which is the editor's Visual pane.
  * @param canCutSections Whether a section may be cut into pieces that run on from one column or row into the next, where
- * the song is not read whole in a single row otherwise (see [flowLikeAMagazine]). Off in the editor's preview, which
+ * the song is not read whole in a single row otherwise (see [flowLikeAMagazine]). Off on the editor's Visual pane, which
  * follows every edit, and would move the pieces of a section from column to column as it is typed into.
  * @param isSingleColumn Whether the sections are stacked in one column however wide the window is, the way a phone
- * lays them out. The editor's preview next to the text sets it: half a window flows a song into columns that the
- * next keystroke reshuffles, and the lines being typed are only easy to find in the order they are written.
+ * lays them out. The editor's Visual pane sets it: a run drawn under its part's head is read in the order it is
+ * written, as wide as the part over it.
  * @param turnsByColumn Whether a song that is stepped through is set as a strip of columns turned one at a time, which
  * scrolls sideways, a scroll that hands it no width: [viewportWidth] is then the width it is read in.
  * @param showsPlayingSections Whether the song starts with its Chords section and its Scales section
- * (see [rememberShownSections]), as the editor's preview does; song details holds them in its dock instead.
+ * (see [rememberShownSections]); song details holds them in its dock instead.
  */
 @Composable
 fun SongLyrics(
@@ -233,7 +233,7 @@ fun SongLyrics(
     val chordLayouts = remember(chordSections, chordStyle, keyHeading, textMeasurements, density, fontScale) {
         chordSections.associateWith { ChordCellLayouts(it.cells, chordStyle, keyHeading, textMeasurements.textMeasurer, density, fontScale) }
     }
-    // Only where a fold can be toggled, which the editor's preview cannot.
+    // Only where a fold can be toggled, which the editor's Visual pane cannot.
     val centeringHold = if (onFoldToggled == null) null else rememberColumnCenteringHold(foldedSections)
     // A boolean rather than the width itself, which changes on every frame of a navigation rail animating.
     val isResizing = extraWidth > 0.dp

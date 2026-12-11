@@ -104,8 +104,8 @@ internal fun SongSectionContent(
     fun foldToggle(key: String) = foldedRuns?.let { FoldToggle(isExpanded = it.isShownExpanded(key), onToggled = { it.toggle(key) }) }
     // A header over nothing (a recalled chorus with nothing left to show) has nothing to fold.
     val sectionToggle = if (section.parts.isNotEmpty() && (header != null || wholeSectionKind != null)) foldToggle(sectionFold) else null
-    // An unnamed section is headed even where nothing folds (the editor's preview), by a pill as wide as the one with
-    // the chevron in it, so that the preview lays the song out the way the details screen will — unless it is nothing
+    // An unnamed section is headed even where nothing folds (performance mode), by a pill as wide as the one with the
+    // chevron in it, so that the song is laid out the way it is where it folds — unless it is nothing
     // but tablature or a grid, which the toggle row named after that heads instead.
     val isHeaderShown = header != null && (header != UNNAMED_SECTION_HEADER || wholeSectionKind == null)
     val hasBody = section.parts.isNotEmpty() && (sectionToggle == null || foldedRuns?.isCollapsed(sectionFold) != true)

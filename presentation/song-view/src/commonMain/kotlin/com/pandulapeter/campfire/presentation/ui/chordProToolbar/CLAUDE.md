@@ -70,8 +70,7 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
 - Chord shape asks which instrument (every one with shapes, no Any, the twelve-string a guitar) and writes a `{define}`
   into the header, **always the standard-tuning shape** (ChordPro gives a definition no tuning): the player's choice,
   else the app's first, frets selected; or moves to an existing line's frets. With the caret in no chord it writes a
-  placeholder C, name selected (a line to edit teaches the syntax). The preview's Chords section shows every definition,
-  each on its own instrument, whatever the switches.
+  placeholder C, name selected (a line to edit teaches the syntax).
 
 ## The second row follows the caret (`EditorCaretContext`)
 

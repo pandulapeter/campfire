@@ -48,7 +48,7 @@ class SongRenderer(
      * it — the transposition the user picked and the spelling they prefer, which is what the viewer renders. Build it
      * once for each set of the three rather than on every recomposition, which for a long song would be wasteful. It
      * touches nothing but its arguments and stateless functions, so it may run on a background thread, and it does:
-     * see `rememberSongLyricsModel`. The song is read as written, its `{key}` included, as the editor's preview shows it;
+     * see `rememberSongLyricsModel`. The song is read as written, its `{key}` included, as the editor's Visual pane shows it;
      * in a numbering, one that names no key is counted from the key its chords suggest ([inferredKeyOf]), as the song
      * details screen counts it.
      */
@@ -56,9 +56,8 @@ class SongRenderer(
         text: String,
         transposition: Int,
         spelling: UserPreferences.ChordSpelling,
-        writtenIn: UserPreferences.Notation = UserPreferences.Notation.STANDARD,
         tabs: TabReading? = null,
-    ) = transposedSong(text, transposition, spelling, writtenIn, tabs, readsKeyOfChords = false).let { song ->
+    ) = transposedSong(text, transposition, spelling, tabs, readsKeyOfChords = false).let { song ->
         // Only a numbering asks for the key a song naming none is in, which is a walk over the whole song.
         notatedSong(song, spelling, inferredKey = if (spelling.notation.isNumbering) inferredKeyOf(song) else null)
     }
@@ -74,7 +73,7 @@ class SongRenderer(
      *   tune as written and the transposition alone moves them, which is all a reader of the chords alone needs.
      * @param readsKeyOfChords Whether a capo chart's `{key}` is read as the key its chords are in before it is moved
      *   (`SongKeys.withKeyOfChords`), so that a page in the sounding key names the key it sounds in, whichever key the
-     *   file wrote. Only the editor's preview, which shows the file as written, reads it as written.
+     *   file wrote. Only [renderSong], which the editor's Visual pane shows the file as written by, reads it as written.
      * @param capo How many semitones of [transposition] a tab's frets are not moved by, see
      *   `SongPlayback.tabCapoFor`: a tab's frets are counted from the capo played, so they move by the rest alone.
      */
@@ -82,13 +81,12 @@ class SongRenderer(
         text: String,
         transposition: Int,
         spelling: UserPreferences.ChordSpelling,
-        writtenIn: UserPreferences.Notation = UserPreferences.Notation.STANDARD,
         tabs: TabReading? = null,
         readsKeyOfChords: Boolean = true,
         capo: Int = 0,
     ): ChordProSong {
-        val parsed = ChordProParser.parse(text, writtenIn.toChordNotation()).let { if (readsKeyOfChords) SongKeys.withKeyOfChords(it) else it }
-        val selected = tabs?.takeIf { it.selects }?.let { ChordProTabs.select(parsed, it.player.selectors) } ?: parsed
+        val parsed = ChordProParser.parse(text).let { if (readsKeyOfChords) SongKeys.withKeyOfChords(it) else it }
+        val selected = tabs?.let { ChordProTabs.select(parsed, it.player.selectors) } ?: parsed
         // The file's own {transpose} (the one it opens with), the reader's, and the modulations further down: all
         // three are the transposition's to apply, and it leaves a song none of them and no capo move exactly as it is.
         // The tabs of an instrument they are hidden from are not worth moving.

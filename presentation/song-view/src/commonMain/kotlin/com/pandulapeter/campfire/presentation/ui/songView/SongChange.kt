@@ -82,7 +82,7 @@ data class LeavingParts(
     val isEmpty get() = !chords && !chordsSection && !scalesSection && !timing && !foldChevrons
 }
 
-/** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's preview). */
+/** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's Visual pane). */
 val LocalSongChange = staticCompositionLocalOf { SongChange() }
 
 /** Fades out with the [SongChange] where [isLeaving]. */

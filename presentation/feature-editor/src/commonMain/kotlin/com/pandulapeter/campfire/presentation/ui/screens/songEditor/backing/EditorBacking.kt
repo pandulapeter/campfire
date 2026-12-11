@@ -54,9 +54,8 @@ import com.pandulapeter.campfire.presentation.ui.workbench.withBackingAddedEvery
  * The editor's Visual pane as the editor keeps it while its panes change places: the [session] editing and playing
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
  * scrolled to, and what takes the focus as a line of the pane stops being
- * typed into ([typingEndFocus], the editor's own target, so its keys are heard again). The song's backing as song details
- * plays it and the sheets of its styles are [songControls]'s, over the field ([styleWrites]): the Preview's section chips
- * and the Visual pane's style pills open the same sheets ([SongStyleOpener]).
+ * typed into ([typingEndFocus], the editor's own target, so its keys are heard again). The sheets of the song's styles
+ * are [songControls]'s, over the field ([styleWrites]), which the Visual pane's style pills open ([SongStyleOpener]).
  */
 @Stable
 internal class EditorBacking(

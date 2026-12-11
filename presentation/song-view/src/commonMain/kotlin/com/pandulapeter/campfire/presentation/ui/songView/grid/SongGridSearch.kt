@@ -222,7 +222,7 @@ internal class SongGridSearch(
             // A single column is every section stacked in its order, however tall each of them is, so it is the one
             // grid that is known without an intrinsic measurement. Asking for the heights anyway lays every line of
             // the song out once for a number nobody reads and then once more to be drawn, and where nothing is paged -
-            // the editor's preview, a songbook - a window too narrow for a second column has no other grid.
+            // the editor's Visual pane, a songbook - a window too narrow for a second column has no other grid.
             columnCount == 1 -> singleColumnGrid(sectionCount)
             else -> flowIntoRows(
                 sectionCount = sectionCount,

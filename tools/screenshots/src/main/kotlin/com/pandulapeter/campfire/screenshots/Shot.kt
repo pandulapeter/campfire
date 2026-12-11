@@ -371,10 +371,9 @@ internal val shots = listOf(
         preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
         drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
     ),
-    // The ChordPro editor on the public domain Home on the Range: the text on its own where the window has room for one
-    // pane, side by side with its live preview where it has room for two, and the Shortcuts always unfolded. The text is
-    // scrolled past the directives the file starts with, and the preview past the song's details to its comment and first verse, so
-    // that the page shows the song being written. The foldables draw the text largest, so theirs goes furthest.
+    // The ChordPro editor on the public domain Home on the Range: its Text pane with the Shortcuts always unfolded, the text
+    // scrolled past the directives the file starts with, so that the page shows the song being written. The foldables draw
+    // the text largest, so theirs goes furthest.
     Shot(
         id = "05-editor",
         uiMode = UserPreferences.UiMode.DARK,
@@ -383,11 +382,6 @@ internal val shots = listOf(
             settle()
             tapIfPresent(string("song_editor_show_shortcuts"))
             scrollTextField(if (device == Device.IPHONE_DUO || device == Device.ANDROID_FOLDABLE_LANDSCAPE) EDITOR_SCROLL_LARGE_TEXT else EDITOR_SCROLL)
-            // Where the preview is a narrow pane, its details are taller than the window, the comment below it until they
-            // are moved up out of the way.
-            val year = string("song_details_year")
-            if (centerOf(year) != null) scrollTo(year, EDITOR_PREVIEW_DETAILS_Y)
-            if (centerOf(SONG_COMMENT) != null) scrollTo(SONG_COMMENT, EDITOR_PREVIEW_COMMENT_Y)
         },
     ),
     // The scales: the Scales tab on a guitar in its standard tuning, in the key of A, with the sheet of A minor
@@ -456,19 +450,6 @@ private const val HOME_ON_THE_RANGE = "traditional_american-home_on_the_range_my
 /** How far the editor's text is scrolled, as a fraction of the screen's height: past Home on the Range's directives. */
 private const val EDITOR_SCROLL = 0.35f
 private const val EDITOR_SCROLL_LARGE_TEXT = 0.55f
-
-/**
- * Home on the Range's comment, the line just above its first verse, which the editor's preview is scrolled up by: the
- * first verse itself is still below the preview's window on a tablet whose details take more room.
- */
-private const val SONG_COMMENT =
-    "Written as a poem in Kansas and set to music soon after, it was sung around cattle drive campfires long before anyone knew who wrote it."
-
-/** Where the editor's preview first moves its details' Year to, as a fraction of the screen's height: off its top. */
-private const val EDITOR_PREVIEW_DETAILS_Y = 0.02f
-
-/** Where the editor's preview scrolls [SONG_COMMENT] to, as a fraction of the screen's height: under the Shortcuts. */
-private const val EDITOR_PREVIEW_COMMENT_Y = 0.27f
 
 /** Where a phone's tuner shot scrolls the Sheet music heading to, as a fraction of the screen's height: the intro above it. */
 private const val SHEET_MUSIC_Y = 0.34f

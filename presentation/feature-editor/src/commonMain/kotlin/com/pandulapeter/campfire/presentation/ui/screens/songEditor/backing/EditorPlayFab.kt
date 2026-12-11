@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -32,12 +31,9 @@ import com.pandulapeter.campfire.presentation.ui.workbench.songColumnEndRoom
 /**
  * The song editor's one play and stop ([BackingPlayFab]), over whichever pane is shown, so that it stays put, or glides
  * beside the Visual pane's side panel, as the panes change places, rather than leaving and arriving with each: while
- * anything plays, wherever it was started, its stop; else the song's backing from its first bar, in the Preview as song
- * details plays it (the Preview's section chips lighting as it plays, the pane's own loop where no section starts it),
- * on Text and the Visual pane the pane's loop over the draft, which follows what is typed as typing rests
- * ([EditorBacking.follow]). Space presses it in the Preview (`SongSpaceBackings.editorPreview`), M on the Visual pane
- * (`MetronomeController.editorBackingSession`), nothing on Text, whose field takes every key. Shown while the Backing
- * tracks are on ([isBackingShown]).
+ * anything plays, wherever it was started, its stop; else the pane's loop over the draft, which follows what is typed
+ * as typing rests ([EditorBacking.follow]). M presses it on the Visual pane (`MetronomeController.editorBackingSession`),
+ * nothing on Text, whose field takes every key. Shown while the Backing tracks are on ([isBackingShown]).
  */
 @Composable
 internal fun EditorPlayFab(
@@ -66,15 +62,9 @@ internal fun EditorPlayFab(
                 println("Editor backing played from the top on $pane")
                 // What was typed last, heard at once rather than as typing rests: the press says the typing is done.
                 backing.followField()
-                (if (panes == EditorPanes.PREVIEW) controls.starts[backing.fileName] else null)?.invoke() ?: backing.session.toggle()
+                backing.session.toggle()
             }
         }
-    }
-    val isSpaceHeard = panes == EditorPanes.PREVIEW && isBackingShown
-    DisposableEffect(backing, playStop, isSpaceHeard) {
-        val spaceBackings = backing.controller.songSpaceBackings
-        if (isSpaceHeard) spaceBackings.editorPreview = playStop
-        onDispose { if (spaceBackings.editorPreview === playStop) spaceBackings.editorPreview = null }
     }
     val layoutDirection = LocalLayoutDirection.current
     val endRoom by animateDpAsState(if (panes == EditorPanes.VISUAL) songColumnEndRoom(isBackingShown = isBackingShown) else 0.dp)
@@ -82,11 +72,7 @@ internal fun EditorPlayFab(
         modifier = modifier,
         playState = playState,
         onPlayStop = playStop,
-        shortcut = when (panes) {
-            EditorPanes.EDIT -> null
-            EditorPanes.PREVIEW -> KeyShortcut.PLAY
-            EditorPanes.VISUAL -> KeyShortcut.METRONOME
-        },
+        shortcut = KeyShortcut.METRONOME.takeIf { panes == EditorPanes.VISUAL },
         contentPadding = PaddingValues(
             start = contentPadding.calculateStartPadding(layoutDirection),
             end = contentPadding.calculateEndPadding(layoutDirection) + endRoom,

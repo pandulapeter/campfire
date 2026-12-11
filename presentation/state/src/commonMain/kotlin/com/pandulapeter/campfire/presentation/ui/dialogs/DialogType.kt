@@ -80,8 +80,8 @@ sealed interface DialogType {
     data class DeleteSong(val song: Song) : DialogType
     /**
      * What a song says about itself beyond how it is played, and the one place it is edited: opened from the song
-     * details app bar and its menu over the file, and from the editor's menu and its preview's card over the text
-     * being typed ([target]). It reads that text as it is now rather than a snapshot, so that what its tiles edit is
+     * details app bar and its menu over the file, and from the editor's title and menu over the text being typed
+     * ([target]). It reads that text as it is now rather than a snapshot, so that what its tiles edit is
      * there when it is opened again.
      */
     data class SongInfo(val song: Song, val target: SongEditTarget) : DialogType

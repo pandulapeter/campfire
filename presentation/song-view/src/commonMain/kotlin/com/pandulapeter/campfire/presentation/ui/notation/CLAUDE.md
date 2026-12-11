@@ -81,8 +81,7 @@ and ignores `<style>`, and abc2svg writes every music symbol as text in its musi
   `%%score` (a brace or a parenthesis whole, a bracket's members each), neighbours of one `nm=` joined (a staff and its
   tablature). The player's instrument picks its part by name (`AbcPartInstruments.kt`; never a choir's voice, a staff of
   several voice names or a lone "Bass" beside a Soprano, Alto, or Tenor), and then there is no picker; otherwise the
-  heading's picker does, the first part until then, never stored (`NotationPartChoices`). The editor's preview engraves
-  every part, and the PDF the player's where it is theirs, every part otherwise (no picker there). **The other voices'
+  heading's picker does, the first part until then, never stored (`NotationPartChoices`). The PDF engraves the player's where it is theirs, every part otherwise (no picker there). **The other voices'
   music is cut out, not only left off the score**: abc2svg still times a hidden voice and pads the shown one to it, and
   an export's voices of uneven length give a fractional rest no glyph draws. A part shown alone names no staff (its
   voices' `nm=` / `snm=` dropped): the instrument or the picker already said which it is. A part that still fails is

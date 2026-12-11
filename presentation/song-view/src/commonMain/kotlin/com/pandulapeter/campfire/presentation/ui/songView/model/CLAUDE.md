@@ -33,8 +33,8 @@
   read), so a picture added measures it again and keys it afresh (it fades in).
 - **A `{chord}` diagram cuts its section only where it draws**; one that draws nothing (lyrics-only, no tuning, a chord
   the song lacks) is joined over, and the rest of a section a drawn one cut folds under the section's key plus `~n`. **A
-  chord drawn where it stands is left out of the Chords section** (`withoutPlacedCells`; the PDF's `songRows`), the
-  editor's preview of the song's definitions included, so no diagram is on a page twice; the dock keeps every chord.
+  chord drawn where it stands is left out of the Chords section** (`withoutPlacedCells`; the PDF's `songRows`), so no
+  diagram is on a page twice; the dock keeps every chord.
 
 ### Tempo and time changes (product side: `ui/metronome/CLAUDE.md`)
 

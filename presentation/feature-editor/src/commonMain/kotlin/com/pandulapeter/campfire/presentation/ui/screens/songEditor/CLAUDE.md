@@ -19,11 +19,11 @@ and revert all edit the field (one undo step each).
   chevron after it, no ripple, a press dimming it), the 48dp bar's target reaching only its own height.
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the
-  transposition stepper and Text / Visual / Preview, the two controls that do not write at the caret, so they stay when
+  transposition stepper and Text / Visual, the two controls that do not write at the caret, so they stay when
   the rest folds.
 - **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The
   editor opens on Text or Visual, whichever was last picked, Visual until a pick (`UserPreferences.isEditorVisualShown`,
-  the device's; Preview is never remembered), so the song menu has one Edit song file. **Opened from song details**,
+  the device's), so the song menu has one Edit song file. **Opened from song details**,
   the caret is at the start of the line read there (`SongEditor.startLine`): Text scrolls it into view without focusing
   the field (no keyboard over a song opened to look at), Visual jumps to its part; each once (`EditorField`). After a
   Save, leaving takes song details to the caret's line (`songDetails`); unsaved or discarded, nothing moves. Visual is offered whatever the
@@ -46,7 +46,7 @@ and revert all edit the field (one undo step each).
 ## Notation
 
 **The field is in the reader's notation, the file always in standard** (tested). Under a numbering the field is in
-letters and only the preview numbers: correcting a `{key}` would otherwise move every chord at Save, and a half-typed
+letters and only the Visual pane numbers: correcting a `{key}` would otherwise move every chord at Save, and a half-typed
 key leaves numbers nothing to count from.
 
 - Tab string names and a placed row of bracketed chords convert with the chords, columns kept; a file opened and saved
@@ -81,13 +81,11 @@ key leaves numbers nothing to count from.
 
 - The field is `:presentation:song-view`'s `ChordProTextField` (`ui/chordProField`, whose `CLAUDE.md` holds its rules).
 - Both panes run under the navigation bar and fade out over it (`fadingOverNavigationBar`).
-- The preview lays out against a height ignoring the keyboard, so sliding it moves neither pane's composition nor the
-  columns.
 - Scroll states live next to the `TextFieldState`, not in the panes, which are recomposed from scratch when the panes
   change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead of scrolling.
 - Ctrl / Cmd + S is heard by the whole editor, which takes focus on open and whenever panes change, except that a field
   being typed in keeps focus across a change that still shows it (rotation).
-- Insertion rows leave whenever the field is not shown (Preview, Visual).
+- Insertion rows leave whenever the field is not shown (Visual).
 - An editor opened on a selection (a shared song's filled-in title) focuses the field, asks for the keyboard, and
   scrolls to the selection once the keyboard has settled, so the first key typed replaces it.
 - **Bold, Italic, and Underline toggle** (tested): tags around or at the ends of the selection that set the style in any
@@ -95,7 +93,7 @@ key leaves numbers nothing to count from.
   markup is read within one. Only where the parser reads markup (a lyric line, a comment's value); a tab, grid,
   delegated, other directive, Campfire 3 heading (`{c: Verse 1}` with no environment open), or `#` line is left alone.
 - **What abc2svg and the ChordPro problem reader find is drawn in the error colour** (`rememberFieldProblems`), half a
-  second after typing stops: each tune engraved for its messages apart from the preview (whose tune is the reader's), so
+  second after typing stops: each tune engraved for its messages apart from the Visual pane's (whose tune is the reader's), so
   positions are the text's; marks follow later edits, those inside one dropped until the next check. The page is
   `AbcRenderer.TEXT_LINE_WIDTH` wide, so only the text breaks lines.
 
@@ -104,7 +102,7 @@ key leaves numbers nothing to count from.
 - The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text (its key, capo,
   tempo, and time signature being the About the song sheet's Song defaults, from the title, edited nowhere on the pane):
   Styles (a chip for each of the song's styles, then New style), and Chart, always shown whole, no Text view and no
-  undo of its own. **A song's styles are picked and edited here alone**, song details and the Preview only playing them
+  undo of its own. **A song's styles are picked and edited here alone**, song details only playing them
   (`ui/songBacking`, `EditorStyleSheets`): a Styles chip opens the style sheet on its style (its steps, swing,
   Reset, rename, Remove, and the song's other styles), a part's style chip the song's styles, each read from and
   written into the field (`EditorStyleWrites`: a pick at once, the style sheet as it closes, one undo step each;
@@ -142,32 +140,20 @@ key leaves numbers nothing to count from.
   nothing is lit), and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same
   whichever way the switch stands.
 
-## Preview
-
-- **Shows the text as written**: none of the reader's transposition (the file's own `{transpose}` applies), and it
-  ignores the Chords and Metronome switches.
-- **Plays the song's backing as song details does** (Backing tracks on, `rememberEditorGridBacking`): each section's
-  heading has its play chip (the song from there, played once, its own capo and tempo), its styles being the Visual
-  pane's to pick. The text size preference reaches the preview but not the field (source; scaling would break tab
-  columns).
-- Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
-
 ## Playing the backing in every pane
 
-- **One play and stop over all three panes** (`EditorPlayFab` over `BackingPlayFab`, `EditorPaneArea`), so it stays put
+- **One play and stop over both panes** (`EditorPlayFab` over `BackingPlayFab`, `EditorPaneArea`), so it stays put
   as they change places (gliding beside the Visual pane's side panel in a wide window, `songColumnEndRoom`), there from
   the first frame, over the navigation bar and the keyboard, while the Backing tracks are on; each pane's song keeps
   `BACKING_PLAY_FAB_ROOM` clear at its bottom (the field inside its scrolling). While anything plays, wherever it was
-  started, it stops it; else the Preview plays the song from its first bar as song details does, Text and Visual the
-  pane's loop. Space presses it in the Preview while nothing is typed, M on Visual, nothing on Text.
+  started, it stops it; else it plays the pane's loop. M presses it on Visual, nothing on Text, whose field takes every
+  key.
 - **Whatever plays goes on as the panes change places** and stops only as the editor closes or the Backing tracks are
   switched off (`FollowFieldAndStopWithEditor`), or a style sheet opens; never carried into song details, which plays
   the saved file at the reader's own pitch and tempo. The loop follows the field in every pane, typing on Text once it
   rests (`BackingDraft.TYPING_REST_MILLIS`, so a half-typed chord is never heard), an undo, a redo, or a press of play
-  at once. A song played from the Preview's chips plays the text it had as the Preview was left.
-- **Every pane shows what is heard, whichever started it**: the Visual pane reads the player itself; the Preview takes
-  what song details' playback does not name for the panes' draft (`rememberGridBacking`'s `isPlayedElsewhere`, a style
-  looped alone counted in the song's bars), its chips' stop stopping it too. Text lights as the Backing screen's Text
+  at once.
+- **Both panes show what is heard, whichever started it**: the Visual pane reads the player itself. Text lights as the Backing screen's Text
   view does (`SongTextPlayhead`): the grid bar heard at its own place, the song's style's steps, and the lyric line
   sung over a grid, read off the main thread only while the backing plays, nothing while typing has not rested. What
   plays is read from the field in the standard notation (`EditorBackingField.standardTextOf`), the ranges from the

@@ -86,7 +86,7 @@ private fun songDetailRows(metadata: ChordProMetadata) = listOfNotNull(
 )
 
 /**
- * What the sheet and the editor preview's card of what the song is hold, as the tiles of one grouped list: the cover
+ * What the sheet of what the song is holds, as the tiles of one grouped list: the cover
  * with the album, the year and the people behind the song as small label-over-value tiles beside it, then the song's
  * defaults where [defaults] are given, then a group of chips for each of its tags and its languages, and one of buttons
  * for its links ([SongInfoLinkButtons]), and one of rows for its attachments ([SongInfoAttachmentRows]) where [attachments]

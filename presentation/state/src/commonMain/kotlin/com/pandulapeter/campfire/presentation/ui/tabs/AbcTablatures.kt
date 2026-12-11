@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
 
 /**
  * How the tab staves of a song's sheet music are fretted for this reader, as its `{start_of_tab}` runs are: on the
- * player's strings, counted from [capo] (`SongPlayback.tabCapoFor`), their strings named in the reader's notation. Where
- * nothing is moved (the editor's preview) each keeps the strings it names.
+ * player's strings, counted from [capo] (`SongPlayback.tabCapoFor`), their strings named in the reader's notation; a
+ * player of no fretted instrument keeps the strings each names.
  */
 fun TabReading.abcTablature(capo: Int) = AbcTablature(
     tuning = player.tuning?.strings,

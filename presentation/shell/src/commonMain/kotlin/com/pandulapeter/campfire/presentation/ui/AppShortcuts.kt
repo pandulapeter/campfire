@@ -176,19 +176,18 @@ internal fun CampfireViewModel.openTunerByKey(): Boolean {
 }
 
 /**
- * Whether Space is the Backing screen's play and stop (`KeyShortcut.PLAY`), or the song editor's Preview's while it is
- * shown with the backing: the screen on top with nothing over it, and no field typed into, whose space it is.
+ * Whether Space is the Backing screen's play and stop (`KeyShortcut.PLAY`): the screen on top with nothing over it, and
+ * no field typed into, whose space it is.
  */
 internal fun CampfireViewModel.isBackingPlayedBySpace(): Boolean {
     val overlayState = dialogHost.overlayState
-    val isPlayedHere = top == CampfireDestination.Backing || (top is CampfireDestination.SongEditor && metronomeController.songSpaceBackings.editorPreview != null)
-    return isPlayedHere && isUncovered && !overlayState.isValueBeingTyped && !overlayState.isTextBeingTyped
+    return top == CampfireDestination.Backing && isUncovered && !overlayState.isValueBeingTyped && !overlayState.isTextBeingTyped
 }
 
-/** Plays or stops the Backing screen's backing, or the song editor's Preview's, from Space ([isBackingPlayedBySpace]). */
+/** Plays or stops the Backing screen's backing from Space ([isBackingPlayedBySpace]). */
 internal fun CampfireViewModel.playBackingByKey() {
     println("Keyboard: backing")
-    if (top is CampfireDestination.SongEditor) metronomeController.songSpaceBackings.editorPreview?.invoke() else metronomeController.backingSession.toggle()
+    metronomeController.backingSession.toggle()
 }
 
 /**

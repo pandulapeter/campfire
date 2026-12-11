@@ -12,13 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
-import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
-import com.pandulapeter.campfire.presentation.ui.chords.SelectedShape
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.chords.selectShape
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
@@ -26,8 +24,7 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 /**
  * What a song's Chords section needs beyond the song: the instrument in the player's hands and the tuning it is in,
  * which its pill names, the tuning the diagrams are drawn for, the shapes the player chose in it (under its
- * [ChordTuning.voicingKey]), and what its diagrams and its pill do. Song details draws them in its dock, the editor's
- * preview as the section.
+ * [ChordTuning.voicingKey]), and what its diagrams and its pill do. Song details draws them in its dock.
  *
  * @param tuning The tuning the diagrams are drawn for, null for an instrument without shapes, which draws none.
  *
@@ -36,11 +33,7 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  * @param onInstrumentClicked Opens the sheet of the instrument, from its pill in song details' dock;
  * offered in read only mode too, since it changes this device's preference rather than the song or the setlist.
  * @param onTuningClicked Opens the sheet of the instrument's tuning, from the pill's half after the instrument's.
- * @param showsDefinitionsOnly Whether the section holds the song's own definitions and nothing else, each on the
- * instrument it is written for, which is the editor's preview: it shows what is being written, and the app's own shapes
- * are not written.
- * @param notation The reader's notation: what the pill names a tuning's note in, and what the preview's definitions'
- * names are read in.
+ * @param notation The reader's notation: what the pill names a tuning's note in.
  */
 @Immutable
 data class ChordDiagrams(
@@ -51,7 +44,6 @@ data class ChordDiagrams(
     val onChordClicked: ((chordName: String) -> Unit)? = null,
     val onInstrumentClicked: (() -> Unit)? = null,
     val onTuningClicked: (() -> Unit)? = null,
-    val showsDefinitionsOnly: Boolean = false,
     val notation: ChordNotation = ChordNotation.STANDARD,
 )
 
@@ -96,25 +88,11 @@ internal fun withPlacedDiagrams(sections: List<RenderSection>, cells: List<Chord
 
 /**
  * [cells], those of the Chords section, without the ones a `{chord}` of [sections] draws where it stands: a diagram the
- * song places itself is on the page already. Told by name and tuning, since the editor's preview draws definitions here,
- * which are not the song's chords the placed ones are counted among.
+ * song places itself is on the page already, told by name and tuning.
  */
 internal fun withoutPlacedCells(cells: List<ChordCell>, sections: List<RenderSection>): List<ChordCell> {
     val placed = sections.filterIsInstance<RenderSection.Chords>().filterNot { it.isWholeSong }.flatMap { it.cells }.map { it.name to it.tuning }.toSet()
     return if (placed.isEmpty()) cells else cells.filterNot { (it.name to it.tuning) in placed }
-}
-
-/**
- * The cells of every definition [song] holds, in file order and each on its own instrument in standard tuning, see
- * [ChordDiagrams.showsDefinitionsOnly]. A numbering leaves a song's definitions in letters, which is how they are named.
- */
-internal fun definitionCellsOf(song: ChordProSong, notation: ChordNotation) = song.metadata.definitions.map(ChordProDefinitions::sounding).map { definition ->
-    ChordCell(
-        name = definition.name,
-        tuning = ChordTuning.standard(definition.instrument),
-        root = ChordProChords.parse(definition.name, notation)?.root ?: 0,
-        selection = SelectedShape(definition.voicing, SelectedShape.Source.DEFINED, definition.movedBy),
-    )
 }
 
 /**

@@ -41,7 +41,7 @@ internal fun Modifier.editorShortcuts(
     )
     .editorFormattingShortcuts(isEnabled = isFieldShown, onToggle = field.textFieldState::toggleFormatting)
     .editorImageShortcut(onPickImage?.takeIf { isFieldShown })
-    // Wherever in the editor the focus is: the field answers the keys only while it is focused, and the preview pane, the
+    // Wherever in the editor the focus is: the field answers the keys only while it is focused, and the Visual pane, the
     // editor's own focus target, and a toolbar button just pressed would otherwise leave them to nothing. On the web the
     // shell keeps the browser's history from Ctrl / Cmd + Y.
     .undoShortcuts(onUndo = field::undo, onRedo = field::redo)

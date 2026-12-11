@@ -78,7 +78,7 @@ class DemoSongTabsTest {
             text = DEMO_SONG.readText(),
             transposition = 0,
             spelling = UserPreferences.ChordSpelling.Default,
-            tabs = TabReading(player = tabPlayerOf(instrument, tuning, ChordNotation.STANDARD, isMoved = true), labels = LABELS, selects = true),
+            tabs = TabReading(player = tabPlayerOf(instrument, tuning, ChordNotation.STANDARD), labels = LABELS),
         )
 
     private fun ChordProSong.tabLines() = blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Tab>().map { it.text }

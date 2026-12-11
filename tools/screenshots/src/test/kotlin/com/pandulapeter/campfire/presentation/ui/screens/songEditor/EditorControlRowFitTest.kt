@@ -23,7 +23,6 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
-import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -89,7 +88,7 @@ internal class EditorControlRowFitTest {
     }
 
     private companion object {
-        val PANES = listOf(Res.string.backing_view_text, Res.string.backing_view_visual, Res.string.song_editor_preview)
+        val PANES = listOf(Res.string.backing_view_text, Res.string.backing_view_visual)
         const val END_INSET = 12f
 
         /** Material 3's `labelLarge`, which the segments' labels are drawn in at the default text size. */

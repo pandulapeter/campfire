@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
-import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import com.pandulapeter.campfire.presentation.ui.components.controls.inlineSegmentedChoiceMinWidth
@@ -41,7 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 
 /**
- * The editor's control row: transposing, switching pane (Text, Visual, and Preview) and
+ * The editor's control row: transposing, switching pane (Text and Visual), and
  * folding the insertions away, the things here that do not write at the caret, and so the ones that stay when the
  * insertions leave.
  */
@@ -62,7 +61,6 @@ internal fun EditorControlRow(
     val options = listOf(
         EditorPanes.EDIT to stringResource(Res.string.backing_view_text),
         EditorPanes.VISUAL to stringResource(Res.string.backing_view_visual),
-        EditorPanes.PREVIEW to stringResource(Res.string.song_editor_preview),
     )
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     ControlRowLayout(
@@ -154,4 +152,4 @@ private val CONTROL_SPACING = 8.dp
 
 private val TOGGLE_END_INSET = 12.dp
 
-private val PANE_CHOICE_MAX_WIDTH = 400.dp
+private val PANE_CHOICE_MAX_WIDTH = 272.dp

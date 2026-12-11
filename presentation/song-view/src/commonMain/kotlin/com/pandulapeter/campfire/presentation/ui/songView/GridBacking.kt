@@ -26,7 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 /**
  * A song's backing as its headings show it on song details: each grid's head, and each lyric section's sung over a grid,
  * plays the song's backing from there (or stops it where that section is the one heard); the bar heard is lit, and in a
- * section sung over a grid the chord heard over its syllable. Song details and the editor's Preview provide one
+ * section sung over a grid the chord heard over its syllable. Song details provides one
  * ([LocalGridBacking]) for a song with a grid that has a chord, the Visual pane one that also names each part's style
  * ([onStyleSelected]); the PDF has none.
  *

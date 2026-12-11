@@ -74,7 +74,7 @@ class InferredKeyPropertiesTest {
     }
 
     @Test
-    fun `a song naming no key is numbered the same in every transposition, on the song details screen as in the editor's preview`() =
+    fun `a song naming no key is numbered the same in every transposition, on the song details screen as on the editor’s Visual pane`() =
         (corpus + progressions.associate { it.third to it.third }).forEach { (name, text) ->
             // A song in several keys or none the walk can tell stays in letters, which move with it.
             val inferred = renderer.inferredKeyOfText(text) ?: return@forEach

@@ -109,8 +109,8 @@ internal class SongTextMeasurements(
     private fun measureFragment(fragment: String) = textMeasurer.measure(AnnotatedString(fragment), lyricsStyle).size.width.toFloat()
 
     /**
-     * The editor's preview is one page for as long as the editor is open and sees every fragment that is ever typed,
-     * so a map that only grew would grow for the whole session. Starting over costs one measurement of whatever is
+     * The editor's Visual pane draws for as long as the editor is open and sees every fragment that is ever typed, so a
+     * map that only grew would grow for the whole session. Starting over costs one measurement of whatever is
      * still on screen, which is what opening the page cost.
      */
     private fun <T> HashMap<String, T>.bounded() = boundedTo(MAX_MEASURED_TEXTS)
@@ -127,5 +127,5 @@ private const val EM_SAMPLE = "M"
 
 private const val MAX_MEASURED_TEXTS = 4096
 
-/** A song has a handful of runs; the bound is for the editor's preview, which makes a new run on every keystroke typed into one. */
+/** A song has a handful of runs; the bound is for the editor's Visual pane, which makes a new run on every keystroke typed into one. */
 internal const val MAX_TAB_RUNS = 64

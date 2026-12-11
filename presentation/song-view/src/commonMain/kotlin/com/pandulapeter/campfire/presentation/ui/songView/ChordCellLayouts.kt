@@ -130,7 +130,7 @@ internal class ChordCellLayouts(
     /** The cells of row [row] when the rows start at [starts]. */
     fun cellsOfRow(starts: IntArray, row: Int) = starts[row] until (starts.getOrNull(row + 1) ?: cells.size)
 
-    /** How tall row [row] is: its tallest cell, since the editor preview's definitions may mix a fretted and a keyboard one. */
+    /** How tall row [row] is: its tallest cell. */
     fun rowHeight(starts: IntArray, row: Int) = cellsOfRow(starts, row).maxOf { cellHeights[it] }
 
     /**

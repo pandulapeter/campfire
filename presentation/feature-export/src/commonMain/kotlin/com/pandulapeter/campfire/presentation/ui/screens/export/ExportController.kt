@@ -177,7 +177,7 @@ class ExportController(
         val showsDegrees = sections.areDegreesShown
         val capoKeepsKey = preferences?.capoKeepsKey == true
         // The tabs are printed for the reader as the screen shows them: theirs, moved to their strings.
-        val tabs = preferences?.let { tabReadingOf(preferences = it, labels = tabNoticeLabels, isMoved = true) }
+        val tabs = preferences?.let { tabReadingOf(preferences = it, labels = tabNoticeLabels) }
         val printSongs = entries.mapIndexed { index, entry ->
             val song = songs[entry.songFileName] ?: dialog.songs.firstOrNull { it.fileName == entry.songFileName } ?: dialog.song
             val content = getSongContent(entry.songFileName)

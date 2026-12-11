@@ -92,7 +92,7 @@ class SongRendererTest {
         assertEquals("A", moved)
         assertEquals(listOf("I", "IV", "V", "I"), lyricChordsOf(page))
         assertNull(page.metadata.key)
-        // The editor's preview, which has no inferred key at hand, works it out.
+        // The editor's Visual pane, which has no inferred key at hand, works it out.
         assertEquals(listOf("I", "IV", "V", "I"), lyricChordsOf(renderer.renderSong(text, transposition = 0, spelling = roman)))
         assertEquals(listOf("G", "C", "D", "G"), lyricChordsOf(renderer.renderSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)))
     }

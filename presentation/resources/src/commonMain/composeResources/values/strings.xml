@@ -1198,7 +1198,6 @@
     <string name="scale_aliases_diminished">Octatonic</string>
 
     <!-- Song editor screen -->
-    <string name="song_editor_preview">Preview</string>
     <string name="song_editor_undo">Undo</string>
     <string name="song_editor_redo">Redo</string>
     <string name="song_editor_shortcuts">Shortcuts</string>

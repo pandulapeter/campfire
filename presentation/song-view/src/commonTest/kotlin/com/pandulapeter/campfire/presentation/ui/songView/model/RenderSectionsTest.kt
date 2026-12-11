@@ -445,7 +445,7 @@ class RenderSectionsTest {
         )
     }
 
-    /** The stretches of [text] as the editor's preview lays them out. */
+    /** The stretches of [text] as a song with every chord shown lays them out. */
     private fun stretches(text: String): Pair<List<String>, TimingStretches> {
         val sections = prepareSongLyrics(song = ChordProParser.parse(text), shouldShowChords = true, labels = labels).sections
         return sections.map { it::class.simpleName.orEmpty() } to timingStretchesOf(sections)

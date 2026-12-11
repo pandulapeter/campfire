@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * Whether the line is one of a grid an `{x_campfire_hidden}` line hides: a progression the lyric sections sung over
- * it borrow their bars from, not a part of the song, so it is never drawn (the screen, the editor's preview, the PDF),
+ * it borrow their bars from, not a part of the song, so it is never drawn (the screen, the PDF),
  * though the backing still reads it from the song as built.
  */
 internal val ChordProLine.isHiddenGrid get() = this is ChordProLine.Grid && isHidden

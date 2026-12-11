@@ -47,11 +47,10 @@ data class SongPageBacking(
  * The backing [page]'s grids show ([GridBacking]) for what the song as built plays ([plays], which song details builds
  * with the song's model, away from the main thread, so a page opens with only its styles' names to resolve), or null
  * where the screen plays none or no grid of the song has a chord. A playing backing of this song hears every new text or
- * playback from the next beat. Where [isPlayedElsewhere] says the player plays this song from elsewhere (the song editor's
- * Visual and Text panes playing its draft, a style maybe looped alone), the page is lit by it too, at the song's bars.
+ * playback from the next beat.
  */
 @Composable
-fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlayedElsewhere: () -> Boolean = { false }): GridBacking? {
+fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridBacking? {
     val controls = LocalSongBackingControls.current
     if (controls == null || page == null || plays == null) return null
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
@@ -65,10 +64,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlay
     val heardBeat = controls.player.heardBeat.collectAsStateWithLifecycle()
     val pending = controls.playback.pending.collectAsStateWithLifecycle()
     val loop = controls.player.loop.collectAsStateWithLifecycle()
-    val currentIsPlayedElsewhere by rememberUpdatedState(isPlayedElsewhere)
-    val isThisSong = remember(controls, page.fileName) {
-        { playingSong.value == page.fileName || (isPlaying.value && currentIsPlayedElsewhere()) }
-    }
+    val isThisSong = remember(controls, page.fileName) { { playingSong.value == page.fileName } }
     val startFromTop: (() -> Unit)? = remember(controls, grids, page.fileName) {
         val first = grids.heard.firstOrNull() ?: return@remember null
         val section = SongBackingSection(environments = if (first.sung == null) listOf(first.environment) else emptyList(), firstBar = 0, sung = first.sung)
@@ -150,7 +146,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlay
                     section != null -> controls.playback.play(current.fileName, current.text, current.playback, section)
                 }
             },
-            // Song details and the Preview only play the song's styles: the Visual pane picks them.
+            // Song details only plays the song's styles: the editor's Visual pane picks them.
             onStyleSelected = null,
         )
     }

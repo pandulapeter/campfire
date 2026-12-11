@@ -11,7 +11,7 @@
 # :presentation — ui/screens/songDetails/dock
 
 What song details shows of a song's playing in place of its Chords and Scales sections, which it leaves out
-(`SongLyrics.showsPlayingSections`; the editor's preview and the PDF keep them): the chords and scales, the instrument
+(`SongLyrics.showsPlayingSections`; the PDF keeps them): the chords and scales, the instrument
 and tuning they are drawn for with the tuner, and the click. The first section's key and capo are the app bar's key chip
 (`../CLAUDE.md`).
 

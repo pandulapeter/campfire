@@ -48,7 +48,7 @@ internal data class SongTextMeasurementsKey(
  *
  * It keeps [MAX_KEPT_STYLE_SETS] of them, least recently asked for leaving first: a pinch makes a new style set every
  * frame, and only the size it settles at is worth keeping. Each keeps its own bounded maps (4,096 chord, annotation, and
- * grid layouts, each a native paragraph off Android, and 64 tab runs), the bounds the editor's preview, which shares this,
+ * grid layouts, each a native paragraph off Android, and 64 tab runs), the bounds the editor's Visual pane, which shares this,
  * already needed; in use a library's chord names are a few hundred, a few MB at most. An Android activity recreated by a
  * configuration change the app does not handle brings a new font resolver, so the old entries can never be asked for
  * again and simply age out (a resolver holds the application's context, not the activity's).

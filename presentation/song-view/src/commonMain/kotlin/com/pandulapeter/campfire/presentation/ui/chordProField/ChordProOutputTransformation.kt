@@ -86,7 +86,7 @@ internal class ChordProOutputTransformation(
     companion object {
 
         /**
-         * The same colours the viewer uses, so that the editor and the preview next to it agree, and the error colour
+         * The same colours the viewer uses, so that the field and the song it becomes agree, and the error colour
          * for a line whose value cannot be read, which the song then comes out without, and for a second line of what
          * a song can only say once, and for what a check found ([FieldProblems]). A style's name is a value underlined,
          * the one look the viewer has no counterpart for, so that it is not taken for a section's or a grid's name.

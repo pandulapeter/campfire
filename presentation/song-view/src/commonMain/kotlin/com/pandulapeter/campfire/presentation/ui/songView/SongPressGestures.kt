@@ -21,7 +21,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 
 /**
  * Whether a tap on the song steps it (song details), so that what is drawn in it leaves a tap alone and answers a long
- * press instead: a picture opening its viewer. Elsewhere (the editor's preview) a tap is free to open it.
+ * press instead: a picture opening its viewer. Elsewhere (the editor's Visual pane) a tap is free to open it.
  */
 val LocalTapsStepSong = staticCompositionLocalOf { false }
 

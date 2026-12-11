@@ -56,8 +56,7 @@ hand-typed table first, a search for the rest).
 ### The Chords section
 
 Song details draws the diagrams in its dock instead (`screens/songDetails/dock`, the same cells in one sideways strip,
-a key's label before its group), the song starting at its first line; the section is the editor's preview's and the
-PDF's.
+a key's label before its group), the song starting at its first line; the section is the PDF's.
 
 - **Grouped by key** (`groupedByKey`, tested): where chords are in more than one key, the home key's first, then each
   key a key change reaches in order, every group starting a row under a "Key: A♭" line set as a label, not a chord (the
