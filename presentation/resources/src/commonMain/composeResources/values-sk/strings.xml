@@ -1962,8 +1962,12 @@
     <string name="backing_style_songs_none_for_meter">Žiadny štýl piesne nie je napísaný v takte %1$s.</string>
     <string name="backing_style_search">Nájsť štýl</string>
     <string name="backing_style_no_search_results">Tomuto hľadaniu nezodpovedá žiadny štýl.</string>
-    <string name="backing_chart_from_song">Z piesne…</string>
-    <string name="backing_chart_from_song_title">Akordy z piesne</string>
+    <string name="backing_chart_replace">Nahradiť…</string>
+    <string name="backing_chart_replace_title">Nahradiť akordy</string>
+    <string name="backing_chart_progressions">Postupy</string>
+    <string name="backing_chart_progressions_none_for_meter">Žiadny akordový postup nie je napísaný v takte %1$s. Zmeň takt, aby si mohol vziať jeden z týchto.</string>
+    <string name="backing_chart_search">Nájsť akordy</string>
+    <string name="backing_chart_no_search_results">Tomuto hľadaniu nič nezodpovedá.</string>
     <string name="backing_chart_songs_empty">Žiadna pieseň v knižnici nemá akordovú mriežku.</string>
     <string name="backing_chart_songs_none_for_meter">Žiadne akordy piesne nie sú napísané v takte %1$s. Zmeň takt, aby si mohol vziať jednu z týchto.</string>
     <string name="backing_chart_songs_none_for_meter_only">Žiadne akordy piesne nie sú napísané v takte %1$s.</string>

@@ -21,9 +21,9 @@
   `UserPreferences.isBackingTextShown`, apart from the editor's), switched unfaded: the names alone where the row holds
   both whole (measured, `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips; the two forms
   grow into each other. Breadcrumbs: the view picked.
-- **Visual: one page, all in sight** (the owner's, over tabs): **Style** (the step grid), **Tempo**, and **Chart** (the
-  key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under the pinned controls;
-  none scrolls by itself. A tap on the bar scrolls the page to the top.
+- **Visual: one page, all in sight** (the owner's, over tabs): **Style** (the step grid) and **Chart** (the key, the
+  tempo, and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under the pinned
+  controls; none scrolls by itself. A tap on the bar scrolls the page to the top.
 - **Text: the whole draft in two areas** (the owner's: the key, tempo, and meter belong to the progression, not the
   style), **Style** over **Chart**, each headed by its name (`BackingPart`), the style's part on a tinted band
   (`surfaceContainerLow`, edge to edge, the field's fades into it), the chart's on the page, and a field scrolling by
@@ -47,21 +47,25 @@
   What is typed, written by a Shortcuts button, or replaced is read and heard once typing rests, the loop never
   stopping; a run of it is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named
   (`rememberChordProProblems`). Breadcrumbs: the search opened (which), the Shortcuts shown or hidden.
-- **From a song…** at the end of the Chart heading (capped at the start edge on a wide window, `ui/workbench`), on
-  Visual and on Text (`ChartFromSongButton`, never on a song's own pane): a sheet (`ChartSongPickerSheet`, the style
-  picker's search field and line, `CampfireListItem` rows) of the library's songs holding a grid whose every grid is in
-  the edited style's meter (`ChartSong`, `Song.backingChart`, read by the scan), by title, a search finding a title or
-  an artist; the other meters' songs listed after them, disabled, each naming its meter (a song mixing meters never, as
+- **Replace…** at the end of the Chart heading (capped at the start edge on a wide window, `ui/workbench`), on Visual
+  and on Text (`ChartReplaceButton`, never on a song's own pane): a sheet (`ChartPickerSheet`) of two tabs pinned at its
+  bottom, as the style picker's are, opening on **Progressions** (the ones Campfire ships, `BuiltInCharts`, moved to the
+  draft's tonic, a minor one keeping its mode: `chartSongInKeyOf`, tested) beside **From songs** (the library's songs
+  holding a grid, `ChartSong`, `Song.backingChart`, read by the scan). Each lists the charts whose every grid is in the
+  edited style's meter, by title, then the others disabled, each naming its meter (a song mixing meters never, as
   nothing makes it fit: `chartSongRowsOf`, tested); a line says where none is, or says to change the time signature
-  where none fits.
-- **Taking a song's chart**: a pick of a song of one section, or Take after a checklist of its sections
+  where none fits. A row names its artist, or a progression its first chords in the reader's notation, and the tempo
+  taking it sets. The style picker's search field and line (`CampfireListItem` rows), one search kept across the tabs
+  (a title or an artist), the caret left out of it.
+- **Taking a chart**: a pick of a chart of one section, or Take after a checklist of its sections
   (`ChartSectionPickerSheet`, stacked over the list as its local state, all checked, each named as the lane names it
   with its bars and first chords; back returns to the list with its search; Take closes both), replaces the draft's
   chart with those sections as a copy (`chartWithSectionsOf`, the lane's Remove; `BackingDraftText.withChart`, tested:
   its key, else the one inferred, tempo, meter, and grids as written, every grid shown and on the draft's style; no
-  lyric or style of the song's), one undo step, never confirmed, heard from the next beat; the song's style stays, a
-  style only the replaced sections played goes. Breadcrumbs: the picker opened, closed without a pick, the checklist
-  closed without taking, a chart taken (sections taken of how many).
+  lyric or style of the song's), one undo step, never confirmed, heard from the next beat; the style stays (a pick never
+  changes the time signature or the style), a style only the replaced sections played goes. The tempo set shows right
+  under the button. Breadcrumbs: the picker opened, closed without a pick, the checklist closed without taking, a chart
+  taken (a progression by its id, a song's sections taken of how many).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`), fading only beside a tab
   without one; play and stop is the New button part, as the Metronome's.
 - **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): on Text first Find, Find and
@@ -97,14 +101,13 @@
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   draft's styles by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the styles it opened
   on, so a meter browsed and put back loses no step.
-- **The tempo and the key are the song's**, not the style's. The tempo is a part of its own (`BackingTempoPart`, the
-  owner's: it belongs to no section today, and a tempo per section is set there later): the Metronome tab's layout, the
-  Italian marking beside the song's tempo pill (Tap and a typed value) and the slider under them (at most 480 dp wide,
-  at the start edge, so a wide window does not make a millimetre several beats), a run of steps or a drag one undo step.
-  The key heads the chart: the editor's text transposition stepper (`TextTranspositionControls`), which moves the
-  draft's grids and `{key}` a semitone at a time, as the editor moves a file, never relabels; one width for every key. A
-  draft naming no key is in the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can
-  be told.
+- **The tempo and the key are the song's**, not the style's: they head the Chart part (the owner's: they belong to the
+  progression, so Replace… sets them under it), one wrapping row (`BackingChartPart`) of the editor's text transposition
+  stepper (`TextTranspositionControls`), which moves the draft's grids and `{key}` a semitone at a time, as the editor
+  moves a file, never relabels (one width for every key), and the song's tempo pill (`TempoStepper`: steps, Tap, and a
+  typed value; no slider or marking, the 360 × 640 dp budget); a run of steps is one undo step. A tempo per section is
+  set in the section's sheet. A draft naming no key is in the key a song naming none is read in everywhere
+  (`inferredKeyOf`); `?` only where none can be told.
 - **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
   close the sheet, never the screen behind it. A sheet's Remove is the trash icon (`SheetRemoveButton`).
 - **Play shows the wait for the first beat** (a spinner, the count-in's beat number, then Stop; `BackingPlayMark`).

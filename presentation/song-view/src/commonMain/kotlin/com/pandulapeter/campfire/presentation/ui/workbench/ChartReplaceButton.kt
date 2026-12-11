@@ -14,13 +14,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_chart_from_song
+import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 
-/** The chart's heading's From a song…, on the Backing screen only, opening [ChartSongPickerSheet]. */
+/** The chart's heading's Replace…, on the Backing screen only, opening [ChartPickerSheet]. */
 @Composable
-internal fun ChartFromSongButton(onClick: () -> Unit) = TextButton(
+internal fun ChartReplaceButton(onClick: () -> Unit) = TextButton(
     onClick = {
-        println("Backing chart song picker opened")
+        println("Backing chart picker opened")
         onClick()
     },
-) { Text(stringResource(Res.string.backing_chart_from_song)) }
+) { Text(stringResource(Res.string.backing_chart_replace)) }

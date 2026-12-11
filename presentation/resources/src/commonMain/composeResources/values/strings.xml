@@ -1909,8 +1909,12 @@
     <string name="backing_style_songs_none_for_meter">No song\'s style is written in %1$s.</string>
     <string name="backing_style_search">Find a style</string>
     <string name="backing_style_no_search_results">No style matches this search.</string>
-    <string name="backing_chart_from_song">From a song…</string>
-    <string name="backing_chart_from_song_title">Chart from a song</string>
+    <string name="backing_chart_replace">Replace…</string>
+    <string name="backing_chart_replace_title">Replace the chart</string>
+    <string name="backing_chart_progressions">Progressions</string>
+    <string name="backing_chart_progressions_none_for_meter">No progression is written in %1$s. Change the time signature to take one of these.</string>
+    <string name="backing_chart_search">Find a chart</string>
+    <string name="backing_chart_no_search_results">No chart matches this search.</string>
     <string name="backing_chart_songs_empty">No song in the library has a chord grid.</string>
     <string name="backing_chart_songs_none_for_meter">No song’s chart is written in %1$s. Change the time signature to take one of these.</string>
     <string name="backing_chart_songs_none_for_meter_only">No song\'s chart is written in %1$s.</string>

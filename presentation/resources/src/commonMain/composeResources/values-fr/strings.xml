@@ -1906,8 +1906,12 @@
     <string name="backing_style_songs_none_for_meter">Aucun style de chanson n\'est écrit en %1$s.</string>
     <string name="backing_style_search">Trouver un style</string>
     <string name="backing_style_no_search_results">Aucun style ne correspond à cette recherche.</string>
-    <string name="backing_chart_from_song">D\'une chanson…</string>
-    <string name="backing_chart_from_song_title">Grille d\'une chanson</string>
+    <string name="backing_chart_replace">Remplacer…</string>
+    <string name="backing_chart_replace_title">Remplacer la grille</string>
+    <string name="backing_chart_progressions">Progressions</string>
+    <string name="backing_chart_progressions_none_for_meter">Aucune progression n\'est écrite en %1$s. Change la mesure pour en prendre une.</string>
+    <string name="backing_chart_search">Trouver une grille</string>
+    <string name="backing_chart_no_search_results">Rien ne correspond à cette recherche.</string>
     <string name="backing_chart_songs_empty">Aucune chanson de la bibliothèque n\'a de grille d\'accords.</string>
     <string name="backing_chart_songs_none_for_meter">Aucune grille de chanson n\'est écrite en %1$s. Change la mesure pour en prendre une.</string>
     <string name="backing_chart_songs_none_for_meter_only">Aucune grille de chanson n\'est écrite en %1$s.</string>

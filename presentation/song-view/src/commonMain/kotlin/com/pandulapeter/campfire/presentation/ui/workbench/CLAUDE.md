@@ -9,9 +9,9 @@
 -->
 # :presentation — ui/workbench
 
-The Backing screen's workbench (`BackingWorkbench`) and its parts: the step grid and its tracks, the tempo, and the
-chart part wiring `ui/chart`'s controls to a draft and the player, shared with the song editor's Visual pane; the
-screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`.
+The Backing screen's workbench (`BackingWorkbench`) and its parts: the step grid and its tracks, and the chart part
+(the key and the tempo, then `ui/chart`'s controls wired to a draft and the player), shared with the song editor's
+Visual pane; the screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`.
 
 On the Visual pane (`isSong`): no Text view and nothing pinned, neither the transport nor its pill and menu (play and
 stop are the editor's floating button at the song column's bottom end, `BackingPlayFab` beside the side panel,
@@ -170,8 +170,8 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   one keeps its first bars. The footer's pills keep to the end of Add track's line, wrapping each whole to a line of its
   own where the row is narrow, never cut to nothing (`StepGridFooter`, a `FlowRow` with a weighted spacer).
 - **On a wide window the rows of controls are capped at the start edge**, by the content they act on: the step grid's
-  footer and the parts' headings with their action (From a song…) at `PART_HEAD_MAX_WIDTH`, the tempo's marking and
-  stepper at the slider's width. The step grid's rows and the chord lane keep the whole width.
+  footer and the parts' headings with their action (Replace…) at `PART_HEAD_MAX_WIDTH`. The step grid's rows and the
+  chord lane keep the whole width.
 - Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, the groovebox's tempo (once a run of
   steps, `BackingDraft.continues`), a key move, a track added (its instrument), removed, re-instrumented, muted, or
   soloed, `Backing track selected` (its head), a fill added or removed, the swing set (its value), the steps per beat,

@@ -1900,8 +1900,12 @@
     <string name="backing_style_songs_none_for_meter">Κανένα στιλ τραγουδιού δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_style_search">Εύρεση στιλ</string>
     <string name="backing_style_no_search_results">Κανένα στιλ δεν ταιριάζει με αυτή την αναζήτηση.</string>
-    <string name="backing_chart_from_song">Από τραγούδι…</string>
-    <string name="backing_chart_from_song_title">Συγχορδίες από τραγούδι</string>
+    <string name="backing_chart_replace">Αντικατάσταση…</string>
+    <string name="backing_chart_replace_title">Αντικατάσταση συγχορδιών</string>
+    <string name="backing_chart_progressions">Αλληλουχίες</string>
+    <string name="backing_chart_progressions_none_for_meter">Καμία αλληλουχία δεν είναι γραμμένη σε %1$s. Άλλαξε την ένδειξη μέτρου για να πάρεις μία από αυτές.</string>
+    <string name="backing_chart_search">Εύρεση συγχορδιών</string>
+    <string name="backing_chart_no_search_results">Τίποτα δεν ταιριάζει με αυτή την αναζήτηση.</string>
     <string name="backing_chart_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει πλέγμα συγχορδιών.</string>
     <string name="backing_chart_songs_none_for_meter">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s. Άλλαξε την ένδειξη μέτρου για να πάρεις ένα από αυτά.</string>
     <string name="backing_chart_songs_none_for_meter_only">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s.</string>

@@ -175,11 +175,14 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   the problems (`rangeIn`) and back for the Shortcuts rows' caret (`offsetInDraft`); `join` writes the style's lines
   into the chart where `:libs:chordpro` writes a new style (`newStyleLineIndexIn`). A draft the app writes splits and
   joins back unchanged; one whose styles a hand scattered comes back with them at the top on its next typing.
-- **A song's chart taken** (`withChart`, `BackingStyles.takeChart`, offered by `chartSongs`, `chartSongsOf`, cut by
-  `chartWithSectionsOf`, tested): the sections picked of the song's chart as the scan copied it (`Song.backingChart`,
-  `ChordProChartCopy`; every other taken out by `withSectionRemoved`, from the last back, each kept one at the timing it
-  had) in place of the draft's, under the draft's song style and its blocks, through `withoutStylesLeft`; a section's
-  style edited that went leaves the song's edited.
+- **A chart taken** (`withChart`, `BackingStyles.takeChart`, offered by `chartPresets` and `chartSongs`,
+  `chartSongsOf`, cut by `chartWithSectionsOf`, tested): the sections picked of the chart (a song's as the scan copied
+  it, `Song.backingChart`, `ChordProChartCopy`; every other taken out by `withSectionRemoved`, from the last back, each
+  kept one at the timing it had) in place of the draft's, its key, tempo, and meter with them, under the draft's song
+  style and its blocks, through `withoutStylesLeft`; a section's style edited that went leaves the song's edited.
+- **The progressions** (`BuiltInCharts`, `files/charts/<id>.cho`, tested): a `{title}` (shown as written, as a built-in
+  style's label), a `{key}` of C or Am, a `{tempo}`, a `{time}`, and one unlabelled grid; nothing stores an id, so a
+  file may change or go. Taken in the draft's tonic (`chartSongInKeyOf`).
 
 ## The built-in styles
 

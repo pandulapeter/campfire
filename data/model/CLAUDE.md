@@ -21,7 +21,7 @@ past their own module. The one platform difference is `normalizedToNfc` (expect/
   sounding key without the text. `canUpdateFileName` is computed once per scan because every row asks.
   `backingStyles` is the style blocks a song defines (a style file's form), read only from a file naming
   `x_campfire_start_of_style`, so the style picker's From songs reads no file when opened; `backingChart` is a song's
-  chart (key, timing, grids), read only from a file naming a grid, for the Backing screen's From a song….
+  chart (key, timing, grids), read only from a file naming a grid, for the Backing screen's Replace….
 - **`Setlist.unknownFields`** (and each entry's) keep members this version does not know, so a later version's field
   survives this one's save.
 - `SongLanguage.UNKNOWN` (`und`, which `:libs:chordpro` reads as no language, so no song carries it) groups songs

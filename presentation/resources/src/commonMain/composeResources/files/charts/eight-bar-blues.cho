@@ -1,0 +1,9 @@
+{title: 8-bar blues}
+{key: C}
+{tempo: 90}
+{time: 4/4}
+
+{start_of_grid}
+| C7 | G7 | F7 | F7 |
+| C7 | G7 | C7 | G7 |
+{end_of_grid}

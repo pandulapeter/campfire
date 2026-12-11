@@ -1899,8 +1899,12 @@
     <string name="backing_style_songs_none_for_meter">Egyik dal stílusa sem %1$s ütemű.</string>
     <string name="backing_style_search">Stílus keresése</string>
     <string name="backing_style_no_search_results">Egy stílus sem felel meg a keresésnek.</string>
-    <string name="backing_chart_from_song">Dalból…</string>
-    <string name="backing_chart_from_song_title">Akkordok dalból</string>
+    <string name="backing_chart_replace">Csere…</string>
+    <string name="backing_chart_replace_title">Akkordok cseréje</string>
+    <string name="backing_chart_progressions">Menetek</string>
+    <string name="backing_chart_progressions_none_for_meter">Egyik akkordmenet sem %1$s ütemben íródott. Változtasd meg az ütemmutatót, hogy átvehesd valamelyiket.</string>
+    <string name="backing_chart_search">Akkordok keresése</string>
+    <string name="backing_chart_no_search_results">Semmi sem felel meg a keresésnek.</string>
     <string name="backing_chart_songs_empty">A könyvtár egyik dalában sincs akkordtáblázat.</string>
     <string name="backing_chart_songs_none_for_meter">Egyik dal akkordjai sem %1$s ütemben íródtak. Változtasd meg az ütemmutatót, hogy átvehesd valamelyiket.</string>
     <string name="backing_chart_songs_none_for_meter_only">Egyik dal akkordjai sem %1$s ütemben íródtak.</string>

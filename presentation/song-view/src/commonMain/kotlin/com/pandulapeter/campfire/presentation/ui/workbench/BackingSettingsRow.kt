@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
  * ([isEdited]), the one place the style is named, the heading over it saying only Style; the song's time signature
  * ([TimeSignaturePill]); and the style's swing ([StyleSwing]). The row wraps rather than cutting a pill short, the swing
  * first. The picker's library styles are renamed and deleted through [libraryStyles]. The tempo and the key are the
- * draft's own ([BackingTempoPart], [BackingChartPart]).
+ * draft's own, both heading the chart ([BackingChartPart]).
  */
 @Composable
 internal fun BackingSettingsRow(

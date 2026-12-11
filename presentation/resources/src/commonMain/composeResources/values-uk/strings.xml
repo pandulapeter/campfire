@@ -1965,8 +1965,12 @@
     <string name="backing_style_songs_none_for_meter">Жоден стиль пісні не написаний у розмірі %1$s.</string>
     <string name="backing_style_search">Знайти стиль</string>
     <string name="backing_style_no_search_results">Жоден стиль не відповідає цьому пошуку.</string>
-    <string name="backing_chart_from_song">З пісні…</string>
-    <string name="backing_chart_from_song_title">Акорди з пісні</string>
+    <string name="backing_chart_replace">Замінити…</string>
+    <string name="backing_chart_replace_title">Замінити акорди</string>
+    <string name="backing_chart_progressions">Послідовності</string>
+    <string name="backing_chart_progressions_none_for_meter">Жодна послідовність не написана в розмірі %1$s. Зміни розмір, щоб узяти одну з них.</string>
+    <string name="backing_chart_search">Знайти акорди</string>
+    <string name="backing_chart_no_search_results">Ніщо не відповідає цьому пошуку.</string>
     <string name="backing_chart_songs_empty">Жодна пісня бібліотеки не має сітки акордів.</string>
     <string name="backing_chart_songs_none_for_meter">Жодні акорди пісні не написані в розмірі %1$s. Зміни розмір, щоб узяти одну з них.</string>
     <string name="backing_chart_songs_none_for_meter_only">Жодні акорди пісні не написані в розмірі %1$s.</string>

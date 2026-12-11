@@ -89,12 +89,12 @@ import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
-import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.tools
@@ -489,16 +489,14 @@ internal class BackingFlowTest {
     }
 
     @Test
-    fun `the tempo slider sets the draft’s tempo and is undone as one`() = runAppTest {
+    fun `the tempo’s steps beside the key set the draft’s tempo and are undone as one`() = runAppTest {
         openBacking()
-        val slider = hasContentDescription(string(Res.string.metronome_tempo_slider))
-        onNode(slider).performScrollTo()
-        listOf(100f, 140f, 170f).forEach { bpm ->
-            onNode(slider).performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(bpm) }
-        }
-        waitForLibrary { storedBackingDraft()?.contains("{tempo: 170}") == true }
+        val increase = hasContentDescription(string(Res.string.song_details_tempo_increase)) and hasClickAction()
+        onNode(increase).performScrollTo()
+        repeat(3) { tap(increase) }
+        waitForLibrary { storedBackingDraft()?.contains("{tempo: 123}") == true }
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
-        waitForLibrary { storedBackingDraft()?.contains("{tempo: 100}") == false && storedBackingDraft()?.contains("{tempo: 170}") == false }
+        waitForLibrary { storedBackingDraft()?.contains("{tempo: 120}") == true }
     }
 
     @Test

@@ -43,6 +43,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.chartSongInKeyOf
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
@@ -58,14 +59,14 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. Pinned at
  * the top of the Backing screen, the choice of Visual, one page of two parts, the style (its step grid) over the chart
- * (the tempo, the key, and the sections), or Text, the whole text typed into ([VisualTextToggle]), then a floating pill of Undo, Redo, the
+ * (the key, the tempo, and the sections), or Text, the whole text typed into ([VisualTextToggle]), then a floating pill of Undo, Redo, the
  * click, and the [menu] on the search pill's spot (handed the Text side's editing while Text is shown, for its Find,
  * Find and replace, and Shortcuts entries), and play and stop (on the New button's spot, as the Metronome's). The
  * style and the time signature head the style ([BackingStylePart]), scrolling with the page; Text has no need of them,
  * being the whole text, `{time}` and the style included. Every edit is written into the session's ChordPro text
  * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
  *
- * The tempo is the [tempoPart]'s, given the reading of the text (the Backing screen's alone). On a song ([isSong]) the
+ * The tempo is the [tempo]'s, given the reading of the text (the Backing screen's alone), beside the chart's key. On a song ([isSong]) the
  * page is Visual alone, headed by its styles (its key, capo, tempo, and time signature being the About the song sheet's,
  * which the song editor's title opens, so that the page edits none of them a second time), with nothing pinned over it
  * and no [menu] given, its play and stop the editor's floating button at the song's bottom end ([BackingPlayFab]): the editor's bar
@@ -86,7 +87,7 @@ fun BackingWorkbench(
     scrollState: ScrollState,
     isSong: Boolean,
     isBackingShown: Boolean,
-    tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
+    tempo: (@Composable (reading: BackingDraftReading) -> Unit)?,
     menu: @Composable (textEditing: BackingTextEditing?) -> Unit = {},
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
@@ -117,9 +118,9 @@ fun BackingWorkbench(
     val style = reading.styleNamed(editedStyleName)
     val grid = remember(style) { style?.let(::stepGridOf) }
     val textEditing = if (isTextShown) rememberBackingTextEditing(draft) else null
-    // From a song… is the groovebox's: a song's chart is the song itself.
-    var isChartSongPickerShown by remember { mutableStateOf(false) }
-    val onChartFromSong = remember(isSong) { if (isSong) null else ({ isChartSongPickerShown = true }) }
+    // Replace… is the groovebox's: a song's chart is the song itself.
+    var isChartPickerShown by remember { mutableStateOf(false) }
+    val onChartReplace = remember(isSong) { if (isSong) null else ({ isChartPickerShown = true }) }
     // A backing is played along with, both hands on the instrument, as a click is.
     val outer = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier)
     val transport = @Composable { viewToggle: @Composable () -> Unit ->
@@ -146,12 +147,12 @@ fun BackingWorkbench(
             edits = edits,
             isSong = isSong,
             isBackingShown = isBackingShown,
-            tempoPart = tempoPart,
+            tempo = tempo,
             userPreferences = userPreferences,
             contentPadding = padding,
             chartLead = chartLead,
             songHead = songHead,
-            onChartFromSong = onChartFromSong,
+            onChartReplace = onChartReplace,
         )
     }
     if (isSong) {
@@ -187,14 +188,14 @@ fun BackingWorkbench(
             // only delays the side asked for.
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 if (textEditing != null) {
-                    BackingTextSide(textEditing, draft, settled, reading, session, edits, preferences, onChartFromSong, contentPadding)
+                    BackingTextSide(textEditing, draft, settled, reading, session, edits, preferences, onChartReplace, contentPadding)
                 } else {
                     visualPage(contentPadding, null)
                 }
             }
         }
     }
-    if (isChartSongPickerShown) ChartSongPickerHost(styles, style, reading, preferences) { isChartSongPickerShown = false }
+    if (isChartPickerShown) ChartPickerHost(styles, style, reading, preferences) { isChartPickerShown = false }
 }
 
 /** The Text side: the whole draft typed into ([BackingTextPane]), its problems and the loop's playhead marked in it. */
@@ -207,7 +208,7 @@ private fun BackingTextSide(
     session: BackingSession,
     edits: BackingEdits,
     preferences: UserPreferences?,
-    onChartFromSong: (() -> Unit)?,
+    onChartReplace: (() -> Unit)?,
     contentPadding: PaddingValues,
 ) = BackingTextPane(
     editing = editing,
@@ -219,13 +220,16 @@ private fun BackingTextSide(
     playhead = rememberTextPlayhead(settled = reading, player = session.player),
     userPreferences = preferences,
     sheetMusicHeader = rememberSheetMusicHeader(key = reading.namedKey, time = reading.song.metadata.time),
-    onChartFromSong = onChartFromSong,
+    onChartReplace = onChartReplace,
     contentPadding = contentPadding.only(start = true, end = true, bottom = true),
 )
 
-/** [ChartSongPickerSheet] over the library's songs holding a chart, a pick taken into the groovebox's draft. */
+/**
+ * [ChartPickerSheet] over the progressions Campfire ships, moved to the draft's key ([chartSongInKeyOf]), and the
+ * library's songs holding a chart, a pick taken into the groovebox's draft.
+ */
 @Composable
-private fun ChartSongPickerHost(
+private fun ChartPickerHost(
     styles: BackingStyles,
     style: BackingStyle?,
     reading: BackingDraftReading,
@@ -233,7 +237,10 @@ private fun ChartSongPickerHost(
     onDismiss: () -> Unit,
 ) {
     val songs by styles.chartSongs.collectAsStateWithLifecycle()
-    ChartSongPickerSheet(
+    val presets by styles.chartPresets.collectAsStateWithLifecycle()
+    val key = reading.key
+    ChartPickerSheet(
+        presets = remember(presets, key) { presets?.map { chartSongInKeyOf(it, key) } },
         songs = songs,
         // In the style's meter, else the draft's.
         timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature,
@@ -245,11 +252,11 @@ private fun ChartSongPickerHost(
 }
 
 /**
- * The Visual side, one page: the style (the [style] edited, the song's or a section's, and where it came from), the
- * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
+ * The Visual side, one page: the style (the [style] edited, the song's or a section's, and where it came from) and the
+ * chart (its key, the [tempo], and its sections), in sight while the loop plays, each headed by its name, scrolling under the pinned controls
  * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by its
  * [songHead] ([SongPageHead], or nothing where a wide window's panel holds it, [SongVisualLayout]) in place of the style
- * part and the tempo.
+ * part, and has no tempo.
  */
 @Composable
 private fun BackingVisualPage(
@@ -264,12 +271,12 @@ private fun BackingVisualPage(
     edits: BackingEdits,
     isSong: Boolean,
     isBackingShown: Boolean,
-    tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
+    tempo: (@Composable (reading: BackingDraftReading) -> Unit)?,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit,
     songHead: (@Composable () -> Unit)?,
-    onChartFromSong: (() -> Unit)?,
+    onChartReplace: (() -> Unit)?,
 ) = Column(
     modifier = Modifier
         .fillMaxSize()
@@ -281,14 +288,13 @@ private fun BackingVisualPage(
     if (songHead != null) {
         songHead()
     } else if (isBackingShown) {
-        BackingStyleAndTempo(
+        BackingScreenStyle(
             session = session,
             styles = styles,
             style = style,
             grid = grid,
             reading = reading,
             edits = edits,
-            tempoPart = tempoPart,
             contentPadding = contentPadding,
         )
     }
@@ -304,44 +310,41 @@ private fun BackingVisualPage(
         userPreferences = userPreferences,
         contentPadding = contentPadding.only(start = true, end = true),
         lead = chartLead,
-        onFromSong = onChartFromSong,
+        onReplace = onChartReplace,
+        tempo = tempo?.let { { it(reading) } },
     )
 }
 
-/** The Backing screen's first two parts, the style (its step grid) and the tempo, shown only with the backing. */
+/** The Backing screen's first part, the style (its step grid), shown only with the backing. */
 @Composable
-private fun BackingStyleAndTempo(
+private fun BackingScreenStyle(
     session: BackingSession,
     styles: BackingStyles,
     style: BackingStyle?,
     grid: StepGrid?,
     reading: BackingDraftReading,
     edits: BackingEdits,
-    tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
     contentPadding: PaddingValues,
-) {
-    BackingEditedStyle(
-        session = session,
-        styles = styles,
-        reading = reading,
-        style = style,
-        grid = grid,
-        edits = edits,
-        isSongs = false,
-        title = stringResource(Res.string.backing_style),
-        styleControls = { modifier, origin ->
-            BackingStyleControls(
-                modifier = modifier,
-                style = style,
-                reading = reading,
-                origin = origin,
-                styles = styles,
-                session = session,
-                edits = edits,
-            )
-        },
-        onNewStyle = null,
-        contentPadding = contentPadding.only(start = true, end = true),
-    )
-    tempoPart?.invoke(reading, contentPadding.only(start = true, end = true))
-}
+) = BackingEditedStyle(
+    session = session,
+    styles = styles,
+    reading = reading,
+    style = style,
+    grid = grid,
+    edits = edits,
+    isSongs = false,
+    title = stringResource(Res.string.backing_style),
+    styleControls = { modifier, origin ->
+        BackingStyleControls(
+            modifier = modifier,
+            style = style,
+            reading = reading,
+            origin = origin,
+            styles = styles,
+            session = session,
+            edits = edits,
+        )
+    },
+    onNewStyle = null,
+    contentPadding = contentPadding.only(start = true, end = true),
+)

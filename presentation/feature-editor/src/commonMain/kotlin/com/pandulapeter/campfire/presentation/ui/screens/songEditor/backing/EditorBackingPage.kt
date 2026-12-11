@@ -97,7 +97,7 @@ internal fun EditorBackingPage(
             scrollState = backing.scrollState,
             isSong = true,
             isBackingShown = isBackingShown,
-            tempoPart = null,
+            tempo = null,
             contentPadding = contentPadding,
             chartLead = { if (isBackingShown) AddBackingOffer(backing = backing) },
             takeStartPart = backing::takeStartPart,

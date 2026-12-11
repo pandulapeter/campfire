@@ -37,7 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  * One of the Visual side's parts, the style, the tempo, or the chart, all on its one page: its [title] over its
  * [content], or the content alone where it has none, a title coming or going (the song editor's chart, once the song
  * holds a grid) folding in or out with its last words kept, and an [action] at its end where one is given (the chart's
- * From a song…), capped at the start edge on a wide window. None of the Visual page's scrolls by itself: the page scrolls them all.
+ * Replace…), capped at the start edge on a wide window. None of the Visual page's scrolls by itself: the page scrolls them all.
  */
 @Composable
 internal fun BackingPart(

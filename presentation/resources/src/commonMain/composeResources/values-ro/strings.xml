@@ -1965,8 +1965,12 @@
     <string name="backing_style_songs_none_for_meter">Niciun stil al unui cântec nu este scris în %1$s.</string>
     <string name="backing_style_search">Caută un stil</string>
     <string name="backing_style_no_search_results">Niciun stil nu se potrivește cu această căutare.</string>
-    <string name="backing_chart_from_song">Dintr-un cântec…</string>
-    <string name="backing_chart_from_song_title">Acorduri dintr-un cântec</string>
+    <string name="backing_chart_replace">Înlocuiește…</string>
+    <string name="backing_chart_replace_title">Înlocuiește acordurile</string>
+    <string name="backing_chart_progressions">Progresii</string>
+    <string name="backing_chart_progressions_none_for_meter">Nicio progresie nu este scrisă în %1$s. Schimbă măsura ca să iei una dintre acestea.</string>
+    <string name="backing_chart_search">Caută acorduri</string>
+    <string name="backing_chart_no_search_results">Nimic nu se potrivește cu această căutare.</string>
     <string name="backing_chart_songs_empty">Niciun cântec din bibliotecă nu are o grilă de acorduri.</string>
     <string name="backing_chart_songs_none_for_meter">Acordurile niciunui cântec nu sunt scrise în %1$s. Schimbă măsura ca să iei una dintre acestea.</string>
     <string name="backing_chart_songs_none_for_meter_only">Acordurile niciunui cântec nu sunt scrise în %1$s.</string>

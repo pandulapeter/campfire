@@ -1,0 +1,10 @@
+{title: 12-bar blues}
+{key: C}
+{tempo: 100}
+{time: 4/4}
+
+{start_of_grid}
+| C7 | C7 | C7 | C7 |
+| F7 | F7 | C7 | C7 |
+| G7 | F7 | C7 | G7 |
+{end_of_grid}

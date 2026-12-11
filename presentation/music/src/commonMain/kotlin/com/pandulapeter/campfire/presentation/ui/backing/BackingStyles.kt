@@ -71,20 +71,30 @@ class BackingStyles(
     }.flowOn(Dispatchers.Default).asState(scope, null)
 
     /**
-     * The songs whose chart From a song… offers ([chartSongsOf]), by title, null until worked out, off the main thread,
+     * The progressions Replace… offers ([BuiltInCharts]), in their reference keys, null until they are read; the sheet
+     * moves them to the draft's key ([chartSongInKeyOf]).
+     */
+    val chartPresets: StateFlow<List<ChartSong>?> = flow { emit(BuiltInCharts.readAll()) }.asState(scope, null)
+
+    /**
+     * The songs whose chart Replace… offers ([chartSongsOf]), by title, null until worked out, off the main thread,
      * from what the scan read of them (`Song.backingChart`), never by reading a file again.
      */
     val chartSongs: StateFlow<List<ChartSong>?> = songs.map { chartSongsOf(it.values, normalizeForSearch) }.flowOn(Dispatchers.Default).asState(scope, null)
 
     /**
-     * From a song…'s pick: the [sections] of [song]'s chart ([chartWithSectionsOf], all of them where it has one) in place
-     * of the draft's, as a copy ([BackingDraftText.withChart]), one undo step, heard from the next beat. A section's style
+     * Replace…'s pick, a progression ([isProgression]) or a song: the [sections] of [song]'s chart ([chartWithSectionsOf], all of them where it has one) in place
+     * of the draft's, as a copy ([BackingDraftText.withChart]), its key, tempo, and meter included, one undo step, heard from the next beat. A section's style
      * edited that the chart took away leaves the song's edited.
      */
-    fun takeChart(song: ChartSong, sections: Set<Int>) {
+    fun takeChart(song: ChartSong, sections: Set<Int>, isProgression: Boolean) {
         val chart = chartWithSectionsOf(song.chart, sections)
         val written = draft.update { BackingDraftText.withChart(it, chart) } ?: return
-        println("Backing chart taken from a song: ${sections.size} of ${song.sectionCount} sections")
+        if (isProgression) {
+            println("Backing chart taken from a progression: ${song.fileName}")
+        } else {
+            println("Backing chart taken from a song: ${sections.size} of ${song.sectionCount} sections")
+        }
         session.heard(written)
         session.editedStyleName.value?.let { edited -> if (edited !in draft.readingOf(written).referencedStyles) session.edit(null) }
     }

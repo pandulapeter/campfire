@@ -10,13 +10,18 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
@@ -30,17 +35,20 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The chart, the page's last part: the draft's key, the editor's text transposition stepper, which moves every section's
- * chords as the editor moves a file, never the style, over the draft's sections ([BackingChordLaneHost]). On a song
+ * chords as the editor moves a file, never the style, and beside it the draft's [tempo] (the Backing screen's alone), in
+ * a row that wraps rather than cuts a pill short, over the draft's sections ([BackingChordLaneHost]). The key and the tempo
+ * belong to the progression, so Replace… sets them both right under it. On a song
  * ([isSong]) there is no key pill, the song editor's own stepper above the page being the song's key, and the sections
  * keep their order, and the heading waits for a grid, the song's words being no chart; without the backing
  * ([isBackingShown]) nothing is lit, nothing playing, and no heading: the page is the song alone, with nothing of a chart
  * beside it to tell apart. The [lead] heads the sections: the song editor's offer of Chart
- * from chords. The Backing screen's heading ends in From a song… ([onFromSong], [ChartFromSongButton]); a song's has none.
+ * from chords. The Backing screen's heading ends in Replace… ([onReplace], [ChartReplaceButton]); a song's has none.
  */
 @Composable
 internal fun BackingChartPart(
@@ -56,12 +64,13 @@ internal fun BackingChartPart(
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     lead: @Composable () -> Unit,
-    onFromSong: (() -> Unit)?,
+    onReplace: (() -> Unit)?,
+    tempo: (@Composable () -> Unit)?,
 ) = BackingPart(
     modifier = modifier,
     title = if (isBackingShown && (!isSong || reading.sectionStyles.isNotEmpty())) stringResource(Res.string.backing_chart) else null,
     contentPadding = contentPadding,
-    action = onFromSong?.let { { ChartFromSongButton(onClick = it) } },
+    action = onReplace?.let { { ChartReplaceButton(onClick = it) } },
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val loop by player.loop.collectAsStateWithLifecycle()
@@ -72,16 +81,7 @@ internal fun BackingChartPart(
         ),
     ) {
         lead()
-        if (!isSong) TextTranspositionControls(
-            modifier = Modifier.padding(top = 8.dp),
-            key = reading.key,
-            isEnabled = true,
-            widestValues = WIDEST_KEYS,
-            onTransposed = { semitones ->
-                println("Backing key moved")
-                edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
-            },
-        )
+        if (!isSong) BackingKeyAndTempo(reading = reading, edits = edits, tempo = tempo)
         BackingChordLaneHost(
             reading = reading,
             sectionDragScroll = sectionDragScroll,
@@ -96,6 +96,32 @@ internal fun BackingChartPart(
             isBackingShown = isBackingShown,
         )
     }
+}
+
+/** The draft's key and [tempo], wrapping, each pill whole, travelling to its new place as the row wraps. */
+@Composable
+private fun BackingKeyAndTempo(
+    reading: BackingDraftReading,
+    edits: BackingEdits,
+    tempo: (@Composable () -> Unit)?,
+) = FlowRow(
+    modifier = Modifier.padding(top = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    TextTranspositionControls(
+        modifier = placement,
+        key = reading.key,
+        isEnabled = true,
+        widestValues = WIDEST_KEYS,
+        onTransposed = { semitones ->
+            println("Backing key moved")
+            edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
+        },
+    )
+    if (tempo != null) Box(modifier = placement) { tempo() }
 }
 
 /** What the key's steps merge by, so that a run of them is undone as one. */

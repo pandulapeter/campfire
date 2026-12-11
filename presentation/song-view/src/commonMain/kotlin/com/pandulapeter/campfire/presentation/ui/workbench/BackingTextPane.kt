@@ -70,7 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
  *   never scrolled to, which would pull the field away from the caret.
  * @param userPreferences What the Shortcuts rows read the player's instrument from ([EditorToolbar]).
  * @param sheetMusicHeader The lines the rows' Sheet music button writes (`rememberSheetMusicHeader`).
- * @param onChartFromSong Opens From a song… ([ChartFromSongButton], at the end of the Chart heading).
+ * @param onChartReplace Opens Replace… ([ChartReplaceButton], at the end of the Chart heading).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -85,7 +85,7 @@ internal fun BackingTextPane(
     playhead: TextPlayhead,
     userPreferences: UserPreferences?,
     sheetMusicHeader: List<String>,
-    onChartFromSong: (() -> Unit)?,
+    onChartReplace: (() -> Unit)?,
     contentPadding: PaddingValues,
 ) {
     SyncAreasWithDraft(editing = editing, draft = draft, onTyped = onTyped)
@@ -130,7 +130,7 @@ internal fun BackingTextPane(
                 problems = problems,
                 playhead = playhead,
                 whole = editing.whole,
-                action = onChartFromSong?.takeIf { area.area == BackingDraftAreas.Area.CHART }?.let { { ChartFromSongButton(onClick = it) } },
+                action = onChartReplace?.takeIf { area.area == BackingDraftAreas.Area.CHART }?.let { { ChartReplaceButton(onClick = it) } },
                 // Only the field at the bottom runs under the navigation bar and ends at the keyboard.
                 contentPadding = if (area.area == BackingDraftAreas.Area.CHART) contentPadding else contentPadding.only(start = true, end = true),
             )

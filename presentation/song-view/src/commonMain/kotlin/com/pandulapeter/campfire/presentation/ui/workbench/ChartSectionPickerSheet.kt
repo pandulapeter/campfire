@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_chart_from_song_title
+import com.pandulapeter.campfire.presentation.resources.backing_chart_replace_title
 import com.pandulapeter.campfire.presentation.resources.backing_chart_take
 import com.pandulapeter.campfire.presentation.resources.backing_pattern_bars
 import com.pandulapeter.campfire.presentation.resources.backing_section_passes
@@ -49,7 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
 /**
- * From a song…'s second step for a chart of several sections: a checklist of [song]'s sections in the chart's order, all
+ * Replace…'s second step for a chart of several sections: a checklist of [song]'s sections in the chart's order, all
  * checked, each named as the Backing screen's chord lane names it with its bars, its passes, and its first chords (in
  * [notation]); Take, in the header, hands over the sections checked ([onTaken]), disabled while none is. Stacked over
  * the song list as its local state, so its back, its close, and a press beside it return to the list ([onDismiss]).
@@ -67,7 +67,7 @@ internal fun ChartSectionPickerSheet(
     // A plain holder: nothing is drawn of it, the dismissal only reads it.
     val isTaken = remember { booleanArrayOf(false) }
     CampfireBottomSheet(
-        title = stringResource(Res.string.backing_chart_from_song_title),
+        title = stringResource(Res.string.backing_chart_replace_title),
         subtitle = if (song.artist.isBlank()) song.title else textResource(Res.string.songs_artist_and_title, song.artist, song.title),
         actions = { close ->
             BottomSheetConfirmButton(

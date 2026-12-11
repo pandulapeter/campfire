@@ -1958,8 +1958,12 @@
     <string name="backing_style_songs_none_for_meter">Žádný styl písně není napsaný v taktu %1$s.</string>
     <string name="backing_style_search">Najít styl</string>
     <string name="backing_style_no_search_results">Tomuto hledání neodpovídá žádný styl.</string>
-    <string name="backing_chart_from_song">Z písně…</string>
-    <string name="backing_chart_from_song_title">Akordy z písně</string>
+    <string name="backing_chart_replace">Nahradit…</string>
+    <string name="backing_chart_replace_title">Nahradit akordy</string>
+    <string name="backing_chart_progressions">Postupy</string>
+    <string name="backing_chart_progressions_none_for_meter">Žádný akordový postup není napsaný v taktu %1$s. Změň takt, abys mohl vzít jeden z těchto.</string>
+    <string name="backing_chart_search">Najít akordy</string>
+    <string name="backing_chart_no_search_results">Tomuto hledání nic neodpovídá.</string>
     <string name="backing_chart_songs_empty">Žádná píseň v knihovně nemá akordovou mřížku.</string>
     <string name="backing_chart_songs_none_for_meter">Žádné akordy písně nejsou napsané v taktu %1$s. Změň takt, abys mohl vzít jednu z těchto.</string>
     <string name="backing_chart_songs_none_for_meter_only">Žádné akordy písně nejsou napsané v taktu %1$s.</string>

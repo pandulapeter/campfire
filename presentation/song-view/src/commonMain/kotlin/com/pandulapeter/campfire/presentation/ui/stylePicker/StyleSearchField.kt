@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextBut
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
 
 /**
- * The search over a picker sheet's list (the style picker's, the Backing screen's From a song…'s), drawn and behaving as
+ * The search over a picker sheet's list (the style picker's, the Backing screen's Replace…'s), drawn and behaving as
  * the tag sheet's field: outlined under its [label], at that sheet's margin and text size, taking the caret as the sheet
  * opens where [isFocused].
  */

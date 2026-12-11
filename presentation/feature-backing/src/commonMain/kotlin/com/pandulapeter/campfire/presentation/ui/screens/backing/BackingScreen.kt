@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.metronome.StopSoundOnBack
+import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -27,7 +28,6 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingEdits
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
-import com.pandulapeter.campfire.presentation.ui.workbench.BackingTempoPart
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
 import com.pandulapeter.campfire.presentation.ui.workbench.StyleSavingHost
 import com.pandulapeter.campfire.presentation.ui.workbench.rememberStyleSaveEnabled
@@ -67,17 +67,18 @@ fun BackingScreen(
         scrollState = scrollState,
         isSong = false,
         isBackingShown = true,
-        tempoPart = { reading, padding ->
-            BackingTempoPart(
+        tempo = { reading ->
+            val setTempo = { bpm: Int ->
+                if (!session.draft.continues(TEMPO_EDIT)) println("Backing tempo set")
+                edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) }
+            }
+            TempoStepper(
                 bpm = reading.tempo,
-                timeSignature = reading.timeSignature,
+                // The groovebox's tempo is nobody's override, as the Metronome tab's is not.
                 isDefault = true,
-                onBpmChanged = { bpm ->
-                    if (!session.draft.continues(TEMPO_EDIT)) println("Backing tempo set")
-                    edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(bpm)) }
-                },
+                onStep = { delta -> setTempo(reading.tempo + delta) },
+                onSet = setTempo,
                 onReset = null,
-                contentPadding = padding,
             )
         },
         menu = { textEditing ->
@@ -99,5 +100,5 @@ fun BackingScreen(
     )
 }
 
-/** What the tempo's steps, taps, drags, and typed values merge by, so that a run of them is undone as one. */
+/** What the tempo's steps, taps, and typed values merge by, so that a run of them is undone as one. */
 private const val TEMPO_EDIT = "tempo"

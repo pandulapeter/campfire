@@ -9,14 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.chords.ChordProChords
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
- * A song the Backing screen's From a song… offers: its title and artist, its chart as the scan read it
- * ([Song.backingChart]), how many sections (grids) the chart holds ([sectionCount]), and the meters its grids play in
- * ([meters]).
+ * A chart the Backing screen's Replace… offers, a song's or a progression Campfire ships ([BuiltInCharts]): its title and
+ * artist (none for a progression), its chart (a song's as the scan read it, [Song.backingChart]), how many sections
+ * (grids) the chart holds ([sectionCount]), the meters its grids play in ([meters]), and the tempo it plays at, which
+ * taking it sets ([tempo]).
  */
 class ChartSong(
     val fileName: String,
@@ -25,6 +28,7 @@ class ChartSong(
     val chart: String,
     val sectionCount: Int,
     val meters: Set<TimeSignature>,
+    val tempo: Int,
 ) {
 
     /** Whether every grid of the chart plays in [timeSignature], so that the style edited, written for it, plays them all. */
@@ -36,23 +40,36 @@ class ChartSong(
  * [normalize] gives it, each with the meters of its grids as the draft would read them.
  */
 fun chartSongsOf(songs: Collection<Song>, normalize: (String) -> String): List<ChartSong> = songs.mapNotNull { song ->
-    song.backingChart?.let { chart ->
-        val reading = BackingDraftReading(chart)
-        ChartSong(
-            fileName = song.fileName,
-            title = song.title,
-            artist = song.artist,
-            chart = chart,
-            sectionCount = reading.sectionTimings.size,
-            meters = reading.sectionTimings.indices.mapTo(mutableSetOf()) { reading.timeSignatureOf(it) },
-        )
-    }
+    song.backingChart?.let { chart -> chartSongOf(fileName = song.fileName, title = song.title, artist = song.artist, chart = chart) }
 }.sortedWith(compareBy<ChartSong> { normalize(it.title) }.thenBy { normalize(it.artist) })
 
+/** The [ChartSong] of [chart], its sections, meters, and tempo read as the player reads them. */
+fun chartSongOf(fileName: String, title: String, artist: String, chart: String): ChartSong {
+    val reading = BackingDraftReading(chart)
+    return ChartSong(
+        fileName = fileName,
+        title = title,
+        artist = artist,
+        chart = chart,
+        sectionCount = reading.sectionTimings.size,
+        meters = reading.sectionTimings.indices.mapTo(mutableSetOf()) { reading.timeSignatureOf(it) },
+        tempo = reading.tempo,
+    )
+}
+
 /**
- * The [songs] a search for [query] finds: those whose title or artist holds it, both compared as [normalize] gives them,
- * as the style picker's search compares. A blank query finds every one.
+ * [song] moved to the tonic of [key], the draft's, as the key stepper moves a chart: a progression has no key of its own,
+ * and the player has already chosen theirs. A minor progression keeps its mode on the same tonic (a minor blues taken
+ * into a draft in A is in A minor). Unchanged where either key names no note.
  */
+fun chartSongInKeyOf(song: ChartSong, key: String?): ChartSong {
+    val from = BackingDraftReading(song.chart).key?.let(ChordProChords::parse)?.root ?: return song
+    val to = key?.let(ChordProChords::parse)?.root ?: return song
+    val semitones = (to - from).mod(SEMITONES_IN_OCTAVE).let { if (it > SEMITONES_IN_OCTAVE / 2) it - SEMITONES_IN_OCTAVE else it }
+    if (semitones == 0) return song
+    return chartSongOf(fileName = song.fileName, title = song.title, artist = song.artist, chart = ChordProTransposer.transposeText(song.chart, semitones))
+}
+
 fun chartSongsMatching(songs: List<ChartSong>, query: String, normalize: (String) -> String): List<ChartSong> {
     val normalizedQuery = normalize(query)
     if (normalizedQuery.isEmpty()) return songs
@@ -60,7 +77,7 @@ fun chartSongsMatching(songs: List<ChartSong>, query: String, normalize: (String
 }
 
 /**
- * What From a song… lists for a search for [query] in a style of [timeSignature]: the songs it can take ([fitting]),
+ * What Replace… lists for a search for [query] in a style of [timeSignature]: the songs it can take ([fitting]),
  * then those of one other meter ([others]), shown disabled with their meter, as a time signature changed would take
  * them. A song whose grids mix meters is in neither: no time signature makes it fit. [hasFitting] says whether any song
  * fits at all, the search aside, which tells the sheet's line.
@@ -88,3 +105,5 @@ fun chartSongRowsOf(songs: List<ChartSong>, timeSignature: TimeSignature, query:
 fun chartWithSectionsOf(chart: String, sections: Set<Int>): String =
     ChordProGridSections.sectionsOf(chart).indices.reversed().filter { it !in sections }
         .fold(chart) { text, environment -> ChordProGridSections.withSectionRemoved(text, environment) }
+
+private const val SEMITONES_IN_OCTAVE = 12

@@ -1962,8 +1962,12 @@
     <string name="backing_style_songs_none_for_meter">אף סגנון של שיר לא כתוב במשקל %1$s.</string>
     <string name="backing_style_search">חיפוש סגנון</string>
     <string name="backing_style_no_search_results">אף סגנון לא תואם לחיפוש הזה.</string>
-    <string name="backing_chart_from_song">משיר…</string>
-    <string name="backing_chart_from_song_title">אקורדים משיר</string>
+    <string name="backing_chart_replace">החלפה…</string>
+    <string name="backing_chart_replace_title">החלפת האקורדים</string>
+    <string name="backing_chart_progressions">מהלכים</string>
+    <string name="backing_chart_progressions_none_for_meter">אף מהלך אקורדים לא כתוב במשקל %1$s. שנה את המשקל כדי לקחת אחד מאלה.</string>
+    <string name="backing_chart_search">חיפוש אקורדים</string>
+    <string name="backing_chart_no_search_results">שום דבר לא תואם לחיפוש הזה.</string>
     <string name="backing_chart_songs_empty">לאף שיר בספרייה אין טבלת אקורדים.</string>
     <string name="backing_chart_songs_none_for_meter">אקורדים של אף שיר לא כתובים במשקל %1$s. שנה את המשקל כדי לקחת אחד מאלה.</string>
     <string name="backing_chart_songs_none_for_meter_only">אקורדים של אף שיר לא כתובים במשקל %1$s.</string>

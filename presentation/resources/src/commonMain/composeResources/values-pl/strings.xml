@@ -1952,8 +1952,12 @@
     <string name="backing_style_songs_none_for_meter">Żaden styl piosenki nie jest napisany w metrum %1$s.</string>
     <string name="backing_style_search">Znajdź styl</string>
     <string name="backing_style_no_search_results">Żaden styl nie pasuje do tego wyszukiwania.</string>
-    <string name="backing_chart_from_song">Z piosenki…</string>
-    <string name="backing_chart_from_song_title">Akordy z piosenki</string>
+    <string name="backing_chart_replace">Zastąp…</string>
+    <string name="backing_chart_replace_title">Zastąp akordy</string>
+    <string name="backing_chart_progressions">Progresje</string>
+    <string name="backing_chart_progressions_none_for_meter">Żadna progresja nie jest napisana w metrum %1$s. Zmień metrum, aby wziąć jedną z nich.</string>
+    <string name="backing_chart_search">Znajdź akordy</string>
+    <string name="backing_chart_no_search_results">Nic nie pasuje do tego wyszukiwania.</string>
     <string name="backing_chart_songs_empty">Żadna piosenka w bibliotece nie ma siatki akordów.</string>
     <string name="backing_chart_songs_none_for_meter">Żadne akordy piosenki nie są napisane w metrum %1$s. Zmień metrum, aby wziąć jedną z nich.</string>
     <string name="backing_chart_songs_none_for_meter_only">Żadne akordy piosenki nie są napisane w metrum %1$s.</string>

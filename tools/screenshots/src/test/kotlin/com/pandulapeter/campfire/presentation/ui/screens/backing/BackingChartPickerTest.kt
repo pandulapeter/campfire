@@ -23,11 +23,12 @@ import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_chart_from_song
+import com.pandulapeter.campfire.presentation.resources.backing_chart_no_search_results
+import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 import com.pandulapeter.campfire.presentation.resources.backing_chart_song_other_meter
 import com.pandulapeter.campfire.presentation.resources.backing_chart_songs_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_chart_take
-import com.pandulapeter.campfire.presentation.resources.songs_no_search_results_hint
+import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -37,11 +38,26 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** From a song…: a chart of another meter is listed, disabled and naming its meter, under a line saying what would take it. */
+/**
+ * Replace…: a progression is taken in the draft's key at its own tempo; on From songs a chart of another meter is listed,
+ * disabled and naming its meter, under a line saying what would take it, and a chart of several sections is checked off.
+ */
 @OptIn(ExperimentalTestApi::class)
-internal class BackingChartSongPickerTest {
+internal class BackingChartPickerTest {
 
     private val inSheet = hasAnyAncestor(isDialog())
+
+    @Test
+    fun `a progression is taken in the draft’s key at its own tempo`() = runAppTest {
+        openBacking()
+        openReplace()
+        val blues = hasText("12-bar blues") and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(blues).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText("G7 C7 G7 D7 …", substring = true) and inSheet).assertExists("The row does not show its chords in the draft’s key.")
+        tap(blues)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        waitForLibrary { storedBackingDraft()?.let { "{tempo: 100}" in it && "| D7 | C7 | G7 | D7 |" in it && "{key: G}" in it } == true }
+    }
 
     @Test
     fun `a chart in another meter is listed disabled with its meter and a press takes nothing`() = runAppTest(
@@ -49,7 +65,7 @@ internal class BackingChartSongPickerTest {
     ) {
         openBacking()
         val draftBefore = storedBackingDraft()
-        openFromASong()
+        openFromSongs()
         val row = hasText(TITLE) and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasText(string(Res.string.backing_chart_songs_none_for_meter, TimeSignature.COMMON_TIME.toString())) and inSheet)
@@ -66,7 +82,7 @@ internal class BackingChartSongPickerTest {
 
         onNode(hasSetTextAction() and inSheet).performTextInput("zzz")
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(row).fetchSemanticsNodes().isEmpty() }
-        onNode(hasText(string(Res.string.songs_no_search_results_hint)) and inSheet).assertExists("A search finding nothing says nothing.")
+        onNode(hasText(string(Res.string.backing_chart_no_search_results)) and inSheet).assertExists("A search finding nothing says nothing.")
     }
 
     @Test
@@ -75,7 +91,7 @@ internal class BackingChartSongPickerTest {
     ) {
         openBacking()
         val draftBefore = storedBackingDraft()
-        openFromASong()
+        openFromSongs()
         val search = hasSetTextAction() and inSheet
         onNode(search).performTextInput("three")
         val threeParts = hasText(THREE_PARTS_TITLE) and hasClickAction() and inSheet
@@ -98,7 +114,7 @@ internal class BackingChartSongPickerTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitForLibrary { storedBackingDraft()?.let { ChordProGridSections.sectionsOf(it).map { section -> section.label } } == listOf("Intro", "Chorus") }
 
-        openFromASong()
+        openFromSongs()
         val onePart = hasText(ONE_PART_TITLE) and hasClickAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(onePart).fetchSemanticsNodes().isNotEmpty() }
         tap(onePart)
@@ -106,7 +122,12 @@ internal class BackingChartSongPickerTest {
         waitForLibrary { storedBackingDraft()?.let { ChordProGridSections.sectionsOf(it).map { section -> section.label } } == listOf("Riff") }
     }
 
-    private fun AppTestScope.openFromASong() = tapScrolledTo(hasText(string(Res.string.backing_chart_from_song)) and hasClickAction())
+    private fun AppTestScope.openReplace() = tapScrolledTo(hasText(string(Res.string.backing_chart_replace)) and hasClickAction())
+
+    private fun AppTestScope.openFromSongs() {
+        openReplace()
+        tap(hasText(string(Res.string.backing_style_from_songs)) and hasClickAction() and inSheet)
+    }
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

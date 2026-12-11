@@ -1901,8 +1901,12 @@
     <string name="backing_style_songs_none_for_meter">Nenhuma música tem um estilo escrito em %1$s.</string>
     <string name="backing_style_search">Encontrar um estilo</string>
     <string name="backing_style_no_search_results">Nenhum estilo corresponde a esta pesquisa.</string>
-    <string name="backing_chart_from_song">De uma música…</string>
-    <string name="backing_chart_from_song_title">Acordes de uma música</string>
+    <string name="backing_chart_replace">Substituir…</string>
+    <string name="backing_chart_replace_title">Substituir os acordes</string>
+    <string name="backing_chart_progressions">Progressões</string>
+    <string name="backing_chart_progressions_none_for_meter">Nenhuma progressão está escrita em %1$s. Mude a fórmula de compasso para usar uma destas.</string>
+    <string name="backing_chart_search">Encontrar acordes</string>
+    <string name="backing_chart_no_search_results">Nada corresponde a esta pesquisa.</string>
     <string name="backing_chart_songs_empty">Nenhuma música da biblioteca tem uma grade de acordes.</string>
     <string name="backing_chart_songs_none_for_meter">Nenhuma música tem os acordes escritos em %1$s. Mude a fórmula de compasso para usar uma destas.</string>
     <string name="backing_chart_songs_none_for_meter_only">Nenhuma música tem os acordes escritos em %1$s.</string>
