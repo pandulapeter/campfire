@@ -21,7 +21,7 @@ internal val PASTED_SHEET = """
     G                        D
     That saved a wretch like me
     G                        C
-    I once was lost, but now am found
+    I once was lost, but now I'm found
         Em         D     G
     Was blind, but now I see
 """.trimIndent()
