@@ -15,16 +15,16 @@
   has moves to the listed spelling that folds to it.
 - **What cannot be read is left out of the plan on both sides and named among the failures, never read as a deletion**:
   a download above its collection's limit (`SyncCollection.maxSize`: 8 MiB for a song or setlist, 50 MiB for a library
-  file, whose picture names are attachment names too), a local file above it (its index entry too), a remote name this device cannot
-  hold (split off before name folding, named once), and a local file whose read fails (its index entry kept). If no file
-  at all can be read, the run ends as a storage failure.
+  file, whose picture names are attachment names too), a local file above it (its index entry too), a remote name this
+  device cannot hold (split off before name folding, named once), and a local file whose read fails (its index entry
+  kept). If no file at all can be read, the run ends as a storage failure.
 - **Conflicts**: the incoming version is written next to the local one *before* the local one is uploaded, as ` (2)` or
-  the first number free on both sides and unknown to the index, and taken back if the service then says the remote file is still there, so the
-  losing version is never held only in memory. A numbered copy an earlier attempt left here (unlisted, unindexed) already
-  holding the incoming bytes is reused, never taken back, so retries after network failures leave one copy; a numbered
-  file another device knows is never the copy, since that device may change or delete it. A new revision holding the
-  bytes the index knows is no conflict: the local edit goes up over it. Two exceptions take the folder's version with no copy, written
-  only over the bytes compared:
+  the first number free on both sides and unknown to the index, and taken back if the service then says the remote file
+  is still there, so the losing version is never held only in memory. A numbered copy an earlier attempt left here
+  (unlisted, unindexed) already holding the incoming bytes is reused, never taken back, so retries after network
+  failures leave one copy; a numbered file another device knows is never the copy, since that device may change or
+  delete it. A new revision holding the bytes the index knows is no conflict: the local edit goes up over it. Two
+  exceptions take the folder's version with no copy, written only over the bytes compared:
   - a document of a collection with a `ConflictPolicy` whose versions differ only in its volatile parts, or whose only
     local change is those parts filled in: Campfire's setlists, whose day a read gives an undated file
     (`LibrarySyncRules` over `SetlistComparison`, so the engine never sees the setlist format);
@@ -40,13 +40,14 @@
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a
-  file system that tells them apart. The index records the revision the download fetched. Every local change happens under `LibraryFileLock`,
-  which the repositories hold from their check to their write, so a save is never overwritten or deleted silently.
+  file system that tells them apart. The index records the revision the download fetched. Every local change happens
+  under `LibraryFileLock`, which the repositories hold from their check to their write, so a save is never overwritten
+  or deleted silently.
 - **Deletion guard** (`DeletionGuard`): a plan stops with `Result.DeletionsNeedConfirmation` if its deletions on one
   side exceed half the index (at least `MIN_DELETIONS_TO_ASK`) or are all of it, or exceed half of one document
   collection's part of it (at least `MIN_DELETIONS_TO_ASK`), since a large collection beside the one emptied would
-  hide it, or if it would delete remotely while the local listing holds no document, or what a collection's missing folder held (it lists as empty everywhere; the app
-  never removes one, so a folder emptied file by file does not ask).
+  hide it, or if it would delete remotely while the local listing holds no document, or what a collection's missing
+  folder held (it lists as empty everywhere; the app never removes one, so a folder emptied file by file does not ask).
   - The missing folders asked about stay in the index (`SyncIndexDocument.missingFolders`) until a run completes: a save
     made while the question is open makes the folder again.
   - `KEEP_AND_UPLOAD` drops the index entries of files here and not there (so they read as new) and their entries from
@@ -62,24 +63,24 @@
     the last run ended with, in memory; a keep answer, or Settings' library deletion (no question), is not counted.
   - Deletions are counted out of the index as it was before a `KEEP_*` answer shrank it (`PreparedPass.knownKeys`), so an
     answer raises no question of its own.
-  - An answer about this device is carried out, but for the cloud's deletions, before a question about a missing folder is
-    returned, or the two would alternate for ever; every index saved meanwhile names the folder. Never the mirror image:
+  - An answer about this device is carried out, but for the cloud's deletions, before a question about a missing folder
+    is returned, or the two would alternate for ever; every index saved meanwhile names the folder. Never the mirror image:
     nothing remembers the question about this device but its proportion, which the files moved would dilute until a later
     run deleted the rest unasked.
   - Remote deletions go to `SyncProvider.delete` in one call, so the folder is half deleted (what another device's guard
     sees) as briefly as possible. The count moves as the provider reports deletions finished (`onFinished`: Drive per
     file, Dropbox per job), though each is recorded only once the call answers.
-  - **The deleting device asks; a device syncing meanwhile may follow the first pieces unasked** (owner's ruling,
-    2026-11-18): Dropbox carries a batch out at a few files a second, so such a device sees pieces, each judged alone
-    against an index the earlier ones shrank. Live, the followers took 12 and 14 songs, then were asked about the rest
-    (their writes refused as busy until the batch ended). Not worth a guard over several runs: a person already
-    confirmed the deletion, and nothing saved is lost (an edit still beats a deletion).
-- **What the service does, as the tests' `FakeSyncProvider` answers it** (measured on Dropbox, 2026-11-18): an upload
+  - **The deleting device asks; a device syncing meanwhile may follow the first pieces unasked** (owner's ruling):
+    Dropbox carries a batch out at a few files a second, so such a device sees pieces, each judged alone against an
+    index the earlier ones shrank, until it is asked about the rest (its writes refused as busy until the batch ends).
+    Not worth a guard over several runs: a person already confirmed the deletion, and nothing saved is lost (an edit
+    still beats a deletion).
+- **What the service does, as the tests' `FakeSyncProvider` answers it** (Dropbox's behaviour): an upload
   expecting the revision of a file deleted since writes it again (its folder too), and only one written or re-added
   since is a `Conflict`, so an edit uploaded over another device's deletion simply wins; a listing taken right after
   another client's upload, rename, or deletion shows it; a batch deletion is not atomic (~4 files/s), and a listing
   taken meanwhile is a consistent snapshot of any fraction of it.
-- **A listing that is wrong** (partial, or older than the folder), which Dropbox's never was (measured): before the
+- **A listing that is wrong** (partial, or older than the folder), which Dropbox's has not been seen to be: before the
   deletion guard counts, every deletion here is asked of the folder by the revision the index knows
   (`SyncFolder.stillHolds`, `AbsenceCheck.kt`), and what it still holds leaves the plan, its index entry kept, so a
   wrong listing asks nothing and deletes nothing; a refusal to answer keeps them all. A provider that confirms absences
@@ -88,9 +89,10 @@
   re-created meanwhile that a lagging listing leaves out would be deleted here. Dropbox answers none without a
   request, so there a file a listing left out would be deleted here, within the guard: a song comes back from the folder
   at the next run, but a picture only this device held is lost. So a provider whose listings may leave files out must
-  confirm absences, and `SyncSimulation` leaves files out only of such a provider's listings. **Known limit, for a provider whose listings are whole**: where the app is killed in that run and the index
-  the throttled writer last saved predates the deletion, the next run reads it as this device's own and deletes the
-  folder's copy, the version with it. `SyncSimulation` kills a run whose listing it falsified only with a provider
+  confirm absences, and `SyncSimulation` leaves files out only of such a provider's listings. **Known limit, for a
+  provider whose listings are whole**: where the app is killed in that run and the index the throttled writer last saved
+  predates the deletion, the next run reads it as this device's own and deletes the folder's copy, the version with
+  it. `SyncSimulation` kills a run whose listing it falsified only with a provider
   that confirms absences.
   - A listing older than what this device last read or wrote is outside the contract (`SyncFolder.list`): one still
     naming a file deleted since makes a local file of the same bytes look in step, so it is never uploaded, and the
@@ -127,6 +129,6 @@
     either sends the picture back up instead.
   - Every file is held whole while it moves; one over 8 MiB on either side (`SyncPass.largeFiles`) moves alone, beside
     the other transfers, since six attachments at once are more than a phone's heap.
-- **Transfers go six at a time, downloads twelve** (`SyncEngine.CONCURRENT_DOWNLOADS`; Dropbox, 1,050 files measured
-  2026-12-09: 145 s at six, 70 s at twelve, no rate limiting of downloads at any setting, while uploads at six drew it on
-  a quarter of attempts). A large file takes its own single permit before either.
+- **Transfers go six at a time, downloads twelve** (`SyncEngine.CONCURRENT_DOWNLOADS`): twelve halves a large download
+  with no rate limiting from Dropbox, while uploads at six already draw it. A large file takes its own single permit
+  before either.
