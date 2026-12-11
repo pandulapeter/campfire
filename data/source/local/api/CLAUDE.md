@@ -23,7 +23,7 @@ Plain suspend functions over `:data:model` types: no flows, no platform types.
   defaults) and throws for an unreadable document, since defaults would be saved over it; a document that does not
   decode loses only its bad fields. Credentials that can never be read again count as none; ones refused for a moment (a
   refusing Keystore or Keychain, a file somebody else holds) throw `LibraryStorageException`, so nothing saves over
-  them. An unreadable editor draft counts as none.
+  them. An unreadable editor or Backing draft counts as none.
 
 ## Sources
 
@@ -49,10 +49,9 @@ Plain suspend functions over `:data:model` types: no flows, no platform types.
   bytes.
 - Outside `library/`, never exported, synced, or backed up: `CoverArtLocalSource` (never throws),
   `SyncCredentialsLocalSource`, `SyncIndexLocalSource` (also the forget-credentials-owed note), `SharedLinksLocalSource`
-  (mirror and journal, opaque, null only when missing), `EditorDraftLocalSource` and `BackingDraftLocalSource`
-  (an unreadable one counts as none), and
-  `ImportStagingLocalSource` (the launch's cleanup of earlier sessions' staged files; `receiveArchive`, a download's
-  or an arriving file's archive (`:data:model`'s `ReceivedArchive`, written front to back or taken whole from a
-  platform's own file handle) in a request of its own, which anything but `finish` deletes with its request; whether a staged file
+  (mirror and journal, opaque, null only when missing), `EditorDraftLocalSource`, `BackingDraftLocalSource`, and
+  `ImportStagingLocalSource` (the launch's cleanup of earlier sessions' staged files; `receiveArchive`, a download's or
+  an arriving file's archive (`:data:model`'s `ReceivedArchive`, written front to back or taken whole from a platform's
+  own file handle) in a request of its own, which anything but `finish` deletes with its request; whether a staged file
   is still whole; and a settled import's requests deleted). `ImageLocalSource.moveStagedFile` is the one way a staged
   file reaches the library: moved, never written over a file of its name, never read whole but on the web.
