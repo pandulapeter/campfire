@@ -66,7 +66,8 @@ internal fun HeadNoteText(note: HeadNote) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Box {
         Text(text = text, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, onTextLayout = { layout = it })
-        layout?.let { placed -> note.links.forEach { link -> NoteLink(layout = placed, link = link, jumps = jumps) } }
+        // The layout of a note that changed is the old text's until the new one is laid out, its ranges not the links'.
+        layout?.takeIf { it.layoutInput.text == text }?.let { placed -> note.links.forEach { link -> NoteLink(layout = placed, link = link, jumps = jumps) } }
     }
 }
 
