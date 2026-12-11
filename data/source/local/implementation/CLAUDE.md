@@ -14,19 +14,18 @@ Skipped or unreadable files are logged to the injected `Logger`.
 ## `FileStorage` (the only per-platform part)
 
 - **Performance**: saving must not list the directory (`listNames`, `info`); on OPFS a listing opens every file, which
-  made an import quadratic. The one exception is sync's write over a downloaded name: `existingSpellingOf` lists names
-  once where the exact name is missing, so a file made meanwhile under another spelling is not given a twin.
+  would make an import quadratic. The one exception is sync's write over a downloaded name: `existingSpellingOf` lists
+  names once where the exact name is missing, so a file made meanwhile under another spelling is not given a twin.
   `readTexts` is one browser call per batch on OPFS. The scan uses `listForScan` / `readScan` (size and date read with
   the text, oversized files reported and never read).
 - **Directories**: Android's backup rules in `:app:android` name `library/songs/`, `library/setlists/`,
-  `library/grooves/`, and `preferences/preferences.json` by path (never `library/files/`, whose photos would pass the
-  25 MB quota); moving a directory or renaming the file means changing those XML files. iOS backs up whole
-  directories, so `FoundationFileStorage` marks what the allow-list `isInDeviceBackup`
-  (`storage/file/DeviceBackup.kt`) leaves out, and no writer does: `covers/`, `editor-draft-images/`, and `imports/`
-  as folders; in `library/files/` and `preferences/` each file after every write, move, copy, take, and sink opened
-  (the mark is a file attribute an atomic write drops and a rename or a copy keeps). Each directory's first use in a
-  process reconciles what is there: a folder made earlier is marked, and every file of those two whose mark is wrong
-  is set right (one listing per launch).
+  `library/grooves/`, and `preferences/preferences.json` by path (never `library/files/`, `data/CLAUDE.md`); moving a
+  directory or renaming the file means changing those XML files. iOS backs up whole directories, so
+  `FoundationFileStorage` marks what the allow-list `isInDeviceBackup` (`storage/file/DeviceBackup.kt`) leaves out, and
+  no writer does: `covers/`, `editor-draft-images/`, and `imports/` as folders; in `library/files/` and `preferences/`
+  each file after every write, move, copy, take, and sink opened (the mark is a file attribute an atomic write drops and
+  a rename or a copy keeps). Each directory's first use in a process reconciles what is there: a folder made earlier is
+  marked, and every file of those two whose mark is wrong is set right (one listing per launch).
 - **Text**: written as UTF-8, read through `decodeLibraryText`; a fallback-read file is written back as UTF-8. The web
   decodes valid NUL-free UTF-8 with `TextDecoder`; bytes cross the Wasm boundary as a one-char-per-byte string (typed
   array copies are per byte).
@@ -55,16 +54,18 @@ Skipped or unreadable files are logged to the injected `Logger`.
 - **Out of space**: a write refused for room carries `OutOfSpaceException` (`:data:model`) as its cause, told by the
   message on the JVM (`ENOSPC`, Windows' wording; `JvmOutOfSpace.kt`), Cocoa's or POSIX's error on iOS, and
   `QuotaExceededError` on the web, so the app and sync say the device is full.
-- **Contract**: `FileStorageContractTest` (`commonTest`), run on the desktop over `JvmFileStorage`, on the iOS
-  simulator over `FoundationFileStorage` (`iosSimulatorArm64Test`, CI's `compile-ios` job), and in headless Chrome over
+- **Contract**: `FileStorageContractTest` (`commonTest`), run on the desktop over `JvmFileStorage`, on the iOS simulator
+  over `FoundationFileStorage` (`iosSimulatorArm64Test`, CI's `compile-ios` job), and in headless Chrome over
   `OpfsFileStorage` under a folder of its own per test (`wasmJsBrowserTest`, with the rest of the module's tests, CI's
-  `test-web` job); what only the JVM does stays in `JvmFileStorageTest`. `LargeFileMemoryTest` exports two 50 MiB attachments and
-  copies a 50 MiB draft file in a JVM capped at 128 MB (`largeFileMemoryTest`, which `desktopTest` depends on).
+  `test-web` job); what only the JVM does stays in `JvmFileStorageTest`. `LargeFileMemoryTest` exports two 50 MiB
+  attachments and copies a 50 MiB draft file in a JVM capped at 128 MB (`largeFileMemoryTest`, which `desktopTest`
+  depends on).
 - **Random reads, moves, copies, free space** (`openSource`, `moveInto`, `copyInto`, `availableSpace`): a `FileSource`
   reads at 64-bit positions (JVM `FileChannel` opened `READ` only, iOS `pread`, the web slices of one `File` snapshot);
-  a move is a rename (JVM `ATOMIC_MOVE`, iOS `rename`, every directory on one volume), on the web a read, a `writeBytes`,
-  and a delete; a copy is the system's into a temporary name renamed over the target, so it is never held whole but on
-  the web, and carries the original's backup mark on iOS, which the storage then sets as `isInDeviceBackup` says. `IMPORTS` holds what an import receives (see `staging/`); iOS marks its folder out of the backup. Kotlin/Native refuses a comma in a test name and Android's DEX an ASCII apostrophe too, which `check_test_names.py` checks.
+  a move is a rename (JVM `ATOMIC_MOVE`, iOS `rename`, every directory on one volume), on the web a read, a
+  `writeBytes`, and a delete; a copy is the system's into a temporary name renamed over the target, so it is never held
+  whole but on the web, and carries the original's backup mark on iOS, which the storage then sets as `isInDeviceBackup`
+  says.
 - **Names**: `canHoldFileName` refuses a path or nothing (`/`, `\`, `.`, `..`) everywhere, and on Windows `? : * " < >
   |`, a trailing space or dot, or a control character. Refused, never mapped: a mapping that failed to reverse would
   send a second copy of the song to every device. Windows device names (`con.cho`) are stored with a leading underscore
@@ -72,9 +73,9 @@ Skipped or unreadable files are logged to the injected `Logger`.
 - **JVM**: removes its own temp files older than an hour on first touching a directory. Reads through a `FileChannel`,
   not `FileInputStream`, which Windows opens without delete sharing (a scan would block sync's renames). Channel reads
   and sink writes go in 64 KiB slices (`JVM_IO_SLICE_SIZE`): Android moves each through a direct buffer of its size on
-  the Java heap, cached per thread for good.
-  Move and delete retry three times where Windows says the file is held open (anti-virus), and the app's own moves and
-  deletions of one name take turns, since Windows refuses a replace while another of the same name is under way.
+  the Java heap, cached per thread for good. Move and delete retry three times where Windows says the file is held open
+  (anti-virus), and the app's own moves and deletions of one name take turns, since Windows refuses a replace while
+  another of the same name is under way.
 
 ## `staging/` (the import's staging folder, `IMPORTS`)
 
@@ -85,17 +86,17 @@ it; iOS marks the folder) and no sync, and is emptied of other sessions' names o
 - `ImportStaging` (`@Single`, one per process: its random 16-hex-digit `session`) names every file by session and
   request, never by anything that arrived: `<session>-<request>-<n>.zip` for an archive,
   `<session>-<request>-<sha256>.<ext>` for an unpacked file (written as `<n>.part`, renamed once hashed; a second entry
-  of the same content is not kept twice), the extension one of `ATTACHMENT_EXTENSIONS` or `.bin`. `deleteOtherSessions` (on
-  launch: `ClearImportStagingUseCase`, from `ImportWork`'s `init`, once per process) deletes every name without this
-  session's prefix, so it never races a cold start's own file; `deleteRequest` a request's, partial ones included, and marks it
-  dead so a sink still open fails and deletes its own file; `deleteRequestsOf` the requests a settled import's files
-  came from. A held unpacked file a second unpack finds gone is staged anew, never handed out again.
+  of the same content is not kept twice), the extension one of `ATTACHMENT_EXTENSIONS` or `.bin`. `deleteOtherSessions`
+  (on launch: `ClearImportStagingUseCase`, from `ImportWork`'s `init`, once per process) deletes every name without this
+  session's prefix, so it never races a cold start's own file; `deleteRequest` a request's, partial ones included, and
+  marks it dead so a sink still open fails and deletes its own file; `deleteRequestsOf` the requests a settled import's
+  files came from. A held unpacked file a second unpack finds gone is staged anew, never handed out again.
 - `moveOut` (`ImageLocalSourceImpl.moveStagedFile`) puts an unpacked file into the library by `moveInto` (a rename; on
   the web the atomic `writeBytes`), never over a file of that name (one there holds the same bytes, so the staged copy
   is deleted), and gives its room back; where it went is remembered (`locate`) until its request is deleted, so the next
-  name a plan brings it under is copied from there. A picture moved into the library is put back into the iOS backup,
-  an attachment kept out. `holdsContent` compares sizes, then the two
-  files 64 KiB at a time (`FileSource.holdsBytes`, `holdsSameBytesAs`).
+  name a plan brings it under is copied from there. A picture moved into the library is put back into the iOS backup, an
+  attachment kept out. `holdsContent` compares sizes, then the two files 64 KiB at a time (`FileSource.holdsBytes`,
+  `holdsSameBytesAs`).
 - `StagingSink`: room in the ledger before every write, SHA-256 over exactly the bytes written. A write that fails, a
   cancellation, the budget running out, or `abandon` delete the partial file and give its room back before the failure
   reaches the caller; a `StagedFile` exists only for a sink that closed cleanly. A received archive may instead `take` a
@@ -115,10 +116,10 @@ it; iOS marks the folder) and no sync, and is emptied of other sessions' names o
   reserved from declared sizes, then staged, what no file took given back once the walks end (`releaseUnused`), however
   they end. A text-named entry that turns out a zip is unpacked from memory, and one held in memory declaring 2 GiB or
   more is not wanted. Only declarations the data could be (`canProduceDeclaredSize`) reserve room or stage an archive;
-  one that cannot is read as any other entry, so a lie never refuses an import for space. A song naming an
-  archive gets it re-read as its file. Records read and
-  directories held count across nested archives (`ZipDirectory.recordCount`, `centralDirectorySize`); one past either
-  is reported unread. Any other failure deletes what the unpack staged, never what the request held before.
+  one that cannot is read as any other entry, so a lie never refuses an import for space. A song naming an archive gets
+  it re-read as its file. Records read and directories held count across nested archives (`ZipDirectory.recordCount`,
+  `centralDirectorySize`); one past either is reported unread. Any other failure deletes what the unpack staged, never
+  what the request held before.
 
 ## `SecretStore` (sync credentials only)
 
@@ -156,8 +157,8 @@ it; iOS marks the folder) and no sync, and is emptied of other sessions' names o
   publishes in batches. Unreadable or oversized files are skipped; an unlistable *directory* throws, so an unreachable
   library never looks empty.
 - Documents: 16 MiB limit. `ImportCorpusTest` (desktop) scores the import (documents cropped by the shipped plain page
-  model, `page-model.bin`, as the app crops them) against the private corpus that `campfire.importCorpus` names, writing its report into
-  the corpus's `.runs/`; blank skips it.
+  model, `page-model.bin`, as the app crops them) against the private corpus that `campfire.importCorpus` names, writing
+  its report into the corpus's `.runs/`; blank skips it.
 - `ArchiveImportTest` (desktop) imports archives as the app does, each staged into an empty library of its own
   over the app's whole data and domain graph (`ImportApp`), twice, which must give the same plan, result, and
   library files, with no failure and nothing left in `imports/`; a ZIP64 archive must import as its twin without it
@@ -173,8 +174,8 @@ it; iOS marks the folder) and no sync, and is emptied of other sessions' names o
   (`importGraph`) over `MeteredFileStorage`, which fails a write into `imports/` past what the ledger reserved: the
   largest of `campfire.largeArchiveTest`'s size (600m in CI, 5g by hand), 70,000 and `MAX_ARCHIVE_ENTRIES` entries, a
   library export at the edge of `ExportLibraryUseCase.MEMORY_BUDGET` ending in a 50 MiB attachment that deflates, an
-  export round trip past 65,535 files, cancellations, a filling
-  disk, `NO_SPACE`'s amount, a killed write, a staged file gone. `OpfsStagedUnpackTimeTest` (`wasmJsBrowserTest`) holds a staged 70,000-entry unpack in headless Chrome to five
+  export round trip past 65,535 files, cancellations, a filling disk, `NO_SPACE`'s amount, a killed write, a staged file
+  gone. `OpfsStagedUnpackTimeTest` (`wasmJsBrowserTest`) holds a staged 70,000-entry unpack in headless Chrome to five
   minutes (`gradle/karma.config.d` lifts mocha's two seconds).
 
 ## Documents (`model/`, `mapper/`)
@@ -185,7 +186,8 @@ No document type leaves this module.
   carry; fields are only added (`data/CLAUDE.md`, Stored formats).
 - `UserPreferencesDocumentFormat` falls back to field-by-field reading: a bad entry costs that entry, not the map. Such
   a file is copied to `preferences.json.bad` before anything can save over it. Text size, metronome volume and tempo,
-  tuner reference pitch, the tools' capo, the backing's count-in, and stored tempos and capos are clamped or dropped to range on read.
+  tuner reference pitch, the tools' capo, the backing's count-in, and stored tempos and capos are clamped or dropped to
+  range on read.
 - A document with no `instrument` key is migrated once from the older tuner and chord keys (read, never written); one
   with an `instrument` key (even unknown, read as guitar with its tunings kept) never reads them.
 - Setlists: invalid `tempo` / `capo` → null rather than failing the setlist; `capo` 0 is a value (removing the song's
