@@ -164,7 +164,9 @@ key leaves numbers nothing to count from.
   at once. A song played from the Preview's chips plays the text it had as the Preview was left.
 - **Every pane shows what is heard, whichever started it**: the Visual pane reads the player itself; the Preview takes
   what song details' playback does not name for the panes' draft (`rememberGridBacking`'s `isPlayedElsewhere`, a groove
-  looped alone counted in the song's bars), its chips' stop stopping it too.
+  looped alone counted in the song's bars), its chips' stop stopping it too. Text lights as the Backing screen's Text
+  view does (`SongTextPlayhead`): the grid bar heard at its own place, the song's groove's steps, and the lyric line
+  sung over a grid, read off the main thread only while the backing plays, nothing while typing has not rested.
 
 ## Unsaved text and the draft
 

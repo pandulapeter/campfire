@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,11 +32,8 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.displayTitle
@@ -49,12 +45,10 @@ import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.chordProField.FoldToolbarWithKeyboard
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
 import com.pandulapeter.campfire.presentation.ui.chordProField.replaceWithPrettification
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
-import com.pandulapeter.campfire.presentation.ui.chordProSearch.keepsSelectionForSearch
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchSheet
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
@@ -80,7 +74,6 @@ import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
-import com.pandulapeter.campfire.presentation.ui.workbench.BACKING_PLAY_FAB_ROOM
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
@@ -269,14 +262,10 @@ internal fun LoadedSongEditor(
             },
         )
         EditorBanners(editorSession.wholePage, text, textFieldState, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
-        val problems = rememberFieldProblems(text)
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown)
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
-            ChordProTextField(
+            EditorTextPane(
                 modifier = paneModifier,
-                // Room after the last line, inside the field's scrolling, so that it scrolls out from under the play and stop.
-                fieldModifier = Modifier.padding(bottom = if (isBackingShown) BACKING_PLAY_FAB_ROOM else 0.dp)
-                    .focusRequester(focus.field)
-                    .onFocusChanged { focus.hasFieldFocus = it.hasFocus }.keepsSelectionForSearch(search),
                 textFieldState = textFieldState,
                 text = text,
                 textDirection = textDirection,
@@ -284,13 +273,11 @@ internal fun LoadedSongEditor(
                 scrollState = fieldScrollState,
                 horizontalScrollState = fieldHorizontalScrollState,
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-                searchHighlights = remember(search) { { search.highlights } },
-                problems = problems,
-                searchSheetTop = remember(search) { { search.sheetTop } },
-                selectionReveals = focus.typingRequest.reveals,
+                search = search,
+                focus = focus,
+                backingPlayer = metronomeController.backingPlayer.takeIf { backing != null && isBackingShown },
             )
         }
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown)
         val preview: @Composable (Modifier) -> Unit = { paneModifier ->
             SongPreview(
                 modifier = paneModifier,
