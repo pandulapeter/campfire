@@ -899,9 +899,6 @@
     <string name="visual_chord_change">%1$s ändern</string>
     <string name="visual_chord_move_left">%1$s nach links verschieben</string>
     <string name="visual_chord_move_right">%1$s nach rechts verschieben</string>
-    <string name="visual_hint">Wähle über einem Wort, um einen Akkord hinzuzufügen, oder die Wörter, um zu tippen. Ziehe einen Akkord, um ihn zu verschieben, oder einen Abschnitt an seinem Griff.</string>
-    <string name="visual_hint_dismiss">Diesen Tipp ausblenden</string>
-    <string name="visual_development_note">Der Editor „Visuell“ wird noch entwickelt, daher können Teile davon unfertig sein. Was er noch nicht kann, geht unter „Text“.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>
         <item quantity="other">%1$d Teile haben die Akkorde von %2$s</item>

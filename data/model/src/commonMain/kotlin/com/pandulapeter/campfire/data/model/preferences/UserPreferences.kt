@@ -199,8 +199,6 @@ data class UserPreferences(
     val isBackingTextShown: Boolean = false,
     /** Whether the song editor opens on Visual rather than Text, whichever was last picked. Never exported or synced. */
     val isEditorVisualShown: Boolean = false,
-    /** Whether the hint over the song editor's Visual pane was dismissed, which it is once per device. Never exported or synced. */
-    val isVisualHintDismissed: Boolean = false,
     /**
      * Whether song details' dock holds a way to the tuner (its tuner pill, or its tuner button). Off, the tuner is still
      * reached from the song's menu and the Playing sheet; the Tuner tab is [isTunerEnabled]'s.

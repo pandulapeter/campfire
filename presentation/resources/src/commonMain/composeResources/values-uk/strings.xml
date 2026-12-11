@@ -943,9 +943,6 @@
     <string name="visual_chord_change">Змінити %1$s</string>
     <string name="visual_chord_move_left">Перемістити %1$s ліворуч</string>
     <string name="visual_chord_move_right">Перемістити %1$s праворуч</string>
-    <string name="visual_hint">Виберіть місце над словом, щоб додати акорд, або слова, щоб друкувати. Перетягніть акорд, щоб перемістити його, або розділ за його ручку.</string>
-    <string name="visual_hint_dismiss">Сховати цю підказку</string>
-    <string name="visual_development_note">Редактор «Візуально» ще розробляється, тому деякі його частини можуть бути незавершеними. Те, чого він ще не вміє, можна зробити в режимі «Текст».</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d частина має акорди %2$s</item>
         <item quantity="few">%1$d частини мають акорди %2$s</item>

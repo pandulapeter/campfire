@@ -899,9 +899,6 @@
     <string name="visual_chord_change">Αλλαγή %1$s</string>
     <string name="visual_chord_move_left">Μετακίνηση %1$s αριστερά</string>
     <string name="visual_chord_move_right">Μετακίνηση %1$s δεξιά</string>
-    <string name="visual_hint">Επίλεξε πάνω από μια λέξη για να προσθέσεις συγχορδία ή τις λέξεις για να πληκτρολογήσεις. Σύρε μια συγχορδία για να τη μετακινήσεις ή ένα τμήμα από τη λαβή του.</string>
-    <string name="visual_hint_dismiss">Απόκρυψη αυτής της συμβουλής</string>
-    <string name="visual_development_note">Ο επεξεργαστής «Οπτικά» βρίσκεται ακόμη υπό ανάπτυξη, οπότε κάποια μέρη του ίσως είναι ημιτελή. Ό,τι δεν μπορεί να κάνει ακόμη, γίνεται στο «Κείμενο».</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d μέρος έχει τις συγχορδίες του %2$s</item>
         <item quantity="other">%1$d μέρη έχουν τις συγχορδίες του %2$s</item>

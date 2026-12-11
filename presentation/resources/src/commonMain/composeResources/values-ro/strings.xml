@@ -943,9 +943,6 @@
     <string name="visual_chord_change">Schimbă %1$s</string>
     <string name="visual_chord_move_left">Mută %1$s la stânga</string>
     <string name="visual_chord_move_right">Mută %1$s la dreapta</string>
-    <string name="visual_hint">Selectează deasupra unui cuvânt pentru a adăuga un acord sau cuvintele pentru a scrie. Trage un acord pentru a-l muta sau o secțiune de mânerul ei.</string>
-    <string name="visual_hint_dismiss">Ascunde acest sfat</string>
-    <string name="visual_development_note">Editorul Vizual este încă în dezvoltare, așa că unele părți pot fi neterminate. Ce nu poate face încă se poate face în Text.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d parte are acordurile din %2$s</item>
         <item quantity="few">%1$d părți au acordurile din %2$s</item>

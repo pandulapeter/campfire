@@ -91,7 +91,6 @@ internal fun VisualSong(
     val shown = remember(parts, shownBlocks) { shownBlocks.map(parts.parts::get) }
     val pasteTarget = remember(parts) { pasteTargetOf(parts.parts) }
     val typedLines = remember(shown) { typedLinesOf(shown) }
-    LocalVisualHint.current?.let { hint -> VisualPaneNotes(hint = hint) }
     val follower = LocalBackingFollower.current
     val heard = LocalGridBacking.current?.heardBars.orEmpty()
     val playOrder = remember(parts, lane, song, heard) { visualPlayOrderOf(parts.parts, lane, song, heard) }

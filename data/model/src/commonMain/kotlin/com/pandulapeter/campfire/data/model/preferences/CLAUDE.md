@@ -18,7 +18,7 @@
   `tunerSettings`, `backingMixer` (one room's mix, never in a song's file), `backingCountInBars` (0 to 2), `isBackingTextShown` (the Backing screen's Visual or
   Text; its draft is a file of its own, `data/CLAUDE.md`), `randomPicksSeed`, `seenWhatsNewVersions`, `isOnboardingPending` (default false so old
   installations skip onboarding), `demoLibraryContentHashes` (sync prefers the cloud's copy of an untouched demo
-  file), `songOpens` / `isSpreadTheWordShown` (asked once per device), `isVisualHintDismissed` (once per device too), and `updateCheck` (the day the update check
+  file), `songOpens` / `isSpreadTheWordShown` (asked once per device), and `updateCheck` (the day the update check
   last had an answer, once per installation and UTC day, the version it named, and the version dismissed and when). Song filters are never stored.
 - `instrument` ids are the tuner's standard tuning ids and, for the five with shapes, `:libs:chordpro`'s; `ofTuningId`
   matches by longest prefix; the twelve-string's id names no tuning. `tunings` has no entry for standard; unknown ids

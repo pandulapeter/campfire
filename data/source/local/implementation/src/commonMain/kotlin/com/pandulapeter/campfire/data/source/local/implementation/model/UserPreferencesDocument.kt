@@ -79,7 +79,6 @@ internal data class UserPreferencesDocument(
     val backingCountInBars: Int = BackingCountIn.DEFAULT_BARS,
     val isBackingTextShown: Boolean = false,
     val isEditorVisualShown: Boolean = false,
-    val isVisualHintDismissed: Boolean = false,
     val instrument: String = "",
     val tunings: Map<String, String> = emptyMap(),
     val toolCapo: Int = 0,

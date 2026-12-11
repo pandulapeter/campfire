@@ -934,9 +934,6 @@
     <string name="visual_chord_change">Zmień %1$s</string>
     <string name="visual_chord_move_left">Przesuń %1$s w lewo</string>
     <string name="visual_chord_move_right">Przesuń %1$s w prawo</string>
-    <string name="visual_hint">Zaznacz miejsce nad słowem, aby dodać akord, lub słowa, aby pisać. Przeciągnij akord, aby go przesunąć, a sekcję za jej uchwyt.</string>
-    <string name="visual_hint_dismiss">Ukryj tę wskazówkę</string>
-    <string name="visual_development_note">Edytor „Wizualnie” jest wciąż rozwijany, więc niektóre jego części mogą być niedokończone. To, czego jeszcze nie potrafi, można zrobić w widoku „Tekst”.</string>
     <plurals name="backing_sung_suggestion">
         <item quantity="one">%1$d część ma akordy %2$s</item>
         <item quantity="few">%1$d części mają akordy %2$s</item>

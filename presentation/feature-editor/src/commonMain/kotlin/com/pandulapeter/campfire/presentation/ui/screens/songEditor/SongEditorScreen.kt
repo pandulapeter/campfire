@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +45,6 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.rememberOverflo
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.pickPictures
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
-import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualHint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import org.jetbrains.compose.resources.painterResource
@@ -116,7 +114,6 @@ fun SongEditorScreen(
     val imageMenuState = rememberOverflowMenuState()
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     val isAttachmentsEnabled = userPreferences?.isAttachmentsEnabled != false
-    val visualHint = rememberVisualHint(userPreferences, isPerformanceModeEnabled, holders.preferencesController)
     val imagePick = remember(isPerformanceModeEnabled, isAttachmentsEnabled, destination.fileName, filePicker) {
         if (isPerformanceModeEnabled) {
             null
@@ -146,28 +143,26 @@ fun SongEditorScreen(
                 onClose = onBack,
             )
         } else {
-            CompositionLocalProvider(LocalVisualHint provides visualHint) {
-                LoadedSongEditor(
-                    editorSession = holders.editorSession,
-                    songTexts = holders.songTextStore.songTexts,
-                    songRenderer = holders.songRenderer,
-                    userPreferencesFlow = holders.userPreferences,
-                    dialogHost = holders.dialogHost,
-                    destination = destination,
-                    initialText = text,
-                    hasSavedText = songTexts[destination.fileName] != null,
-                    windowSize = windowSize,
-                    contentPadding = contentPadding,
-                    urlOpener = urlOpener,
-                    imagePick = imagePick,
-                    backingGrooves = holders.backingGrooves,
-                    metronomeController = holders.metronomeController,
-                    onEditorPicked = { isVisual ->
-                        holders.preferencesController.changeUserPreferences { if (isEditorVisualShown == isVisual) this else copy(isEditorVisualShown = isVisual) }
-                    },
-                    onBack = onBack,
-                )
-            }
+            LoadedSongEditor(
+                editorSession = holders.editorSession,
+                songTexts = holders.songTextStore.songTexts,
+                songRenderer = holders.songRenderer,
+                userPreferencesFlow = holders.userPreferences,
+                dialogHost = holders.dialogHost,
+                destination = destination,
+                initialText = text,
+                hasSavedText = songTexts[destination.fileName] != null,
+                windowSize = windowSize,
+                contentPadding = contentPadding,
+                urlOpener = urlOpener,
+                imagePick = imagePick,
+                backingGrooves = holders.backingGrooves,
+                metronomeController = holders.metronomeController,
+                onEditorPicked = { isVisual ->
+                    holders.preferencesController.changeUserPreferences { if (isEditorVisualShown == isVisual) this else copy(isEditorVisualShown = isVisual) }
+                },
+                onBack = onBack,
+            )
         }
     }
 }
