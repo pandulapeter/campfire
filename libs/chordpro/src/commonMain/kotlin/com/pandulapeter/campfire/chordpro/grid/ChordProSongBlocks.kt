@@ -155,8 +155,10 @@ public object ChordProSongBlocks {
     /**
      * [text] with the section [block] written as the environment [environment] (`verse`, `pre-chorus`) labelled [label]
      * (none where null or blank): its start and end lines written again where it has them, else the section put in an
-     * environment of its own, a Campfire 3 heading replaced by its start line. A recall is labelled alone, and a block
-     * that is no lyric section ([SongBlock.isLyricSection]) left as it is.
+     * environment of its own, a Campfire 3 heading replaced by its start line. Every section plays what it played before
+     * ([ChordProSungSections.withPlaysKept]): one bound by its old name, or sung over an unlabelled grid in it found by that
+     * name, names that grid as it is found now, and one its new name would bind plays nothing still. A recall is labelled alone, and a block that is no lyric
+     * section ([SongBlock.isLyricSection]) left as it is.
      */
     public fun withBlockRenamed(text: String, block: Int, environment: String, label: String?): String {
         val renamed = blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection || it.recall != null } ?: return text
@@ -184,7 +186,7 @@ public object ChordProSongBlocks {
                 lines.add(renamed.firstLine, start)
             }
         }
-        return ChordProLines.joinLines(lines, text)
+        return ChordProSungSections.withPlaysKept(text, ChordProLines.joinLines(lines, text))
     }
 
     /** The [count] lines from [at] written over by [line] alone. */

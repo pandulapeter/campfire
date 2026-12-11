@@ -55,7 +55,8 @@ public object ChordProGridSections {
 
     /**
      * [text] with the grid [environment] named [label], or named nothing where that is null or blank. Every lyric section
-     * sung over it ([ChordProSungSections]) is sung over it under the name it is found by now, where it has one.
+     * plays what it played before ([ChordProSungSections.withPlaysKept]): one sung over it, by a directive or by its old
+     * label, under the name it is found by now, where it has one.
      */
     public fun withLabel(text: String, environment: Int, label: String?): String {
         val span = spanOf(text, environment) ?: return text
@@ -63,7 +64,7 @@ public object ChordProGridSections {
         val directive = GridSectionLabels.directiveOf(span.directiveName, span.directiveValue, label)
         lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
         val labelled = ChordProLines.joinLines(lines, text)
-        return ChordProSungSections.withDirectivesFollowing(text, labelled, environment, isRemoved = false)
+        return ChordProSungSections.withPlaysKept(text, labelled)
     }
 
     /**
@@ -237,7 +238,7 @@ public object ChordProGridSections {
     public fun withSectionRemoved(text: String, environment: Int): String {
         val spans = GridEnvironmentSpan.spansOf(text)
         if (spans.size <= 1 || environment !in spans.indices) return text
-        val unsung = ChordProSungSections.withDirectivesFollowing(text, text, environment, isRemoved = true)
+        val unsung = ChordProSungSections.withoutDirectivesFollowing(text, environment)
         val removed = withGridRemoved(unsung, if (unsung == text) spans else GridEnvironmentSpan.spansOf(unsung), environment)
         return ChordProSectionTimings.withTimingsKept(unsung, removed, spans.indices.filter { it != environment })
     }

@@ -76,8 +76,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 - **A section with no directive line binds by label** (`SectionGroup.applied`, `SungOver.isImplicit`): to the first
   hidden grid whose label is its label or kind's name, ignoring case, spaces, `-`, and `_` (`bindsByLabel`); never a
   shown grid, never a section holding a grid line. Its ordinals follow every directive's, so a binding coming or going
-  renumbers none. No directive is written for it unless something is picked for it; a relabelled grid's following writes
-  none. No backing (`withoutBacking`) writes `{x_campfire_over: none}` only where taking the directives away would leave
+  renumbers none. No directive is written for it unless something is picked for it or a rename would change what it
+  plays (below). No backing (`withoutBacking`) writes `{x_campfire_over: none}` only where taking the directives away would leave
   the section bound, else takes them away; `withSungOver` with no name only takes them away (a removed grid's following
   sections may then bind), style lines too. The parser records sections when the text names the directive or
   `x_campfire_hidden`. A style line is no directive here.
@@ -96,8 +96,10 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   them (`GridProblems`).
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
-  unnamed paragraph's first line, a style line after it. Relabelling a grid renames the directives finding it;
-  removing it removes them. `gridNamesOf` names only a grid its name finds (`GridFinder`, built once per reading:
+  unnamed paragraph's first line, a style line after it. A rename (a grid relabelled, a lyric section renamed) keeps what
+  every section plays (`withPlaysKept`): one sung over a grid by its old name or bound by its old label names it as it
+  is found now, and one a new label would bind that played nothing says `none`. Removing a grid removes the directives
+  finding it. `gridNamesOf` names only a grid its name finds (`GridFinder`, built once per reading:
   every lookup by name is a map's).
 - `ChordProOwnGrids` writes hidden grids, each uniquely named, before its first section's `SectionGroup.firstLine`:
   directives first, then grids bottom up, as a grid inserted is a section and shifts the indices after it.
@@ -154,7 +156,8 @@ and the song view read nothing of. A block moves by swapping with its neighbour,
 left open getting its end line, and one with no end line a blank line before a line written directly after it (or it
 would run on); a copy or a recall goes after it with a blank line between; a removed one takes one blank line; Rename
 rewrites an environment's start and end lines, a Campfire 3 heading's line, or puts a paragraph in an environment, and
-leaves an environment handed to another program as it is (`isLyricSection`). The `{tempo}` and `{time}` lines directly
+leaves an environment handed to another program as it is (`isLyricSection`), every section playing what it did. A
+recall's label is its display alone (a recall repeats the last chorus), so nothing names a section by it. The `{tempo}` and `{time}` lines directly
 before a block (never the header's) go with it, and every other block keeps what was in force at it, as the grids are
 kept (`ChordProBlockTimings`, in force read line by line from the song's own).
 

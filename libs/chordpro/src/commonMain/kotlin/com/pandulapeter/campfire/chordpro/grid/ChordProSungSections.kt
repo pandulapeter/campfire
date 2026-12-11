@@ -249,23 +249,43 @@ public object ChordProSungSections {
     public fun stylesOf(text: String): List<String> = ChordProParser.readAsWritten(text).groups.mapNotNull { it.styleName }.distinct()
 
     /**
-     * [edited], what an edit of the grid [environment] made of [text], with every section that was sung over that grid
-     * still sung over it under the name it is now found by, or with no directive where [isRemoved] (the grid is gone).
-     * The sections are the same in both texts, as only a grid's start line or lines changed.
+     * [text] with every section that was sung over the grid [environment] sung over nothing, its directives taken out: what
+     * removing that grid leaves of them. A section bound by a label writes no directive to take out.
      */
-    internal fun withDirectivesFollowing(text: String, edited: String, environment: Int, isRemoved: Boolean): String {
-        val before = Reading(text)
-        val following = before.groups.indices.filter { index ->
-            // A section bound by a label writes no directive to follow the grid with: its binding ends with the label.
-            before.groups[index].sungOver?.takeUnless { it.isImplicit }?.let { before.finder.named(it.name)?.environment } == environment
+    internal fun withoutDirectivesFollowing(text: String, environment: Int): String {
+        val reading = Reading(text)
+        val following = reading.groups.indices.filter { index ->
+            reading.groups[index].sungOver?.takeUnless { it.isImplicit }?.let { reading.finder.named(it.name)?.environment } == environment
         }
-        if (following.isEmpty()) return edited
-        if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, styleName = null, times = null) }
-        val after = Reading(edited)
-        val name = after.finder.names[environment] ?: return edited
-        return following.fold(edited) { written, index ->
-            val sungOver = after.groups.getOrNull(index)?.sungOver ?: return@fold written
-            if (SungOverDirectives.matches(sungOver.name, name)) written else withSungOver(written, index, name, sungOver.styleName, sungOver.times)
+        return following.sortedDescending().fold(text) { written, index -> withSungOver(written, index, name = null, styleName = null, times = null) }
+    }
+
+    /**
+     * [renamed], what renaming a grid or a section made of [text] (the same sections, only names changed), with every
+     * section playing the grid it played before: a name changed finds another grid, or none, and a label changed binds
+     * another section or lets one go ([com.pandulapeter.campfire.chordpro.model.SungOver.isImplicit]). A section that
+     * played a grid names it as it is found now, in a directive of its own (one bound by a label gets one, since the
+     * label no longer binds it), its style and times kept; one a new label would bind that played nothing says so
+     * ([SungOverDirectives.NONE]). A directive naming a grid the text does not hold is left alone, and so is a section
+     * whose grid no name finds any longer (a name an earlier grid answers to).
+     */
+    internal fun withPlaysKept(text: String, renamed: String): String {
+        val before = Reading(text)
+        val after = Reading(renamed)
+        if (before.groups.size != after.groups.size) return renamed
+        fun Reading.played(index: Int) = groups[index].sungOver?.let { finder.of(it) }?.environment
+        return before.groups.indices.fold(renamed) { written, index ->
+            val was = before.played(index)
+            val sungOver = after.groups[index].sungOver
+            when {
+                was == after.played(index) -> written
+                was == null -> if (sungOver?.isImplicit == true) withSungOver(written, index, SungOverDirectives.NONE, styleName = null, times = null) else written
+                else -> {
+                    val name = after.finder.names[was]?.takeIf { after.finder.named(it)?.environment == was } ?: return@fold written
+                    val old = before.groups[index].sungOver
+                    withSungOver(written, index, name, old?.styleName, old?.times)
+                }
+            }
         }
     }
 

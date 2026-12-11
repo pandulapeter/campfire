@@ -195,15 +195,15 @@ class ChordProSungSectionsTest {
     }
 
     @Test
-    fun `a section bound by its label lists its hidden grid and gets a directive only once something is picked for it`() {
+    fun `a section bound by its label lists its hidden grid and gets a directive only once something is picked for it or its grid relabelled`() {
         val text = "{start_of_grid: label=\"Chorus\"}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n{start_of_chorus}\n[G]One [C]two\n{end_of_chorus}"
         val section = ChordProSungSections.sectionsOf(text).single()
         assertEquals(0, section.grid)
         assertEquals(true, section.sungOver?.isImplicit)
         assertEquals(emptyList(), ChordProSungSuggestions.suggestionsOf(text))
         val relabelled = ChordProGridSections.withLabel(text, environment = 0, label = "Refrain")
-        assertEquals(text.replace("Chorus", "Refrain"), relabelled)
-        assertEquals(null, ChordProSungSections.sectionsOf(relabelled).single().grid)
+        assertEquals(text.replace("Chorus", "Refrain").replace("{start_of_chorus}\n", "{start_of_chorus}\n{x_campfire_over: Refrain}\n"), relabelled)
+        assertEquals(0, ChordProSungSections.sectionsOf(relabelled).single().grid)
         assertEquals(
             text.replace("{start_of_chorus}\n", "{start_of_chorus}\n{x_campfire_over: label=\"Chorus\" times=\"2\"}\n"),
             ChordProSungSections.withSungTimes(text, ordinal = 0, times = 2),
