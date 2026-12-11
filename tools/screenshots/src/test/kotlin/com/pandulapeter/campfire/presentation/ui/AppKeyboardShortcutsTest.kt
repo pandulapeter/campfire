@@ -16,7 +16,11 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -32,11 +36,14 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.shortcut_move_line
+import com.pandulapeter.campfire.presentation.resources.shortcut_new_section_here
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.openTempoSheet
 import com.pandulapeter.campfire.screenshots.openSong
@@ -58,6 +65,18 @@ internal class AppKeyboardShortcutsTest {
     fun `on a desktop Ctrl and slash opens the keyboard shortcuts sheet`() = runDesktopTest {
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Slash) } }
         waitUntil { onAllNodes(hasText(string(Res.string.keyboard_shortcuts))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `on a desktop Ctrl and slash in the song editor lists the editor’s line keys`() = runDesktopTest {
+        openEditor()
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Slash) } }
+        waitUntil { onAllNodes(hasText(string(Res.string.keyboard_shortcuts))).fetchSemanticsNodes().isNotEmpty() }
+        listOf(Res.string.shortcut_move_line, Res.string.shortcut_new_section_here).forEach { description ->
+            val row = hasText(string(description)) and hasAnyAncestor(isDialog())
+            onNode(hasScrollToNodeAction() and hasAnyAncestor(isDialog())).performScrollToNode(row)
+            onNode(row).assertExists()
+        }
     }
 
     @Test
