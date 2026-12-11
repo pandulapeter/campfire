@@ -44,8 +44,8 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
                 },
             ),
         ),
-        // Amazing Grace, short enough for all of it to fit the first page: chords over the lyrics, its tune as staff notation,
-        // and a picking pattern's arpeggios as a tab.
+        // Amazing Grace, its first page: chords over the lyrics, its tune as staff notation, and a picking pattern's arpeggios
+        // as a tab.
         Triple("tablet-song", Device.IPAD, song("tablet-song", AMAZING_GRACE, fontScale = AMAZING_GRACE_FONT_SCALE)),
         // Amazing Grace, the song the page's tour follows, exported as a two-column A4 PDF, every option ticked.
         Triple(
@@ -104,7 +104,7 @@ private const val BACKING_GROOVE = "Pop"
 private const val AMAZING_GRACE = "john_newton-amazing_grace.cho"
 
 /** The largest text size at which Amazing Grace's sheet music and picking pattern share the iPad's first column. */
-private const val AMAZING_GRACE_FONT_SCALE = 1.3f
+private const val AMAZING_GRACE_FONT_SCALE = 1.2f
 
 /**
  * A song from the library at [fontScale], chosen so that its first page on the device ends where a section ends, since

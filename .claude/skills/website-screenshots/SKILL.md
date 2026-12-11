@@ -75,9 +75,10 @@ shows, of Amazing Grace too, the song the tour follows. Everything else on that 
 what its `tour-extract.py` copies out of this repository. The help pages under the site's `support/` show the iPad's
 Amazing Grace again (its intro's grid, play button, and groove for the backing tracks guide, its sheet music for the
 song files page), and the Backing screen on the iPad (`tablet-backing`), with the built-in Pop groove picked for its
-six tracks in one bar. The iPad's Amazing Grace is set at 130%, the largest size at
-which the sheet music and the picking pattern both fit its first column (at 140% the pattern runs into the second), the
-whole song on one page, kept short for it: chords over lyrics, sheet music, and a picking pattern. If the song, the
+six tracks in one bar. The iPad's Amazing Grace is set at 120%, the largest size at
+which its intro's 16 bars, the sheet music, and the picking pattern all fit its first column (at 130% the pattern runs
+into the second), with its first three verses in the second column and its fourth on the next page: chords over lyrics,
+sheet music, and a picking pattern. If the song, the
 device, or the layout changes, find the size again by rendering every one from 80% to 140%. **Never fold the Chords
 section (or anything else) to make a song fit.** The laptop is a Mac window with no system chrome at 1.32×, a maximized
 window on a 14" MacBook Pro (`Device.LAPTOP`).
