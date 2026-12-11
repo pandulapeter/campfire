@@ -24,8 +24,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - **App icon**: iOS shows an unsuppressible alert per `setAlternateIconName` and refuses it while the app is not
   active, so `CampfireIosApp` asks only after the color has been stable for a second while resumed, and again at every
   resume (no-op if matching; applies a restored backup's preference).
-- The icon sets live in `AppIcons.xcassets`, and the debug build's (the logo drawn with a dashed line, made once from
-  them; made again only if they change) under the same names in `DebugAppIcons.xcassets`; each configuration excludes
+- The icon sets live in `AppIcons.xcassets`, and the debug build's (the logo drawn with a dashed line, made from them;
+  made again only if they change) under the same names in `DebugAppIcons.xcassets`; each configuration excludes
   the other's catalog (`EXCLUDED_SOURCE_FILE_NAMES`), so the icon names and `setAlternateIconName` never change.
 
 ## Files in and out
@@ -68,11 +68,10 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - `cleanImportInbox()` runs when the scene goes to the background, **not at start**: a cold start's file is already in
   the inbox before it is handed over, so it couldn't be told from a leftover. It passes over an inbox copy still being
   received (below).
-- **Archives are staged** (`ArchiveReceiving.ios.kt` in `:presentation:foundation`), the graph
-  started first (`startProcess`, also from `openUrl` and `drainShareInbox`, which a cold start may call before the view
-  controller is made):
-  `openUrl` queues an archive by its name at once, its copy in its batch's job rather than on the inbox's queue (an
-  iCloud file not downloaded yet would hold up every later open); anything else is read there as before, its head
+- **Archives are staged** (`ArchiveReceiving.ios.kt` in `:presentation:foundation`), the graph started first
+  (`startProcess`, also from `openUrl` and `drainShareInbox`, which a cold start may call before the view controller is
+  made): `openUrl` queues an archive by its name at once, its copy in its batch's job rather than on the inbox's queue
+  (an iCloud file not downloaded yet would hold up every later open); anything else is read on that queue, its head
   deciding (a renamed backup is received too). A copy the app owns (`Documents/Inbox`, the picker's `asCopy` file, the
   share inbox's file, a drop's file renamed out of its provider's hands in the handler) is moved into the staging
   folder, never deleted by its reader; one of the user's own is copied with `fread` a MiB at a time inside the
@@ -85,8 +84,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - Share → Campfire for selected text, a web page, and the files the import reads (`NSExtensionActivationRule`;
   `ShareLimits` lists the same types; OnSong's `.onsong` and ChordPro Manager's `.cpm` have no system type to name, so
   they arrive only through the app's file picker or a drop). It links no Kotlin: it copies what it was given into
-  `ShareInbox/` in the App Group container (`APP_GROUP_ID` in `Config.xcconfig`, both targets' entitlements, `CampfireAppGroup` in both
-  `Info.plist`s), says so, and is done.
+  `ShareInbox/` in the App Group container (`APP_GROUP_ID` in `Config.xcconfig`, both targets' entitlements,
+  `CampfireAppGroup` in both `Info.plist`s), says so, and is done.
 - **It never opens the app**: only a Today widget may, and the responder-chain way round is not API and is refused by
   review. The app drains the inbox on every `.active` scene phase and on the Darwin notification
   `<App Group>.share-inbox` (named by the group, so the debug build and the store app never hear each other's), for an
@@ -109,11 +108,11 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   text or a URL attachment beside one-line texts, is written as the share's one text. A page shared from Safari arrives
   as `PageText.js`'s property list (`NSExtensionJavaScriptPreprocessingFile`: `innerText` with `content-visibility`
   forced visible for the read, raised chords (inline or stacked) set as chord rows, and a right-to-left sheet read as it
-  is drawn, the steps of `PageSnapshotScript.kt` and the two scripts it writes in; title,
-  address; each line's structure marks) and is written as the share's one text, its title the subject, its marks the
-  manifest's `marks` (left out where they would pass the share's bounds), nothing
-  loaded again (a Campfire page's address excepted, which is its link). Any other page's address (a URL attachment that is no file's, alone or beside one-line texts) is
-  written as a text of that address, which the app reads itself (`ui/state/importing`): a web view does not fit in
+  is drawn, the steps of `PageSnapshotScript.kt` and the two scripts it writes in; title, address; each line's
+  structure marks) and is written as the share's one text, its title the subject, its marks the manifest's `marks` (left
+  out where they would pass the share's bounds), nothing loaded again (a Campfire page's address excepted, which is its
+  link). Any other page's address (a URL attachment that is no file's, alone or beside one-line texts) is written as a
+  text of that address, which the app reads itself (`ui/state/importing`): a web view does not fit in
   the extension's memory, and the extension never opens the app.
 - The extension mirrors `ImportLimits` before copying: a zip archive (by its extension) up to
   `MAX_STAGED_ARCHIVE_SIZE` (16 GiB), copied only where the volume's free space holds it beside `minFreeSpaceFor`'s
@@ -138,32 +137,31 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   WidgetKit has no Objective-C API, so `CampfireViewController` takes `reloadWidgetTimelines`, which `ContentView.swift`
   passes as `WidgetCenter.shared.reloadAllTimelines()`, called after each write; likewise `readPlacedWidgetKinds`
   (`getCurrentConfigurations`), which tells `IosWidgetPlacement` whether covers are wanted at all.
-- Random picks: 25 hourly entries, each drawn by the seed in the group's `UserDefaults` mixed with the hour (SplitMix64's
-  finalizer, never added: an added hour slides the same draw along), ranking songs as `pickWidgetSongs` does, so a
-  timeline rebuilt within the hour draws the same; Shuffle (`ShuffleIntent`) stores a new seed, shared by
+- Random picks: 25 hourly entries, each drawn by the seed in the group's `UserDefaults` mixed with the hour
+  (SplitMix64's finalizer, never added: an added hour slides the same draw along), ranking songs as `pickWidgetSongs`
+  does, so a timeline rebuilt within the hour draws the same; Shuffle (`ShuffleIntent`) stores a new seed, shared by
   every such widget, and shows only where the filter leaves more songs than the widget draws. Edit Widget
-  (`RandomPicksConfiguration.swift`) gives it the tags and languages it draws from (`TagEntity`,
-  `LanguageEntity`, listed from the snapshot), filtered as `WidgetContent.kt`'s `RandomPicksFilter` does; a widget
-  from before has no filter. **No number of picks** (Android's setup has one): WidgetKit cannot scroll, so a count past
-  what fits would hide picks; each family draws its row capacity (`songRowCapacity`: 3, or 8 on large), in slots of
-  that capacity's height, so rows are packed alike in every size. Small has no Shuffle (its title needs the width).
-  Both list songs in `WidgetSongRow` (`WidgetStyle.swift`, a 28 pt cover where the song has one), edge to edge: the widgets turn the
+  (`RandomPicksConfiguration.swift`) gives it the tags and languages it draws from (`TagEntity`, `LanguageEntity`,
+  listed from the snapshot), filtered as `WidgetContent.kt`'s `RandomPicksFilter` does; a widget from before has no
+  filter. **No number of picks** (Android's setup has one): WidgetKit cannot scroll, so a count past what fits would
+  hide picks; each family draws its row capacity (`songRowCapacity`: 3, or 8 on large), in slots of that capacity's
+  height, so rows are packed alike in every size. Small has no Shuffle (its title needs the width). Both list songs in
+  `WidgetSongRow` (`WidgetStyle.swift`, a 28 pt cover where the song has one), edge to edge: the widgets turn the
   content margins off (`contentMarginsDisabled`) and each part puts back the `widgetContentMargins` it needs; a
-  setlist's numbers start at the header's edge, in a column as wide as the list's longest number. Setlist
-  (medium and large like Random picks, small and the Lock Screen's its title and day only): an entry now and at each
-  of the week's midnights; the choice is a `SetlistEntity`
-  (`next-gig`, else a setlist's file name) listed from the snapshot, a missing one kept until changed. Widgets cannot
-  scroll, so a setlist longer than its rows gets Previous and Next in the header (`SetlistPaging.swift`, the chevrons
-  direction-aware, the one with nowhere to go dimmed, still a button that stays on the shown page):
-  `TurnSetlistPageIntent` keeps the page in the group's `UserDefaults` by that choice and the widget's rows (a page of
-  another size is other songs), with the setlist it was turned in, so Next gig moving on starts the new one on its
-  first page and a setlist that lost songs is held to its last.
+  setlist's numbers start at the header's edge, in a column as wide as the list's longest number. Setlist (medium and
+  large like Random picks, small and the Lock Screen's its title and day only): an entry now and at each of the week's
+  midnights; the choice is a `SetlistEntity` (`next-gig`, else a setlist's file name) listed from the snapshot, a
+  missing one kept until changed. Widgets cannot scroll, so a setlist longer than its rows gets Previous and Next in the
+  header (`SetlistPaging.swift`, the chevrons direction-aware, the one with nowhere to go dimmed, still a button that
+  stays on the shown page): `TurnSetlistPageIntent` keeps the page in the group's `UserDefaults` by that choice and the
+  widget's rows (a page of another size is other songs), with the setlist it was turned in, so Next gig moving on starts
+  the new one on its first page and a setlist that lost songs is held to its last.
 - What a widget shows comes from the snapshot, in the app's language and direction. The gallery's names and
   descriptions, Edit Widget's words, and the line shown before the app has written a snapshot are the extension's
   `Localizable.strings`, keyed by their English text, in every app language. Inter through `UIAppFonts`, referencing
   `:presentation:resources`' font files, by PostScript name (`Inter Medium` is a family of its own); the snapshot's
-  theme as `WidgetColors` in the environment (its palette and fixed half), else the app's purple as `AccentColor` and the
-  system's widget background.
+  theme as `WidgetColors` in the environment (its palette and fixed half), else the app's purple as `AccentColor` and
+  the system's widget background.
 - Signed like the share extension: App ID `<bundle id>.widgets` with the App Group, its own App Store profile
   (`.github/CLAUDE.md`).
 
@@ -196,13 +194,13 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 
 ## `PrivacyInfo.xcprivacy`
 
-No tracking; one collected data type, Product Interaction (the update check: not linked, no tracking, Analytics and
-App Functionality), which must match the App Store's App Privacy label. The share extension's and the widgets' own
-manifests collect nothing (they send no request; Xcode's privacy report merges every bundle's). Required-reason APIs: file timestamps (C617.1 for the library and skia/ICU `stat`;
-3B52.1 for picked files), boot time (`mach_absolute_time`, 35F9.1), and disk space (the import staging's free space,
-E174.1). The framework is static, so Compose's, skiko's,
-and the Kotlin runtime's calls are the app's to declare. After updating any of them, run `nm -u` on a Release
-`Campfire` executable to spot a new category (NSUserDefaults is the likely one).
+No tracking; one collected data type, Product Interaction (the update check: not linked, no tracking, Analytics and App
+Functionality), which must match the App Store's App Privacy label. The share extension's and the widgets' own manifests
+collect nothing (they send no request; Xcode's privacy report merges every bundle's). Required-reason APIs: file
+timestamps (C617.1 for the library and skia/ICU `stat`; 3B52.1 for picked files), boot time (`mach_absolute_time`,
+35F9.1), and disk space (the import staging's free space, E174.1). The framework is static, so Compose's, skiko's, and
+the Kotlin runtime's calls are the app's to declare. After updating any of them, run `nm -u` on a Release `Campfire`
+executable to spot a new category (NSUserDefaults is the likely one).
 
 ## Sync, imports, and the metronome in the background
 
@@ -213,13 +211,13 @@ and the Kotlin runtime's calls are the app's to declare. After updating any of t
   the index's "a run was going" marker.
 - A local notification is posted only while in the background (iOS silences foreground ones), at most once a second,
   taken down on return. Permission is asked when a run starts, in front.
-- `IosImportKeeper.kt` follows `ImportWork` likewise. iOS 26+: a continued processing task (`ContinuedImportTasks.swift`,
-  behind `#available` in `ContentView.swift`) submitted on resign active while the import works, ended on return or when
-  idle; a fresh `<bundle>.import.<UUID>` registered just before each submit (the plist's one `.import.*` entry; one
-  registered twice, or submitted unregistered, ends the app); its expiry or the user's stop calls `ImportWork.interrupt`.
-  A refused submit (always, on the simulator) and iOS before 26 hold a `beginBackgroundTask` instead, whose expiry only
-  ends it, synchronously: the app is suspended with the import paused, and it goes on back in front (decisions:
-  `ImportKeepAlive`, tested).
+- `IosImportKeeper.kt` follows `ImportWork` likewise. iOS 26+: a continued processing task
+  (`ContinuedImportTasks.swift`, behind `#available` in `ContentView.swift`) submitted on resign active while the import
+  works, ended on return or when idle; a fresh `<bundle>.import.<UUID>` registered just before each submit (the plist's
+  one `.import.*` entry; one registered twice, or submitted unregistered, ends the app); its expiry or the user's stop
+  calls `ImportWork.interrupt`. A refused submit (always, on the simulator) and iOS before 26 hold a
+  `beginBackgroundTask` instead, whose expiry only ends it, synchronously: the app is suspended with the import paused,
+  and it goes on back in front (decisions: `ImportKeepAlive`, tested).
 - `IosMetronomeNotifier.kt` only draws Now Playing and answers remote commands (pause, stop, and toggle all stop: no
   paused state); the audio session, background audio, and interruptions belong to `:libs:metronome:implementation`.
 
@@ -230,8 +228,8 @@ and the Kotlin runtime's calls are the app's to declare. After updating any of t
   `Debug.xcconfig` and `Release.xcconfig`, which include it and set the bundle id and the name shown under the icon
   (`APP_DISPLAY_NAME`, all three targets') and the URL scheme (`CAMPFIRE_URL_SCHEME`): Debug is
   `com.pandulapeter.campfire.debug`, "Campfire Debug", an app of its own beside the App Store one (its own library,
-  preferences, Keychain item, App Group, widgets, and URL scheme). The App Group,
-  the extensions' IDs, and the Kotlin side's group lookup follow from `BUNDLE_ID`.
+  preferences, Keychain item, App Group, widgets, and URL scheme). The App Group, the extensions' IDs, and the Kotlin
+  side's group lookup follow from `BUNDLE_ID`.
 - **Debug signing on a device** needs the App IDs `…campfire.debug`, `…debug.widgets`, and `…debug.ShareExtension`
   with the App Groups and Associated Domains capabilities, and the group `group.com.pandulapeter.campfire.debug`
   (Debug signs automatically, so Xcode registers them on the owner's Mac). The website's `apple-app-site-association`
@@ -241,11 +239,11 @@ and the Kotlin runtime's calls are the app's to declare. After updating any of t
   target (`iosApp/Configuration/set-version.sh`; App Store Connect refuses an extension whose version differs from its
   app's); MARKETING_VERSION and CURRENT_PROJECT_VERSION are deliberately unset in `project.pbxproj`. The "Compile
   Kotlin Framework" phase is the app target's alone.
-- `.run/iOS Release.run.xml` (the Release configuration, over the store app's ID) and `.run/iOS Debug.run.xml` (Debug, the app
-  of its own; the one for a physical iPhone, picked in the IDE's device list, whose first run lets automatic signing
-  register the debug App IDs) make the KMP plugin write shared schemes, which are gitignored: a shared scheme removes the
-  automatic `iosApp` scheme that `publish-ios.yml` archives with, and makes `xcodebuild -scheme iosApp` fail locally —
-  so commands name the target: `xcodebuild -project app/ios/iosApp/iosApp.xcodeproj -target iosApp -sdk
+- `.run/iOS Release.run.xml` (the Release configuration, over the store app's ID) and `.run/iOS Debug.run.xml` (Debug,
+  the app of its own; the one for a physical iPhone, picked in the IDE's device list, whose first run lets automatic
+  signing register the debug App IDs) make the KMP plugin write shared schemes, which are gitignored: a shared scheme
+  removes the automatic `iosApp` scheme that `publish-ios.yml` archives with, and makes `xcodebuild -scheme iosApp` fail
+  locally — so commands name the target: `xcodebuild -project app/ios/iosApp/iosApp.xcodeproj -target iosApp -sdk
   iphonesimulator -arch arm64 SYMROOT=<dir> OBJROOT=<dir> build`.
 - Simulator builds exclude `x86_64`: there is no Intel simulator target, and an all-architectures build stops with
   "Unknown iOS simulator arch: 'x86_64'".
