@@ -119,10 +119,10 @@ going to the field holding it, so a header line or a groove lands where it belon
   ("Guitar · rhythm"), else its number among the tracks of its instrument from the second on ("Guitar 2"). 64 dp wide at
   the default text size, wider with a larger one (at most 112 dp, `trackHeadWidthOf`), two lines at most, broken only
   between words: a word wider than the head puts the name on one line, cut short; a row grows taller at a large text
-  size. **The selected track** (the strip's: the first editable one at first) has its head filled and bold and its row
-  tinted. A tap on another editable track's head selects it (`StepStamps.headSelects`), as a cell tapped or set from its
-  list does; a tap on the selected head, or on one the grid cannot edit, opens the track's sheet; a screen reader hears
-  the head selected and has the other of the two as an action, and a keyboard reaches both by Enter. The sheet
+  size. **The selected track** (the strip's: the first editable one at first) has its head filled and bold. A tap on
+  another editable track's head selects it (`StepStamps.headSelects`), as a cell tapped or set from its list does; a tap
+  on the selected head, or on one the grid cannot edit, opens the track's sheet; a screen reader hears the head selected
+  and has the other of the two as an action, and a keyboard reaches both by Enter. The sheet
   (`BackingTrackSheet`, nothing to save): Volume (mute, solo, a Level slider), Steps (`TrackStepActions`: the track's
   current value, the strip's, on every step or, where a beat is several steps, on every beat with rests between, and
   Clear, each one undo step closing the sheet; breadcrumbs `Backing track steps filled: every step` / `every beat`,

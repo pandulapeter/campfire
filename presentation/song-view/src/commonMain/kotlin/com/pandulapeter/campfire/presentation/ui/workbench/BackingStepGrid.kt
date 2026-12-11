@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,9 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -164,14 +160,7 @@ private fun StepGridRow(
     onHeadClicked: () -> Unit,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    // The selected row is tinted whole, behind its head and around its cells, so that the track the value strip serves
-    // reads off the grid at a glance rather than off its head alone.
-    val tint by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = SELECTED_ROW_ALPHA) else Color.Transparent,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-    )
     Row(
-        modifier = Modifier.drawBehind { drawRoundRect(color = tint, cornerRadius = CornerRadius(SELECTED_ROW_CORNER_RADIUS.toPx())) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
@@ -210,8 +199,3 @@ private fun StepGridRow(
         )
     }
 }
-
-/** How strongly a selected track's row is tinted behind its cells, its head taking the tint in full. */
-private const val SELECTED_ROW_ALPHA = 0.5f
-
-private val SELECTED_ROW_CORNER_RADIUS = 10.dp
