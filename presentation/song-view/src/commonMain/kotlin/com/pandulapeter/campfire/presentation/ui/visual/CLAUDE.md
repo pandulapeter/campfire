@@ -15,9 +15,10 @@ workbench's `VisualSongHost`.
 - **The parts are the song's blocks in the order written** (`ChordProSongBlocks`, `ui/chart`'s `SongPart`): a block of
   grids is drawn as the chord lane's sections (one holding lyrics too as its grids, its words left to Text), any other
   as a head over what it holds (`SongBlock.contents`; a section's own sung-over and groove lines are its head's, never
-  shown as other content). A head's pencil follows its pill, and the rows without one (a suggestion, other content) are at most `PART_HEAD_MAX_WIDTH` wide. A head's title (`visualPartTitleOf`): a section's name, else its
-  place ("Section 2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or
-  text block what it is. With grids it also says what it is sung over, its times, and its groove.
+  shown as other content). A head's pencil follows its pill, and the rows without one (a suggestion, other content) are
+  at most `PART_HEAD_MAX_WIDTH` wide. A head's title (`visualPartTitleOf`): a section's name, else its place ("Section
+  2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or text block what it
+  is. With grids it also says what it is sung over, its times, and its groove.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**
@@ -27,35 +28,33 @@ workbench's `VisualSongHost`.
 - **The pane's rhythm is the song view's**: a part's head stands a section's gap (`SECTION_GAP`) below whatever comes
   before it (lines, a grid's bars, a comment, a quiet row) and a header's gap (`HEADER_GAP`) above its content, as
   `SectionHead` lays it out; Add section stands a section's gap below the last part.
-- **Which parts share a grid's bars is said in words, never by color**: a part played over a grid names it ("Played
-  over the bars of Verse"), and a hidden grid names the parts played over it ("Played under Verse 1, Verse 2",
+- **Which parts share a grid's bars is said in words, never by color**: a part played over a grid names it ("Played over
+  the bars of Verse"), and a hidden grid names the parts played over it ("Played under Verse 1, Verse 2",
   `SongChartParts.sungOver`, joined by `joinIsolated`). **Each name is a link to that part** (`ui/chart`'s `HeadNote`,
   `HeadNoteText`, `PartJumps`): primary and underlined, a button of its own the name's shape, keyboard-focusable, read
   as "Go to Verse 1"; it moves the page as a pedal's step does (`pedalStepMillisOf`) until the part's head is at the
   top, which the backing follow takes as the reader's own scroll. On arrival the part flashes a tint behind it (primary,
   faint, rounded; the motion scheme's fast effects in, a short hold, slow effects out, about 700 ms), so that the eye
-  finds where it landed; the app has no reduced motion setting to follow. A hidden grid is drawn
-  whenever a link to it is (both need the backing), so a link never has to reveal one. Breadcrumbs: `Visual link
-  followed: grid` / `part`, `Visual link not followed: <kind> not on the page`.
-- **Every part the backing plays has song details' controls after its pencil** (`ui/chart`'s `SectionHeadControls`
-  over `GridBackingControls`, with the backing; a grid, a lyric section played over one), on the pencil's own line
-  (never after the head's widest line, a note or the timing) a chip's gap from its icon, drawn into the pencil's touch
-  target, whose room past the icon would read as a gap between two groups (the pencil is the side panel's groove pencil,
-  `ui/chart`'s `EditPencil`, a compact ripple round a small icon): the play button, playing the
-  song from its first bar on the pane's own session (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or
-  moving there where it plays, and the chip naming the groove the part plays (outlined alike whether the part names it or plays the song's), which opens
-  the sheet of the song's grooves for it (`LocalSongGrooveOpener`, `ui/songBacking`: the one place a part's groove is
-  picked, song details only playing it), so which part plays which groove is read
-  off the page and its groove is two presses away; no grey groove line on the Visual pane's heads, a hidden grid's
-  groove being named by the chips of the parts played over it, and no groove pill in a part's sheet. A hidden grid has
-  the play button alone. In a window under 600 dp they take a line of their own under the pill, so that the name is not
-  cut short. It all stops
-  with the pane.
+  finds where it landed; the app has no reduced motion setting to follow. A hidden grid is drawn whenever a link to it
+  is (both need the backing), so a link never has to reveal one. Breadcrumbs: `Visual link followed: grid` / `part`,
+  `Visual link not followed: <kind> not on the page`.
+- **Every part the backing plays has song details' controls after its pencil** (`ui/chart`'s `SectionHeadControls` over
+  `GridBackingControls`, with the backing; a grid, a lyric section played over one), on the pencil's own line (never
+  after the head's widest line, a note or the timing) a chip's gap from its icon, drawn into the pencil's touch target,
+  whose room past the icon would read as a gap between two groups (the pencil is the side panel's groove pencil,
+  `ui/chart`'s `EditPencil`, a compact ripple round a small icon): the play button, playing the song from its first bar
+  on the pane's own session (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or moving there where it
+  plays, and the chip naming the groove the part plays (outlined alike whether the part names it or plays the song's),
+  which opens the sheet of the song's grooves for it (`LocalSongGrooveOpener`, `ui/songBacking`: the one place a part's
+  groove is picked), so which part plays which groove is read off the page and its groove is two presses away; no grey
+  groove line on the Visual pane's heads, a hidden grid's groove being named by the chips of the parts played over it,
+  and no groove pill in a part's sheet. A hidden grid has the play button alone. In a window under 600 dp they take a
+  line of their own under the pill, so that the name is not cut short. It all stops with the pane.
 - **Add backing** stands in their place on a lyric section holding chords that plays nothing (`canBeGivenBacking`: no
   recall, which plays its chorus's; nothing with the backing hidden): an outlined chip like the groove chip, a plus and
   "Add backing", read as "Add backing to Verse 1" (`songView`'s `AddBackingChip`, `SectionHeadControls`). A tap gives
-  the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`, `:libs:chordpro`'s `ChordProAddedBacking`): over a
-  grid already holding its chords, else a hidden grid of them made for it (named as the pane heads the part, numbered
+  the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`, `:libs:chordpro`'s `ChordProAddedBacking`): over
+  a grid already holding its chords, else a hidden grid of them made for it (named as the pane heads the part, numbered
   where that name would bind another part), which every other part of the same chords playing nothing is played over
   too; no groove line. The chip turns into the play button and the groove chip in place, no sheet opening, nothing
   playing, and the part holds still on the screen as the grid comes in above it (`PartJumps.holdStill`). The part's
@@ -64,29 +63,28 @@ workbench's `VisualSongHost`.
 - **The backing is followed as song details follows it** (`songView`'s `BackingFollower`, provided by `VisualSongHost`
   over `visualGridBackingOf`), however it was started: the part heard shows stop and its pill fills, the chord and the
   words heard are lit, and what was played is dimmed by song details' rules (`visualPlayOrderOf`: a part, or a line sung
-  while its part has lines ahead). A grid's bars are the chord lane's, lit and dimmed by the lane (`ui/chart`).
-  The page keeps the grid section or the line heard in view (`ui/chart`'s `VisualBackingFollow`, brought in as it
-  starts), suspended by the reader's own scroll until another part is heard, and never while a line is typed into. A
-  part played over a grid is followed by its lines alone: the grid's bars, written elsewhere (a hidden grid's lit and
-  filling under it), never pull the page to them; a grid is followed only where it plays at its own place
-  (`ChordLane.isFollowedAt`).
-- **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written
-  as the environment with no label so the song view names it in the reader's language, and Other), Repeat for a chorus,
-  Add section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding
-  chords, its own kind first), and what plays under it (`ui/chart`'s `SungSectionContent`); for every part Duplicate,
-  Move up, Move down, and Remove in the header while another part is left. A recall or any other part gets those four
-  only. A part removed or merged is drawn as it was, title too, inert, until the sheet has slid out.
+  while its part has lines ahead). A grid's bars are the chord lane's, lit and dimmed by the lane (`ui/chart`). The page
+  keeps the grid section or the line heard in view (`ui/chart`'s `VisualBackingFollow`, brought in as it starts),
+  suspended by the reader's own scroll until another part is heard, and never while a line is typed into. A part played
+  over a grid is followed by its lines alone: the grid's bars, written elsewhere (a hidden grid's lit and filling under
+  it), never pull the page to them; a grid is followed only where it plays at its own place (`ChordLane.isFollowedAt`).
+- **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written as
+  the environment with no label so the song view names it in the reader's language, and Other), Repeat for a chorus, Add
+  section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding chords,
+  its own kind first), and what plays under it (`ui/chart`'s `SungSectionContent`); for every part Duplicate, Move up,
+  Move down, and Remove in the header while another part is left. A recall or any other part gets those four only. A
+  part removed or merged is drawn as it was, title too, inert, until the sheet has slid out.
 - **Add section** stands at the song's end (`AddPartButtons`): the kinds, Other…, and Repeat chorus where a chorus is
   written out (`LyricSectionKindMenu`), an empty section typed into at once; with the backing, **Add bars** adds a grid.
-- **Lines are drawn as the song view draws them** (`SongLineWithChords`), the chord heard lit; a chordless line keeps
-  a chord row's room; a chord row's marks are typed on Text.
+- **Lines are drawn as the song view draws them** (`SongLineWithChords`), the chord heard lit; a chordless line keeps a
+  chord row's room; a chord row's marks are typed on Text.
 - **A line's words selected are typed into in place** (`VisualLineEditing`, one line at a time): the line becomes
   `SongLineWithChords`' field, laid out as drawn, a quiet container drawn behind it (`typedLineBackdrop`, moving
-  nothing), kept above the touch keyboard. Each chord stays over its letters (`ChordProLyricWords`); brackets and a zero width space typed are left out. Enter
-  splits the line; Backspace at the start (a zero width space before the words, `VisualLineFieldState`) joins it to the
-  lyric line above in its part, or takes out the stanza gap above. Under it stand
-  its actions (`TypedLineActions`, pills taking no focus): Chord at the caret (also Ctrl / Cmd + K), Note (a comment
-  after the line, `withCommentAdded`), Move up and Move down (arrows, also Ctrl / Cmd + Shift + Up and Down;
+  nothing), kept above the touch keyboard. Each chord stays over its letters (`ChordProLyricWords`); brackets and a zero
+  width space typed are left out. Enter splits the line; Backspace at the start (a zero width space before the words,
+  `VisualLineFieldState`) joins it to the lyric line above in its part, or takes out the stanza gap above. Under it
+  stand its actions (`TypedLineActions`, pills taking no focus): Chord at the caret (also Ctrl / Cmd + K), Note (a
+  comment after the line, `withCommentAdded`), Move up and Move down (arrows, also Ctrl / Cmd + Shift + Up and Down;
   `withLineMoved`: past the line beside it, across a stanza gap, at a part's edge into the nearest part typed into, a
   stanza left empty taking its gap; enabled where a line typed into stands that way), Delete line (typing going on
   above, else below), and New section from here (`withBlockSplit`, not on a part's first line; Ctrl / Cmd + Enter cuts
@@ -98,19 +96,19 @@ workbench's `VisualSongHost`.
   stops the page's fling does nothing (`LocalIsPageScrolling`).
 - **An empty line exists only on the screen** (`VisualLineEditing.pending`): a blank line would end a paragraph. Add
   line, Enter at the end of a line's words (at their start: before it), and a part with no line ("Type the words",
-  `EmptyPartLine`) start one; its first character writes it (`withLinesAdded`). Enter on it, or typing ending, drops
-  it. A line emptied of words and chords leaves the text and is pending at its place;
-  a paragraph's only line takes the paragraph, and typing ends. The pending line and the line it is written as (or a
-  line emptied and the pending line it leaves) are one field in one place of the composition (`PartRows`, keyed by the
-  typing session), so the text input session goes on and a touch keyboard keeps the word or syllable it is composing.
-  Typing ends at a press outside the line, Escape, or the touch keyboard put away, the focus going back to the editor
-  (`LocalTypingEndFocus`). A change from elsewhere
-  that moves the text's lines, or puts another line where the one typed into was (an undo of a part moved), ends the
-  typing, a line being named by its index (`OutsideLineMoves`); one of that line's words alone it follows.
+  `EmptyPartLine`) start one; its first character writes it (`withLinesAdded`). Enter on it, or typing ending, drops it.
+  A line emptied of words and chords leaves the text and is pending at its place; a paragraph's only line takes the
+  paragraph, and typing ends. The pending line and the line it is written as (or a line emptied and the pending line it
+  leaves) are one field in one place of the composition (`PartRows`, keyed by the typing session), so the text input
+  session goes on and a touch keyboard keeps the word or syllable it is composing. Typing ends at a press outside the
+  line, Escape, or the touch keyboard put away, the focus going back to the editor (`LocalTypingEndFocus`). A change
+  from elsewhere that moves the text's lines, or puts another line where the one typed into was (an undo of a part
+  moved), ends the typing, a line being named by its index (`OutsideLineMoves`); one of that line's words alone it
+  follows.
 - **Lines pasted** into a line (two with words or more) are read as Text reads a paste, one undo step, typing ending
-  (`workbench/PastedLyrics.kt`; ChordPro kept as written): sections or directives of its own go after the part, a
-  part holding nothing (no comment or tab either) going; else the first stanza after the line, each further one a verse after the part. A song with no line
-  offers **Paste lyrics** under its first empty part (`pasteTargetOf`).
+  (`workbench/PastedLyrics.kt`; ChordPro kept as written): sections or directives of its own go after the part, a part
+  holding nothing (no comment or tab either) going; else the first stanza after the line, each further one a verse after
+  the part. A song with no line offers **Paste lyrics** under its first empty part (`pasteTargetOf`).
 - **A line's gestures are one detector** (`lyricLineGestures`): a tap and a drag never both take a press, and a press
   moved more up or down than sideways is the page's scroll; places are read from the drawing (`LyricLinePlacement`).
   - **A chord selected** opens its sheet (`LyricChordSheet`: `ui/chart`'s `ChordPicker`, Remove), a pick written at
@@ -120,15 +118,16 @@ workbench's `VisualSongHost`.
   - **A chord dragged sideways** follows the finger on a chip and lands where its first character then stands. An
     annotation or a chord row's mark is neither picked nor dragged.
 - **Every edit is one undo step of the editor's field**, written into the draft's text as it is when it runs; a part is
-  named by its place among the blocks, a chord by its line and bracket. A draft moved from outside
-  the pane (`BackingSession.moves`) closes the part's, chord's, and note's sheets (`OpenedLyricSheets`). A run of typing
-  is one step (`TypingRun`).
+  named by its place among the blocks, a chord by its line and bracket. A draft moved from outside the pane
+  (`BackingSession.moves`) closes the part's, chord's, and note's sheets (`OpenedLyricSheets`). A run of typing is one
+  step (`TypingRun`).
 - **With the Backing tracks off** (`isBackingShown`) only the song's own editing stays: no suggestions, Add bars, or
-  anything of grooves, timing, or backing on heads and sheets. A grid hidden from the song is not drawn (`shownBlocksOf`): a part moved
-  over one passes it (`blockOffsetOf`), so the text keeps the order shown.
+  anything of grooves, timing, or backing on heads and sheets. A grid hidden from the song is not drawn
+  (`shownBlocksOf`): a part moved over one passes it (`blockOffsetOf`), so the text keeps the order shown.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /
-  `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`, `Visual line edited` (once per
-  line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual line moved` / `not moved: nowhere to go`, `Visual section split`, `Visual lines joined`,
-  `Visual lyrics pasted` (`: converted`, `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note
-  edited` / `removed` / `added`, `Visual edit on Text: <kind>`, `Visual part's backing played` / `stopped`.
+  `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`,
+  `Visual line edited` (once per line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual line moved` /
+  `not moved: nowhere to go`, `Visual section split`, `Visual lines joined`, `Visual lyrics pasted` (`: converted`,
+  `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note edited` / `removed` / `added`,
+  `Visual edit on Text: <kind>`, `Visual part's backing played` / `stopped`.
