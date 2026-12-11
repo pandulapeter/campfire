@@ -45,21 +45,22 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Visual or Text, one choice for the whole page, at the start of the transport's row ([BackingControls]): the draft as
- * the step grid over the chart, or as the ChordPro file it is, typed into. Each segment is the step grid's or a page of
- * text's name alone, as the song editor names its panes, where the room the row leaves the choice holds both names whole
- * ([viewToggleSegmentWidth], measured, never a breakpoint), else the step grid's or a page of text's icon alone, named by
- * its tooltip: at 360 dp the pill and play leave the row 116 dp, too little for "Visual" in most of the app's languages
- * ("Візуально", "Wizualnie", "Vizuálně"), and a name cut short would leave the choice unreadable. The two forms grow
- * into each other, the names fading in over the icons as the segments widen, so a resized window or another language
- * moves nothing at once.
+ * Visual or Text, one choice for the whole page, the song editor's panes and the Backing screen's views alike, each
+ * screen keeping its own pick: the song or the draft drawn and edited in place, or the ChordPro file it is, typed into.
+ * Visual comes first, as the side both open on until a pick. Each segment is its name alone where the room the
+ * choice is given holds both names whole ([viewToggleSegmentWidth], measured, never a breakpoint), else its icon alone,
+ * named by its tooltip: at 360 dp the controls beside it leave too little for "Visual" in most of the app's languages
+ * ("Візуально", "Wizualnie", "Vizuálně"), a name cut short would leave the choice unreadable, and a line of its own
+ * would take a pinned row's height from the page. The two forms grow into each other, the names fading in over the
+ * icons as the segments widen, so a resized window, another language, or a neighbour coming or going moves nothing at
+ * once.
  *
- * Measuring the names against the row's width makes it a `BoxWithConstraints`, which throws where a parent asks for its
- * intrinsic size.
+ * Measuring the names against the room makes it a `BoxWithConstraints`, which throws where a parent asks for its
+ * intrinsic size; it is as wide as its segments, never stretched to the room.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun BackingViewToggle(
+fun VisualTextToggle(
     modifier: Modifier = Modifier,
     isTextShown: Boolean,
     onTextShownChanged: (Boolean) -> Unit,
@@ -101,8 +102,7 @@ internal fun BackingViewToggle(
 }
 
 /**
- * A segment's name where [isLabeled], as the song editor's Text / Visual choice shows its panes, else its icon,
- * named to a screen reader; the one fades into the other as the segment's width changes.
+ * A segment's name where [isLabeled], else its icon, named to a screen reader; the one fades into the other as the segment's width changes.
  */
 @Composable
 private fun ViewSegmentContent(
@@ -136,8 +136,8 @@ internal fun viewToggleSegmentWidth(labelWidths: List<Dp>, availableWidth: Dp): 
 }
 
 /**
- * The width of one of the choice's segments showing its icon alone: at 360 dp the row's start margin, the pill, the gap,
- * play, and the end inset (16 + 156 + 8 + 48 + 8 dp) leave 124 dp, less the 8 dp before the pill.
+ * The width of one of the choice's segments showing its icon alone: at 360 dp the Backing screen's row (its start margin,
+ * the pill, the gap, play, and the end inset: 16 + 156 + 8 + 48 + 8 dp) leaves 124 dp, less the 8 dp before the pill.
  */
 private val VIEW_SEGMENT_WIDTH = 56.dp
 

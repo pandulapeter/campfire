@@ -16,7 +16,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class BackingViewToggleTest {
+class VisualTextToggleTest {
 
     @Test
     fun `names that fit give both segments the room of the longest`() {

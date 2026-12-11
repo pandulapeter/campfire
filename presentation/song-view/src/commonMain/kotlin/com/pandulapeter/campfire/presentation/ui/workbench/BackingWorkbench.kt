@@ -58,7 +58,7 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. Pinned at
  * the top of the Backing screen, the choice of Visual, one page of two parts, the style (its step grid) over the chart
- * (the tempo, the key, and the sections), or Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the
+ * (the tempo, the key, and the sections), or Text, the whole text typed into ([VisualTextToggle]), then a floating pill of Undo, Redo, the
  * click, and the [menu] on the search pill's spot (handed the Text side's editing while Text is shown, for its Find,
  * Find and replace, and Shortcuts entries), and play and stop (on the New button's spot, as the Metronome's). The
  * style and the time signature head the style ([BackingStylePart]), scrolling with the page; Text has no need of them,
@@ -174,7 +174,7 @@ fun BackingWorkbench(
     } else {
         Column(modifier = outer) {
             if (isBackingShown) transport {
-                BackingViewToggle(
+                VisualTextToggle(
                     isTextShown = isTextShown,
                     onTextShownChanged = { isShown ->
                         isTextShown = isShown

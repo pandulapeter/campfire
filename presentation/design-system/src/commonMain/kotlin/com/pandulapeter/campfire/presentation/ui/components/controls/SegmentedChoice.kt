@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -53,7 +52,7 @@ import androidx.compose.ui.unit.dp
  *
  * @param isEnabled False where the choice has no effect right now, in which case the row still shows which option
  *   is selected rather than disappearing: what it would go back to once it matters again is worth seeing.
- * @param isInline True where the choice shares a row with other controls, as in the editor's bar: it keeps a
+ * @param isInline True where the choice shares a row with other controls, as in a step strip: it keeps a
  *   narrower gap from them than from the edges of a screen, a selected segment has no check mark - its fill
  *   already marks it, and the mark's 26dp is most of what a label has there on a phone - and the labels are padded
  *   less at their sides ([INLINE_CONTENT_PADDING]).
@@ -185,25 +184,6 @@ private fun sidePaddingOf(side: Dp) = PaddingValues(
     end = side,
     bottom = SegmentedButtonDefaults.ContentPadding.calculateBottomPadding(),
 )
-
-/**
- * The narrowest an inline [SegmentedChoice] of [labels] can be with every label whole and at its full size: the segments
- * share the row's width equally, so it is the widest label's segment times their count. A row that would leave the
- * choice less than this gives it a line of its own instead, so that a choice beside other controls never draws its
- * labels shrunk, smaller than theirs; the shrink stays for a line of its own that is still too narrow.
- */
-@Composable
-fun inlineSegmentedChoiceMinWidth(labels: List<String>): Dp {
-    val density = LocalDensity.current
-    val style = MaterialTheme.typography.labelLarge
-    val textMeasurer = rememberTextMeasurer()
-    return remember(labels, style, density) {
-        val widest = labels.maxOfOrNull { textMeasurer.measure(text = it, style = style, maxLines = 1).size.width } ?: 0
-        val padding = INLINE_CONTENT_PADDING.calculateLeftPadding(LayoutDirection.Ltr) + INLINE_CONTENT_PADDING.calculateRightPadding(LayoutDirection.Ltr)
-        // Each segment's 1dp border is taken off the width its label shares.
-        with(density) { (widest.toDp() + padding + 1.dp) * labels.size }
-    }
-}
 
 /**
  * Whether every label of a row of segments [rowWidth] wide still fits its segment with a selected segment's check

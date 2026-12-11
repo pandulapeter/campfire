@@ -19,7 +19,7 @@ and revert all edit the field (one undo step each).
   chevron after it, no ripple, a press dimming it), the 48dp bar's target reaching only its own height.
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
   history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the
-  transposition stepper and Text / Visual, the two controls that do not write at the caret, so they stay when
+  transposition stepper and Visual / Text, the two controls that do not write at the caret, so they stay when
   the rest folds.
 - **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The
   editor opens on Text or Visual, whichever was last picked, Visual until a pick (`UserPreferences.isEditorVisualShown`,
@@ -28,9 +28,9 @@ and revert all edit the field (one undo step each).
   the field (no keyboard over a song opened to look at), Visual jumps to its part; each once (`EditorField`). After a
   Save, leaving takes song details to the caret's line (`songDetails`); unsaved or discarded, nothing moves. Visual is offered whatever the
   Backing tracks switch says (the owner's), the backing hidden from it while the switch is off. The pane choice is drawn
-  whenever the row is, so the stepper is never alone; where its labels would not fit whole beside the stepper, at their
-  full size and ending clear of the edge (360dp, the Text pane's toggle beside them), it takes a line of its own under
-  it.
+  whenever the row is, so the stepper is never alone. It is the Backing screen's (`VisualTextToggle`, Visual first,
+  each screen's pick kept apart), on the stepper's line in every window: its names where they fit whole between the
+  stepper and the edge (the Text pane's toggle beside them), its icons named by tooltips where they do not.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
   row; only visibility follows the keyboard, so the user's pane comes back.
 - Keyboard up in a short window: 48dp title row, lines 18sp apart at unchanged letter size, and on Android the status

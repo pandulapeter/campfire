@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -36,14 +37,15 @@ import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * The editor's pane choice at the smallest phone's width: on every pane, in English and in Hebrew, its last segment ends
- * at least as far from the window's edge as the toggle's end inset, and every label is drawn whole at its full size.
+ * The editor's pane choice at the smallest phone's width: on every pane, in English and in Hebrew, it stands on the
+ * stepper's line, its last segment ends at least as far from the window's edge as the toggle's end inset, and every
+ * name it shows in place of an icon is drawn whole at its full size.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorControlRowFitTest {
 
     @Test
-    fun `the pane choice ends clear of the window’s edge with its labels whole on every pane`() = listOf(AppLanguage.ENGLISH, AppLanguage.HEBREW).forEach { language ->
+    fun `the pane choice stands on the stepper’s line clear of the window’s edge with its names whole on every pane`() = listOf(AppLanguage.ENGLISH, AppLanguage.HEBREW).forEach { language ->
         runEditorTest(language) {
             val isRtl = language == AppLanguage.HEBREW
             PANES.forEach { pane ->
@@ -51,9 +53,13 @@ internal class EditorControlRowFitTest {
                 val segments = segmentBounds()
                 val gap = if (isRtl) segments.minOf { it.left } else windowSize.width - segments.maxOf { it.right }
                 assertTrue(gap >= END_INSET - TOLERANCE, "${language.id}, ${string(pane)}: the pane choice ended ${gap}dp from the window’s edge.")
+                val stepper = onAllNodes(hasContentDescription(string(Res.string.song_editor_transpose_text_up))).fetchSemanticsNodes().first().boundsInRoot
+                assertTrue(segments.all { it.center.y in stepper.top..stepper.bottom }, "${language.id}, ${string(pane)}: the pane choice left the stepper’s line.")
                 PANES.forEach { label ->
-                    val layout = labelLayout(string(label))
-                    assertTrue(!layout.hasVisualOverflow, "${language.id}, ${string(pane)}: the label ${string(label)} was cut short.")
+                    val layout = labelLayout(string(label)) ?: return@forEach
+                    // A line that may not wrap is laid out as wide as it is offered, so its overflow flag is set whatever it
+                    // draws: the name is whole where the box it is drawn in holds its own width.
+                    assertTrue(layout.multiParagraph.maxIntrinsicWidth <= layout.size.width + TOLERANCE, "${language.id}, ${string(pane)}: the label ${string(label)} was cut short.")
                     assertEquals(LABEL_LARGE_SIZE, layout.layoutInput.style.fontSize, "${language.id}, ${string(pane)}: the label ${string(label)} was shrunk.")
                 }
             }
@@ -64,15 +70,15 @@ internal class EditorControlRowFitTest {
 
     private fun AppTestScope.segmentBounds(): List<Rect> = PANES.map { onNode(segment(string(it))).fetchSemanticsNode().boundsInRoot }
 
-    /** The layout of the label drawn inside the segment of [label], as the unmerged tree has it. */
-    private fun AppTestScope.labelLayout(label: String): TextLayoutResult {
+    /** The layout of the name drawn inside the segment of [label], as the unmerged tree has it; null where its icon is. */
+    private fun AppTestScope.labelLayout(label: String): TextLayoutResult? {
         val results = mutableListOf<TextLayoutResult>()
-        val node = onNode(hasText(label) and !isSelectable() and !hasClickAction(), useUnmergedTree = true).fetchSemanticsNode()
+        val node = onAllNodes(hasText(label) and !isSelectable() and !hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().singleOrNull() ?: return null
         val _ = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
         return results.single()
     }
 
-    private fun segment(label: String) = hasText(label) and isSelectable() and hasClickAction()
+    private fun segment(label: String) = (hasText(label) or hasContentDescription(label)) and isSelectable() and hasClickAction()
 
     private fun runEditorTest(language: AppLanguage, block: AppTestScope.() -> Unit) = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),

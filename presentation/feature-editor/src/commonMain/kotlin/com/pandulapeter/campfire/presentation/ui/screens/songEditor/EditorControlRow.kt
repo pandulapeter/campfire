@@ -27,20 +27,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_view_visual
-import com.pandulapeter.campfire.presentation.resources.backing_view_text
-import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
-import com.pandulapeter.campfire.presentation.ui.components.controls.inlineSegmentedChoiceMinWidth
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
+import com.pandulapeter.campfire.presentation.ui.workbench.VisualTextToggle
 
 /**
- * The editor's control row: transposing, switching pane (Text and Visual), and
+ * The editor's control row: transposing, switching pane (Visual and Text, the Backing screen's [VisualTextToggle]), and
  * folding the insertions away, the things here that do not write at the caret, and so the ones that stay when the
  * insertions leave.
  */
@@ -58,10 +52,6 @@ internal fun EditorControlRow(
     onToolbarToggled: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    val options = listOf(
-        EditorPanes.EDIT to stringResource(Res.string.backing_view_text),
-        EditorPanes.VISUAL to stringResource(Res.string.backing_view_visual),
-    )
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     ControlRowLayout(
         modifier = modifier
@@ -71,7 +61,6 @@ internal fun EditorControlRow(
                 end = contentPadding.calculateEndPadding(layoutDirection) + 4.dp,
                 bottom = 8.dp,
             ),
-        choiceMinWidth = inlineSegmentedChoiceMinWidth(options.map { it.second }),
     ) {
         TextTranspositionControls(
             modifier = placement,
@@ -79,13 +68,10 @@ internal fun EditorControlRow(
             isEnabled = isTranspositionEnabled,
             onTransposed = onTransposed,
         )
-        SegmentedChoice(
+        VisualTextToggle(
             modifier = placement,
-            options = options,
-            selected = panes,
-            isInline = true,
-            shouldApplyPadding = false,
-            onSelected = onPanesSelected,
+            isTextShown = panes == EditorPanes.EDIT,
+            onTextShownChanged = { isTextShown -> onPanesSelected(if (isTextShown) EditorPanes.EDIT else EditorPanes.VISUAL) },
         )
         // Only the text has Shortcuts to fold. The slot stays, empty, so the layout always has its three children.
         Box(modifier = placement) {
@@ -105,17 +91,15 @@ internal fun EditorControlRow(
 }
 
 /**
- * The stepper, the pane choice, and the toggle (gone but for Text), in one line where the choice keeps every label whole
- * and at its full size ([choiceMinWidth]) beside the other two, clear of the edge, as in a tablet's or a desktop's window. Where it would not (a phone, a long
- * translation), the choice takes a line of its own under them, the toggle staying at the end of the
- * first: a label cut short would leave a pane nobody can tell what it is. Either way the choice is not the whole of a
- * desktop window's width: the row is a few controls rather than a tab bar, and the stepper would be lost at the end of a
- * metre of segments.
+ * The stepper, the pane choice, and the toggle (gone but for Text), always on one line, the choice given what the other
+ * two leave, clear of the edge: it shows its names where they fit whole and its icons where they do not (a phone, a long
+ * translation), so the row never takes a second line's height from the pane. The row's end padding is the toggle's
+ * alone, whose touch target reaches past its chevron: where the toggle does not cover the end inset (it is gone, or
+ * leaving), the inset is kept, so that the choice ends as far from the edge as the stepper starts from the other.
  */
 @Composable
 private fun ControlRowLayout(
     modifier: Modifier,
-    choiceMinWidth: Dp,
     content: @Composable () -> Unit,
 ) = Layout(modifier = modifier, content = content) { measurables, constraints ->
     val (stepperMeasurable, choiceMeasurable, toggleMeasurable) = measurables
@@ -123,33 +107,19 @@ private fun ControlRowLayout(
     val stepper = stepperMeasurable.measure(loose)
     val toggle = toggleMeasurable.measure(loose)
     val spacing = CONTROL_SPACING.roundToPx()
-    // The gap before the toggle closes with it as it leaves (only the text has one), so the choice widens smoothly.
+    // The gap before the toggle closes with it as it leaves, so the room the choice is given grows smoothly.
     val toggleSpacing = minOf(spacing, toggle.width)
-    // The row's end padding is the toggle's alone, whose touch target reaches past its chevron: where the toggle does not
-    // cover the end inset (it is gone, or leaving), the inset is kept, so that a line of segments ends as far from the
-    // edge as the stepper starts from the other, on one line or two. The larger of the two closes smoothly as the
-    // toggle shrinks away.
     val endRoom = maxOf(toggle.width + toggleSpacing, TOGGLE_END_INSET.roundToPx())
-    val roomBeside = constraints.maxWidth - stepper.width - spacing - endRoom
-    val isOnItsOwnLine = roomBeside < choiceMinWidth.roundToPx()
-    val choiceWidth = minOf(if (isOnItsOwnLine) constraints.maxWidth - TOGGLE_END_INSET.roundToPx() else roomBeside, PANE_CHOICE_MAX_WIDTH.roundToPx()).coerceAtLeast(0)
-    val choice = choiceMeasurable.measure(loose.copy(minWidth = choiceWidth, maxWidth = choiceWidth))
-    val firstLineHeight = maxOf(stepper.height, toggle.height, if (isOnItsOwnLine) 0 else choice.height)
-    val height = if (isOnItsOwnLine) firstLineHeight + spacing + choice.height else firstLineHeight
+    val choiceRoom = (constraints.maxWidth - stepper.width - spacing - endRoom).coerceAtLeast(0)
+    val choice = choiceMeasurable.measure(loose.copy(maxWidth = choiceRoom))
+    val height = maxOf(stepper.height, choice.height, toggle.height)
     layout(constraints.maxWidth, height) {
-        stepper.placeRelative(0, (firstLineHeight - stepper.height) / 2)
-        if (isOnItsOwnLine) {
-            toggle.placeRelative(constraints.maxWidth - toggle.width, (firstLineHeight - toggle.height) / 2)
-            choice.placeRelative(0, firstLineHeight + spacing)
-        } else {
-            choice.placeRelative(stepper.width + spacing, (firstLineHeight - choice.height) / 2)
-            toggle.placeRelative(stepper.width + spacing + choice.width + toggleSpacing, (firstLineHeight - toggle.height) / 2)
-        }
+        stepper.placeRelative(0, (height - stepper.height) / 2)
+        choice.placeRelative(stepper.width + spacing, (height - choice.height) / 2)
+        toggle.placeRelative(stepper.width + spacing + choice.width + toggleSpacing, (height - toggle.height) / 2)
     }
 }
 
 private val CONTROL_SPACING = 8.dp
 
 private val TOGGLE_END_INSET = 12.dp
-
-private val PANE_CHOICE_MAX_WIDTH = 272.dp

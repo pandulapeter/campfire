@@ -17,10 +17,10 @@
 - **The style and time signature pills** (`BackingSettingsRow`, wrapping, the swing going to a line of its own first)
   head the Style part, under its name and at the step grid's margins, scrolling with the page. Text has none: it is the
   whole draft, `{time}` and the style's lines included, and leaves with the Visual page, unfaded as the choice is.
-- **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
-  switched unfaded: the names alone, as the song editor's pane choice shows them, where the row holds both whole
-  (measured, `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips; the two forms grow into
-  each other. Breadcrumbs: the view picked.
+- **Visual or Text**, one choice for the page (`VisualTextToggle`, the song editor's pane choice too; the device's,
+  `UserPreferences.isBackingTextShown`, apart from the editor's), switched unfaded: the names alone where the row holds
+  both whole (measured, `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips; the two forms
+  grow into each other. Breadcrumbs: the view picked.
 - **Visual: one page, all in sight** (the owner's, over tabs): **Style** (the step grid), **Tempo**, and **Chart** (the
   key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under the pinned controls;
   none scrolls by itself. A tap on the bar scrolls the page to the top.
