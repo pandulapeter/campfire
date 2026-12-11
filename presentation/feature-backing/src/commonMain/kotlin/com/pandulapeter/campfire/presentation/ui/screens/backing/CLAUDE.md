@@ -18,7 +18,7 @@
   part, under its name and at the step grid's margins, scrolling with the page. Text has none: it is the whole draft,
   `{time}` and the style's lines included, and leaves with the Visual page, unfaded as the choice is.
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
-  switched unfaded: an icon and its name per segment where the row holds both names whole (measured,
+  switched unfaded: the names alone, as the song editor's pane choice shows them, where the row holds both whole (measured,
   `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips; the two forms grow into each
   other. Breadcrumbs: the view picked.
 - **Visual: one page, all in sight** (the owner's, over tabs): **Groove** (the step grid), **Tempo**, and **Chart**

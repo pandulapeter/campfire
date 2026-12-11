@@ -9,17 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -50,11 +47,12 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Visual or Text, one choice for the whole page, at the start of the transport's row ([BackingControls]): the draft as
  * the step grid over the chart, or as the ChordPro file it is, typed into. Each segment is the step grid's or a page of
- * text's icon with its name beside it where the room the row leaves the choice holds both names whole
- * ([viewToggleSegmentWidth], measured, never a breakpoint), else the icon alone, named by its tooltip: at 360 dp the
- * pill and play leave the row 116 dp, too little for "Visual" in most of the app's languages ("Візуально",
- * "Wizualnie", "Vizuálně"), and a name cut short would leave the choice unreadable. The two forms grow into each other,
- * the names fading in as the segments widen, so a resized window or another language moves nothing at once.
+ * text's name alone, as the song editor names its panes, where the room the row leaves the choice holds both names whole
+ * ([viewToggleSegmentWidth], measured, never a breakpoint), else the step grid's or a page of text's icon alone, named by
+ * its tooltip: at 360 dp the pill and play leave the row 116 dp, too little for "Visual" in most of the app's languages
+ * ("Візуально", "Wizualnie", "Vizuálně"), and a name cut short would leave the choice unreadable. The two forms grow
+ * into each other, the names fading in over the icons as the segments widen, so a resized window or another language
+ * moves nothing at once.
  *
  * Measuring the names against the row's width makes it a `BoxWithConstraints`, which throws where a parent asks for its
  * intrinsic size.
@@ -102,34 +100,34 @@ internal fun BackingViewToggle(
     }
 }
 
-/** A segment's icon, and its name beside it while [isLabeled], which then names the segment to a screen reader. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * A segment's name where [isLabeled], as the song editor's Text / Visual / Preview choice shows its panes, else its icon,
+ * named to a screen reader; the one fades into the other as the segment's width changes.
+ */
 @Composable
 private fun ViewSegmentContent(
     label: String,
     icon: DrawableResource,
     isLabeled: Boolean,
-) = Row(verticalAlignment = Alignment.CenterVertically) {
-    Icon(painter = painterResource(icon), contentDescription = if (isLabeled) null else label)
-    AnimatedVisibility(
-        visible = isLabeled,
-        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
-        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()) + shrinkHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
-    ) {
-        Text(
-            modifier = Modifier.padding(start = VIEW_LABEL_GAP),
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            softWrap = false,
-        )
+) {
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    AnimatedContent(
+        targetState = isLabeled,
+        transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) },
+        contentAlignment = Alignment.Center,
+    ) { isNamed ->
+        if (isNamed) {
+            Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+        } else {
+            Icon(painter = painterResource(icon), contentDescription = label)
+        }
     }
 }
 
 /**
- * The width of each segment showing its icon and its name, where two segments of it (as wide as the longest name asks,
- * since Material makes every segment as wide as the widest) fit [availableWidth]; null where they do not, the segments
- * then showing their icons alone.
+ * The width of each segment showing its name, where two segments of it (as wide as the longest name asks, since Material
+ * makes every segment as wide as the widest) fit [availableWidth]; null where they do not, the segments then showing
+ * their icons alone.
  */
 internal fun viewToggleSegmentWidth(labelWidths: List<Dp>, availableWidth: Dp): Dp? {
     val widest = labelWidths.maxOrNull() ?: return null
@@ -143,10 +141,5 @@ internal fun viewToggleSegmentWidth(labelWidths: List<Dp>, availableWidth: Dp): 
  */
 private val VIEW_SEGMENT_WIDTH = 56.dp
 
-private val VIEW_LABEL_GAP = 8.dp
-
-/**
- * What a segment showing its name holds besides the name: the padding Material gives a label at either side (12 dp),
- * the 24 dp icon, the gap before the name, and the segment's 1 dp border.
- */
-private val VIEW_LABELED_SEGMENT_CHROME = 12.dp * 2 + 24.dp + VIEW_LABEL_GAP + 1.dp
+/** What a segment showing its name holds besides the name: the padding Material gives a label at either side, and its border. */
+private val VIEW_LABELED_SEGMENT_CHROME = 12.dp * 2 + 1.dp
