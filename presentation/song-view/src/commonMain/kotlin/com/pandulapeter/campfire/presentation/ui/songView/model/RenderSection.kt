@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
-import com.pandulapeter.campfire.presentation.ui.songView.ScaleChipRows
 import com.pandulapeter.campfire.presentation.ui.songView.SongChordsSection
 import com.pandulapeter.campfire.presentation.ui.songView.SongSectionContent
 import androidx.compose.foundation.layout.size
@@ -56,10 +55,9 @@ private val WHITESPACE = Regex("\\s+")
 sealed interface RenderSection {
 
     /**
-     * The diagrams of the song's chords, or with [places] only of those a `{chord}` asks for where it stands, which are
-     * named by their index in [SongLyricsModel.chords] until [withPlacedDiagrams] gives them their cells. The first are inserted after the metadata the way it is: one [ChordCell] per chord the song
-     * plays, in the order they are first played, see [withChordsSection]. It is cut between its rows of diagrams like any
-     * section, its rows drawn as slots the way a run of tablature is drawn as systems (see [SongChordsSection]).
+     * The diagrams a `{chord}` asks for where it stands, named by their index in [SongLyricsModel.chords] ([places])
+     * until [withPlacedDiagrams] gives them their cells. It is cut between its rows of diagrams like any section, its rows
+     * drawn as slots the way a run of tablature is drawn as systems (see [SongChordsSection]).
      */
     @Immutable
     data class Chords(
@@ -67,45 +65,11 @@ sealed interface RenderSection {
         val places: List<Int> = emptyList(),
     ) : RenderSection {
 
-        /** Whether the section is the song's Chords section, headed as one. */
-        val isWholeSong get() = places.isEmpty()
-
-        /** One slot per row the diagrams can wrap into ([chordSlotCount]), the first headed by the pill. */
+        /** One slot per row the diagrams can wrap into ([chordSlotCount]). */
         val itemCount = chordSlotCount(cells.size)
 
-        /** Every row may start a piece: a row of diagrams is a line, with the header kept with the first one. */
+        /** Every row may start a piece: a row of diagrams is a line. */
         val chunkStarts = sectionChunkStarts(List(itemCount) { SectionItemKind.CONTENT })
-    }
-
-    /**
-     * The scales the song is played over, after its Chords section, in groups of the sections each fits (see
-     * [songScaleGroupsOf]), each group followed by its chords worth a scale of their own. It is cut only between its rows
-     * of chips, each row drawn as slots the way the Chords section's rows of diagrams are (see [ScaleChipRows]).
-     */
-    @Immutable
-    data class Scales(
-        val groups: List<SongScaleGroup>,
-    ) : RenderSection {
-
-        /** Every row of chips in the order they are drawn: a group's own, then one per chord of it worth a scale. */
-        val rows = groups.flatMapIndexed { index, group ->
-            listOf(ScaleChipBlock(index, exception = null)) + group.exceptions.map { ScaleChipBlock(index, it) }
-        }
-
-        /**
-         * The first slot of each row of chips, followed by one past the last: a row has one slot per chip, the most lines
-         * its chips can wrap into, the first one under its title.
-         */
-        val rowStarts = rows.runningFold(0) { start, row -> start + row.scalesOf(groups).size.coerceAtLeast(1) }.toIntArray()
-
-        /** One slot per line the rows' chips can wrap into, the first headed by the pill. */
-        val itemCount = rowStarts.last().coerceAtLeast(1)
-
-        /**
-         * Only a row of chips may start a piece, the header kept with the first: a cut between the lines one row wraps
-         * into would leave the chips after it under no title, read as the row before them in the next column.
-         */
-        val chunkStarts = if (rows.isEmpty()) intArrayOf(0) else rowStarts.copyOf(rowStarts.size - 1)
     }
 
     /** A titled block of lines: an environment, an implicit paragraph, or a repeated chorus. */

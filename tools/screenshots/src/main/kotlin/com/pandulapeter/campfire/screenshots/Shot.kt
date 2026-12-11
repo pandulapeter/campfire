@@ -293,7 +293,7 @@ internal val shots = listOf(
     ),
     // A song as it is played: the public domain House of the Rising Sun, opened from the library, its first section of
     // controls and its chord diagrams followed by the start of the lyrics. At least the first verse has to be in view,
-    // so on a phone the picking pattern, which is a whole screen of tablature, is folded, and so is the Scales section.
+    // so on a phone the picking pattern, which is a whole screen of tablature, is folded.
     Shot(
         id = "02-song",
         uiMode = UserPreferences.UiMode.DARK,
@@ -314,7 +314,6 @@ internal val shots = listOf(
                     "foldedSections",
                     buildJsonObject {
                         putJsonArray(HOUSE_OF_THE_RISING_SUN) {
-                            add("scales")
                             if (device.isPhone) add("Picking pattern#1")
                         }
                     },
@@ -326,7 +325,7 @@ internal val shots = listOf(
     // The tools a song is played with: the public domain Amazing Grace on a guitar, its dock's tempo chip at the song's
     // 80 BPM in 3/4, and the tuner sheet over it, the A string heard a little flat. The click is not
     // playing, since opening the tuner sheet stops it. The sheet covers most of the screen, so what is left of the song
-    // shows what the other shots do not: the Chords and Scales sections are folded, and a phone, whose first page would
+    // shows what the other shots do not: a phone, whose first page would
     // be nothing but the song's controls above the sheet, reads the song as one scrolling column moved on so that its
     // intro, a chord grid, and the start of its sheet music show above the sheet.
     Shot(
@@ -340,15 +339,6 @@ internal val shots = listOf(
                     buildJsonObject {
                         put("referencePitch", 440)
                         put("hasTurnedOnMicrophone", true)
-                    },
-                )
-                put(
-                    "foldedSections",
-                    buildJsonObject {
-                        putJsonArray(AMAZING_GRACE) {
-                            add("chords")
-                            add("scales")
-                        }
                     },
                 )
                 if (device.isPhone) put("songLayout", JsonPrimitive(SongLayout.CONTINUOUS.id))

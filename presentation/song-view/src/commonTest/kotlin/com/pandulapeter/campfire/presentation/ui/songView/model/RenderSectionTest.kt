@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
-import com.pandulapeter.campfire.chordpro.scales.Scales
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
 import com.pandulapeter.campfire.presentation.ui.chords.SelectedShape
 import kotlin.test.Test
@@ -30,26 +29,5 @@ class RenderSectionTest {
         val chords = RenderSection.Chords(cells = List(5) { cell })
         assertEquals(5, chords.itemCount)
         assertContentEquals(intArrayOf(0, 1, 2, 3, 4), chords.chunkStarts)
-    }
-
-    @Test
-    fun `a scales section has a slot for every row its groups can wrap into`() {
-        val groups = listOf(
-            SongScaleGroup(label = "Verse", rootName = "C", scales = Scales.all.take(3), exceptions = emptyList(), joinsSeveral = false, hasUnnamed = false, opening = null, isHome = false),
-            SongScaleGroup(label = "Solo", rootName = "D", scales = Scales.all.take(2), exceptions = emptyList(), joinsSeveral = false, hasUnnamed = false, opening = null, isHome = false),
-        )
-        val scales = RenderSection.Scales(groups = groups)
-        assertEquals(5, scales.itemCount)
-        assertContentEquals(intArrayOf(0, 3, 5), scales.rowStarts)
-        assertContentEquals(intArrayOf(0, 3), scales.chunkStarts)
-    }
-
-    @Test
-    fun `a scales section has a slot for every chip of every row`() {
-        val exception = SongScaleException(chordNames = listOf("A7"), rootName = "A", scales = Scales.all.take(2))
-        val group = SongScaleGroup(label = null, rootName = "C", scales = Scales.all.take(3), exceptions = listOf(exception), joinsSeveral = false, hasUnnamed = false, opening = null, isHome = false)
-        val scales = RenderSection.Scales(groups = listOf(group))
-        assertContentEquals(intArrayOf(0, 3, 5), scales.rowStarts)
-        assertEquals(5, scales.itemCount)
     }
 }

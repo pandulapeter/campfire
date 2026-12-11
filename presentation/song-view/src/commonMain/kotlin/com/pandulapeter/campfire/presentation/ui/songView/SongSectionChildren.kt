@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
-import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.model.CardKey
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
@@ -57,7 +56,6 @@ internal fun SongSectionChildren(
     isTextScaling: Boolean,
     notation: ChordNotation,
     chordDiagrams: ChordDiagrams?,
-    scaleSuggestions: ScaleSuggestions?,
     chordLayouts: Map<RenderSection.Chords, ChordCellLayouts>,
     headerStyle: TextStyle,
     lyricsStyle: TextStyle,
@@ -112,7 +110,6 @@ internal fun SongSectionChildren(
                     notation = notation,
                     animatesRows = !placesAtOnce && (sectionMotion == SectionMotion.SPRING || sectionMotion == SectionMotion.GLIDE && !isTextScaling),
                     chordDiagrams = chordDiagrams,
-                    scaleSuggestions = scaleSuggestions,
                     chordLayouts = chordLayouts,
                     headerStyle = headerStyle,
                     lyricsStyle = lyricsStyle,

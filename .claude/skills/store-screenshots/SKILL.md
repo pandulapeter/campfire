@@ -91,8 +91,8 @@ Each shot's headline and chips are in `documentation/store-listings/screenshot-t
 | # | Shot |
 |---|---|
 | 1 | Songs, English only, by artist, from the top (the library's copy of Gimme! Gimme! Gimme! has no subtitle) |
-| 2 | House of the Rising Sun (Traditional American) with the Scales section folded, and on phones the Picking pattern too; the phones at the largest text that keeps the whole first verse on the first page (the least room left spread between its sections): the iPhone at 110%, the Android phone and the Chromebook at 100% |
-| 3 | Amazing Grace on a guitar, its metronome panel open (not playing: the tuner sheet stops the click) under the tuner sheet, which hears the A string 12 cents flat; Chords and Scales folded, as shot 2 shows them; the phones in one scrolling column moved on to its Intro grid, so the grid and the sheet music show above the sheet |
+| 2 | House of the Rising Sun (Traditional American), on phones with the Picking pattern folded; the phones at the largest text that keeps the whole first verse on the first page (the least room left spread between its sections): the iPhone at 110%, the Android phone and the Chromebook at 100% |
+| 3 | Amazing Grace on a guitar, its metronome panel open (not playing: the tuner sheet stops the click) under the tuner sheet, which hears the A string 12 cents flat; the phones in one scrolling column moved on to its Intro grid, so the grid and the sheet music show above the sheet |
 | 4 | Setlists by date: Frey-Tully Nuptials "In 2 days", Friday Night by the Lake "Tomorrow" |
 | 5 | Home on the Range in the editor on Text; Shortcuts always open; the text scrolled past the directives |
 | 6 | Scales tab on a guitar in standard tuning, in A, under the sheet of A minor pentatonic |

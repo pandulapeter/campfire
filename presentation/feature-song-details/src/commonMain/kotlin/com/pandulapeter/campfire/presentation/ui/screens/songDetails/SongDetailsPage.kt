@@ -363,7 +363,6 @@ internal fun SongDetailsPage(
                     turnsByColumn = turnsByColumn,
                     viewportWidth = if (turnsByColumn) maxWidth - startPadding - endPadding else Dp.Unspecified,
                     chordDiagrams = frame.chordDiagrams,
-                    showsPlayingSections = false,
                 )
             }
         }

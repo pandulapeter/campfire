@@ -81,25 +81,6 @@ internal fun placedChordsOf(song: ChordProSong, chords: List<SongChord>): List<I
 
 /** [sections] with the diagrams a `{chord}` asks for given their cells out of [cells], those of the song's chords. */
 internal fun withPlacedDiagrams(sections: List<RenderSection>, cells: List<ChordCell>): List<RenderSection> = sections.mapNotNull { section ->
-    if (section !is RenderSection.Chords || section.isWholeSong) return@mapNotNull section
-    // A diagram standing in the song is under no heading of a key's chords.
-    section.copy(cells = section.places.mapNotNull { cells.getOrNull(it)?.copy(keyName = null) }).takeIf { it.cells.isNotEmpty() }
+    if (section !is RenderSection.Chords) return@mapNotNull section
+    section.copy(cells = section.places.mapNotNull { cells.getOrNull(it) }).takeIf { it.cells.isNotEmpty() }
 }
-
-/**
- * [cells], those of the Chords section, without the ones a `{chord}` of [sections] draws where it stands: a diagram the
- * song places itself is on the page already, told by name and tuning.
- */
-internal fun withoutPlacedCells(cells: List<ChordCell>, sections: List<RenderSection>): List<ChordCell> {
-    val placed = sections.filterIsInstance<RenderSection.Chords>().filterNot { it.isWholeSong }.flatMap { it.cells }.map { it.name to it.tuning }.toSet()
-    return if (placed.isEmpty()) cells else cells.filterNot { (it.name to it.tuning) in placed }
-}
-
-/**
- * [sections] with the Chords section first: the diagrams are part of how the song is played. None where there is no
- * chord to draw ([cells] empty: a song without chords, or an instrument without shapes).
- */
-internal fun withChordsSection(
-    sections: List<RenderSection>,
-    cells: List<ChordCell>,
-): List<RenderSection> = listOfNotNull(RenderSection.Chords(cells = cells).takeIf { cells.isNotEmpty() }) + sections

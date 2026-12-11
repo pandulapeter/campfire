@@ -10,9 +10,8 @@
 
 # :presentation — ui/screens/songDetails/dock
 
-What song details shows of a song's playing in place of its Chords and Scales sections, which it leaves out
-(`SongLyrics.showsPlayingSections`; the PDF keeps them): the chords and scales, the instrument
-and tuning they are drawn for with the tuner, and the click. The first section's key and capo are the app bar's key chip
+What song details shows of a song's playing, the song itself starting at its first line (the PDF prints its chords and
+scales itself): the chords and scales, the instrument and tuning they are drawn for with the tuner, and the click. The first section's key and capo are the app bar's key chip
 (`../CLAUDE.md`).
 
 ## Where it is
@@ -72,7 +71,7 @@ and tuning they are drawn for with the tuner, and the click. The first section's
   draw** keeps that card too (`DockRows.forSong`): the instrument, its tuning, and the tuner are the player's, not the
   song's.
 - **Its tier is the window's** (`dockLayoutOf`). A short window (`SHORT_WINDOW_HEIGHT`) narrower than the panel's gets
-  one row with a chip per chord. Any other gets two, diagrams in the second at the Chords section's size where they fit
+  one row with a chip per chord. Any other gets two, diagrams in the second at a `{chord}`'s size where they fit
   `dockBudgetOf` (the share of the window that costs no page turn), else smaller. The owner chose diagrams on an upright
   phone at the cost of up to two pages on a long song, and its 8 dp padding at one more in some cases, which
   `PageCountTest` holds.
@@ -176,13 +175,13 @@ and tuning they are drawn for with the tuner, and the click. The first section's
   `DockRows.hasBackingButton`, the same pill and buttons) for every song with a backing, playing or not, so nothing pops
   in as it starts; it plays from the loop's first bar, as Space does, and lays the dock out wherever the tempo chip
   would stand (`DockEndControl`). The mark is drawn only there, never again before the number.
-- **The scale chips** are the Scales section's groups, the home one untitled, the rest under their titles ("Over E7"). A
+- **The scale chips** are the song's scale groups (`scaleChipBlocksOf`), the home one untitled, the rest under their titles ("Over E7"). A
   song with none (a songbook, a song over `MAX_PLAYED_CHORDS` included) has no scale row. A group none of whose sections
   (`SongScaleGroup.sections`) has a line on the screen is faded back as the diagrams are, title and chips, still opening
   their sheets (`rememberScaleGroupsOnScreen`). The home group is one like the others: its sections are the ones played
   over the home scale, so a screen whose every section another group holds (a modulation, an "Over E7" part) fades it
   too. Nothing fades while no range is known, nor on a screen no group holds a section of (a comment, a picture).
-- **The diagram strip** (`DockDiagramStrip`) is the Chords section's cells (`rememberChordCells`), sized by what the
+- **The diagram strip** (`DockDiagramStrip`) is the song's chord cells (`rememberChordCells`), sized by what the
   row's height leaves (`dockDiagramSize`). The chords played on the screen are drawn as they are and the rest faded back
   to 60 %, well above a disabled control's 38 %, so no colour is spent on the mark and nothing looks unplayable; nothing
   fades before the song is laid out, nor in a song the screen holds whole. **What is on the screen is its lines, never

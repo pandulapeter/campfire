@@ -28,7 +28,7 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
   row without chords would read "Lyrics only"), and stays a file, since the song count moves the list's scrollbar. A
   public domain song keeps its words. A song under copyright whose first page an image shows keeps the words of the
   sections that page holds, the rest turned into filler of the same length, chords and line breaks kept, since the
-  page count, the Chords and the Scales sections are worked out from the whole song. Its covers are only the songs
+  page count and the dock's chords and scales are worked out from the whole song. Its covers are only the songs
   whose rows show. Every render copies it into its own temporary `user.home`, with the shot's theme and language, the
   current version marked introduced, and the song layout and chord names chosen. Nothing reaches the user's library.
 - **One app start per image** (`withCampfireApp`; UI tests start hosts inside `withCampfireHome`): home,

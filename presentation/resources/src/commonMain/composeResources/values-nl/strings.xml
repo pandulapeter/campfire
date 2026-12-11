@@ -1482,7 +1482,6 @@
     <string name="tab_notice_not_moved_instrument">Tab voor %1$s, weergegeven zoals geschreven: kan niet naar jouw instrument worden verplaatst</string>
     <string name="tab_notice_hidden">Tab verborgen</string>
     <string name="tab_notice_hidden_instrument">Tab voor %1$s verborgen</string>
-    <string name="song_details_chords">Akkoorden</string>
     <string name="song_details_dock_playing">Spelen</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Speel mee met een begeleiding gemaakt van de akkoorden van het lied.</string>

@@ -1524,7 +1524,6 @@
     <string name="tab_notice_not_moved_instrument">Tabulatura (%1$s), pokazana w oryginale: nie da się jej przenieść na twój instrument</string>
     <string name="tab_notice_hidden">Ukryto tabulaturę</string>
     <string name="tab_notice_hidden_instrument">Ukryto tabulaturę (%1$s)</string>
-    <string name="song_details_chords">Akordy</string>
     <string name="song_details_dock_playing">Granie</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Graj razem z akompaniamentem zrobionym z akordów piosenki.</string>

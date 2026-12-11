@@ -53,19 +53,19 @@ hand-typed table first, a search for the rest).
 - On a tuning change the page keeps its cells until chords are re-collected off the main thread, so it crossfades once,
   never drawing old shapes on new strings. The player's tuning's table is read ahead of the first song's first page.
 
-### The Chords section
+### A song's diagrams
 
-Song details draws the diagrams in its dock instead (`screens/songDetails/dock`, the same cells in one sideways strip,
-a key's label before its group), the song starting at its first line; the section is the PDF's.
+Song details draws them in its dock (`screens/songDetails/dock`, one sideways strip, a key's label before its group),
+the song starting at its first line; the PDF under its own heading; a `{chord}` where it stands.
 
 - **Grouped by key** (`groupedByKey`, tested): where chords are in more than one key, the home key's first, then each
   key a key change reaches in order, every group starting a row under a "Key: A♭" line set as a label, not a chord (the
   PDF's too). With or without degrees, never in a songbook.
 - Every chord once however spelled, in first-played order, read *before* notation is applied (a numbering's step means
-  nothing without its key), named as the page names it. **More than `MAX_SONG_CHORDS` (48) is a songbook: no section.**
+  nothing without its key), named as the page names it. **More than `MAX_SONG_CHORDS` (48) is a songbook: no diagrams.**
 - A page's first model is built without the shapes only the search finds (empty frames); those follow off the main
-  thread, keeping the same sections so only the Chords section re-measures.
-- **Cut between rows like any section** (slots, `ChordRows.kt`, tested). Rows are balanced (nine where six fit is five
+  thread, keeping the same sections so only the diagrams re-measure.
+- **A `{chord}`'s diagrams are cut between rows like any section** (slots, `ChordRows.kt`, tested). Rows are balanced (nine where six fit is five
   over four), the PDF's too.
 - **Each cell names its chord's degree** in Roman numerals (`V7`, `♭VII`), counted from the scale suggestions' home,
   else the sounding `{key}` by the capo chart rule, else none. A chord first played after a key change, directed or

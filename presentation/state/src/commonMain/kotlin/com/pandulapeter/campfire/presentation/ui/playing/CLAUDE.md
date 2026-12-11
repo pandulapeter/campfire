@@ -44,14 +44,14 @@ The values a song is played with and where each is kept.
   shapes are the written chords moved by the transposition alone, and a capo change never moves a shape, a `{define}`,
   or a tab's fret.
 - **What sounds** (`soundingTransposition`) is the file's chords moved by the transposition and the effective capo: the
-  header's key, the cards and rows, the scales, and the Chords section's notes and degrees read it. A `{capo: 2}` file
+  header's key, the cards and rows, the scales, and the diagrams' notes and degrees read it. A `{capo: 2}` file
   in Em sounds in F#m, at capo 3 in Gm; a setlist's capo 0 plays it open, two semitones lower.
 - **A song's chords are named by the reader's choice** (`UserPreferences.chordNames`): `SHAPES` (default) names the
   shapes fingered above the capo, `SOUNDING` what sounds; the keyboard always sounds. `namingTransposition` moves every
-  name on the page (lyrics, comments, key-change lines, the Transposition control's key, the Chords section, the chords
-  the Scales section names, a staff's chord symbols, the chord sheet's title, the PDF); under `SHAPES` a capo renames
+  name on the page (lyrics, comments, key-change lines, the Transposition control's key, the diagrams, the chords
+  the scale suggestions name, a staff's chord symbols, the chord sheet's title, the PDF); under `SHAPES` a capo renames
   none of them. The page, the PDF, and the chord shape sheet read the song twice in one function (`songReadingOf`,
-  once sounding, for the Chords and Scales sections), and the PDF's capo names the shapes' key after it ("Capo 2 (Em
+  once sounding, for the diagrams and the scales), and the PDF's capo names the shapes' key after it ("Capo 2 (Em
   shapes)", which the importer still reads); the key chip names its chords' key, the subtitle the sounding one.
 - **The diagrams are the shapes**: the sounding chords moved down by the effective capo; on the keyboard what sounds.
   Since a capo raises the pitch for everybody, the keyboard has the capo stepper, the key chip's capo half, the

@@ -62,7 +62,6 @@ internal fun VisualDrawnContent(
                 availableWidth = maxWidth,
                 sectionMotion = SectionMotion.NONE,
                 isSingleColumn = true,
-                showsPlayingSections = false,
             )
         }
     }

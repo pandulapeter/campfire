@@ -79,7 +79,6 @@ class RenderSectionsTest {
                 }
             }
             is RenderSection.Chords -> "chords"
-            is RenderSection.Scales -> "scales"
             is RenderSection.Image -> "image ${section.image.src} ${section.size}"
         }
     }
@@ -569,10 +568,9 @@ class RenderSectionsTest {
     }
 
     @Test
-    fun `a song without chords gets no Chords section whatever the instrument`() {
+    fun `a song without chords or read without them has none`() {
         val model = prepareSongLyrics(ChordProParser.parse("{sov}\nla la\n{eov}"), shouldShowChords = true, labels = labels)
         assertFalse(model.hasChords)
-        assertEquals(model.sections, withChordsSection(model.sections, cells = emptyList()))
         val lyricsOnly = prepareSongLyrics(ChordProParser.parse("{sov}\n[G]la\n{eov}"), shouldShowChords = false, labels = labels)
         assertFalse(lyricsOnly.hasChords)
     }

@@ -22,9 +22,8 @@ class SongChangeTest {
     private val nothing = LeavingParts(chords = false, chordsSection = false, scalesSection = false, timing = false)
 
     @Test
-    fun `the chords switched off take the Chords and Scales sections and the key changes`() {
+    fun `the chords switched off take the diagrams and the key changes`() {
         assertTrue(RenderSection.Chords(cells = emptyList()).leavesWith(chordsOff, 0..0))
-        assertTrue(RenderSection.Scales(groups = emptyList()).leavesWith(chordsOff, 0..0))
         assertTrue(RenderSection.KeyChange(key = "A").leavesWith(chordsOff, 0..0))
     }
 

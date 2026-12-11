@@ -17,7 +17,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +54,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
@@ -63,8 +61,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_chord_shape_choose
-import com.pandulapeter.campfire.presentation.resources.song_details_chords
-import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.chords.ChordDiagramGeometry
 import com.pandulapeter.campfire.presentation.ui.chords.chordCellDescription
 import com.pandulapeter.campfire.presentation.ui.chords.drawChordDiagram
@@ -77,9 +73,9 @@ import kotlin.math.roundToInt
 
 /**
  * One chunk of the song's chords as diagrams: the slots [items] names (counted as [RenderSection.Chords.itemCount]),
- * the first headed by a pill unless they stand where a `{chord}` asks for them. The cells are drawn in rows that wrap rather than
- * scroll sideways, since a song may be read with a pedal, one slot per row the section may be cut between, as a run of
- * tablature is drawn as systems. A tap on a cell opens that chord's sheet (see [ChordDiagrams.onChordClicked]); a tap
+ * standing where a `{chord}` asks for them. The cells are drawn in rows that wrap rather than scroll sideways, since a
+ * song may be read with a pedal, one slot per row the section may be cut between, as a run of tablature is drawn as
+ * systems. A tap on a cell opens that chord's sheet (see [ChordDiagrams.onChordClicked]); a tap
  * between them, or on any of them in read only mode, turns the page like a tap anywhere on the song.
  *
  * @param isAnimated Whether a diagram a new width sends to another row travels there (see [ChordRowsBlock]).
@@ -92,22 +88,9 @@ internal fun SongChordsSection(
     layouts: ChordCellLayouts,
     chordDiagrams: ChordDiagrams?,
     isAnimated: Boolean,
-    headerStyle: TextStyle,
-    fontScale: Float,
 ) = Column(modifier = modifier) {
-    val isHeaded = section.isWholeSong && items.first == 0
-    if (isHeaded) {
-        SectionHeaderPill(
-            header = stringResource(Res.string.song_details_chords),
-            toggle = null,
-            style = headerStyle,
-            chevronSize = FOLD_CHEVRON_SIZE * fontScale,
-        )
-    }
     ChordRowsBlock(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = if (isHeaded) HEADER_GAP else 0.dp),
+        modifier = Modifier.fillMaxWidth(),
         layouts = layouts,
         firstSlot = items.first,
         lastSlot = items.last,
@@ -125,13 +108,11 @@ internal fun SongChordsSection(
  * the cells wrap into there. Each cell is drawn as it was composed: its names centred over its diagram, or its diagram
  * under a wider pair of names, the second name after the first and level with its bottom, top-aligned in its row and
  * mirrored in a right-to-left layout (the diagram itself never is: a guitar's low string stays on the left). A cell wider
- * than the block is held to it, its names clipped at its edge, as a composed cell was held to its row. A row starting
- * a key's chords is drawn under its heading (`ChordCellLayouts.headings`), in the section labels' colour rather than
- * the names', part of that row's slot so that a cut never leaves it at the foot of a page.
+ * than the block is held to it, its names clipped at its edge, as a composed cell was held to its row.
  *
  * A cell whose chord is drawn with another shape than it was crossfades from the old diagram to the new one (see
  * [rememberChordShapeCrossfade]). Where [isAnimated], a cell a new width sends to another row, or a neighbour grown
- * wider pushes along, travels there ([PlacementMotion]), a key's heading travelling with its row's first diagram;
+ * wider pushes along, travels there ([PlacementMotion]);
  * otherwise, as while a pinch resizes every cell on every frame, each is drawn where it now is.
  *
  * Where [onCellClicked] is given, a press on a cell lights the whole of its row's height behind it, as a button's
@@ -258,23 +239,12 @@ private fun ChordRowsBlock(
                     motion.retain((starts[rows.first] until (starts.getOrNull(rows.last + 1) ?: layouts.cells.size)).toSet())
                 }
                 for (row in rows) {
-                    val heading = layouts.headings[starts[row]]
-                    y += layouts.headingHeight(starts, row)
                     var x = 0
                     val rowHeight = layouts.rowHeight(starts, row)
                     for (cell in layouts.cellsOfRow(starts, row)) {
                         val cellWidth = minOf(layouts.cellWidths[cell], width)
                         val target = IntOffset(if (isRightToLeft) width - x - cellWidth else x, y)
                         val (cellLeft, cellTop) = if (isAnimated) motion.positionOf(cell, target) else target
-                        if (heading != null && cell == starts[row]) {
-                            // Over the row's first diagram wherever it is on its way, so that a heading travels with the
-                            // chords it names; that cell always starts its row, so only the heading's top moves.
-                            val headingTop = cellTop - layouts.headingHeight(starts, row)
-                            val headingWidth = minOf(heading.size.width, width)
-                            clipRect(top = headingTop.toFloat(), right = width.toFloat(), bottom = headingTop + heading.size.height.toFloat()) {
-                                drawText(textLayoutResult = heading, color = paint.headingColor, topLeft = Offset(if (isRightToLeft) (width - headingWidth).toFloat() else 0f, headingTop.toFloat()))
-                            }
-                        }
                         if (cell == pressedCell && pressProgress > 0f) {
                             val inset = layouts.gap / 2f
                             // The card is the name and the diagram only, the second name standing over it, as the scale

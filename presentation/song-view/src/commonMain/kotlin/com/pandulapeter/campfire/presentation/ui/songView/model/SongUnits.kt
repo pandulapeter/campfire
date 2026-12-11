@@ -127,7 +127,7 @@ internal class SongUnits(
     companion object {
 
         /**
-         * The chunks of [sections], where each section [isCuttable] says so is composed line by line, or a Chords or Scales
+         * The chunks of [sections], where each section [isCuttable] says so is composed line by line, or a Chords
          * section row by row. A section [isFolded] says so of plays none of its lines, and a piece of a run plays the lines
          * [runSlotLines] gives it (an engraved staff system its bars, two a line).
          */
@@ -150,14 +150,12 @@ internal class SongUnits(
                 val itemCount = when (section) {
                     is RenderSection.Lines -> section.itemCount
                     is RenderSection.Chords -> section.itemCount
-                    is RenderSection.Scales -> section.itemCount
                     else -> 1
                 }
                 val ranges = if (isCuttable(section) && itemCount > 1) List(itemCount) { item -> item..item } else listOf(0 until itemCount)
                 val cutStarts = when (section) {
                     is RenderSection.Lines -> section.chunkStarts
                     is RenderSection.Chords -> section.chunkStarts
-                    is RenderSection.Scales -> section.chunkStarts
                     else -> null
                 }
                 val kinds = (section as? RenderSection.Lines)?.itemKinds
@@ -218,7 +216,6 @@ internal fun sectionKeysOf(sections: List<RenderSection>): List<SectionKey> {
             // Kept by its kind rather than its content: a shape chosen is the same section, its diagrams crossfading
             // rather than composed afresh.
             is RenderSection.Chords -> RenderSection.Chords::class
-            is RenderSection.Scales -> RenderSection.Scales::class
             // By what the file calls it, so that the chords switched off or on, a transposition, or a notation is the
             // same section drawn differently, which springs to its new place: composed afresh, it would be placed there
             // at once, over the sections still on their way.

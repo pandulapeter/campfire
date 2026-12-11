@@ -1529,7 +1529,6 @@
     <string name="tab_notice_not_moved_instrument">Tabulatura (%1$s), zobrazená tak, jak je zapsaná: nelze ji převést na tvůj nástroj</string>
     <string name="tab_notice_hidden">Tabulatura skrytá</string>
     <string name="tab_notice_hidden_instrument">Tabulatura (%1$s) skrytá</string>
-    <string name="song_details_chords">Akordy</string>
     <string name="song_details_dock_playing">Hraní</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Hraj spolu s doprovodem z akordů písně.</string>

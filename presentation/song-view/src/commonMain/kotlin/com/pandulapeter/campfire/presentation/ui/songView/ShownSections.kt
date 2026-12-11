@@ -11,44 +11,20 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
-import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
-import com.pandulapeter.campfire.presentation.ui.songView.model.withScalesSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.chordCellsOf
-import com.pandulapeter.campfire.presentation.ui.songView.model.withChordsSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.withPlacedDiagrams
-import com.pandulapeter.campfire.presentation.ui.songView.model.withoutPlacedCells
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
 
 /**
- * The sections [SongLyrics] shows of [model]: the song's own, after (where [showsPlayingSections]) the Chords section of
- * its diagrams where [chordDiagrams] asks for one, and the Scales section after it where [scaleSuggestions] does. Song
- * details draws those two in its dock instead, so the song there starts at its first line.
+ * The sections [SongLyrics] shows of [model]: its own, the diagrams its `{chord}`s ask for drawn as [chordDiagrams] says,
+ * in the song's chords' shapes. Song details draws the song's chords and scales in its dock, so the song starts at its
+ * first line.
  */
 @Composable
-internal fun rememberShownSections(
-    model: SongLyricsModel,
-    showsPlayingSections: Boolean,
-    chordDiagrams: ChordDiagrams?,
-    scaleSuggestions: ScaleSuggestions?,
-): List<RenderSection> {
-    val songCells = rememberChordCells(model, chordDiagrams.takeIf { showsPlayingSections })
-    val songSections = rememberSongSections(model, chordDiagrams)
-    val cells = remember(songCells, songSections) { withoutPlacedCells(songCells, songSections) }
-    if (!showsPlayingSections) return songSections
-    val withChords = remember(songSections, cells) { withChordsSection(sections = songSections, cells = cells) }
-    return remember(withChords, model.scaleGroups, scaleSuggestions != null) {
-        if (scaleSuggestions == null) withChords else withScalesSection(withChords, model.scaleGroups)
-    }
-}
-
-/**
- * [model]'s own sections, the diagrams its `{chord}`s ask for drawn as [chordDiagrams] says: in the song's chords' shapes.
- */
-@Composable
-private fun rememberSongSections(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<RenderSection> {
+internal fun rememberShownSections(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<RenderSection> {
     if (model.sections.none { it is RenderSection.Chords }) return model.sections
     val cells = rememberChordCells(model, chordDiagrams)
     return remember(model.sections, cells) { withPlacedDiagrams(model.sections, cells) }

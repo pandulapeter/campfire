@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_scales_othe
 import com.pandulapeter.campfire.presentation.resources.song_details_scales_unheld
 import com.pandulapeter.campfire.presentation.ui.components.controls.SELECTABLE_CHIP_PADDING
 import com.pandulapeter.campfire.presentation.ui.scales.scaleTitle
-import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.scaleChipBlocksOf
 
 /**
  * How wide the song's scale chips are in one line ([DockScaleChips], gaps included, the row's padding not), measured as
@@ -39,8 +39,8 @@ internal fun dockScaleChipsWidth(content: DockContent?): Dp? {
     val unheld = stringResource(Res.string.song_details_scales_unheld)
     val typography = MaterialTheme.typography
     val items = mutableListOf<DockScaleRowItem>()
-    // The order the dock draws its rows in changes nothing of their sum, so the section's own order is measured.
-    RenderSection.Scales(groups).rows.forEach { row ->
+    // The order the dock draws its rows in changes nothing of their sum, so the rows' own order is measured.
+    scaleChipBlocksOf(groups).forEach { row ->
         dockScaleRowTitle(row = row, groups = groups, other = other)?.let { items += DockScaleRowItem(it, typography.titleSmall, isChip = false) }
         val scales = row.scalesOf(groups)
         if (scales.isEmpty()) items += DockScaleRowItem(unheld, typography.bodyMedium, isChip = false)

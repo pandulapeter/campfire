@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
-import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.scales.Scales
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import kotlin.test.Test
@@ -236,18 +235,5 @@ class SongScaleGroupsTest {
         assertNull(groups.last().label)
         assertEquals("Far out and away we go", groups.last().opening)
         assertTrue(groups.first().hasUnnamed)
-    }
-
-    @Test
-    fun `the scales section stands after the chords - else first`() {
-        val group = SongScaleGroup(label = null, rootName = "C", scales = emptyList(), exceptions = emptyList(), joinsSeveral = false, hasUnnamed = false, opening = null, isHome = false)
-        val scales = RenderSection.Scales(listOf(group))
-        val sections = emptyList<RenderSection>()
-        assertEquals(listOf(scales), withScalesSection(sections, listOf(group)))
-        assertEquals(sections, withScalesSection(sections, emptyList()))
-        val chords = RenderSection.Chords(cells = emptyList())
-        assertEquals(listOf(chords, RenderSection.Scales(listOf(group))), withScalesSection(listOf(chords), listOf(group)))
-        val comment = RenderSection.Comment(text = "Slowly", style = CommentStyle.ITALIC)
-        assertEquals(listOf(scales, comment), withScalesSection(listOf(comment), listOf(group)))
     }
 }

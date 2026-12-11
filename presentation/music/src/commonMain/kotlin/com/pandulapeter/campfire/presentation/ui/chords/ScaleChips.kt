@@ -24,8 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 
 /**
  * Scales suggested for something to play over, under [title] where there is one: a [ScaleChip] per scale, wrapped from
- * the start edge under a chord's sheet. A song's page lays the same chips out in rows of its own (`ScaleChipRows`), which
- * its columns can be cut between.
+ * the start edge under a chord's sheet.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

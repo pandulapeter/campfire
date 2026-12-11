@@ -14,22 +14,18 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.IntOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Where each of a layout's children is drawn while it travels, by the child's key (the Scales section's chips), or each
- * thing a block draws ([SongChordsSection]'s diagrams). The animations are started where the new positions are known - the placement, or the drawing of what is drawn rather than
- * composed - and read there too, so a frame of the travel only places or draws the items again rather than measuring
- * them.
+ * Where each thing a block draws ([SongChordsSection]'s diagrams) is drawn while it travels, by its key. The animations
+ * are started where the new positions are known, the drawing, and read there too, so a frame of the travel only draws
+ * the items again rather than measuring them.
  */
 internal class PlacementMotion(private val coroutineScope: CoroutineScope) {
 
     private val offsets = mutableMapOf<Any, Animatable<IntOffset, *>>()
-
-    fun Placeable.PlacementScope.place(placeable: Placeable, key: Any, target: IntOffset) = placeable.placeRelative(positionOf(key, target))
 
     /** Where the item of [key] is now that it is headed for [target], which is state: reading it follows the travel. */
     fun positionOf(key: Any, target: IntOffset): IntOffset {
@@ -58,7 +54,7 @@ internal class PlacementMotion(private val coroutineScope: CoroutineScope) {
 }
 
 /**
- * The one spring everything on a song page moves on: the sections, and the controls, diagrams, and chips inside them.
+ * The one spring everything on a song page moves on: the sections, and the controls and diagrams inside them.
  * On the same spring, what a section holds travels with it rather than drifting apart from it on the way.
  */
 internal val SongMotionSpec = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)

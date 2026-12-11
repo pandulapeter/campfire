@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
-import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
@@ -48,9 +47,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.textResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.song_details_key_change
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 
@@ -115,8 +111,6 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * written, as wide as the part over it.
  * @param turnsByColumn Whether a song that is stepped through is set as a strip of columns turned one at a time, which
  * scrolls sideways, a scroll that hands it no width: [viewportWidth] is then the width it is read in.
- * @param showsPlayingSections Whether the song starts with its Chords section and its Scales section
- * (see [rememberShownSections]); song details holds them in its dock instead.
  */
 @Composable
 fun SongLyrics(
@@ -141,17 +135,10 @@ fun SongLyrics(
     turnsByColumn: Boolean = false,
     viewportWidth: Dp = Dp.Unspecified,
     chordDiagrams: ChordDiagrams? = null,
-    scaleSuggestions: ScaleSuggestions? = null,
-    showsPlayingSections: Boolean = true,
 ) {
     // The fold toggles of the runs inside a section are named by these too, where the file names them nothing.
     val defaultLabels = rememberDefaultSectionLabels()
-    val sections = rememberShownSections(
-        model = model,
-        showsPlayingSections = showsPlayingSections,
-        chordDiagrams = chordDiagrams,
-        scaleSuggestions = scaleSuggestions,
-    )
+    val sections = rememberShownSections(model = model, chordDiagrams = chordDiagrams)
     val glideScope = rememberCoroutineScope()
     val sectionGlides = if (sectionMotion == SectionMotion.NONE) null else remember(glideScope) { SectionGlides(glideScope, SongMotionSpec) }
     val density = LocalDensity.current
@@ -199,8 +186,8 @@ fun SongLyrics(
     // again, and so is what a tune draws, so a rendering arriving only measures the chunks that draw a tune again.
     val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP), LocalGridBacking.current != null) { SectionSizesPool<UnitContent>() }
     // Every section that may be cut is composed as the chunks it may be cut into, which the layout keeps together unless
-    // it cuts between two of them (see flowLikeAMagazine): its lines, and the Chords and Scales sections' slots, one per
-    // row of diagrams or chips. A folded section is one, since what is left of it is its header.
+    // it cuts between two of them (see flowLikeAMagazine): its lines, and the Chords sections' slots, one per
+    // row of diagrams. A folded section is one, since what is left of it is its header.
     // An engraved tune plays its bars, two a line, rather than a line a staff system; one still drawn as text a line a row.
     val systemLines = notations.systemLines
     val units = remember(sections, foldedSections, canCutSections, systemLines) {
@@ -216,7 +203,6 @@ fun SongLyrics(
                 is RenderSection.Lines -> canCutSections && section.foldKey !in foldedSections
                 // Folded, it is one item - its pill - whatever this says.
                 is RenderSection.Chords -> canCutSections
-                is RenderSection.Scales -> canCutSections
                 else -> false
             }
         }
@@ -228,10 +214,8 @@ fun SongLyrics(
     val unitKeys = remember(units, sectionKeys) { unitKeysOf(units, sectionKeys) }
     val cardKeys = remember(units, sectionKeys) { cardKeysOf(units, sectionKeys) }
     val chordSections = sections.filterIsInstance<RenderSection.Chords>()
-    // The template rather than a sentence per key, which the layouts fill in only for the keys the cells are in.
-    val keyHeading = textResource(Res.string.song_details_key_change)
-    val chordLayouts = remember(chordSections, chordStyle, keyHeading, textMeasurements, density, fontScale) {
-        chordSections.associateWith { ChordCellLayouts(it.cells, chordStyle, keyHeading, textMeasurements.textMeasurer, density, fontScale) }
+    val chordLayouts = remember(chordSections, chordStyle, textMeasurements, density, fontScale) {
+        chordSections.associateWith { ChordCellLayouts(it.cells, chordStyle, textMeasurements.textMeasurer, density, fontScale) }
     }
     // Only where a fold can be toggled, which the editor's Visual pane cannot.
     val centeringHold = if (onFoldToggled == null) null else rememberColumnCenteringHold(foldedSections)
@@ -291,7 +275,6 @@ fun SongLyrics(
                         isTextScaling = isTextScaling,
                         notation = model.notation,
                         chordDiagrams = chordDiagrams,
-                        scaleSuggestions = scaleSuggestions,
                         chordLayouts = chordLayouts,
                         headerStyle = headerStyle,
                         lyricsStyle = lyricsStyle,

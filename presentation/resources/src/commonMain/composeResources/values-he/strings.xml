@@ -1530,7 +1530,6 @@
     <string name="tab_notice_not_moved_instrument">טאב ל־%1$s, מוצג כפי שנכתב: אי אפשר להעביר אותו לכלי שלך</string>
     <string name="tab_notice_hidden">הטאב מוסתר</string>
     <string name="tab_notice_hidden_instrument">טאב ל־%1$s מוסתר</string>
-    <string name="song_details_chords">אקורדים</string>
     <string name="song_details_dock_playing">נגינה</string>
     <string name="song_details_dock_tempo">טמפו</string>
     <string name="song_details_tempo_backing_offer">נגנו יחד עם ליווי שנוצר מהאקורדים של השיר.</string>

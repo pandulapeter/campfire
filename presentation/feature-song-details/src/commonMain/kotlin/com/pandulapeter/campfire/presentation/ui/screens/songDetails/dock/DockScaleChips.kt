@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
 import com.pandulapeter.campfire.presentation.ui.songView.title
-import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.scaleChipBlocksOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleChipBlock
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongScaleGroup
 import androidx.compose.animation.core.animateFloatAsState
@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.chords.ScaleChip
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 
 /**
- * The song's scale suggestions as one line of chips in the dock, in the order the song's Scales section drew them (the
+ * The song's scale suggestions as one line of chips in the dock, in the order of their rows (`scaleChipBlocksOf`: the
  * home group's untitled, then each other group and each chord worth a scale of its own under its title, "Over E7"), a
  * chorded part no scale holds said so in place of chips. A chip opens its scale's sheet, in read only mode too. Emits
  * nothing where the scale suggestions are off or the song has none, whose dock then has no scale row
@@ -49,11 +49,11 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
     val suggestions = content.scaleSuggestions ?: return
     val groups = content.model.scaleGroups
     if (groups.isEmpty()) return
-    val section = remember(groups) { RenderSection.Scales(groups) }
+    val blocks = remember(groups) { scaleChipBlocksOf(groups) }
     val other = stringResource(Res.string.song_details_scales_other)
     val groupsOnScreen = order.groupsOnScreen
     val groupOrder = order.groupOrder
-    val rows = remember(section, groupOrder) { dockScaleRowOrder(section.rows, groupOf = { it.groupIndex }, isHome = { groups[it].isHome }, onScreen = groupOrder) }
+    val rows = remember(blocks, groupOrder) { dockScaleRowOrder(blocks, groupOf = { it.groupIndex }, isHome = { groups[it].isHome }, onScreen = groupOrder) }
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     rows.forEach { row ->
         key(row) {

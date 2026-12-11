@@ -71,7 +71,12 @@ class SongChange {
 data class LeavingParts(
     /** The chords over the lyrics, the key changes, and the lines lyrics-only mode drops. */
     val chords: Boolean,
+    /** The diagrams a `{chord}` draws where it stands. */
     val chordsSection: Boolean,
+    /**
+     * The scale suggestions, which song details draws in its dock rather than on the page, but whose switching off holds
+     * the page before the change through the leaving step all the same.
+     */
     val scalesSection: Boolean,
     /** The changes of the tempo and the time signature further down the song. */
     val timing: Boolean,
@@ -100,7 +105,6 @@ internal fun Modifier.arrivingWith(change: SongChange, isArriving: Boolean) =
  */
 fun RenderSection.leavesWith(parts: LeavingParts, items: IntRange): Boolean = when (this) {
     is RenderSection.Chords -> parts.chordsSection
-    is RenderSection.Scales -> parts.scalesSection
     is RenderSection.KeyChange -> parts.chords
     is RenderSection.Timing -> parts.timing
     is RenderSection.Lines -> parts.chords && items.all { sectionItems[it].isChordsOnly() } &&

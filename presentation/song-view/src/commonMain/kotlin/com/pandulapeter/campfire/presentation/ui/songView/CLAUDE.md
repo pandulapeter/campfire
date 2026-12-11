@@ -106,21 +106,17 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
   that much of a row), which joins the measurements' keys only in a song holding a picture. Selecting it opens the
   viewer; on song details (`LocalTapsStepSong`) a long press or a right click does, a tap stepping the song.
 
-### The first, Chords, and Scales sections
+### The song's chords and scales
 
-- Only where `SongLyrics.showsPlayingSections`, which song details and the editor's Visual pane leave off; song details draws what they hold in its dock
-  (`screens/songDetails/dock`), so a song there starts at its first line. None of them folds.
-
-### The Scales section
-
-- While chords and Scale suggestions are on; kept in read only mode (a scale sheet writes nothing); none for a songbook
-  or a song playing over `MAX_PLAYED_CHORDS` chords.
-- Cut only between rows of chips, never between the lines one row wraps into, so a title heads all its chips; a chunk
-  places only its own rows, since which line a chip lands on depends on the width being tried.
+- The song starts at its first line: song details draws its chords and scale suggestions in its dock
+  (`screens/songDetails/dock`), the PDF its own (`ui/print`). On the page only a `{chord}` draws diagrams,
+  where it stands (`model/`).
+- Scale suggestions: while chords and Scale suggestions are on; kept in read only mode (a scale sheet writes nothing);
+  none for a songbook or a song playing over `MAX_PLAYED_CHORDS` chords.
 - How groups are named and which chips they keep (at most four a group, rarities only as the home scale) is pinned by
   `SongScaleGroupsTest`; the home names nothing, since most of the song is played over it, and a chorded part no scale
   holds is still named, with no chips. The chord sheet keeps the full list.
-- The PDF prints it as text under the diagrams; its export option starts on, then as last left.
+- The PDF prints them as text under the diagrams; its export option starts on, then as last left.
 
 ### Folding (keys in `model/`)
 

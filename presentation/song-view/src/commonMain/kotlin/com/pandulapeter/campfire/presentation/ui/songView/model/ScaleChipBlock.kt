@@ -13,7 +13,7 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.scales.Scale
 
 /**
- * One row of chips of a [RenderSection.Scales]: the group at [groupIndex]'s own, or, where [exception] is set, the one
+ * One row of scale chips ([scaleChipBlocksOf]): the group at [groupIndex]'s own, or, where [exception] is set, the one
  * for a chord of that group worth a scale of its own, drawn after it.
  */
 @Immutable
@@ -27,4 +27,9 @@ data class ScaleChipBlock(
 
     /** The scales this row offers. */
     fun scalesOf(groups: List<SongScaleGroup>): List<Scale> = exception?.scales ?: groups[groupIndex].scales
+}
+
+/** Every row of chips of [groups] in the order they are drawn: a group's own, then one per chord of it worth a scale. */
+fun scaleChipBlocksOf(groups: List<SongScaleGroup>): List<ScaleChipBlock> = groups.flatMapIndexed { index, group ->
+    listOf(ScaleChipBlock(index, exception = null)) + group.exceptions.map { ScaleChipBlock(index, it) }
 }

@@ -1533,7 +1533,6 @@
     <string name="tab_notice_not_moved_instrument">Табулатуру (%1$s) показано як записано: її не можна перенести на твій інструмент</string>
     <string name="tab_notice_hidden">Табулатуру приховано</string>
     <string name="tab_notice_hidden_instrument">Табулатуру (%1$s) приховано</string>
-    <string name="song_details_chords">Акорди</string>
     <string name="song_details_dock_playing">Гра</string>
     <string name="song_details_dock_tempo">Темп</string>
     <string name="song_details_tempo_backing_offer">Грай разом із супроводом, зробленим з акордів пісні.</string>

@@ -1482,7 +1482,6 @@
     <string name="tab_notice_not_moved_instrument">Tab für %1$s, wie notiert angezeigt, da nicht auf dein Instrument übertragbar</string>
     <string name="tab_notice_hidden">Tab ausgeblendet</string>
     <string name="tab_notice_hidden_instrument">Tab für %1$s ausgeblendet</string>
-    <string name="song_details_chords">Akkorde</string>
     <string name="song_details_dock_playing">Spielweise</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Spiel zu einer Begleitung aus den Akkorden des Lieds.</string>

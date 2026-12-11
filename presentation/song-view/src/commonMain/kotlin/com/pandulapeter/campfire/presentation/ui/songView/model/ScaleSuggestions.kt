@@ -13,8 +13,8 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 
 /**
- * What a song's Scales section needs beyond the song, null where the section is off (the Scales or the Scale
- * suggestions switch, or the chords): what its chips do. Song details draws them in its dock.
+ * What the scale chips of song details' dock need beyond the song, null where they are off (the Scales or the Scale
+ * suggestions switch, or the chords): what they do.
  *
  * @param onScaleClicked Opens the sheet of a scale, by its id, the note it is played on in the standard notation, and
  *   [capo]. Offered in read only mode too: the sheet changes nothing.
@@ -28,14 +28,3 @@ data class ScaleSuggestions(
     val notation: ChordNotation,
     val capo: Int = 0,
 )
-
-/**
- * [sections] with the Scales section of [groups] after the Chords section, or first where there is none (the diagrams
- * switched off, or an instrument without shapes); unchanged where there are no groups.
- */
-internal fun withScalesSection(sections: List<RenderSection>, groups: List<SongScaleGroup>): List<RenderSection> {
-    if (groups.isEmpty()) return sections
-    val after = sections.indexOfFirst { it is RenderSection.Chords && it.isWholeSong }.takeIf { it >= 0 }
-        ?: -1
-    return sections.subList(0, after + 1) + RenderSection.Scales(groups = groups) + sections.subList(after + 1, sections.size)
-}

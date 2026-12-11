@@ -32,9 +32,9 @@
   one written inside a section cuts it, the rest headed by its fold toggle alone. Its size is part of it (null while
   read), so a picture added measures it again and keys it afresh (it fades in).
 - **A `{chord}` diagram cuts its section only where it draws**; one that draws nothing (lyrics-only, no tuning, a chord
-  the song lacks) is joined over, and the rest of a section a drawn one cut folds under the section's key plus `~n`. **A
-  chord drawn where it stands is left out of the Chords section** (`withoutPlacedCells`; the PDF's `songRows`), so no
-  diagram is on a page twice; the dock keeps every chord.
+  the song lacks) is joined over, and the rest of a section a drawn one cut folds under the section's key plus `~n`. The
+  PDF leaves a chord drawn where it stands out of its diagrams (`songRows`), so no diagram is on a page twice; the dock
+  keeps every chord.
 
 ### Tempo and time changes (product side: `ui/metronome/CLAUDE.md`)
 
@@ -68,7 +68,7 @@
   an import preview), so a song opened again takes its model, shapes searched, on its push frame. A page building in the
   background still gets its model only after its first frame. `TabReading` compares by value for this (`tabPlayerOf`
   hands back one player per reader).
-- **One scale walk a model** (`songScaleAnalysisOf`), shared by the Scales section and the Chords section's key groups
+- **One scale walk a model** (`songScaleAnalysisOf`), shared by the scale suggestions and the chords' key groups
   and degrees, in the in-place first model too so degrees are right on the first frame; never for a songbook. Without a
   home the degrees count from `SongKeys.ofChords` (the capo chart rule).
 - **The scales read the sounding song with the file's capo line** (`standardSong`, before `withCapo`): that line only

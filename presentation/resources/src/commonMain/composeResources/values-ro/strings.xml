@@ -1533,7 +1533,6 @@
     <string name="tab_notice_not_moved_instrument">Tabulatură pentru %1$s, afișată așa cum e scrisă: nu poate fi mutată pe instrumentul tău</string>
     <string name="tab_notice_hidden">Tabulatură ascunsă</string>
     <string name="tab_notice_hidden_instrument">Tabulatură pentru %1$s ascunsă</string>
-    <string name="song_details_chords">Acorduri</string>
     <string name="song_details_dock_playing">Interpretare</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Cântă împreună cu un acompaniament făcut din acordurile cântecului.</string>

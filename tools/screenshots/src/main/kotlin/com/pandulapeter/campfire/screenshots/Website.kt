@@ -109,7 +109,7 @@ private const val AMAZING_GRACE_FONT_SCALE = 1.2f
 /**
  * A song from the library at [fontScale], chosen so that its first page on the device ends where a section ends, since
  * sections are cut across columns and pages wherever a column ends; a change to the song, the device or the layout
- * calls for looking again. The Chords section is never folded to make room.
+ * calls for looking again.
  */
 private fun song(id: String, fileName: String, fontScale: Float = 1f) = Shot(
     id = id,

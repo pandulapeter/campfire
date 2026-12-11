@@ -1482,7 +1482,6 @@
     <string name="tab_notice_not_moved_instrument">Ταμπλατούρα (%1$s) όπως είναι γραμμένη: δεν προσαρμόζεται στο όργανό σου</string>
     <string name="tab_notice_hidden">Κρυμμένη ταμπλατούρα</string>
     <string name="tab_notice_hidden_instrument">Κρυμμένη ταμπλατούρα (%1$s)</string>
-    <string name="song_details_chords">Συγχορδίες</string>
     <string name="song_details_dock_playing">Παίξιμο</string>
     <string name="song_details_dock_tempo">Τέμπο</string>
     <string name="song_details_tempo_backing_offer">Παίξε μαζί με μια συνοδεία φτιαγμένη από τις συγχορδίες του τραγουδιού.</string>

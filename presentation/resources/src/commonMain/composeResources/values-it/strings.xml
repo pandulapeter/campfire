@@ -1482,7 +1482,6 @@
     <string name="tab_notice_not_moved_instrument">Intavolatura per %1$s, mostrata com\'è scritta: non si può adattare al tuo strumento</string>
     <string name="tab_notice_hidden">Intavolatura nascosta</string>
     <string name="tab_notice_hidden_instrument">Intavolatura per %1$s nascosta</string>
-    <string name="song_details_chords">Accordi</string>
     <string name="song_details_dock_playing">Esecuzione</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Suona insieme a un accompagnamento ricavato dagli accordi della canzone.</string>

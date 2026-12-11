@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
-import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -31,8 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 /**
  * One chunk of a section of [SongLyrics], drawn by what kind of section it is.
  *
- * @param animatesRows Whether what the Chords and Scales sections set in rows that wrap (the diagrams, the chips)
- * travels to where a new layout puts it rather than jumping there.
+ * @param animatesRows Whether the diagrams a Chords section sets in rows that wrap travel to where a new layout puts them
+ * rather than jumping there.
  */
 @Composable
 internal fun SongSectionItem(
@@ -42,7 +41,6 @@ internal fun SongSectionItem(
     notation: ChordNotation,
     animatesRows: Boolean,
     chordDiagrams: ChordDiagrams?,
-    scaleSuggestions: ScaleSuggestions?,
     chordLayouts: Map<RenderSection.Chords, ChordCellLayouts>,
     headerStyle: TextStyle,
     lyricsStyle: TextStyle,
@@ -61,18 +59,6 @@ internal fun SongSectionItem(
         layouts = chordLayouts.getValue(section),
         chordDiagrams = chordDiagrams,
         isAnimated = animatesRows,
-        headerStyle = headerStyle,
-        fontScale = fontScale,
-    )
-
-    is RenderSection.Scales -> SongScalesSection(
-        modifier = modifier.padding(horizontal = CARD_PADDING),
-        section = section,
-        items = items,
-        scaleSuggestions = scaleSuggestions,
-        isAnimated = animatesRows,
-        headerStyle = headerStyle,
-        fontScale = fontScale,
     )
 
     is RenderSection.Comment -> SongComment(
