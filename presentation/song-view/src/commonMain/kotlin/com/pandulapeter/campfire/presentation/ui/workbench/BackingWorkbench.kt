@@ -160,10 +160,13 @@ fun BackingWorkbench(
                 contentPadding = contentPadding,
                 // Without the backing there is no panel, and the page has no head.
                 head = { padding, isPanel ->
-                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, padding)
+                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, session, padding)
                 },
                 page = visualPage,
-                playButton = { padding -> VisualPlayFab(modifier = Modifier.align(Alignment.BottomEnd), session = session, contentPadding = padding) },
+                playButton = { padding ->
+                    GrooveLoopNote(modifier = Modifier.align(Alignment.BottomEnd), session = session, reading = reading, contentPadding = padding)
+                    VisualPlayFab(modifier = Modifier.align(Alignment.BottomEnd), session = session, contentPadding = padding)
+                },
             )
         }
     } else {

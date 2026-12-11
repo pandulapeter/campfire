@@ -2001,6 +2001,10 @@
     <string name="song_details_backing_groove">Стиль: %1$s</string>
     <string name="song_details_backing_groove_choose">Вибрати стиль цієї частини</string>
     <string name="backing_groove_heard">Звучить</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Повторювати лише цей стиль</string>
+    <string name="groove_loop_status">Звучить лише «%1$s»</string>
+    <string name="groove_loop_end">Грати всю пісню</string>
     <string name="shortcut_backing_save">Зберегти стиль</string>
     <string name="shortcut_backing_save_as_new">Зберегти стиль як новий</string>
     <string name="backing_actions">Дії зі стилем</string>

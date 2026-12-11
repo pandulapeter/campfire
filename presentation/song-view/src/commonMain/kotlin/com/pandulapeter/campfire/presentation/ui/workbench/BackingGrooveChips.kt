@@ -61,8 +61,6 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -88,10 +86,7 @@ internal fun BackingGrooveChips(
 ) {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val chips = remember(reading, songOrigin, grooveOrigins, builtIns, isSongs) { grooveChipsOf(reading, songOrigin, grooveOrigins, builtIns, isSongs) }
-    val loop by session.player.loop.collectAsStateWithLifecycle()
-    val heard by remember(loop) {
-        session.player.heardBeat.map { beat -> beat?.accompanimentBar?.let { loop?.grooveAt(it) } }.distinctUntilChanged()
-    }.collectAsStateWithLifecycle(null)
+    val heard by rememberHeardGroove(session)
     // The chips are kept while the row slides away, so that it leaves with what it showed.
     val shown = remember { ShownChips() }
     val isShown = chips.size > 1 || onNewGroove != null

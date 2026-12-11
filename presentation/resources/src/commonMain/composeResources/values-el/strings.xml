@@ -1937,6 +1937,10 @@
     <string name="song_details_backing_groove">Στιλ: %1$s</string>
     <string name="song_details_backing_groove_choose">Επιλογή στιλ για αυτό το μέρος</string>
     <string name="backing_groove_heard">Παίζει</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Επανάληψη μόνο αυτού του στιλ</string>
+    <string name="groove_loop_status">Παίζει μόνο το «%1$s»</string>
+    <string name="groove_loop_end">Παίξε όλο το τραγούδι</string>
     <string name="shortcut_backing_save">Αποθήκευση του στιλ</string>
     <string name="shortcut_backing_save_as_new">Αποθήκευση του στιλ ως νέου</string>
     <string name="backing_actions">Ενέργειες στιλ</string>

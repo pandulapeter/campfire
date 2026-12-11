@@ -56,7 +56,13 @@ going to the field holding it, so a header line or a groove lands where it belon
   own, so its parts naming none play a simple accompaniment, and offers Choose (`ui/songBacking`'s `SongsGrooveChoice`:
   a groove the song holds of its meter made its own, `BackingSession.nameSongGroove`, one undo step) and New groove
   (a starting point made the song's), over which parts play it. The groove heard is shown while the backing plays
-  until the panel is touched. The song scrolls beside it
+  until the panel is touched. **Under the row, "Loop this groove only"** (`GrooveLoopSwitch`, a switch chip, a check when
+  on, never a gesture on a groove's chip, so no press meant for something else limits the backing): the backing plays
+  the groove the panel shows alone, following another picked; while it is on, a note beside the play button names it
+  ("Only “Shuffle” plays", `GrooveLoopNote`) with a button ending it. A part's play button ends it too, playing the song
+  from there; the panel leaving ends it, as does Remove. In every width, the chip of the groove heard (the row's, the
+  panel's) shows a dot in the accent in its groove mark's place, "Playing" to a screen reader (`GrooveNameChip.isHeard`,
+  `rememberHeardGroove`); the parts' chips do not, their play buttons showing which plays. The song scrolls beside it
   from the top, its sections' drag scrolling the song alone; crossing the width
   travels in stages (`SongPanelMotion`). A song's part picks its groove from the groove chip on its head alone, its
   sheet offering none; the Backing screen's section sheet has a groove pill opening the library's picker

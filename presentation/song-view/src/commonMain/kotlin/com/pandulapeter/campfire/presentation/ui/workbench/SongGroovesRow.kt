@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.fadingHorizontalEdges
@@ -55,6 +56,7 @@ internal fun SongGroovesRow(
     modifier: Modifier = Modifier,
     reading: BackingDraftReading,
     grooves: BackingGrooves,
+    session: BackingSession,
     selected: GrooveRowSelection?,
     startPadding: Dp,
     endPadding: Dp,
@@ -63,6 +65,7 @@ internal fun SongGroovesRow(
 ) {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val chips = remember(reading, builtIns) { songGrooveChipsOf(reading, builtIns) }
+    val heard by rememberHeardGroove(session)
     val automatic = stringResource(Res.string.backing_songs_groove_automatic)
     val editLabel = stringResource(Res.string.edit_groove)
     val style = MaterialTheme.typography.titleSmall
@@ -88,6 +91,7 @@ internal fun SongGroovesRow(
                 description = name,
                 clickLabel = editLabel.takeIf { selected == null },
                 isSelected = isSelected,
+                isHeard = heard?.let { it.name == chip.name } == true,
                 onClick = { onPicked(chip.name.takeUnless { it == reading.style?.name }) },
             )
         }

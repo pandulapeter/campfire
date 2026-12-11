@@ -1947,6 +1947,10 @@
     <string name="song_details_backing_groove">Groove: %1$s</string>
     <string name="song_details_backing_groove_choose">Choose this section’s groove</string>
     <string name="backing_groove_heard">Playing</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Loop this groove only</string>
+    <string name="groove_loop_status">Only “%1$s” plays</string>
+    <string name="groove_loop_end">Play the whole song</string>
     <string name="shortcut_backing_save">Save the groove</string>
     <string name="shortcut_backing_save_as_new">Save the groove as new</string>
     <string name="backing_actions">Groove actions</string>

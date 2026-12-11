@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_grooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
 
 /**
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpen
 internal fun SongGroovePart(
     reading: BackingDraftReading,
     grooves: BackingGrooves,
+    session: BackingSession,
     contentPadding: PaddingValues,
 ) = BackingPart(
     title = stringResource(Res.string.backing_grooves),
@@ -42,6 +44,7 @@ internal fun SongGroovePart(
     SongGroovesRow(
         reading = reading,
         grooves = grooves,
+        session = session,
         selected = null,
         startPadding = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
         endPadding = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,

@@ -1937,6 +1937,10 @@
     <string name="song_details_backing_groove">Stijl: %1$s</string>
     <string name="song_details_backing_groove_choose">Stijl van dit deel kiezen</string>
     <string name="backing_groove_heard">Speelt</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Alleen deze stijl herhalen</string>
+    <string name="groove_loop_status">Alleen ‘%1$s’ speelt</string>
+    <string name="groove_loop_end">Het hele liedje spelen</string>
     <string name="shortcut_backing_save">De stijl opslaan</string>
     <string name="shortcut_backing_save_as_new">De stijl opslaan als nieuw</string>
     <string name="backing_actions">Stijlacties</string>

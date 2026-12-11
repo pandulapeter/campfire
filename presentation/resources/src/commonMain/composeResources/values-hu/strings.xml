@@ -1936,6 +1936,10 @@
     <string name="song_details_backing_groove">Stílus: %1$s</string>
     <string name="song_details_backing_groove_choose">A szakasz stílusának kiválasztása</string>
     <string name="backing_groove_heard">Szól</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Csak ez a stílus ismétlődjön</string>
+    <string name="groove_loop_status">Csak ez szól: „%1$s”</string>
+    <string name="groove_loop_end">Az egész dal lejátszása</string>
     <string name="shortcut_backing_save">A stílus mentése</string>
     <string name="shortcut_backing_save_as_new">A stílus mentése újként</string>
     <string name="backing_actions">Stílusműveletek</string>

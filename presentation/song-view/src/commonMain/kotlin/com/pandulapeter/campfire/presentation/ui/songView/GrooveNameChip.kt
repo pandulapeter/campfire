@@ -10,19 +10,30 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_groove_heard
 import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import org.jetbrains.compose.resources.painterResource
@@ -35,6 +46,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param isSelected Whether it is the one picked where the chip is one of a row of choices (read as a radio button),
  *   or null where it is a button.
+ * @param isHeard Whether the backing plays this groove at the moment: a dot in the accent in the groove mark's place,
+ *   "Playing" to a screen reader.
  */
 @Composable
 internal fun GrooveNameChip(
@@ -44,16 +57,32 @@ internal fun GrooveNameChip(
     description: String,
     clickLabel: String?,
     isSelected: Boolean? = null,
+    isHeard: Boolean = false,
     onClick: () -> Unit,
 ) = CampfireTooltip(modifier = modifier, label = description) {
-    GrooveChipSurface(description = description, clickLabel = clickLabel, isSelected = isSelected, onClick = onClick) {
-        // No taller than the line, so that the chip and what the song measures stay as they were; still, as the icon
-        // carries no state of the player.
-        Icon(
-            modifier = Modifier.padding(end = 4.dp).size(lineHeightOf(style) * 0.8f),
-            painter = painterResource(Res.drawable.ic_backing),
-            contentDescription = null,
-        )
+    val heardDescription = stringResource(Res.string.backing_groove_heard)
+    GrooveChipSurface(
+        modifier = Modifier.semantics { if (isHeard) stateDescription = heardDescription },
+        description = description,
+        clickLabel = clickLabel,
+        isSelected = isSelected,
+        onClick = onClick,
+    ) {
+        // No taller than the line, so that the chip and what the song measures stay as they were; the dot marking the
+        // groove heard takes the icon's place rather than a place of its own, so that no chip widens as the song plays on.
+        Crossfade(modifier = Modifier.padding(end = 4.dp).size(lineHeightOf(style) * 0.8f), targetState = isHeard) { isShownHeard ->
+            if (isShownHeard) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.size(HEARD_DOT_SIZE).background(MaterialTheme.colorScheme.primary, CircleShape))
+                }
+            } else {
+                Icon(
+                    modifier = Modifier.fillMaxSize(),
+                    painter = painterResource(Res.drawable.ic_backing),
+                    contentDescription = null,
+                )
+            }
+        }
         AnimatedContent(
             targetState = name,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -67,3 +96,5 @@ internal fun GrooveNameChip(
         }
     }
 }
+
+private val HEARD_DOT_SIZE = 8.dp

@@ -2001,6 +2001,10 @@
     <string name="song_details_backing_groove">Stil: %1$s</string>
     <string name="song_details_backing_groove_choose">Alege stilul acestei secțiuni</string>
     <string name="backing_groove_heard">Se aude</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Repetă doar acest stil</string>
+    <string name="groove_loop_status">Se aude doar „%1$s”</string>
+    <string name="groove_loop_end">Cântă tot cântecul</string>
     <string name="shortcut_backing_save">Salvează stilul</string>
     <string name="shortcut_backing_save_as_new">Salvează stilul ca nou</string>
     <string name="backing_actions">Acțiuni pentru stil</string>

@@ -50,6 +50,21 @@ class BackingLoopOnlyGrooveTest {
     }
 
     @Test
+    fun `a loop limited to one groove names the bars of the whole song it plays`() = runTest {
+        val loop = loopOf(OnlyGroove("Kick"), *song)
+        assertEquals(listOf(0, 1, 3, 4, 5), (0 until loop.accompaniment.bars).map(loop::songBarOf))
+        assertEquals(2, loop.loopBarOf(3))
+        assertEquals(null, loop.loopBarOf(2))
+    }
+
+    @Test
+    fun `a loop of every play plays the song’s own bars`() = runTest {
+        val loop = loopOf(null, *song)
+        assertEquals(4, loop.songBarOf(4))
+        assertEquals(2, loop.loopBarOf(2))
+    }
+
+    @Test
     fun `a loop limited to a section’s groove plays that section alone`() = runTest {
         val loop = loopOf(OnlyGroove("Pad"), *song)
         assertEquals(1, loop.accompaniment.bars)

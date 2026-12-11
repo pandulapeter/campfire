@@ -41,6 +41,15 @@ class BackingSession(
      */
     val editedGroove: StateFlow<String?> = _editedGroove.asStateFlow()
 
+    private val _isEditedLooped = MutableStateFlow(false)
+
+    /**
+     * Whether the backing plays only the groove edited ([loopEdited]): the song editor's Visual pane's "Loop this groove
+     * only", for its session alone, which otherwise plays the whole song. Never written: it lasts until switched off, the
+     * groove removed, or the pane's side panel leaving.
+     */
+    val isEditedLooped: StateFlow<Boolean> = _isEditedLooped.asStateFlow()
+
     private val _moves = MutableStateFlow(0)
 
     /**
@@ -59,7 +68,19 @@ class BackingSession(
         if (_editedGroove.value == groove) return
         println(if (groove == null) "Backing song's groove edited" else "Backing section's groove edited")
         setEdited(groove)
-        if (sourceOf != null) draft.settled.value?.let(::heard)
+        if (sourceOf != null || _isEditedLooped.value) draft.settled.value?.let(::heard)
+    }
+
+    /**
+     * Limits the backing to the plays of the groove edited ([isLooped]), the loop following it as another is edited, or
+     * lets it play the whole song again; a playing loop changes from the next beat. Nothing for a session whose loop is
+     * always limited ([sourceOf]).
+     */
+    fun loopEdited(isLooped: Boolean) {
+        if (sourceOf != null || _isEditedLooped.value == isLooped) return
+        println(if (isLooped) "Backing groove looped alone" else "Backing groove loop ended")
+        _isEditedLooped.value = isLooped
+        draft.settled.value?.let(::heard)
     }
 
     /** The groove edited, renamed from [from] to [to] (a save under another name), still the one edited. */
@@ -147,9 +168,15 @@ class BackingSession(
 
     /** Hands [text], a text the draft wrote, to the player, heard from the next beat as every edit is. */
     fun heard(text: String) {
-        val sourceOf = sourceOf ?: return player.update(text)
+        val sourceOf = sourceOf ?: return player.update(text, onlyGroove = loopedOf(text))
         player.update(sourceOf(text, _editedGroove.value))
     }
+
+    /** What the player hears of [text]: as it is, or only the plays of the groove edited ([sourceOf], [isEditedLooped]). */
+    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedGroove.value) ?: BackingSource(text = text, onlyGroove = loopedOf(text))
+
+    /** The groove edited, by the name the loop knows it by, where the backing plays it alone ([isEditedLooped]). */
+    private fun loopedOf(text: String) = OnlyGroove(draft.readingOf(text).grooveNamed(_editedGroove.value)?.name).takeIf { _isEditedLooped.value }
 
     /** Plays the draft as it is settled, or stops the backing playing. */
     fun toggle() {
@@ -157,7 +184,7 @@ class BackingSession(
             player.stop()
         } else {
             val text = draft.settled.value ?: return
-            player.start(sourceOf?.invoke(text, _editedGroove.value) ?: BackingSource(text = text))
+            player.start(sourceOf(text))
         }
     }
 
@@ -168,7 +195,7 @@ class BackingSession(
     fun playFrom(startBar: Int) {
         if (player.isPlaying.value) return player.moveTo(startBar)
         val text = draft.settled.value ?: return
-        player.start(sourceOf?.invoke(text, _editedGroove.value) ?: BackingSource(text = text), startBar = startBar)
+        player.start(sourceOf(text), startBar = startBar)
     }
 
     /**
@@ -233,6 +260,8 @@ class BackingSession(
         println("Backing groove removed")
         val written = draft.update { BackingDraftText.withGrooveRemoved(it, groove) } ?: return
         setEdited(null)
+        // Looping the song's groove instead would play on as if nothing had changed.
+        _isEditedLooped.value = false
         player.updateTrackMix { without(groove) }
         heard(written)
     }

@@ -63,7 +63,7 @@ internal fun BackingChordLaneHost(
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
     val lane = rememberLaneOf(reading)
     val currentReading by rememberUpdatedState(reading)
-    val beat = heardBeat.collectAsStateWithLifecycle()
+    val beat = rememberSongBeat(heardBeat.collectAsStateWithLifecycle(), loop)
     val isLooping = loop != null
     // Derived, and read only by the lane, so a beat recomposes nothing here (nor an open sheet) and the lane only when the
     // lit bar or pass changes. The lane and whether a loop plays are keys rather than updated states, so a new draft's lit

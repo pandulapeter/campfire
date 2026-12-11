@@ -157,11 +157,16 @@ internal fun SongGroovePanel(
                 modifier = Modifier.padding(bottom = 12.dp),
                 reading = reading,
                 grooves = grooves,
+                session = session,
                 selected = GrooveRowSelection(editedGroove),
                 startPadding = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
                 endPadding = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
                 onPicked = session::edit,
                 onNewGroove = { isNewGroovePicked = true },
+            )
+            GrooveLoopSwitch(
+                modifier = Modifier.padding(start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN, bottom = 12.dp),
+                session = session,
             )
         }
         val note = groovePlaysNoteOf(reading, style?.name, builtIns, parts)

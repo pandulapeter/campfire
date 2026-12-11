@@ -53,6 +53,34 @@ class BackingSessionTest {
         assertEquals(1, session.moves.value)
     }
 
+    @Test
+    fun `looping the groove edited plays its plays alone until it is switched off or the groove removed`() = runTest(UnconfinedTestDispatcher()) {
+        val song = listOf(
+            songOf("bass"),
+            "{x_campfire_start_of_groove: label=\"Pad\" time=\"4/4\"}",
+            "{x_campfire_track: bass: R . . .}",
+            "{start_of_grid: label=\"Chorus\"}",
+            "{x_campfire_groove: Pad}",
+            "| F . . . | G . . . |",
+            "{end_of_grid}",
+        ).joinToString("\n")
+        val session = fieldSession(opened = song)
+        session.toggle()
+        session.edit("Pad")
+        assertEquals(3, session.player.loop.value?.accompaniment?.bars)
+        session.loopEdited(true)
+        assertEquals(2, session.player.loop.value?.accompaniment?.bars)
+        session.edit(null)
+        assertEquals(1, session.player.loop.value?.accompaniment?.bars)
+        session.loopEdited(false)
+        assertEquals(3, session.player.loop.value?.accompaniment?.bars)
+        session.loopEdited(true)
+        session.edit("Pad")
+        session.remove("Pad")
+        assertEquals(false, session.isEditedLooped.value)
+        assertEquals(3, session.player.loop.value?.accompaniment?.bars)
+    }
+
     private fun songOf(vararg instruments: String, groove: String = "Rock") = (
         listOf("{title: Song}", "{x_campfire_groove: $groove}", "{x_campfire_start_of_groove: label=\"$groove\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +

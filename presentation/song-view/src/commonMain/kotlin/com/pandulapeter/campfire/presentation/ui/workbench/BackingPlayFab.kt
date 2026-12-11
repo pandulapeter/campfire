@@ -76,7 +76,10 @@ fun BackingPlayFab(
 }
 
 /** How far the button stands from the bottom and end insets, as the list screens' floating buttons do. */
-private val FAB_MARGIN = 16.dp
+internal val FAB_MARGIN = 16.dp
+
+/** The play button's size, a standard floating action button's. */
+internal val FAB_SIZE = 56.dp
 
 /** The room the song's bottom keeps for [BackingPlayFab]: the button, its margin, and a gap above it. */
-val BACKING_PLAY_FAB_ROOM = 56.dp + FAB_MARGIN + 16.dp
+val BACKING_PLAY_FAB_ROOM = FAB_SIZE + FAB_MARGIN + 16.dp

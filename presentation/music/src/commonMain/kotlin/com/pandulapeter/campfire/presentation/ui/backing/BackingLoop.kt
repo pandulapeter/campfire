@@ -94,6 +94,9 @@ enum class BackingStyleKind {
  * @param spans Each section's heard bars, in playing order, and the groove of [grooves] it plays.
  * @param fillBars Which loop bars play their groove's fills ([fillBarsOf]), [Accompaniment.bars] long: where the step grid
  *   lights a fill's row rather than the track it fills.
+ * @param songBars For a loop limited to one groove ([BackingSource.onlyGroove]) that leaves plays out, the bar of the whole
+ *   song's loop each of its bars plays, [Accompaniment.bars] long, so that a page of the whole song lights the part heard;
+ *   empty where every play is kept, each bar being the song's own.
  */
 data class BackingLoop(
     val accompaniment: Accompaniment,
@@ -103,7 +106,14 @@ data class BackingLoop(
     val grooves: List<BackingLoopGroove> = listOf(BackingLoopGroove(name = null, kind = styleKind, firstTrack = 0, trackCount = instruments.size)),
     val spans: List<BackingLoopSpan> = emptyList(),
     val fillBars: List<Boolean> = emptyList(),
+    val songBars: List<Int> = emptyList(),
 ) {
+
+    /** The bar of the whole song's loop that the loop's bar [loopBar] (round the loop) plays ([songBars]). */
+    fun songBarOf(loopBar: Int) = if (songBars.isEmpty()) loopBar else songBars[loopBar.mod(songBars.size)]
+
+    /** The first of the loop's bars that plays the whole song's bar [songBar], or null where the loop leaves it out. */
+    fun loopBarOf(songBar: Int): Int? = if (songBars.isEmpty()) songBar else songBars.indexOf(songBar).takeIf { it >= 0 }
 
     /** Whether the loop's bar [loopBar] (round the loop) plays its groove's fills; false where none is known. */
     fun isFillBar(loopBar: Int) = fillBars.isNotEmpty() && fillBars[loopBar.mod(fillBars.size)]
@@ -225,7 +235,14 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         grooves = loopGrooves,
         spans = spansOf(plays, grooveOfSection, accompaniment.bars),
         fillBars = fillBarsOf(sectionOfBarOf(sections, accompaniment.bars)),
+        songBars = if (kept.size == allPlays.size) emptyList() else songBarsOf(allPlays, kept, accompaniment.bars),
     )
+}
+
+/** The bar of the whole song's loop each bar of a loop of the plays [kept] of [allPlays] plays, [loopBars] long. */
+private fun songBarsOf(allPlays: List<SongPlay>, kept: List<Int>, loopBars: Int): List<Int> {
+    val firstBars = allPlays.runningFold(0) { firstBar, play -> firstBar + play.bars.size }
+    return kept.flatMap { index -> firstBars[index] until firstBars[index] + allPlays[index].bars.size }.take(loopBars)
 }
 
 /**

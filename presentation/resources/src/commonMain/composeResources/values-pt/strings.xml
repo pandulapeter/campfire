@@ -1938,6 +1938,10 @@
     <string name="song_details_backing_groove">Estilo: %1$s</string>
     <string name="song_details_backing_groove_choose">Escolher o estilo desta secção</string>
     <string name="backing_groove_heard">Tocando</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Repetir só este estilo</string>
+    <string name="groove_loop_status">Só “%1$s” está tocando</string>
+    <string name="groove_loop_end">Tocar a música inteira</string>
     <string name="shortcut_backing_save">Salvar o estilo</string>
     <string name="shortcut_backing_save_as_new">Salvar o estilo como novo</string>
     <string name="backing_actions">Ações do estilo</string>

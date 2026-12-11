@@ -36,7 +36,10 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   name, or the automatic style's plays where null) plays only the plays heard in it, in song order, then round
   (`playsKeptFor`, tested), the whole song where none of them sounds a chord; a groove no section plays is heard over
   the plays of the section its sheet was opened for (`OnlyGroove.over`, `GrooveOver`, tested), in place of theirs. `BackingPlayer.update(text)` keeps the
-  playing source's pitch, tempo, and limit.
+  playing source's pitch, tempo, and limit. Such a loop names the whole song's bar each of its bars plays
+  (`BackingLoop.songBars`, `songBarOf`, tested), which a page of the whole song lights. The song editor's Visual pane
+  limits its own session only on request (`BackingSession.loopEdited`, `isEditedLooped`, tested: never written, ended by
+  Remove), the loop following the groove edited.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets
   track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing

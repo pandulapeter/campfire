@@ -186,6 +186,11 @@ class BackingPlayer(
         requests.value?.let { update(it.source.copy(text = text)) }
     }
 
+    /** Plays [text] as [update] does, limited to [onlyGroove] instead (null for every play), the pitch and tempo kept. */
+    fun update(text: String, onlyGroove: OnlyGroove?) {
+        requests.value?.let { update(it.source.copy(text = text, onlyGroove = onlyGroove)) }
+    }
+
     fun update(source: BackingSource) {
         if (_isPlaying.value) request(source)
     }

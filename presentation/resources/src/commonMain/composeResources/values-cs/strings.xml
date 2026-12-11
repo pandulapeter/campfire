@@ -1994,6 +1994,10 @@
     <string name="song_details_backing_groove">Styl: %1$s</string>
     <string name="song_details_backing_groove_choose">Vybrat styl této části</string>
     <string name="backing_groove_heard">Hraje</string>
+    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="groove_loop_only">Opakovat jen tento styl</string>
+    <string name="groove_loop_status">Hraje jen „%1$s“</string>
+    <string name="groove_loop_end">Hrát celou píseň</string>
     <string name="shortcut_backing_save">Uložit styl</string>
     <string name="shortcut_backing_save_as_new">Uložit styl jako nový</string>
     <string name="backing_actions">Akce stylu</string>
