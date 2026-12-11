@@ -146,9 +146,9 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   filter. **No number of picks** (Android's setup has one): WidgetKit cannot scroll, so a count past what fits would
   hide picks; each family draws its row capacity (`songRowCapacity`: 3, or 8 on large), in slots of that capacity's
   height, so rows are packed alike in every size. Small has no Shuffle (its title needs the width).
-- Both widgets list songs in `WidgetSongRow` (`WidgetStyle.swift`, a 28 pt cover where the song has one), edge to edge: the
-  widgets turn the content margins off (`contentMarginsDisabled`) and each part puts back the `widgetContentMargins` it
-  needs; a setlist's numbers start at the header's edge, in a column as wide as the list's longest number.
+- Both widgets list songs in `WidgetSongRow` (`WidgetStyle.swift`, a 28 pt cover where the song has one), edge to edge:
+  the widgets turn the content margins off (`contentMarginsDisabled`) and each part puts back the `widgetContentMargins`
+  it needs; a setlist's numbers start at the header's edge, in a column as wide as the list's longest number.
 - Setlist (medium and large like Random picks, small and the Lock Screen's its title and day only): an entry now and at
   each of the week's midnights; the choice is a `SetlistEntity` (`next-gig`, else a setlist's file name) listed from the
   snapshot, a missing one kept until changed. Widgets cannot scroll, so a setlist longer than its rows gets Previous and
