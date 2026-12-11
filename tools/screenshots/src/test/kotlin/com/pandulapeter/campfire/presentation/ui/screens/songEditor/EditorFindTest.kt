@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -20,16 +21,22 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
+import com.pandulapeter.campfire.presentation.resources.song_editor_replace_all
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -50,6 +57,25 @@ internal class EditorFindTest {
     @Test
     fun `Find and replace picked from the menu opens on the word selected in the field`() = runAppTest {
         assertMenuEntryOpensOnSelection(Res.string.song_editor_find_and_replace)
+    }
+
+    @Test
+    fun `on a desktop the Find and replace keys open it on the word selected in the field`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openEditor()
+        val field = onNode(hasSetTextAction() and !hasAnyAncestor(isDialog()))
+        field.performTouchInput { click() }
+        waitForIdle()
+        val start = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.indexOf(SELECTED)
+        field.performTextInputSelection(TextRange(start, start + SELECTED.length))
+        waitForIdle()
+        field.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.R) } }
+        val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(query).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(SELECTED, onNode(query).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        onNode(hasText(string(Res.string.song_editor_replace_all)) and hasAnyAncestor(isDialog())).assertExists()
     }
 
     private fun AppTestScope.assertMenuEntryOpensOnSelection(entry: StringResource) {
