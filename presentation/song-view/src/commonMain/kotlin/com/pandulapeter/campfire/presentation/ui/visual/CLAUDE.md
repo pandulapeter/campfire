@@ -24,6 +24,15 @@ workbench's `VisualSongHost`.
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**
   (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line. A tab written for one
   instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows.
+- **Tabs, `abc` tunes, and `{image}` pictures are drawn under their row** (`VisualDrawnContent`), by song details' own
+  song view (`SongLyrics`, one column, no heading: the row names it), as wide as the row, read only: each run's lines as
+  a small song of their own (an `abc` block's start and end around them, the song's `{title}` above for a tune named
+  the same, `visualDrawnContentsOf`), built in place from the draft when they change, the tune engraved off the main
+  thread. As on song details, for the reader's instrument (`LocalVisualContentDrawing`, the editor's): tabs moved to
+  it, and of tabs and tunes written for several, one after the other, only the ones song details keeps
+  (`ChordProTabs.shownOfGroup`); the others stay rows, named as ever. Nothing is transposed, as nothing on the pane is.
+  LilyPond, SVG, and grids among the words stay rows (the song view shows their source); so does all of it on the
+  Backing screen, which provides no drawing.
 - **Every part moves whole** (handle, long press on its name, or its sheet), the `{tempo}` and `{time}` before it too.
 - **The pane's rhythm is the song view's**: a part's head stands a section's gap (`SECTION_GAP`) below whatever comes
   before it (lines, a grid's bars, a comment, a quiet row) and a header's gap (`HEADER_GAP`) above its content, as

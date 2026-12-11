@@ -267,22 +267,37 @@ public object ChordProTabs {
 
         /** The environments [selectors] see, see [select]. */
         fun shown(selectors: List<String>): Set<Int> = groups.flatMap { group ->
-            val selector = this.selectors[group.first()]
-            when {
-                selector == null -> group
-                selector.endsWith(NEGATION) -> group.takeIf { selector.removeSuffix(NEGATION) !in selectors }.orEmpty()
-                else -> {
-                    val ranks = group.associateWith { selectors.indexOf(this.selectors[it]) }
-                    val best = ranks.values.filter { it >= 0 }.minOrNull()
-                    when {
-                        best != null -> group.filter { ranks[it] == best }
-                        group.any { this.selectors[it] == FALLBACK_SELECTOR } -> group.filter { this.selectors[it] == FALLBACK_SELECTOR }
-                        else -> group.filter { this.selectors[it] == selector }
-                    }
-                }
-            }
+            shownOfGroup(group.map { this.selectors[it] }, selectors).map(group::get)
         }.toSet()
     }
+
+    /**
+     * Which of one group of [select] the reader [selectors] see, by their places in [written], the selectors of the group's
+     * environments in the order written: a group is either one environment with no selector or a negated one, or
+     * environments with selectors written one after the other.
+     */
+    public fun shownOfGroup(written: List<String?>, selectors: List<String>): List<Int> {
+        val selector = written.firstOrNull()
+        return when {
+            selector == null -> written.indices.toList()
+            selector.endsWith(NEGATION) -> written.indices.takeIf { selector.removeSuffix(NEGATION) !in selectors }?.toList().orEmpty()
+            else -> {
+                val ranks = written.map { selectors.indexOf(it) }
+                val best = ranks.filter { it >= 0 }.minOrNull()
+                when {
+                    best != null -> written.indices.filter { ranks[it] == best }
+                    FALLBACK_SELECTOR in written -> written.indices.filter { written[it] == FALLBACK_SELECTOR }
+                    else -> written.indices.filter { written[it] == selector }
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether a selector written on a tab or a delegated environment's start line is negated (`guitar!`), which keeps it
+     * out of any group of [select].
+     */
+    public fun isNegated(selector: String): Boolean = selector.endsWith(NEGATION)
 
     /**
      * The lines of an empty staff of one bar for [strings] (as [TabTuning.strings] holds them, the bottom string first),

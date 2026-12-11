@@ -1,0 +1,70 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class VisualDrawnContentsTest {
+
+    @Test
+    fun `a tab is drawn from its own lines under the song’s title`() {
+        val text = "{title: Song}\n\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n"
+        assertEquals("{title: Song}\n{start_of_tab}\ne|--0--|\n{end_of_tab}", textsOf(text, selectors = null).single())
+    }
+
+    @Test
+    fun `a tune of an abc block is drawn inside its block’s start and end lines`() {
+        val text = "{start_of_abc-piano}\nX:1\nK:G\n{end_of_abc}\n"
+        assertEquals("{start_of_abc-piano}\nX:1\nK:G\n{end_of_abc}", textsOf(text, selectors = null, title = null).single())
+    }
+
+    @Test
+    fun `of tabs written for instruments one after the other only the reader’s is drawn`() {
+        val text = "{start_of_tab-guitar}\ne|--0--|\n{end_of_tab}\n\n{start_of_tab-ukulele}\nA|--0--|\n{end_of_tab}\n"
+        assertEquals(listOf("{start_of_tab-ukulele}\nA|--0--|\n{end_of_tab}"), textsOf(text, selectors = listOf("ukulele"), title = null))
+        assertEquals(2, textsOf(text, selectors = null, title = null).size)
+    }
+
+    @Test
+    fun `tabs with words between them are not one group`() {
+        val text = "{start_of_tab-guitar}\ne|--0--|\n{end_of_tab}\n\nSome words\n\n{start_of_tab-ukulele}\nA|--0--|\n{end_of_tab}\n"
+        assertEquals(2, textsOf(text, selectors = listOf("ukulele"), title = null).size)
+    }
+
+    @Test
+    fun `a tab for everybody but the reader’s instrument is not drawn`() {
+        val text = "{start_of_tab-guitar!}\nA|--0--|\n{end_of_tab}\n"
+        assertEquals(emptyList(), textsOf(text, selectors = listOf("guitar"), title = null))
+    }
+
+    @Test
+    fun `a picture is drawn from its line and LilyPond is not drawn`() {
+        val text = "{start_of_verse}\nWords\n{image: src=\"cover.png\"}\n{end_of_verse}\n\n{start_of_ly}\n\\relative { c' }\n{end_of_ly}\n"
+        assertEquals(listOf("{image: src=\"cover.png\"}"), textsOf(text, selectors = null, title = null))
+    }
+
+    @Test
+    fun `a grid among the words is not drawn`() {
+        val text = "{start_of_verse}\n{start_of_grid}\n| G . |\n{end_of_grid}\nWords\n{end_of_verse}\n"
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val grid = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>().single()
+        assertNull(visualDrawnContentsOf(text, blocks, title = null, selectors = null).textOf(grid))
+    }
+
+    private fun textsOf(text: String, selectors: List<String>?, title: String? = "Song"): List<String> {
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val drawn = visualDrawnContentsOf(text, blocks, title, selectors)
+        return blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>().mapNotNull(drawn::textOf)
+    }
+}

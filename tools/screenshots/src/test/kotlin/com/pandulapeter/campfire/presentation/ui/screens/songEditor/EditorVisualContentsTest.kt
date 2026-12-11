@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -63,8 +64,8 @@ import kotlin.test.assertTrue
 
 /**
  * What a song holds besides its lines, on the editor's Visual pane: a comment drawn where it stands, changed or taken
- * out through its sheet, and added under a line typed into (Note); a tab and sheet music shown as a row whose Edit on
- * Text takes the caret to them on the Text pane; a recall and an unnamed paragraph titled as what they are.
+ * out through its sheet, and added under a line typed into (Note); a tab and sheet music drawn under a row whose Edit on
+ * Text takes the caret to them on the Text pane, of tabs for several instruments only the reader's; a recall and an unnamed paragraph titled as what they are.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualContentsTest {
@@ -109,9 +110,12 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
-    fun `a tab shows a row whose Edit on Text puts the caret at it on the Text pane`() = runContentsTest {
+    fun `a tab and a tune are drawn under rows whose Edit on Text puts the caret at them on the Text pane`() = runContentsTest {
         assertDrawn(hasText(string(Res.string.song_editor_section_tab)))
         assertDrawn(hasText(string(Res.string.song_editor_section_abc)))
+        assertDrawn(hasContentDescription(TAB_LINE))
+        // An engraved tune is read as its title and chords; its text, drawn until then, as its ABC lines.
+        assertDrawn(SemanticsMatcher("an engraved tune") { node -> node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith(TUNE) } })
         val edit = hasText(string(Res.string.visual_edit_on_text)) and hasClickAction() and !inSheet
         onAllNodes(edit)[0].performScrollTo()
         onAllNodes(edit)[0].performClick()
@@ -127,6 +131,9 @@ internal class EditorVisualContentsTest {
         listOf(Res.string.instrument_guitar, Res.string.instrument_ukulele, Res.string.instrument_mandolin, Res.string.instrument_banjo, Res.string.instrument_bass).forEach {
             assertDrawn(hasText(string(Res.string.visual_content_tab_for, string(it))))
         }
+        // The group is the guitar player's, as on song details: their tab is drawn, the others stay rows.
+        assertDrawn(hasContentDescription(INSTRUMENT_TAB_LINE))
+        assertEquals(1, onAllNodes(hasContentDescription(INSTRUMENT_TAB_LINE)).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -181,15 +188,18 @@ internal class EditorVisualContentsTest {
         const val SONG_PATH = "songs/campfire_tests-editor_visual_contents.cho"
         const val VERSE_LINE = "[G]Paper boat on the river"
         const val COMMENT = "Softly"
+        const val TUNE = "Little tune"
+        const val TAB_LINE = "e|--0--2--3--|"
+        const val INSTRUMENT_TAB_LINE = "G|--0--2--|"
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_verse}\n$VERSE_LINE\n{ci: $COMMENT}\n[C]Drifting down\n{end_of_verse}\n\n" +
             "{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n\n" +
-            "{start_of_tab}\ne|--0--2--3--|\n{end_of_tab}\n\n" +
+            "{start_of_tab}\n$TAB_LINE\n{end_of_tab}\n\n" +
             "{chorus}\n\n" +
             "Just some words\nwith no section\n\n" +
-            "{start_of_abc}\nX:1\nK:G\nGABc|\n{end_of_abc}\n"
+            "{start_of_abc}\nX:1\nT:$TUNE\nM:4/4\nL:1/4\nK:G\n\"G\"GABc|\"D\"d2B2|\n{end_of_abc}\n"
         val TABS_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
-            listOf("guitar", "ukulele", "mandolin", "banjo", "bass").joinToString("") { "{start_of_tab-$it: Picking pattern}\nG|--0--2--|\n{end_of_tab}\n\n" }
+            listOf("guitar", "ukulele", "mandolin", "banjo", "bass").joinToString("") { "{start_of_tab-$it: Picking pattern}\n$INSTRUMENT_TAB_LINE\n{end_of_tab}\n\n" }
         val SUNG_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_grid: Verse 1}\n{x_campfire_hidden}\n| G . . . | C . . . |\n{end_of_grid}\n\n" +
             "{start_of_verse: Verse 1}\n{x_campfire_over: Verse 1}\n{x_campfire_style: folk}\n$VERSE_LINE\n[C]Drifting down\n{end_of_verse}\n"

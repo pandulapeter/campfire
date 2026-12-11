@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -32,9 +33,10 @@ import com.pandulapeter.campfire.presentation.ui.chart.PART_HEAD_MAX_WIDTH
 /**
  * One quiet row standing where the song holds something the Visual pane draws but does not edit (a tab, sheet music, a
  * picture, a grid among the words, a recall): its [icon] where the app has one for it, its [name], and Edit on Text,
- * which takes the editor to that place in the text ([LocalEditOnText], at the written line [line]). It shows nothing of
- * the content itself; it is there so that what a part's Remove or Duplicate takes is seen. As wide as a part's head at
- * most, so that its button stays by its name in a wide window.
+ * which takes the editor to that place in the text ([LocalEditOnText], at the written line [line]), so that what a part's
+ * Remove or Duplicate takes is seen. The row is as wide as a part's head at most, so that its button stays by its name in
+ * a wide window. A tab, a tune, or a picture is drawn under it, as wide as the row ([VisualDrawnContent], from [drawn],
+ * its lines as [LocalVisualContentDrawing] reads them); anything else shows nothing of itself.
  */
 @Composable
 internal fun VisualOtherContent(
@@ -43,8 +45,22 @@ internal fun VisualOtherContent(
     name: String,
     line: Int,
     breadcrumb: String,
+    drawn: String? = null,
+) = Column(modifier = modifier.fillMaxWidth()) {
+    OtherContentRow(icon = icon, name = name, line = line, breadcrumb = breadcrumb)
+    val drawing = LocalVisualContentDrawing.current
+    if (drawn != null && drawing != null) VisualDrawnContent(drawing = drawing, text = drawn)
+}
+
+/** The row's own line: its icon, its name, and Edit on Text. */
+@Composable
+private fun OtherContentRow(
+    icon: Painter?,
+    name: String,
+    line: Int,
+    breadcrumb: String,
 ) = Row(
-    modifier = modifier.widthIn(max = PART_HEAD_MAX_WIDTH).fillMaxWidth().heightIn(min = 48.dp),
+    modifier = Modifier.widthIn(max = PART_HEAD_MAX_WIDTH).fillMaxWidth().heightIn(min = 48.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant

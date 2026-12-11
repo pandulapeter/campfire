@@ -27,6 +27,20 @@ import kotlin.test.assertTrue
 class ChordProTabsTest {
 
     @Test
+    fun `of a group the reader sees theirs else the guitar’s else the first one’s instrument`() {
+        assertEquals(listOf(1), ChordProTabs.shownOfGroup(listOf("guitar", "ukulele"), listOf("ukulele", "guitar")))
+        assertEquals(listOf(0, 2), ChordProTabs.shownOfGroup(listOf("guitar", "ukulele", "guitar"), listOf("piano")))
+        assertEquals(listOf(0), ChordProTabs.shownOfGroup(listOf("mandolin", "ukulele"), listOf("piano")))
+    }
+
+    @Test
+    fun `a negated selector hides its tab from that instrument alone and none hides nothing`() {
+        assertEquals(emptyList(), ChordProTabs.shownOfGroup(listOf("guitar!"), listOf("guitar")))
+        assertEquals(listOf(0), ChordProTabs.shownOfGroup(listOf("guitar!"), listOf("ukulele")))
+        assertEquals(listOf(0), ChordProTabs.shownOfGroup(listOf(null), listOf("ukulele")))
+    }
+
+    @Test
     fun `a tab written a half step down is moved a fret down and renamed for a guitar in standard tuning`() {
         val song = tab(
             "Eb|-----------------|",

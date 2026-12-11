@@ -52,6 +52,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsPageScrolling
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualDrawnContents
+import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualDrawnContents
 import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
@@ -176,6 +178,7 @@ internal fun VisualSongHost(
         LocalPartJumps provides jumps,
         LocalPickedChordPlace provides pickedPlace,
         LocalIsPageScrolling provides isPageScrolling,
+        LocalVisualDrawnContents provides rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title),
     ) {
         VisualSong(
             modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),

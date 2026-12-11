@@ -225,7 +225,10 @@ private fun VisualLyricPartContent(
     }
 }
 
-/** What a part holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]). */
+/**
+ * What a part holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]), a
+ * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]).
+ */
 @Composable
 private fun PartContent(content: SongBlockContent, notation: ChordNotation, actions: VisualSongActions) {
     when (content) {
@@ -236,6 +239,7 @@ private fun PartContent(content: SongBlockContent, notation: ChordNotation, acti
             name = otherContentNameOf(content),
             line = content.line,
             breadcrumb = content.kind.name.lowercase(),
+            drawn = LocalVisualDrawnContents.current?.textOf(content),
         )
     }
 }

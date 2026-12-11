@@ -97,6 +97,26 @@ class SongLyricsModel(
         joinedTimings = joinedTimings,
         backingPlays = backingPlays,
     )
+
+    /**
+     * This model with no section headed, for a piece of a song drawn under a name of its own (the editor's Visual pane's
+     * tabs and tunes): a section nothing but tablature or notation is then headed by nothing, as no fold toggle is offered.
+     */
+    fun withoutHeaders() = SongLyricsModel(
+        song = song,
+        sections = sections.map { if (it is RenderSection.Lines) it.copy(header = null) else it },
+        isCut = isCut,
+        shouldShowChords = shouldShowChords,
+        notation = notation,
+        chords = chords,
+        chordTuning = chordTuning,
+        hasChords = hasChords,
+        scaleGroups = scaleGroups,
+        notationChords = notationChords,
+        capoNaming = capoNaming,
+        joinedTimings = joinedTimings,
+        backingPlays = backingPlays,
+    )
 }
 
 /**

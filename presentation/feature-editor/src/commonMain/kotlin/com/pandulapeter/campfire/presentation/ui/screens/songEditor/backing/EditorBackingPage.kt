@@ -36,6 +36,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
 import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualContentDrawing
+import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualContentDrawing
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
 import com.pandulapeter.campfire.presentation.ui.workbench.addedBackingLabelsOf
@@ -51,7 +53,8 @@ import kotlinx.coroutines.flow.first
  * as a library style; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
  * through the controller while it is shown, and the backing plays on in the other panes ([FollowFieldAndStopWithEditor]). A line typed into hands the focus
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
- * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
+ * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's), its tabs,
+ * tunes, and pictures drawn for the reader ([LocalVisualContentDrawing]).
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no style,
  * nothing of the chart's backing, no Add backing offered, and no keys handed to the controller, so
@@ -77,9 +80,11 @@ internal fun EditorBackingPage(
     val editOnText = remember(session, text, onEditOnText) {
         { line: Int -> onEditOnText(fieldLineOf(draft = session.draft.current.orEmpty(), field = text.value, line = line)) }
     }
+    val preferences by userPreferences.collectAsStateWithLifecycle()
     CompositionLocalProvider(
         LocalTypingEndFocus provides backing.typingEndFocus,
         LocalEditOnText provides editOnText,
+        LocalVisualContentDrawing provides rememberVisualContentDrawing(backing.field.songRenderer, preferences),
         LocalSongStyleOpener provides backing.takeIf { isBackingShown },
     ) {
         BackingWorkbench(

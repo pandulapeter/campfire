@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProField.replaceChanged
 internal class EditorBackingField(
     private val textFieldState: TextFieldState,
     private val summaryCache: ChordProSummaryCache,
-    private val songRenderer: SongRenderer,
+    val songRenderer: SongRenderer,
     private val notation: UserPreferences.Notation,
     private val builtIns: List<Pair<String, BackingStyle>>,
 ) : BackingDraftField {
