@@ -7,8 +7,6 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-
-
 # :presentation — ui/instrument
 
 One instrument for the whole app, with a tuning per instrument. This package is the one place joining `:data:model`'s
@@ -23,12 +21,12 @@ tuning's strings directly (every stringed instrument, not only the five with sha
   the dock's controls' height, outline, and corners, stacked (`isStacked`: the tuning under the instrument, a line
   between them) beside the diagrams, and starts or ends in the tuner (`control`, `isControlAtStart`, in the same
   container, `InstrumentPillOverControl`: the halves fill the whole pill, their presses and ripples running under the
-  tuner to its edge, the names kept clear of it, the tuner standing over them and taking its own presses, read after them). A
-  pill stretched wider than its names gives the rest to its halves, never empty room. Its names shrink to
+  tuner to its edge, the names kept clear of it, the tuner standing over them and taking its own presses, read after
+  them). A pill stretched wider than its names gives the rest to its halves, never empty room. Its names shrink to
   `minFontSize` (the dock's 11 sp) before they are cut short, and keep `halfPadding` from the halves' sides (less in the
-  dock), and no rounded end's room from a `control`. In song details' dock, Tuner, Chords, Scales, onboarding,
-  and the Preferences' Chords page; never in song details' Playing sheet or tuner sheet.
-  A swap between two tools carries the pill (and between Chords and Scales the capo) over as one (`ui/chrome`).
+  dock), and no rounded end's room from a `control`. In song details' dock, Tuner, Chords, Scales, onboarding, and the
+  Preferences' Chords page; never in song details' Playing sheet or tuner sheet. A swap between two tools carries the
+  pill (and between Chords and Scales the capo) over as one (`ui/chrome`).
 - The Chords and Scales tabs end the line with the Preferences button (`endAction`), outside the line's own layout, so
   the pill and the capo share what it leaves and the button stays on the pill's line.
 - Other is what the tuner reads every note for, so the Tuner leaves its Strings / Chromatic toggle out for it.
