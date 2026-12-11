@@ -14,11 +14,8 @@ Three independent preferences: `themeColor` (palette), `backgroundWarmth` (sepia
 
 ## Sepia (`BackgroundWarmth.kt`)
 
-- One transform of every palette: neutrals (backgrounds, surfaces, and the text, outlines, and inverse surfaces on them)
-  move in CIELAB towards paper yellow at their own L*; the light half is first dimmed by one factor on every role's `Y +
-  0.05` (down to 0.86, since near-white sRGB holds almost no chroma).
-- **No warmth step changes any WCAG contrast** of the scheme, second accent included (tested pair by pair). Out-of-gamut
-  colors lose chroma, not lightness.
+- One transform of every palette (how, in the file's KDocs). **No warmth step changes any WCAG contrast** of the scheme,
+  second accent included (tested pair by pair): out-of-gamut colors lose chroma, never lightness.
 - `mapColors` must name every `ColorScheme` role: a `desktopTest` finds roles by reflection, so a role a Material update
   adds fails the build until handled.
 
