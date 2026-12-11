@@ -74,11 +74,11 @@
   which wins; where it reads no title and the page is one song, the crop is converted again without them and guessing no
   title (which could then only be a lyric), and their `PageTitle` reading is `SongEntry.pageTitle` / `pageArtist`, which
   the editor suggests ahead of the share's subject. A cropped page that is one song carries the whole page's conversion
-  (`SongEntry.wholePageText`) for the editor. No readable text is `unreadableDocumentFileNames`, not unsupported. A PDF
-  or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the converter
-  crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page. All
-  incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in the
-  library.
+  (`SongEntry.wholePageText`) for the editor. No readable text is `unreadableDocumentFileNames`, not unsupported.
+- A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
+  converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
+- All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in
+  the library.
 - **Grooves** (`.groove`, a library backup's `grooves/`): planned by `GroovePlanner`, by the style they hold (read as
   the Backing screen reads it): one the library or an earlier groove of the batch holds is identical, a name the library
   gives another style a conflict, raised once per library file (a later groove wanting it is numbered). A file holding
