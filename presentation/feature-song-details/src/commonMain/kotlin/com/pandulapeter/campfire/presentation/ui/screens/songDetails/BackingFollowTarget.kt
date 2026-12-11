@@ -20,7 +20,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongRows
  *
  * In pages, the line is read once it is whole on the screen less what [window] covers, and the page turns to the stop
  * holding it ([SongRows.stepOffsets]: a row, a section, or a strip's column) as a pedal would, or, in a stop taller than
- * the screen, to the line itself under the top edge's fade. In one column ([isContinuous]), a line is read anywhere from
+ * the screen, to the line itself under the top edge's fade. A strip turned by column ([SongRows.isAcross]) moves on the
+ * moment the backing leaves a column, though the next is in view already: the column played (dimmed now) leaves, and the
+ * one heard becomes the first on the screen, so the columns after it come into view while it plays. In one column ([isContinuous]), a line is read anywhere from
  * under the top edge's fade down to three quarters of the screen, and is brought a third of the way down: the eye reads
  * ahead of the line played, and the song moves in calm steps a few lines apart, not a little at every bar.
  */
@@ -38,6 +40,11 @@ internal fun backingFollowTargetOf(
         val isRead = played.start >= scroll + window.top && played.end <= scroll + viewport * READ_UNTIL_QUARTERS / 4
         if (isRead) return null
         played.start - viewport / 3
+    } else if (rows.isAcross) {
+        val stop = rows.stepOffsets.lastOrNull { it <= played.start }?.coerceAtLeast(0) ?: 0
+        // The strip's end clamps its last stops, so a column already in view there is never turned back to.
+        if (stop < scroll && played.start >= scroll) return null
+        stop
     } else {
         val top = scroll + minOf(window.top, rows.scrolledIntoRow(scroll).coerceAtLeast(0))
         val readable = viewport - window.bottom - window.sides

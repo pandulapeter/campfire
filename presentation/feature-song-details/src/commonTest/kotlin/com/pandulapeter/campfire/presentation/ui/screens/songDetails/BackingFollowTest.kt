@@ -77,6 +77,17 @@ internal class BackingFollowTest {
     }
 
     @Test
+    fun `in a strip the column heard moves to the screen’s start once the one before it is played`() {
+        val rows = SongRows(restingOffsets = listOf(0, 300, 600), stepOffsets = listOf(0, 300, 600), isSteppedByRow = true, isAcross = true)
+        assertNull(paged(line(100), scroll = 0, rows = rows))
+        assertEquals(300, paged(line(320), scroll = 0, rows = rows))
+        assertNull(paged(line(320), scroll = 300, rows = rows))
+        assertEquals(500, paged(line(650), scroll = 300, rows = rows, maxValue = 500))
+        assertNull(paged(line(520), scroll = 500, rows = rows, maxValue = 500))
+        assertEquals(0, paged(line(100), scroll = 300, rows = rows))
+    }
+
+    @Test
     fun `in one column a line in the reading band moves nothing`() {
         assertNull(continuous(line(100), scroll = 0))
         assertNull(continuous(line(410), scroll = 0))
