@@ -23,7 +23,8 @@ import kotlin.time.Duration.Companion.minutes
  *
  * The seeds run on one thread with no virtual delays but the providers' own, so the whole list is CPU time against
  * `runTest`'s wall-clock timeout; a few seconds on a developer machine is more than its default minute on a busy
- * two-core CI runner.
+ * two-core CI runner, and the iOS simulator's debug binary is slower still. So the seeds are split over three tests,
+ * each with a timeout of its own, which leaves every platform the margin for a slow runner without dropping a seed.
  */
 abstract class SyncSimulationTest {
 
@@ -37,13 +38,25 @@ abstract class SyncSimulationTest {
     internal abstract fun TestScope.cloudOf(seed: Int): TestCloud
 
     @Test
-    fun `random edits and runs on several devices never lose a saved version and settle on one library`() =
-        runTest(timeout = 10.minutes) {
-            ((1..seeds) + pinnedSeeds).forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed)).run(this) }
-        }
+    fun `random edits and runs on several devices never lose a saved version and settle on one library over the first third of the seeds`() =
+        simulate(part = 0)
+
+    @Test
+    fun `random edits and runs on several devices never lose a saved version and settle on one library over the second third of the seeds`() =
+        simulate(part = 1)
+
+    @Test
+    fun `random edits and runs on several devices never lose a saved version and settle on one library over the last third and the pinned seeds`() =
+        simulate(part = 2)
+
+    private fun simulate(part: Int) = runTest(timeout = 10.minutes) {
+        val partSeeds = (1..seeds).chunked((seeds + PARTS - 1) / PARTS)[part] + if (part == PARTS - 1) pinnedSeeds else emptyList()
+        partSeeds.forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed)).run(this) }
+    }
 
     private companion object {
         const val STEPS = 60
+        const val PARTS = 3
     }
 }
 
@@ -62,8 +75,8 @@ class FakeProviderSyncSimulationTest : SyncSimulationTest() {
 
 /**
  * Google Drive's real provider on the in-memory Drive, logging nothing, as the simulation's devices do, Drive's own
- * lags drawn from the seed. A seed costs about three of the fake provider's, so it takes a third of the seeds: at a
- * thousand, the iOS simulator's debug binary ran past the ten minutes on CI.
+ * lags drawn from the seed. A seed costs about three of the fake provider's, so it takes a third of the seeds, keeping
+ * the iOS simulator's share of CI time in line with the fake provider's.
  */
 class GoogleDriveSyncSimulationTest : SyncSimulationTest() {
 
