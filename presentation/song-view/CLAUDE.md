@@ -11,11 +11,10 @@
 
 A song drawn, on screen and on paper: the song view and its grid, pages, and strip (`ui/songView`), its layout
 (`ui/songLayout`), staff notation (`ui/notation`), the PDF (`ui/print`), the ChordPro text field and its highlighting
-(`ui/chordProField`), the Shortcuts rows over it (`ui/chordProToolbar`) and its find and replace (`ui/chordProSearch`), a chord chart's controls (`ui/chart`, the chord lane and its sheets), the song editor's Visual pane's song drawn and
-edited in place (`ui/visual`), the workbench the Backing
-screen, the song editor's Visual pane, and a song's groove sheet share (`ui/workbench`: the step grid, the tempo,
-and the chart part), the groove picker and the pill every groove is changed by (`ui/groovePicker`), a song's backing played from its page
-(song details and the editor's Preview) and the sheets its grooves are picked and edited in from the editor's Visual pane
-(`ui/songBacking`), and what
-every screen shares (the `ui/screens` package itself, which draws the Preferences pill). The highest shared module:
-every feature depends on it, and through it on the rest. Each package's rules are in its own `CLAUDE.md`.
+(`ui/chordProField`), the Shortcuts rows over it (`ui/chordProToolbar`) and its find and replace (`ui/chordProSearch`),
+a chord chart's controls (`ui/chart`, the chord lane and its sheets), the song editor's Visual pane's song drawn and
+edited in place (`ui/visual`), the workbench the Backing screen, the Visual pane, and a song's groove sheet share
+(`ui/workbench`: the step grid, the tempo, and the chart part), the groove picker and the pill every groove is changed by
+(`ui/groovePicker`), a song's backing played from its page and the sheets its grooves are picked and edited in
+(`ui/songBacking`), and what every screen shares (`ui/screens`, which draws the Preferences pill). The highest shared
+module: every feature depends on it, and through it on the rest. Each package's rules are in its own `CLAUDE.md`.

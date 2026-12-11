@@ -54,11 +54,12 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   column; other lines from the column each word starts at, moved right only where it would touch the word before.
   Preformatted runs stay monospaced. A line of chord names in a tab run is drawn as the page's chords.
 - **Grids are drawn as bars** (`songLayout/GridBars.kt` reads them from `:libs:chordpro`'s `ChordProGridBars`, the
-  bars a backing plays too, and `GridBarLayout` places them for the screen and the PDF alike): a box per bar, a chord's part as wide as its beats or its name, `%` and `%%` kept as signs (a file
-  writing one means it), an empty bar the run's most common length. Bars stand in the run's columns, and a run too wide
-  breaks every line after the same bar; a row starts with a whole box. Chords in the page's chord style and names,
-  colours from the scheme. Read aloud as chords and beats (`gridLineDescription`), never bar characters.
-  A drawn bar is the heard one with the same grid environment, line, and bar index (`:libs:chordpro`'s `grid/`).
+  bars a backing plays too, and `GridBarLayout` places them for the screen and the PDF alike): a box per bar, a chord's
+  part as wide as its beats or its name, `%` and `%%` kept as signs (a file writing one means it), an empty bar the
+  run's most common length. Bars stand in the run's columns, and a run too wide breaks every line after the same bar; a
+  row starts with a whole box. Chords in the page's chord style and names, colours from the scheme. Read aloud as chords
+  and beats (`gridLineDescription`), never bar characters. A drawn bar is the heard one with the same grid environment,
+  line, and bar index (`:libs:chordpro`'s `grid/`).
 - A paragraph holding only one tab or grid run is headed "Tab" / "Grid" (screen and PDF).
 - **A grid's backing** (song details and the editor's Preview, `LocalGridBacking`): a grid heading that plays a chord
   has a play chip after it, as tall as the heading (`GridBackingControls`, read only mode naming an unlabelled grid
@@ -66,17 +67,18 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   it, `GridBacking.onGrooveSelected`), and the bar heard is lit, read only by the line's drawing (`GridBarProgress`):
   a faint box, the track, filled from its left edge like a progress bar (music is LTR) through its chords by their
   beats, gliding through each beat by its tempo and held at the beat's end until the next is heard (`gridBarFillEndOf`).
-  A lone unnamed grid row among lyrics has no heading of its own (it would add a line per sung line): the section's
-  heading plays it, its pill or its card's title, so a verse charted a row over each line plays as one verse; a lyric section sung over a grid is headed so too
-  (`headedBackingPlace`, a `BackingPlace`). A section of nothing but grids, two or more of them played, heads each with
-  a row of its own (`headedGrids`, `HeadedGridLines`): its label, else the section's name and its place ("Intro 1"), and
-  its play chip; the rows fold with the section, and come only with a backing. Its heading then keeps play alone, and only
-  while folded (from its first grid). The chips are alike beside every
-  heading; a card's title row is as tall as them (`backingChipHeight`) with or without them, its padding the less, so they never change what the song measures.
-  Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, a chorus card's
-  title row, or a grid's heading fills from its start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be
-  followed; empty while another plays, it glides as the lit bar's own fill does: through each beat by its tempo, held
-  at the beat's end until the next is heard, so a tempo change is never glided past.
+- **Where a backing's play chip stands**: a lone unnamed grid row among lyrics has no heading of its own (it would add a
+  line per sung line): the section's heading plays it, its pill or its card's title, so a verse charted a row over each
+  line plays as one verse; a lyric section sung over a grid is headed so too (`headedBackingPlace`, a `BackingPlace`).
+  A section of nothing but grids, two or more of them played, heads each with a row of its own (`headedGrids`,
+  `HeadedGridLines`): its label, else the section's name and its place ("Intro 1"), and its play chip; the rows fold
+  with the section, and come only with a backing. Its heading then keeps play alone, and only while folded (from its
+  first grid). The chips are alike beside every heading; a card's title row is as tall as them (`backingChipHeight`)
+  with or without them, its padding the less, so they never change what the song measures.
+- Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, a chorus
+  card's title row, or a grid's heading fills from its start edge with the bars of its play heard (`sectionProgress`,
+  `GridBacking.progressOf`), so a folded one can be followed; empty while another plays, it glides as the lit bar's own
+  fill does, so a tempo change is never glided past.
 - **What the backing has played is dimmed** while it plays (`SongPlayOrder`, `PlayedDimming`): a grid line once the loop
   is past its last bar, a line sung over a grid once its play is over or a later line is followed, a chunk whose every
   played line is (its heading with it), each faded and read only by its layer. By the loop's order, not the page's: a
@@ -90,14 +92,13 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   moves one crossfade at a time, what is heard meanwhile conflated into the last. The editor's Visual pane follows it
   the same way (`ui/visual`), its parts' order of play built of its own blocks (`SongPlayOrder`'s maps).
 - **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
-  `GridBarLight`; `GridBacking.heardSung`), and the words sung to it are drawn in its colour over the same light, which reads on any theme where the colour
-  alone may not (`SungWordsLight`, from it
-  to the next chord heard, a line's words before its first chord the chord's before; in lyrics-only display too, where
-  they are all that is lit), crossfading with the chord; none where the section's chords do not match its grid's. A
-  line is named
-  as the backing names it (`model.SungLine`). The rows say where each grid line (`SongRows.gridLines`, a recalled
-  chorus's first place) and each sung line is drawn (`sungLines`, every play's place), so the page follows the line
-  heard (`BackingHeardLine`, `SongRows.pieceOf`).
+  `GridBarLight`; `GridBacking.heardSung`), and the words sung to it are drawn in its colour over the same light, which
+  reads on any theme where the colour alone may not (`SungWordsLight`, from it to the next chord heard, a line's words
+  before its first chord the chord's before; in lyrics-only display too, where they are all that is lit), crossfading
+  with the chord; none where the section's chords do not match its grid's. A line is named as the backing names it
+  (`model.SungLine`). The rows say where each grid line (`SongRows.gridLines`, a recalled chorus's first place) and each
+  sung line is drawn (`sungLines`, every play's place), so the page follows the line heard (`BackingHeardLine`,
+  `SongRows.pieceOf`).
 - **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the preview, the PDF), and a section of
   nothing else goes with its heading; the backing reads it from the song as built.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is placed
@@ -125,7 +126,7 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 
 - Every section with a header folds, and every tab or grid run in one but a lone unnamed grid row. Saved per song in
   `UserPreferences.foldedSections`, the reader's: never in a setlist, an export, or sync; a rename carries it.
-  Performance mode folds nothing and offers no toggle, keeping what was saved (`presentation/CLAUDE.md`).
+  Performance mode folds nothing (`presentation/CLAUDE.md`).
 - A plain paragraph, and the rest of a section a chorus recall cut, get a chevron-only pill, named for screen readers by
   its first lyric. The preview folds nothing but draws that pill, so it lays out like details. A chorus has no pill and
   folds from its whole title row.
@@ -133,7 +134,8 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   between; on song details the header keeps that tap, so it never steps the song (everywhere else on the song does).
   Where there is no toggle (performance mode, read only mode) the header takes nothing and steps like the rest.
   Buttons inside the song (a missing picture's, the part picker, the cut-song notice) keep their taps; chord names in
-  the lyrics have no gesture here (the editor's Visual pane reads where they were drawn, `LyricLinePlacement`). Breadcrumbs (kinds only): `Fold: …`, and `Picture: …`.
+  the lyrics have no gesture here (the editor's Visual pane reads where they were drawn, `LyricLinePlacement`).
+  Breadcrumbs (kinds only): `Fold: …` and `Picture: …`.
 - A fold re-measures only its section, and is staged (`FoldStage`): a fold fades its body out in place first and is
   saved only then (its chevron turns at once), so the page closes the gap with nothing fading; an unfold is saved at
   once and its body fades in once the page has mostly made room (`fadingIn`'s delay). Only opacity is animated: a
