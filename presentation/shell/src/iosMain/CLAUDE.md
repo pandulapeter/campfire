@@ -8,7 +8,7 @@
  * https://mozilla.org/MPL/2.0/.
 -->
 
-# :presentation — iosMain
+# :presentation:shell — iosMain
 
 - UIKit view controllers stay in `:app:ios`; the share extension's `InboxShare`s are each completed as taken once their
   import has settled.

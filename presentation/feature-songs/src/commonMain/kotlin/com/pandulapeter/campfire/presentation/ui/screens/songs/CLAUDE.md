@@ -18,17 +18,18 @@ The songs screen.
   group loses its header too and keeps the divider.
 - **The top left card in sight stays where it is on screen** as the search opens and closes; closing unscrolled over the
   same songs puts it back where it was, a trip to another tab meanwhile included (the opening is held in `SongListState`
-  beside the scroll position). A random pick there gives way to the first card after the picks. Cards coming
-  into sight or pushed out of it past the screen's edges travel with their neighbours, as in a list really scrolled, all
-  those past one edge as far as the farthest of them (`farthestShift`), so none runs into another; the ones pushed out are drawn from what they last drew (`AnchorSnapshots`), since the grid no longer has them. A header
-  coming back between cards travels with the card after it, fading in.
+  beside the scroll position). A random pick there gives way to the first card after the picks. Cards coming into sight
+  or pushed out of it past the screen's edges travel with their neighbours, as in a list really scrolled, all those past
+  one edge as far as the farthest of them (`farthestShift`), so none runs into another; the ones pushed out are drawn
+  from what they last drew (`AnchorSnapshots`), since the grid no longer has them. A header coming back between cards
+  travels with the card after it, fading in.
 
 ## Random picks
 
-- Over `RANDOM_PICKS_MIN_SONGS` songs (after the filters), both sorts are led by five random ones, as copies with keys of
-  their own, then a divider. Gone while a search is open; in selection mode they follow the Selection group, which takes
-  no songs out of them. Drawn only from a library read whole,
-  never from a first read's partial batches, which would swap them under the reader; the launch screen waits meanwhile.
+- Over `RANDOM_PICKS_MIN_SONGS` songs (after the filters), both sorts are led by five random ones, as copies with keys
+  of their own, then a divider. Gone while a search is open; in selection mode they follow the Selection group, which
+  takes no songs out of them. Drawn only from a library read whole, never from a first read's partial batches, which
+  would swap them under the reader; the launch screen waits meanwhile.
 - The seed is device-local, never synced: stored with its draw time in the preferences (`randomPicksSeed`), so a launch
   within the hour shows the same picks, and in a restored process's saved state with the stop time, so its first start
   is judged as a return. New picks once an hour has gone by on the wall clock, taken only as the screen is opened (the
@@ -72,8 +73,8 @@ The songs screen.
   then exported.
 - Cards show a crossfaded box in place of star and menu; a screen reader hears one checkbox. A tag or language tapped
   under a song still filters.
-- **Ticked songs lead the list** (as in Choose songs), the random picks after them, under a counting header ("✓" on the fast scroller), always
-  followed by a divider, counted as an item by the indices.
+- **Ticked songs lead the list** (as in Choose songs), the random picks after them, under a counting header ("✓" on the
+  fast scroller), always followed by a divider, counted as an item by the indices.
   - At a refresh (a change of search, sort, or filter, or Select all), ticked songs lead in list order, taken out of
     their sections (an emptied section goes).
   - A tick since then joins the end of the group **as a copy** (its own item key) while the tapped card stays put; an

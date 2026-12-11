@@ -22,7 +22,7 @@ Both sheets only fill the form's draft; Save is the only write.
 - A tile whose thumbnail fails is dropped (that is how a cover-less release group is found out); if any dropped tile
   was unreachable and none is left, the search fails with Retry. Only a loaded tile can be selected, so Save never
   writes an address nobody has seen.
-- **The sheet opens at full height**: its content grows after opening, and resizing while sliding stuttered.
+- **The sheet opens at full height**: its content grows after opening, and resizing while sliding stutters.
 - The search lives in the view model to survive activity recreation, cancelled once the sheet is nowhere in the stack.
 
 ### Song details lookup

@@ -8,7 +8,7 @@
  * https://mozilla.org/MPL/2.0/.
 -->
 
-# :presentation — wasmJsMain
+# :presentation:shell — wasmJsMain
 
 The web shell (page-side quirks: `app/web/CLAUDE.md`).
 
@@ -19,18 +19,18 @@ The web shell (page-side quirks: `app/web/CLAUDE.md`).
   Firefox falls back on `interactive-widget=resizes-content` (the canvas shrinks), a window resize to the app, which can
   change the rails' tools grouping. Safari ignores both and pans.
 - The interface is drawn at `interfaceScale` by scaling the density, which Compose's accessibility mirror divides each
-  node's pixels by, so `startScalingAccessibilityMirror` scales the mirror back in Compose's shadow root; otherwise every
-  box a screen reader or a switch lands on is too large and displaced towards the bottom right.
+  node's pixels by, so `startScalingAccessibilityMirror` scales the mirror back in Compose's shadow root; otherwise
+  every box a screen reader or a switch lands on is too large and displaced towards the bottom right.
 - The media session is cleared from the engine's own playback state, not only from the composition, since a hidden tab's
   composition stops collecting.
 - Drops: a folder is read to the bottom like the desktop's, unknown names peeked at (`fileHead`) and read only as an
-  archive or a text; an unreadable file arrives empty and is reported as skipped. A picked or
-  dropped archive's `File` is wrapped in a `PickedFile` and copied into the staging folder in JavaScript
-  (`ReceivedArchive.take`, the storage's `OpfsTake.kt`), never crossing into Wasm; a quota refused on a write removes the
-  partial file and ends as `NO_SPACE`. A drop with no file is text, a pasted
-  song where `isNewSongDropAvailable` (read only mode too), ignored elsewhere.
+  archive or a text; an unreadable file arrives empty and is reported as skipped. A picked or dropped archive's `File`
+  is wrapped in a `PickedFile` and copied into the staging folder in JavaScript (`ReceivedArchive.take`, the storage's
+  `OpfsTake.kt`), never crossing into Wasm; a quota refused on a write removes the partial file and ends as `NO_SPACE`.
+  A drop with no file is text, a pasted song where `isNewSongDropAvailable` (read only mode too), ignored elsewhere.
 - An archive or PDF is downloaded or shared as its OPFS `File` (read from disk, never copied into the heap) and left
-  there, since the download may still be reading it: the next export of the name replaces it, a launch empties the folder.
+  there, since the download may still be reading it: the next export of the name replaces it, a launch empties the
+  folder.
 - A link the browser refuses to share (anything but the user closing the sheet) throws from `shareText`, so the screen
   says the share failed; a refused file is downloaded instead. Only a bare address is shared as the `url`: a sentence
   there is resolved against the page's address, and the sheet's Copy copies that made-up link.
@@ -45,11 +45,12 @@ and most dialogs open with a field focused.
 - **Escape** (`startForwardingEscapeKey`): a press Compose hasn't seen (its listener `preventDefault`s what it handles)
   is re-dispatched on the canvas, so the innermost back handler answers it. Don't decide its meaning here as the desktop
   does: that can't tell a dialog from the sheet under it. Held repeats are stopped in the capture phase.
-- **A letter's key goes by the layout** (`startNamingLettersByLayout`): Compose reads the event's `code`, the US place of
-  the key, so each event is given the `code` of the letter printed on it (physical again for Greek, Hebrew, and Ukrainian).
-- The shortcuts answered here (find, paste, zoom, M, T, U, Ctrl / Cmd + 1 to 8, A, and slash) are `LocalKeysLeftToShell`,
-  which the app's own root handler (`appKeyboardShortcuts`) leaves alone, so none is handled twice. Ctrl / Cmd + N is not
-  the web's at all: Chrome opens a window before the page hears it.
+- **A letter's key goes by the layout** (`startNamingLettersByLayout`): Compose reads the event's `code`, the US place
+  of the key, so each event is given the `code` of the letter printed on it (physical again for Greek, Hebrew, and
+  Ukrainian).
+- The shortcuts answered here (find, paste, zoom, M, T, U, Ctrl / Cmd + 1 to 8, A, and slash) are
+  `LocalKeysLeftToShell`, which the app's own root handler (`appKeyboardShortcuts`) leaves alone, so none is handled
+  twice. Ctrl / Cmd + N is not the web's at all: Chrome opens a window before the page hears it.
 - **Ctrl/Cmd + 1 to 8 and A** (`ScreenShortcutEffect`): the browser's tab switch and select all are
   prevented only where the app selected a screen or ticked the songs; A is left to a field being typed in. Slash opens
   the shortcuts sheet from a field too (whose keys never reach the canvas), keeping Safari's status bar toggle shut;
@@ -69,8 +70,9 @@ and most dialogs open with a field focused.
   prevented by a **non-passive** listener (window wheel listeners are passive by default).
 - **Touchpad pinch**: every browser but Safari sends it as Ctrl + wheel with a synthetic Ctrl and a delta of −100 ×
   ln(scale). One arriving without a seen Ctrl keydown is taken as a pinch and passed to `magnifyByTouchpad` as
-  `exp(−deltaY / 100)` (for the PDF export preview and an opened picture too). Anywhere else it does nothing, while
-  Ctrl + wheel and the zoom keys still zoom the page. Safari's gesture events are sent on as that Ctrl + wheel (`SafariPinchForwarding.kt`), never on a touchscreen.
+  `exp(−deltaY / 100)` (for the PDF export preview and an opened picture too). Anywhere else it does nothing, while Ctrl
+  + wheel and the zoom keys still zoom the page. Safari's gesture events are sent on as that Ctrl + wheel
+  (`SafariPinchForwarding.kt`), never on a touchscreen.
 
 ### `beforeunload`
 
@@ -79,5 +81,5 @@ since a page with one is kept out of the back/forward cache. The browser's Back 
 changes question instead. iOS browsers don't reliably fire it on tab close. A hidden tab keeps importing: the import
 waits on no frame or timer (its loops yield with `yield()` or awaited I/O; the download's stall limit can only end it
 later in a hidden tab), and the library's Web Lock, held for the page's life (`app/web/CLAUDE.md`), is what keeps
-Chrome's Energy Saver from freezing it; a discard after long hours hidden stays a stated limit. The Loading stage says to
-keep the tab open (`isImportBoundToPage`).
+Chrome's Energy Saver from freezing it; a discard after long hours hidden stays a stated limit. The Loading stage says
+to keep the tab open (`isImportBoundToPage`).

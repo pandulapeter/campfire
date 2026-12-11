@@ -18,8 +18,8 @@ switch (`areScalesEnabled`), not the chord ones, and is offered in read only mod
   cells.
 - A cell's description is set on its surface and its content's semantics cleared, never the other way round, or the
   click action and the button role go with them.
-- **Every stringed instrument draws its scales** (a neck needs only the open strings), the violin too, where Chords draws
-  nothing. The keyboard and Other draw a keyboard, Other with a line saying so.
+- **Every stringed instrument draws its scales** (a neck needs only the open strings), the violin too, where Chords
+  draws nothing. The keyboard and Other draw a keyboard, Other with a line saying so.
 - Key, family, search, and scroll are session state, nothing saved or synced; the key is shared with the Chords tab.
 - Everything is computed in composition (no dispatcher), so the first frame is the page. A tuning or instrument change
   crossfades each cell's diagram.

@@ -22,7 +22,7 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
   (`SettingsTab.HOME`) is what the screen opens on, read only mode its first row. Song goes with the songs, Metronome
   once neither the metronome nor the backing tracks are on (a backing's click is set up there), Backing with the
   backing tracks (`settingsTabs`, tested); `settings/preferences` and `settings/songs` addresses open General and Song,
-  and `settings/sharing` (the old Sharing tab's) opens Library.
+  and `settings/sharing` (a former tab's address) opens Library.
 - Set up Campfire again leads About's Help.
 - **Library**: Sync, Import / export, Shared links, then On this device, last since its rows can't be undone (Import /
   export comes before a shared links list that can grow long). Deleting the library wants `DELETE` typed in every
@@ -39,8 +39,8 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - **About**: Help starts with Keyboard shortcuts on a desktop or web build, elsewhere only while a keyboard is attached.
 - **Features**: a Screens group with one switch per tab in the navigation's order, an Extras group for the parts of the
   songs that are no screen (Random picks, Attachments), then an Online group, so the switches that make requests are
-  found together (below); Pages from links is left out
-  where the platform cannot read a page (the web, a desktop without WebView2 or WebKitGTK).
+  found together (below); Pages from links is left out where the platform cannot read a page (the web, a desktop without
+  WebView2 or WebKitGTK).
 
 ## Layout invariants
 
@@ -79,7 +79,7 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
   service where its Connect was (the one connecting says so, the others' Connect disabled), Cancel under them all; the
   onboarding's Sync page does the same.
 - **One Connect row per service the build offers** (Dropbox, then Google Drive), with no description (Drive's O2 caveat
-  is the support page's), so a build with one looks as it always did. Connected, the row names the service with the
+  is the support page's). Connected, the row names the service with the
   account ("Connected to Dropbox as …"), in every build, as the Disconnect confirmation does. A failed connection is
   drawn as the invitation with the reason. While its credentials are stored (`ConnectionFailed.isStored`) it offers
   only the failed service (`providersToConnect`, `ui/sync`) and, with two services, Disconnect, which forgets them and
@@ -95,7 +95,7 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
 - Another device's move shows under the account with its day and "Keep syncing here" (`LibraryMovedSettings`). The
   Disconnect confirmation offers "Move to another service", and a sentence saying what it does, only where the build
-  has a second service, so a build with one shows the dialog it always did; the notice shows in every build, since a
+  has a second service; the notice shows in every build, since a
   device that cannot connect the new service must still be told. While anything is shared the confirmation offers to
   stop sharing everything first: the disconnect then waits for every stop, and does not happen where one fails.
 
@@ -124,8 +124,8 @@ Features (Settings → Features):
   atop it (as do setlists with Setlists off, `ImportFeatureWarning`), but no preview or editor starts
   (`ImportController`'s `areSongsEnabled`).
 - **Random picks** (`isRandomPicksEnabled`, disabled with the songs off): also answers the question under them.
-- **Metronome**: its tab, a song's tempo chip and Tempo sheet, the M and T keys, and tempo and time wherever a song is read.
-  The Song page's Dock section takes the song's part alone (`isDockMetronomeEnabled`, device-local), and its Tuner
+- **Metronome**: its tab, a song's tempo chip and Tempo sheet, the M and T keys, and tempo and time wherever a song is
+  read. The Song page's Dock section takes the song's part alone (`isDockMetronomeEnabled`, device-local), and its Tuner
   (`isDockTunerEnabled`) moves the tuner between the dock's instrument card and the song's menu.
 - **Backing tracks** (`areBackingTracksEnabled`, after Tuner): the Backing screen, the Backing page (count-in and
   mixer, `ui/backing`'s `BackingSection`), and the backing on the editor's Visual pane, which stays

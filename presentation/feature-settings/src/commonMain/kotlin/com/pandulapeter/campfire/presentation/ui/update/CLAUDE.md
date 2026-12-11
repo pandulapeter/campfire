@@ -40,8 +40,7 @@ Android only; the gate wraps the whole app inside `CampfireApp`, so it uses the 
 
 Every native build (Android, iOS and iPadOS, macOS, Windows, Linux) learns from the website whether a newer version
 is out (`UpdateChecker`, one per process, built in `PresentationSettingsModule`; the rule in `CheckForUpdateUseCase`).
-The web build sends none and has no switch: it asks its own deployment which build is current, the first launch of a
-UTC day under `daily/build.json`, and switches to a new build by itself (`app/web`).
+The web build sends none and has no switch: it updates itself from its own deployment (`app/web`).
 
 - **At most one request per installation and UTC calendar day**, counted by the website as one active device: asked as
   the app comes on screen (`LaunchState.isAppOnScreen`) and on every return to the foreground (`ON_START`), sent only

@@ -8,7 +8,7 @@
  * https://mozilla.org/MPL/2.0/.
 -->
 
-# :presentation — desktopMain
+# :presentation:shell — desktopMain
 
 ## `ui/CampfireDesktopApp.kt`
 
@@ -17,8 +17,8 @@
   text, never a photo or a recording by its name, else reported as skipped). A drop whose file list can't be read is
   refused, never thrown: an exception out of the target skips the end of the drag session and the window refuses every
   later drag. An archive (picked, dropped, or opened with) is received from
-  `Files.newInputStream`, never `FileInputStream`, which Windows opens without delete sharing. Dropped text is a pasted song, only where `isNewSongDropAvailable` (read only mode
-  too); a file list wins.
+  `Files.newInputStream`, never `FileInputStream`, which Windows opens without delete sharing. Dropped text is a
+  pasted song, only where `isNewSongDropAvailable` (read only mode too); a file list wins.
 
 ## Warm-up (`ui/SongViewWarmUp.kt`)
 
@@ -26,8 +26,8 @@
   needing no composition (the back stack serializer, a demo song's lyrics model) run on `Dispatchers.Default`, sharing
   no state with the window and only printing a failure. Desktop only: Android has its Baseline Profile, iOS and the web
   are compiled ahead of time.
-- Composing the song view offscreen was rejected: its scene has its own font cache, and a few renders stay below the
-  JIT's thresholds, so it warms little of what the window then runs.
+- Never warm up by composing the song view offscreen: its scene has its own font cache, and a few renders stay below
+  the JIT's thresholds, so it would warm little of what the window then runs.
 
 ## Keys (`CampfireViewModel.handleKeyEvent`)
 

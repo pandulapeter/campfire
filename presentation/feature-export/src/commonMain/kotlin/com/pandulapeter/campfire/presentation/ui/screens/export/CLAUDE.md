@@ -31,11 +31,11 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   Campfire does under either capo reading, leaving out what a switch hides. Offered only where a file would change,
   never for a setlist, whose manifest already carries how each song is played (both would apply twice on a reimport).
   A link shares the file as stored. Chosen with As written / As played here segments, never a switch, whose off side
-  named no file; the line under them describes the chosen one.
-- **Every song goes out**: no song ticks or choice of a setlist's content, which only cluttered the screen. A setlist's
-  PDF is its sheets after its running order, or either alone (never both off: each box is disabled while the other is
-  unticked); its zip holds the stored manifest unchanged. Original slot numbers and each entry's transposition are kept;
-  missing or unreadable songs keep a visibly marked slot.
+  names no file; the line under them describes the chosen one.
+- **Every song goes out**: no song ticks or choice of a setlist's content, which would only clutter the screen. A
+  setlist's PDF is its sheets after its running order, or either alone (never both off: each box is disabled while the
+  other is unticked); its zip holds the stored manifest unchanged. Original slot numbers and each entry's transposition
+  are kept; missing or unreadable songs keep a visibly marked slot.
 - `PrintSettings` (format included) are local preferences, independent of the viewer's text size and folded sections.
 - **The Features switches and song preferences reach the export**: an option whose switch is off is neither offered nor
   printed (`PrintSettings.withinFeatures`), but the choice is kept for when the switch comes back.
@@ -81,7 +81,7 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 - **The format is the first option**, a card per format each saying whom it suits (the names alone don't tell anybody),
   all at once so nobody has to try each. All PDF options fold away for files; a saved file closes the screen like a PDF.
 - The files' preview is a summary that never scrolls (the file name, what it holds and what reads it, missing songs):
-  the text or a file list was a second scrolling area beside the options.
+  a text or a file list would be a second scrolling area beside the options.
 - Stacked on a phone, only the PDF's pages take a fixed height; the files and the link are list rows as tall as what
   they say (start-aligned, no centring), and the pane's crossfade animates the height between formats.
 
@@ -118,7 +118,7 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   shadow off (never `ModulateAlpha`, which on Skia skips the layers inside). The opening format's controls appear
   without animating: their pages arriving is data, not something the user did.
 - **Beside the options in a window that is not short, the FAB is filled with `primary`**: in the far corner of a large
-  window the tonal one went unnoticed. A resize across the line animates the color; it sits in the body, which knows
+  window a tonal one goes unnoticed. A resize across the line animates the color; it sits in the body, which knows
   the arrangement from its first frame.
 - The options are composed once in any arrangement and move on the spatial spring (`animateBounds`); page and zoom
   survive arrangements.
@@ -127,7 +127,7 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 
 ## Zoom and paging
 
-- **Zoom grows the whole sheet**, edges included, past the pane (content growing in a fixed page read as larger text in
+- **Zoom grows the whole sheet**, edges included, past the pane (content growing in a fixed page reads as larger text in
   the file). It is stored as the page point at the pane's center, not a pixel pan, so resizing keeps the view; turning
   the page opens the next one whole.
 - Stacked on a phone, a one-finger drag of a zoomed page that its top or bottom edge stops goes on scrolling the options
