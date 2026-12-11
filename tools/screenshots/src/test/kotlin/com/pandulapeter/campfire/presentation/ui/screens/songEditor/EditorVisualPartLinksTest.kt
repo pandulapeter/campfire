@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -17,7 +19,9 @@ import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_go_to_part
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -50,6 +54,23 @@ internal class EditorVisualPartLinksTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isOnScreen(toPart) }
     }
 
+    @Test
+    fun `a rename of a part undone on the Visual pane gives the grid’s link back its longer name`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openVisualPane()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(PART)).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        onNode(hasSetTextAction()).performTextReplacement(SONG.replace(PART, SHORTER_PART))
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(SHORTER_PART)).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(PART)).fetchSemanticsNodes().isNotEmpty() }
+        onNode(linkTo(SHORTER_PART)).assertDoesNotExist()
+    }
+
+    private fun AppTestScope.linkTo(part: String) = hasContentDescription(text(Res.string.backing_go_to_part, part)) and hasClickAction()
+
     /** Whether a node [matcher] matches is drawn whole inside the window. */
     private fun AppTestScope.isOnScreen(matcher: SemanticsMatcher) = onAllNodes(matcher).fetchSemanticsNodes().any { node ->
         val bounds = node.boundsInRoot
@@ -71,6 +92,7 @@ internal class EditorVisualPartLinksTest {
         const val SONG_PATH = "songs/campfire_tests-editor_visual_part_links.cho"
         const val GRID = "Groundwork"
         const val PART = "Last verse"
+        const val SHORTER_PART = "End"
         const val VERSES = 8
         const val LAST_LINE = "[G]Embers in the [C]morning"
         val SONG = buildString {
