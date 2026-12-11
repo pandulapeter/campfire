@@ -98,8 +98,8 @@ Two folders feed it, both named in `local.properties`:
 
 ## Changing the model
 
-`lines.py` (`visible`, `features`, and their patterns) and `model.py` (`hashed`, `PageModel`) are the definition the app ports. A
-change there is ported to `:libs:page-song` in the same change, the fixtures rewritten
-(`export.py --fixtures <folder>`, its `tiny.bin` and `golden.json` copied into `libs/page-song/src/desktopTest/resources`),
-and the model gated and exported again, since the shipped weights no longer match. A change to the weights' layout
+`lines.py` (`visible`, `features`, and their patterns) and `model.py` (`hashed`, `PageModel`) are the definition the app
+ports. A change there is ported to `:libs:page-song` in the same change, the fixtures rewritten (`export.py --fixtures
+<folder>`, its `tiny.bin` and `golden.json` copied into `libs/page-song/src/desktopTest/resources`), and the model
+gated and exported again, since the shipped weights no longer match. A change to the weights' layout
 also bumps `VERSION` in `export.py` and what `PageModelWeights` accepts.
