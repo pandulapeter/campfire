@@ -84,17 +84,17 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
 - `ImageRepositoryImpl` prunes like the covers (after a finished read, skipped when the named set is unchanged and no
   picture was written or let go since), but only under `withImagesKept`'s lock, from `loadSongsIfNeeded` (never the
   state that asked), and never while a song file of the folder is missing from the list (unreadable or too large: it may
-  name the picture). The editor's held names (or, until it reports, its saved draft's) are kept too. What
-  the editor's text has named since it opened is copied to the draft shelf before it is pruned, and kept there until the
-  process ends, for an Undo after Save or a line cut from one song and pasted into another.
+  name the picture). The editor's held names (or, until it reports, its saved draft's) are kept too. What the editor's
+  text has named since it opened is copied to the draft shelf before it is pruned, and kept there until the process
+  ends, for an Undo after Save or a line cut from one song and pasted into another.
 - An import, a Save, and the placeholder's Add store pictures and write their songs inside one `withImagesKept`, so a
   prune never runs between the two. A sync run holds the pruning for its whole length (`withPruningHeld`, through
   `LibrarySyncObserver.duringRun`), its last refresh included, since its downloads write pictures before the songs naming
   them, read only as the refreshes catch up; a prune asked for meanwhile runs once after it.
-- The draft shelf is tidied on launch, once the app has said what a restored Attachments sheet picked (keeping what the saved draft and the editor name, and what this process wrote;
-  nothing at all where the draft is there and cannot be read, which `EditorDraftLocalSource` throws for) and emptied by
-  `clearDraftImages`, both sparing what an open Attachments sheet picked (`holdPickedAttachments`) and what this process
-  pruned onto the shelf; nothing else deletes
+- The draft shelf is tidied on launch, once the app has said what a restored Attachments sheet picked (keeping what the
+  saved draft and the editor name, and what this process wrote; nothing at all where the draft is there and cannot be
+  read, which `EditorDraftLocalSource` throws for) and emptied by `clearDraftImages`, both sparing what an open
+  Attachments sheet picked (`holdPickedAttachments`) and what this process pruned onto the shelf; nothing else deletes
   from it.
 - Sync decides its deletions of pictures inside `withImagesKept` and keeps `heldNames` (the editor's) too.
 - **Attachments are kept exactly as pictures are**: the same shelves, pruning, and holds, every "named" set being
@@ -114,8 +114,8 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
 
 - `ImportDownloadRepositoryImpl.download` streams into `DownloadIntake`, which decides by the first four bytes: a zip's
   go to `ImportStagingLocalSource.receiveArchive` within `MAX_STAGED_ARCHIVE_SIZE`, anything else into memory within
-  `MAX_ARCHIVE_SIZE`, since the import unpacks a staged file as an archive. Any answer but the file, a throw,
-  or a cancellation abandons the staged copy (its request with it, under `NonCancellable`).
+  `MAX_ARCHIVE_SIZE`, since the import unpacks a staged file as an archive. Any answer but the file, a throw, or a
+  cancellation abandons the staged copy (its request with it, under `NonCancellable`).
 
 ## The cover copies
 
