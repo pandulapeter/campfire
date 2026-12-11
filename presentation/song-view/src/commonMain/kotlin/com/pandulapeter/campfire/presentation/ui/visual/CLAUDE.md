@@ -56,7 +56,10 @@ workbench's `VisualSongHost`.
   words heard are lit, and what was played is dimmed by song details' rules (`visualPlayOrderOf`: a part, or a line sung
   while its part has lines ahead). A grid's bars are the chord lane's, lit and dimmed by the lane (`ui/chart`).
   The page keeps the grid section or the line heard in view (`ui/chart`'s `VisualBackingFollow`, brought in as it
-  starts), suspended by the reader's own scroll until another part is heard, and never while a line is typed into.
+  starts), suspended by the reader's own scroll until another part is heard, and never while a line is typed into. A
+  part played over a grid is followed by its lines alone: the grid's bars, written elsewhere (a hidden grid's lit and
+  filling under it), never pull the page to them; a grid is followed only where it plays at its own place
+  (`ChordLane.isFollowedAt`).
 - **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written
   as the environment with no label so the song view names it in the reader's language, and Other), Repeat for a chorus,
   Add section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding

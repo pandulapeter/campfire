@@ -76,6 +76,13 @@ data class ChordLane(
     fun litBarOf(loopBar: Int): Int? = if (heard.isEmpty()) null else heardLaneBars[loopBar.mod(heard.size)]
 
     /**
+     * Whether the bar lit at the loop's bar [loopBar] ([litBarOf]) is one the page follows on the Visual pane: a bar
+     * heard where its grid is written. A hidden grid's bar lit under a lyric section played over it is not, since the
+     * page keeps to the section's line heard rather than jumping to bars written elsewhere.
+     */
+    fun isFollowedAt(loopBar: Int): Boolean = litBarOf(loopBar) != null && heard[loopBar.mod(heard.size)].sung == null
+
+    /**
      * Whether the loop, at its bar [loopBar], has played the bar at [index] for the last time on its way round: a bar a
      * later pass plays again is not played yet, and one never heard at its own place never is.
      */

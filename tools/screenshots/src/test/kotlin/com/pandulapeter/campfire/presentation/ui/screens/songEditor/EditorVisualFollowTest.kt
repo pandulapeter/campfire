@@ -29,7 +29,10 @@ import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** The editor's Visual pane keeps the line its backing plays in view, as song details does, in a phone's window. */
+/**
+ * The editor's Visual pane keeps the line its backing plays in view, as song details does, in a phone's window, never
+ * the bars written elsewhere that the part is played over.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualFollowTest {
 
@@ -47,14 +50,32 @@ internal class EditorVisualFollowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isOnScreen(LAST_LINE) }
     }
 
+    @Test
+    fun `the page keeps to the part played over a hidden grid rather than to the grid written elsewhere`() = runAppTest(
+        libraryFiles = mapOf(HIDDEN_SONG_PATH to HIDDEN_SONG.encodeToByteArray()),
+    ) {
+        openVisualPane(HIDDEN_TITLE)
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        // The break at the song's end, after every verse, brought onto the screen at its own place.
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS * VERSES)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isOnScreen(LAST_LINE) }
+        waitForIdle()
+        // The last verse, which lights the hidden riff's bars at the top of the page too.
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS * (VERSES - 1))
+        waitForIdle()
+        assertTrue(isOnScreen(LAST_LINE), "The page left the verse played for the hidden grid it is played over.")
+    }
+
     /** Whether the line [line] is drawn whole inside the window. */
     private fun AppTestScope.isOnScreen(line: String) = onAllNodes(hasContentDescription(line)).fetchSemanticsNodes().any { node ->
         val bounds = node.boundsInRoot
         bounds.height > 0f && bounds.top >= 0f && bounds.bottom <= windowSize.height
     }
 
-    private fun AppTestScope.openVisualPane() {
-        tap(hasText(TITLE) and hasClickAction())
+    private fun AppTestScope.openVisualPane(title: String = TITLE) {
+        tap(hasText(title) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
@@ -73,6 +94,19 @@ internal class EditorVisualFollowTest {
             append("{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_grid: label=\"Intro\"}\n| G . . . | C . . . |\n{end_of_grid}\n\n")
             repeat(VERSES - 1) { verse -> append("{start_of_verse}\n{x_campfire_over: Intro}\n[G]Paper boats number ${verse + 1} on the [C]river\n{end_of_verse}\n\n") }
             append("{start_of_verse}\n{x_campfire_over: Intro}\n$LAST_LINE\n{end_of_verse}\n")
+        }
+        const val HIDDEN_TITLE = "Campfire visual hidden follow test"
+        const val HIDDEN_SONG_PATH = "songs/campfire_tests-editor_visual_hidden_follow.cho"
+
+        /** A hidden riff at the top, every verse played over it, and a break of its own place at the end. */
+        val HIDDEN_SONG = buildString {
+            append("{title: $HIDDEN_TITLE}\n{artist: Campfire Tests}\n\n")
+            append("{start_of_grid: label=\"Riff\"}\n{x_campfire_hidden}\n| G . . . | C . . . |\n{end_of_grid}\n\n")
+            repeat(VERSES - 1) { verse ->
+                append("{start_of_verse}\n{x_campfire_over: Riff}\n[G]Paper boats number ${verse + 1} on the [C]river\n{end_of_verse}\n\n")
+            }
+            append("{start_of_verse}\n{x_campfire_over: Riff}\n$LAST_LINE\n{end_of_verse}\n\n")
+            append("{start_of_grid: label=\"Break\"}\n| Em . . . | D . . . |\n{end_of_grid}\n")
         }
     }
 }

@@ -83,6 +83,16 @@ class ChordLaneTest {
         assertEquals(listOf(false, false, false, true), (0..3).map { lane.isBarPlayed(0, it) })
     }
 
+    @Test
+    fun `the page follows a grid only where its bars are heard at their own place and never under a part played over it`() {
+        val text = "{start_of_grid: Intro}\n| C . | G . |\n{end_of_grid}\n\n{start_of_grid: Verse}\n{x_campfire_hidden}\n| D . |\n{end_of_grid}\n\n" +
+            "{x_campfire_over: Intro}\n[C]Words\n\n{x_campfire_over: Verse}\n[D]More words\n"
+        val lane = chordLaneOf(text)!!
+        // The intro at its place, the first part over the intro's bars, then the second over the hidden verse's, lit there.
+        assertEquals(listOf(0, 1, null, null, 2), (0..4).map { lane.litBarOf(it) })
+        assertEquals(listOf(true, true, false, false, false), (0..4).map { lane.isFollowedAt(it) })
+    }
+
     /** A grid of a strum row alone, which has no written bar, so the lane leaves it out. */
     private val strumOnly = "{start_of_grid}\n|S d u d u |\n{end_of_grid}"
 

@@ -79,7 +79,10 @@ internal fun LaneSection(
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
     val sungOver = songParts?.sungOver?.get(section.environment).orEmpty()
     val isUnsung = sungOver.isEmpty()
-    val column = Modifier.fillMaxWidth().jumpTarget(PartJump.Grid(index)).followedWhileHeard(part = LanePart(index), isHeard = { litBar != null })
+    val column = Modifier.fillMaxWidth().jumpTarget(PartJump.Grid(index)).followedWhileHeard(
+        part = LanePart(index),
+        isHeard = { litBar != null && loopBar.value?.let(lane::isFollowedAt) == true },
+    )
     Column(modifier = column.dimmedOncePlayed(isPlayed)) {
         SectionHead(
             modifier = headModifier,
