@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -109,10 +110,28 @@ internal class EditorPreviewPlayTest {
     }
 
     @Test
-    fun `the part heard shows stop in the Preview while Visual’s backing plays`() = runAppTest(
+    fun `the part heard shows stop in the Preview while Visual’s backing plays`() = assertPreviewFollowsVisual(notation = "standard")
+
+    @Test
+    fun `the part heard shows stop in the Preview while Visual’s backing plays in German notation`() = assertPreviewFollowsVisual(notation = "german")
+
+    @Test
+    fun `the part heard shows stop in the Preview while Visual’s backing plays in Latin notation`() = assertPreviewFollowsVisual(notation = "latin")
+
+    @Test
+    fun `the part heard shows stop on Visual while the Preview’s backing plays`() = assertVisualFollowsPreview(notation = "standard")
+
+    @Test
+    fun `the part heard shows stop on Visual while the Preview’s backing plays in German notation`() = assertVisualFollowsPreview(notation = "german")
+
+    @Test
+    fun `the part heard shows stop on Visual while the Preview’s backing plays in Latin notation`() = assertVisualFollowsPreview(notation = "latin")
+
+    private fun assertPreviewFollowsVisual(notation: String) = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
+        extraPreferences = mapOf("notation" to JsonPrimitive(notation)),
     ) {
         openEditor()
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
@@ -120,15 +139,16 @@ internal class EditorPreviewPlayTest {
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopChip()).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
-        metronome.beat(beatIndex = 1, accompanimentBar = 0)
+        // The verse's first bar, sung over the intro: its chip shows stop in the Preview too.
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopChip()).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    @Test
-    fun `the part heard shows stop on Visual while the Preview’s backing plays`() = runAppTest(
+    private fun assertVisualFollowsPreview(notation: String) = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
+        extraPreferences = mapOf("notation" to JsonPrimitive(notation)),
     ) {
         openEditor()
         tap(hasText(string(Res.string.song_editor_preview)) and hasClickAction())
@@ -136,7 +156,7 @@ internal class EditorPreviewPlayTest {
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopChip()).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        metronome.beat(beatIndex = 1, accompanimentBar = 0)
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopChip()).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -164,6 +184,7 @@ internal class EditorPreviewPlayTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val GRID_BARS = 2
         const val TITLE = "Campfire preview play test"
         const val SONG_PATH = "songs/campfire_tests-editor_preview_play.cho"
         val SONG = """
@@ -171,11 +192,12 @@ internal class EditorPreviewPlayTest {
             {artist: Campfire Tests}
 
             {start_of_grid: label="Intro"}
-            | G . . . | C . . . |
+            | B . . . | Bb . . . |
             {end_of_grid}
 
             {start_of_verse: Verse 1}
-            [G]Amazing grace, how [C]sweet the sound
+            {x_campfire_over: Intro}
+            [B]Amazing grace, how [Bb]sweet the sound
             {end_of_verse}
         """.trimIndent() + "\n"
     }

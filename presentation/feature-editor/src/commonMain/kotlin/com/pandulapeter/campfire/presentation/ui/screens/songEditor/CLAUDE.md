@@ -166,7 +166,9 @@ key leaves numbers nothing to count from.
   what song details' playback does not name for the panes' draft (`rememberGridBacking`'s `isPlayedElsewhere`, a groove
   looped alone counted in the song's bars), its chips' stop stopping it too. Text lights as the Backing screen's Text
   view does (`SongTextPlayhead`): the grid bar heard at its own place, the song's groove's steps, and the lyric line
-  sung over a grid, read off the main thread only while the backing plays, nothing while typing has not rested.
+  sung over a grid, read off the main thread only while the backing plays, nothing while typing has not rested. What
+  plays is read from the field in the standard notation (`EditorBackingField.standardTextOf`), the ranges from the
+  field's own, so every notation lights alike (tested in each).
 
 ## Unsaved text and the draft
 

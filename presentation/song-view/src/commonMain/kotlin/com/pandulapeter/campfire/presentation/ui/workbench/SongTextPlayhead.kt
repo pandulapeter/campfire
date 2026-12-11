@@ -16,6 +16,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
@@ -39,9 +40,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
 /**
- * What the song editor's Text pane lights of a song's whole [text] as its backing plays, the Backing screen's Text view's
- * playhead ([TextPlayhead]) over one field: the grid bar heard at its own place, the steps of the song's own groove, and
- * the lyric line sung over a grid (by its section's ordinal and its line, as `SungHeard` names it).
+ * What the song editor's Text pane lights of a song's whole [text] (the field's, in the reader's notation) as its backing
+ * plays, the Backing screen's Text view's playhead ([TextPlayhead]) over one field: the grid bar heard at its own place,
+ * the steps of the song's own groove, and the lyric line sung over a grid (by its section's ordinal and its line, as
+ * `SungHeard` names it).
  */
 @Immutable
 internal class SongTextRanges(
@@ -56,29 +58,34 @@ internal class SongTextRanges(
 
     companion object {
 
-        /** The ranges of [text], read whole: called away from the main thread. */
-        fun of(text: String): SongTextRanges {
-            val reading = BackingDraftReading(text)
+        /**
+         * The ranges of the field's text [shown], what is played read from [standard], the same text in the standard
+         * notation (line for line, chord for chord): the field's chords are no chords to the reader where it is in
+         * another, so what plays, and which line is sung over which bar, is read from the file's spelling, and only the
+         * ranges from the field's. Reads the whole text: called away from the main thread.
+         */
+        fun of(shown: String, standard: String): SongTextRanges {
+            val reading = BackingDraftReading(standard)
             val song = reading.song
             val grid = reading.style?.let(::stepGridOf)
             val beats = grid?.beats ?: reading.timeSignature.beats
             val steps = grid?.steps ?: beats
-            val lineStarts = lineStartsOf(text)
+            val lineStarts = lineStartsOf(shown)
             val sungLines = buildMap {
-                ChordProSongBlocks.blocksOf(text).forEach { block ->
+                ChordProSongBlocks.blocksOf(standard).forEach { block ->
                     val ordinal = block.pieces.firstNotNullOfOrNull { (song.blocks.getOrNull(it) as? ChordProBlock.Section)?.sungOver?.ordinal } ?: return@forEach
                     sungLineIndicesOf(block, song).forEachIndexed { index, sungLine ->
                         val line = block.lines[index]
                         val start = lineStarts.getOrNull(line.line) ?: return@forEachIndexed
                         val lastStart = lineStarts.getOrNull(line.lastLine) ?: return@forEachIndexed
-                        if (sungLine != null) put(ordinal to sungLine, start until ChordProLineOffsets.lineEndOf(text, lastStart))
+                        if (sungLine != null) put(ordinal to sungLine, start until ChordProLineOffsets.lineEndOf(shown, lastStart))
                     }
                 }
             }
             return SongTextRanges(
-                text = text,
-                heard = TextHeardRanges.of(text, song, steps, reading.style),
-                grids = songGridBackingOf(song, text, builtIns = null),
+                text = shown,
+                heard = TextHeardRanges.of(shown, song, steps, reading.style),
+                grids = songGridBackingOf(song, standard, builtIns = null),
                 sungLines = sungLines,
                 songGroove = reading.style?.name,
                 beats = beats,
@@ -144,12 +151,13 @@ class SongTextPlayhead internal constructor(
 }
 
 /**
- * The [SongTextPlayhead] of the field holding [text], whatever [player] plays of it: its ranges read off the main thread
- * only while the backing plays, once on the start and then once the typing rests, so that a pane nobody plays under
- * reads nothing and a keystroke never reads the whole song.
+ * The [SongTextPlayhead] of the field holding [text] ([standardTextOf] giving it in the standard notation), whatever
+ * [player] plays of it: its ranges read off the main thread only while the backing plays, once on the start and then
+ * once the typing rests, so that a pane nobody plays under reads nothing and a keystroke never reads the whole song.
  */
 @Composable
-fun rememberSongTextPlayhead(text: State<String>, player: BackingPlayer): SongTextPlayhead {
+fun rememberSongTextPlayhead(text: State<String>, player: BackingPlayer, standardTextOf: (String) -> String): SongTextPlayhead {
+    val currentStandardTextOf by rememberUpdatedState(standardTextOf)
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val loop = player.loop.collectAsStateWithLifecycle()
     val ranges = produceState<SongTextRanges?>(initialValue = null, isPlaying, text) {
@@ -159,7 +167,7 @@ fun rememberSongTextPlayhead(text: State<String>, player: BackingPlayer): SongTe
         }
         snapshotFlow { text.value }.collectLatest { typed ->
             if (value != null) delay(BackingDraft.TYPING_REST_MILLIS)
-            value = withContext(Dispatchers.Default) { SongTextRanges.of(typed) }
+            value = withContext(Dispatchers.Default) { SongTextRanges.of(shown = typed, standard = currentStandardTextOf(typed)) }
         }
     }
     val read = ranges.value

@@ -15,14 +15,12 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
@@ -96,29 +94,6 @@ internal class EditorVisualPlayingTest {
         // The second verse's first bar: the first one, sung, is dimmed.
         metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS * 2)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 1 && pixelsOf(line) != sung }
-    }
-
-    @Test
-    fun `the line sung is lit on the Text pane while the backing plays`() = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
-        window = TestWindow.DESKTOP,
-        platform = ImpersonatedPlatform.WINDOWS,
-    ) {
-        tap(hasText(TITLE) and hasClickAction())
-        waitForIdle()
-        tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
-        val field = hasSetTextAction()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
-        waitForIdle()
-        val unlit = pixelsOf(field)
-
-        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
-        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
-        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(field) != unlit }
     }
 
     private fun AppTestScope.pixelsOf(matcher: SemanticsMatcher) = onNode(matcher).captureToImage().toPixelMap().let { pixels ->

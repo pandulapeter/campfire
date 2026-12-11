@@ -275,7 +275,7 @@ internal fun LoadedSongEditor(
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 search = search,
                 focus = focus,
-                backingPlayer = metronomeController.backingPlayer.takeIf { backing != null && isBackingShown },
+                backing = backing?.takeIf { isBackingShown },
             )
         }
         val preview: @Composable (Modifier) -> Unit = { paneModifier ->

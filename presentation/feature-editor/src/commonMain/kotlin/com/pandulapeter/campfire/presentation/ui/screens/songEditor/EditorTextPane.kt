@@ -21,15 +21,15 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
-import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.keepsSelectionForSearch
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBacking
 import com.pandulapeter.campfire.presentation.ui.workbench.BACKING_PLAY_FAB_ROOM
 import com.pandulapeter.campfire.presentation.ui.workbench.rememberSongTextPlayhead
 
 /**
- * The Text pane: the song's field, lit where [backingPlayer] (null while the Backing tracks are off) plays, whichever pane
+ * The Text pane: the song's field, lit where its [backing] (null while the Backing tracks are off) plays, whichever pane
  * started it.
  */
 @Composable
@@ -44,13 +44,13 @@ internal fun EditorTextPane(
     contentPadding: PaddingValues,
     search: EditorSearch,
     focus: EditorFocus,
-    backingPlayer: BackingPlayer?,
+    backing: EditorBacking?,
 ) {
-    val playhead = backingPlayer?.let { rememberSongTextPlayhead(text, it) }
+    val playhead = backing?.let { rememberSongTextPlayhead(text, it.controller.backingPlayer, it.field::standardTextOf) }
     ChordProTextField(
         modifier = modifier,
         // Room after the last line, inside the field's scrolling, so that it scrolls out from under the play and stop.
-        fieldModifier = Modifier.padding(bottom = if (backingPlayer != null) BACKING_PLAY_FAB_ROOM else 0.dp)
+        fieldModifier = Modifier.padding(bottom = if (backing != null) BACKING_PLAY_FAB_ROOM else 0.dp)
             .focusRequester(focus.field)
             .onFocusChanged { focus.hasFieldFocus = it.hasFocus }.keepsSelectionForSearch(search),
         textFieldState = textFieldState,

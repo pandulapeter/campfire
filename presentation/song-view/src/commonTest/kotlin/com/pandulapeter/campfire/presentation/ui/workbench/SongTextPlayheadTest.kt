@@ -9,40 +9,57 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SongTextPlayheadTest {
 
-    private val text = listOf(
+    /** The song as its file holds it, in the standard notation. */
+    private val file = listOf(
         "{title: Paper boats}",
+        "{key: E}",
         "",
         "{start_of_grid: label=\"Intro\"}",
-        "| G | C |",
+        "| B . Bb . | F#m7 | C/E . D . |",
         "{end_of_grid}",
         "",
         "{start_of_verse}",
         "{x_campfire_over: Intro}",
-        "[G]Paper boats on the river",
-        "[C]Lanterns on the water",
+        "[B]Paper boats [Bb]on the river",
+        "[F#m7]Lanterns on the water",
+        "[C/E]Drifting [D]home",
         "{end_of_verse}",
     ).joinToString("\n")
 
-    private val ranges = SongTextRanges.of(text)
+    /** What [notation]'s field shows of the file, and what it lights at the whole song's bar [songBar]. */
+    private fun lit(notation: ChordNotation, songBar: Int): Pair<String, String?> {
+        val shown = ChordProNotation.convertText(file, ChordNotation.STANDARD, notation)
+        val highlights = songTextHighlightsOf(
+            ranges = SongTextRanges.of(shown = shown, standard = file),
+            step = HeardStep(loopBar = songBar, barIntoSection = 0, step = 0),
+            songBar = songBar,
+            fraction = 0.0,
+            lightsTracks = false,
+        )
+        return shown to highlights.bar?.let(shown::substring)
+    }
 
-    private fun lit(songBar: Int, fraction: Double = 0.0) =
-        songTextHighlightsOf(ranges, HeardStep(loopBar = songBar, barIntoSection = 0, step = 0), songBar = songBar, fraction = fraction, lightsTracks = false)
-            .bar?.let(text::substring)
-
-    @Test
-    fun `a grid heard at its own place lights the bar written there`() {
-        assertEquals(" G ", lit(songBar = 0))
-        assertEquals(" C ", lit(songBar = 1))
+    private fun assertLitAsWritten(notation: ChordNotation) {
+        val (shown, _) = lit(notation, songBar = 0)
+        val lines = shown.lines()
+        val bars = lines[4].split('|').drop(1).dropLast(1)
+        bars.forEachIndexed { bar, written -> assertEquals(written, lit(notation, songBar = bar).second, "Bar $bar in $notation.") }
+        (0..2).forEach { line -> assertEquals(lines[9 + line], lit(notation, songBar = bars.size + line).second, "Line $line in $notation.") }
     }
 
     @Test
-    fun `a section sung over a grid lights the line sung rather than the grid’s bar`() {
-        assertEquals("[G]Paper boats on the river", lit(songBar = 2))
-        assertEquals("[C]Lanterns on the water", lit(songBar = 3))
-    }
+    fun `the bar and the line heard are lit where the standard notation writes them`() = assertLitAsWritten(ChordNotation.STANDARD)
+
+    @Test
+    fun `the bar and the line heard are lit where German notation writes them`() = assertLitAsWritten(ChordNotation.GERMAN)
+
+    @Test
+    fun `the bar and the line heard are lit where Latin notation writes them`() = assertLitAsWritten(ChordNotation.LATIN)
 }
