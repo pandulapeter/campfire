@@ -69,12 +69,16 @@ internal class EditorBacking(
     val fileName: String,
     val grooves: BackingGrooves,
     val controller: MetronomeController,
+    private val text: State<String>,
 ) : SongGrooveOpener {
     val scrollState = ScrollState(0)
 
     private var isAddBackingOffered = false
 
     private var historyMovesFollowed = editorField.historyMoves
+
+    /** Whether the field got its text by its Undo or Redo ([EditorField.historyMoves]) since the draft last followed it. */
+    val isHistoryMovePending get() = editorField.historyMoves != historyMovesFollowed
 
     /**
      * Makes the draft what the field holds now, heard from the next beat where it changed, the session's mix kept in step
@@ -85,6 +89,9 @@ internal class EditorBacking(
         historyMovesFollowed = editorField.historyMoves
         session.follow(field.draftTextOf(text), isHistoryMove)
     }
+
+    /** [follow]s what the field holds now, without waiting for typing to rest ([FollowFieldAndStopWithEditor]). */
+    fun followField() = follow(text.value)
 
     /** The song as the field holds it, played as written: no transposition, its own capo, its own tempo. */
     fun playbackOf(text: String): SongPlayback {
@@ -166,8 +173,9 @@ internal fun isAddBackingOfferedFor(reading: BackingDraftReading): Boolean =
  * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in grooves have been
  * read, which the draft opens a built-in named by its id alone as a copy of; backing added to every section once where
  * [addsBacking] ([EditorBacking.takeAddBackingRequest]). The song's backing and grooves are named by its
- * [fileName], as song details names them. What it plays stops as the editor shows neither Visual nor the Preview
- * ([isBackingPaneShown], [StopBackingOffItsPanes]).
+ * [fileName], as song details names them. The draft follows the field in every pane, typing once it rests on Text
+ * ([isFieldShown]), and what it plays stops only as the editor closes or the backing is switched off ([isBackingShown],
+ * [FollowFieldAndStopWithEditor]).
  */
 @Composable
 internal fun rememberEditorBacking(
@@ -181,7 +189,8 @@ internal fun rememberEditorBacking(
     typingEndFocus: FocusRequester,
     addsBacking: Boolean,
     fileName: String,
-    isBackingPaneShown: Boolean,
+    isFieldShown: Boolean,
+    isBackingShown: Boolean,
 ): EditorBacking? {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -226,6 +235,7 @@ internal fun rememberEditorBacking(
             fileName = fileName,
             grooves = grooves,
             controller = controller,
+            text = text,
         )
-    }.also { backing -> StopBackingOffItsPanes(backing = backing, isBackingPaneShown = isBackingPaneShown) }
+    }.also { backing -> FollowFieldAndStopWithEditor(backing = backing, text = text, isFieldShown = isFieldShown, isBackingShown = isBackingShown) }
 }

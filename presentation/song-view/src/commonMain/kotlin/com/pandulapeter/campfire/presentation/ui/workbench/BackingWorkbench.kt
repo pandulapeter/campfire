@@ -66,7 +66,7 @@ import kotlinx.coroutines.flow.StateFlow
  * The tempo is the [tempoPart]'s, given the reading of the text (the Backing screen's alone). On a song ([isSong]) the
  * page is Visual alone, headed by its grooves (its key, capo, tempo, and time signature being the About the song sheet's,
  * which the song editor's title opens, so that the page edits none of them a second time), with nothing pinned over it
- * and no [menu] given, its play and stop a floating button at the song's bottom end ([VisualPlayFab]): the editor's bar
+ * and no [menu] given, its play and stop the editor's floating button at the song's bottom end ([BackingPlayFab]): the editor's bar
  * has its text's history and Save, and the groove's own Save as new… is the groove sheet's and the side panel's. The chart has no key (the editor's
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
  * only) the page is the chart alone, the song edited as it is drawn: no groove or tempo, and nothing of the chart's backing.
@@ -163,10 +163,8 @@ fun BackingWorkbench(
                     if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, session, padding)
                 },
                 page = visualPage,
-                playButton = { padding ->
-                    GrooveLoopNote(modifier = Modifier.align(Alignment.BottomEnd), session = session, reading = reading, contentPadding = padding)
-                    VisualPlayFab(modifier = Modifier.align(Alignment.BottomEnd), session = session, contentPadding = padding)
-                },
+                // The editor's play and stop is over every pane; the note beside it is about the panel's groove alone.
+                playNote = { padding -> GrooveLoopNote(modifier = Modifier.align(Alignment.BottomEnd), session = session, reading = reading, contentPadding = padding) },
             )
         }
     } else {

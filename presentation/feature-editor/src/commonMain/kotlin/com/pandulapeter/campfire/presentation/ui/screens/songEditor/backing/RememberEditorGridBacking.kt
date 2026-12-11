@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 /**
  * The Preview's backing, song details' own ([rememberGridBacking]): a play chip beside each section's heading playing the
  * song from there, played once ([EditorBacking.songControls]), its grooves picked on the Visual pane alone, over the
- * field's text as written ([EditorBacking.playbackOf]). It plays on into the Visual pane, and stops with Text or the
- * editor closing ([StopBackingOffItsPanes]).
+ * field's text as written ([EditorBacking.playbackOf]). It plays on into the other panes, the text it had as the Preview
+ * was left, and stops with the editor closing ([FollowFieldAndStopWithEditor]).
  */
 @Composable
 internal fun rememberEditorGridBacking(backing: EditorBacking, text: State<String>, song: ChordProSong): GridBacking? {

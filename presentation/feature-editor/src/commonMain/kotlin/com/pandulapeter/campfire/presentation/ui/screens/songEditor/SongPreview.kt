@@ -32,9 +32,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorPreviewPlayFab
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorPlayFab
 import com.pandulapeter.campfire.presentation.ui.workbench.BACKING_PLAY_FAB_ROOM
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,8 +80,8 @@ import kotlinx.coroutines.withContext
  *
  * @param scrollState Where the preview is scrolled to, hoisted so that it survives the pane being composed again.
  * @param backing The editor's backing, where the Backing tracks are on: the preview then plays the song from each section's
- *   heading as song details does ([rememberEditorGridBacking]), its grooves picked on the Visual pane alone, and it has
- *   the Visual pane's play and stop at its bottom end ([EditorPreviewPlayFab]), the song's last lines kept clear of it.
+ *   heading as song details does ([rememberEditorGridBacking]), its grooves picked on the Visual pane alone, the song's
+ *   last lines kept clear of the editor's play and stop at its bottom end ([EditorPlayFab]).
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @Composable
@@ -189,7 +188,6 @@ internal fun SongPreview(
                     chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },
                 )
             }
-            backing?.let { EditorPreviewPlayFab(modifier = Modifier.align(Alignment.BottomEnd), backing = it, contentPadding = contentPadding) }
         }
     }
 }

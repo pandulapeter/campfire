@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -50,7 +49,7 @@ import kotlinx.coroutines.flow.first
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Nothing
  * is pinned over it: each part's head plays the song from there, and the groove sheet and the side panel keep a groove
  * as a library groove; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
- * through the controller while it is shown, and the backing plays on into the Preview ([StopBackingOffItsPanes]). A line typed into hands the focus
+ * through the controller while it is shown, and the backing plays on in the other panes ([FollowFieldAndStopWithEditor]). A line typed into hands the focus
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
  *
@@ -71,11 +70,9 @@ internal fun EditorBackingPage(
     val grooves = backing.grooves
     val controller = backing.controller
     val session = backing.session
-    // Followed while composing, not after, so that the page's first frame draws what was typed on the Text page.
-    remember(backing) { backing.follow(text.value) }
-    LaunchedEffect(backing) {
-        snapshotFlow { text.value }.collect(backing::follow)
-    }
+    // Followed while composing, not after, so that the page's first frame draws what was typed on the Text page, typing
+    // that has not rested yet included; the editor follows the field from then on (FollowFieldAndStopWithEditor).
+    remember(backing) { backing.followField() }
     if (isBackingShown) BackingHosts(backing = backing, controller = controller)
     val editOnText = remember(session, text, onEditOnText) {
         { line: Int -> onEditOnText(fieldLineOf(draft = session.draft.current.orEmpty(), field = text.value, line = line)) }

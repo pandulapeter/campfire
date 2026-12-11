@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -78,7 +79,7 @@ internal class EditorPreviewPlayTest {
     }
 
     @Test
-    fun `the backing plays on between the Preview and Visual and stops with Text`() = runAppTest(
+    fun `the backing plays on through every pane and stops from Text`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
@@ -100,6 +101,10 @@ internal class EditorPreviewPlayTest {
         waitForIdle()
         assertTrue(metronome.playback.value is MetronomePlayback.Playing, "The Preview picked again, the backing stopped.")
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitForIdle()
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "Text picked, the backing stopped.")
+        // The one play and stop is over the Text pane too.
+        onAllNodes(hasContentDescription(string(Res.string.metronome_stop)) and hasClickAction()).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 

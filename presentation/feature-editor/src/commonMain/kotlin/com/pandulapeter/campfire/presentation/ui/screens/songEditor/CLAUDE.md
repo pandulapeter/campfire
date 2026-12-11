@@ -110,11 +110,8 @@ key leaves numbers nothing to count from.
   (`SongGroovePanel`, `ui/workbench`): no groove sheet opens over the pane (`SongBackingControls.inPlace`), a part's
   groove chip shows its groove in the panel as its grooves' sheet opens, a row's pencil shows its own, and each edit is
   the pane's session's, an undo step of the field at once.
-- **Nothing is pinned at its top** (no transport, click, or menu; song details has the click): its play and stop is a
-  floating button at the bottom end of the song's column (`VisualPlayFab`, the Preview's `BackingPlayFab` too, there
-  from the first frame, over the navigation bar and the keyboard, never over the side panel; the page's bottom kept
-  clear of it, `BACKING_PLAY_FAB_ROOM`): the pane's loop from its first bar, or the stop of whatever plays, a part's
-  play chip's too; M presses it. Save groove as new… (the groove kept as a library groove, the song untouched) is the groove sheet's header's and the side
+- **Nothing is pinned at its top** (no transport, click, or menu; song details has the click): its play and stop is the
+  editor's one floating button (below). Save groove as new… (the groove kept as a library groove, the song untouched) is the groove sheet's header's and the side
   panel's title's, Ctrl / Cmd + Shift + S the panel's groove's while the pane is shown (none under a sheet); no New
   groove, which would replace the song's groove, only Remove taking one out. The sections unmoved, and no key pill of
   the chart's, the control row's stepper being the song's key, never shown twice. Opened on Visual by the retired Edit backing's route
@@ -142,12 +139,23 @@ key leaves numbers nothing to count from.
   ignores the Chords and Metronome switches.
 - **Plays the song's backing as song details does** (Backing tracks on, `rememberEditorGridBacking`): each section's
   heading has its play chip (the song from there, played once, its own capo and tempo), its grooves being the Visual
-  pane's to pick; the Visual pane's floating play and stop at its bottom end (`EditorPreviewPlayFab`,
-  Space while nothing is typed): the song from its first bar, or the stop of whatever plays, wherever it was started.
-  Whatever plays goes on as the Preview and Visual change places, and stops with Text or the editor closing
-  (`StopBackingOffItsPanes`); opening the groove sheet stops it too.
+  pane's to pick.
   The text size preference reaches the preview but not the field (source; scaling would break tab columns).
 - Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
+
+## Playing the backing in every pane
+
+- **One play and stop over all three panes** (`EditorPlayFab` over `BackingPlayFab`, `EditorPaneArea`), so it stays put
+  as they change places (gliding beside the Visual pane's side panel in a wide window, `songColumnEndRoom`), there from
+  the first frame, over the navigation bar and the keyboard, while the Backing tracks are on; each pane's song keeps
+  `BACKING_PLAY_FAB_ROOM` clear at its bottom (the field inside its scrolling). While anything plays, wherever it was
+  started, it stops it; else the Preview plays the song from its first bar as song details does, Text and Visual the
+  pane's loop. Space presses it in the Preview while nothing is typed, M on Visual, nothing on Text.
+- **Whatever plays goes on as the panes change places** and stops only as the editor closes or the Backing tracks are
+  switched off (`FollowFieldAndStopWithEditor`), or a groove sheet opens; never carried into song details, which plays
+  the saved file at the reader's own pitch and tempo. The loop follows the field in every pane, typing on Text once it
+  rests (`BackingDraft.TYPING_REST_MILLIS`, so a half-typed chord is never heard), an undo, a redo, or a press of play at
+  once. A song played from the Preview's chips plays the text it had as the Preview was left.
 
 ## Unsaved text and the draft
 

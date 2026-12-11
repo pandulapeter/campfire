@@ -12,8 +12,8 @@
 The Backing screen's workbench (`BackingWorkbench`) and its parts: the step grid and its tracks, the tempo, and the
 chart part wiring `ui/chart`'s controls to a draft and the player. Kept here rather than in `ui/screens/backing` so
 that the song editor's Visual pane shows them too (`isSong`: no Text view and nothing pinned, neither the transport
-nor its pill and menu, play and stop a floating button at the song column's bottom end, `VisualPlayFab` over
-`BackingPlayFab`, the editor's bar holding the text's history; no key pill, the editor's own stepper above the pane
+nor its pill and menu, play and stop the editor's floating button at the song column's bottom end, `BackingPlayFab`
+beside the side panel, `songColumnEndRoom`, the editor's bar holding the text's history; no key pill, the editor's own stepper above the pane
 being the song's key; no groove
 part or step grid either, a song's grooves being edited in their groove sheets, `SongGroovePart`, below;
 `isBackingShown` false, the Backing tracks switched off: the chart part alone, no groove, tempo, or Chart

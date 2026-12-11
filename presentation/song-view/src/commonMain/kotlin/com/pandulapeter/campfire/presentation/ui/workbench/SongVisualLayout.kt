@@ -40,9 +40,10 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
  * A song's Visual page: the song's [page], whose [head] (its grooves; told whether it is the panel's) scrolls at its top,
- * right under the editor's control row, nothing pinned over it, and where [isBackingShown] the [playButton] at the
- * bottom end of the song's own column ([BackingPlayFab]), the page's bottom given [BACKING_PLAY_FAB_ROOM] more. In a wide
- * window ([WindowSize.EXPANDED]) with the backing shown the head is a side panel's instead, at the end edge
+ * right under the editor's control row, nothing pinned over it, and where [isBackingShown] the page's bottom given
+ * [BACKING_PLAY_FAB_ROOM] more, for the editor's play and stop ([BackingPlayFab]) at the bottom end of the song's own
+ * column ([songColumnEndRoom]), and there [playNote], what is said beside that button. In a wide window
+ * ([WindowSize.EXPANDED]) with the backing shown the head is a side panel's instead, at the end edge
  * ([SlidingSidePanel], about a third of the window, [songPanelWidthOf], with its own scroll, from the top too), and the
  * song beside it, its sections' drag scrolling the song alone. Crossing the width travels in stages ([SongPanelMotion]).
  * With the backing hidden there is no panel, and nothing heads the song.
@@ -57,11 +58,11 @@ internal fun SongVisualLayout(
     contentPadding: PaddingValues,
     head: @Composable (contentPadding: PaddingValues, isPanel: Boolean) -> Unit,
     page: @Composable (contentPadding: PaddingValues, head: @Composable () -> Unit) -> Unit,
-    playButton: @Composable BoxScope.(contentPadding: PaddingValues) -> Unit,
+    playNote: @Composable BoxScope.(contentPadding: PaddingValues) -> Unit,
 ) = Box(modifier = modifier.fillMaxSize()) {
     // In the interface's dp, as the window size classes are counted (ProvideInterfaceScale), not the window's own.
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val motion = rememberSongPanelMotion(isPanel = isBackingShown && WindowSize.fromWidth(windowWidth) == WindowSize.EXPANDED)
+    val motion = rememberSongPanelMotion(isPanel = isSongPanelShown(windowWidth = windowWidth, isBackingShown = isBackingShown))
     val endInset = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
     val fullWidth = songPanelWidthOf(windowWidth) + endInset
     val currentFullWidth by rememberUpdatedState(fullWidth)
@@ -79,7 +80,7 @@ internal fun SongVisualLayout(
                     }
                 }
             }
-            if (isBackingShown) playButton(pagePadding)
+            if (isBackingShown) playNote(pagePadding)
         }
         if (glide > 0f) SongSidePanel(
             width = fullWidth * glide,

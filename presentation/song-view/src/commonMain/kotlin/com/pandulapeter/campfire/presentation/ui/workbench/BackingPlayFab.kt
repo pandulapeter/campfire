@@ -34,27 +34,29 @@ import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisib
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 
 /**
- * The song editor's play and stop of a song's backing, the same floating action button in the Preview and on the Visual
- * pane, at the bottom end of the song's own column (never over the Visual pane's side panel), [contentPadding]'s end and
+ * The song editor's play and stop of a song's backing, one floating action button over all of its panes, at the bottom
+ * end of the song's own column (never over the Visual pane's side panel, [songColumnEndRoom]), [contentPadding]'s end and
  * bottom insets (the navigation bar, the keyboard) clear of it: an obvious stop wherever the backing was started, its
  * mark showing the wait for the first beat and the count-in ([BackingPlayMark]). The song under it gets
  * [BACKING_PLAY_FAB_ROOM] more room at its bottom, so its last part can be scrolled out from under it. Round and filled in
- * the primary color as the other play buttons are, its shadow drawn by [FloatingControlVisibility], there from the pane's
- * first frame.
+ * the primary color as the other play buttons are, its shadow drawn by [FloatingControlVisibility], there from the
+ * editor's first frame where [isVisible], and leaving and coming back as it changes. [shortcut] is the key pressing it
+ * on the pane shown, null where none does (the text field takes every key).
  */
 @Composable
 fun BackingPlayFab(
     modifier: Modifier = Modifier,
     playState: BackingPlayState,
     onPlayStop: () -> Unit,
-    shortcut: KeyShortcut,
+    shortcut: KeyShortcut?,
     contentPadding: PaddingValues,
+    isVisible: Boolean,
 ) = FloatingControlVisibility(
     modifier = modifier.padding(
         end = contentPadding.calculateEndPadding(LocalLayoutDirection.current) + FAB_MARGIN,
         bottom = contentPadding.calculateBottomPadding() + FAB_MARGIN,
     ),
-    isVisible = true,
+    isVisible = isVisible,
     isFirstShownAtOnce = true,
     shape = CircleShape,
 ) {

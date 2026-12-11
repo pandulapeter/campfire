@@ -94,7 +94,7 @@ internal class EditorGroovesTest {
     }
 
     @Test
-    fun `a part’s play button on the Visual pane plays the song from it and picking Text stops it`() = runAppTest(
+    fun `a part’s play button on the Visual pane plays the song from it and plays on into Text`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
@@ -106,7 +106,8 @@ internal class EditorGroovesTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        waitForIdle()
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "Text picked, the backing stopped.")
     }
 
     private fun AppTestScope.openEditor() {

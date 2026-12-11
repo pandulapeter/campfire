@@ -31,9 +31,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
  * The play buttons of the song editor's Visual pane, one a part's head as song details has one a heading: the song's
  * backing played from the part pressed, on the pane's own session ([BackingSession.playFrom]), which keeps playing
  * through the song, or moved there from the next bar line where it plays already. As on song details
- * ([songSectionPlayStateOf]), the part heard shows the stop mark, however the backing was started ([VisualPlayFab] too), and
- * the part pressed shows the wait for its first bar ([pending]) until that bar is heard. The backing stops with the
- * pane, so no click outlives it.
+ * ([songSectionPlayStateOf]), the part heard shows the stop mark, however the backing was started (the editor's play and
+ * stop too), and the part pressed shows the wait for its first bar ([pending]) until that bar is heard. The backing
+ * stops with the editor, so no click outlives it.
  */
 @Stable
 internal class VisualSectionPlay(

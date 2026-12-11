@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +37,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.displayTitle
@@ -64,7 +66,6 @@ import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
 import com.pandulapeter.campfire.presentation.ui.components.only
-import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPaneLayout
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
@@ -78,8 +79,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBackingPage
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
+import com.pandulapeter.campfire.presentation.ui.workbench.BACKING_PLAY_FAB_ROOM
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
@@ -272,7 +273,8 @@ internal fun LoadedSongEditor(
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
             ChordProTextField(
                 modifier = paneModifier,
-                fieldModifier = Modifier
+                // Room after the last line, inside the field's scrolling, so that it scrolls out from under the play and stop.
+                fieldModifier = Modifier.padding(bottom = if (isBackingShown) BACKING_PLAY_FAB_ROOM else 0.dp)
                     .focusRequester(focus.field)
                     .onFocusChanged { focus.hasFieldFocus = it.hasFocus }.keepsSelectionForSearch(search),
                 textFieldState = textFieldState,
@@ -288,7 +290,7 @@ internal fun LoadedSongEditor(
                 selectionReveals = focus.typingRequest.reveals,
             )
         }
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes != EditorPanes.EDIT)
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown)
         val preview: @Composable (Modifier) -> Unit = { paneModifier ->
             SongPreview(
                 modifier = paneModifier,
@@ -305,19 +307,18 @@ internal fun LoadedSongEditor(
         }
         // The panes take what the bar and the toggle above them leave, not the whole window: a Column measures a child that
         // weighs nothing against an unbounded height, and a long song then lays the field out past the window's bottom edge.
-        EditorPaneLayout(modifier = Modifier.weight(1f).fillMaxWidth(), panes = panes, editor = editor, preview = preview) { paneModifier ->
-            if (backing != null) {
-                EditorBackingPage(
-                    modifier = paneModifier,
-                    backing = backing,
-                    text = text,
-                    userPreferences = userPreferencesFlow,
-                    contentPadding = contentPadding,
-                    isBackingShown = isBackingShown,
-                    onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },
-                )
-            }
-        }
+        EditorPaneArea(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            panes = panes,
+            editor = editor,
+            preview = preview,
+            backing = backing,
+            text = text,
+            userPreferences = userPreferencesFlow,
+            contentPadding = contentPadding,
+            isBackingShown = isBackingShown,
+            onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },
+        )
     }
     if (search.mode != null) {
         EditorSearchSheet(
