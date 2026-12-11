@@ -61,7 +61,7 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   QuickJS context is used by one thread at a time), started by the first render or by the app's warm-up. It runs under
   a memory limit and a per-evaluation timeout, and is restarted after any failed render (a context that ran out of
   memory fails every later evaluation, or answers `null`), never after a cancellation, which quickjs-kt turns into an
-  interruption. Chosen over Rhino for being ~5× faster warm and ~20× faster cold at about the same download.
+  interruption. Preferred to Rhino for being several times faster, warm and cold.
 - **Rhino is the tested fallback** should quickjs-kt stall: `org.mozilla:rhino` 1.9.x (MPL-2.0, its NOTICE adds
   BSD-3; pin 1.9, as 2.0 will likely need Java 17 and break the embedding API), language version ES6 or later (abc2svg
   uses optional chaining), interpreted on Android, compiled on the desktop only with jdk.dynalink in the jlink set. R8
@@ -72,5 +72,4 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   never Kotlin functions; the web catches every script error on the script's side, since one thrown into Kotlin/Wasm is
   no `Exception`. Neither has resources, so the build generates the scripts' text as Kotlin from the very files in
   `jvmSharedMain/resources`.
-- The tests run the real engine of each platform (desktopTest, iosSimulatorArm64Test, wasmJsBrowserTest); CI runs the
-  desktop's and the browser's.
+- The tests run the real engine of each platform (desktopTest, iosSimulatorArm64Test, wasmJsBrowserTest), all in CI.

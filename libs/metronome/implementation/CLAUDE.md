@@ -38,11 +38,11 @@ virtual time.
   hit's frame, so a strum is heard as one and a downstroke differs from an upstroke; bass and pizzicato pluck together.
 - **The bass is heard through an amp** (`PluckAmp`): a compressor (4:1 over a low threshold, started as if the pluck had
   reached it), a soft clip driven no further than it bends, and a speaker's low-pass. The compressor is why a note held
-  for a bar is still there at its end (a low E loses 2 dB over two seconds, 29 without it), the clip regenerates the
-  harmonics a small speaker needs from whatever still rings, and the speaker, with a dark, slow pluck, is why the note
-  starts round: the compressor brings a pluck's noise up with the note, and a clip that flattens makes it a click
-  (tested: no jump between two samples). It runs once over the rendered hit, and **the hit's release comes after it**,
-  so a hit damped as it is mixed is the hit rendered for its duration (tested).
+  for a bar is still there at its end, the clip regenerates the harmonics a small speaker needs from whatever still
+  rings, and the speaker, with a dark, slow pluck, is why the note starts round: the compressor brings a pluck's noise
+  up with the note, and a clip that flattens makes it a click (tested: no jump between two samples). It runs once over
+  the rendered hit, and **the hit's release comes after it**, so a hit damped as it is mixed is the hit rendered for its
+  duration (tested).
 - `FmSynthesizer` is the electric piano (`FmVoice`: two carrier and modulator pairs, decaying indices),
   `ToneSynthesizer` the held tone, its harmonics the tuner's reference tone's on purpose, `OrganSynthesizer` the drawbar
   organ (its drawbars one wavetable, a percussion harmonic, a vibrato that restarts with every hit), and
@@ -50,7 +50,7 @@ virtual time.
   times it, each a sine dying at its own rate; the vibraphone's tremolo restarts with every hit). Their numbers are
   reasoned, not yet judged by ear. `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from
   `SineTable`, `sin` being too slow per frame. Every voice has a golden checksum test like the clicks', a peak test on
-  its largest hit, and a pitch test; a low string keeps the upper partials a phone speaker plays (tested). A 2.5 s hit renders in about 1–3 ms on the desktop.
+  its largest hit, and a pitch test; a low string keeps the upper partials a phone speaker plays (tested).
   `PadSynthesizer` (PolyBLEP saws, a biquad low-pass) and `DrumSynthesizer` (General MIDI keys; each drum scaled to a
   peak of its own) are the backing's voices. A drum's seed is its place among the drums, so a new one goes last; each
   drum has a golden checksum of its own (`DrumSynthesizerTest`).
@@ -70,19 +70,20 @@ virtual time.
   engine's thread into an `AccompanimentLoop` of beats (an update a stop overtook renders nothing). A start's first loop
   renders at once; an update's sounds render one at a time (`loopOfInSteps`), yielding between them and handing the
   event loop a turn every 8 ms slice (the web's `yield()` does not), the playing loop playing on until the new one is
-  whole; a newer update or a stop abandons a render, keeping what it rendered. **Rendering never depends on the tempo**: a sound is keyed by voice, notes, partners, and
-  reference pitch only; a hit's level is a gain and its duration a damping applied as it is mixed (from `frame +
-  duration` over the voice's release, the synthesizers' own values; on the web a gain ramp). A damped voice is rendered
-  for the longest duration the loop asks of its key, rounded up to a whole second and capped at the voice's ring (16 s
-  held), so a tempo step rarely renders; drums ignore durations, never damped (a drum has no release, so its step's end
-  would cut it and its room mid-waveform, a pop on every hit; tested). A sound stays cached while its key is in the current
-  loop, a muted track's too, and for a minute after the output closes (a backing played again renders nothing); phrases still render whole, durations included.
-  **Rendered sounds are stored in 16 bits** (`RenderedSound`, scaled by `Short.MAX_VALUE`, read back as each is mixed),
-  what the web always played: a 200-bar song of 16 chords over five voices holds about 49 MB, 98 MB during a
-  transposition (floats held twice that). No rendered sound reaches full scale, so nothing is clipped. The sequencer hands a
-  beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never disagree; a loop comes and
-  goes with the timing (next beat, or the bar line), except that one taken away from the next beat fades at once (unless
-  a change from the next bar waits, which it waits with, as the clicks' switch does).
+  whole; a newer update or a stop abandons a render, keeping what it rendered.
+- **Rendering never depends on the tempo**: a sound is keyed by voice, notes, partners, and reference pitch only; a
+  hit's level is a gain and its duration a damping applied as it is mixed (from `frame + duration` over the voice's
+  release, the synthesizers' own values; on the web a gain ramp). A damped voice is rendered for the longest duration
+  the loop asks of its key, rounded up to a whole second and capped at the voice's ring (16 s held), so a tempo step
+  rarely renders; drums ignore durations, never damped (a drum has no release, so its step's end would cut it and its
+  room mid-waveform, a pop on every hit; tested). A sound stays cached while its key is in the current loop, a muted
+  track's too, and for a minute after the output closes (a backing played again renders nothing); phrases still render
+  whole, durations included.
+- **Rendered sounds are stored in 16 bits** (`RenderedSound`, scaled by `Short.MAX_VALUE`, read back as each is mixed),
+  as the web plays them, at half the memory of floats. No rendered sound reaches full scale, so nothing is clipped.
+- The sequencer hands a beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never
+  disagree; a loop comes and goes with the timing (next beat, or the bar line), except that one taken away from the next
+  beat fades at once (unless a change from the next bar waits, which it waits with, as the clicks' switch does).
 - **The loop's place is latched in the sequencer** (a loop bar and the count-in bars left, moved on at each bar line),
   never derived from the bar count: an update from the next beat bringing a loop while one plays keeps it (wrapped into
   the new `bars`) and ignores the new `countInBars` and `startBar`; only a start, a loop arriving where none played, and
@@ -172,26 +173,26 @@ heard at start and stop); a stop flushes only once its fade has been heard.
   `notifyOthersOnDeactivation`) and stops on interruption, `OldDeviceUnavailable`, engine configuration change, or media
   services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
-- **Web**: every sound plays through the session's master gain node, which a stop ramps to zero before the sources
-  are stopped and the context suspended. A phrase's hits are copied into buffers of their own and scheduled 50 ms
-  ahead, each through a gain node a fade ramps on the context's clock. An accompaniment's sounds are copied once (as 16-bit text, 32 K samples a call) as its loop arrives (the first before
-  the session's clock starts, which is when the first beats are scheduled, 50 ms ahead of that moment, so that a long
-  first frame after the start loses no click; every later one before the clock is read for that pull), freed once neither the playing
-  loop nor one coming in uses them, and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut
-  hi-hat, and the backing's fade are ramps there too, each from the level the others left. A click or a drum hit more
-  than 5 ms past (a stalled tab) is dropped, never played late in a burst; a held sound starts where it would be by now,
-  faded in over 5 ms to its damping's level (`LateStart`). Tested in headless Chrome
-  (`wasmJsBrowserTest`): the ramps rendered on an `OfflineAudioContext`, the scheduling on a real one, which
-  `gradle/karma.config.d/audio.js` launches Chrome without its autoplay policy for; the tests share one page, so each
-  puts back what it set of `window.__campfireMetronome`.
-  Clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by `metronome-timer.js` in
-  `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes (or creates) the context
-  on every press and key, before Compose sees it, installed only while `Metronome.setStartable` says a screen can start
-  a click, so the rest of the app never opens audio. A start always resumes, since the previous stop's suspend may be in
-  flight. An idle context is suspended 3 s after the last gesture. A context that stops running after it ran (an
-  interruption) stops the click as `AUDIO_INTERRUPTED`; it never resumes by itself. Having run is the session's own
-  `resume()` resolving, never its state read as running, which may still be the previous session's before its stop's
-  suspend lands.
+- **Web**: every sound plays through the session's master gain node, which a stop ramps to zero before the sources are
+  stopped and the context suspended. A phrase's hits are copied into buffers of their own and scheduled 50 ms ahead,
+  each through a gain node a fade ramps on the context's clock. An accompaniment's sounds are copied once (as 16-bit
+  text, 32 K samples a call) as its loop arrives (the first before the session's clock starts, which is when the first
+  beats are scheduled, 50 ms ahead of that moment, so that a long first frame after the start loses no click; every
+  later one before the clock is read for that pull), freed once neither the playing loop nor one coming in uses them,
+  and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut hi-hat, and the backing's fade are
+  ramps there too, each from the level the others left. A click or a drum hit more than 5 ms past (a stalled tab) is
+  dropped, never played late in a burst; a held sound starts where it would be by now, faded in over 5 ms to its
+  damping's level (`LateStart`). Tested in headless Chrome (`wasmJsBrowserTest`): the ramps rendered on an
+  `OfflineAudioContext`, the scheduling on a real one, which `gradle/karma.config.d/audio.js` launches Chrome without
+  its autoplay policy for; the tests share one page, so each puts back what it set of `window.__campfireMetronome`.
+- **Web clock and gestures**: clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by
+  `metronome-timer.js` in `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes
+  (or creates) the context on every press and key, before Compose sees it, installed only while `Metronome.setStartable`
+  says a screen can start a click, so the rest of the app never opens audio. A start always resumes, since the previous
+  stop's suspend may be in flight. An idle context is suspended 3 s after the last gesture. A context that stops running
+  after it ran (an interruption) stops the click as `AUDIO_INTERRUPTED`; it never resumes by itself. Having run is the
+  session's own `resume()` resolving, never its state read as running, which may still be the previous session's before
+  its stop's suspend lands.
 
 ## The click as the app plays it
 
