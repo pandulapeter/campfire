@@ -47,10 +47,11 @@ data class SongPageBacking(
  * The backing [page]'s grids show ([GridBacking]) for what the song as built plays ([plays], which song details builds
  * with the song's model, away from the main thread, so a page opens with only its grooves' names to resolve), or null
  * where the screen plays none or no grid of the song has a chord. A playing backing of this song hears every new text or
- * playback from the next beat.
+ * playback from the next beat. Where [isPlayedElsewhere] says the player plays this song from elsewhere (the song editor's
+ * Visual and Text panes playing its draft, a groove maybe looped alone), the page is lit by it too, at the song's bars.
  */
 @Composable
-fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridBacking? {
+fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlayedElsewhere: () -> Boolean = { false }): GridBacking? {
     val controls = LocalSongBackingControls.current
     if (controls == null || page == null || plays == null) return null
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
@@ -63,6 +64,11 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     val isPlaying = controls.player.isPlaying.collectAsStateWithLifecycle()
     val heardBeat = controls.player.heardBeat.collectAsStateWithLifecycle()
     val pending = controls.playback.pending.collectAsStateWithLifecycle()
+    val loop = controls.player.loop.collectAsStateWithLifecycle()
+    val currentIsPlayedElsewhere by rememberUpdatedState(isPlayedElsewhere)
+    val isThisSong = remember(controls, page.fileName) {
+        { playingSong.value == page.fileName || (isPlaying.value && currentIsPlayedElsewhere()) }
+    }
     val startFromTop: (() -> Unit)? = remember(controls, grids, page.fileName) {
         val first = grids.heard.firstOrNull() ?: return@remember null
         val section = SongBackingSection(environments = if (first.sung == null) listOf(first.environment) else emptyList(), firstBar = 0, sung = first.sung)
@@ -75,7 +81,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     }
     val heardPart = remember(controls, grids, page.fileName) {
         HeardPartName(
-            heardBar = { heardBeat.value?.takeIf { playingSong.value == page.fileName }?.accompanimentBar?.let(grids::heardAt) },
+            heardBar = { heardBeat.value?.takeIf { isThisSong() }?.accompanimentBar?.let { loop.value?.songBarOf(it) ?: it }?.let(grids::heardAt) },
             text = { currentPage.text },
         )
     }
@@ -84,7 +90,10 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
         onDispose { if (controls.heardParts[page.fileName] === heardPart) controls.heardParts.remove(page.fileName) }
     }
     return remember(controls, grids, page.fileName) {
-        fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value.takeIf { playingSong.value == page.fileName }
+        // A loop of one groove alone counts its own bars, which the song's are worked out from.
+        fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value?.takeIf { isThisSong() }?.let { beat ->
+            beat.copy(accompanimentBar = beat.accompanimentBar?.let { loop.value?.songBarOf(it) ?: it })
+        }
         fun heardBar() = heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt)
 
         // A grid lights only where it is heard at its own place, never while a lyric section is sung over it.
@@ -105,7 +114,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             val section = backingSectionOf(grids, place)
             return songSectionPlayStateOf(
                 environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
-                isThisSong = playingSong.value == page.fileName,
+                isThisSong = isThisSong(),
                 isPlaying = isPlaying.value,
                 heardBeat = heardBeat.value,
                 heard = heardBar(),
@@ -118,7 +127,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
 
         // Space stops the backing from whichever chip shows stop, and starts it from the one of the loop's first bar.
         fun isPressedBySpace(place: BackingPlace) = when (
-            spaceActionOf(isBackingActive = playingSong.value == page.fileName, isAutoScrollTaking = controls.isAutoScrollTaking(), hasBacking = true)
+            spaceActionOf(isBackingActive = isThisSong(), isAutoScrollTaking = controls.isAutoScrollTaking(), hasBacking = true)
         ) {
             SpaceAction.STOP_BACKING -> playStateOf(place).isStoppable
             SpaceAction.START_BACKING -> backingSectionOf(grids, place)?.firstBar == 0
@@ -137,7 +146,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 val current = currentPage
                 val section = backingSectionOf(grids, place)
                 when {
-                    playStateOf(place).isStoppable -> controls.playback.stop(current.fileName)
+                    playStateOf(place).isStoppable -> if (playingSong.value == current.fileName) controls.playback.stop(current.fileName) else controls.player.stop()
                     section != null -> controls.playback.play(current.fileName, current.text, current.playback, section)
                 }
             },

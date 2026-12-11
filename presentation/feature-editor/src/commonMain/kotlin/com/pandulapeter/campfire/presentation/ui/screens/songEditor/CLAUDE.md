@@ -162,6 +162,9 @@ key leaves numbers nothing to count from.
   the saved file at the reader's own pitch and tempo. The loop follows the field in every pane, typing on Text once it
   rests (`BackingDraft.TYPING_REST_MILLIS`, so a half-typed chord is never heard), an undo, a redo, or a press of play
   at once. A song played from the Preview's chips plays the text it had as the Preview was left.
+- **Every pane shows what is heard, whichever started it**: the Visual pane reads the player itself; the Preview takes
+  what song details' playback does not name for the panes' draft (`rememberGridBacking`'s `isPlayedElsewhere`, a groove
+  looped alone counted in the song's bars), its chips' stop stopping it too.
 
 ## Unsaved text and the draft
 

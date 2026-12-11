@@ -29,5 +29,11 @@ internal fun rememberEditorGridBacking(backing: EditorBacking, text: State<Strin
     val fileText = remember(backing, text.value) { backing.grooveWrites.fileText() }
     val page = remember(backing, fileText) { SongPageBacking(fileName = backing.fileName, text = fileText, playback = backing.playbackOf(fileText)) }
     // The Preview's model is rebuilt as the text is typed, so what its backing plays is worked out here, of the text written.
-    return rememberGridBacking(page, remember(song, fileText) { songBackingPlaysOf(song, fileText) })
+    // The player plays nothing but the editor's backing while it is open: what song details' playback does not name
+    // is the draft the Visual and Text panes play, which the Preview lights as its own.
+    return rememberGridBacking(
+        page = page,
+        plays = remember(song, fileText) { songBackingPlaysOf(song, fileText) },
+        isPlayedElsewhere = remember(backing) { { backing.songControls.playback.song.value == null } },
+    )
 }
