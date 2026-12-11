@@ -56,9 +56,10 @@
   added. A share of the same item found while adding (another device's, by `LibraryFiles.isSameLibraryName`) is
   answered instead, so an item never has two links, but only while its copy is there (`holdsSharedCopy`: a list read
   from a version another device's stop has not reached may still name it); one without fails the share and is not
-  replaced on that one answer, which may be wrong: the next run marks it `copyMissing`. Where an attempt before wrote this share's entry, it is noted in
-  `stopped`: the version of the list that lost may come back (a Google Drive folder restored) and be merged. A share whose copy is gone (`copyMissing`) is never answered: the
-  new entry replaces it in the same write.
+  replaced on that one answer, which may be wrong: the next run marks it `copyMissing`. Where an attempt before wrote
+  this share's entry, it is noted in `stopped`: the version of the list that lost may come back (a Google Drive folder
+  restored) and be merged. A share whose copy is gone (`copyMissing`) is never answered: the new entry replaces it in
+  the same write.
 - Whatever fails after the upload deletes the copy again, best effort, only where the list surely does not name it: the
   edit, its re-read where it threw or was contended, and that decision run as one `NonCancellable` block; a copy nothing
   could tell about is kept (a leftover at worst).
@@ -71,12 +72,12 @@
   share) removes their entries; only an unwritable journal answers the edit's failure. Both wait for a run's shared-copy
   step, which would otherwise upload a copy it read before the stop.
 - **Another device's run is no lock away**: one that read the list before a stop may upload the copy after it was
-  deleted, and Dropbox writes such an `update` as a new file (measured), an orphan no link serves (on Google Drive it is
-  a `Conflict` and writes nothing, so the second deletion below finds nothing, harmlessly). So every stop (Stop
-  sharing, Stop sharing everything, the journal's) deletes its copies again once the edit removing their entries is
-  done, and a run's step deletes a copy it uploaded whose entry any read of its final edit finds gone or marked
-  `copyMissing` (`deleteStoppedCopies`): uploads before the removal meet the first, later ones the second, and an
-  entry never comes back. An upload whose run fails before that edit reads the list stays, as does one whose second deletion fails (both
+  deleted, and Dropbox writes such an `update` as a new file, an orphan no link serves (on Google Drive it is a
+  `Conflict` and writes nothing, so the second deletion below finds nothing, harmlessly). So every stop (Stop sharing,
+  Stop sharing everything, the journal's) deletes its copies again once the edit removing their entries is done, and a
+  run's step deletes a copy it uploaded whose entry any read of its final edit finds gone or marked `copyMissing`
+  (`deleteStoppedCopies`): uploads before the removal meet the first, later ones the second, and an entry never comes
+  back. An upload whose run fails before that edit reads the list stays, as does one whose second deletion fails (both
   are best effort), a leftover no link serves, which Stop sharing everything removes. `SimulatedSharing` allows a
   stopped share's copy only there: uploaded after the stop began by a run still under way, or one that ended short of
   its final edit or met a fault since. A stop answered while the list still names the share (its edit failed, the stop
@@ -92,30 +93,30 @@
 - A copy is skipped unread when its `built` has the inputs fingerprint (`sharedCopyFingerprint`, from the index's
   `localHash`es; a setlist is the one file read), a build no older than `CAMPFIRE_BUILD_NUMBER`, and the listed hash (or
   none while `tooLarge`). Otherwise `SharedCopyBuilder` packs it from the library's files (undated, the item and its
-  songs as UTF-8 text without a byte order mark), uploaded only when its hash differs; a `Conflict` is dropped.
-  A copy listed without a hash (Google Drive may list one so, and a copy updated in place keeps it) counts as holding
-  `built.hash` while it is at `built.revision`, the revision the build uploaded or found (the owner's ruling,
-  2026-12-08); at another revision it is built, and uploaded, once.
+  songs as UTF-8 text without a byte order mark), uploaded only when its hash differs; a `Conflict` is dropped. A copy
+  listed without a hash (Google Drive may list one so, and a copy updated in place keeps it) counts as holding
+  `built.hash` while it is at `built.revision`, the revision the build uploaded or found (the owner's ruling); at
+  another revision it is built, and uploaded, once.
 - **Pictures**: a copy carries the library's pictures its songs name under `images/`, sorted. The fingerprint ends in
   their names (none for a copy showing none, so older fingerprints stand), since a picture arriving under a name a song
   already gives changes no hash. So the step reads the shared songs (a setlist's too) for the names, but only while the
-  index holds any picture. A copy holds at most `ImportLimits.MAX_SHARED_COPY_SIZE` (24 MiB, what
-  versions before pictures download, and packed in memory here): pictures are read one at a time up to it, and one past
-  it is `tooLarge` without packing, fingerprinted by what it was to hold so the next run reads nothing again.
+  index holds any picture. A copy holds at most `ImportLimits.MAX_SHARED_COPY_SIZE` (packed in memory here): pictures
+  are read one at a time up to it, and one past it is `tooLarge` without packing, fingerprinted by what it was to hold
+  so the next run reads nothing again.
 - **Attachments** (files its songs attach and none shows) go under `images/` too, the fingerprint naming them as it
-  names pictures, so attaching a file republishes the copy. They have a budget of their own beside the 24 MiB
-  (`MAX_SHARED_ATTACHMENTS_SIZE`, 50 MiB, what an import reads), filled in the order the songs name them by
-  `sharedCopyAttachments` (`:data:model`): one that does not fit is left out, never refusing the share, its lines
-  taken out of the copy's songs, and the next tried. The entry records how many (`leftOutAttachments`, an unknown
-  member to older versions), which the export screen and Settings → Library say; the fingerprint names the
-  left-out ones as well, so an unchanged copy is not rebuilt for them.
+  names pictures, so attaching a file republishes the copy. They have a budget of their own beside it
+  (`MAX_SHARED_ATTACHMENTS_SIZE`), filled in the order the songs name them by `sharedCopyAttachments` (`:data:model`):
+  one that does not fit is left out, never refusing the share, its lines taken out of the copy's songs, and the next
+  tried. The entry records how many (`leftOutAttachments`, an unknown member to older versions), which the export screen
+  and Settings → Library say; the fingerprint names the left-out ones as well, so an unchanged copy is not rebuilt for
+  them.
 - **Accepted**: a 5.4.0 device and a current one rebuild a copy whose songs name files in turn, since they fingerprint it
-  differently (5.4.0's copy carries no files): one upload per run of each until both are current. Left as it is.
+  differently (5.4.0's copy carries no files): one upload per run of each until both are current.
 - Never stopped by inference: an item missing from the library makes the entry `orphaned`; back under its name, `ok`. A
   copy missing from a listing as new as the registry read, and then asked about alone (`SyncFolder.hasSharedFile`, since
-  a listing may leave out what the folder holds), makes it `orphaned` and `copyMissing` for good (a deleted
-  file's link never comes back, measured: a copy uploaded again at its path is served by no link; a member, not a
-  state, so older versions do not show it as working), whatever the library holds; such an entry is never built again.
+  a listing may leave out what the folder holds), makes it `orphaned` and `copyMissing` for good (a deleted file's link
+  never comes back: a copy uploaded again at its path is served by no link; a member, not a state, so older versions do
+  not show it as working), whatever the library holds; such an entry is never built again.
 - A run's step (`SharedCopyStep`, the one `SyncRunStep` Campfire has). Run-ending failures end the run; anything else,
   `SyncScopeMissingException` included, puts `LibrarySyncSteps.SHARED_COPIES` in `SyncSummary.failedSteps`, which is
   never counted as a file that failed. Forgetting the step clears the mirror and the journal.
