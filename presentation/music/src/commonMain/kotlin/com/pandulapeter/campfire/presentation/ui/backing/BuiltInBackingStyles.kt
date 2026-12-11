@@ -42,6 +42,7 @@ object BuiltInBackingStyles {
         "funk",
         "dance",
         "reggae",
+        "blues",
         "shuffle",
         "swing",
         "bossa-nova",
