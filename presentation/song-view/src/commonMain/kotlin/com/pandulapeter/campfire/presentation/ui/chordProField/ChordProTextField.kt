@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -133,6 +134,9 @@ fun ChordProTextField(
     val rightMargin = contentPadding.calculateRightPadding(interfaceLayoutDirection) + 16.dp
     val textLayout = remember { TextLayoutHolder() }
     val density = LocalDensity.current
+    val caret = remember(textFieldState, text, scrollState, horizontalScrollState) {
+        FieldCaret(textFieldState = textFieldState, text = text, scrollState = scrollState, horizontalScrollState = horizontalScrollState)
+    }
     val textLeft by rememberUpdatedState(with(density) { leftMargin.toPx() })
     val isLatestRightToLeft by rememberUpdatedState(isRightToLeft)
     // Snapshot state, read only by the reveal below: the field moves on its own while the sheet is up (the Shortcuts
@@ -177,23 +181,15 @@ fun ChordProTextField(
             )
         }
     }
-    LaunchedEffect(selectionReveals, textFieldState, scrollState, horizontalScrollState) {
-        val margin = with(density) { REVEAL_MARGIN.toPx() }
-        selectionReveals.collectLatest {
-            snapshotFlow { scrollState.viewportSize }.debounce(UNCOVERED_HEIGHT_SETTLING_MILLIS).first()
-            val layout = textLayout.getResult() ?: return@collectLatest
-            revealOffset(
-                offset = textFieldState.selection.min,
-                layout = layout,
-                scrollState = scrollState,
-                horizontalScrollState = horizontalScrollState,
-                textLeft = textLeft,
-                isRightToLeft = isLatestRightToLeft,
-                uncoveredHeight = scrollState.viewportSize.toFloat(),
-                margin = margin,
-            )
-        }
-    }
+    RevealSelectionOnRequest(
+        selectionReveals = selectionReveals,
+        textFieldState = textFieldState,
+        scrollState = scrollState,
+        horizontalScrollState = horizontalScrollState,
+        textLayout = { textLayout.getResult() },
+        textLeft = { textLeft },
+        isRightToLeft = { isLatestRightToLeft },
+    )
     ProvideFieldEnvironment(isRightToLeft = isRightToLeft) {
         BasicTextField(
             modifier = modifier
@@ -215,6 +211,7 @@ fun ChordProTextField(
                 .editorArrowKeys(textFieldState = textFieldState, songDirection = { textDirection.value })
                 .then(fieldModifier),
             state = textFieldState,
+            interactionSource = caret.interactionSource,
             textStyle = fieldTextStyle(isCompactTyping = isCompactTyping, isRightToLeft = isRightToLeft),
             // Autocorrect and automatic capitalization fight with a format whose words are "[Am]" and "{start_of_verse}".
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
@@ -234,6 +231,7 @@ fun ChordProTextField(
                     problems = { problems()?.problemsIn(textFieldState.text).orEmpty() },
                     heard = heard,
                     textLayout = textLayout,
+                    caret = caret,
                     innerTextField = innerTextField,
                 )
             },
@@ -261,9 +259,51 @@ private fun fieldTextStyle(isCompactTyping: Boolean, isRightToLeft: Boolean): Te
     )
 }
 
+/** Brings the selection into view whenever [selectionReveals] asks, once the viewport has settled at its height. */
+@OptIn(FlowPreview::class)
+@Composable
+private fun RevealSelectionOnRequest(
+    selectionReveals: Flow<Unit>,
+    textFieldState: TextFieldState,
+    scrollState: ScrollState,
+    horizontalScrollState: ScrollState,
+    textLayout: () -> TextLayoutResult?,
+    textLeft: () -> Float,
+    isRightToLeft: () -> Boolean,
+) {
+    val density = LocalDensity.current
+    LaunchedEffect(selectionReveals, textFieldState, scrollState, horizontalScrollState) {
+        val margin = with(density) { REVEAL_MARGIN.toPx() }
+        selectionReveals.collectLatest {
+            snapshotFlow { scrollState.viewportSize }.debounce(UNCOVERED_HEIGHT_SETTLING_MILLIS).first()
+            val layout = textLayout() ?: return@collectLatest
+            revealOffset(
+                offset = textFieldState.selection.min,
+                layout = layout,
+                scrollState = scrollState,
+                horizontalScrollState = horizontalScrollState,
+                textLeft = textLeft(),
+                isRightToLeft = isRightToLeft(),
+                uncoveredHeight = scrollState.viewportSize.toFloat(),
+                margin = margin,
+            )
+        }
+}
+}
+
+/** What [FieldMargins] follows the caret by, for the reason of the problem it is moved into ([FollowCaretProblem]). */
+private class FieldCaret(
+    val textFieldState: TextFieldState,
+    val text: State<String>,
+    val scrollState: ScrollState,
+    val horizontalScrollState: ScrollState,
+) {
+    val interactionSource = MutableInteractionSource()
+}
+
 /**
- * The field's margins around its text, with the reason of the problem a mouse rests on in a tooltip over it and what a
- * backing plays drawn behind it: both inside the margins, where the coordinates are the text layout's.
+ * The field's margins around its text, with the reason of the problem a mouse rests on or the caret is in in a tooltip
+ * over it and what a backing plays drawn behind it: both inside the margins, where the coordinates are the text layout's.
  */
 @Composable
 private fun FieldMargins(
@@ -273,9 +313,20 @@ private fun FieldMargins(
     problems: () -> List<FieldProblem>,
     heard: () -> HeardHighlights?,
     textLayout: TextLayoutHolder,
+    caret: FieldCaret,
     innerTextField: @Composable () -> Unit,
 ) {
     val problemHover = remember { ProblemHover() }
+    FollowCaretProblem(
+        hover = problemHover,
+        textFieldState = caret.textFieldState,
+        text = caret.text,
+        fieldInteractions = caret.interactionSource,
+        scrollState = caret.scrollState,
+        horizontalScrollState = caret.horizontalScrollState,
+        problems = problems,
+        layout = { textLayout.getResult() },
+    )
     Box(
         modifier = Modifier
             .absolutePadding(left = left, right = right, bottom = bottom)

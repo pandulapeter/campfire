@@ -31,12 +31,16 @@ import androidx.compose.ui.unit.IntOffset
 import com.pandulapeter.campfire.presentation.ui.components.HoverTooltip
 import kotlin.math.roundToInt
 
-/** The problem a mouse rests on in the field, null while it rests on none. */
+/**
+ * The problem a mouse rests on in the field ([hovered]), and the one the caret was moved into ([atCaret], `followCaretProblem`),
+ * which is a finger's way to the same reason: the mouse's wins while both are there.
+ */
 internal class ProblemHover {
     var hovered by mutableStateOf<HoveredProblem?>(null)
+    var atCaret by mutableStateOf<HoveredProblem?>(null)
 }
 
-/** A problem a mouse rests on: why it is one, and where it is drawn on the hovered line, in the text layout's pixels. */
+/** A problem a mouse rests on or the caret is in: why it is one, and where it is drawn on that line, in the text layout's pixels. */
 internal data class HoveredProblem(
     val reason: FieldProblem.Reason,
     val bounds: Rect,
@@ -46,7 +50,7 @@ internal data class HoveredProblem(
  * Follows a mouse over the text, on the main pass and never consuming, so that the field still places the caret and
  * selects under it: [hover] names the problem under the pointer while no button is held, nothing once one is pressed or
  * the pointer leaves. Placed where its coordinates are the text layout's, inside the field's margins. A finger never
- * hovers, so on a touch screen the error colour is all there is.
+ * hovers: on a touch screen the reason is shown where the caret is placed instead (`followCaretProblem`).
  */
 internal fun Modifier.problemHover(
     hover: ProblemHover,
@@ -77,6 +81,12 @@ private fun problemAt(position: Offset, layout: TextLayoutResult, problems: List
     val nearest = layout.getOffsetForPosition(position)
     val character = listOf(nearest, nearest - 1).firstOrNull { it in 0 until length && layout.getBoundingBox(it).contains(position) } ?: return null
     val problem = problems.firstOrNull { character in it.range } ?: return null
+    return problemShownAt(problem, character, layout)
+}
+
+/** [problem] with its part on the line of [character], one of its own, as [layout] draws it. */
+internal fun problemShownAt(problem: FieldProblem, character: Int, layout: TextLayoutResult): HoveredProblem {
+    val length = layout.layoutInput.text.length
     val line = layout.getLineForOffset(character)
     val first = maxOf(problem.range.first, layout.getLineStart(line))
     val last = minOf(problem.range.last, layout.getLineEnd(line, visibleEnd = true) - 1, length - 1)
@@ -86,10 +96,13 @@ private fun problemAt(position: Offset, layout: TextLayoutResult, problems: List
 /** The smallest rectangle holding both: the two ends of a stretch of one line, whichever direction it runs in. */
 private fun Rect.spanning(other: Rect) = Rect(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
 
-/** [hover]'s reason in a tooltip over the hovered part of its line, in a box whose coordinates are the text layout's. */
+/**
+ * [hover]'s reason in a tooltip over the hovered part of its line, or the caret's, in a box whose coordinates are the
+ * text layout's.
+ */
 @Composable
 internal fun BoxScope.ProblemTooltip(hover: ProblemHover) {
-    val hovered = hover.hovered ?: return
+    val hovered = hover.hovered ?: hover.atCaret ?: return
     val size = with(LocalDensity.current) { hovered.bounds.size.toDpSize() }
     HoverTooltip(
         // Absolute, as the layout's pixels are from the left whatever direction the field is laid out in.

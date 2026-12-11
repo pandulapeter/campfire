@@ -37,7 +37,9 @@ here so that every screen typing ChordPro shares it.
   `{x_campfire_groove: Riff}` names the first where `{x_campfire_over: Riff}` names the second.
 - **A problem's reason shows where a mouse rests on it** (`ProblemHover.kt`, design-system's `HoverTooltip`), musicians'
   wording in every language, the engine's own words after "Notation:". Followed on the main pass, never consumed, so
-  the caret and selection work as before; no touch equivalent (the editor shows ABC's nowhere else either).
+  the caret and selection work as before. **A finger's way is the caret** (`CaretProblem.kt`): moved into a stretch (a
+  tap, an arrow key), never by an edit, it shows the same tooltip, gone once the text changes, the caret leaves, the
+  field loses the focus, or the text is dragged.
 - **What a backing plays** (`HeardHighlights`, the Backing screen's Text side) is drawn behind the letters on the text
   layout (`getPathForRange`), never styled: a style through the output transformation would lay the text out again on
   every step. It is read only while drawing, so a step redraws the field alone; no colour of the letters changes and a
