@@ -809,6 +809,7 @@
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_level">Pegel</string>
     <string name="backing_track_settings">Spureinstellungen</string>
+    <string name="backing_track_select">Spur auswählen</string>
     <string name="backing_track_step">%1$s, Schritt %2$s</string>
     <string name="backing_track_muted">Stummgeschaltet</string>
     <string name="backing_track_soloed">Solo</string>

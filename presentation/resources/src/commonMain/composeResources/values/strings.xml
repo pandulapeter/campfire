@@ -809,6 +809,7 @@
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_level">Level</string>
     <string name="backing_track_settings">Track settings</string>
+    <string name="backing_track_select">Select track</string>
     <string name="backing_track_step">%1$s, step %2$s</string>
     <string name="backing_track_muted">Muted</string>
     <string name="backing_track_soloed">Soloed</string>

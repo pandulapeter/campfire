@@ -15,7 +15,9 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StepStampsTest {
 
@@ -83,6 +85,19 @@ class StepStampsTest {
         assertEquals(2, stamps.selectedIn(grid)?.index)
         assertEquals(hit, stamps.stampOf(grid.tracks[2]))
         assertNull(stamps.selectedIn(grid("theremin: x . x .")))
+    }
+
+    @Test
+    fun `a head tap selects an editable track the strip does not serve and opens the sheet of any other`() {
+        val stamps = StepStamps()
+        val grid = grid("theremin: x . x .", "bass: R . 5 .", "guitar: x . x .")
+        val (theremin, bass, guitar) = grid.tracks
+        assertFalse(stamps.headSelects(theremin, grid))
+        assertFalse(stamps.headSelects(bass, grid))
+        assertTrue(stamps.headSelects(guitar, grid))
+        stamps.touch(guitar.key)
+        assertFalse(stamps.headSelects(guitar, grid))
+        assertTrue(stamps.headSelects(bass, grid))
     }
 
     @Test

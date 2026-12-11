@@ -852,6 +852,7 @@
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_level">Nivel</string>
     <string name="backing_track_settings">Setările pistei</string>
+    <string name="backing_track_select">Selectează pista</string>
     <string name="backing_track_step">%1$s, pasul %2$s</string>
     <string name="backing_track_muted">Pus pe mut</string>
     <string name="backing_track_soloed">Solo</string>

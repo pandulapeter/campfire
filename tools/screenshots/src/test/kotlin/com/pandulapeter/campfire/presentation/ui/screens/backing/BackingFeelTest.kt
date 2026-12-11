@@ -42,7 +42,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_steps_per_beat
 import com.pandulapeter.campfire.presentation.resources.backing_swing_more
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill_switch
-import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.metronome_start
@@ -73,8 +72,7 @@ internal class BackingFeelTest {
     ) {
         openBacking()
         val kick = string(Res.string.backing_kick)
-        onNode(trackHead(kick)).performScrollTo()
-        tap(trackHead(kick))
+        openTrackSheet(kick)
         // The switch is the sheet's last row, below a phone's window until the sheet scrolls to it.
         tapScrolledTo(hasText(string(Res.string.backing_track_fill_switch)) and isToggleable() and inSheet)
         waitForLibrary { storedStyle()?.tracks?.getOrNull(1)?.isFill == true }
@@ -180,11 +178,6 @@ internal class BackingFeelTest {
 
     /** The loop's bar of each of the track's hits, in 4/4. */
     private fun AccompanimentTrack.bars() = hits.map { it.tick / (4 * Accompaniment.TICKS_PER_BEAT) }
-
-    private fun AppTestScope.trackHead(name: String): SemanticsMatcher {
-        val label = string(Res.string.backing_track_settings)
-        return hasText(name) and SemanticsMatcher("opens a track's sheet") { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label }
-    }
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

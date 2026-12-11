@@ -809,6 +809,7 @@
     <string name="backing_track_solo">Szóló</string>
     <string name="backing_track_level">Szint</string>
     <string name="backing_track_settings">Sáv beállításai</string>
+    <string name="backing_track_select">Sáv kiválasztása</string>
     <string name="backing_track_step">%1$s, %2$s. lépés</string>
     <string name="backing_track_muted">Némítva</string>
     <string name="backing_track_soloed">Szóló</string>

@@ -843,6 +843,7 @@
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_level">Poziom</string>
     <string name="backing_track_settings">Ustawienia ścieżki</string>
+    <string name="backing_track_select">Wybierz ścieżkę</string>
     <string name="backing_track_step">%1$s, krok %2$s</string>
     <string name="backing_track_muted">Wyciszona</string>
     <string name="backing_track_soloed">Solo</string>

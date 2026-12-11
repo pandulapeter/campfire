@@ -812,6 +812,7 @@
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_level">Niveau</string>
     <string name="backing_track_settings">Réglages de la piste</string>
+    <string name="backing_track_select">Sélectionner la piste</string>
     <string name="backing_track_step">%1$s, pas %2$s</string>
     <string name="backing_track_muted">En sourdine</string>
     <string name="backing_track_soloed">En solo</string>

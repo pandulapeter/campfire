@@ -79,7 +79,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_muted
 import com.pandulapeter.campfire.presentation.resources.backing_track_not_heard
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
-import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_solo
 import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
@@ -338,13 +337,12 @@ internal class BackingFlowTest {
         val guitar = string(Res.string.instrument_guitar)
         val inSheet = hasAnyAncestor(isDialog())
         val mute = hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet
-        onNode(trackHead(kick)).performScrollTo()
-        tap(trackHead(kick))
+        openTrackSheet(kick)
         tap(mute)
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
 
-        tap(trackHead(guitar))
+        openTrackSheet(guitar)
         mainClock.autoAdvance = false
         onNode(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet).performClick()
         repeat(2) { mainClock.advanceTimeByFrame() }
@@ -605,18 +603,18 @@ internal class BackingFlowTest {
         val inSheet = hasAnyAncestor(isDialog())
         fun stateOf(head: String) = onNode(trackHead(head)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
         assertEquals(null, stateOf(bass))
-        tap(trackHead(bass))
+        openTrackSheet(bass)
         onNode(hasText(string(Res.string.metronome_volume)) and isHeading() and inSheet).assertExists("The sheet has no Volume section.")
         onNode(hasContentDescription(string(Res.string.backing_track_level)) and inSheet).assertExists("The level slider is not named.")
         tap(hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet)
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_track_muted) }
 
-        tap(trackHead(bass))
+        openTrackSheet(bass)
         tap(hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet)
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        tap(trackHead(guitar))
+        openTrackSheet(guitar)
         tap(hasText(string(Res.string.backing_track_solo)) and isToggleable() and inSheet)
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_track_not_heard) }
@@ -624,7 +622,7 @@ internal class BackingFlowTest {
 
         // Another instrument picked in a track's sheet is that row's from then on, its head named for it.
         val mandolin = string(Res.string.instrument_mandolin)
-        tap(trackHead(guitar))
+        openTrackSheet(guitar)
         val mandolinChip = hasText(mandolin) and hasClickAction() and inSheet
         onNode(mandolinChip).performScrollTo()
         tap(mandolinChip)
@@ -644,14 +642,6 @@ internal class BackingFlowTest {
             "| Cm7~Fsus4 . Ebmaj7 . | Bbdim7~Ebm7b5 . Gm7~Csus2 F7 | C . . . |\n{end_of_grid}\n"
         val style = runBlocking { BuiltInBackingStyles.read(BuiltInBackingStyles.ids.first()) }
         return BackingDraftText.withStyle(text, checkNotNull(style))
-    }
-
-    private fun AppTestScope.trackHead(name: String) = hasText(name) and isTrackHead()
-
-    /** A track's head, the one node whose click opens the track's sheet. */
-    private fun AppTestScope.isTrackHead(): SemanticsMatcher {
-        val label = string(Res.string.backing_track_settings)
-        return SemanticsMatcher("opens a track's sheet") { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label }
     }
 
     /** The cell of step [number] on the row of the track named [track]. */

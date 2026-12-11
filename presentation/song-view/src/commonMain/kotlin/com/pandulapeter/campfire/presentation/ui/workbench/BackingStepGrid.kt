@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -46,11 +50,12 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * The style's tracks as rows of cells, every bar of the pattern one after another, laid out from the left in every
  * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
- * every row together (a plain scroll, never paged by the bar, with no overscroll, which would pull one row out of line),
- * the rows scrolling down with the screen's page. The cell being heard is lit while the loop plays the grid's [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes
- * from the audio thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited
- * while another plays. A head opens its track's sheet, and Add track, the steps per beat, and the pattern's length
- * follow the rows ([StepGridFooter]), scrolling with them.
+ * every row together (a plain scroll, never paged by the bar, with no overscroll, which would pull one row out of
+ * line), the rows scrolling down with the screen's page. The cell being heard is lit while the loop plays the grid's
+ * [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes from the audio
+ * thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited while another
+ * plays. A head selects its track for the value strip, and opens its sheet once selected; Add track, the steps per
+ * beat, and the pattern's length follow the rows ([StepGridFooter]), scrolling with them.
  */
 @Composable
 internal fun BackingStepGrid(
@@ -104,11 +109,16 @@ internal fun BackingStepGrid(
                     stepWidth = stepWidth,
                     stamp = stamps.stampOf(track),
                     isSelected = index == selected?.index,
+                    headSelects = stamps.headSelects(track, grid),
                     litStep = litStep,
                     level = trackMix.of(track.index),
                     isHeard = trackMix.isHeard(track.index),
                     horizontalScrollState = horizontalScrollState,
                     appDirection = layoutDirection,
+                    onHeadSelected = {
+                        println("Backing track selected")
+                        stamps.touch(key)
+                    },
                     onHeadClicked = { onTrackHeadClicked(index) },
                     // A tap, a list's pick, and a screen reader's action alike make the strip the track's, none of them
                     // changing its current value.
@@ -143,17 +153,37 @@ private fun StepGridRow(
     stepWidth: Dp,
     stamp: BackingStep,
     isSelected: Boolean,
+    headSelects: Boolean,
     litStep: State<LitStep?>,
     level: BackingTrackLevel,
     isHeard: Boolean,
     horizontalScrollState: ScrollState,
     appDirection: LayoutDirection,
+    onHeadSelected: () -> Unit,
     onHeadClicked: () -> Unit,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // The selected row is tinted whole, behind its head and around its cells, so that the track the value strip serves
+    // reads off the grid at a glance rather than off its head alone.
+    val tint by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = SELECTED_ROW_ALPHA) else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
+    Row(
+        modifier = Modifier.drawBehind { drawRoundRect(color = tint, cornerRadius = CornerRadius(SELECTED_ROW_CORNER_RADIUS.toPx())) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
-            StepTrackHead(track = track, width = headWidth, isSelected = isSelected, level = level, isHeard = isHeard, onClick = onHeadClicked)
+            StepTrackHead(
+                track = track,
+                width = headWidth,
+                isSelected = isSelected,
+                selects = headSelects,
+                level = level,
+                isHeard = isHeard,
+                onSelected = onHeadSelected,
+                onSettingsOpened = onHeadClicked,
+            )
         }
         val row = remember(track, bars) { track.rowOf(bars) }
         StepTrackCells(
@@ -173,3 +203,8 @@ private fun StepGridRow(
         )
     }
 }
+
+/** How strongly a selected track's row is tinted behind its cells, its head taking the tint in full. */
+private const val SELECTED_ROW_ALPHA = 0.5f
+
+private val SELECTED_ROW_CORNER_RADIUS = 10.dp

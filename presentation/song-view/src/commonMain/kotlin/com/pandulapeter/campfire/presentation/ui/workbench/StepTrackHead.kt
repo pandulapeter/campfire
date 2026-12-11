@@ -29,9 +29,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -40,17 +44,21 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_track_muted
 import com.pandulapeter.campfire.presentation.resources.backing_track_not_heard
+import com.pandulapeter.campfire.presentation.resources.backing_track_select
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 
 /**
- * A track's pinned head, tinted while the value strip serves its track ([isSelected]), [width] wide ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only
- * between words, cut short after the second (or on one line, where a word is wider than the head), a row growing taller
- * rather than cutting the first at a large text size, opening the track's sheet (its mute, solo, volume, and
- * instrument). A track the mix silences, muted or left out of a solo, is drawn faded, so what is heard can be read off
- * the grid, and a screen reader hears it muted, soloed, or not heard. Always on the left of its row, its steps running
- * rightwards in every language, so its gap before the steps is on its right.
+ * A track's pinned head, filled and bold while the value strip serves its track ([isSelected]), [width] wide
+ * ([trackHeadWidthOf]): its name ([trackNameOf]) in up to two lines broken only between words, cut short after the
+ * second (or on one line, where a word is wider than the head), a row growing taller rather than cutting the first at
+ * a large text size. A tap selects the track where it [selects] (an editable track the strip does not serve yet), else
+ * opens the track's sheet (its mute, solo, volume, and instrument), so that selecting is never a cell edited; a screen
+ * reader has the other of the two as an action, and hears the head selected. A track the mix silences, muted or left
+ * out of a solo, is drawn faded, so what is heard can be read off the grid, and a screen reader hears it muted,
+ * soloed, or not heard. Always on the left of its row, its steps running rightwards in every language, so its gap
+ * before the steps is on its right.
  */
 @Composable
 internal fun StepTrackHead(
@@ -58,21 +66,24 @@ internal fun StepTrackHead(
     track: StepGridTrack,
     width: Dp,
     isSelected: Boolean,
+    selects: Boolean,
     level: BackingTrackLevel,
     isHeard: Boolean,
-    onClick: () -> Unit,
+    onSelected: () -> Unit,
+    onSettingsOpened: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val background by animateColorAsState(
-        targetValue = if (isSelected) colors.secondaryContainer else Color.Transparent,
+        targetValue = if (isSelected) colors.secondary else Color.Transparent,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     val textColor by animateColorAsState(
-        targetValue = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
+        targetValue = if (isSelected) colors.onSecondary else colors.onSurface,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     val name = trackNameOf(track)
-    val style = MaterialTheme.typography.labelMedium
+    // Bold is measured too, so that a name whose longest word fits only in the regular weight is not broken inside it.
+    val style = MaterialTheme.typography.labelMedium.let { if (isSelected) it.copy(fontWeight = FontWeight.Bold) else it }
     // A line break inside a word ("Gitar/re") reads worse than a name cut short, so a name whose longest word is wider
     // than the head's room for text is drawn on one line, cut short at its end.
     val measurer = rememberTextMeasurer()
@@ -90,6 +101,8 @@ internal fun StepTrackHead(
         !isHeard -> Res.string.backing_track_not_heard
         else -> null
     }?.let { stringResource(it) }
+    val selectLabel = stringResource(Res.string.backing_track_select)
+    val settingsLabel = stringResource(Res.string.backing_track_settings)
     Box(
         modifier = modifier
             .width(width)
@@ -97,8 +110,23 @@ internal fun StepTrackHead(
             .absolutePadding(right = 4.dp)
             .clip(MaterialTheme.shapes.small)
             .background(background)
-            .clickable(onClickLabel = stringResource(Res.string.backing_track_settings), role = Role.Button, onClick = onClick)
-            .semantics { if (state != null) stateDescription = state }
+            .clickable(
+                onClickLabel = if (selects) selectLabel else settingsLabel,
+                role = Role.Button,
+                onClick = if (selects) onSelected else onSettingsOpened,
+            )
+            .semantics {
+                selected = isSelected
+                if (state != null) stateDescription = state
+                if (selects) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(settingsLabel) {
+                            onSettingsOpened()
+                            true
+                        },
+                    )
+                }
+            }
             .padding(horizontal = 4.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

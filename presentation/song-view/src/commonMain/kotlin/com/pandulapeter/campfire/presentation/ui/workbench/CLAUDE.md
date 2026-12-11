@@ -79,16 +79,16 @@ going to the field holding it, so a header line or a groove lands where it belon
   instrument Campfire does not play, one whose steps do not divide into the resolution, or one holding a step this
   version cannot read. Pattern bars leaves such a track as written.
 - **A tap writes the track's current value**, and a tap on a cell already holding it rests it (`stampedStep`), so a run
-  of steps is a tap each. The value strip (`StepValueStrip`, a `SegmentedChoice` over the rows, segments at most 48 dp and padded 1 dp,
-  each naming itself in words on hover and to a screen reader) shows the tokens of the track last touched (the first
-  editable track's at first, its head tinted) and sets each track's current value (`StepStamps`: per track by its key,
-  so a fill inserted shifts nothing, and per groove; never written, the defaults a hit, a bass's root, and the whole
-  chord). A long press, right click, or Shift + F10 opens the dropdown on every track (`stepChoicesOf`, an
-  `OverflowMenu`, the cell's choice marked): a rest, `R 2 3 4 5 6 7 8`, the whole chord, the held chord, and a hold, each a
-  word and its token, a strummed track's (guitar, ukulele, mandolin, banjo) with an upstroke and a muted stroke after
-  the whole chord, a drum's a rest, a hit, and an accent. A pick there writes that step alone and selects its track,
-  the current value staying the strip's, so a value used once never turns later taps into it. A screen reader hears
-  "Set to …" as the click label and has every choice as an action.
+  of steps is a tap each. The value strip (`StepValueStrip`, a `SegmentedChoice` over the rows, segments at most 48 dp
+  and padded 1 dp, each naming itself in words on hover and to a screen reader, under a line naming its track) shows the
+  tokens of the selected track and sets each track's current value (`StepStamps`: per track by its key, so a fill
+  inserted shifts nothing, and per groove; never written, the defaults a hit, a bass's root, and the whole chord). A
+  long press, right click, or Shift + F10 opens the dropdown on every track (`stepChoicesOf`, an `OverflowMenu`, the
+  cell's choice marked): a rest, `R 2 3 4 5 6 7 8`, the whole chord, the held chord, and a hold, each a word and its
+  token, a strummed track's (guitar, ukulele, mandolin, banjo) with an upstroke and a muted stroke after the whole
+  chord, a drum's a rest, a hit, and an accent. A pick there writes that step alone and selects its track, the current
+  value staying the strip's, so a value used once never turns later taps into it. A screen reader hears "Set to …" as
+  the click label and has every choice as an action.
 - **The playhead** is worked out from the last beat heard and the tempo (`rememberHeardStep`), woken a step at a time
   and idle on the beat's last step (a frame loop never lets a UI test idle); nothing per step from the audio thread,
   none in the count-in. The grid lights the pattern's bar the loop plays (`BackingLoop.barsIntoSection`) round the
@@ -105,11 +105,14 @@ going to the field holding it, so a header line or a groove lands where it belon
   ("Guitar · rhythm"), else its number among the tracks of its instrument from the second on ("Guitar 2"). 64 dp wide at
   the default text size, wider with a larger one (at most 112 dp, `trackHeadWidthOf`), two lines at most, broken only
   between words: a word wider than the head puts the name on one line, cut short; a row grows taller at a large text
-  size. It opens the track's sheet (`BackingTrackSheet`,
-  nothing to save): Volume (mute, solo, a Level slider), Steps (`TrackStepActions`: the track's current value, the
-  strip's, on every step or, where a beat is several steps, on every beat with rests between, and Clear, each one undo
-  step closing the sheet; breadcrumbs `Backing track steps filled: every step` / `every beat`, `Backing track steps
-  cleared`), the instrument, and Remove while another track is left.
+  size. **The selected track** (the strip's: the first editable one at first) has its head filled and bold and its row
+  tinted. A tap on another editable track's head selects it (`StepStamps.headSelects`), as a cell tapped or set from its
+  list does; a tap on the selected head, or on one the grid cannot edit, opens the track's sheet; a screen reader hears
+  the head selected and has the other of the two as an action, and a keyboard reaches both by Enter. The sheet
+  (`BackingTrackSheet`, nothing to save): Volume (mute, solo, a Level slider), Steps (`TrackStepActions`: the track's
+  current value, the strip's, on every step or, where a beat is several steps, on every beat with rests between, and
+  Clear, each one undo step closing the sheet; breadcrumbs `Backing track steps filled: every step` / `every beat`,
+  `Backing track steps cleared`), the instrument, and Remove while another track is left.
 - **Mute, solo, and volume are the session's** (`BackingPlayer.trackMix`), never written: the format has no per-track
   level, and the mix kept is the per-device one by kind. Heard from the next beat; a head the mix silences is faded, and
   a screen reader hears it muted, soloed, or not heard.
@@ -143,8 +146,9 @@ going to the field holding it, so a header line or a groove lands where it belon
   stepper at the slider's width. The step grid's rows and the chord lane keep the whole width.
 - Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, the groovebox's tempo (once a run of
   steps, `BackingDraft.continues`), a key move, a track added (its instrument), removed, re-instrumented, muted, or
-  soloed, a fill added or removed, the swing set (its value), the steps per beat, the pattern's length, `Backing step
-  value picked` (the strip), and `Backing step picked from the list`, never what a cell holds; no volume.
+  soloed, `Backing track selected` (its head), a fill added or removed, the swing set (its value), the steps per beat,
+  the pattern's length, `Backing step value picked` (the strip), and `Backing step picked from the list`, never what a
+  cell holds; no volume.
 
 ## The chord lane
 

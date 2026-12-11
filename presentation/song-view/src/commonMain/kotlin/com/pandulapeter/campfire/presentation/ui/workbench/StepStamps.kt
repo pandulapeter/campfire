@@ -47,10 +47,10 @@ internal fun stampedStep(old: BackingStep, stamp: BackingStep, instrument: Backi
 
 /**
  * Each track's current value, the one a tap on its cells writes ([stampedStep]), and the track the value strip serves.
- * Only the strip sets a value ([pick]); a cell tapped, or a value picked from a cell's list for that step alone, only
- * selects its track ([touch]), so that a value used once never turns every later tap into it. Kept per track by its
- * [StepTrackKey], for as long as the groove part is composed ([rememberStepStamps]); never written: the format has
- * nothing for it, and a value picked for one groove means nothing for the next.
+ * Only the strip sets a value ([pick]); a head tapped ([headSelects]), a cell tapped, or a value picked from a cell's
+ * list for that step alone only selects its track ([touch]), so that a value used once never turns every later tap
+ * into it. Kept per track by its [StepTrackKey], for as long as the groove part is composed ([rememberStepStamps]);
+ * never written: the format has nothing for it, and a value picked for one groove means nothing for the next.
  */
 @Stable
 internal class StepStamps {
@@ -67,7 +67,14 @@ internal class StepStamps {
         return editable.firstOrNull { it.key == selected } ?: editable.firstOrNull()
     }
 
-    /** Makes the strip serve the track of [key]: a cell of it tapped or set from its list. */
+    /**
+     * Whether a tap on [track]'s head selects it rather than opening its sheet: only an editable track the strip does not
+     * serve yet, so that the first tap on a head picks the track and the second opens its settings, and a head the strip
+     * can never serve opens them at once.
+     */
+    fun headSelects(track: StepGridTrack, grid: StepGrid): Boolean = track.bars != null && selectedIn(grid)?.key != track.key
+
+    /** Makes the strip serve the track of [key]: its head tapped, or a cell of it tapped or set from its list. */
     fun touch(key: StepTrackKey) {
         // An equal key writes nothing, so that a run of taps on one track recomposes nothing but the cells it edits.
         if (selected != key) selected = key

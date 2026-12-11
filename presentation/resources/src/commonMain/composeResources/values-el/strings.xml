@@ -809,6 +809,7 @@
     <string name="backing_track_solo">Σόλο</string>
     <string name="backing_track_level">Στάθμη</string>
     <string name="backing_track_settings">Ρυθμίσεις καναλιού</string>
+    <string name="backing_track_select">Επιλογή καναλιού</string>
     <string name="backing_track_step">%1$s, βήμα %2$s</string>
     <string name="backing_track_muted">Σε σίγαση</string>
     <string name="backing_track_soloed">Σόλο</string>

@@ -810,6 +810,7 @@
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_level">Nível</string>
     <string name="backing_track_settings">Ajustes da faixa</string>
+    <string name="backing_track_select">Selecionar faixa</string>
     <string name="backing_track_step">%1$s, passo %2$s</string>
     <string name="backing_track_muted">Silenciada</string>
     <string name="backing_track_soloed">Em solo</string>

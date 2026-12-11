@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_root
 import com.pandulapeter.campfire.presentation.resources.backing_step_second
 import com.pandulapeter.campfire.presentation.resources.backing_step_set
+import com.pandulapeter.campfire.presentation.resources.backing_step_strip
 import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
 import com.pandulapeter.campfire.presentation.resources.backing_step_sixth
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
@@ -50,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_steps_per_beat
 import com.pandulapeter.campfire.presentation.resources.backing_track_clear
 import com.pandulapeter.campfire.presentation.resources.backing_track_every_beat
 import com.pandulapeter.campfire.presentation.resources.backing_track_every_step
+import com.pandulapeter.campfire.presentation.resources.backing_track_select
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
@@ -67,9 +69,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The step grid's value strip on the Backing screen's first built-in, Boom-chuck (a bass `R . 5 .`, a guitar `. x . x`):
- * a tap writes the strip's value and a second rests it, the strip follows the track last touched, it keeps one row at
- * 360 dp at the largest text, and it runs with the app's direction while the rows run from the left.
+ * The step grid's value strip on the Backing screen's first built-in, Boom-chuck (a bass `R . 5 .`, a guitar `. x .
+ * x`): a tap writes the strip's value and a second rests it, the strip follows the track last touched or whose head
+ * was tapped, it keeps one row at 360 dp at the largest text, and it runs with the app's direction while the rows run
+ * from the left.
  */
 internal class BackingValueStripTest {
 
@@ -116,6 +119,28 @@ internal class BackingValueStripTest {
         assertEquals(14, onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().size)
         onNode(segment(Res.string.backing_step_upstroke, "u")).assertExists()
         onNode(segment(Res.string.backing_step_chord, "x") and isSelected()).assertExists("The strip does not serve the guitar.")
+    }
+
+    @Test
+    fun `a tap on a track’s head selects it for the strip and a second opens its sheet`() = runAppTest {
+        openBacking()
+        val guitar = string(Res.string.instrument_guitar)
+        val head = trackHead(guitar)
+        onNode(head).performScrollTo()
+        onNode(trackHead(string(Res.string.instrument_bass)) and isSelected()).assertExists("The first editable track is not selected.")
+        assertEquals(string(Res.string.backing_track_select), clickLabelOf(head))
+        val actions = onNode(head).fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty().map { it.label }
+        assertEquals(listOf(string(Res.string.backing_track_settings)), actions, "The head offers no way to its sheet.")
+
+        tap(head)
+        onNode(head and isSelected()).assertExists("The guitar's head is not selected.")
+        onNode(hasContentDescription(text(Res.string.backing_step_strip, guitar))).assertExists("The strip does not name the guitar.")
+        assertEquals(14, onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().size)
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_track_clear))).fetchSemanticsNodes().isEmpty(), "The first tap opened the sheet.")
+
+        assertEquals(string(Res.string.backing_track_settings), clickLabelOf(head))
+        tap(head)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_track_clear))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -187,10 +212,7 @@ internal class BackingValueStripTest {
     }
 
     private fun AppTestScope.openSheet(track: String) {
-        val label = string(Res.string.backing_track_settings)
-        val head = hasText(track) and SemanticsMatcher("opens a track's sheet") { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label }
-        onNode(head).performScrollTo()
-        tap(head)
+        openTrackSheet(track)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_track_clear))).fetchSemanticsNodes().isNotEmpty() }
     }
 
