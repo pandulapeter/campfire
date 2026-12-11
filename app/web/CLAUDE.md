@@ -43,8 +43,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   script wraps `fetch` and counts `.wasm` bodies on a clone of each response — **the response itself must stay
   untouched**, since its URL and HTTP cache entry let `instantiateStreaming` compile while downloading and let Chromium
   cache the compiled code. Its texts follow `navigator.language`, and a language's block may set `dir` on the page.
-- `isBrowserSupported` validates two tiny modules (Wasm GC and the legacy exception handling this Kotlin emits). **If the
-  compiler moves to try_table, update the probe and the named browser versions** — check `campfire.wasm` after a
+- `isBrowserSupported` validates two tiny modules (Wasm GC and the legacy exception handling this Kotlin emits). **If
+  the compiler moves to try_table, update the probe and the named browser versions** — check `campfire.wasm` after a
   Kotlin upgrade.
 - `canDraw` then asks for a WebGL 2 context (released at once): without one, Compose writes its own line into `#app` and
   returns without an error, so the loading screen would cover it forever. A browser recent enough but without WebGL 2
@@ -95,12 +95,12 @@ when the kept build is whole. A late answer naming another build is noted (`camp
 launch waits the full 3 s. Another build is downloaded and the page reloads once per build id per tab; no answer, or a
 failed update, starts the kept build. Downloads give up after 15 s without data, never on a total time.
 
-- **The first ask of each UTC day per browser profile goes to `daily/build.json`** (`deploymentPath`, the same file under
-  an address of its own, written beside `build.json`), so the website's request counts tell browsers from launches; the
-  day is stored (`campfire-daily-day` in local storage) once that ask gets any answer, an error's too. Nothing else differs, and the
-  Settings → Features "Update check" switch is not shown here: this check is how the web build updates itself. Only a
-  page whose origin is exactly `https://campfire-songbook.com` asks it, so the development server, a test's local
-  server (`start_web_release_build.mjs`), or a copy hosted elsewhere is never counted.
+- **The first ask of each UTC day per browser profile goes to `daily/build.json`** (`deploymentPath`, the same file
+  under an address of its own, written beside `build.json`), so the website's request counts tell browsers from
+  launches; the day is stored (`campfire-daily-day` in local storage) once that ask gets any answer, an error's too.
+  Nothing else differs, and the Settings → Features "Update check" switch is not shown here: this check is how the web
+  build updates itself. Only a page whose origin is exactly `https://campfire-songbook.com` asks it, so the development
+  server, a test's local server (`start_web_release_build.mjs`), or a copy hosted elsewhere is never counted.
 - **Storing the page last is the commit**: a kept build = kept page + every file its map names, so an interrupted update
   leaves the previous build whole.
 - Each file is checked against its full SHA-256, fetched with `cache: 'no-cache'` (Pages ignores the query string, so a
