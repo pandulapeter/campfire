@@ -70,7 +70,7 @@ internal fun isSectionHeadNarrow(): Boolean =
  * reaching well past its icon and leaving room that only reads as a gap between two unrelated groups.
  */
 private fun controlsOffsetOf(isOnOwnLine: Boolean, lead: Dp): Dp =
-    if (isOnOwnLine) -lead else CONTROLS_GAP - (SECTION_HEAD_HEIGHT - SECTION_PENCIL_ICON_SIZE) / 2 - lead
+    if (isOnOwnLine) -lead else CONTROLS_GAP - EDIT_PENCIL_MARGIN - lead
 
 private val CONTROLS_GAP = 8.dp
 private val NARROW_HEAD_WIDTH = 600.dp

@@ -58,9 +58,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_pass
 import com.pandulapeter.campfire.presentation.resources.backing_section_passes
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
-import com.pandulapeter.campfire.presentation.resources.ic_edit
 import com.pandulapeter.campfire.presentation.resources.ic_visibility_off
-import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.DragHandle
 import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
@@ -144,8 +142,7 @@ internal fun SectionHead(
     val hasControls = place != null && LocalGridBacking.current != null
     val isNarrow = isSectionHeadNarrow()
     SectionName(
-        // Beside the controls the name takes only its own width, so that they follow the pencil rather than the edge.
-        modifier = modifier.weight(1f, fill = !hasControls || isNarrow),
+        modifier = modifier.weight(1f),
         title = title,
         passes = passes,
         // The groove chip names it, and a hidden grid's is named by the chips of the parts played over it.
@@ -161,20 +158,15 @@ internal fun SectionHead(
         } else {
             null
         },
-        pencil = {
-            CampfireIconButton(
-                // A full touch target, whatever the window's minimum: the head's height is one already, and the pencil
-                // is the head's only button.
-                modifier = Modifier.size(SECTION_HEAD_HEIGHT),
-                icon = painterResource(Res.drawable.ic_edit),
-                label = textResource(Res.string.backing_section_edit, title),
-                onClick = onEdit,
-                iconModifier = Modifier.size(SECTION_PENCIL_ICON_SIZE),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        pencil = { EditPencil(label = textResource(Res.string.backing_section_edit, title), onClick = onEdit) },
+        // On the pencil's own line rather than after the head's widest line (a note, the groove, the timing), so that
+        // nothing but a chip's gap stands between the two.
+        afterPencil = if (place != null && hasControls && !isNarrow) {
+            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false) }
+        } else {
+            null
         },
     )
-    if (place != null && hasControls && !isNarrow) SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false)
 }
 
 /**
@@ -183,7 +175,7 @@ internal fun SectionHead(
  * parts in them links to the parts, [HeadNoteText]), the groove, and the [timing] (a tempo and a time signature of its
  * own), read as one heading. It is no button: in a section's head its long
  * press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a button of its own, opens
- * the sheet. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
+ * the sheet, [afterPencil] following it on the head's top line. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
 @Composable
 internal fun SectionName(
@@ -200,6 +192,7 @@ internal fun SectionName(
     isMerged: Boolean = true,
     controls: (@Composable () -> Unit)? = null,
     pencil: (@Composable () -> Unit)? = null,
+    afterPencil: (@Composable () -> Unit)? = null,
 ) = Column(
     modifier = modifier.then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier),
 ) {
@@ -222,7 +215,10 @@ internal fun SectionName(
             }
         }
         // The pencil stays on the head's top line, level with the handle, under a name that wraps.
-        if (pencil != null) Box(modifier = Modifier.align(Alignment.Top)) { pencil() }
+        if (pencil != null) {
+            Box(modifier = Modifier.align(Alignment.Top).heightIn(min = SECTION_HEAD_HEIGHT), contentAlignment = Alignment.Center) { pencil() }
+        }
+        if (afterPencil != null) Box(modifier = Modifier.align(Alignment.Top)) { afterPencil() }
     }
     controls?.invoke()
     notes.forEach { HeadNoteText(note = it) }
@@ -299,11 +295,8 @@ private class ShownLine {
     var text = ""
 }
 
-/** The height of the head's top line: a touch target's, as the handle's and the pencil's are. */
+/** The height of the head's top line: a touch target's, as the handle's is. */
 internal val SECTION_HEAD_HEIGHT = 48.dp
-
-/** The size of the icon of a head's pencil, inside its touch target of [SECTION_HEAD_HEIGHT]. */
-internal val SECTION_PENCIL_ICON_SIZE = 18.dp
 
 /** How long a section takes to lift off the lane, and to settle back onto it. */
 private const val LIFT_DURATION_MILLIS = 450

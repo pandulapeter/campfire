@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_chord_move_left
 import com.pandulapeter.campfire.presentation.resources.visual_chord_move_right
+import com.pandulapeter.campfire.presentation.resources.visual_add_section_below
 import com.pandulapeter.campfire.presentation.resources.visual_edit_words
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -115,10 +116,11 @@ internal class EditorVisualAccessibilityTest {
     @Test
     fun `a part's pencil is a full touch target`() = runAccessibilityTest {
         val verse = string(Res.string.song_editor_section_verse)
-        val pencil = onNode(hasContentDescription(text(Res.string.backing_section_edit, verse)) and hasClickAction()).fetchSemanticsNode()
-        // In the pane's own dp, which the desktop's interface size scales.
-        val density = pencil.layoutInfo.density.density
-        assertTrue(pencil.size.width / density >= 47.5f && pencil.size.height / density >= 47.5f, "${pencil.size} at $density")
+        val pencil = hasContentDescription(text(Res.string.backing_section_edit, verse)) and hasClickAction() and !inSheet
+        // Past the compact ripple's edge, inside the 48 dp a touch target takes (in the pane's own dp, which the desktop's
+        // interface size scales).
+        onNode(pencil).performTouchInput { click(Offset(centerX, height + PAST_RIPPLE_DP * density)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_section_below)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
@@ -162,6 +164,7 @@ internal class EditorVisualAccessibilityTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
+        const val PAST_RIPPLE_DP = 2f
         const val ISOLATES = "\u2066\u2067\u2068\u2069"
         const val TITLE = "Campfire visual accessibility test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_accessibility.cho"

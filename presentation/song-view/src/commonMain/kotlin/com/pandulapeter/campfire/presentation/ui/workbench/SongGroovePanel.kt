@@ -48,7 +48,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name
 import com.pandulapeter.campfire.presentation.resources.done
-import com.pandulapeter.campfire.presentation.resources.ic_edit
 import com.pandulapeter.campfire.presentation.resources.rename_groove
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
@@ -59,7 +58,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.createSongGroove
 import com.pandulapeter.campfire.presentation.ui.backing.isGrooveNameFree
 import com.pandulapeter.campfire.presentation.ui.backing.renameSongGroove
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
-import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.chart.EditPencil
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
 import com.pandulapeter.campfire.presentation.ui.songBacking.songGrooveTargetOf
@@ -70,7 +69,6 @@ import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.groove_of_section
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpening
 import com.pandulapeter.campfire.presentation.ui.songBacking.sectionLabelOf
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * A song's grooves edited in a wide window's side panel on the song editor's Visual pane, in place of song details'
@@ -273,12 +271,7 @@ private fun songTargetOf(reading: BackingDraftReading) =
 /** The groove's pencil, renaming it, and Remove, taking it out of the song (one undo step, as on its sheet). */
 @Composable
 private fun GrooveActions(onRename: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
-    CampfireIconButton(
-        icon = painterResource(Res.drawable.ic_edit),
-        label = stringResource(Res.string.rename_groove),
-        onClick = onRename,
-        iconModifier = Modifier.size(18.dp),
-    )
+    EditPencil(label = stringResource(Res.string.rename_groove), onClick = onRename)
     SheetRemoveButton(onRemove = onRemove, close = {}, iconModifier = Modifier.size(18.dp))
 }
 
