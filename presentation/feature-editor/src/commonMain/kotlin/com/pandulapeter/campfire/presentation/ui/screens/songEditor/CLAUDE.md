@@ -18,25 +18,27 @@ and revert all edit the field (one undo step each).
 - **The title opens the About the song sheet over the draft**, as song details' does (`appBarTitleTouchTarget`, a
   chevron after it, no ripple, a press dimming it), the 48dp bar's target reaching only its own height.
 - Title row: undo/redo, Save, overflow menu; Close rather than Back. Ctrl / Cmd + Z, Shift + Z, and Y step the field's
-  history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the transposition stepper and
-  Text / Visual / Preview, the two controls that do not write at the caret, so they stay when the rest folds.
-- **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The editor
-  opens on Text or Visual, whichever was last picked, Visual until a pick (`UserPreferences.isEditorVisualShown`, the
-  device's; Preview is never remembered), so the song menu has one Edit song file. Visual is offered whatever the Backing tracks switch says
-  (the owner's), the backing hidden from it while the switch is off. The pane choice is drawn whenever the row is, so the
-  stepper is never alone; where its labels would not fit whole beside the stepper, at their full size and ending clear
-  of the edge (360dp, the Text pane's toggle beside them), it takes a line of its own under it.
+  history from anywhere in the editor, not only from the focused field (`EditorShortcuts.kt`). The control row holds the
+  transposition stepper and Text / Visual / Preview, the two controls that do not write at the caret, so they stay when
+  the rest folds.
+- **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The
+  editor opens on Text or Visual, whichever was last picked, Visual until a pick (`UserPreferences.isEditorVisualShown`,
+  the device's; Preview is never remembered), so the song menu has one Edit song file. Visual is offered whatever the
+  Backing tracks switch says (the owner's), the backing hidden from it while the switch is off. The pane choice is drawn
+  whenever the row is, so the stepper is never alone; where its labels would not fit whole beside the stepper, at their
+  full size and ending clear of the edge (360dp, the Text pane's toggle beside them), it takes a line of its own under
+  it.
 - Where the keyboard leaves under 240dp the control row animates away and its Shortcuts chevron moves into the title
   row; only visibility follows the keyboard, so the user's pane comes back.
 - Keyboard up in a short window: 48dp title row, lines 18sp apart at unchanged letter size, and on Android the status
   bar hidden.
 - Menu: Find and Find and replace first (promoted to buttons where the bar keeps the title 160dp wide); About the song
   over the draft in every pane; Prettify; the directives reference; Preferences on the Backing page, with the Backing
-  tracks on (the count-in and mixer the panes play by); Revert last, behind a confirmation so it can't be
-  mistapped next to Save, done through the field's editing so it is undoable. No Export or Delete: those belong to the
-  list and the viewer.
-- Sheets from the menu or the About the song sheet the title opens edit a snapshot of the draft, applied as field
-  edits. They stay up when the file leaves the library, since the draft remains.
+  tracks on (the count-in and mixer the panes play by); Revert last, behind a confirmation so it can't be mistapped next
+  to Save, done through the field's editing so it is undoable. No Export or Delete: those belong to the list and the
+  viewer.
+- Sheets from the menu or the About the song sheet the title opens edit a snapshot of the draft, applied as field edits.
+  They stay up when the file leaves the library, since the draft remains.
 
 ## Notation
 
@@ -44,7 +46,8 @@ and revert all edit the field (one undo step each).
 letters and only the preview numbers: correcting a `{key}` would otherwise move every chord at Save, and a half-typed
 key leaves numbers nothing to count from.
 
-- Tab string names and a placed row of bracketed chords convert with the chords, columns kept; a file opened and saved unedited is byte-for-byte unchanged.
+- Tab string names and a placed row of bracketed chords convert with the chords, columns kept; a file opened and saved
+  unedited is byte-for-byte unchanged.
 - Field-vs-file comparisons (unsaved state, draft reopened) are made in the field's notation; the stored draft is in the
   file's, so it survives a notation change.
 - A chord typed in an alternative spelling is saved one way, and the save brings the field to what was written.
@@ -55,7 +58,8 @@ key leaves numbers nothing to count from.
 
 - The stepper rewrites the file text: no amount or reset; it shows the song's key, else the key its chords are in as a
   `{key}` would name it (`rememberStepperKey`, off the main thread), or `?` (a `{key}` naming no key too). Anything it
-  can move (a chord, a tune, a `{key}`) enables it; an `abc` tune moves through a `%%transpose` line it writes, updates, or removes.
+  can move (a chord, a tune, a `{key}`) enables it; an `abc` tune moves through a `%%transpose` line it writes, updates,
+  or removes.
 - Every whole-text rewrite (transposition, Prettify, sheet edits, save respelling, file-follow) keeps the caret and
   selection next to their text. A revert keeps the offset.
 - Over 50,000 characters, a whole-document rewrite (transposition, revert, Replace all of several matches) clears the
@@ -77,8 +81,7 @@ key leaves numbers nothing to count from.
 - The preview lays out against a height ignoring the keyboard, so sliding it moves neither pane's composition nor the
   columns.
 - Scroll states live next to the `TextFieldState`, not in the panes, which are recomposed from scratch when the panes
-  change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead
-  of scrolling.
+  change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead of scrolling.
 - Ctrl / Cmd + S is heard by the whole editor, which takes focus on open and whenever panes change, except that a field
   being typed in keeps focus across a change that still shows it (rotation).
 - Insertion rows leave whenever the field is not shown (Preview, Visual).
@@ -95,43 +98,46 @@ key leaves numbers nothing to count from.
 
 ## Visual (`backing/`)
 
-- The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text (its key, capo, tempo,
-  and time signature being the About the song sheet's Song defaults, from the title, edited nowhere on the pane): Grooves (a chip for each of the song's grooves, then New groove), and Chart, always shown
-  whole, no Text view and no undo of its own.
-  **A song's grooves are picked and edited here alone**, song details and the Preview only playing them (`ui/songBacking`,
-  `EditorGrooveSheets`): a Grooves chip opens the
-  groove sheet on its groove (its steps, swing, Reset, rename, Remove, and the song's other grooves), a
-  part's groove chip the song's grooves, each read from and written into the field (`EditorGrooveWrites`: a pick at
-  once, the groove sheet as it closes, one undo step each; nothing while paused, the field being the draft). Each edit
-  is written into the field as the stretch that changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's
-  Undo, Save, and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo
-  step. A groove made in the song, from a starting point too, is written in full; a built-in the song already names by
-  its id stays so while unchanged (`ui/backing`). **From `WindowSize.EXPANDED` the side panel is the groove sheet**
-  (`SongGroovePanel`, `ui/workbench`): no groove sheet opens over the pane (`SongBackingControls.inPlace`), a part's
-  groove chip shows its groove in the panel as its grooves' sheet opens, a row's pencil shows its own, and each edit is
-  the pane's session's, an undo step of the field at once.
+- The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text (its key, capo,
+  tempo, and time signature being the About the song sheet's Song defaults, from the title, edited nowhere on the pane):
+  Grooves (a chip for each of the song's grooves, then New groove), and Chart, always shown whole, no Text view and no
+  undo of its own. **A song's grooves are picked and edited here alone**, song details and the Preview only playing them
+  (`ui/songBacking`, `EditorGrooveSheets`): a Grooves chip opens the groove sheet on its groove (its steps, swing,
+  Reset, rename, Remove, and the song's other grooves), a part's groove chip the song's grooves, each read from and
+  written into the field (`EditorGrooveWrites`: a pick at once, the groove sheet as it closes, one undo step each;
+  nothing while paused, the field being the draft). Each edit is written into the field as the stretch that changed,
+  keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's Undo, Save,
+  and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo step. A
+  groove made in the song, from a starting point too, is written in full; a built-in the song already names by its id
+  stays so while unchanged (`ui/backing`).
+- **From `WindowSize.EXPANDED` the side panel is the groove sheet** (`SongGroovePanel`, `ui/workbench`): no groove sheet
+  opens over the pane (`SongBackingControls.inPlace`), a part's groove chip shows its groove in the panel as its
+  grooves' sheet opens, a row's pencil shows its own, and each edit is the pane's session's, an undo step of the field
+  at once.
 - **Nothing is pinned at its top** (no transport, click, or menu; song details has the click): its play and stop is the
-  editor's one floating button (below). Save groove as new… (the groove kept as a library groove, the song untouched) is the groove sheet's header's and the side
-  panel's title's, Ctrl / Cmd + Shift + S the panel's groove's while the pane is shown (none under a sheet); no New
-  groove, which would replace the song's groove, only Remove taking one out. The sections unmoved, and no key pill of
-  the chart's, the control row's stepper being the song's key, never shown twice. Opened on Visual by the retired Edit backing's route
-  (`SongEditor.startsOnBacking`, not remembered as the player's pick), or as the editor last picked.
+  editor's one floating button (below). Save groove as new… (the groove kept as a library groove, the song untouched) is
+  the groove sheet's header's and the side panel's title's, Ctrl / Cmd + Shift + S the panel's groove's while the pane
+  is shown (none under a sheet); no New groove, which would replace the song's groove, only Remove taking one out. The
+  sections unmoved, and no key pill of the chart's, the control row's stepper being the song's key, never shown twice.
+  The retired Edit backing's address opens the editor on Visual (`SongEditor.startsOnBacking`, not remembered as the
+  player's pick).
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
-  grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named
-  (the draft's, counted from the end, since a built-in groove named by id is a copy in the draft's header: `fieldLineOf`),
-  typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Add backing to every section** at the head of
-  its chart, a line and a button (`SuggestionRow`, `isAddBackingOfferedFor`, tested), never done by itself: the player
-  came to edit the song. It gives every lyric section holding chords that plays nothing its backing as each part's own
-  Add backing does (`ui/visual`), one undo step (`withBackingAddedEverywhere`, each grid labelled as the pane heads its
-  part, `addedBackingLabelsOf`). Opened from the Tempo sheet's offer (`SongEditor.addsBacking`, which implies Visual and
-  is never in the address, `BrowserRoutes.validate` clearing it) it is done once the draft has its first text, the
-  player's own request (`EditorBacking.takeAddBackingRequest`, held in a `rememberSaveable`), nothing where the text has
-  nothing to back. The offer stays until the song has a grid. Breadcrumbs: the pane picked, the offer shown (once per
-  editor), the request, and what Add backing wrote (`ui/visual`'s).
+  grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named (the
+  draft's, counted from the end, since a built-in groove named by id is a copy in the draft's header: `fieldLineOf`),
+  typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Add backing to every
+  section** at the head of its chart, a line and a button (`SuggestionRow`, `isAddBackingOfferedFor`, tested), never
+  done by itself: the player came to edit the song. It gives every lyric section holding chords that plays nothing its
+  backing as each part's own Add backing does (`ui/visual`), one undo step (`withBackingAddedEverywhere`, each grid
+  labelled as the pane heads its part, `addedBackingLabelsOf`). Opened from the Tempo sheet's offer
+  (`SongEditor.addsBacking`, which implies Visual and is never in the address, `BrowserRoutes.validate` clearing it) it
+  is done once the draft has its first text, the player's own request (`EditorBacking.takeAddBackingRequest`, held in a
+  `rememberSaveable`), nothing where the text has nothing to back. The offer stays until the song has a grid.
+  Breadcrumbs: the pane picked, the offer shown (once per editor), the request, and what Add backing wrote
+  (`ui/visual`'s).
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no play
-  button, groove, tempo, or Chart heading, no Add backing, no keys handed to the controller (nothing can play, so nothing is lit),
-  and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same whichever way the switch
-  stands.
+  button, groove, tempo, or Chart heading, no Add backing, no keys handed to the controller (nothing can play, so
+  nothing is lit), and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same
+  whichever way the switch stands.
 
 ## Preview
 
@@ -139,8 +145,8 @@ key leaves numbers nothing to count from.
   ignores the Chords and Metronome switches.
 - **Plays the song's backing as song details does** (Backing tracks on, `rememberEditorGridBacking`): each section's
   heading has its play chip (the song from there, played once, its own capo and tempo), its grooves being the Visual
-  pane's to pick.
-  The text size preference reaches the preview but not the field (source; scaling would break tab columns).
+  pane's to pick. The text size preference reaches the preview but not the field (source; scaling would break tab
+  columns).
 - Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
 
 ## Playing the backing in every pane
@@ -154,8 +160,8 @@ key leaves numbers nothing to count from.
 - **Whatever plays goes on as the panes change places** and stops only as the editor closes or the Backing tracks are
   switched off (`FollowFieldAndStopWithEditor`), or a groove sheet opens; never carried into song details, which plays
   the saved file at the reader's own pitch and tempo. The loop follows the field in every pane, typing on Text once it
-  rests (`BackingDraft.TYPING_REST_MILLIS`, so a half-typed chord is never heard), an undo, a redo, or a press of play at
-  once. A song played from the Preview's chips plays the text it had as the Preview was left.
+  rests (`BackingDraft.TYPING_REST_MILLIS`, so a half-typed chord is never heard), an undo, a redo, or a press of play
+  at once. A song played from the Preview's chips plays the text it had as the Preview was left.
 
 ## Unsaved text and the draft
 
@@ -173,23 +179,22 @@ key leaves numbers nothing to count from.
 - The Image button (never in read only mode; Ctrl / Cmd + Shift + I while the field shows, not on the web) asks Photos
   or Files in a popup where there is a photo library (`EditorImagePick`); the keys unfold the Shortcuts and open that
   same popup, the button scrolling itself into view. It keeps what it picks as draft pictures, off the library, and
-  inserts their directives at the caret as one undo step (`ImageLines.kt`, tested); a pick the editor closed under
-  keeps nothing.
+  inserts their directives at the caret as one undo step (`ImageLines.kt`, tested); a pick the editor closed under keeps
+  nothing.
 - The text's names are held from the pruning a beat after typing pauses, once draft recovery is over. Save moves the
   draft pictures the text names into the library and writes the song under one pruning hold, renames applied
-  (`SaveWithDraftImagesUseCase`; a text naming none is saved as before). The draft shelf is emptied once no editor is
-  left and nothing is unsaved, not at Save, so an undo after it still finds its picture; a launch keeps only what the
-  stored draft names.
+  (`SaveWithDraftImagesUseCase`). The draft shelf is emptied once no editor is left and nothing is unsaved, not at Save,
+  so an undo after it still finds its picture; a launch keeps only what the stored draft names.
 
 ## A new song from a pasted or shared text
 
 - Opened on `NEW_SONG_FILE_NAME`, which no file has: nothing read, written, or synced before Save. A missing title and
-  artist come from the share's page title (`ui/state/importing`), else localized placeholders, the title selected.
-  Its draft goes to disk at once (it is then the only copy of an iOS share).
+  artist come from the share's page title (`ui/state/importing`), else localized placeholders, the title selected. Its
+  draft goes to disk at once (it is then the only copy of an iOS share).
 - Always unsaved, so Close asks; Discard leaves nothing behind. **Save needs a title** (a kept placeholder is one);
   Revert is off.
-- **Use the whole page** (`WholePageBanner`, `state/editor/WholePageOffer`): a page the import cropped opens with a
-  card under the bar (`WarningCard`'s colors, edged like the field's text, one button row tall, its gaps gone while
-  typing in a short window), there from the first frame, whose action puts the whole page's conversion in the field (one undo
+- **Use the whole page** (`WholePageBanner`, `state/editor/WholePageOffer`): a page the import cropped opens with a card
+  under the bar (`WarningCard`'s colors, edged like the field's text, one button row tall, its gaps gone while typing in
+  a short window), there from the first frame, whose action puts the whole page's conversion in the field (one undo
   step) and whose close button dismisses it; either, or any change of the text, takes it away for good, animated.
   Nothing of it is kept past the process.
