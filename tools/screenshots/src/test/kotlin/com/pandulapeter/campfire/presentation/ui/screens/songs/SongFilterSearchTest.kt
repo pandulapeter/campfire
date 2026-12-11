@@ -16,9 +16,13 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.songs_filter
+import com.pandulapeter.campfire.presentation.resources.songs_filters_show_all
+import com.pandulapeter.campfire.presentation.resources.songs_filters_show_less
+import com.pandulapeter.campfire.presentation.resources.songs_languages_no_search_results
 import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_all
 import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_any
 import com.pandulapeter.campfire.presentation.resources.songs_tags_no_search_results
@@ -78,6 +82,35 @@ internal class SongFilterSearchTest {
             tap(inSheet(hasText(string(Res.string.songs_tags_match_mode_any))))
             waitUntil { onAllNodes(outsideSheet(hasText(RISING_SUN_TITLE))).fetchSemanticsNodes().isNotEmpty() }
         }
+
+    @Test
+    fun `a library of many tags and languages folds its tags behind Show all, and finds a language by its name`() = runAppTest(
+        libraryFiles = MANY_LABELS,
+    ) {
+        tap(hasContentDescription(string(Res.string.songs_filter)))
+        val showAll = inSheet(hasText(string(Res.string.songs_filters_show_all, MANY_LABELS.size + DEMO_TAGS)))
+        waitUntil { onAllNodes(showAll).fetchSemanticsNodes().isNotEmpty() }
+        tap(showAll)
+        waitUntil { onAllNodes(inSheet(hasText(string(Res.string.songs_filters_show_less)))).fetchSemanticsNodes().isNotEmpty() }
+        // The languages' own search, under the tags'.
+        val languageSearch = onAllNodes(inSheet(hasSetTextAction()))[1]
+        languageSearch.performScrollTo()
+        languageSearch.performTextInput("hungar")
+        waitForIdle()
+        onNode(inSheet(hasText(string(Res.string.songs_languages_no_search_results)))).assertDoesNotExist()
+        languageSearch.performTextInput("zzz")
+        waitUntil { onAllNodes(inSheet(hasText(string(Res.string.songs_languages_no_search_results)))).fetchSemanticsNodes().isNotEmpty() }
+    }
+}
+
+private const val DEMO_TAGS = 4
+private val MANY_LABEL_LANGUAGES = listOf("de", "fr", "hu", "es")
+private val MANY_LABELS = (1..40).associate { index ->
+    val number = index.toString().padStart(2, '0')
+    "songs/campfire_tests-labelled_$number.cho" to (
+        "{title: Labelled Song $number}\n{artist: Campfire Tests}\n{tag: Label $number}\n" +
+            "{meta: language ${MANY_LABEL_LANGUAGES[index % MANY_LABEL_LANGUAGES.size]}}\n[C]A line to sing\n"
+        ).encodeToByteArray()
 }
 
 /** [matcher] outside the filter sheet, in the songs list under it. */
