@@ -27,6 +27,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -152,6 +154,16 @@ internal class EditorBacking(
      * back as it is read, and held across a rotation or a process restore, so that it is never carried out twice.
      */
     fun takeAddBackingRequest() = addBackingAsked.value.also { addBackingAsked.value = false }
+
+    /**
+     * The part of the song ([ChordProSongBlocks.blocksOf]) holding the caret the field was opened on, for the pane to take
+     * its page to the first time it is shown ([EditorField.takeCaretPart]); null afterwards, and for a caret in the header.
+     */
+    fun takeStartPart(): Int? {
+        if (!editorField.takeCaretPart()) return null
+        val line = ChordProLineOffsets.lineOf(text.value, editorField.textFieldState.selection.min)
+        return ChordProSongBlocks.blocksOf(text.value).indexOfLast { it.leadLine <= line }.takeIf { it >= 0 }
+    }
 
     /**
      * Add backing to every section: every lyric section holding chords that plays nothing given backing, each grid

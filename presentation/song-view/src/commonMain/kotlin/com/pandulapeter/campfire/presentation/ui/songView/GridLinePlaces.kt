@@ -59,12 +59,12 @@ internal fun sungLinePlacesOf(sections: List<RenderSection>): Map<SungLine, List
 }
 
 /**
- * [onRowsPlaced] handed the rows with where [sections]' grid lines and lines sung over a grid are drawn
- * ([SongRows.gridLines], [SongRows.sungLines]), worked out once per sections.
+ * [onRowsPlaced] handed the rows with the [sections] laid out in them and where their grid lines and lines sung over a grid
+ * are drawn ([SongRows.sections], [SongRows.gridLines], [SongRows.sungLines]), worked out once per sections.
  */
 @Composable
-internal fun rememberRowsWithGridLines(sections: List<RenderSection>, onRowsPlaced: ((SongRows) -> Unit)?): (SongRows) -> Unit {
+internal fun rememberRowsWithSections(sections: List<RenderSection>, onRowsPlaced: ((SongRows) -> Unit)?): (SongRows) -> Unit {
     val gridLines = remember(sections) { gridLinePlacesOf(sections) }
     val sungLines = remember(sections) { sungLinePlacesOf(sections) }
-    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines, sungLines = sungLines)) }
+    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines, sungLines = sungLines, sections = sections)) }
 }

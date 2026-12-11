@@ -108,6 +108,9 @@ class EditorSession(
 
     val wholePage = WholePageOffer(scope = scope, editorDraft = editorDraft, emitEdit = { emitEditorTextEdit(it) })
 
+    /** The line song details shows the song at once the editor that saved it is left, see [EditorReturn]. */
+    val editorReturn = EditorReturn()
+
     /**
      * The draft as it was last put on disk, so that a pause that finds the same text writes nothing. Only read or written
      * under [editorDraftStoreMutex], and only once [recoverEditorDraft] has read what a previous run left.
@@ -125,10 +128,9 @@ class EditorSession(
     private var retainedEditorField: Pair<String, TextFieldState>? = null
 
     /**
-     * The draft a previous run left, for the editor an Android process was restored on. Its saved state holds the
-     * text and the caret, except for a long document, which comes back with only whether anything was unsaved (see
-     * EditorFieldSaver): that one is given this instead of its file. Written at the same pause as the saved state,
-     * so it is the same text.
+     * The draft a previous run left, for the editor an Android process was restored on. Its saved state holds the text and the
+     * caret, except for a long document, which comes back with only whether anything was unsaved (see EditorFieldSaver): that one
+     * is given this instead of its file. Written at the same pause as the saved state, so it is the same text.
      */
     private var recoveredEditorField: Pair<String, TextFieldState>? = null
 
@@ -175,23 +177,22 @@ class EditorSession(
     val editorNotation get() = (userPreferences.value?.chordSpelling?.notation ?: UserPreferences.Notation.STANDARD).forTyping
 
     /** Opens the editor over the song's details screen (put under it first where not on top), adding backing to every section where asked. */
-    fun openEditor(fileName: String, shouldStartInsideFirstSection: Boolean = false, addsBacking: Boolean = false) {
+    fun openEditor(fileName: String, shouldStartInsideFirstSection: Boolean = false, addsBacking: Boolean = false, startLine: Int? = null) {
         if (backStack.lastOrNull() !is CampfireDestination.SongEditor) {
-            pushEditor(CampfireDestination.SongEditor(fileName, shouldStartInsideFirstSection, addsBacking = addsBacking))
+            pushEditor(CampfireDestination.SongEditor(fileName, shouldStartInsideFirstSection, addsBacking = addsBacking, startLine = startLine))
         }
     }
 
     /**
-     * Opens the editor on [song], a pasted, dropped or shared text that is one song the library does not hold, or pictures
-     * that arrived alone ([ImportPlan.SongEntry.images], titled by the first one's name, kept as draft pictures; a text's
-     * own pictures, which its import downloaded from the addresses it names, are kept as draft pictures too), with no
-     * file until its first Save ([CampfireDestination.SongEditor.NEW_SONG_FILE_NAME]): shaped like a new song, with the
-     * [suggestion]'s title and artist, or placeholders, for what it does not declare, the title selected to be typed over.
-     * An editor it replaces on top has nothing unsaved: the import queue waits that out. The draft goes to disk at once, as
-     * the only copy of a share the iOS share extension's inbox lets go of. False, opening nothing, where every picture was refused.
-     * A page's text the import cropped offers its whole page ([WholePageOffer]), which keeps its header lines and so is
-     * suggested only the subject's title; the crop's song takes the title and artist those lines name first
-     * ([ImportPlan.SongEntry.pageTitle]).
+     * Opens the editor on [song], a pasted, dropped or shared text that is one song the library does not hold, or pictures that
+     * arrived alone ([ImportPlan.SongEntry.images], titled by the first one's name, kept as draft pictures; a text's own
+     * pictures, which its import downloaded from the addresses it names, are kept as draft pictures too), with no file until its
+     * first Save ([CampfireDestination.SongEditor.NEW_SONG_FILE_NAME]): shaped like a new song, with the [suggestion]'s title and
+     * artist, or placeholders, for what it does not declare, the title selected to be typed over. An editor it replaces on top
+     * has nothing unsaved: the import queue waits that out. The draft goes to disk at once, as the only copy of a share the iOS
+     * share extension's inbox lets go of. False, opening nothing, where every picture was refused. A page's text the import
+     * cropped offers its whole page ([WholePageOffer]), which keeps its header lines and so is suggested only the subject's
+     * title; the crop's song takes the title and artist those lines name first ([ImportPlan.SongEntry.pageTitle]).
      */
     suspend fun openNewSongEditor(song: ImportPlan.SongEntry, suggestion: PageTitle?): Boolean {
         val isPictureSong = song.isPictureSong
@@ -238,9 +239,7 @@ class EditorSession(
      * by which time the stack has let go of it - and then there is nothing to keep the field for.
      */
     fun retainEditorField(fileName: String, textFieldState: TextFieldState) {
-        if (backStack.any { it is CampfireDestination.SongEditor && it.fileName == fileName }) {
-            retainedEditorField = fileName to textFieldState
-        }
+        if (backStack.any { it is CampfireDestination.SongEditor && it.fileName == fileName }) retainedEditorField = fileName to textFieldState
     }
 
     fun retainedEditorField(fileName: String) = retainedEditorField?.takeIf { it.first == fileName }?.second
@@ -253,9 +252,8 @@ class EditorSession(
     }
 
     /**
-     * The unsaved text as the file would hold it, or null when nothing is unsaved. Stored as the file would hold it
-     * rather than as the field shows it, so that it means the same chords whatever the notation is by the time it is
-     * reopened.
+     * The unsaved text as the file would hold it, or null when nothing is unsaved. Stored as the file would hold it rather than
+     * as the field shows it, so that it means the same chords whatever the notation is by the time it is reopened.
      */
     fun currentEditorDraftToStore() = _editorDraft.value?.takeIf { hasUnsavedEditorText() }?.let { it.copy(text = fileTextOf(it.text)) }
 
@@ -275,11 +273,10 @@ class EditorSession(
     }
 
     /**
-     * Reopens the editor on the draft a previous run left, answering whether it did. Not over a stack that already has
-     * an editor - an Android process restored on the editor has its text from the saved state, or for a long document
-     * from [recoveredEditorField] - and not for a draft the
-     * file already holds. A file that is gone is reopened all the same: the draft is all there is, and saving puts the
-     * file back, which is what an editor whose file goes while it is open does too.
+     * Reopens the editor on the draft a previous run left, answering whether it did. Not over a stack that already has an
+     * editor - an Android process restored on the editor has its text from the saved state, or for a long document from
+     * [recoveredEditorField] - and not for a draft the file already holds. A file that is gone is reopened all the same: the
+     * draft is all there is, and saving puts the file back, which is what an editor whose file goes while it is open does too.
      */
     private suspend fun recoverEditorDraft(): Boolean {
         val draft = try {
@@ -352,6 +349,7 @@ class EditorSession(
 
     /** The "Discard" answer of the unsaved changes dialog, and the only way typed text is ever thrown away. */
     fun leaveEditorWithoutSaving() {
+        editorReturn.onDiscarded()
         val exit = takePendingExit()
         leaveEditor()
         exit?.let { requestExit(it.exit, it.onCancelled) }
@@ -399,6 +397,7 @@ class EditorSession(
             // A chord typed in a second spelling (a German Bb, a ♭) is written the one way the file holds it, and a picture
             // may take another name, so the field is brought to what was written, or it would never stop being unsaved.
             val writtenText = editorTextOf(writtenFileText)
+            if (isWritten) editorReturn.onSaved(fileName)
             if (isWritten && writtenText != text) {
                 _editorTextEdits.tryEmit(EditorTextEdit(fileName = fileName) { current -> if (current == text) writtenText else current })
             }
@@ -465,11 +464,10 @@ class EditorSession(
     private fun fileTextOf(editorText: String) = songRenderer.fileTextOf(editorText, editorNotation)
 
     /**
-     * The editor's unsaved text as a previous run left it, when the process ended in the background (see
-     * onAppPaused). Once that is settled, whatever leaves the editor with nothing unsaved takes the stored
-     * draft with it - a save, a discard, a revert, the song deleted - so a crash after a save never brings back
-     * text that was saved. Asked of the draft itself rather than of hasUnsavedEditorChanges alone, which may not
-     * have caught up yet with a draft this has just reopened.
+     * The editor's unsaved text as a previous run left it, when the process ended in the background (see onAppPaused). Once that
+     * is settled, whatever leaves the editor with nothing unsaved takes the stored draft with it - a save, a discard, a revert,
+     * the song deleted - so a crash after a save never brings back text that was saved. Asked of the draft itself rather than of
+     * hasUnsavedEditorChanges alone, which may not have caught up yet with a draft this has just reopened.
      */
     fun startRecovery() = scope.launch {
         try {
@@ -486,6 +484,7 @@ class EditorSession(
     fun onBackStackChanged(previousTop: CampfireDestination?) {
         val hasEditor = backStack.any { it is CampfireDestination.SongEditor }
         images.onEditorsChanged(hasEditor = hasEditor, wasEditorOnTop = previousTop is CampfireDestination.SongEditor, isUnsaved = ::hasUnsavedEditorText)
+        editorReturn.onBackStackChanged((previousTop as? CampfireDestination.SongEditor)?.fileName?.takeIf { !hasEditor && isSongShownOnTop(it) }, retainedEditorField?.second, hasEditor)
         if (!hasEditor) {
             retainedEditorField = null
             recoveredEditorField = null

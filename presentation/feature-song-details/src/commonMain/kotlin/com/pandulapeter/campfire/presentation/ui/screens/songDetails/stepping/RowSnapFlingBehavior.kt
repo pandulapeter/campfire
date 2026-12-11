@@ -247,6 +247,16 @@ internal class RowSnapFlingBehavior(
         awaitCancellation()
     }
 
+    /**
+     * Puts the reader at [target] at once, a place picked for them (the line the song editor was left at), and anchors them
+     * there, so that a new layout following brings them back to it rather than to the place they had before.
+     */
+    suspend fun landOn(target: Int) {
+        scrollState.scrollTo(target)
+        anchor = readingAnchorOf(scrollState.value, rows, readingWindow.top)
+        anchoredValue = scrollState.value
+    }
+
     /** Takes where the reader is from where the song was moved to by something that is not a scroll gesture: the song playing by itself. */
     fun noteReaderMoved() {
         if (isFollowingLayout) return

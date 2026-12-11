@@ -31,9 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
-import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
-import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
@@ -42,7 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
+import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHandler
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -56,8 +54,7 @@ import org.jetbrains.compose.resources.painterResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SongDetailsAppBar(
-    editorSession: EditorSession,
-    songFilesController: SongFilesController,
+    songActions: SongActionHandler,
     dialogHost: DialogHost,
     playingOverridesFlow: StateFlow<PlayingOverridesSnapshot>,
     songTextStore: SongTextStore,
@@ -82,7 +79,6 @@ internal fun SongDetailsAppBar(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val songActions = rememberSongActionHandler(editorSession, songFilesController, dialogHost)
     val playingOverrides by playingOverridesFlow.collectAsStateWithLifecycle()
     val inferredKeys by songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
     val layoutDirection = LocalLayoutDirection.current

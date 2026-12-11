@@ -164,7 +164,7 @@ internal fun LoadedSongEditor(
     // Nothing below can act on a preview, so the insertions leave with the field they write into.
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
-    val focus = rememberEditorFocus(panes, textFieldState)
+    val focus = rememberEditorFocus(panes, editorField)
     val layoutDirection = LocalLayoutDirection.current
     Column(
         modifier = Modifier

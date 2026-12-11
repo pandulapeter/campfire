@@ -278,7 +278,7 @@ fun SongLyrics(
                     sectionMeasurements = sectionMeasurements,
                     lyricsLineHeight = textMeasurements.lyricsLineHeight,
                     centeringHold = centeringHold,
-                    onRowsPlaced = rememberRowsWithGridLines(sections, onRowsPlaced),
+                    onRowsPlaced = rememberRowsWithSections(sections, onRowsPlaced),
                 ) {
                     SongSectionChildren(
                         sections = sections,

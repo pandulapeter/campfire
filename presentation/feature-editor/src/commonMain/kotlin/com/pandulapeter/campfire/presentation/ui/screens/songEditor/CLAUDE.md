@@ -23,7 +23,10 @@ and revert all edit the field (one undo step each).
   the rest folds.
 - **One pane at a time, in every window**: no Split, since Visual shows the song taking shape as it is edited. The
   editor opens on Text or Visual, whichever was last picked, Visual until a pick (`UserPreferences.isEditorVisualShown`,
-  the device's; Preview is never remembered), so the song menu has one Edit song file. Visual is offered whatever the
+  the device's; Preview is never remembered), so the song menu has one Edit song file. **Opened from song details**,
+  the caret is at the start of the line read there (`SongEditor.startLine`): Text scrolls it into view without focusing
+  the field (no keyboard over a song opened to look at), Visual jumps to its part; each once (`EditorField`). After a
+  Save, leaving takes song details to the caret's line (`songDetails`); unsaved or discarded, nothing moves. Visual is offered whatever the
   Backing tracks switch says (the owner's), the backing hidden from it while the switch is off. The pane choice is drawn
   whenever the row is, so the stepper is never alone; where its labels would not fit whole beside the stepper, at their
   full size and ending clear of the edge (360dp, the Text pane's toggle beside them), it takes a line of its own under

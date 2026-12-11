@@ -63,7 +63,7 @@ internal fun EditorTextPane(
         searchHighlights = remember(search) { { search.highlights } },
         problems = rememberFieldProblems(text),
         searchSheetTop = remember(search) { { search.sheetTop } },
-        selectionReveals = focus.typingRequest.reveals,
+        selectionReveals = focus.selectionReveals,
         heard = remember(playhead, textFieldState) { { playhead?.highlightsIn(textFieldState.text) } },
     )
 }

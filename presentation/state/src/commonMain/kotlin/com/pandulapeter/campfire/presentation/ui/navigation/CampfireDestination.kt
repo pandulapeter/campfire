@@ -170,6 +170,8 @@ sealed interface CampfireDestination : NavKey {
      * @param startsOnBacking Whether the editor opens on its Backing pane, as the retired Edit backing's address opens it.
      * @param addsBacking Whether the editor opens on its Visual pane adding backing to every section, once, as the Tempo
      *   sheet's offer of a backing asks; never part of the address.
+     * @param startLine The written line of the file the caret starts on, the one song details was reading as its Edit
+     *   opened the editor (see `EditorReturn` for the way back); never part of the address.
      */
     @Serializable
     data class SongEditor(
@@ -178,6 +180,7 @@ sealed interface CampfireDestination : NavKey {
         val entryKey: String? = null,
         val startsOnBacking: Boolean = false,
         val addsBacking: Boolean = false,
+        val startLine: Int? = null,
     ) : CampfireDestination {
 
         // The flags are deliberately not part of this: they say how to open the editor, not which editor it is.

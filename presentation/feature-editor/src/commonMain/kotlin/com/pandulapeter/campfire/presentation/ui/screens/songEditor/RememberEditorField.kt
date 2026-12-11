@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 
@@ -42,16 +43,19 @@ internal fun rememberEditorField(
         },
     ) {
         // A field the view model already holds for this file is taken as it is: the draft a previous run left, reopened
-        // on launch. Otherwise a new one over the file's text.
-        EditorField(
-            editorSession.retainedEditorField(destination.fileName) ?: TextFieldState(
+        // on launch. Otherwise a new one over the file's text, its caret on the line song details was reading where it was
+        // opened from there, which only this first field is: one restored keeps the caret it had.
+        val startLine = destination.startLine
+        editorSession.retainedEditorField(destination.fileName)?.let { EditorField(it) } ?: EditorField(
+            textFieldState = TextFieldState(
                 initialText = initialText,
-                initialSelection = if (destination.shouldStartInsideFirstSection) {
-                    TextRange(initialText.caretInsideFirstSection())
-                } else {
-                    TextRange.Zero
+                initialSelection = when {
+                    destination.shouldStartInsideFirstSection -> TextRange(initialText.caretInsideFirstSection())
+                    startLine != null -> TextRange(ChordProLineOffsets.lineStartOf(initialText, startLine))
+                    else -> TextRange.Zero
                 },
-            )
+            ),
+            showsCaretOnOpen = startLine != null,
         )
     }
 }

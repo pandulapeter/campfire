@@ -188,6 +188,7 @@ details only plays a song's styles: they are picked and edited on the song edito
 - The arrows with Alt, Meta, or Ctrl are unconsumed (Alt + Left is the web's Back, Cmd + Left / Right a Mac's Back and
   Forward).
 - Ctrl/Cmd + E opens the editor, not in performance mode, which has no Edit.
+
 - Where the song has its playing controls (not read only), Ctrl / Cmd + Shift + Up and Down step its transposition
   (chords on, a song with chords) wherever the key chip is, the Playing sheet shut.
 - In one column (`autoScroll/`) the step buttons and step keys nudge it, and Space plays and stops it.
@@ -203,3 +204,11 @@ details only plays a song's styles: they are picked and edited on the song edito
   stepper's typed value has had its letter). Over the Playing and Tempo sheets, which hold the focus so the root hears
   nothing, the sheet hears U itself (`keyShortcut`, `tunerKeyShortcut`) and opens the tuner over it; the tuner opening
   stops a playing click (`SoundLifetime`), which its closing does not restart.
+
+## The way to the editor and back
+
+Edit (menu or Ctrl/Cmd + E) opens the editor on the written line of the first piece on screen (`readingLineOf`; from
+the song's top it opens at its top, as from anywhere else); leaving it after a Save lands on the line its caret was on
+(`EditorReturnEffect`), snapped to where the backing would follow it and kept as the reader's place. Lines match
+through the section's top-level block and its shown lyric (`SongTextLines`, tested): a recall is its `{chorus}` line, a
+tab, grid, or notation its block's first line, a piece of no block the next section's.

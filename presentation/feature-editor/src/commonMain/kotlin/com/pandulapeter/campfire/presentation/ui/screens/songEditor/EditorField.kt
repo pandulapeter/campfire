@@ -21,11 +21,23 @@ import androidx.compose.ui.text.TextRange
  *
  * @param isDraftLost True where the field held unsaved text too long to be saved and the process that held it
  * is gone: the field starts from the file then, and the user is told so rather than left to find out.
+ * @param showsCaretOnOpen Whether the field was opened with its caret on the line song details was reading, which the
+ * Text pane scrolls into view ([takeCaretReveal]) and the Visual pane takes the page to ([takeCaretPart]), each the first
+ * time it is shown.
  */
 internal class EditorField(
     val textFieldState: TextFieldState,
     val isDraftLost: Boolean = false,
+    showsCaretOnOpen: Boolean = false,
 ) {
+    private var isCaretRevealPending = showsCaretOnOpen
+    private var isCaretPartPending = showsCaretOnOpen
+
+    /** Whether the Text pane is still to scroll the caret it was opened on into view, true once. */
+    fun takeCaretReveal() = isCaretRevealPending.also { isCaretRevealPending = false }
+
+    /** Whether the Visual pane is still to take its page to the part holding the caret it was opened on, true once. */
+    fun takeCaretPart() = isCaretPartPending.also { isCaretPartPending = false }
 
     /**
      * How many times the field's history has been stepped by the editor's Undo and Redo, which the Visual pane tells from

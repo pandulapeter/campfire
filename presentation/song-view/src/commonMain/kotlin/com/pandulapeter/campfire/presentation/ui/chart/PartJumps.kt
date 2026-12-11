@@ -81,6 +81,17 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
         parts[target]?.flash()
     }
 
+    /**
+     * [jumpTo] the part [target] once it has been laid out, for a page opening on it, which lays its parts out over its
+     * first frames; nothing where it is not there after [OPENING_FRAMES] of them.
+     */
+    suspend fun jumpOnceShown(target: PartJump) {
+        repeat(OPENING_FRAMES) {
+            if (topOf(target) != null) return jumpTo(target)
+            withFrameNanos { }
+        }
+    }
+
     /** Where the top of the part [target] stands in the window, null where it is not on the page. */
     fun topOf(target: PartJump): Float? = parts[target]?.coordinates?.takeIf { it.isAttached }?.positionInWindow()?.y
 
@@ -163,6 +174,7 @@ internal class PlacedPart {
 }
 
 private const val FLASH_HOLD_MILLIS = 250L
+private const val OPENING_FRAMES = 30
 private const val HOLD_MILLIS = 700L
 private const val NANOS_PER_MILLI = 1_000_000L
 private const val FLASH_ALPHA = 0.16f

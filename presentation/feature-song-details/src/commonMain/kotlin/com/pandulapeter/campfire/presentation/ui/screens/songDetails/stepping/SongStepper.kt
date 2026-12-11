@@ -27,7 +27,7 @@ import androidx.compose.runtime.setValue
  */
 internal class SongStepper(
     private val scrollState: ScrollState,
-    private val flingBehavior: RowSnapFlingBehavior,
+    val flingBehavior: RowSnapFlingBehavior,
 ) {
     private val previous = derivedStateOf {
         previousStepTarget(scrollState.value, flingBehavior.rows, scrollState.viewportSize, flingBehavior.readingWindow, scrollState.maxValue)

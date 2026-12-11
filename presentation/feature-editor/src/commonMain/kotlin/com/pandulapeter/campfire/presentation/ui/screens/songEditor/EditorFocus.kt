@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberTypingRequest
 import com.pandulapeter.campfire.presentation.ui.chordProField.TypingRequest
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,16 +25,21 @@ import androidx.compose.ui.focus.onFocusChanged
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
+import kotlinx.coroutines.flow.onStart
 
 /**
  * Where the editor's focus goes: the whole [editor], or its [field], and the [typingRequest] that brings the keyboard
- * up over the field.
+ * up over the field. What scrolls the field's selection into view ([selectionReveals]) is the request's, and once, as the
+ * field is first shown, the caret's of an editor opened on the line song details was reading ([EditorField.takeCaretReveal]):
+ * shown, but not typed into, so that no keyboard comes up over a song opened to be looked at.
  */
 internal class EditorFocus(
     val editor: FocusRequester,
     val field: FocusRequester,
     val typingRequest: TypingRequest,
+    editorField: EditorField,
 ) {
+    val selectionReveals = typingRequest.reveals.onStart { if (editorField.takeCaretReveal()) emit(Unit) }
 
     /**
      * Whether the field holds the focus, kept outside the snapshot system: it is only read at the moment the panes
@@ -71,14 +75,16 @@ internal class EditorFocus(
  * field is disposed and reports losing it.
  *
  * An editor opened on a selection (the title a shared song was given, selected to be typed over) is opened to type into
- * it, so it starts with the caret in the field of [textFieldState] and the keyboard up instead. That is saved with the
+ * it, so it starts with the caret in the field of [editorField] and the keyboard up instead. That is saved with the
  * field's own selection, so an editor recreated over a word the user selected later does not take the focus back.
  */
 @Composable
-internal fun rememberEditorFocus(panes: EditorPanes, textFieldState: TextFieldState): EditorFocus {
+internal fun rememberEditorFocus(panes: EditorPanes, editorField: EditorField): EditorFocus {
     val fieldFocusRequester = remember { FocusRequester() }
     val typingRequest = rememberTypingRequest(fieldFocusRequester)
-    val focus = remember(typingRequest) { EditorFocus(editor = FocusRequester(), field = fieldFocusRequester, typingRequest = typingRequest) }
+    val focus = remember(typingRequest, editorField) {
+        EditorFocus(editor = FocusRequester(), field = fieldFocusRequester, typingRequest = typingRequest, editorField = editorField)
+    }
     val wasFieldFocused = remember(panes) { focus.hasFieldFocus }
     var hasOpened by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(panes) {
@@ -87,7 +93,7 @@ internal fun rememberEditorFocus(panes: EditorPanes, textFieldState: TextFieldSt
         when {
             !panes.isFieldShown -> focus.editor.requestFocus()
             typesNow -> typingRequest.request()
-            !hasOpened && !textFieldState.selection.collapsed -> typingRequest.request()
+            !hasOpened && !editorField.textFieldState.selection.collapsed -> typingRequest.request()
             wasFieldFocused -> fieldFocusRequester.requestFocus()
             else -> focus.editor.requestFocus()
         }

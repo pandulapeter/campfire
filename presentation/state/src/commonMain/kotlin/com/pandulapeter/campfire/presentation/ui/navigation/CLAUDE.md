@@ -13,10 +13,10 @@
 ## Destinations
 
 - **The editor always opens over its song's details screen** (`songEditorEntries`), so leaving it lands on the song, as
-  the web's `song/{song}/edit` address does. Except a pasted or shared song with no file yet
-  (`SongEditor.NEW_SONG_FILE_NAME`): its editor goes alone, so a discard lands where it was opened, and its first Save
-  puts the details screen under it (`Navigator.followNewSongCreated`). It has no web address of its own (a reload
-  reopens it from the draft).
+  `song/{song}/edit` does. Not a pasted or shared song with no file yet (`SongEditor.NEW_SONG_FILE_NAME`): its editor
+  goes alone, so a discard lands where it was opened, and its first Save puts the details screen under it
+  (`Navigator.followNewSongCreated`); no address (a reload reopens the draft). `SongEditor.startLine` is never addressed
+  (`EditorReturn` is the way back).
 - Songs and setlists are addressed by **file name** everywhere.
 - `SongDetails` is keyed by an `id` generated once per push, so a rename rewrites the entry without Navigation 3 taking
   it for a new one. `SongEditor`'s `contentKey` excludes `shouldStartInsideFirstSection` (how it opens, not which

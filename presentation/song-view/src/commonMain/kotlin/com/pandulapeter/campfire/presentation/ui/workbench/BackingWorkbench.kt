@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
+import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
@@ -72,7 +74,7 @@ import kotlinx.coroutines.flow.StateFlow
  * only) the page is the chart alone, the song edited as it is drawn: no style or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section); the Backing screen has none.
  * A song's styles are edited in their style sheet ([SongStylePart]), or in a wide window's side
- * panel ([SongStylePanel]).
+ * panel ([SongStylePanel]). A song's page is taken to the part [takeStartPart] names as it opens, asked once per opening.
  */
 @Composable
 fun BackingWorkbench(
@@ -88,6 +90,7 @@ fun BackingWorkbench(
     menu: @Composable (textEditing: BackingTextEditing?) -> Unit = {},
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
+    takeStartPart: () -> Int? = { null },
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
@@ -153,6 +156,7 @@ fun BackingWorkbench(
     if (isSong) {
         // One for the song and the side panel, whose note links to the song's parts.
         val jumps = remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
+        LaunchedEffect(jumps) { takeStartPart()?.let { jumps.jumpOnceShown(PartJump.Lyrics(it)) } }
         CompositionLocalProvider(LocalPartJumps provides jumps) {
             SongVisualLayout(
                 modifier = outer,

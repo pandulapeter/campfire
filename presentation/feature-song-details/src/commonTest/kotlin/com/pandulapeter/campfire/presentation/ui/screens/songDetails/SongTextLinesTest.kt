@@ -1,0 +1,128 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
+import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
+import com.pandulapeter.campfire.presentation.ui.songView.model.prepareSongLyrics
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SongTextLinesTest {
+
+    @Test
+    fun `a line of lyrics on the page is its written line`() {
+        val rows = rowsOf(showsChords = true)
+        assertEquals(10, writtenLineOf(SONG, rows.sections, rows.pieceOf("Chorus two"), showsChords = true))
+        assertEquals(4, writtenLineOf(SONG, rows.sections, rows.pieceOf("Two line"), showsChords = true))
+    }
+
+    @Test
+    fun `lyrics-only mode counts past the lines that were only chords`() {
+        val rows = rowsOf(showsChords = false)
+        assertEquals(10, writtenLineOf(SONG, rows.sections, rows.pieceOf("Chorus two"), showsChords = false))
+        assertEquals(rows.pieceOf("Chorus two"), pieceOfWrittenLine(SONG, rows, line = 10, showsChords = false))
+    }
+
+    @Test
+    fun `a line after a comment cut its section is counted on through the pieces`() {
+        val rows = rowsOf(showsChords = true)
+        assertEquals(18, writtenLineOf(SONG, rows.sections, rows.pieceOf("Four"), showsChords = true))
+        assertEquals(rows.pieceOf("Four"), pieceOfWrittenLine(SONG, rows, line = 18, showsChords = true))
+    }
+
+    @Test
+    fun `a recalled chorus is its chorus line`() {
+        val rows = rowsOf(showsChords = true)
+        val recall = rows.pieces.first { it.section == rows.recallSection() }
+        assertEquals(13, writtenLineOf(SONG, rows.sections, rows.pieces.last { it.section == rows.recallSection() }, showsChords = true))
+        assertEquals(recall, pieceOfWrittenLine(SONG, rows, line = 13, showsChords = true))
+    }
+
+    @Test
+    fun `a caret in the header is the first piece and one on a blank line the last line of lyrics before it`() {
+        val rows = rowsOf(showsChords = true)
+        assertEquals(rows.pieces.first(), pieceOfWrittenLine(SONG, rows, line = 0, showsChords = true))
+        assertEquals(rows.pieceOf("Two line"), pieceOfWrittenLine(SONG, rows, line = 6, showsChords = true))
+        assertEquals(rows.pieceOf("One line"), pieceOfWrittenLine(SONG, rows, line = 2, showsChords = true))
+    }
+
+    @Test
+    fun `every line of lyrics comes back to its own piece`() = listOf(true, false).forEach { showsChords ->
+        val rows = rowsOf(showsChords)
+        rows.pieces.filter { piece -> rows.lyricAt(piece) != null && piece.section != rows.recallSection() }.forEach { piece ->
+            val line = writtenLineOf(SONG, rows.sections, piece, showsChords)
+            assertEquals(piece, line?.let { pieceOfWrittenLine(SONG, rows, it, showsChords) }, "${rows.lyricAt(piece)} came back elsewhere")
+        }
+    }
+
+    /** The song laid out one piece per item, as a single column cuts it. */
+    private fun rowsOf(showsChords: Boolean): SongRows {
+        val sections = prepareSongLyrics(ChordProParser.parse(SONG), shouldShowChords = showsChords, labels = LABELS).sections
+        var top = 0
+        val pieces = sections.flatMapIndexed { index, section ->
+            val count = (section as? RenderSection.Lines)?.itemCount?.coerceAtLeast(1) ?: 1
+            List(count) { item -> SongPiece(start = top, end = top + 10, section = index, items = item..item).also { top += 10 } }
+        }
+        return SongRows(pieces = pieces, sections = sections)
+    }
+
+    private fun SongRows.lyricAt(piece: SongPiece) =
+        ((sections[piece.section] as? RenderSection.Lines)?.sectionItems?.getOrNull(piece.items.first) as? SectionItem.Line)?.line?.let { it as? ChordProLine.Lyrics }?.text
+
+    private fun SongRows.pieceOf(lyric: String) = pieces.first { lyricAt(it) == lyric }
+
+    /** The chorus recalled, the second section that holds its first line. */
+    private fun SongRows.recallSection() =
+        sections.indexOfLast { section -> (section as? RenderSection.Lines)?.lines?.any { (it as? ChordProLine.Lyrics)?.text == "Chorus one" } == true }
+}
+
+private val SONG = listOf(
+    "{title: Test}",
+    "",
+    "{start_of_verse}",
+    "[Am]One line",
+    "[C]Two line",
+    "{end_of_verse}",
+    "",
+    "{start_of_chorus}",
+    "[G]Chorus one",
+    "[D]",
+    "Chorus two",
+    "{end_of_chorus}",
+    "",
+    "{chorus}",
+    "",
+    "{start_of_verse}",
+    "Three",
+    "{comment: between}",
+    "Four",
+    "{end_of_verse}",
+).joinToString("\n")
+
+private val LABELS = DefaultSectionLabels(
+    verse = "Verse",
+    chorus = "Chorus",
+    bridge = "Bridge",
+    tab = "Tab",
+    grid = "Grid",
+    intro = "Intro",
+    preChorus = "Pre-chorus",
+    solo = "Solo",
+    outro = "Outro",
+    abc = "ABC notation",
+    lilyPond = "LilyPond",
+    svg = "SVG",
+)

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStarts
 
@@ -41,7 +42,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * [pieces] are every chunk of the song wherever it is placed, in every way it is read, which is what tells the lines on
  * the screen apart from the rest (see `stepping.piecesOnScreen`). [gridLines] say which of the song's sections and items
  * draws each grid line ([gridLinePlacesOf]), by which the line a backing plays is found among them ([pieceOfGridLine]), and
- * [sungLines] each line of a lyric section sung over a grid ([sungLinePlacesOf], [pieceOfSungLine]).
+ * [sungLines] each line of a lyric section sung over a grid ([sungLinePlacesOf], [pieceOfSungLine]). [sections] are the
+ * sections laid out, which a piece's [SongPiece.section] counts, and which name the song's text each was read from.
  */
 data class SongRows(
     val restingOffsets: List<Int> = emptyList(),
@@ -59,6 +61,7 @@ data class SongRows(
     val pieces: List<SongPiece> = emptyList(),
     val gridLines: Map<GridLineKey, GridLinePlace> = emptyMap(),
     val sungLines: Map<SungLine, List<GridLinePlace>> = emptyMap(),
+    val sections: List<RenderSection> = emptyList(),
 ) {
     /**
      * These rows in the coordinates of a scroll that holds [topPadding] above them: everything that much further down,

@@ -52,7 +52,8 @@ import kotlinx.coroutines.flow.first
  * is pinned over it: each part's head plays the song from there, and the style sheet and the side panel keep a style
  * as a library style; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
  * through the controller while it is shown, and the backing plays on in the other panes ([FollowFieldAndStopWithEditor]). A line typed into hands the focus
- * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
+ * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. An editor opened
+ * on the line song details was reading opens the page on the part holding it ([EditorBacking.takeStartPart]). What the song holds that
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's), its tabs,
  * tunes, and pictures drawn for the reader ([LocalVisualContentDrawing]).
  *
@@ -99,6 +100,7 @@ internal fun EditorBackingPage(
             tempoPart = null,
             contentPadding = contentPadding,
             chartLead = { if (isBackingShown) AddBackingOffer(backing = backing) },
+            takeStartPart = backing::takeStartPart,
         )
     }
 }

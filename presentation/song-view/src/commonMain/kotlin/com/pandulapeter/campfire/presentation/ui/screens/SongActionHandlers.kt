@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHandler
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -18,36 +20,48 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 
-/** The [SongActionHandler] of a screen, which hands every song menu on it to the holders that answer it. */
+/**
+ * The [SongActionHandler] of a screen, which hands every song menu on it to the holders that answer it. Edit opens the
+ * editor with its caret on the line [startLineOf] names, asked as it is pressed: song details' line being read.
+ */
 @Composable
 fun rememberSongActionHandler(
     editorSession: EditorSession,
     songFilesController: SongFilesController,
     dialogHost: DialogHost,
-): SongActionHandler = remember(editorSession, songFilesController, dialogHost) {
-    object : SongActionHandler {
-        override fun edit(song: Song) {
-            editorSession.openEditor(song.fileName)
-        }
+    startLineOf: (Song) -> Int? = { null },
+): SongActionHandler {
+    val currentStartLineOf by rememberUpdatedState(startLineOf)
+    return remember(editorSession, songFilesController, dialogHost) { songActionHandler(editorSession, songFilesController, dialogHost) { currentStartLineOf(it) } }
+}
 
-        override fun updateFileName(song: Song) {
-            songFilesController.updateSongFileName(song)
-        }
+private fun songActionHandler(
+    editorSession: EditorSession,
+    songFilesController: SongFilesController,
+    dialogHost: DialogHost,
+    startLineOf: (Song) -> Int?,
+) = object : SongActionHandler {
+    override fun edit(song: Song) {
+        editorSession.openEditor(song.fileName, startLine = startLineOf(song))
+    }
 
-        override fun duplicate(song: Song) {
-            songFilesController.showDuplicateSongDialog(song)
-        }
+    override fun updateFileName(song: Song) {
+        songFilesController.updateSongFileName(song)
+    }
 
-        override fun export(song: Song, setlistFileName: String?) {
-            dialogHost.showDialog(DialogType.Export(song = song, songSetlistFileName = setlistFileName))
-        }
+    override fun duplicate(song: Song) {
+        songFilesController.showDuplicateSongDialog(song)
+    }
 
-        override fun delete(song: Song) {
-            dialogHost.showDialog(DialogType.DeleteSong(song))
-        }
+    override fun export(song: Song, setlistFileName: String?) {
+        dialogHost.showDialog(DialogType.Export(song = song, songSetlistFileName = setlistFileName))
+    }
 
-        override fun chooseSetlists(song: Song, setlistFileName: String?) {
-            dialogHost.showDialog(DialogType.SetlistPicker(song = song, setlistFileName = setlistFileName))
-        }
+    override fun delete(song: Song) {
+        dialogHost.showDialog(DialogType.DeleteSong(song))
+    }
+
+    override fun chooseSetlists(song: Song, setlistFileName: String?) {
+        dialogHost.showDialog(DialogType.SetlistPicker(song = song, setlistFileName = setlistFileName))
     }
 }

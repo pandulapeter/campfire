@@ -123,6 +123,11 @@ sealed interface RenderSection {
          * plays it; null for any other, and for the rest of a section something cut, which its first piece heads.
          */
         val sung: Int? = null,
+        /**
+         * Where the first of the blocks the section was made from stands among the song's top-level blocks, which names
+         * it in terms of the text it was read from (`songDetails.SongTextLines`); null for one built by hand.
+         */
+        val block: Int? = null,
     ) : RenderSection {
 
         /** Text-dependent values are built with the section, never again during zoom or theme recomposition. */

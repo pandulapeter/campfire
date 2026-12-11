@@ -65,7 +65,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
  * rest of a section one that draws cut is folded under the section's key plus `~n`, as after a timing change.
  *
  * [sectionBlocks], where given, is handed one range per section returned: the indices of the song's blocks the section
- * was made from (with whatever was joined to them), which is how a section is told which group of scales it is in.
+ * was made from (with whatever was joined to them), which is how a section is told which group of scales it is in, and
+ * each section of lines the first of them ([RenderSection.Lines.block]).
  */
 internal fun ChordProSong.toRenderSections(
     shouldShowChords: Boolean,
@@ -185,7 +186,12 @@ internal fun ChordProSong.toRenderSections(
         groupStart += pieces.size
         diagramCount += pieces.count { it is ChordProBlock.ChordDiagram }
     }
-    return sections
+    return sections.withBlocks(sectionBlocks)
+}
+
+/** Each section of lines told the first of the blocks it was made from ([sectionBlocks], one range per section), where given. */
+private fun List<RenderSection>.withBlocks(sectionBlocks: List<IntRange>?) = if (sectionBlocks == null) this else mapIndexed { index, section ->
+    (section as? RenderSection.Lines)?.copy(block = sectionBlocks.getOrNull(index)?.first) ?: section
 }
 
 /**

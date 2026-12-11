@@ -246,7 +246,8 @@ object BrowserRoutes {
      * import preview once the review it was opened over is not the one on screen ([reviewId] is the
      * `ImportReport.Review.id` the import holds now, null for any other report or none), and an onboarding the app is no
      * longer showing ([openOnboarding] is the one on its back stack now, if any), which only a start up that owes it or
-     * Settings opens. An editor returned to never adds backing by itself again (`SongEditor.addsBacking`).
+     * Settings opens. An editor returned to never adds backing by itself again, nor puts its caret on the line it was
+     * opened on (`SongEditor.addsBacking`, `SongEditor.startLine`).
      */
     fun validate(
         state: NavigationState,
@@ -273,7 +274,7 @@ object BrowserRoutes {
                 }
 
                 // An entry gone forward into again keeps its whole state, while its editor's one-shot memory went with it.
-                is CampfireDestination.SongEditor -> destination.takeIf { !isPerformanceModeEnabled && it.fileName in songFileNames }?.copy(addsBacking = false)
+                is CampfireDestination.SongEditor -> destination.takeIf { !isPerformanceModeEnabled && it.fileName in songFileNames }?.copy(addsBacking = false, startLine = null)
                 CampfireDestination.ImportReport -> destination.takeIf { hasImportReport }
                 // The onboarding is opened by a start up that owes it or from Settings, never by an address: an entry left by
                 // finishing, skipping or closing it is not one to go forward into again. One that is still open stays, since a

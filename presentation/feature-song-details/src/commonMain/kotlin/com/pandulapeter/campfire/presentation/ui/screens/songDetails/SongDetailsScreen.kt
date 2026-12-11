@@ -144,7 +144,6 @@ fun SongDetailsScreen(
     val tools = songDetailsToolsOf(userPreferences, isImportPreview)
     val backingControls = rememberSongBackingControls(holders, tools.isBackingEnabled, destination, readFileName = currentSong?.fileName)
     val chordDiagrams = rememberChordDiagrams(userPreferences = userPreferences, isTunerInCard = tools.isTunerInCard)
-    val isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true
     val openCurrentSongInfo = rememberOpenSongInfo(
         holders = holders,
         song = currentSong?.takeIf { !isImportPreview },
@@ -169,6 +168,8 @@ fun SongDetailsScreen(
         isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
+    val songActions = rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost) { song -> steps.current.readingLineOf(songTexts[song.fileName], shouldShowChords) }
+    EditorReturnEffect(holders.editorSession.editorReturn, steps.current, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, shouldShowChords, steps.isContinuous)
     // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so the pages decide
     // their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
     val isViewportSettled = { dock.isSettled }
@@ -187,7 +188,7 @@ fun SongDetailsScreen(
                 isUncovered = isUncovered,
                 stepActions = steps.stepActions,
                 space = SongSpaceKey(steps = steps, backingControls = backingControls, currentSongFileName = currentSong?.fileName),
-                songActions = rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost),
+                songActions = songActions,
                 librarySong = currentSong?.takeIf { !isPerformanceModeEnabled && !isImportPreview },
                 setlistFileName = destination.setlistFileName,
                 importPreview = importPreview,
@@ -196,8 +197,7 @@ fun SongDetailsScreen(
             ),
     ) {
         SongDetailsAppBar(
-            editorSession = holders.editorSession,
-            songFilesController = holders.songFilesController,
+            songActions = songActions,
             dialogHost = holders.dialogHost,
             playingOverridesFlow = holders.overrides.playingOverrides,
             songTextStore = holders.songTextStore,
@@ -215,7 +215,7 @@ fun SongDetailsScreen(
             targetPage = { pagerState.targetPage },
             areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false,
             // Nothing is fetched for a song that is not in the library.
-            isCoverArtEnabled = isCoverArtEnabled && !isImportPreview,
+            isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true && !isImportPreview,
             chordSpelling = chordSpelling,
             openCurrentSongInfo = openCurrentSongInfo,
             songs = songs,

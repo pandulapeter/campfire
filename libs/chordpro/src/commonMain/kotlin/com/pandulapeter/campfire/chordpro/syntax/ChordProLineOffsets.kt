@@ -28,6 +28,22 @@ public object ChordProLineOffsets {
         return offset
     }
 
+    /**
+     * The written line of [text] the offset [offset] is on, counted from 0: a caret right after a line break is on the
+     * line it starts, and one between a CRLF's two characters on the line the break ends.
+     */
+    public fun lineOf(text: CharSequence, offset: Int): Int {
+        var line = 0
+        var start = 0
+        while (true) {
+            val end = lineEndOf(text, start)
+            val next = end + lineBreakLengthAt(text, end)
+            if (offset < next || end >= text.length) return line
+            start = next
+            line++
+        }
+    }
+
     /** The offset of the line break that ends the line starting at [start] in [text], or the text's end for its last line. */
     public fun lineEndOf(text: CharSequence, start: Int): Int {
         var offset = start
