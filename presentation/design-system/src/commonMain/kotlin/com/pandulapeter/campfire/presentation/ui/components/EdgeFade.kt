@@ -234,15 +234,7 @@ fun Modifier.fadingVerticalEdges(scrollState: ScrollState, backgroundColor: Colo
 fun Modifier.fadingVerticalEdges(listState: LazyListState, backgroundColor: Color) = fadingVerticalEdges(
     backgroundColor = backgroundColor,
     scrolledFromTop = { listState.scrolledFromTop() },
-    scrolledFromBottom = {
-        val layoutInfo = listState.layoutInfo
-        val lastItem = layoutInfo.visibleItemsInfo.lastOrNull()
-        when {
-            lastItem == null -> 0
-            lastItem.index < layoutInfo.totalItemsCount - 1 -> Int.MAX_VALUE
-            else -> (lastItem.offset + lastItem.size + layoutInfo.afterContentPadding - layoutInfo.viewportEndOffset).coerceAtLeast(0)
-        }
-    },
+    scrolledFromBottom = { listState.scrolledFromEnd() },
 )
 
 /**
@@ -291,6 +283,65 @@ fun Modifier.fadingHorizontalEdges(
         }
     }
 }
+
+/**
+ * [fadingVerticalEdges] on its side, masked: a sideways scrolling row fades out at its start as far as it has been
+ * scrolled from it ([scrolledFromStart]) and at its end as far as it still can be scrolled towards it
+ * ([scrolledFromEnd]), both read while it is drawn, so a row that fits is drawn whole. The start is the right in a right
+ * to left layout. Masked rather than painted for a row whose backdrop is not one known color: the step grid and the
+ * song's grooves are drawn on the Backing screen, in a sheet, and in the editor's side panel alike. Its layer is only
+ * the row's size, taken while there is something past either end.
+ */
+fun Modifier.fadingHorizontalEdges(
+    scrolledFromStart: () -> Int,
+    scrolledFromEnd: () -> Int,
+) = this
+    .graphicsLayer {
+        compositingStrategy = if (scrolledFromStart() > 0 || scrolledFromEnd() > 0) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }
+    .drawWithContent {
+        drawContent()
+        val width = EDGE_FADE_SIZE.toPx()
+        val startStrength = (scrolledFromStart() / width).coerceIn(0f, 1f)
+        val endStrength = (scrolledFromEnd() / width).coerceIn(0f, 1f)
+        val isRtl = layoutDirection == LayoutDirection.Rtl
+        val (leftStrength, rightStrength) = if (isRtl) endStrength to startStrength else startStrength to endStrength
+        if (leftStrength > 0f) {
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(Color.Black.copy(alpha = 1f - leftStrength), Color.Black),
+                    startX = 0f,
+                    endX = width,
+                ),
+                size = Size(width, size.height),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        if (rightStrength > 0f) {
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(Color.Black, Color.Black.copy(alpha = 1f - rightStrength)),
+                    startX = size.width - width,
+                    endX = size.width,
+                ),
+                topLeft = Offset(size.width - width, 0f),
+                size = Size(width, size.height),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
+
+/** The masked [fadingHorizontalEdges] for a row scrolled by [scrollState]. */
+fun Modifier.fadingHorizontalEdges(scrollState: ScrollState) = fadingHorizontalEdges(
+    scrolledFromStart = { scrollState.value },
+    scrolledFromEnd = { scrollState.maxValue - scrollState.value },
+)
+
+/** The masked [fadingHorizontalEdges] for a lazy row, which knows as little of how far it reaches as a lazy list does. */
+fun Modifier.fadingHorizontalEdges(listState: LazyListState) = fadingHorizontalEdges(
+    scrolledFromStart = { listState.scrolledFromTop() },
+    scrolledFromEnd = { listState.scrolledFromEnd() },
+)
 
 /**
  * Fades a sideways scrolling row out under something pinned over its start, a control the row's items scroll behind:
@@ -366,6 +417,16 @@ fun pinnedHeaderScrolledUnder(firstVisibleIndex: Int, firstVisibleOffset: Int, i
 }
 
 private fun LazyListState.scrolledFromTop() = if (firstVisibleItemIndex > 0) Int.MAX_VALUE else firstVisibleItemScrollOffset
+
+/** How far the last item of a lazy list reaches past its viewport, once it has been laid out: as far as it goes before. */
+private fun LazyListState.scrolledFromEnd(): Int {
+    val lastItem = layoutInfo.visibleItemsInfo.lastOrNull()
+    return when {
+        lastItem == null -> 0
+        lastItem.index < layoutInfo.totalItemsCount - 1 -> Int.MAX_VALUE
+        else -> (lastItem.offset + lastItem.size + layoutInfo.afterContentPadding - layoutInfo.viewportEndOffset).coerceAtLeast(0)
+    }
+}
 
 /** How far content fades in over below whatever it scrolls under, and how far it is scrolled before it fades fully. */
 val EDGE_FADE_SIZE = 24.dp

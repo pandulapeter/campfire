@@ -45,13 +45,14 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
+import com.pandulapeter.campfire.presentation.ui.components.fadingHorizontalEdges
 import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The style's tracks as rows of cells, every bar of the pattern one after another, laid out from the left in every
  * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
  * every row together (a plain scroll, never paged by the bar, with no overscroll, which would pull one row out of
- * line), the rows scrolling down with the screen's page. The cell being heard is lit while the loop plays the grid's
+ * line), its cells fading out beside the head and at the end while there are steps past them, the rows scrolling down with the screen's page. The cell being heard is lit while the loop plays the grid's
  * [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes from the audio
  * thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited while another
  * plays. A head selects its track for the value strip, and opens its sheet once selected; Add track, the steps per
@@ -190,7 +191,13 @@ private fun StepGridRow(
             // Every row scrolling sideways shares one state, whose range is that of the row measured last: a locked row's
             // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction, and
             // has no overscroll: an effect is each row's own, so a stretch or a bounce would pull the row dragged out of line.
-            modifier = if (row != null) Modifier.horizontalScroll(horizontalScrollState, overscrollEffect = null) else Modifier,
+            modifier = if (row != null) {
+                Modifier
+                    .fadingHorizontalEdges(horizontalScrollState)
+                    .horizontalScroll(horizontalScrollState, overscrollEffect = null)
+            } else {
+                Modifier
+            },
             track = track,
             bars = row,
             beats = beats,

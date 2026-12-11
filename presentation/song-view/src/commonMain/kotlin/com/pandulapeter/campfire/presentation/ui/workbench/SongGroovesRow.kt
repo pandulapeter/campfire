@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
+import com.pandulapeter.campfire.presentation.ui.components.fadingHorizontalEdges
 import com.pandulapeter.campfire.presentation.ui.songView.GrooveNameChip
 import com.pandulapeter.campfire.presentation.ui.songView.GrooveChipSurface
 import com.pandulapeter.campfire.presentation.ui.songView.lineHeightOf
@@ -44,7 +46,8 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The song's grooves in one line scrolling sideways at the head of the song editor's Visual pane, each a [GrooveNameChip]
  * naming it in full as the parts' heads do (the song's first, "Automatic" where the song names none), then New groove
- * ([onNewGroove]). Where [selected] is given (the side panel's row) the chips are a radio group, the groove the panel
+ * ([onNewGroove]). Each end fades out while there are grooves past it, masked, the row standing on the page or on the side
+ * panel. Where [selected] is given (the side panel's row) the chips are a radio group, the groove the panel
  * edits filled in the accent (the song's where null); else each is a button opening that groove ([onPicked]).
  */
 @Composable
@@ -63,8 +66,13 @@ internal fun SongGroovesRow(
     val automatic = stringResource(Res.string.backing_songs_groove_automatic)
     val editLabel = stringResource(Res.string.edit_groove)
     val style = MaterialTheme.typography.titleSmall
+    val listState = rememberLazyListState()
     LazyRow(
-        modifier = modifier.fillMaxWidth().then(if (selected != null) Modifier.selectableGroup() else Modifier),
+        modifier = modifier
+            .fillMaxWidth()
+            .fadingHorizontalEdges(listState)
+            .then(if (selected != null) Modifier.selectableGroup() else Modifier),
+        state = listState,
         contentPadding = PaddingValues(start = startPadding, end = endPadding),
         horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
         verticalAlignment = Alignment.CenterVertically,

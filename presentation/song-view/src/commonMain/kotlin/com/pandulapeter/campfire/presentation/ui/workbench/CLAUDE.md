@@ -42,7 +42,7 @@ going to the field holding it, so a header line or a groove lands where it belon
   the page. The key, capo, tempo, and time signature are the About the song sheet's Song defaults (the editor's title
   opens it), so the page has no Tempo part or time signature pill of its own. At the page's top, always shown whole
   (nothing folds), the Grooves part (`SongGroovePart`): a row of the song's grooves scrolling sideways
-  (`SongGroovesRow`), each by its full name in the chip the parts' heads name a groove by (`songView`'s
+  (`SongGroovesRow`, each end fading out while grooves lie past it), each by its full name in the chip the parts' heads name a groove by (`songView`'s
   `GrooveNameChip`; the song's first, "Song's groove · Automatic" where it names none), opening the groove sheet on it, then New
   groove. From `WindowSize.EXPANDED`, with the backing shown, the Grooves part is a pinned side panel's at the end edge
   (`SongGroovePanel`; `SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) from
@@ -76,7 +76,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   keep the app's direction.
 - **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head
   pinned; a cell is at least 33 dp (a bar of eight whole beside the head at 360 dp at the default text size), the rows scrolling sideways together, never paged and with no overscroll (which would pull one row out of
-  line). Cells show the style's tokens, an accent `X`, a rest `·`;
+  line), each row's cells fading out beside its head and at the end while steps lie past them (the masked
+  `fadingHorizontalEdges`: the grid stands on the Backing screen, a sheet, and the side panel alike). Cells show the style's tokens, an accent `X`, a rest `·`;
   a screen reader hears the track, the step's number, and the dropdown's word for it (`stepWordOf`).
 - **One resolution for the whole style** (`BackingStyle.resolution`): quarters, eighths, triplets, or sixteenths of a
   quarter note, the coarsest the most tracks it can edit divide into, so a pick sticks (quarters only where a bar is written in them, so Boom-chuck

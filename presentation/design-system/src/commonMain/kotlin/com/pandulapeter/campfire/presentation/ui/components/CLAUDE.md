@@ -61,7 +61,8 @@ The shared building blocks of the screens; subpackages with something to say hav
 - **Edge fades** (`EdgeFade.kt`): over a **known opaque color**, `fadingTopEdge` paints that color (the one directly
   behind, `sheetContainerColor()` in sheets) rather than masking, since a mask costs a viewport-sized offscreen buffer
   every frame; `ListTopFade` paints the screen's background over each card, a song card's labels the card's color;
-  masks only for alert dialogs, `fadingUnderStartOverlay`, and overscroll.
+  masks only for alert dialogs, `fadingUnderStartOverlay`, overscroll, and the masked `fadingHorizontalEdges` (a row's
+  size, for a sideways row whose backdrop differs by host: the step grid's rows, the Visual pane's grooves).
   `fadingVerticalEdges`: lists in a dialog; in a sheet only content above a pinned row, never content ending at the
   window's bottom. The one exception, `fadingOverNavigationBar`: a song read in one column and both editor panes fade
   out over the navigation bar they run under (the field only with the keyboard down), so its buttons never sit on text.
