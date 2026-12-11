@@ -35,9 +35,9 @@
   stored, so an abandoned authorization is never restored next launch.
 - `ConnectionFailed.isStored` says whether the next launch would restore the failed connection, which decides what the
   UI offers. A refusal at restore or in a run, and credentials unreadable at restore, are stored (a run finding them
-  gone is not); a failure of `connect`
-  or of a consent page's answer asks the provider after its clean up, so a first connection is not stored and a
-  reconnect that kept the old tokens is; credentials that cannot be read then count as stored too
+  gone is not); a failure of `connect` or of a consent page's answer asks the provider after its clean up, so a first
+  connection is not stored and a reconnect that kept the old tokens is; credentials that cannot be read then count as
+  stored too
   (`mayHoldStoredCredentials`), since offering the other service over them would replace them without a disconnect.
 - A provider without a redirect signs in through the platform's own accounts (`authorizeNatively`, Google Drive on
   Android): nothing is written down, so nothing outlives the process, and its grant ends in `AuthorizationCompletion`
@@ -68,7 +68,7 @@
 - Dismissing ("Keep syncing here") is per connection: the note's id in the index (`dismissedLibraryMovedNote`), so it
   goes with a disconnect or another account, and a later move's new id shows again. Written under the run lock, the
   notice hidden at once.
-- **Arriving from a move** (O6 of the Google Drive plan at `c95eeaf34`): every disconnect writes whether the connection
+- **Arriving from a move**: every disconnect writes whether the connection
   ended in a move or with the notice on screen (`sync-arriving-from-move`, under the run lock); the next connection's
   first completed run takes the note it finds as dismissed (saved into the index through `SyncRunStep.addTo`, since the
   run's own save comes after the step) and crosses the mark off, note or none. No remote write and no clock: a note
