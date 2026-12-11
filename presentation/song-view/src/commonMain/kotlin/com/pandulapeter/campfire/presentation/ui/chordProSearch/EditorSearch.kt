@@ -69,6 +69,15 @@ class EditorSearch(
      */
     var sheetTop: Float? by mutableStateOf(null)
 
+    /** The field's selection while it is one, kept by [rememberEditorSearch] for [noteFieldFocus], outside the snapshot system. */
+    internal var lastSelection: TextRange? = null
+
+    /**
+     * What was selected in the field when it last lost the focus. The field collapses its selection as it loses the
+     * focus, which a menu's popup takes before its Find is picked, so [open] would otherwise find nothing selected.
+     */
+    private var selectionLeft: TextRange? = null
+
     // Nothing is searched for while neither sheet is open, so that typing in the field never scans the song for a
     // query nobody is looking at.
     private val matchStarts by derivedStateOf {
@@ -96,8 +105,9 @@ class EditorSearch(
      */
     fun open(mode: EditorSearchMode) {
         if (this.mode == null) {
-            val fieldSelection = textFieldState.selection
-            if (!fieldSelection.collapsed) {
+            val fieldSelection = textFieldState.selection.takeUnless { it.collapsed } ?: selectionLeft?.takeIf { it.max <= text.value.length }
+            selectionLeft = null
+            if (fieldSelection != null) {
                 val selected = text.value.substring(fieldSelection.min, fieldSelection.max)
                 if ('\n' !in selected && selected.length <= MAX_SEARCH_QUERY_LENGTH) query.setTextAndPlaceCursorAtEnd(selected)
             }
@@ -105,6 +115,16 @@ class EditorSearch(
         }
         if (mode == EditorSearchMode.REPLACE && this.mode != EditorSearchMode.REPLACE) replacement.edit { selection = TextRange(0, length) }
         this.mode = mode
+    }
+
+    /**
+     * Follows the field's focus: a selection the field has just collapsed in losing the focus is kept for [open], and
+     * forgotten once the field has the focus again, where whatever it then selects is its own to say.
+     */
+    internal fun noteFieldFocus(hasFocus: Boolean) {
+        val last = lastSelection
+        val selection = textFieldState.selection
+        selectionLeft = if (!hasFocus && last != null && selection.collapsed && selection.start == last.max) last else null
     }
 
     fun close() {
@@ -181,6 +201,11 @@ fun rememberEditorSearch(textFieldState: TextFieldState, text: State<String>): E
     // so that the sheet closed over it leaves it selected.
     LaunchedEffect(search) {
         snapshotFlow { search.currentMatch.takeIf { search.mode != null } }.filterNotNull().collect(search::select)
+    }
+    // Read after the field's selection changes, so by the time the field loses the focus and collapses it, this still
+    // holds what was selected before.
+    LaunchedEffect(search) {
+        snapshotFlow { textFieldState.selection }.collect { search.lastSelection = it.takeUnless(TextRange::collapsed) }
     }
     return search
 }

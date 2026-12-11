@@ -19,8 +19,9 @@ side's (`ui/workbench`).
 - `EditorSearchSheet` is not a `DialogType`, so it counts itself into `OverlayState`: Escape and the browser's Back close
   it before leaving the editor. Its state is saved with the field.
 - A search over the preview switches to Edit. The current match is the first at or after the field's selection
-  (wrapping); reaching a match selects it, so typing searches on from it. A one-line selection opens as the query. The
-  query opens selected, and the replacement whenever the sheet turns to replacing, so the first key typed replaces what
+  (wrapping); reaching a match selects it, so typing searches on from it. A one-line selection opens as the query, also
+  from a menu, whose popup takes the focus and so collapses the field's selection first (`keepsSelectionForSearch`, on
+  the song editor's field). The query opens selected, and the replacement whenever the sheet turns to replacing, so the first key typed replaces what
   an earlier search left. Case-insensitive unless Match case, never overlapping. Replace all is one edit.
 - The current match is revealed in the strip above the sheet, again when the strip settles at another height, debounced
   so the slide doesn't scroll per frame. While open, the field gains the covered height as room after its last line,

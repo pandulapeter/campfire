@@ -52,6 +52,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProField.FoldToolbarWithKe
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
 import com.pandulapeter.campfire.presentation.ui.chordProField.replaceWithPrettification
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
+import com.pandulapeter.campfire.presentation.ui.chordProSearch.keepsSelectionForSearch
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchSheet
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
@@ -273,7 +274,7 @@ internal fun LoadedSongEditor(
                 modifier = paneModifier,
                 fieldModifier = Modifier
                     .focusRequester(focus.field)
-                    .onFocusChanged { focus.hasFieldFocus = it.hasFocus },
+                    .onFocusChanged { focus.hasFieldFocus = it.hasFocus }.keepsSelectionForSearch(search),
                 textFieldState = textFieldState,
                 text = text,
                 textDirection = textDirection,

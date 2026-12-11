@@ -1,0 +1,86 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_editor_find
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.runAppTest
+import org.jetbrains.compose.resources.StringResource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The editor's Find and Find and replace open on what is selected in the field, also when they are picked from the menu,
+ * whose popup takes the focus from the field (which collapses its selection as it loses it) before the entry is picked.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class EditorFindTest {
+
+    @Test
+    fun `Find picked from the menu opens on the word selected in the field`() = runAppTest {
+        assertMenuEntryOpensOnSelection(Res.string.song_editor_find)
+    }
+
+    @Test
+    fun `Find and replace picked from the menu opens on the word selected in the field`() = runAppTest {
+        assertMenuEntryOpensOnSelection(Res.string.song_editor_find_and_replace)
+    }
+
+    private fun AppTestScope.assertMenuEntryOpensOnSelection(entry: StringResource) {
+        openEditor()
+        val field = onNode(hasSetTextAction() and !hasAnyAncestor(isDialog()))
+        field.performTouchInput { click() }
+        waitForIdle()
+        val start = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.indexOf(SELECTED)
+        field.performTextInputSelection(TextRange(start, start + SELECTED.length))
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)) and hasClickAction() and !hasAnyAncestor(isPopup()))
+        tap(hasText(string(entry)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(query).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(SELECTED, onNode(query).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+    }
+
+    /** Opens the house song's editor from Songs, through its details screen's actions. */
+    private fun AppTestScope.openEditor() {
+        tap(hasText(RISING_SUN_TITLE) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun AppTestScope.tap(matcher: SemanticsMatcher) {
+        onNode(matcher).performTouchInput { click() }
+        waitForIdle()
+    }
+}
+
+private const val RISING_SUN_TITLE = "House of the Rising Sun"
+private const val SELECTED = "Rising"
+private const val TIMEOUT_MILLIS = 10_000L
