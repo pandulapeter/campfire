@@ -15,8 +15,8 @@
 ## What reaches the network
 
 - The list is the root `CLAUDE.md`'s; add to it before adding a request. Coil has no network artifact.
-- `User-Agent` (`USER_AGENT`): nothing about the user (MusicBrainz requires one). None in the browser: a script cannot set it, and it would turn a plain GET into a CORS
-  preflight.
+- `User-Agent` (`USER_AGENT`): nothing about the user (MusicBrainz requires one). None in the browser: a script cannot
+  set it, and it would turn a plain GET into a CORS preflight.
 - What a platform refuses is just not shown: the web reaches only CORS-enabled hosts; plain `http://` is refused on
   Android and the web (iOS allows it to IP literals; covers ask `https` only).
 
@@ -43,9 +43,9 @@
   `PlayServicesAuthorization`).
 - Dropbox app setup: *scoped access*, **App folder**; scopes files.content.read, files.content.write, account_info.read,
   sharing.read, and sharing.write. The authorization URL names no scopes, so a token granted before a scope was ticked
-  lacks it (`missing_scope`, below). Redirect URIs `campfire://oauth` (Android, iOS), `campfire-debug://oauth` (Android's debug build, whose
-  shell hands its scheme in as `SyncRedirectScheme`), `http://127.0.0.1:53682`
-  (desktop), and the exact page URL per web deployment, matched character for character, hence the fixed port.
+  lacks it (`missing_scope`, below). Redirect URIs `campfire://oauth` (Android, iOS), `campfire-debug://oauth`
+  (Android's debug build, whose shell hands its scheme in as `SyncRedirectScheme`), `http://127.0.0.1:53682` (desktop),
+  and the exact page URL per web deployment, matched character for character, hence the fixed port.
 - `MusicBrainzRemoteSource` and `ITunesRemoteSource` are built once each and shared by the cover search and details
   lists, so both share one `MusicBrainzRateLimiter`.
 
@@ -58,20 +58,20 @@ Its own `CLAUDE.md`.
 - Every path is inside `Apps/Campfire Sync`: `/<collection id>/<name>`, folder documents at `/<name>`, never listed. A
   document's `path/not_found` is no document.
 - Uploads use `add` for a new file and `update` with the expected revision, so a clobber is refused (`path/conflict` →
-  `Conflict`); `autorename` off. An `update` over a file deleted since writes it again, its folder too (measured); only a
-  file written or re-added since conflicts. Deletes carry `parent_rev`; "already gone" is success, and a file changed
-  since is left for the next run.
+  `Conflict`); `autorename` off. An `update` over a file deleted since writes it again, its folder too; only a file
+  written or re-added since conflicts. Deletes carry `parent_rev`; "already gone" is success, and a file changed since
+  is left for the next run.
 - A download must match the `size` and `content_hash` its header names, or that file fails; one past its limit (the
   collection's, or the folder document cap) is refused before the body, not retried (`DropboxDownloads`). An
   undecodable answer (a 200 HTML page from something in between) is `SyncNetworkException`.
 - Change feed (`DropboxChangeFeed`): a top-level deletion is reported as a document, since a collection's folder may go
-  as one entry; Dropbox holds a longpoll ~104 s past the asked time (measured).
+  as one entry; Dropbox holds a longpoll ~104 s past the asked time.
 - `ConnectivityMonitor` (`network/`): offline-to-online changes only, never the starting state, no permission prompt;
   the desktop has none, the JVM having no such callback.
 - Restoring (`DropboxDeletedFiles`): any refusal, a full account and a missing scope too (logged once), is "not restored".
 - A run's deletions go as `files/delete_batch` jobs: single deletions in parallel hit the folder write lock and crawl at
-  ~1/s. A job runs at ~4–7 files/s and is not atomic: a listing meanwhile is a consistent snapshot of any fraction of it
-  (measured on 300 files). A listing right after another client's upload, rename, or deletion has always shown it.
+  ~1/s. A job runs at ~4–7 files/s and is not atomic: a listing meanwhile is a consistent snapshot of any fraction of
+  it. A listing right after another client's upload, rename, or deletion shows it.
 - Errors (`DropboxErrors`): 409 `too_many_write_operations` is retried, any other 409 but `insufficient_space` fails
   that one file. Every call is safe to resend but the longpoll, sent once; the watcher decides what its failure means.
 - `DropboxModels`: the fields a decision rests on are required, and an answer without them is the network failing.
@@ -81,12 +81,12 @@ Its own `CLAUDE.md`.
 - `/shared/<shareId>.zip`, uploaded like library files; `toSharedFiles` is called by `list` only, never through
   `toRemoteFiles`, which the change feed shares.
 - Linked with `create_shared_link_with_settings` (public, viewer). Its `shared_link_already_exists` carries **no**
-  metadata when settings are sent (measured), so the link is read with `list_shared_links`. Only the `/scl/fi/` form is
-  read; any other (an old `/s/` link) is `Refused`, since no download could be built. Whether a copy is there is
+  metadata when settings are sent, so the link is read with `list_shared_links`. Only the `/scl/fi/` form is read; any
+  other (an old `/s/` link) is `Refused`, since no download could be built. Whether a copy is there is
   `files/get_metadata`'s answer, never a listing's, since a share marked dead stays dead.
-- Opening a link needs only `fileId`, `rlkey`, and some name, from `dl.dropboxusercontent.com` (measured,
-  undocumented): the zip without a redirect, with `Access-Control-Allow-Origin: *`, a dead link 403/404.
-  `www.dropbox.com` answers every dead link 200 with HTML, and its redirect has no CORS header.
+- Opening a link needs only `fileId`, `rlkey`, and some name, from `dl.dropboxusercontent.com` (undocumented): the zip
+  without a redirect, with `Access-Control-Allow-Origin: *`, a dead link 403/404. `www.dropbox.com` answers every dead
+  link 200 with HTML, and its redirect has no CORS header.
 
 ## Sync calls (`network/SyncHttpTransport.kt`)
 
@@ -146,12 +146,12 @@ Shared by every provider; service specifics come from its `SyncHttpErrorMapper`.
 
 Each answer's sizes, bounds, and `Missing` / `Unreachable` split are in `coverArt/` and `importDownload/`. What they
 share lives once, in `network/BoundedDownload` (the streamed import takes its status and failure rules too): a cover's
-or a picture's every redirect hop goes only to a public `https` host (`isPublicHttpsAddress`); nothing
-is read past its ceiling; 408, 429, 5xx, a transport failure, refused CORS, or a short body may change soon
-(`Unreachable`), any other refusal will not (`Missing`); no content type is trusted for a picture, which the domain
-tells by its bytes. A streamed import has no total bound, only a stall limit; the rest are bounded so a stalled host
-cannot hold the repository's download slots. On the web a host without CORS headers is `Unreachable`, which the UI
-cannot tell from no answer. A shared link's address is its own `downloadUrl`, Drive's with the generated API key.
+or a picture's every redirect hop goes only to a public `https` host (`isPublicHttpsAddress`); nothing is read past its
+ceiling; 408, 429, 5xx, a transport failure, refused CORS, or a short body may change soon (`Unreachable`), any other
+refusal will not (`Missing`); no content type is trusted for a picture, which the domain tells by its bytes. A streamed
+import has no total bound, only a stall limit; the rest are bounded so a stalled host cannot hold the repository's
+download slots. On the web a host without CORS headers is `Unreachable`, which the UI cannot tell from no answer. A
+shared link's address is its own `downloadUrl`, Drive's with the generated API key.
 
 ## Update check (`update/`)
 
@@ -170,32 +170,34 @@ cannot tell from no answer. A shared link's address is its own `downloadUrl`, Dr
 
 ## Pages (`page/`)
 
-- `OffscreenPageSource` is the common loop over a platform's `OffscreenBrowser`: a look (`PAGE_SNAPSHOT_SCRIPT`:
-  `innerText` with `content-visibility` forced visible for the read, since a page never scrolled would leave out what it
-  skips, and a chord drawn above its syllable (or only colored in the word) written as a chord row over its line, not
-  glued into the word (raised inline, between spaced words, or over a zero-width anchor, a count after its name
-  left out), left out (drawn as
-  raised generated content), or left a chunk a line (stacked over a block or flex item of its
-  own, or its name set in flex items of its own in a row), its column counted as `Graphemes` counts a display's, and chords drawn apart in boxes of their own
-  over no lyric spaced instead of glued into one word (`PageSnapshotScript.kt`), a right-to-left sheet
-  `innerText` reads out of its drawn order (a flush-right `<pre>`, a grid of one character a box) read again from where
-  its characters are drawn and written as `:libs:chord-sheet` reads a right-to-left plain text, and a grid of one character
-  a box whose chords stand only over their letters written as chord rows over the lyric (`PageDrawnLinesScript.kt`),
-  and a character reference printed as text decoded; title, address; per line, the structure marks the page model can
-  read, found by aligning the visible text nodes with `innerText` (`PageLineMarksScript.kt`), decoded only for the look taken into `LoadedPage.Read.marks`, none where any
-  is malformed) every 500 ms, taken once loaded and its text, title, and address unchanged for 1.5 s (a style changing
-  alone changes only the marks), else the last readable look at 20 s;
-  a bot check (`PageSnapshot.isBotCheck`, short pages only) is waited past, never taken. The view is let go of
-  however the read ends. Nothing read is `UNREACHABLE` where the load failed for the network (`PageLook.isUnreachable`)
-  or the page was still loading with nothing readable at 20 s; else `UNREADABLE` (a
-  bot check, an error page, a page loaded with no text). An `http` address is read by its `https` form.
+- `OffscreenPageSource` is the common loop over a platform's `OffscreenBrowser`: a look every 500 ms, taken once
+  loaded and its text, title, and address unchanged for 1.5 s (a style changing alone changes only the marks), else the
+  last readable look at 20 s; a bot check (`PageSnapshot.isBotCheck`, short pages only) is waited past, never taken. The
+  view is let go of however the read ends. Nothing read is `UNREACHABLE` where the load failed for the network
+  (`PageLook.isUnreachable`) or the page was still loading with nothing readable at 20 s; else `UNREADABLE` (a bot
+  check, an error page, a page loaded with no text). An `http` address is read by its `https` form.
+- A look (`PAGE_SNAPSHOT_SCRIPT`) is the text, title, and address, and per line the marks:
+  - `innerText` with `content-visibility` forced visible for the read, since a page never scrolled would leave out what
+    it skips; a chord drawn above its syllable (or only colored in the word) written as a chord row over its line, not
+    glued into the word (raised inline, between spaced words, or over a zero-width anchor, a count after its name left
+    out), left out (drawn as raised generated content), or left a chunk a line (stacked over a block or flex item of its
+    own, or its name set in flex items of its own in a row), its column counted as `Graphemes` counts a display's; chords
+    drawn apart in boxes of their own over no lyric spaced instead of glued into one word (`PageSnapshotScript.kt`); a
+    character reference printed as text decoded.
+  - A right-to-left sheet `innerText` reads out of its drawn order (a flush-right `<pre>`, a grid of one character a
+    box) read again from where its characters are drawn and written as `:libs:chord-sheet` reads a right-to-left plain
+    text, and a grid of one character a box whose chords stand only over their letters written as chord rows over the
+    lyric (`PageDrawnLinesScript.kt`).
+  - Per line, the structure marks the page model can read, found by aligning the visible text nodes with `innerText`
+    (`PageLineMarksScript.kt`), decoded only for the look taken into `LoadedPage.Read.marks`, none where any is
+    malformed.
 - The script is built of nine parts (`$PAGE_BUILTINS_SCRIPT`, `$PAGE_MODALS_SCRIPT`, `$PAGE_GENERATED_CHORDS_SCRIPT`,
-  `$PAGE_CHORD_ROWS_SCRIPT`, `$PAGE_STACKED_RUNS_SCRIPT`, `$PAGE_COLUMNS_SCRIPT`, `$PAGE_LINE_MARKS_SCRIPT`, and `$PAGE_DRAWN_LINES_SCRIPT` written
-  into `PAGE_SNAPSHOT_SCRIPT`, for the files' size), and is a value, not a constant, being past the 64 KB the JVM allows
-  a constant string:
-  `tools/page-model/collect.py` writes them in the same way, and the iOS share extension's `PageText.js` holds them all
-  as one function. It runs on the browser's own builtins for the read, whatever library the page loads replaces
-  (Prototype.js's), taken from a blank frame only where one is replaced (`PageBuiltinsScript.kt`).
+  `$PAGE_CHORD_ROWS_SCRIPT`, `$PAGE_STACKED_RUNS_SCRIPT`, `$PAGE_COLUMNS_SCRIPT`, `$PAGE_LINE_MARKS_SCRIPT`, and
+  `$PAGE_DRAWN_LINES_SCRIPT` written into `PAGE_SNAPSHOT_SCRIPT`, for the files' size), and is a value, not a constant,
+  being past the 64 KB the JVM allows a constant string: `tools/page-model/collect.py` writes them in the same way, and
+  the iOS share extension's `PageText.js` holds them all as one function. It runs on the browser's own builtins for the
+  read, whatever library the page loads replaces (Prototype.js's), taken from a blank frame only where one is replaced
+  (`PageBuiltinsScript.kt`).
 - Android: a `WebView` attached to no window, laid out at the screen's size, scripts on, no file or content access,
   pictures not loaded, third-party cookies refused; navigations and every subresource (a service worker's too, through
   the process-wide `ServiceWorkerClient` set with the first view) refused off a public `https` host (`data:` and
@@ -211,10 +213,10 @@ cannot tell from no answer. A shared link's address is its own `downloadUrl`, Dr
 
 ### Desktop (`NativeWebView`, `src/desktopMain/native/`)
 
-- No browser engine is bundled: a JNI helper of the app's own (`campfirewebview`, 50–60 KB on macOS) drives the system's
-  web view, loaded from the app resources folder (`compose.application.resources.dir`); `:app:desktop` compiles it for
-  the host (`CompileWebViewHelper`). Not FFM (the runtime is Java 21) and not JNA, JCEF, or JavaFX. Without the helper,
-  or with no engine (`isEngineAvailable`: no WebView2 runtime; no WebKitGTK or no display), it is `NoPageSource`.
+- No browser engine is bundled: a JNI helper of the app's own (`campfirewebview`) drives the system's web view, loaded
+  from the app resources folder (`compose.application.resources.dir`); `:app:desktop` compiles it for the host
+  (`CompileWebViewHelper`). Not FFM (the runtime is Java 21) and not JNA, JCEF, or JavaFX. Without the helper, or with
+  no engine (`isEngineAvailable`: no WebView2 runtime; no WebKitGTK or no display), it is `NoPageSource`.
 - Every native call returns at once and the engine answers on its own thread through `NativeWebViewEvents`, whose
   method names are the C side's contract (`proguard-rules.pro` keeps them); the helper hands an error's domain and
   code over raw and `NativeLoadFailure` reads them (tested). Strings cross as UTF-16, since `NewStringUTF`'s modified
@@ -222,17 +224,16 @@ cannot tell from no answer. A shared link's address is its own `downloadUrl`, Dr
 - **macOS**: a `WKWebView` in no window, non-persistent data store, built and touched on the AppKit main thread (AWT's
   first thread, not Compose's event thread) by `dispatch_async`, never waited for, so nothing deadlocks with AWT. A
   content rule list (compiled once into a store in the temporary folder) refuses pictures, media, `http:`, and `ws:`;
-  navigations as on iOS. Works under the Mac App Store sandbox (`network.client`; tried with the store entitlements).
+  navigations as on iOS. Works under the Mac App Store sandbox (`network.client`).
 - **Windows**: WebView2, InPrivate, in a never-shown window, on a thread of the helper's own (an STA with a message-only
   window and its loop) for the life of the process; the loader linked in statically from the pinned SDK (NuGet, checked
   by SHA-256; credited). Every request, frames' and workers' included, goes through `WebResourceRequested`: pictures
   and media and anything off a public `https` host get a 403, as on Android. New windows, downloads, permissions, and
   script dialogs are refused. Its browser processes' folder is `%TEMP%\Campfire WebView2`.
 - **Linux**: WebKitGTK through `dlopen` (`webkit2gtk-4.1`, else 4.0; the few functions declared by hand; the `.deb`
-  recommends it rather than depending on it, the AppImage cannot name it), an ephemeral
-  context, pictures off, in a `GtkOffscreenWindow`, on a GTK thread of the helper's own. It iterates the default main
-  context only while a view is open, since AWT's GTK file dialog runs a loop over the same context on another thread.
-  WebKitGTK does not tell a frame's navigation from the page's, so each is asked as a frame's (about:, data:, blob:
-  allowed, and an address off a public host never read). Subresources other than pictures are the page's. Downloads are
-  refused: a response that is an attachment or that the view cannot show is ignored, and any download started is
-  cancelled.
+  recommends it rather than depending on it, the AppImage cannot name it), an ephemeral context, pictures off, in a
+  `GtkOffscreenWindow`, on a GTK thread of the helper's own. It iterates the default main context only while a view is
+  open, since AWT's GTK file dialog runs a loop over the same context on another thread. WebKitGTK does not tell a
+  frame's navigation from the page's, so each is asked as a frame's (about:, data:, blob: allowed, and an address off a
+  public host never read). Subresources other than pictures are the page's. Downloads are refused: a response that is an
+  attachment or that the view cannot show is ignored, and any download started is cancelled.
