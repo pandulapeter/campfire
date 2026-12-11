@@ -52,6 +52,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,12 +76,12 @@ internal class BackingSectionsTest {
         openSheetOf(VERSE)
         val moveUp = hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet
         val moveDown = hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet
-        tap(moveUp)
+        tapScrolledTo(moveUp)
         waitForLibrary { labelsInDraft() == listOf(VERSE, INTRO, CHORUS) }
         assertEquals(listOf(VERSE, INTRO, CHORUS), headsOnLane(INTRO, VERSE, CHORUS))
         onNode(sheetTitle(VERSE), useUnmergedTree = true).assertExists("The sheet did not follow the moved section.")
         onNode(moveUp).assertIsNotEnabled()
-        tap(moveDown)
+        tapScrolledTo(moveDown)
         waitForLibrary { labelsInDraft() == listOf(INTRO, VERSE, CHORUS) }
         onNode(sheetTitle(VERSE), useUnmergedTree = true).assertExists("The sheet did not follow the moved section.")
         onNode(moveUp).assertIsEnabled()
