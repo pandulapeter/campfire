@@ -19,8 +19,11 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.songs_filter
+import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_all
+import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_any
 import com.pandulapeter.campfire.presentation.resources.songs_tags_no_search_results
 import com.pandulapeter.campfire.presentation.resources.songs_clear
+import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
@@ -60,7 +63,25 @@ internal class SongFilterSearchTest {
         waitForIdle()
         onNode(inSheet(hasText(string(Res.string.songs_tags_no_search_results)))).assertExists()
     }
+
+    @Test
+    fun `two tags selected ask whether a song carries any or every one of them, and Every tag leaves the songs carrying both`() =
+        runAppTest {
+            tap(hasContentDescription(string(Res.string.songs_filter)))
+            tap(inSheet(hasText("Singalong")))
+            onNode(inSheet(hasText(string(Res.string.songs_tags_match_mode_all)))).assertDoesNotExist()
+            tap(inSheet(hasText("Fingerpicking")))
+            waitForIdle()
+            onNode(outsideSheet(hasText(RISING_SUN_TITLE))).assertExists()
+            tap(inSheet(hasText(string(Res.string.songs_tags_match_mode_all))))
+            waitUntil { onAllNodes(outsideSheet(hasText(RISING_SUN_TITLE))).fetchSemanticsNodes().isEmpty() }
+            tap(inSheet(hasText(string(Res.string.songs_tags_match_mode_any))))
+            waitUntil { onAllNodes(outsideSheet(hasText(RISING_SUN_TITLE))).fetchSemanticsNodes().isNotEmpty() }
+        }
 }
+
+/** [matcher] outside the filter sheet, in the songs list under it. */
+private fun outsideSheet(matcher: SemanticsMatcher) = matcher and !hasAnyAncestor(isDialog())
 
 /** [matcher] inside the filter sheet, since the song cards under it show the same tags. */
 private fun inSheet(matcher: SemanticsMatcher) = matcher and hasAnyAncestor(isDialog())
