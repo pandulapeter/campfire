@@ -1384,6 +1384,7 @@
     <string name="song_details_section_bridge">Γέφυρα</string>
     <string name="song_details_section_tab">Ταμπλατούρα</string>
     <string name="song_details_section_grid">Πλέγμα</string>
+    <string name="song_details_grid_numbered">%1$s %2$s</string>
     <string name="song_details_section_abc">Παρτιτούρα</string>
     <string name="song_details_sheet_music_chords">Συγχορδίες: %1$s</string>
     <string name="song_details_sheet_music_words">Στίχοι: %1$s</string>

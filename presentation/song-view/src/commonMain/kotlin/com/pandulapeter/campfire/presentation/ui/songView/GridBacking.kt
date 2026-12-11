@@ -77,7 +77,7 @@ internal fun List<ChordProLine>.backedGridEnvironment(): Int? {
 
 /**
  * What a section's heading plays and picks the groove of, where the song drawn has a backing that plays it: the
- * section's own grid where it is nothing but one, else every lone unnamed row among its lyrics ([SectionItem.RunSlot.isFoldable]
+ * section's own grids where it is nothing but grids (several each headed by a row of their own besides, [headedGrids]), else every lone unnamed row among its lyrics ([SectionItem.RunSlot.isFoldable]
  * false), which has no heading of its own and would otherwise have no play button, else the grid the section is sung
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over
  * each of its lines plays and grooves as one verse. A run of a grid with a heading of its own is not the section's: its
@@ -88,7 +88,7 @@ internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
     val backing = LocalGridBacking.current ?: return null
     return remember(this, backing) {
         val environments = when (wholeFoldableKind) {
-            FoldableKind.GRID -> listOfNotNull(lines.firstNotNullOfOrNull { (it as? ChordProLine.Grid)?.environment })
+            FoldableKind.GRID -> lines.mapNotNull { (it as? ChordProLine.Grid)?.environment }.distinct()
             null -> sectionItems.asSequence()
                 .filterIsInstance<SectionItem.RunSlot>()
                 .filter { it.kind == FoldableKind.GRID && !it.isFoldable }

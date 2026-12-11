@@ -1431,6 +1431,7 @@
     <string name="song_details_section_bridge">Bridž</string>
     <string name="song_details_section_tab">Tabulatúra</string>
     <string name="song_details_section_grid">Mriežka</string>
+    <string name="song_details_grid_numbered">%1$s %2$s</string>
     <string name="song_details_section_abc">Noty</string>
     <string name="song_details_sheet_music_chords">Akordy: %1$s</string>
     <string name="song_details_sheet_music_words">Text: %1$s</string>

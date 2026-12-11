@@ -1430,6 +1430,7 @@
     <string name="song_details_section_bridge">Bridge</string>
     <string name="song_details_section_tab">Tabulatura</string>
     <string name="song_details_section_grid">Mřížka</string>
+    <string name="song_details_grid_numbered">%1$s %2$s</string>
     <string name="song_details_section_abc">Noty</string>
     <string name="song_details_sheet_music_chords">Akordy: %1$s</string>
     <string name="song_details_sheet_music_words">Text: %1$s</string>

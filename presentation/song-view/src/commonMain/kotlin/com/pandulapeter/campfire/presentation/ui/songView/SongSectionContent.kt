@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -33,7 +32,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_section_collapse_starting
 import com.pandulapeter.campfire.presentation.resources.song_details_section_expand_starting
@@ -48,10 +46,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.labelOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.monospaceText
 import com.pandulapeter.campfire.presentation.ui.notation.NotationPartPicker
 import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
-import com.pandulapeter.campfire.presentation.ui.notation.AbcTune
 import com.pandulapeter.campfire.presentation.ui.notation.describedAs
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
-import kotlin.math.ceil
 import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERTICAL_PADDING
 
 /**
@@ -167,6 +163,7 @@ internal fun SongSectionContent(
         // line around them. A comment that cut the section stands where the file has it, between the lines around it.
         // A section that is nothing but one run is folded as the section it is, so its run has no toggle of its own.
         val sectionItems = section.sectionItems
+        val gridNames = section.headedGrids()?.let { gridNamesOf(it, sectionName = header?.takeIf { isHeaderShown && it != UNNAMED_SECTION_HEADER } ?: defaultLabels.grid) }
         val lastItem = minOf(items.last, sectionItems.lastIndex)
         var item = maxOf(items.first, 0)
         while (item <= lastItem) {
@@ -197,13 +194,10 @@ internal fun SongSectionContent(
                         lastSlotItem++
                     }
                     SectionRun(
-                        run = sectionItem.run,
-                        kind = sectionItem.kind,
-                        runFoldKey = sectionItem.runFoldKey,
-                        tune = sectionItem.tune,
-                        slotCount = sectionItem.slotCount,
+                        item = sectionItem,
                         shownSlots = sectionItem.slot..sectionItem.slot + lastSlotItem - item,
                         hasToggle = wholeSectionKind == null && sectionItem.isFoldable,
+                        gridNames = gridNames,
                         foldedRuns = foldedRuns,
                         defaultLabels = defaultLabels,
                         headerStyle = headerStyle,
@@ -221,10 +215,6 @@ internal fun SongSectionContent(
     }
 }
 
-/**
- * The [shownSlots] of one run of tablature or grid lines, under the run's own toggle where it has one ([hasToggle], and
- * [foldedRuns] given): the toggle is drawn with the run's first slot, and a folded run draws nothing else.
- */
 @Composable
 private fun SectionHeading(
     section: RenderSection.Lines,
@@ -240,6 +230,10 @@ private fun SectionHeading(
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
     val backingPlace = section.headedBackingPlace()
+    // Grids headed by rows of their own (headedGrids) take the chips over while the section is open; folded, its heading
+    // keeps play alone, from its first grid, so that it is still played. Its name fills with all of its grids' bars.
+    val isGridsHeaded = section.headedGrids() != null
+    val controlsPlace = backingPlace.takeUnless { isGridsHeaded && hasBody }
     val wholeLabel = wholeSectionKind?.let { section.firstEnvironmentLabel ?: defaultLabels.labelOf(it, section.lines) }
     when {
         // A grid its backing plays is headed in read only mode too, its name alone, so that its play button has a place.
@@ -248,8 +242,9 @@ private fun SectionHeading(
             picker = partPicker,
             style = style,
             headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
-            backingPlace = backingPlace,
+            backingPlace = controlsPlace,
             backingName = wholeLabel,
+            hasGrooveChip = !isGridsHeaded,
         ) {
             FoldToggleRow(
                 kind = wholeSectionKind,
@@ -257,6 +252,7 @@ private fun SectionHeading(
                 toggle = toggle,
                 style = style,
                 chevronSize = chevronSize,
+                backingPlace = backingPlace,
             )
         }
 
@@ -275,14 +271,17 @@ private fun SectionHeading(
             style = style,
             chevronSize = chevronSize,
             backingPlace = backingPlace,
+            controlsPlace = controlsPlace,
+            hasGrooveChip = !isGridsHeaded,
         )
 
         else -> HeadingWithPartPicker(
             picker = partPicker,
             style = style,
             headingOverhang = HEADER_HORIZONTAL_PADDING,
-            backingPlace = backingPlace,
+            backingPlace = controlsPlace,
             backingName = header.takeIf { it != UNNAMED_SECTION_HEADER },
+            hasGrooveChip = !isGridsHeaded,
         ) {
             SectionHeaderPill(
                 header = header,
@@ -306,15 +305,17 @@ private fun SectionHeading(
     }
 }
 
+/**
+ * The [shownSlots] of one run of tablature or grid lines, under the run's own toggle where it has one ([hasToggle], and
+ * [foldedRuns] given): the toggle is drawn with the run's first slot, and a folded run draws nothing else. A grid of a
+ * section whose grids are headed by rows of their own ([gridNames], by environment) is drawn under its row.
+ */
 @Composable
 private fun SectionRun(
-    run: List<ChordProLine>,
-    kind: FoldableKind,
-    runFoldKey: String,
-    tune: AbcTune?,
-    slotCount: Int,
+    item: SectionItem.RunSlot,
     shownSlots: IntRange,
     hasToggle: Boolean,
+    gridNames: Map<Int, String>?,
     foldedRuns: FoldedRuns?,
     defaultLabels: DefaultSectionLabels,
     headerStyle: TextStyle,
@@ -324,6 +325,7 @@ private fun SectionRun(
     notations: SongNotations,
     notation: ChordNotation,
 ) {
+    val (run, kind, _, slotCount, runFoldKey, tune) = item
     val gridEnvironment = run.backedGridEnvironment().takeIf { kind == FoldableKind.GRID && hasToggle }
     val runModifier = if (!hasToggle || (foldedRuns == null && gridEnvironment == null)) {
         Modifier
@@ -342,6 +344,7 @@ private fun SectionRun(
                 toggle = foldedRuns?.let { FoldToggle(isExpanded = it.isShownExpanded(runFoldKey), onToggled = { it.toggle(runFoldKey) }) },
                 style = headerStyle,
                 chevronSize = chevronSize,
+                backingPlace = gridEnvironment?.let { BackingPlace.Grids(listOf(it)) },
             )
         }
         when {
@@ -400,23 +403,17 @@ private fun SectionRun(
                 }
             }
 
-            else -> {
-                val gridLayout = remember(run, runStyles, textMeasurements) { textMeasurements.gridLayout(run, runStyles) }
-                val extent = if (isAtEnd) ceil(gridLayout.width).toInt() else 0
-                Column(modifier = runModifier.fillMaxWidth().atLineEnd(isAtEnd, extent)) {
-                    shownSlots.forEach { slot ->
-                        if (slot < gridLayout.lines.size) {
-                            SongGridLine(
-                                layout = gridLayout,
-                                lineIndex = slot,
-                                styles = runStyles,
-                                textMeasurements = textMeasurements,
-                                heardAs = run[slot] as? ChordProLine.Grid,
-                            )
-                        }
-                    }
-                }
-            }
+            else -> SongGridRun(
+                modifier = runModifier.fillMaxWidth(),
+                run = run,
+                shownSlots = shownSlots,
+                gridNames = gridNames,
+                isAtEnd = isAtEnd,
+                styles = runStyles,
+                textMeasurements = textMeasurements,
+                headerStyle = headerStyle,
+                chevronSize = chevronSize,
+            )
         }
     }
 }
@@ -424,9 +421,9 @@ private fun SectionRun(
 /**
  * The title row of a section drawn on a card, which folds the section where it has anything to fold ([toggle]), pressed
  * as [FoldGestures] says. It is as wide as the card and pressed as a whole, with the chevron at its far end, since a
- * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name, as they stand
- * beside every heading; the row keeps their height with or without them, so that they never make the card taller, and
- * shows how far it has played as a header pill does ([sectionProgress]).
+ * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name ([controlsPlace],
+ * [hasGrooveChip]), as they stand beside every heading; the row keeps their height with or without them, so that they
+ * never make the card taller, and shows how far it has played as a header pill does ([sectionProgress]).
  */
 @Composable
 private fun CardTitleRow(
@@ -436,6 +433,8 @@ private fun CardTitleRow(
     style: TextStyle,
     chevronSize: Dp,
     backingPlace: BackingPlace?,
+    controlsPlace: BackingPlace?,
+    hasGrooveChip: Boolean,
 ) = FoldGestures(toggle = toggle) { gestures ->
     SectionTitle(
         modifier = Modifier
@@ -450,7 +449,9 @@ private fun CardTitleRow(
         style = style,
         chevronSize = chevronSize,
         isChevronAtEnd = true,
-        afterHeader = { GridBackingControls(place = backingPlace, style = style, name = header.takeIf { it != UNNAMED_SECTION_HEADER }) },
+        afterHeader = {
+            GridBackingControls(place = controlsPlace, style = style, name = header.takeIf { it != UNNAMED_SECTION_HEADER }, hasGrooveChip = hasGrooveChip)
+        },
     )
 }
 

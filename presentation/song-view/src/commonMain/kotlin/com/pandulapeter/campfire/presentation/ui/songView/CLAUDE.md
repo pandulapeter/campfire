@@ -68,10 +68,14 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   A lone unnamed grid row among lyrics has no heading of its own (it would add a line per sung line): the section's
   heading plays it, its pill or its card's title, and its groove chip picks one groove for every such row of the section,
   so a verse charted a row over each line grooves as one verse; a lyric section sung over a grid is headed so too
-  (`headedBackingPlace`, a `BackingPlace`). The chips are alike beside every heading; a card's title row is as tall as
-  them (`backingChipHeight`) with or without them, its padding the less, so they never change what the song measures.
-  Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, or a chorus card's
-  title row, fills from its start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be
+  (`headedBackingPlace`, a `BackingPlace`). A section of nothing but grids, two or more of them played, heads each with
+  a row of its own (`headedGrids`, `HeadedGridLines`): its label, else the section's name and its place ("Intro 1"), and
+  its chips; the rows fold with the section, and come only with a backing. Its heading then keeps play alone, and only
+  while folded (from its first grid). The groove chip's sheet is titled by its heading's name ("Groove for Riff",
+  `partNameOf`; opened from no heading, as in the Visual pane, the text's label). The chips are alike beside every
+  heading; a card's title row is as tall as them (`backingChipHeight`) with or without them, its padding the less, so they never change what the song measures.
+  Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, a chorus card's
+  title row, or a grid's heading fills from its start edge with the bars of its play heard (`sectionProgress`, `GridBacking.progressOf`), so a folded one can be
   followed; empty while another plays, it glides as the lit bar's own fill does: through each beat by its tempo, held
   at the beat's end until the next is heard, so a tempo change is never glided past.
 - **What the backing has played is dimmed** while it plays (`SongPlayOrder`, `PlayedDimming`): a grid line once the loop

@@ -1388,6 +1388,7 @@
     <string name="song_details_section_bridge">Pont</string>
     <string name="song_details_section_tab">Tablature</string>
     <string name="song_details_section_grid">Grille</string>
+    <string name="song_details_grid_numbered">%1$s %2$s</string>
     <string name="song_details_section_abc">Partition</string>
     <string name="song_details_sheet_music_chords">Accords : %1$s</string>
     <string name="song_details_sheet_music_words">Paroles : %1$s</string>

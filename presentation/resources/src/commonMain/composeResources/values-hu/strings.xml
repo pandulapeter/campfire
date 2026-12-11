@@ -1383,6 +1383,7 @@
     <string name="song_details_section_bridge">Átkötés</string>
     <string name="song_details_section_tab">Tab</string>
     <string name="song_details_section_grid">Rács</string>
+    <string name="song_details_grid_numbered">%1$s %2$s</string>
     <string name="song_details_section_abc">Kotta</string>
     <string name="song_details_sheet_music_chords">Akkordok: %1$s</string>
     <string name="song_details_sheet_music_words">Dalszöveg: %1$s</string>

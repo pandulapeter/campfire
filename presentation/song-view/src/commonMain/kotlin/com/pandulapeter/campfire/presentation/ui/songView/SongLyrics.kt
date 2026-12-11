@@ -194,10 +194,10 @@ fun SongLyrics(
     )
     // Everything the height of a section depends on apart from its own content and the width it is measured at. Within
     // one of these the sizes of a section are reused by content, so an edit or a transposition only measures the
-    // sections it changed. The folds are not one of its keys but part of each chunk's content (UnitContent.foldedKeys),
-    // so a fold only measures its own section again, and so is what a tune draws, so a rendering arriving only measures
-    // the chunks that draw a tune again.
-    val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP)) { SectionSizesPool<UnitContent>() }
+    // sections it changed; whether a backing heads grids with rows of their own (headedGrids) is one. The folds are not one
+    // of its keys but part of each chunk's content (UnitContent.foldedKeys), so a fold only measures its own section
+    // again, and so is what a tune draws, so a rendering arriving only measures the chunks that draw a tune again.
+    val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP), LocalGridBacking.current != null) { SectionSizesPool<UnitContent>() }
     // Every section that may be cut is composed as the chunks it may be cut into, which the layout keeps together unless
     // it cuts between two of them (see flowLikeAMagazine): its lines, and the Chords and Scales sections' slots, one per
     // row of diagrams or chips. A folded section is one, since what is left of it is its header.

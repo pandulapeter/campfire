@@ -1434,6 +1434,7 @@
     <string name="song_details_section_bridge">Бридж</string>
     <string name="song_details_section_tab">Табулатура</string>
     <string name="song_details_section_grid">Сітка</string>
+    <string name="song_details_grid_numbered">%1$s %2$s</string>
     <string name="song_details_section_abc">Ноти</string>
     <string name="song_details_sheet_music_chords">Акорди: %1$s</string>
     <string name="song_details_sheet_music_words">Слова: %1$s</string>

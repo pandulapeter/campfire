@@ -1393,6 +1393,7 @@
     <string name="song_details_section_bridge">Bridge</string>
     <string name="song_details_section_tab">Tab</string>
     <string name="song_details_section_grid">Grid</string>
+    <string name="song_details_grid_numbered">%1$s %2$s</string>
     <string name="song_details_section_abc">Sheet music</string>
     <string name="song_details_sheet_music_chords">Chords: %1$s</string>
     <string name="song_details_sheet_music_words">Words: %1$s</string>

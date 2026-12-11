@@ -32,7 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.FoldToggle
  * header, and what is left of the run once it is folded, pressed as [FoldGestures] says. It is named like a section
  * that is nothing but that run would be, and hangs into the section's padding the way a header pill does, so that its
  * text starts on the keyline of the lyrics around it. With no [toggle] (read only mode) it is the run's name alone, which
- * heads a grid its backing's controls stand beside ([GridBackingControls]), as tall as with the chevron.
+ * heads a grid its backing's controls stand beside ([GridBackingControls]), as tall as with the chevron. Where the run
+ * plays a backing ([backingPlace]), the row shows how far it has played, as a header pill does ([sectionProgress]).
  */
 @Composable
 internal fun FoldToggleRow(
@@ -42,12 +43,15 @@ internal fun FoldToggleRow(
     toggle: FoldToggle?,
     style: TextStyle,
     chevronSize: Dp,
+    backingPlace: BackingPlace? = null,
 ) = FoldGestures(toggle = toggle) { gestures ->
     Row(
         modifier = modifier
             .offset(x = -FOLD_TOGGLE_HORIZONTAL_PADDING)
             .clip(MaterialTheme.shapes.small)
             .then(gestures)
+            // After the press, so that its ripple is drawn over the progress rather than under it.
+            .sectionProgress(backingPlace)
             .padding(horizontal = FOLD_TOGGLE_HORIZONTAL_PADDING, vertical = FOLD_TOGGLE_VERTICAL_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
