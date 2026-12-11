@@ -16,9 +16,10 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
 ## Sync provider contract
 
 - A run is handed only the `SyncFolder`, so it never connects or re-authorizes.
-- One folder addressed by `(SyncCollection, name)`, a collection's files under its `id`. Names are unique (a service allowing duplicates resolves that
-  in its own `list`) and resolved ignoring case and Unicode form (`LibraryFiles.identityKey`), since the engine
-  addresses a remote file by its local spelling. Dropbox does so itself; a service with exact names maps them to ids.
+- One folder addressed by `(SyncCollection, name)`, a collection's files under its `id`. Names are unique (a service
+  allowing duplicates resolves that in its own `list`) and resolved ignoring case and Unicode form
+  (`LibraryFiles.identityKey`), since the engine addresses a remote file by its local spelling. Dropbox does so itself;
+  a service with exact names maps them to ids.
 - Revisions are **opaque strings**, never parsed. Every run lists the whole folder (correct after an interrupted run).
 - A listing must be whole; a service that cannot promise it answers `stillHolds`, which the engine asks by revision
   before deleting here what a listing left out (Dropbox's listings are whole, so it keeps the default: none).
@@ -87,6 +88,7 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
 ## Pages (`PageSource`)
 
 - A platform without a web view says so (`canLoadPages`: the web, and a desktop whose system web view the app cannot
-  reach), so the caller answers at once rather than after a wait. Only a public `https` host is opened, never throws
-  but cancellation, and keeps nothing. `LoadedPage.NotRead` says why, by what the user can do: `UNREACHABLE` (no network, a host not found or not answering, nothing drawn in time: try again)
-  or `UNREADABLE` (a bot check, an empty or error page, a final address off a public host: bring the page itself).
+  reach), so the caller answers at once rather than after a wait. Only a public `https` host is opened, never throws but
+  cancellation, and keeps nothing. `LoadedPage.NotRead` says why, by what the user can do: `UNREACHABLE` (no network, a
+  host not found or not answering, nothing drawn in time: try again) or `UNREADABLE` (a bot check, an empty or error
+  page, a final address off a public host: bring the page itself).
