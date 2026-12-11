@@ -169,7 +169,7 @@ internal fun SectionHead(
                 icon = painterResource(Res.drawable.ic_edit),
                 label = textResource(Res.string.backing_section_edit, title),
                 onClick = onEdit,
-                iconModifier = Modifier.size(18.dp),
+                iconModifier = Modifier.size(SECTION_PENCIL_ICON_SIZE),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
@@ -301,6 +301,9 @@ private class ShownLine {
 
 /** The height of the head's top line: a touch target's, as the handle's and the pencil's are. */
 internal val SECTION_HEAD_HEIGHT = 48.dp
+
+/** The size of the icon of a head's pencil, inside its touch target of [SECTION_HEAD_HEIGHT]. */
+internal val SECTION_PENCIL_ICON_SIZE = 18.dp
 
 /** How long a section takes to lift off the lane, and to settle back onto it. */
 private const val LIFT_DURATION_MILLIS = 450

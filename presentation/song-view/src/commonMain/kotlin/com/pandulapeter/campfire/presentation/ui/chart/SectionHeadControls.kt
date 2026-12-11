@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlayChip
@@ -41,14 +42,16 @@ internal fun SectionHeadControls(
     val backing = LocalGridBacking.current ?: return
     val style = MaterialTheme.typography.titleSmall
     Box(
-        modifier = modifier.heightIn(min = if (isOnOwnLine) 0.dp else SECTION_HEAD_HEIGHT),
+        // The song details' controls keep a gap before them, the play button alone none.
+        modifier = modifier
+            .offset(x = controlsOffsetOf(isOnOwnLine, lead = if (isHidden) 0.dp else CONTROLS_GAP))
+            .heightIn(min = if (isOnOwnLine) 0.dp else SECTION_HEAD_HEIGHT),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (isHidden) {
             BackingPlayChip(backing = backing, place = place, style = style)
         } else {
-            // The controls keep a gap before them, which on a line of their own would set them in from the pill's edge.
-            GridBackingControls(modifier = if (isOnOwnLine) Modifier.offset(x = -CONTROLS_GAP) else Modifier, place = place, style = style)
+            GridBackingControls(place = place, style = style)
         }
     }
 }
@@ -60,6 +63,14 @@ internal fun SectionHeadControls(
 @Composable
 internal fun isSectionHeadNarrow(): Boolean =
     with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < NARROW_HEAD_WIDTH
+
+/**
+ * How far the controls are moved towards the start of their line, which keeps a [lead] gap before them of its own: to the
+ * pill's edge on a line of their own, and beside the pencil to a chip's gap from its icon, the pencil's touch target
+ * reaching well past its icon and leaving room that only reads as a gap between two unrelated groups.
+ */
+private fun controlsOffsetOf(isOnOwnLine: Boolean, lead: Dp): Dp =
+    if (isOnOwnLine) -lead else CONTROLS_GAP - (SECTION_HEAD_HEIGHT - SECTION_PENCIL_ICON_SIZE) / 2 - lead
 
 private val CONTROLS_GAP = 8.dp
 private val NARROW_HEAD_WIDTH = 600.dp

@@ -36,7 +36,8 @@ workbench's `VisualSongHost`.
   whenever a link to it is (both need the backing), so a link never has to reveal one. Breadcrumbs: `Visual link
   followed: grid` / `part`, `Visual link not followed: <kind> not on the page`.
 - **Every part the backing plays has song details' controls after its pencil** (`ui/chart`'s `SectionHeadControls`
-  over `GridBackingControls`, with the backing; a grid, a lyric section played over one): the play button, playing the
+  over `GridBackingControls`, with the backing; a grid, a lyric section played over one), a chip's gap from its icon
+  (drawn into the pencil's touch target, whose room past the icon would read as a gap between two groups): the play button, playing the
   song from its first bar on the pane's transport (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or
   moving there where it plays, and the chip naming the groove the part plays (filled where it is its own), which opens
   song details' sheet of the song's grooves for it (`LocalSongGrooveOpener`), so which part plays which groove is read
