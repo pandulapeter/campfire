@@ -9,9 +9,10 @@
 -->
 # :data:model
 
-Pure Kotlin domain models, depending on kotlinx datetime and coroutines alone; stored documents and bytes never leak past their own module. The one
-platform difference is `normalizedToNfc` (expect/actual); the desktop alone has `desktopDataDirectory()`, the folder the
-storage and `:app:desktop` must agree on (a debug `run`'s is a sibling, `app/desktop/CLAUDE.md`).
+Pure Kotlin domain models, depending on kotlinx datetime and coroutines alone; stored documents and bytes never leak
+past their own module. The one platform difference is `normalizedToNfc` (expect/actual); the desktop alone has
+`desktopDataDirectory()`, the folder the storage and `:app:desktop` must agree on (a debug `run`'s is a sibling,
+`app/desktop/CLAUDE.md`).
 
 ## Songs and setlists
 
@@ -34,33 +35,26 @@ oversized one is reported, not loaded (a text name over its limit is read only t
 `ImportLimits.isReadAsText`). Archives are staged: the platforms peek at a file's head and ask `ImportBudget.take`,
 whose `ImportIntake.decide` stages an archive (by name, or a zip by its bytes under any name but a picture's or a
 document's) within `MAX_STAGED_ARCHIVE_SIZE`, costing the selection nothing, and reads everything else as `read` does:
-the copy is an `ImportedFile.receiving` (`ReceivingArchive`) until the preparation awaits it. A recording or another binary a song could attach is staged too
-(`StageCompanion`, `ImportedFile.isCompanion`), never unpacked. `ImportedFile.folder` is where a loose file lay (the
-desktop, the web's dropped folder), so a song finds its own folder's file first (`songFilePathKey`). `ImportedFile.isArchive` is the one rule
-for what the preparation unpacks. `ImportLimits`' KDoc holds the reasoning: memory bounds what is held, disk and time
-what is staged. `ImportPlan` is computed before anything is written; in `ImportChoices`, changing the for-all choice
-leaves per-row ones alone. No original file is stored with a song.
+the copy is an `ImportedFile.receiving` (`ReceivingArchive`) until the preparation awaits it. A recording or another
+binary a song could attach is staged too (`StageCompanion`, `ImportedFile.isCompanion`), never unpacked.
 
-Limits: songs unpack to 24 MiB (`MAX_IMPORT_SIZE`, held in memory); an archive's pictures and attachments are staged
-within `MAX_IMPORT_STAGED_SIZE`. `MAX_IMPORT_IMAGES_SIZE` (64 MiB) bounds only the pictures downloaded by address;
-`MAX_ARCHIVE_SIZE` (88 MiB) is what a selection reads whole, an archive costing it nothing. An export is flagged as not importable back (`ExportedFile.isTooLargeToImport`)
-past 16 GiB, `MAX_ARCHIVE_ENTRIES`, or `MAX_IMPORT_SIZE` of song text, the strings naming 16 GB. A shared link's copy
-stays at 24 MiB (`MAX_SHARED_COPY_SIZE`) of songs and pictures: versions before pictures download no more, and the copy is packed in
-memory. Its attachments have 50 MiB beside that (`MAX_SHARED_ATTACHMENTS_SIZE`), one that does not fit left out
-(`sharedCopyAttachments`, the shared copy's rule). A picture is read only where it was chosen itself
-(`IMAGE_FILE_EXTENSIONS`, within `MAX_PICKED_IMAGE_FILE_SIZE`, 40 MiB, since `:presentation` shrinks one past
-`MAX_IMAGE_FILE_SIZE`); the folder walks leave pictures unread by name, and an archive reads one only for a song naming
-it, within `MAX_IMAGE_FILE_SIZE`.
-A file attached to a song is at most 50 MiB (`MAX_ATTACHMENT_FILE_SIZE`), never re-encoded; one the user picks to attach
-is held to the decimal 50 MB the messages name (`MAX_PICKED_ATTACHMENT_SIZE`), the pickers only, so nothing a library
-holds is refused anywhere.
-What an import stages on disk (`imports/`) is bounded by time and disk, not memory: a received archive by
-`MAX_STAGED_ARCHIVE_SIZE` and what one import unpacks by `MAX_IMPORT_STAGED_SIZE` (16 GiB each), and both by the free
-space less `minFreeSpaceFor` (a quarter of what the import needs, at most 512 MiB; 32 MiB of the web's quota).
-`StagedFile` exists only for a file closed whole; a refusal is a `StagingRefusedException`.
-`ImportedImage.content` and `ImportPlan.SongImage.content` are an `IncomingContent`: `Bytes` in memory, or `Staged` (a
-`StagedFile` the streaming unpack wrote), never read whole; `ImportedFile.staged` is an archive whose bytes are in
-`imports/`. A staged file gone before Import is a `StagedFileMissingException`, thrown before anything is written.
+`ImportedFile.folder` is where a loose file lay (the desktop, the web's dropped folder), so a song finds its own
+folder's file first (`songFilePathKey`). `ImportedFile.isArchive` is the one rule for what the preparation unpacks.
+`ImportPlan` is computed before anything is written; in `ImportChoices`, changing the for-all choice leaves per-row ones
+alone. No original file is stored with a song.
+
+Limits are `ImportLimits`, whose KDoc holds each one's reasoning (memory bounds what is held, disk and time what is
+staged) and the strings that name them, which change with them. A picture is read only where it was chosen itself
+(`IMAGE_FILE_EXTENSIONS`); the folder walks leave pictures unread by name, and an archive reads one only for a song
+naming it. The pickers alone apply the picked-file limits, so nothing a library holds is refused anywhere. A shared
+link's copy stays within what every version that opens links downloads, its attachments filled by
+`sharedCopyAttachments`, the shared copy's rule. Staging (`imports/`) is bounded by time and by the free space less
+`minFreeSpaceFor`.
+
+`StagedFile` exists only for a file closed whole; a refusal is a `StagingRefusedException`. `ImportedImage.content` and
+`ImportPlan.SongImage.content` are an `IncomingContent`: `Bytes` in memory, or `Staged` (a `StagedFile` the streaming
+unpack wrote), never read whole; `ImportedFile.staged` is an archive whose bytes are in `imports/`. A staged file gone
+before Import is a `StagedFileMissingException`, thrown before anything is written.
 
 ## Other
 

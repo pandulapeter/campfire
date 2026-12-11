@@ -9,7 +9,7 @@
 -->
 # data/model/library
 
-- **A song's or setlist's identity is its file name**, extension included, never a generated id.
+- A song's or setlist's identity (`data/CLAUDE.md`) is its file name with its extension, never a generated id.
 - The extension lists (`SONG_EXTENSIONS`, `IMPORTABLE_EXTENSIONS`, `LIBRARY_BACKUP_EXTENSIONS`) **must agree with the
   import rules, the storage layer, and the three OS registrations** (Android manifest, iOS plist, desktop Gradle file).
   Importable-only types are never claimed system wide; legacy `.doc` is listed only to report it unreadable. OnSong's
@@ -19,8 +19,9 @@
   JustChords' `.justchords` (`FOREIGN_JSON_EXTENSIONS`, read with the text limit and as JSON by its name) is one app's
   format, unlike JSON in general: an iOS imported type and document type, so iOS offers Campfire for it in Open with as
   well.
-- `isSongFileName` / `isSetlistFileName` / `isGrooveFileName` (and `SyncCollection.matches`) are the one answer to which files are the
-  library, for the scan and both sync listings: right extension and not hidden (`._song.cho` is macOS's AppleDouble).
+- `isSongFileName` / `isSetlistFileName` / `isGrooveFileName` (and `SyncCollection.matches`) are the one answer to
+  which files are the library, for the scan and both sync listings: right extension and not hidden (`._song.cho` is
+  macOS's AppleDouble).
 - `normalizedName` **must stay idempotent**: an exported name is normalized again on its way back in. NFC first (it
   composes non-Latin marks). Letters outside the BMP are kept as surrogate pairs, never cut; symbols, emoji, and planes
   14–16 become separators, as does a Latin letter `Accents.kt`'s `withoutAccent` table lacks, so extend the table.
