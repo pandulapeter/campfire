@@ -25,16 +25,13 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_actions
+import com.pandulapeter.campfire.presentation.resources.backing_add
+import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
+import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords_show
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords_suggestion
-import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.save
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -46,11 +43,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Chart from chords at the head
- * of its chart, never opened by itself, one
- * section per sung section shown in the song, or one hidden grid per chord sequence, which only Save writes into the
- * file; the groove sheet's Save groove as new… keeps a groove of it; and nothing is pinned over the pane, no menu
- * among it.
+ * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Add backing to every section
+ * at the head of its chart and on each part's head, nothing done by itself; a part's Add backing writes a hidden grid of
+ * its chords that it is played over, turning into its play and groove chips, and the offer for every section one per
+ * chord sequence, which only Save writes into the file; the groove sheet's Save groove as new… keeps a groove of it; and
+ * nothing is pinned over the pane, no menu among it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorBackingSavingTest {
@@ -58,51 +55,41 @@ internal class EditorBackingSavingTest {
     private val inSheet = hasAnyAncestor(isDialog())
 
     @Test
-    fun `Visual opens with no sheet on a song with chords and no grid and offers Chart from chords at the head of its chart`() = runAppTest(
+    fun `a part’s Add backing gives it hidden bars of its chords in place and only Save writes them`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to CHORDS_ONLY.encodeToByteArray()),
     ) {
         openEditBacking()
         waitForIdle()
         assertTrue(onAllNodes(inSheet).fetchSemanticsNodes().isEmpty(), "A sheet opened by itself over the Visual pane.")
-        onNode(hasText(string(Res.string.chart_from_chords_suggestion))).assertExists("Chart from chords was not offered.")
-        openChartFromChords()
-        pressBack()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        assertEquals(CHORDS_ONLY, songFile().readText())
-        onNode(hasText(string(Res.string.chart_from_chords_suggestion))).assertExists("The offer left with the sheet put away.")
-    }
-
-    @Test
-    fun `Chart from chords makes a section of each sung section at half a bar a chord and only Save writes them`() = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to CHORDS_ONLY.encodeToByteArray()),
-    ) {
-        openEditBacking()
-        openChartFromChords()
-        tap(hasText(string(Res.string.chart_from_chords_show)) and inSheet)
-        tap(hasText("½") and hasClickAction() and inSheet)
-        tap(hasText(string(Res.string.create)) and hasClickAction() and inSheet)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(string(Res.string.backing_add_everywhere_suggestion))).assertExists("Add backing to every section was not offered.")
+        // The verse and the chorus each have one, the recall none: it plays what its chorus plays.
+        val chips = addBackingChip()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chips).fetchSemanticsNodes().size == 2 }
+        onAllNodes(chips)[0].performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chips).fetchSemanticsNodes().size == 1 }
+        assertTrue(onAllNodes(inSheet).fetchSemanticsNodes().isEmpty(), "Add backing opened a sheet.")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_everywhere_suggestion))).fetchSemanticsNodes().isEmpty() }
         assertEquals(CHORDS_ONLY, songFile().readText())
         tap(saveButton())
         waitForLibrary { songFile().readText() != CHORDS_ONLY }
-        val verse = string(Res.string.song_editor_section_verse)
-        val chorus = string(Res.string.song_editor_section_chorus)
         val saved = songFile().readText()
-        assertEquals(listOf(verse, chorus, chorus), ChordProGridSections.sectionsOf(saved).map { it.label }, saved)
-        assertTrue(saved.indexOf("{start_of_grid") < saved.indexOf("{start_of_verse}"), "The chart is not above the song:\n$saved")
-        assertTrue("| G C |" in saved && "| D G |" in saved, "Two chords of half a bar do not share one:\n$saved")
+        assertEquals(listOf(true), ChordProGridSections.sectionsOf(saved).map { it.isHidden }, saved)
+        assertEquals(listOf(0, null), ChordProSungSections.sectionsOf(saved).filterNot { it.isRecall }.map { it.grid }, saved)
+        assertTrue("| G | C |" in saved, "A chord of a two-chord line does not take a bar:\n$saved")
+        assertTrue("x_campfire_groove" !in saved, "Add backing wrote a groove line:\n$saved")
     }
 
     @Test
-    fun `Chart from chords with the chart not shown writes one hidden grid for the sections of one chord sequence`() = runAppTest(
+    fun `Add backing to every section writes one hidden grid for the sections of one chord sequence`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to REPEATED_VERSES.encodeToByteArray()),
     ) {
         openEditBacking()
-        openChartFromChords()
-        tap(hasText(string(Res.string.create)) and hasClickAction() and inSheet)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val offer = hasText(string(Res.string.backing_add_everywhere)) and hasClickAction() and !inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer).fetchSemanticsNodes().isNotEmpty() }
+        tap(offer)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(addBackingChip()).fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(REPEATED_VERSES, songFile().readText())
         tap(saveButton())
         waitForLibrary { songFile().readText() != REPEATED_VERSES }
         val saved = songFile().readText()
@@ -148,13 +135,8 @@ internal class EditorBackingSavingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** Opens Chart from chords from the line offering it at the head of the chart, never opened by itself. */
-    private fun AppTestScope.openChartFromChords() {
-        val offer = hasText(string(Res.string.chart_from_chords)) and hasClickAction() and !inSheet
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer).fetchSemanticsNodes().isNotEmpty() }
-        tap(offer)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.chart_from_chords)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
-    }
+    /** A part's Add backing on the pane's song, never a sheet's. */
+    private fun AppTestScope.addBackingChip() = hasText(string(Res.string.backing_add)) and hasClickAction() and !inSheet
 
     private fun AppTestScope.saveButton() = hasContentDescription(string(Res.string.save)) and hasClickAction() and !inSheet
 

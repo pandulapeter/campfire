@@ -102,8 +102,9 @@ internal fun DraggedSection(
  * pencil that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars, and
  * so that in a window of any width it is found by the name it edits rather than at the far edge. Lit while one of its
  * bars is heard. After the pencil, where the song's backing plays from it ([place], the song editor's Visual pane), song
- * details' play button and groove chip ([SectionHeadControls]), the stop mark while the backing plays from it; on a line
- * of their own under the pill in a narrow window.
+ * details' play button and groove chip ([SectionHeadControls]), the stop mark while the backing plays from it, or Add
+ * backing where the part plays nothing and can be given backing ([onBackingAdded]); on a line of their own under the
+ * pill in a narrow window.
  */
 @Composable
 internal fun SectionHead(
@@ -121,6 +122,7 @@ internal fun SectionHead(
     progress: State<Float?>?,
     onEdit: () -> Unit,
     place: BackingPlace? = null,
+    onBackingAdded: (() -> Unit)? = null,
 ) = Row(
     // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
     // that a part's head never crowds the lines, grid, or comment above it, nor the bars under it.
@@ -139,7 +141,7 @@ internal fun SectionHead(
         // The gap to the pill is the handle's, so that a lone section's pill starts at its bars' edge.
         DragHandle(modifier = Modifier.padding(end = 8.dp).then(handleModifier), contentDescription = stringResource(Res.string.backing_reorder_sections))
     }
-    val hasControls = place != null && LocalGridBacking.current != null
+    val hasControls = place != null && LocalGridBacking.current != null || place == null && onBackingAdded != null
     val isNarrow = isSectionHeadNarrow()
     SectionName(
         modifier = modifier.weight(1f),
@@ -153,16 +155,16 @@ internal fun SectionHead(
         isHidden = isHidden,
         notes = notes,
         progress = progress,
-        controls = if (place != null && hasControls && isNarrow) {
-            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = true) }
+        controls = if (hasControls && isNarrow) {
+            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = true, title = title, onBackingAdded = onBackingAdded) }
         } else {
             null
         },
         pencil = { EditPencil(label = textResource(Res.string.backing_section_edit, title), onClick = onEdit) },
         // On the pencil's own line rather than after the head's widest line (a note, the groove, the timing), so that
         // nothing but a chip's gap stands between the two.
-        afterPencil = if (place != null && hasControls && !isNarrow) {
-            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false) }
+        afterPencil = if (hasControls && !isNarrow) {
+            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false, title = title, onBackingAdded = onBackingAdded) }
         } else {
             null
         },

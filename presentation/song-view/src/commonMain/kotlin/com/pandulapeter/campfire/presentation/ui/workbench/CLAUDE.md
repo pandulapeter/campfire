@@ -170,8 +170,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   player: every edit is written into the draft's text (`LaneEdits`), the bar lit is the beat's. A song is
   `VisualSongHost` instead (`ui/visual`'s song and sheets: `VisualSectionSheetHost`, `LyricChordSheetHost`, Add line,
   and the grids' sheets, a grid's Move moving the part holding it), its lyric sections' backing `SungSectionBacking`
-  (its times; its groove is the head's chip's); Bars of its own moves the open sheet one part on, past the grid
-  it wrote. The song follows the backing as song details does, through a `LocalGridBacking` read off the draft
+  (its times; its groove is the head's chip's); its Add backing moves the open sheet one part on, past a grid
+  it wrote (`LaneEdits.backingAdded`, `AddedBacking.kt`, the head's chip's write too). The song follows the backing as song details does, through a `LocalGridBacking` read off the draft
   (`visualGridBackingOf`, `ui/visual`'s rules).
 - **A section's meter is its own** (`BackingDraftReading.timeSignatureOf`): its groove picker and a sung section's (its
   grid's meter) offer that meter's grooves; the style pill's picker and New groove take the edited groove's meter; the

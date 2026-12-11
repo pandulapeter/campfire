@@ -12,11 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
-import com.pandulapeter.campfire.chordpro.grid.ChordProOwnGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.NewGridSection
-import com.pandulapeter.campfire.chordpro.grid.OwnGrid
-import com.pandulapeter.campfire.chordpro.grid.SungSection
 
 /**
  * The song editor's Backing pane's text, a song's whole file, as it is read and as it is written back. Both keep every line of the song
@@ -29,20 +26,13 @@ object SongBackingText {
 
     /**
      * What the Backing pane reads a song holding [text] as: a built-in the song or a section names by id alone
-     * ([builtIns]) as a copy of its own ([builtInCopiesOf]), which the step grid edits as any style, and, where the song
-     * has no grid, [startingChart] ([startingChartOf]) above its first section ([ChordProGridSections.chartLineOf]).
+     * ([builtIns]) as a copy of its own ([builtInCopiesOf]), which the step grid edits as any style.
      */
-    fun openedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>, startingChart: List<NewGridSection>): String {
-        val styled = builtInCopiesOf(text, builtIns).entries.fold(text) { written, (id, name) ->
+    fun openedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>): String =
+        builtInCopiesOf(text, builtIns).entries.fold(text) { written, (id, name) ->
             val builtIn = builtIns.first { it.first == id }.second
             ChordProBacking.withStyleReplaced(written, id, builtIn.copy(name = name))
         }
-        return if (ChordProGridSections.sectionsOf(styled).isNotEmpty()) {
-            styled
-        } else {
-            ChordProGridSections.withChartInserted(styled, ChordProGridSections.chartLineOf(styled), startingChart)
-        }
-    }
 
     /**
      * The copies [openedTextOf] makes of the built-ins the song [text] names by id alone ([builtIns]: the song's
@@ -63,27 +53,7 @@ object SongBackingText {
     }
 
     /**
-     * What the Backing pane reads a song holding [text] as ([openedTextOf], its style), with [chart] written as hidden grids,
-     * each sung over by the sections of [sung] (Chart from chords' sections, as `ChordProChartFromChords.sungSectionsOf`
-     * reads them) [sungBy] names by their index there, and written before the first of them ([ChordProOwnGrids]). Null
-     * where the song's lyric sections cannot be told apart as the sheet listed them, for its caller to write the chart
-     * above the song instead.
-     */
-    fun openedTextWithHiddenChart(
-        text: String,
-        builtIns: List<Pair<String, BackingStyle>>,
-        sung: List<SungSection>,
-        chart: List<NewGridSection>,
-        sungBy: List<List<Int>>,
-    ): String? {
-        val styled = openedTextOf(text, builtIns, startingChart = emptyList())
-        val lyrics = ChordProSungSections.sectionsOf(styled).filter { it.lines.isNotEmpty() }
-        if (lyrics.size != sung.size || lyrics.zip(sung).any { (lyric, section) -> lyric.lines != section.lines }) return null
-        return ChordProOwnGrids.withOwnGrids(styled, chart.zip(sungBy) { grid, indices -> OwnGrid(grid, indices.map { lyrics[it].section }) })
-    }
-
-    /**
-     * The first section of a song with no grid, as the editor's Backing pane's Add section writes it: one section
+     * The first section of a song with no grid, as the editor's Visual pane's Add bars writes it: one section
      * labelled [label] of [STARTING_BARS] empty bars.
      */
     fun startingChartOf(label: String?) = listOf(NewGridSection(label = label, bars = List(STARTING_BARS) { emptyList() }))

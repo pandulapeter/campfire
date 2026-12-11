@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungSuggestionRow
 import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
+import com.pandulapeter.campfire.presentation.ui.chart.canBeGivenBacking
 import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
 
 /**
@@ -131,9 +132,11 @@ internal fun VisualSong(
                 // A block handed to another program is sung over nothing the pane can show.
                 val backing = lane?.takeIf { isBackingShown && part.songBlock.isLyricSection }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
                 val isLit = litSung != null && litSung.ordinal == backing?.ordinal
+                val title = visualPartTitleOf(parts, part)
+                val lyric = part.lyric?.takeIf { isBackingShown && part.songBlock.isLyricSection && it.canBeGivenBacking() }
                 VisualLyricPart(
                     part = part,
-                    title = visualPartTitleOf(parts, part),
+                    title = title,
                     backing = backing,
                     gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } },
                     sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
@@ -149,6 +152,7 @@ internal fun VisualSong(
                     isPasteOffered = part.block == pasteTarget,
                     typedLines = typedLines,
                     playOrder = playOrder,
+                    onBackingAdded = lyric?.let { remember(actions, part.block, it.section, title) { { actions.onBackingAdded(part.block, it.section, title) } } },
                 )
             }
         }

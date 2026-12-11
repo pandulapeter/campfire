@@ -21,6 +21,8 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * @param label The label the song gives it (a recall's own, else its chorus's), or null where it gives none.
  * @param lines The chords of each of its lines that have any, in order, as written (annotations and marks left out).
  * @param sungOver What its `{x_campfire_over}` says, or null where it has none.
+ * @param isNone Whether its `{x_campfire_over}` names `none`: it plays nothing because it says so, rather than because
+ *   nothing was picked for it.
  * @param grid The environment of the grid [sungOver] names, or null where it names none that is there.
  * @param times How many passes of [grid] it plays ([ChordProPlays.timesOf]): its directive's `times`, else the fewest its
  *   chords match, else 1.
@@ -41,6 +43,7 @@ public data class LyricSection(
     val isRecall: Boolean,
     val lines: List<List<String>>,
     val sungOver: SungOver?,
+    val isNone: Boolean,
     val grid: Int?,
     val times: Int,
     val isMatched: Boolean,

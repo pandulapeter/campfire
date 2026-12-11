@@ -122,21 +122,17 @@ key leaves numbers nothing to count from.
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
   grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named
   (the draft's, counted from the end, since a built-in groove named by id is a copy in the draft's header: `fieldLineOf`),
-  typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Chart from chords** at the head of its chart, a
-  line and a button (`SuggestionRow`, `chartFromChordsSectionsOf`), never a sheet opened by itself: the player came to
-  edit the song. Opened from the Tempo sheet's offer (`SongEditor.opensChartFromChords`, which implies Visual and is
-  never in the address, `BrowserRoutes.validate` clearing it) the sheet opens once the draft has its first text, the
-  player's own request (`EditorBacking.takeChartFromChordsRequest`, held in a `rememberSaveable`), nothing where the text
-  has nothing to chart. The offer stays until the song has a grid. The button opens `ChartFromChordsSheet`: Show the chart in
-  the song (off), its sung sections, recalls included, each a switch, each line's chords with a length stepper (each beat
-  short of a bar, then 1 to 8 bars) from bars per chord (a beat, half a bar, 1, 2, or 4, as the meter has them:
-  `ChartFromChordsChoice.beatsPerChordChoices`), counted in the header's meter, a compound one's beats being its groups of
-  three (6/8 is two). Create writes a hidden grid per chord sequence before its first section, every
-  section of it sung over it (`hiddenChartOf`, `openedTextWithHiddenChart`; a later one says whose bars it shares), or
-  the shown chart above the first section; dismissing writes nothing. Breadcrumbs: the pane picked, the offer shown (once per editor), the sheet opened, its Show switch, bars per chord, a
-  section kept or left out, and a chord's length stepped, then created (shown or hidden, with counts) or skipped.
+  typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Add backing to every section** at the head of
+  its chart, a line and a button (`SuggestionRow`, `isAddBackingOfferedFor`, tested), never done by itself: the player
+  came to edit the song. It gives every lyric section holding chords that plays nothing its backing as each part's own
+  Add backing does (`ui/visual`), one undo step (`withBackingAddedEverywhere`, each grid labelled as the pane heads its
+  part, `addedBackingLabelsOf`). Opened from the Tempo sheet's offer (`SongEditor.addsBacking`, which implies Visual and
+  is never in the address, `BrowserRoutes.validate` clearing it) it is done once the draft has its first text, the
+  player's own request (`EditorBacking.takeAddBackingRequest`, held in a `rememberSaveable`), nothing where the text has
+  nothing to back. The offer stays until the song has a grid. Breadcrumbs: the pane picked, the offer shown (once per
+  editor), the request, and what Add backing wrote (`ui/visual`'s).
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no play
-  button, groove, tempo, or Chart heading, no Chart from chords, no keys handed to the controller (nothing can play, so nothing is lit),
+  button, groove, tempo, or Chart heading, no Add backing, no keys handed to the controller (nothing can play, so nothing is lit),
   and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same whichever way the switch
   stands.
 

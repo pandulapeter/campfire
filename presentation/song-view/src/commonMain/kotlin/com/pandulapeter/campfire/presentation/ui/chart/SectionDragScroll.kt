@@ -62,6 +62,11 @@ class SectionDragScroll(private val scrollState: ScrollState) {
         scrollState.animateScrollTo(target, tween(durationMillis = millis, easing = FastOutSlowInEasing))
     }
 
+    /** Moves the page by [pixels] at once, so that what stood somewhere on it stays there as the page grows above it. */
+    suspend fun scrollBy(pixels: Float) {
+        scrollState.scrollBy(pixels)
+    }
+
     /**
      * A detector for a handle whose coordinates [handle] returns, pressed ([isLongPress] false) or long-pressed, as the
      * library's own `Press` and `LongPress` are. The library may run the gesture with a detector of an earlier

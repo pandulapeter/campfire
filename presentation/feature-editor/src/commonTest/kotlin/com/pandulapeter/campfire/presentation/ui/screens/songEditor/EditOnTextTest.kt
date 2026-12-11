@@ -37,7 +37,7 @@ class EditOnTextTest {
             name = "Folk",
             tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Hit(isAccent = false)))))),
         )
-        val draft = SongBackingText.openedTextOf(field, listOf("folk" to folk), startingChart = emptyList())
+        val draft = SongBackingText.openedTextOf(field, listOf("folk" to folk))
         val tab = draft.lines().indexOf("{start_of_tab}")
         assertTrue(tab > 4, draft)
         assertEquals(4, fieldLineOf(draft, field, tab))

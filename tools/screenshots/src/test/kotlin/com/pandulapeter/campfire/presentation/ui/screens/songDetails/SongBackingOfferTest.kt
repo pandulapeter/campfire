@@ -15,8 +15,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords_show
+import com.pandulapeter.campfire.presentation.resources.backing_add
+import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_backing_offer
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -30,14 +30,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The Tempo sheet of a song with chords and no chart offers a backing made from them, which opens the editor on Chart
- * from chords, writing nothing until the editor's Save; with the Backing tracks off it offers none.
+ * The Tempo sheet of a song with chords and no chart offers a backing made from them, which opens the editor on Visual
+ * with backing added to every section, writing nothing until the editor's Save; with the Backing tracks off it offers none.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingOfferTest {
 
     @Test
-    fun `the Tempo sheet’s backing offer opens the editor on Chart from chords and writes nothing`() = runAppTest(
+    fun `the Tempo sheet’s backing offer opens the editor with backing added and writes nothing`() = runAppTest(
         window = TestWindow.PHONE,
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
@@ -45,11 +45,10 @@ internal class SongBackingOfferTest {
         openTempoSheet()
         val offer = hasText(string(Res.string.song_details_tempo_backing_offer))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.chart_from_chords)) and hasClickAction() and hasAnyAncestor(isDialog()))
-        val chartSheet = hasText(string(Res.string.chart_from_chords_show)) and hasAnyAncestor(isDialog())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chartSheet).fetchSemanticsNodes().isNotEmpty() }
-        pressBack()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        tap(hasText(string(Res.string.backing_add)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        // The hidden grid made of the verse's chords heads the Visual pane once the editor added it.
+        val hiddenGrid = hasText(string(Res.string.backing_hidden_note))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hiddenGrid).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(SONG, File(library, SONG_PATH).readText())
     }
 

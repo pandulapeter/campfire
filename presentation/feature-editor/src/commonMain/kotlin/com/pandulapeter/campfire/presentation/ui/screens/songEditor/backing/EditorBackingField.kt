@@ -40,7 +40,7 @@ internal class EditorBackingField(
     private var lastWritten: String? = null
 
     /** The draft the Visual pane edits of the field's [text]. */
-    fun draftTextOf(text: String) = SongBackingText.openedTextOf(songRenderer.fileTextOf(text, notation), builtIns, startingChart = emptyList())
+    fun draftTextOf(text: String) = SongBackingText.openedTextOf(songRenderer.fileTextOf(text, notation), builtIns)
 
     /** What the field holds of the draft's [text], the built-ins the field names by id now read off it. */
     fun fieldTextOf(text: String): String {

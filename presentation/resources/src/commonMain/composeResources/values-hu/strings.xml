@@ -855,7 +855,7 @@
     <string name="backing_bar_typed">Írj be egy akkordot</string>
     <string name="backing_bar_typed_error">Ez nem akkord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">%1$s ütemei kísérik</string>
     <string name="backing_no_backing">Nincs kíséret</string>
@@ -863,8 +863,9 @@
     <string name="backing_sung_matching">Ennek a résznek az akkordjai</string>
     <string name="backing_grids_groove">A rács stílusa</string>
     <string name="backing_bars_groove">Az ütemei stílusa</string>
-    <string name="backing_own_bars">Saját ütemek</string>
-    <string name="backing_own_bars_description">Rejtett ütemek ennek a résznek az akkordjaiból, közösek minden kíséret nélküli résszel, amelynek ugyanezek az akkordjai.</string>
+    <string name="backing_add">Kíséret hozzáadása</string>
+    <string name="backing_add_to">Kíséret hozzáadása: %1$s</string>
+    <string name="backing_add_everywhere">Kíséret minden részhez</string>
     <string name="backing_hidden">Nem látszik a dalban</string>
     <string name="backing_hidden_note">Rejtett ütemek, csak az általuk kísért részek alatt szólnak</string>
     <string name="backing_hidden_unsung">Még egy részt sem kísérnek</string>
@@ -905,18 +906,10 @@
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Ütemeinek használata</string>
-    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
-         at the head of its chart, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
-         grids the parts are sung over. -->
+    <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
+         head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Akkordok a dalból</string>
-    <string name="chart_from_chords_bars_per_chord">Ütem akkordonként</string>
-    <string name="chart_from_chords_shorter">Rövidebb: %1$s</string>
-    <string name="chart_from_chords_longer">Hosszabb: %1$s</string>
-    <string name="chart_from_chords_show">A rács látszik a dalban</string>
-    <string name="chart_from_chords_hidden">Kikapcsolva az ütemek rejtve maradnak, és az ugyanolyan akkordú részek közösen használják őket.</string>
-    <string name="chart_from_chords_shared">%1$s ütemei kísérik</string>
-    <string name="chart_from_chords_suggestion">Készíts ütemeket a kísérethez a dal akkordjaiból.</string>
+    <string name="backing_add_everywhere_suggestion">Készíts ütemeket a kísérethez a dal akkordjaiból.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Lépésérték: %1$s</string>
     <string name="backing_step_set">Beállítás erre: %1$s</string>

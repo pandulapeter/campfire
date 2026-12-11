@@ -9,5 +9,5 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
-/** A chord of a line of [SungSection], and the beats it is to last on the chart ([ChordProChartFromChords.sectionOf]). */
-public data class ChartChord(val name: String, val beats: Int)
+/** A chord of a line of a section, and the beats it is to last on the chart ([ChordProChartFromChords.sectionOfChords]). */
+internal data class ChartChord(val name: String, val beats: Int)

@@ -23,23 +23,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords_suggestion
+import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
+import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
 import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
-import com.pandulapeter.campfire.presentation.ui.workbench.ChartFromChordsSheet
+import com.pandulapeter.campfire.presentation.ui.workbench.addedBackingLabelsOf
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.first
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no groove,
- * nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
+ * nothing of the chart's backing, no Add backing offered, and no keys handed to the controller, so
  * nothing can play; the song's own sections, chords, and lines are edited as ever.
  */
 @Composable
@@ -76,7 +76,7 @@ internal fun EditorBackingPage(
     LaunchedEffect(backing) {
         snapshotFlow { text.value }.collect(backing::follow)
     }
-    if (isBackingShown) BackingHosts(backing = backing, controller = controller, userPreferences = userPreferences)
+    if (isBackingShown) BackingHosts(backing = backing, controller = controller)
     val editOnText = remember(session, text, onEditOnText) {
         { line: Int -> onEditOnText(fieldLineOf(draft = session.draft.current.orEmpty(), field = text.value, line = line)) }
     }
@@ -96,20 +96,19 @@ internal fun EditorBackingPage(
             isBackingShown = isBackingShown,
             tempoPart = null,
             contentPadding = contentPadding,
-            chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
+            chartLead = { if (isBackingShown) AddBackingOffer(backing = backing) },
         )
     }
 }
 
 /**
- * What only the backing needs: the controller's keys, the player stopped as the pane is left, the sheets of the song's
- * grooves and of saving one ([EditorGrooveSheets]), and Chart from chords' sheet, which writes a backing grid, while the offer's button has it open.
+ * What only the backing needs: the controller's keys, the player stopped as the pane is left, and the sheets of the
+ * song's grooves and of saving one ([EditorGrooveSheets]).
  */
 @Composable
 private fun BackingHosts(
     backing: EditorBacking,
     controller: MetronomeController,
-    userPreferences: StateFlow<UserPreferences?>,
 ) {
     val session = backing.session
     DisposableEffect(session) {
@@ -120,66 +119,50 @@ private fun BackingHosts(
         }
     }
     EditorGrooveSheets(backing = backing)
-    ChartFromChordsHost(backing = backing, userPreferences = userPreferences)
 }
 
 /**
- * Chart from chords offered at the head of the chart, never opened by itself: a line saying a chart can be made of the
- * song's chords and a button opening the sheet, while the song has chords and no grid ([chartFromChordsSectionsOf],
- * read from the settled draft). It goes once the song has a grid. The editor opened to make one (the Tempo sheet's offer,
- * the player's own request) opens the sheet once the draft has its first text, where that text has anything to chart.
+ * Add backing to every section offered at the head of the chart, never done by itself: a line saying backing can be made
+ * of the song's chords and a button doing it, one undo step, while the song has chords and no grid
+ * ([isAddBackingOfferedFor], read from the settled draft). It goes once the song has a grid. The editor opened to add
+ * backing (the Tempo sheet's offer, the player's own request) does it once the draft has its first text, where that text
+ * has anything to back: the draft is unsaved, and Undo takes it back.
  */
 @Composable
-private fun ChartFromChordsOffer(
+private fun AddBackingOffer(
     backing: EditorBacking,
 ) {
     val draft = backing.session.draft
     val text by draft.text.collectAsStateWithLifecycle()
     val settled by draft.settled.collectAsStateWithLifecycle()
     val read = settled ?: text
-    val sections = remember(read) { read?.let { chartFromChordsSectionsOf(draft.readingOf(it)) } }
+    val reading = remember(read) { read?.let(draft::readingOf) }
+    val isOffered = reading != null && remember(reading) { isAddBackingOfferedFor(reading) }
+    val labels = reading?.let { addedBackingLabelsOf(it) }.orEmpty()
+    val currentLabels by rememberUpdatedState(labels)
     LaunchedEffect(backing) {
         // Null while the draft is still loading, which says nothing yet about the song's chords.
         val opened = draft.text.filterNotNull().first()
-        if (!backing.takeChartFromChordsRequest()) return@LaunchedEffect
-        val asked = chartFromChordsSectionsOf(draft.readingOf(opened))
-        if (asked == null) {
-            println("Chart from chords not opened from song details: nothing to chart")
+        if (!backing.takeAddBackingRequest()) return@LaunchedEffect
+        if (isAddBackingOfferedFor(draft.readingOf(opened))) {
+            println("Visual backing requested from song details")
+            // The labels are those of the text drawn, which is the one opened by the time this runs a frame later.
+            withFrameNanos { }
+            backing.addBackingEverywhere(currentLabels)
         } else {
-            println("Chart from chords opened from song details")
-            backing.openChartFromChords(asked)
+            println("Visual backing not added from song details: nothing to back")
         }
     }
     AnimatedVisibility(
-        visible = sections != null,
+        visible = isOffered,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        LaunchedEffect(Unit) { backing.noteChartFromChordsOffered() }
+        LaunchedEffect(Unit) { backing.noteAddBackingOffered() }
         SuggestionRow(
-            text = stringResource(Res.string.chart_from_chords_suggestion),
-            action = stringResource(Res.string.chart_from_chords),
-            onAction = { sections?.let(backing::openChartFromChords) },
+            text = stringResource(Res.string.backing_add_everywhere_suggestion),
+            action = stringResource(Res.string.backing_add_everywhere),
+            onAction = { backing.addBackingEverywhere(labels) },
         )
     }
-}
-
-/** Chart from chords over the Visual pane of a song with chords but no grid, while it waits on an answer. */
-@Composable
-private fun ChartFromChordsHost(
-    backing: EditorBacking,
-    userPreferences: StateFlow<UserPreferences?>,
-) {
-    val preferences = userPreferences.collectAsStateWithLifecycle().value
-    val sections = backing.chartFromChords ?: return
-    val draft = backing.session.draft
-    // The song has no grid yet, so its chords are counted in the header's meter, which no line of the sheet changes.
-    val timeSignature = remember(sections) { draft.text.value?.let { draft.readingOf(it).timeSignature } ?: TimeSignature.COMMON_TIME }
-    ChartFromChordsSheet(
-        sections = sections,
-        notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
-        timeSignature = timeSignature,
-        onCreate = backing::createChart,
-        onDismiss = backing::skipChart,
-    )
 }

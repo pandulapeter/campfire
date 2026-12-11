@@ -81,6 +81,7 @@ public object ChordProSungSections {
                 isRecall = isRecall,
                 lines = ChordProChartFromChords.chordLinesOf(lines),
                 sungOver = sungOver,
+                isNone = reading.groups[index].directive?.isNone == true,
                 grid = grid,
                 times = times,
                 isMatched = played != null && ChordProSungBars.matches(lines, played.passesPlayed(times)),

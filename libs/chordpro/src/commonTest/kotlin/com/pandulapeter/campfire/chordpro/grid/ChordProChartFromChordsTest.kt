@@ -57,20 +57,53 @@ class ChordProChartFromChordsTest {
     }
 
     @Test
-    fun `a chord repeated on the next line is a bar of its own and every chord lasts the beats per chord`() {
+    fun `a chord repeated on the next line is a bar of its own and every line fills at least two bars`() {
         val verse = sungOf(song).first()
-        val section = ChordProChartFromChords.sectionOf("Verse 1", ChordProChartFromChords.chordsOf(verse, beatsPerChord = 8), beatsPerBar = 4)
+        val section = ChordProChartFromChords.sectionOf("Verse 1", verse.lines, beatsPerBar = 4)
         val written = ChordProGridSections.withChartInserted(song, ChordProGridSections.chartLineOf(song), listOf(section))
         assertEquals(
-            text("{title: Song}", "", "{start_of_grid: Verse 1}", "| G | G | C | C |", "| C | C | D | D |", "{end_of_grid}", ""),
+            text("{title: Song}", "", "{start_of_grid: Verse 1}", "| G | C |", "| C | D |", "{end_of_grid}", ""),
             written.lines().take(7).joinToString("\n", postfix = "\n"),
         )
-        assertEquals(listOf("Verse 1" to "G G C C C C D D"), heard(written))
+        assertEquals(listOf("Verse 1" to "G C C D"), heard(written))
+    }
+
+    /** Bad Moon Rising's chorus and verse, as the song writes them. */
+    private val badMoonRising = text(
+        "{start_of_verse}",
+        "[D]I see the [A]bad [G]moon a-[D]rising,",
+        "[D]I see [A]trouble [G]on the [D]way,",
+        "{end_of_verse}",
+        "",
+        "{start_of_chorus}",
+        "[G]Don't go around tonight,",
+        "Well, it's [D]bound to take your life,",
+        "[A]There's a [G]bad moon on the [D]rise.",
+        "{end_of_chorus}",
+    )
+
+    @Test
+    fun `bad moon rising’s chorus is charted as its hand written grid`() {
+        val chorus = sungOf(badMoonRising)[1]
+        val section = ChordProChartFromChords.sectionOf("Chorus", chorus.lines, beatsPerBar = 4)
+        assertEquals(listOf("G", "G", "D", "D", "A", "G", "D", "D"), section.bars.map { it.single().single() })
+    }
+
+    @Test
+    fun `a line of four chords is a bar each and a line of more is half a bar each made up to whole bars`() {
+        val verse = sungOf(badMoonRising)[0]
+        assertEquals(listOf(4, 4), ChordProChartFromChords.sectionOf("Verse", verse.lines, beatsPerBar = 4).rows)
+        assertEquals(listOf(2, 2, 2, 2, 8), ChordProChartFromChords.beatsOf(chords = 5, beatsPerBar = 4))
+        assertEquals(listOf(4, 4, 8), ChordProChartFromChords.beatsOf(chords = 3, beatsPerBar = 4))
+        assertEquals(listOf(8), ChordProChartFromChords.beatsOf(chords = 1, beatsPerBar = 4))
+        assertEquals(listOf(1, 1, 1, 1, 2), ChordProChartFromChords.beatsOf(chords = 5, beatsPerBar = 3))
+        assertEquals(List(8) { 2 } + 16, ChordProChartFromChords.beatsOf(chords = 9, beatsPerBar = 4))
+        assertEquals(emptyList<Int>(), ChordProChartFromChords.beatsOf(chords = 0, beatsPerBar = 4))
     }
 
     @Test
     fun `a chord changed by its stepper lasts its own bars and a line of none takes no row`() {
-        val section = ChordProChartFromChords.sectionOf(
+        val section = ChordProChartFromChords.sectionOfChords(
             "Chorus",
             listOf(listOf(ChartChord("Em", 12), ChartChord("D", 4)), listOf(ChartChord("G", 0)), listOf(ChartChord("C", 4))),
             beatsPerBar = 4,
@@ -82,7 +115,7 @@ class ChordProChartFromChordsTest {
 
     /** The grid lines [lines] of chords, each a chord's name and its beats, are written as in bars of [beatsPerBar]. */
     private fun written(beatsPerBar: Int, vararg lines: List<Pair<String, Int>>): List<String> {
-        val section = ChordProChartFromChords.sectionOf(null, lines.map { line -> line.map { (name, beats) -> ChartChord(name, beats) } }, beatsPerBar)
+        val section = ChordProChartFromChords.sectionOfChords(null, lines.map { line -> line.map { (name, beats) -> ChartChord(name, beats) } }, beatsPerBar)
         return ChordProGridSections.withChartInserted(text("{title: Song}"), 1, listOf(section)).lines().filter { it.startsWith("|") }
     }
 
@@ -110,7 +143,7 @@ class ChordProChartFromChordsTest {
     @Test
     fun `a section left out of the chart is not written and the others keep their order`() {
         val sung = sungOf(song)
-        val chart = sung.filterIndexed { index, _ -> index != 1 }.map { ChordProChartFromChords.sectionOf(it.label ?: "Chorus", ChordProChartFromChords.chordsOf(it, 1), 1) }
+        val chart = sung.filterIndexed { index, _ -> index != 1 }.map { ChordProChartFromChords.sectionOf(it.label ?: "Chorus", it.lines, 4) }
         val written = ChordProGridSections.withChartInserted(song, ChordProGridSections.chartLineOf(song), chart)
         assertEquals(listOf("Verse 1" to "G C C D", "Last chorus" to "Em D"), heard(written))
     }
@@ -143,8 +176,8 @@ class ChordProChartFromChordsTest {
         val paragraph = ChordProChartFromChords.sectionAt(text, text.indexOf("two"))
         assertEquals(listOf(listOf("G", "C"), listOf("D")), paragraph?.section?.lines)
         assertEquals(8, paragraph?.line)
-        val inserted = ChordProGridSections.withChartInserted(text, paragraph!!.line, listOf(ChordProChartFromChords.sectionOf(null, ChordProChartFromChords.chordsOf(paragraph.section, 1), 1)))
-        assertEquals(text("{title: Song}", "", "{start_of_chorus}", "[Em]Sing [D]it", "{end_of_chorus}", "", "[G]A [C]paragraph", "[D]two lines", "", "{start_of_grid}", "| G | C |", "| D |", "{end_of_grid}", "", "No chords"), inserted)
+        val inserted = ChordProGridSections.withChartInserted(text, paragraph!!.line, listOf(ChordProChartFromChords.sectionOf(null, paragraph.section.lines, 4)))
+        assertEquals(text("{title: Song}", "", "{start_of_chorus}", "[Em]Sing [D]it", "{end_of_chorus}", "", "[G]A [C]paragraph", "[D]two lines", "", "{start_of_grid}", "| G | C |", "| D | D |", "{end_of_grid}", "", "No chords"), inserted)
         assertNull(ChordProChartFromChords.sectionAt(text, text.indexOf("No chords")))
         assertNull(ChordProChartFromChords.sectionAt(text, text.indexOf("\n\n") + 1))
     }

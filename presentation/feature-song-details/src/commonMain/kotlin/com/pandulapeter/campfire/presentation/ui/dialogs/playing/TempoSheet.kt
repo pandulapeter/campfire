@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords
+import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
@@ -68,8 +68,8 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
  * removed once tapped back to the signature's), with play and stop at its end, so that both are judged by ear here. The time signature is not here: it is written into the file, so it is
  * Song defaults'. Nothing to save: its close button only closes it. U opens the tuner over it ([onTunerClicked],
  * [tunerKeyShortcut]) with the Tuner feature on, which stops the click, as it does over the song. A song with chords and
- * no chart is offered a backing made from them last ([isBackingOfferedFor]): the editor opened on Chart from chords
- * ([onBackingOffered]), whose Save is the only write.
+ * no chart is offered a backing made from them last ([isBackingOfferedFor]): the editor opened on Visual adding backing to
+ * every section ([onBackingOffered]), whose Save is the only write.
  */
 @Composable
 fun TempoSheet(
@@ -172,7 +172,7 @@ fun TempoSheet(
             if (isBackingOfferedFor(song, userPreferences)) {
                 SuggestionRow(
                     text = stringResource(Res.string.song_details_tempo_backing_offer),
-                    action = stringResource(Res.string.chart_from_chords),
+                    action = stringResource(Res.string.backing_add),
                     onAction = {
                         println("Tempo sheet: backing offer taken")
                         dialogHost.dismissSheet(dialog)

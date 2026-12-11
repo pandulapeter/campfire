@@ -168,7 +168,7 @@ sealed interface CampfireDestination : NavKey {
      * @param entryKey What the entry is to Navigation 3 in place of [fileName], given to the new song's editor: its
      *   first Save rewrites [fileName] in place, and an entry keyed on it would be a new editor sliding in over itself.
      * @param startsOnBacking Whether the editor opens on its Backing pane, as the retired Edit backing's address opens it.
-     * @param opensChartFromChords Whether the editor opens on its Backing pane with Chart from chords up, once, as the Tempo
+     * @param addsBacking Whether the editor opens on its Visual pane adding backing to every section, once, as the Tempo
      *   sheet's offer of a backing asks; never part of the address.
      */
     @Serializable
@@ -177,7 +177,7 @@ sealed interface CampfireDestination : NavKey {
         val shouldStartInsideFirstSection: Boolean = false,
         val entryKey: String? = null,
         val startsOnBacking: Boolean = false,
-        val opensChartFromChords: Boolean = false,
+        val addsBacking: Boolean = false,
     ) : CampfireDestination {
 
         // The flags are deliberately not part of this: they say how to open the editor, not which editor it is.

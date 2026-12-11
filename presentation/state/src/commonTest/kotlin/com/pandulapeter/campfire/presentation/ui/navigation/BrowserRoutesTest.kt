@@ -313,11 +313,11 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `an editor gone forward into again never asks for Chart from chords again`() {
-        val editor = CampfireDestination.SongEditor(fileName = "a.cho", opensChartFromChords = true)
+    fun `an editor gone forward into again never adds backing by itself again`() {
+        val editor = CampfireDestination.SongEditor(fileName = "a.cho", addsBacking = true)
         val state = home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho"), editor))
         val validated = BrowserRoutes.validate(state, songs, setlists, isPerformanceModeEnabled = false, hasImportReport = false, reviewId = null, openOnboarding = null)
-        assertEquals(editor.copy(opensChartFromChords = false), validated.backStack.last())
+        assertEquals(editor.copy(addsBacking = false), validated.backStack.last())
     }
 
     @Test

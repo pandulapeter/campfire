@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.LocalVisualBackingFollow
+import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.VisualBackingFollow
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
@@ -61,6 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
 import com.pandulapeter.campfire.presentation.ui.visual.sectionAfterMove
 import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
+import kotlinx.coroutines.launch
 
 /**
  * The song of the editor's Visual pane ([VisualSong]) and every sheet it opens: a grid's bar and section sheets, as the
@@ -103,26 +106,24 @@ internal fun VisualSongHost(
     val draftMoves by session.moves.collectAsStateWithLifecycle()
     val sheets = rememberOpenedLyricSheets(draftMoves)
     val editing = remember { VisualLineEditing() }
-    if (lane != null) {
-        GridSheetHosts(
-            lane = lane,
-            parts = parts,
-            reading = reading,
-            openedBar = openedBar,
-            openedSection = openedSection,
-            keys = keys,
-            notation = notation,
-            grooves = grooves,
-            session = session,
-            edits = edits,
-            removedFrom = removedFrom,
-            onRemovedFrom = onRemovedFrom,
-            onBarOpened = { openedBar = it },
-            onSectionOpened = { openedSection = it },
-            isBackingShown = isBackingShown,
-            shownBlocks = shownBlocks,
-        )
-    }
+    if (lane != null) GridSheetHosts(
+        lane = lane,
+        parts = parts,
+        reading = reading,
+        openedBar = openedBar,
+        openedSection = openedSection,
+        keys = keys,
+        notation = notation,
+        grooves = grooves,
+        session = session,
+        edits = edits,
+        removedFrom = removedFrom,
+        onRemovedFrom = onRemovedFrom,
+        onBarOpened = { openedBar = it },
+        onSectionOpened = { openedSection = it },
+        isBackingShown = isBackingShown,
+        shownBlocks = shownBlocks,
+    )
     VisualSectionSheetHost(
         parts = parts,
         opened = sheets.part,
@@ -152,6 +153,7 @@ internal fun VisualSongHost(
     if (follower != null) LaunchedEffect(follower) { follower.follow() }
     val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLine = { editing.line })
+    val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     val actions = rememberVisualSongActions(
         parts = parts,
         reading = reading,
@@ -161,12 +163,12 @@ internal fun VisualSongHost(
         sheets = sheets,
         onBarOpened = { openedBar = it },
         onSectionOpened = { openedSection = it },
+        jumps = jumps,
     )
     val isPageScrolling = remember(sectionDragScroll) { { sectionDragScroll.isScrolling } }
     // The page itself follows what plays too, as song details' does, but never under a line typed into.
     val pageFollow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.line != null || editing.pending != null } }.takeIf { gridBacking != null }
     if (pageFollow != null) LaunchedEffect(pageFollow) { pageFollow.watchReader() }
-    val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
         LocalBackingFollower provides follower,
@@ -211,13 +213,15 @@ private fun rememberVisualSongActions(
     sheets: OpenedLyricSheets,
     onBarOpened: (Int) -> Unit,
     onSectionOpened: (Int) -> Unit,
+    jumps: PartJumps,
 ): VisualSongActions {
     val currentParts by rememberUpdatedState(parts)
     val currentReading by rememberUpdatedState(reading)
     val currentLane by rememberUpdatedState(lane)
     val currentOnBarOpened by rememberUpdatedState(onBarOpened)
     val currentOnSectionOpened by rememberUpdatedState(onSectionOpened)
-    return remember(edits, session, sheets) {
+    val scope = rememberCoroutineScope()
+    return remember(edits, session, sheets, jumps) {
         VisualSongActions(
             onPartClicked = { block ->
                 sheets.part = block
@@ -253,6 +257,12 @@ private fun rememberVisualSongActions(
             onSuggestionTaken = { environment ->
                 println("Backing suggestion taken: ${currentParts.suggestions.firstOrNull { it.environment == environment }?.sections?.size} parts")
                 edits.changeText { current -> ChordProSungSuggestions.withSuggestionTaken(current, environment) }
+            },
+            onBackingAdded = { block, section, label ->
+                // A grid written for it lands above it: the part keeps its place on the screen as the grid comes in.
+                val top = jumps.topOf(PartJump.Lyrics(block))
+                val inserted = edits.backingAdded(section, label)
+                if (top != null && inserted != 0) scope.launch { jumps.holdStill(PartJump.Lyrics(block + inserted), top) }
             },
             onBarsAdded = { label -> edits.barsAdded(label, hasGrid = currentLane != null) },
             onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, "Visual section added") },
@@ -388,7 +398,7 @@ private fun LaneEdits.barsAdded(label: String?, hasGrid: Boolean) {
     if (hasGrid) {
         change { current -> withSectionAdded(current, label) }
     } else {
-        // A song with no grid gets its first above its own first section, where Chart from chords writes one.
+        // A song with no grid gets its first above its own first section, where a grid made for its chords would stand.
         changeText { current ->
             ChordProGridSections.withChartInserted(current, ChordProGridSections.chartLineOf(current), SongBackingText.startingChartOf(label))
         }

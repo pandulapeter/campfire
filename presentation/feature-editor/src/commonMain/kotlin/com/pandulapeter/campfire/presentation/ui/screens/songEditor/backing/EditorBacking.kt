@@ -20,15 +20,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
-import com.pandulapeter.campfire.chordpro.grid.NewGridSection
-import com.pandulapeter.campfire.chordpro.grid.SungSection
 import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
@@ -36,7 +33,6 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
-import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
@@ -50,11 +46,12 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpening
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongGroovePick
 import com.pandulapeter.campfire.presentation.ui.songBacking.pickOf
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
+import com.pandulapeter.campfire.presentation.ui.workbench.withBackingAddedEverywhere
 
 /**
  * The editor's Visual pane as the editor keeps it while its panes change places: the [session] editing and playing
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
- * scrolled to, Chart from chords' sheet while it is open, and what takes the focus as a line of the pane stops being
+ * scrolled to, and what takes the focus as a line of the pane stops being
  * typed into ([typingEndFocus], the editor's own target, so its keys are heard again). The song's backing as song details
  * plays it and the sheets of its grooves are [songControls]'s, over the field ([grooveWrites]): the Preview's section chips
  * and the Visual pane's groove pills open the same sheets ([SongGrooveOpener]).
@@ -66,7 +63,7 @@ internal class EditorBacking(
     val session: BackingSession,
     private val builtIns: List<Pair<String, BackingStyle>>,
     val typingEndFocus: FocusRequester,
-    private val chartFromChordsAsked: MutableState<Boolean>,
+    private val addBackingAsked: MutableState<Boolean>,
     val songControls: SongBackingControls,
     val grooveWrites: EditorGrooveWrites,
     val fileName: String,
@@ -75,11 +72,7 @@ internal class EditorBacking(
 ) : SongGrooveOpener {
     val scrollState = ScrollState(0)
 
-    private var isChartFromChordsOffered = false
-
-    /** The sections Chart from chords' sheet charts while it is open ([openChartFromChords]), null while it is not. */
-    var chartFromChords by mutableStateOf<List<SungSection>?>(null)
-        private set
+    private var isAddBackingOffered = false
 
     private var historyMovesFollowed = editorField.historyMoves
 
@@ -140,70 +133,39 @@ internal class EditorBacking(
         )
     }
 
-    /** Notes the first time this editor offers Chart from chords, so that the offer is counted once, not per pane shown. */
-    fun noteChartFromChordsOffered() {
-        if (isChartFromChordsOffered) return
-        isChartFromChordsOffered = true
-        println("Chart from chords offered")
+    /** Notes the first time this editor offers Add backing to every section, so that the offer is counted once, not per pane shown. */
+    fun noteAddBackingOffered() {
+        if (isAddBackingOffered) return
+        isAddBackingOffered = true
+        println("Visual backing offered for every section")
     }
 
     /**
-     * Whether the editor was opened to make a chart of the song's chords (the Tempo sheet's offer), true once: the request
-     * is taken back as it is read, and held across a rotation or a process restore, so the sheet is never opened again.
+     * Whether the editor was opened to add backing to the song (the Tempo sheet's offer), true once: the request is taken
+     * back as it is read, and held across a rotation or a process restore, so that it is never carried out twice.
      */
-    fun takeChartFromChordsRequest() = chartFromChordsAsked.value.also { chartFromChordsAsked.value = false }
-
-    /** Opens Chart from chords' sheet on [sections], the song's sung ones ([chartFromChordsSectionsOf]). */
-    fun openChartFromChords(sections: List<SungSection>) {
-        println("Chart from chords opened")
-        chartFromChords = sections
-    }
+    fun takeAddBackingRequest() = addBackingAsked.value.also { addBackingAsked.value = false }
 
     /**
-     * Chart from chords' Create: [chart] above the song's first section, or, where [sungBy] names the sections (by their
-     * index among the sheet's) each grid is sung over, the grids hidden, each before the first of its sections. One undo
-     * step of the field. [beatsPerChord] only names the sheet's choice in the breadcrumb.
+     * Add backing to every section: every lyric section holding chords that plays nothing given backing, each grid
+     * written labelled by [labels] (by the section's place among those that are no recall), one undo step of the field.
      */
-    fun createChart(chart: List<NewGridSection>, sungBy: List<List<Int>>?, beatsPerChord: Int) {
-        val sections = chartFromChords ?: return
-        chartFromChords = null
-        if (chart.isEmpty()) return
-        println(
-            if (sungBy == null) {
-                "Chart from chords created shown: ${chart.size} sections, $beatsPerChord beats per chord"
-            } else {
-                "Chart from chords created hidden: ${chart.size} grids, ${sungBy.sumOf { it.size }} sections, $beatsPerChord beats per chord"
-            },
-        )
-        session.draft.update { text ->
-            sungBy?.let { SongBackingText.openedTextWithHiddenChart(text, builtIns, sections, chart, it) }
-                ?: SongBackingText.openedTextOf(text, builtIns, chart)
-        }?.let(session::heard)
-    }
-
-    /** Chart from chords put away without Create: the song keeps no grid, and the offer stays over its chart. */
-    fun skipChart() {
-        if (chartFromChords == null) return
-        println("Chart from chords skipped")
-        chartFromChords = null
+    fun addBackingEverywhere(labels: List<String>) {
+        session.draft.update { text -> withBackingAddedEverywhere(text, labels) }?.let(session::heard)
     }
 }
 
 /**
- * The sections Chart from chords would chart of the draft [reading]: its sung sections where it has chords and no grid
- * yet, else null, and the pane offers nothing.
+ * Whether the draft [reading] is offered Add backing to every section: it holds chords and no grid yet. Each part
+ * playing nothing is offered Add backing on its own head too, with or without a grid.
  */
-internal fun chartFromChordsSectionsOf(reading: BackingDraftReading): List<SungSection>? =
-    if (ChordProGridSections.sectionsOf(reading.text).isNotEmpty()) {
-        null
-    } else {
-        ChordProChartFromChords.sungSectionsOf(reading.song).takeIf { it.isNotEmpty() }
-    }
+internal fun isAddBackingOfferedFor(reading: BackingDraftReading): Boolean =
+    ChordProGridSections.sectionsOf(reading.text).isEmpty() && ChordProChartFromChords.sungSectionsOf(reading.song).isNotEmpty()
 
 /**
  * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in grooves have been
- * read, which the draft opens a built-in named by its id alone as a copy of; Chart from chords opened once where
- * [opensChartFromChords] ([EditorBacking.takeChartFromChordsRequest]). The song's backing and grooves are named by its
+ * read, which the draft opens a built-in named by its id alone as a copy of; backing added to every section once where
+ * [addsBacking] ([EditorBacking.takeAddBackingRequest]). The song's backing and grooves are named by its
  * [fileName], as song details names them.
  */
 @Composable
@@ -216,12 +178,12 @@ internal fun rememberEditorBacking(
     grooves: BackingGrooves,
     controller: MetronomeController,
     typingEndFocus: FocusRequester,
-    opensChartFromChords: Boolean,
+    addsBacking: Boolean,
     fileName: String,
 ): EditorBacking? {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val chartFromChordsAsked = rememberSaveable { mutableStateOf(opensChartFromChords) }
+    val addBackingAsked = rememberSaveable { mutableStateOf(addsBacking) }
     val read = builtIns ?: return null
     return remember(editorField, read, notation) {
         val field = EditorBackingField(editorField.textFieldState, summaryCache, songRenderer, notation, read)
@@ -243,7 +205,7 @@ internal fun rememberEditorBacking(
             session = session,
             builtIns = read,
             typingEndFocus = typingEndFocus,
-            chartFromChordsAsked = chartFromChordsAsked,
+            addBackingAsked = addBackingAsked,
             songControls = SongBackingControls(
                 playback = controller.songBackingPlayback,
                 player = controller.backingPlayer,

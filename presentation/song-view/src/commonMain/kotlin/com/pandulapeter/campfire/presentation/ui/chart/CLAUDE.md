@@ -48,11 +48,10 @@ them to its draft and player); they live here so that an interactive editor of a
   for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):
   Played over (No backing, writing `none` where a hidden grid's label would bind the part otherwise, then the grids a name
   finds, matching ones first and marked, `sungChoicesOf`), Times and
-  Groove while sung over one, Bars of its own where it has chords (a hidden grid named for it, a bar per chord, sung by
-  it and every part of its chords with no backing). Its parts are `SongPart`s (`songPartsOf`), named as the song view
+  Groove while sung over one, Add backing where it has chords and plays nothing (`ui/visual`'s rules). Its parts are `SongPart`s (`songPartsOf`), named as the song view
   names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
   words), lit with the pass heard (`litSungOf`). An edit the chart offers rather than makes is a `SuggestionRow` (a
-  quiet line and its button): a grid's chords some lyric parts have (`SungSuggestionRow`), Chart from chords.
+  quiet line and its button): a grid's chords some lyric parts have (`SungSuggestionRow`), Add backing to every section.
 - **Words**: here, in the Visual pane, and in their sheets a chart is made of bars, and a part is "played over the bars
   of" one, never "sung" (not every part is sung); "grid" is left to Text's Shortcuts, the reader, and the format. The
   code and the format keep "sung over" (`x_campfire_over`).
@@ -90,5 +89,4 @@ them to its draft and player); they live here so that an interactive editor of a
   a left-to-right isolate (`chordLabelOf`), so `E♭` never reads `♭E` in a Hebrew interface.
 - Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked (`: suggested`,
   `: typed`) or held, a typed name refused; a section added, renamed, duplicated, moved, dragged, removed, shown, or hidden, and the times it plays, never its name; a part
-  sung over a grid (none, matching, other), its times, its groove, its bars of its own (how many parts sung over them),
-  and a suggestion taken (how many parts).
+  sung over a grid (none, matching, other), its times, its groove, and a suggestion taken (how many parts).

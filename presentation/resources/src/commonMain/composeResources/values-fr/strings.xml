@@ -858,7 +858,7 @@
     <string name="backing_bar_typed">Saisir un accord</string>
     <string name="backing_bar_typed_error">Ce n’est pas un accord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Jouée sur les mesures de %1$s</string>
     <string name="backing_no_backing">Sans accompagnement</string>
@@ -866,8 +866,9 @@
     <string name="backing_sung_matching">A les accords de cette partie</string>
     <string name="backing_grids_groove">Style de la grille</string>
     <string name="backing_bars_groove">Style de ses mesures</string>
-    <string name="backing_own_bars">Mesures à elle</string>
-    <string name="backing_own_bars_description">Mesures masquées des accords de cette partie, partagées par toute partie aux mêmes accords sans accompagnement.</string>
+    <string name="backing_add">Ajouter un accompagnement</string>
+    <string name="backing_add_to">Ajouter un accompagnement à %1$s</string>
+    <string name="backing_add_everywhere">Ajouter un accompagnement à chaque section</string>
     <string name="backing_hidden">Non affichée dans la chanson</string>
     <string name="backing_hidden_note">Mesures masquées, jouées seulement sous les parties jouées dessus</string>
     <string name="backing_hidden_unsung">Aucune partie n’est encore jouée dessus</string>
@@ -908,18 +909,10 @@
         <item quantity="other">%1$d parties ont les accords de %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Utiliser ses mesures</string>
-    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
-         at the head of its chart, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
-         grids the parts are sung over. -->
+    <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
+         head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Grille à partir des accords</string>
-    <string name="chart_from_chords_bars_per_chord">Mesures par accord</string>
-    <string name="chart_from_chords_shorter">Raccourcir %1$s</string>
-    <string name="chart_from_chords_longer">Allonger %1$s</string>
-    <string name="chart_from_chords_show">Afficher la grille dans la chanson</string>
-    <string name="chart_from_chords_hidden">Désactivé, les mesures restent masquées, et les parties aux mêmes accords les partagent.</string>
-    <string name="chart_from_chords_shared">Jouée sur les mesures de %1$s</string>
-    <string name="chart_from_chords_suggestion">Crée des mesures d’accompagnement à partir des accords de la chanson.</string>
+    <string name="backing_add_everywhere_suggestion">Crée des mesures d’accompagnement à partir des accords de la chanson.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valeur de pas pour %1$s</string>
     <string name="backing_step_set">Définir sur %1$s</string>

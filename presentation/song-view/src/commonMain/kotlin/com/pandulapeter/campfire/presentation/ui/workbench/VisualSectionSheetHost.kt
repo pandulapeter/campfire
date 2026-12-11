@@ -137,15 +137,17 @@ internal fun VisualSectionSheetHost(
                 )
             }
         },
-        backing = if (isOwnLyrics && lyric != null && lane != null && isBackingShown) {
+        backing = if (isOwnLyrics && lyric != null && isBackingShown) {
             {
                 SungSectionBacking(
-                    lane = lane,
+                    // A song with no grid yet plays its parts over nothing, which Add backing changes.
+                    lane = lane ?: remember { ChordLane(sections = emptyList(), heard = emptyList()) },
                     reading = reading,
                     songParts = shownParts,
                     lyric = lyric,
                     changeText = { action -> if (!isGone) edits.changeText(action) },
-                    onOwnBars = { onOpened(part.block + 1) },
+                    addBacking = { section, label -> if (isGone) 0 else edits.backingAdded(section, label) },
+                    onMoved = { by -> onOpened(part.block + by) },
                 )
             }
         } else {

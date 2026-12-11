@@ -14,9 +14,9 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.resources.backing_nothing_to_play
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
-import com.pandulapeter.campfire.presentation.resources.chart_from_chords_suggestion
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -42,7 +42,7 @@ internal class EditorNothingToPlayTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(hasText(string(Res.string.chart_from_chords_suggestion), substring = true)).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasText(string(Res.string.backing_add_everywhere_suggestion), substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
         val play = hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()
         tap(play)

@@ -859,7 +859,7 @@
     <string name="backing_bar_typed">Type a chord</string>
     <string name="backing_bar_typed_error">Not a chord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Played over the bars of Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch, naming the parts played over it; a part's name in those, a link read as "Go to Verse 1"; the one-press
          suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Played over the bars of %1$s</string>
@@ -868,8 +868,9 @@
     <string name="backing_sung_matching">Has this part’s chords</string>
     <string name="backing_grids_groove">Grid’s groove</string>
     <string name="backing_bars_groove">Groove of its bars</string>
-    <string name="backing_own_bars">Bars of its own</string>
-    <string name="backing_own_bars_description">Hidden bars of this part’s chords, shared by every part with the same chords and no backing.</string>
+    <string name="backing_add">Add backing</string>
+    <string name="backing_add_to">Add backing to %1$s</string>
+    <string name="backing_add_everywhere">Add backing to every section</string>
     <string name="backing_hidden">Not shown in the song</string>
     <string name="backing_hidden_note">Hidden bars, heard only under the parts played over them</string>
     <string name="backing_hidden_unsung">No part is played over them yet</string>
@@ -913,18 +914,10 @@
         <item quantity="other">%1$d parts have %2$s’s chords</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Use its bars</string>
-    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
-         at the head of its chart, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
-         grids the parts are played over. -->
+    <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
+         head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Chart from chords</string>
-    <string name="chart_from_chords_bars_per_chord">Bars per chord</string>
-    <string name="chart_from_chords_shorter">Shorten %1$s</string>
-    <string name="chart_from_chords_longer">Lengthen %1$s</string>
-    <string name="chart_from_chords_show">Show the chart in the song</string>
-    <string name="chart_from_chords_hidden">Off, the bars stay hidden, and parts with the same chords share them.</string>
-    <string name="chart_from_chords_shared">Played over the bars of %1$s</string>
-    <string name="chart_from_chords_suggestion">Make a backing chart from this song’s chords.</string>
+    <string name="backing_add_everywhere_suggestion">Make a backing chart from this song’s chords.</string>
     <!-- What a step of the Backing screen's grid can hold, as its dropdown lists it: a name, then the style's token. -->
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Step value for %1$s</string>

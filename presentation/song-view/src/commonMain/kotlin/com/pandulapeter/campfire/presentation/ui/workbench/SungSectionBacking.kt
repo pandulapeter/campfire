@@ -13,12 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.pandulapeter.campfire.chordpro.grid.ChartChord
-import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
-import com.pandulapeter.campfire.chordpro.grid.ChordProOwnGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
-import com.pandulapeter.campfire.chordpro.grid.OwnGrid
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
@@ -31,8 +27,9 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
 /**
  * What plays under the lyric section [lyric] on its Visual sheet ([SungSectionContent]), its groove picked from the
  * groove chip on its head. Every pick is written into the draft's text as
- * it is when the edit runs ([changeText]), the section found again by its index there. Bars of its own writes a grid before the section, which then stands one part
- * further on, so the sheet is moved along with it ([onOwnBars]).
+ * it is when the edit runs ([changeText]), the section found again by its index there. Add backing, where it plays
+ * nothing, is the head's chip's ([addBacking], answering how many parts it wrote before the section, which then stands
+ * that much further on, so the sheet is moved along with it, [onMoved]).
  */
 @Composable
 internal fun SungSectionBacking(
@@ -41,7 +38,8 @@ internal fun SungSectionBacking(
     songParts: SongChartParts,
     lyric: LyricSection,
     changeText: (edit: (String) -> String) -> Unit,
-    onOwnBars: () -> Unit,
+    addBacking: (section: Int, label: String) -> Int,
+    onMoved: (by: Int) -> Unit,
 ) {
     val backing = sungBackingOf(lyric, lane)
     val ordinal = backing.ordinal
@@ -51,7 +49,7 @@ internal fun SungSectionBacking(
         grid = backing.grid?.let { lane.sections[it].environment },
         times = backing.times,
         writtenTimes = backing.writtenTimes,
-        canHaveOwnBars = lyric.lines.isNotEmpty(),
+        canAddBacking = lyric.lines.isNotEmpty() && backing.grid == null,
         onSungOver = { choice ->
             println("Backing part sung over: ${if (choice == null) "none" else if (choice.matchingTimes != null) "matching" else "other"}")
             changeText { current -> withSungOver(current, lyric, choice, backing.writtenTimes) }
@@ -62,13 +60,7 @@ internal fun SungSectionBacking(
                 changeText { current -> ChordProSungSections.withSungTimes(current, ordinal, times) }
             }
         },
-        onOwnBars = {
-            val sections = ChordProOwnGrids.sharingChordsWith(reading.lyricSections, lyric)
-            println("Backing part given bars of its own: ${sections.size} parts sung over them")
-            val grid = ChordProChartFromChords.sectionOf(label, lyric.lines.map { line -> line.map { ChartChord(name = it, beats = 1) } }, beatsPerBar = 1)
-            changeText { current -> ChordProOwnGrids.withOwnGrids(current, listOf(OwnGrid(grid, sections))) }
-            onOwnBars()
-        },
+        onBackingAdded = { addBacking(lyric.section, label).takeIf { it != 0 }?.let(onMoved) },
     )
 }
 

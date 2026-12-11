@@ -32,11 +32,11 @@ import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
-import com.pandulapeter.campfire.presentation.resources.backing_own_bars
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
@@ -60,7 +60,7 @@ import kotlin.test.assertTrue
 
 /**
  * The editor's Visual pane as a song's parts: the suggestion sings every verse matching the intro over it in one press; a
- * lyric section's Bars of its own writes a hidden grid, marked on the chart and not drawn on the song's screen, which
+ * lyric section's Add backing writes a hidden grid, marked on the chart and not drawn on the song's screen, which
  * Show in the song brings back.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -103,7 +103,7 @@ internal class EditorBackingSungTest {
     }
 
     @Test
-    fun `bars of its own make a hidden grid the song does not draw until it is shown in the song`() = runAppTest(
+    fun `Add backing makes a hidden grid the song does not draw until it is shown in the song`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openSong()
@@ -112,7 +112,7 @@ internal class EditorBackingSungTest {
         val chorusPencil = hasContentDescription(text(Res.string.backing_section_edit, CHORUS)) and hasClickAction()
         onNode(chorusPencil).performScrollTo()
         tap(chorusPencil)
-        val ownBars = hasText(string(Res.string.backing_own_bars)) and hasClickAction() and inSheet
+        val ownBars = hasText(string(Res.string.backing_add)) and hasClickAction() and inSheet
         onNode(ownBars).performScrollTo()
         tap(ownBars)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -150,7 +150,7 @@ internal class EditorBackingSungTest {
         openSong()
         openEditBacking()
         openPart(CHORUS)
-        val ownBars = hasText(string(Res.string.backing_own_bars)) and hasClickAction() and inSheet
+        val ownBars = hasText(string(Res.string.backing_add)) and hasClickAction() and inSheet
         onNode(ownBars).performScrollTo()
         tap(ownBars)
         // The section's own name is a selected chip of the sheet too, so the choice is the one its chords match.
@@ -165,7 +165,7 @@ internal class EditorBackingSungTest {
         onNode(sungOverOwnBars).assertExists("Undo under the sheet left it showing bars the draft may not hold.")
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden_note))).fetchSemanticsNodes().isNotEmpty(), "The bars of its own are not on the chart.")
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_hidden_note))).fetchSemanticsNodes().isNotEmpty(), "The added bars are not on the chart.")
 
         // With the sheet closed, Undo takes the bars away, and the part's sheet opened again says so.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
@@ -197,7 +197,7 @@ internal class EditorBackingSungTest {
         val pencil = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction() and !inSheet
         onAllNodes(pencil).onLast().performScrollTo()
         onAllNodes(pencil).onLast().performTouchInput { click() }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_own_bars)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.openSong() {

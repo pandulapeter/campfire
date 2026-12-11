@@ -184,11 +184,27 @@ offset in the word, so a copied chord starts over its word's letter; a place tak
 `ChordProChartFromChords` reads a song's sections as they are sung (a recalled chorus again, under the recall's label
 where it has one; the rest of a section a comment cut in two part of it; one with no chord left out) and the chords of
 each lyric line, annotations and a chord row's marks dropped, and makes a section of a chart of each: a row per line
-(`NewGridSection.rows`), each chord its beats (the caller's beat, meter-free here), packed in order into bars of the
-caller's beats and written in every bar it sounds in. A bar of chords lasting alike is a cell each (`| C G |`), any other
-a cell a beat (`| C . . G |`), never fewer cells than beats with a chord held over several (the backing would read it as a
-short bar). Each line starts a bar, its last chord filling the rest of its last one, so a chord written again on the next
-line stays a bar of its own. `sectionAt` finds the section at a caret (its environment, else its paragraph) for the editor.
+(`NewGridSection.rows`), packed in order into bars of the caller's beats (meter-free here, a compound meter's beats its
+groups of three) and written in every bar it sounds in. A bar of chords lasting alike is a cell each (`| C G |`), any
+other a cell a beat (`| C . . G |`), never fewer cells than beats with a chord held over several (the backing would
+read it as a short bar). Each line starts a bar, so a chord written again on the next line stays a bar of its own.
+`sectionAt` finds the section at a caret (its environment, else its paragraph) for the editor.
+
+**How long a chord lasts is one rule, the only default** (`beatsOf`): a bar a chord, half a bar each on a line of more
+than four (a beat where the bar has no half), the line's last chord then lengthened until the line fills 2, 4, or 8
+bars. A line is at least two bars, as a lyric line is rarely sung over one: Bad Moon Rising's chorus (`G`, `D`,
+`A G D`) charts as its hand-written grid, G and D two bars each, then A, G, and D two.
+
+## Writing: Add backing
+
+`ChordProAddedBacking` backs a lyric section holding chords that plays nothing, in one write: a grid already matching
+its chords (`LyricSection.matchingGrids`, a name finding it, shown or hidden) is named in an `{x_campfire_over}` alone;
+else a hidden grid of its chords by the rule above, labelled as asked, goes before the first section to use it
+(`ChordProOwnGrids`), every other section of those chords (line breaks aside) playing nothing played over it too. A
+section saying `none` (`LyricSection.isNone`) keeps it, unless it is the one asked for. No groove line is written. The
+label is numbered further until no other section that played nothing binds to it by its label (`SungOver.isImplicit`).
+A recall plays what its chorus plays (its `section` is the chorus's), so it is never asked for nor written for, as
+Chart from chords never wrote one. `withBackingAddedEverywhere` does it to every such section in the order sung.
 
 ## Copying a chart
 

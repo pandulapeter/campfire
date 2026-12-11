@@ -12,8 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.ChordProParser
 
 /**
- * Hidden grids written for lyric sections to be sung over: Bars of its own, and Chart from chords with the chart not
- * shown. A grid a section is sung over must be found by its name, so each is named as asked, made unique among the
+ * Hidden grids written for lyric sections to be sung over, by Add backing ([ChordProAddedBacking]). A grid a section is sung over must be found by its name, so each is named as asked, made unique among the
  * song's grids ("Verse 2" where a grid is called "Verse" already), and written directly before the first of its
  * sections, every one of them sung over it.
  */
@@ -47,7 +46,7 @@ public object ChordProOwnGrids {
     }
 
     /**
-     * The sections Bars of its own sings over the grid it writes for [section]: the section itself, then every other one
+     * The sections Add backing plays over the grid it writes for [section]: the section itself, then every other one
      * with no backing ([LyricSection.grid] is null) whose chords, line breaks aside, are the same; a recall follows its
      * chorus and is never one of them. Empty where [section] has no chord.
      */

@@ -45,7 +45,7 @@ class SongGrooveEditing(
     private val sectionGrooveName: String?,
 ) {
     private val copies = SongBackingText.builtInCopiesOf(fileText, builtIns)
-    private val openedText = SongBackingText.openedTextOf(fileText, builtIns, startingChart = emptyList())
+    private val openedText = SongBackingText.openedTextOf(fileText, builtIns)
     private var heldMix: BackingTrackMixes? = null
     private val _naming = MutableStateFlow<String?>(null)
     private var namingStep: Any? = null

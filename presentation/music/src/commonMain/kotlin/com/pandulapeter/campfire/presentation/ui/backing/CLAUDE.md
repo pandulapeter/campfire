@@ -121,9 +121,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   unchanged (`SongBackingText.savedTextOf`, given the copies the file opened with, `builtInCopiesOf`), so a file is not
   rewritten until its grooves are edited; **a groove made in a song is always written in full**, a starting point
   copied included, never as a built-in's id (the song editor's Save and its groove sheet alike; the Backing
-  screen's Save as song still names a built-in it plays unchanged by its id, `asSong`); Chart from chords is offered once where the song has chords and no grid, its hidden
-  chart written by `openedTextWithHiddenChart`, which falls back to the shown one where the sheet's sections and the
-  song's lyric sections do not line up. Its tempo is the song's `{tempo}`, written like any other edit.
+  screen's Save as song still names a built-in it plays unchanged by its id, `asSong`). Its tempo is the song's `{tempo}`, written like any other edit.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
   refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the styles to refit (`from`, every groove
   of the draft): the screen passes those its sheet opened on, and a style in its own meter is written as it is.

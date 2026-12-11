@@ -32,3 +32,9 @@ fun sungBackingOf(lyric: LyricSection, lane: ChordLane): SungBacking {
         ordinal = sungOver?.ordinal,
     )
 }
+
+/**
+ * Whether Add backing is offered for this section: it holds chords, plays nothing, and is no recall, which plays what
+ * its chorus plays, so the chorus is given backing for both.
+ */
+fun LyricSection.canBeGivenBacking() = !isRecall && lines.isNotEmpty() && grid == null

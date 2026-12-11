@@ -11,25 +11,24 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-class ChartFromChordsOfferTest {
+class AddBackingOfferTest {
 
     @Test
-    fun `a song with chords and no grid is offered its sung sections`() {
-        val sections = chartFromChordsSectionsOf(BackingDraftReading(CHORDS_ONLY))
-        assertEquals(listOf(listOf(listOf("G", "C")), listOf(listOf("D", "G"))), sections?.map { it.lines })
+    fun `a song with chords and no grid is offered backing for every section`() {
+        assertTrue(isAddBackingOfferedFor(BackingDraftReading(CHORDS_ONLY)))
     }
 
     @Test
     fun `a song with a grid is offered nothing`() {
-        assertNull(chartFromChordsSectionsOf(BackingDraftReading(CHORDS_ONLY + "\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")))
+        assertFalse(isAddBackingOfferedFor(BackingDraftReading(CHORDS_ONLY + "\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")))
     }
 
     @Test
     fun `a song without chords is offered nothing`() {
-        assertNull(chartFromChordsSectionsOf(BackingDraftReading("{title: Quiet}\n\nNo chords here\n")))
+        assertFalse(isAddBackingOfferedFor(BackingDraftReading("{title: Quiet}\n\nNo chords here\n")))
     }
 
     private companion object {

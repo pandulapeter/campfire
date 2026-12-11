@@ -51,6 +51,16 @@ workbench's `VisualSongHost`.
   the play button alone. In a window under 600 dp they take a line of their own under the pill, so that the name is not
   cut short. It all stops
   with the pane.
+- **Add backing** stands in their place on a lyric section holding chords that plays nothing (`canBeGivenBacking`: no
+  recall, which plays its chorus's; nothing with the backing hidden): an outlined chip like the groove chip, a plus and
+  "Add backing", read as "Add backing to Verse 1" (`songView`'s `AddBackingChip`, `SectionHeadControls`). A tap gives
+  the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`, `:libs:chordpro`'s `ChordProAddedBacking`): over a
+  grid already holding its chords, else a hidden grid of them made for it (named as the pane heads the part, numbered
+  where that name would bind another part), which every other part of the same chords playing nothing is played over
+  too; no groove line. The chip turns into the play button and the groove chip in place, no sheet opening, nothing
+  playing, and the part holds still on the screen as the grid comes in above it (`PartJumps.holdStill`). The part's
+  sheet offers the same. Breadcrumbs: `Visual backing added: new bars` / `shared bars` with the parts played over them,
+  `Visual backing not added: <reason>`.
 - **The backing is followed as song details follows it** (`songView`'s `BackingFollower`, provided by `VisualSongHost`
   over `visualGridBackingOf`), however it was started: the part heard shows stop and its pill fills, the chord and the
   words heard are lit, and what was played is dimmed by song details' rules (`visualPlayOrderOf`: a part, or a line sung

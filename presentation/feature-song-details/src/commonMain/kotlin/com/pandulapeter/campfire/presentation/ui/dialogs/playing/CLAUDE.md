@@ -20,8 +20,8 @@
   with them) saying where what they change is kept, the setlist's entry or else the app, the accents always the app
   (`UserPreferences.beatLevels`), and that the song file stays as it is; the Playing sheet's leaves with its steppers.
   The Tempo sheet then offers a song with chords and no chart a backing made from them (`isBackingOfferedFor`, tested:
-  the Backing tracks and the chords on), a `SuggestionRow` whose Chart from chords closes it and opens the editor on
-  Visual with that sheet up (`SongEditor.opensChartFromChords`); the editor's Save is the only write.
+  the Backing tracks and the chords on), a `SuggestionRow` whose Add backing closes it and opens the editor on
+  Visual adding backing to every section (`SongEditor.addsBacking`), one undo step; the editor's Save is the only write.
   **The instrument is changed where its diagrams are**: the dock's instrument card, the Tuner, Chords, and Scales tabs,
   onboarding, and the Preferences' Chords page; neither the Playing sheet nor the tuner sheet has it. Without diagrams and scale suggestions the dock is the metronome panel itself. The
   key chip, the dock, and the sheets are drawn at the interface's text size, never the song's; the editor's preview

@@ -65,7 +65,7 @@ fun sungPartTitleOf(parts: SongChartParts, section: Int): String = parts.titles[
     ?: stringResource(Res.string.backing_section_untitled, parts.numberOf(section))
 
 /**
- * What a grid made for the lyric section [section] is named (Bars of its own): its name, else its place, never its first
+ * What a grid made for the lyric section [section] is named (Add backing): its name, else its place, never its first
  * words, which make a poor name to sing over.
  */
 @Composable

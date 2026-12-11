@@ -20,21 +20,24 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProCaretTracks
 import com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.sungSectionLabelOf
+import com.pandulapeter.campfire.presentation.ui.workbench.chartBeatsPerBarOf
 
 /**
- * [text] with a grid of the chords of the section the caret at [offset] stands in, a bar for each and a row for each
- * line, written after the section and named as the song names it ([names], the kinds' names in the reader's language);
- * null where the caret stands in no section with a chord.
+ * [text] with a grid of the chords of the section the caret at [offset] stands in, a row for each line, each chord as
+ * long as the one default makes it (`ChordProChartFromChords.sectionOf`, in the song's meter), written after the section
+ * and named as the song names it ([names], the kinds' names in the reader's language); null where the caret stands in no
+ * section with a chord.
  */
 internal fun chartFromChordsOf(text: String, offset: Int, names: Map<SectionKind, String>): String? {
     val at = ChordProChartFromChords.sectionAt(text, offset) ?: return null
     val section = ChordProChartFromChords.sectionOf(
         label = sungSectionLabelOf(at.section, names),
-        lines = ChordProChartFromChords.chordsOf(at.section, beatsPerChord = 1),
-        beatsPerBar = 1,
+        lines = at.section.lines,
+        beatsPerBar = chartBeatsPerBarOf(BackingDraftReading(text).timeSignature),
     )
     return ChordProGridSections.withChartInserted(text, at.line, listOf(section))
 }

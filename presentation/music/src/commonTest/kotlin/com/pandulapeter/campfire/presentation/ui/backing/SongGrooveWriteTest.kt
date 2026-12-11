@@ -32,7 +32,7 @@ class SongGrooveWriteTest {
         "{end_of_grid}",
     ).joinToString("\n")
 
-    private val opened = SongBackingText.openedTextOf(file, builtIns, startingChart = emptyList())
+    private val opened = SongBackingText.openedTextOf(file, builtIns)
     private val copies = SongBackingText.builtInCopiesOf(file, builtIns)
 
     private fun edited() = BackingDraftText.withEditedStyle(opened, builtIn.copy(swing = 60))

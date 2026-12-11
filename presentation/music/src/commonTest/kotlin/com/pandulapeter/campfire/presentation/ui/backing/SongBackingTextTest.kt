@@ -14,10 +14,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
-import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
-import com.pandulapeter.campfire.chordpro.grid.NewGridSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,35 +31,19 @@ class SongBackingTextTest {
         ),
     )
     private val builtIns = listOf("folk" to folk)
-    private val chart = SongBackingText.startingChartOf("Verse")
 
     private fun text(vararg lines: String) = lines.joinToString("\n", postfix = "\n")
 
     @Test
-    fun `a song with no grid opens on one empty section of four bars above its first section`() {
-        val song = text("{title: Song}", "{key: G}", "", "{start_of_verse}", "[G]Words", "{end_of_verse}")
-        val opened = SongBackingText.openedTextOf(song, builtIns, chart)
-        assertEquals(
-            text(
-                "{title: Song}", "{key: G}", "",
-                "{start_of_grid: Verse}", "| . | . | . | . |", "{end_of_grid}", "",
-                "{start_of_verse}", "[G]Words", "{end_of_verse}",
-            ),
-            opened,
-        )
-        assertEquals(listOf("Verse"), ChordProGridSections.sectionsOf(opened).map { it.label })
-    }
-
-    @Test
     fun `a song with a grid opens as it is`() {
         val song = text("{title: Song}", "", "{start_of_grid}", "| G . . . | C . . . |", "{end_of_grid}", "", "Words")
-        assertEquals(song, SongBackingText.openedTextOf(song, builtIns, chart))
+        assertEquals(song, SongBackingText.openedTextOf(song, builtIns))
     }
 
     @Test
     fun `a built in named by id opens as a copy and is saved by its id alone when unchanged`() {
         val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}", "", "Words")
-        val opened = SongBackingText.openedTextOf(song, builtIns, chart)
+        val opened = SongBackingText.openedTextOf(song, builtIns)
         assertEquals(folk.normalized(), BackingDraftText.styleOf(opened))
         assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
     }
@@ -69,7 +51,7 @@ class SongBackingTextTest {
     @Test
     fun `an edited copy of a built in is saved as a style of the song’s own`() {
         val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
-        val opened = SongBackingText.openedTextOf(song, builtIns, chart)
+        val opened = SongBackingText.openedTextOf(song, builtIns)
         val edited = BackingDraftText.withEditedStyle(opened, folk.copy(tracks = folk.tracks.take(1)))
         val saved = SongBackingText.savedTextOf(edited, builtIns, SongBackingText.builtInCopiesOf(song, builtIns))
         assertEquals(edited, saved)
@@ -83,7 +65,7 @@ class SongBackingTextTest {
             "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
             "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: folk}", "| C . . . |", "{end_of_grid}",
         )
-        val opened = SongBackingText.openedTextOf(song, builtIns, chart)
+        val opened = SongBackingText.openedTextOf(song, builtIns)
         assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(opened))
         assertEquals(folk.normalized(), BackingDraftReading(opened).grooveNamed("Folk"))
         assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
@@ -92,7 +74,7 @@ class SongBackingTextTest {
     @Test
     fun `a copy of a built in holding what this version cannot read is never saved by the id alone`() {
         val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
-        val opened = SongBackingText.openedTextOf(song, builtIns, chart)
+        val opened = SongBackingText.openedTextOf(song, builtIns)
         val later = opened.replace("time=\"4/4\"", "time=\"4/4\" humanize=\"0.2\"")
         assertEquals(later, SongBackingText.savedTextOf(later, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
     }
@@ -184,17 +166,6 @@ class SongBackingTextTest {
     private fun withFolk(vararg lines: String) = ChordProBacking.withStyle(text(*lines), folk.normalized())
 
     @Test
-    fun `a hidden chart is written as grids before the first section of each and sung over by its sections`() {
-        val song = text("{title: Song}", "", "{start_of_verse}", "[G]One [C]two", "{end_of_verse}", "", "{start_of_chorus}", "[D]Three", "{end_of_chorus}", "", "[G]Four [C]five")
-        val sung = ChordProChartFromChords.sungSectionsOf(BackingDraftReading(song).song)
-        val grid = { label: String, chord: String -> NewGridSection(label = label, bars = listOf(listOf(listOf(chord)))) }
-        val written = SongBackingText.openedTextWithHiddenChart(song, builtIns, sung, listOf(grid("Verse", "G"), grid("Chorus", "D")), listOf(listOf(0, 2), listOf(1)))!!
-        assertEquals(listOf(true, true), ChordProGridSections.sectionsOf(written).map { it.isHidden })
-        assertEquals(listOf(0, 1, 0), ChordProSungSections.sectionsOf(written).map { it.grid })
-        assertTrue(written.indexOf("{start_of_grid") < written.indexOf("{start_of_verse}"), written)
-    }
-
-    @Test
     fun `a built in named by id beside a block of its title is opened as a copy named apart and saved by its id again`() {
         val own = folk.copy(swing = 30)
         val song = ChordProBacking.withStyle(
@@ -203,7 +174,7 @@ class SongBackingTextTest {
         )
         val copies = SongBackingText.builtInCopiesOf(song, builtIns)
         assertEquals(mapOf("folk" to "Folk 2"), copies)
-        val opened = SongBackingText.openedTextOf(song, builtIns, startingChart = emptyList())
+        val opened = SongBackingText.openedTextOf(song, builtIns)
         val reading = BackingDraftReading(opened)
         assertEquals(own.normalized(), reading.grooveNamed("Folk"))
         assertEquals(listOf("Folk 2"), ChordProGridSections.groovesOf(opened))

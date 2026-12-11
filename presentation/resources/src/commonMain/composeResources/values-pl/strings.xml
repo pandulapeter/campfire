@@ -890,7 +890,7 @@
     <string name="backing_bar_typed">Wpisz akord</string>
     <string name="backing_bar_typed_error">To nie jest akord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Grana na taktach części %1$s</string>
     <string name="backing_no_backing">Bez podkładu</string>
@@ -898,8 +898,9 @@
     <string name="backing_sung_matching">Ma akordy tej części</string>
     <string name="backing_grids_groove">Styl siatki</string>
     <string name="backing_bars_groove">Styl jej taktów</string>
-    <string name="backing_own_bars">Własne takty</string>
-    <string name="backing_own_bars_description">Ukryte takty z akordów tej części, wspólne dla każdej części o tych samych akordach i bez podkładu.</string>
+    <string name="backing_add">Dodaj podkład</string>
+    <string name="backing_add_to">Dodaj podkład: %1$s</string>
+    <string name="backing_add_everywhere">Dodaj podkład do każdej sekcji</string>
     <string name="backing_hidden">Niewidoczna w piosence</string>
     <string name="backing_hidden_note">Ukryte takty, słychać je tylko pod częściami na nich granymi</string>
     <string name="backing_hidden_unsung">Na razie żadna część nie jest na nich grana</string>
@@ -941,18 +942,10 @@
         <item quantity="other">%1$d części ma akordy %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Użyj jej taktów</string>
-    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
-         at the head of its chart, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
-         grids the parts are sung over. -->
+    <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
+         head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Akordy z piosenki</string>
-    <string name="chart_from_chords_bars_per_chord">Taktów na akord</string>
-    <string name="chart_from_chords_shorter">Skróć %1$s</string>
-    <string name="chart_from_chords_longer">Wydłuż %1$s</string>
-    <string name="chart_from_chords_show">Pokaż siatkę w piosence</string>
-    <string name="chart_from_chords_hidden">Gdy wyłączone, takty pozostają ukryte, a części o tych samych akordach je dzielą.</string>
-    <string name="chart_from_chords_shared">Grana na taktach części %1$s</string>
-    <string name="chart_from_chords_suggestion">Zrób takty do akompaniamentu z akordów piosenki.</string>
+    <string name="backing_add_everywhere_suggestion">Zrób takty do akompaniamentu z akordów piosenki.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Wartość kroku: %1$s</string>
     <string name="backing_step_set">Ustaw: %1$s</string>

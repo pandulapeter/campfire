@@ -20,6 +20,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 /** A part of the Visual pane's song a head's note links to ([HeadNote]). */
 @Immutable
@@ -77,6 +79,23 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
         println("Visual link followed: $kind")
         scroll.stepTo(coordinates.positionInWindow().y)
         parts[target]?.flash()
+    }
+
+    /** Where the top of the part [target] stands in the window, null where it is not on the page. */
+    fun topOf(target: PartJump): Float? = parts[target]?.coordinates?.takeIf { it.isAttached }?.positionInWindow()?.y
+
+    /**
+     * Keeps the part [target] at [top] in the window while what an edit wrote above it comes in (a grid fading and growing
+     * in over [HOLD_MILLIS]), the page moved by as much as the part would move, each frame: the reader is looking at the
+     * part they acted on, never at what pushed it down.
+     */
+    suspend fun holdStill(target: PartJump, top: Float) {
+        val start = withFrameNanos { it }
+        var now = start
+        while (now - start < HOLD_MILLIS * NANOS_PER_MILLI) {
+            topOf(target)?.let { moved -> if (abs(moved - top) >= 1f) scroll.scrollBy(moved - top) }
+            now = withFrameNanos { it }
+        }
     }
 }
 
@@ -144,6 +163,8 @@ internal class PlacedPart {
 }
 
 private const val FLASH_HOLD_MILLIS = 250L
+private const val HOLD_MILLIS = 700L
+private const val NANOS_PER_MILLI = 1_000_000L
 private const val FLASH_ALPHA = 0.16f
 private val FLASH_OUTSET_HORIZONTAL = 8.dp
 private val FLASH_OUTSET_VERTICAL = 4.dp

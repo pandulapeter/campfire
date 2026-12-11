@@ -26,10 +26,10 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
  * it; annotations and a chord row's marks (`x2`, `|`) are no chords. Lyrics lines only: a grid or a tab already says its
  * bars.
  *
- * A chord lasts whole beats, so a bar may hold several: a line's chords are packed into bars in order, each line starting
- * a bar of its own, and the last chord of a line that ends inside a bar fills the rest of it, so a row never ends in half
- * a bar nor carries its last beats into the next line's row. What a beat is stays the caller's (in 6/8 most often a
- * dotted quarter, two to the bar), as this module knows no meter.
+ * How long each chord lasts is one rule, Campfire's only default ([beatsOf]): a bar a chord, a line of more than
+ * [MAX_WHOLE_BAR_CHORDS] half a bar each (a beat where the bar has no half), each line's bars then made up to 2, 4, or 8
+ * by lengthening its last chord, so that a line reads as the phrase it is sung as. A beat is the caller's (in 6/8 a dotted
+ * quarter, two to the bar), as this module knows no meter.
  */
 public object ChordProChartFromChords {
 
@@ -67,15 +67,39 @@ public object ChordProChartFromChords {
         return sections.filter { it.lines.isNotEmpty() }
     }
 
-    /** The chords of each line of [section], every chord [beatsPerChord] beats long (at least one). */
-    public fun chordsOf(section: SungSection, beatsPerChord: Int): List<List<ChartChord>> =
-        section.lines.map { line -> line.map { ChartChord(name = it, beats = beatsPerChord.coerceAtLeast(1)) } }
+    /**
+     * The section of a chart named [label] whose rows are [lines], each a lyric line's chords as written, every chord
+     * lasting what [beatsOf] gives it in bars of [beatsPerBar] beats; a line of no chord takes no row.
+     */
+    public fun sectionOf(label: String?, lines: List<List<String>>, beatsPerBar: Int): NewGridSection {
+        val perBar = beatsPerBar.coerceAtLeast(1)
+        return sectionOfChords(label, lines.map { line -> line.zip(beatsOf(line.size, perBar)) { name, beats -> ChartChord(name, beats) } }, perBar)
+    }
+
+    /**
+     * The beats each of a line's [chords] chords lasts in bars of [beatsPerBar] beats: a bar each, or half a bar each
+     * (a beat where the bar has no half) past [MAX_WHOLE_BAR_CHORDS], the last one lengthened until the line fills 2, 4,
+     * or 8 bars, or a multiple of 8 where it is longer still. A line is rarely sung over a single bar, so even a line of
+     * one chord is two.
+     */
+    internal fun beatsOf(chords: Int, beatsPerBar: Int): List<Int> {
+        if (chords <= 0) return emptyList()
+        val each = when {
+            chords <= MAX_WHOLE_BAR_CHORDS -> beatsPerBar
+            beatsPerBar % 2 == 0 -> beatsPerBar / 2
+            else -> 1
+        }
+        val total = each * chords
+        val bars = LINE_BARS.firstOrNull { it * beatsPerBar >= total }
+            ?: ((total + beatsPerBar * LINE_BARS.last() - 1) / (beatsPerBar * LINE_BARS.last()) * LINE_BARS.last())
+        return List(chords) { index -> if (index == chords - 1) each + bars * beatsPerBar - total else each }
+    }
 
     /**
      * The section of a chart named [label] whose rows are [lines], their chords packed into bars of [beatsPerBar] beats
      * ([barsOf]); a line of no beat takes no row.
      */
-    public fun sectionOf(label: String?, lines: List<List<ChartChord>>, beatsPerBar: Int): NewGridSection {
+    internal fun sectionOfChords(label: String?, lines: List<List<ChartChord>>, beatsPerBar: Int): NewGridSection {
         val rows = lines.map { barsOf(it, beatsPerBar.coerceAtLeast(1)) }.filter { it.isNotEmpty() }
         return NewGridSection(label = label, bars = rows.flatten(), rows = rows.map { it.size })
     }
@@ -165,4 +189,10 @@ public object ChordProChartFromChords {
 
     /** The section [sectionAt] found, and the line its chart goes before. */
     public data class SectionAt(val section: SungSection, val line: Int)
+
+    /** The most chords a line holds at a bar each; a line of more is half a bar a chord. */
+    private const val MAX_WHOLE_BAR_CHORDS = 4
+
+    /** The bars a line fills, its last chord lengthened up to the first that holds it. */
+    private val LINE_BARS = listOf(2, 4, 8)
 }

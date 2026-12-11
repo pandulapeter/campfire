@@ -1,0 +1,116 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+class ChordProAddedBackingTest {
+
+    private fun text(vararg lines: String) = lines.joinToString("\n", postfix = "\n")
+
+    private val song = text(
+        "{title: Song}",
+        "",
+        "{start_of_verse}",
+        "[G]One [C]two",
+        "{end_of_verse}",
+        "",
+        "{start_of_chorus}",
+        "[D]Sing it [G]loud",
+        "{end_of_chorus}",
+        "",
+        "{start_of_verse}",
+        "[G]Three",
+        "[C]four",
+        "{end_of_verse}",
+        "",
+        "{chorus}",
+    )
+
+    private fun written(addition: BackingAddition) = assertIs<BackingAddition.Written>(addition)
+
+    /** What each lyric section of [text] is played over, by name, null for nothing. */
+    private fun sungOver(text: String) = ChordProSungSections.sectionsOf(text).map { it.sungOver?.name }
+
+    @Test
+    fun `a section is given a hidden grid of its chords before it and every section of its chords is played over it`() {
+        val added = written(ChordProAddedBacking.withBackingAdded(song, section = 2, label = "Verse 2", beatsPerBar = 4))
+        assertEquals(1, added.newGrids)
+        assertEquals(2, added.parts)
+        val grid = ChordProGridSections.sectionsOf(added.text).single()
+        assertEquals("Verse 2", grid.label)
+        assertTrue(grid.isHidden)
+        assertEquals(listOf("Verse 2", null, "Verse 2", null), sungOver(added.text))
+        val lines = added.text.lines()
+        assertTrue(lines.indexOf("{end_of_grid}") < lines.indexOf("{start_of_verse}"), added.text)
+        assertTrue("x_campfire_groove" !in added.text, added.text)
+    }
+
+    @Test
+    fun `a grid the section’s chords match is used as it is`() {
+        val text = text("{start_of_grid: Riff}", "{x_campfire_hidden}", "| G | C |", "{end_of_grid}", "", "[G]One [C]two")
+        val added = written(ChordProAddedBacking.withBackingAdded(text, section = 1, label = "Section 1", beatsPerBar = 4))
+        assertEquals(0, added.newGrids)
+        assertEquals(1, added.parts)
+        assertEquals(listOf("Riff"), sungOver(added.text))
+        assertEquals(1, ChordProGridSections.sectionsOf(added.text).size)
+    }
+
+    @Test
+    fun `a section saying none keeps it unless it is the one asked for`() {
+        val text = text(
+            "{start_of_verse}", "{x_campfire_over: none}", "[G]One [C]two", "{end_of_verse}", "",
+            "{start_of_verse}", "{x_campfire_over: none}", "[G]Three [C]four", "{end_of_verse}",
+        )
+        val added = written(ChordProAddedBacking.withBackingAdded(text, section = 1, label = "Verse 2", beatsPerBar = 4))
+        assertEquals(1, added.parts)
+        val sections = ChordProSungSections.sectionsOf(added.text)
+        assertEquals(listOf(true, false), sections.map { it.isNone })
+        assertEquals(listOf(null, "Verse 2"), sections.map { it.sungOver?.name })
+    }
+
+    @Test
+    fun `a grid is named so that no other section is bound to it by its label`() {
+        val text = text(
+            "{start_of_chorus}", "[D]Sing [G]loud", "{end_of_chorus}", "",
+            "{start_of_chorus}", "[A]Other [E]chords", "{end_of_chorus}",
+        )
+        val added = written(ChordProAddedBacking.withBackingAdded(text, section = 0, label = "Chorus", beatsPerBar = 4))
+        assertEquals("Chorus 2", ChordProGridSections.sectionsOf(added.text).single().label)
+        assertEquals(listOf("Chorus 2", null), sungOver(added.text))
+    }
+
+    @Test
+    fun `nothing is written for a section played over a grid one with no chords or a recall`() {
+        val sung = written(ChordProAddedBacking.withBackingAdded(song, section = 0, label = "Verse 1", beatsPerBar = 4)).text
+        val verse = ChordProSungSections.sectionsOf(sung).first().section
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED), ChordProAddedBacking.withBackingAdded(sung, verse, "Verse 1", 4))
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.NO_CHORDS), ChordProAddedBacking.withBackingAdded(text("Only words"), 0, "Section 1", 4))
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.NOT_A_LYRIC_SECTION), ChordProAddedBacking.withBackingAdded(song, 9, "Verse 1", 4))
+    }
+
+    @Test
+    fun `every section is given backing at once and a recall plays what its chorus plays`() {
+        val labels = listOf("Verse 1", "Chorus", "Verse 2")
+        val added = written(ChordProAddedBacking.withBackingAddedEverywhere(song, labels::get, beatsPerBar = 4))
+        assertEquals(2, added.newGrids)
+        assertEquals(3, added.parts)
+        assertEquals(listOf("Verse 1", "Chorus"), ChordProGridSections.sectionsOf(added.text).map { it.label })
+        assertEquals(listOf("Verse 1", "Chorus", "Verse 1", "Chorus"), sungOver(added.text))
+        assertEquals(1, added.text.lines().count { it == "{chorus}" })
+        assertEquals(
+            BackingAddition.Refused(BackingAddition.Reason.NOTHING_TO_BACK),
+            ChordProAddedBacking.withBackingAddedEverywhere(added.text, labels::get, beatsPerBar = 4),
+        )
+    }
+}

@@ -899,7 +899,7 @@
     <string name="backing_bar_typed">Scrie un acord</string>
     <string name="backing_bar_typed_error">Nu este un acord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or writes bars of its own; a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Acompaniată de măsurile din %1$s</string>
     <string name="backing_no_backing">Fără acompaniament</string>
@@ -907,8 +907,9 @@
     <string name="backing_sung_matching">Are acordurile acestei părți</string>
     <string name="backing_grids_groove">Stilul grilei</string>
     <string name="backing_bars_groove">Stilul măsurilor sale</string>
-    <string name="backing_own_bars">Măsuri proprii</string>
-    <string name="backing_own_bars_description">Măsuri ascunse cu acordurile acestei părți, comune oricărei părți cu aceleași acorduri și fără acompaniament.</string>
+    <string name="backing_add">Adaugă acompaniament</string>
+    <string name="backing_add_to">Adaugă acompaniament la %1$s</string>
+    <string name="backing_add_everywhere">Adaugă acompaniament la fiecare secțiune</string>
     <string name="backing_hidden">Nu apare în cântec</string>
     <string name="backing_hidden_note">Măsuri ascunse, se aud doar sub părțile acompaniate de ele</string>
     <string name="backing_hidden_unsung">Încă nicio parte nu e acompaniată de ele</string>
@@ -950,18 +951,10 @@
         <item quantity="other">%1$d de părți au acordurile din %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Folosește-i măsurile</string>
-    <!-- Chart from chords: the Visual pane's sheet on a song with chords but no grid, opened from the line offering it
-         at the head of its chart, and the editor's Grid menu entry
-         that writes a grid of the chords of the section the caret is in. With its switch off, the sheet writes hidden
-         grids the parts are sung over. -->
+    <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
+         head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Acorduri din cântec</string>
-    <string name="chart_from_chords_bars_per_chord">Măsuri pe acord</string>
-    <string name="chart_from_chords_shorter">Mai scurt pentru %1$s</string>
-    <string name="chart_from_chords_longer">Mai lung pentru %1$s</string>
-    <string name="chart_from_chords_show">Afișează grila în cântec</string>
-    <string name="chart_from_chords_hidden">Când e dezactivat, măsurile rămân ascunse, iar părțile cu aceleași acorduri le împart.</string>
-    <string name="chart_from_chords_shared">Acompaniată de măsurile din %1$s</string>
-    <string name="chart_from_chords_suggestion">Fă măsuri pentru acompaniament din acordurile cântecului.</string>
+    <string name="backing_add_everywhere_suggestion">Fă măsuri pentru acompaniament din acordurile cântecului.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valoarea pasului pentru %1$s</string>
     <string name="backing_step_set">Setează la %1$s</string>

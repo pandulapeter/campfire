@@ -150,7 +150,7 @@ internal fun LoadedSongEditor(
     }
     // The editor opens on whichever of Text and Visual was last picked, or on Visual where the groove picker's Edit backing
     // or the Tempo sheet's offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
-    var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.opensChartFromChords || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
+    var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.addsBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
     val isBackingShown = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
     // The matches are found in the field and shown there, so a search started over the preview brings the field back.
     val onOpenSearch = { mode: EditorSearchMode ->
@@ -288,7 +288,7 @@ internal fun LoadedSongEditor(
                 selectionReveals = focus.typingRequest.reveals,
             )
         }
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.opensChartFromChords, destination.fileName)
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName)
         val preview: @Composable (Modifier) -> Unit = { paneModifier ->
             SongPreview(
                 modifier = paneModifier,
