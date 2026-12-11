@@ -9,16 +9,29 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.snap
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** A part of the Visual pane's song a head's note links to ([HeadNote]). */
 @Immutable
@@ -33,8 +46,9 @@ internal sealed interface PartJump {
 
 /**
  * Takes the editor's Visual pane to a part a head's note names ([PartJump]): the page ([scroll]) moves as a pedal's step
- * does until the part's head stands at its top, or as near as the page goes. Each part places itself ([jumpTarget]) as
- * it is laid out, and is measured only when a jump asks for it, so that a scroll recomposes and remeasures nothing.
+ * does until the part's head stands at its top, or as near as the page goes, and the part then flashes a tint behind it
+ * for a moment, so that the eye finds where it landed. Each part places itself ([jumpTarget]) as it is laid out, and is
+ * measured only when a jump asks for it, so that a scroll recomposes and remeasures nothing.
  * The jump is the reader's own scroll to the page's backing follow ([VisualBackingFollow]), which it suspends.
  */
 @Stable
@@ -62,13 +76,17 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
         }
         println("Visual link followed: $kind")
         scroll.stepTo(coordinates.positionInWindow().y)
+        parts[target]?.flash()
     }
 }
 
 /** The [PartJumps] of the Visual pane's song, provided by `VisualSongHost`; none elsewhere, where a note links nowhere. */
 internal val LocalPartJumps = staticCompositionLocalOf<PartJumps?> { null }
 
-/** Where the pane's [PartJumps] take the page for the [target]: this part's top. */
+/**
+ * Where the pane's [PartJumps] take the page for the [target]: this part's top. The part's arrival flash is drawn
+ * behind it, a little wider than the part so that its text does not touch the tint's edge, read only while drawing.
+ */
 @Composable
 internal fun Modifier.jumpTarget(target: PartJump): Modifier {
     val jumps = LocalPartJumps.current ?: return this
@@ -77,10 +95,56 @@ internal fun Modifier.jumpTarget(target: PartJump): Modifier {
         jumps.register(target, placed)
         onDispose { jumps.forget(target, placed) }
     }
-    return onPlaced { placed.coordinates = it }
+    val motion = MaterialTheme.motionScheme
+    val fadeIn = motion.fastEffectsSpec<Float>()
+    val fadeOut = motion.slowEffectsSpec<Float>()
+    SideEffect {
+        placed.fadeIn = fadeIn
+        placed.fadeOut = fadeOut
+    }
+    val tint = MaterialTheme.colorScheme.primary
+    return onPlaced { placed.coordinates = it }.drawBehind {
+        val strength = placed.flash.value
+        if (strength > 0f) {
+            val outsetX = FLASH_OUTSET_HORIZONTAL.toPx()
+            val outsetY = FLASH_OUTSET_VERTICAL.toPx()
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(-outsetX, -outsetY),
+                size = Size(size.width + outsetX * 2, size.height + outsetY * 2),
+                cornerRadius = CornerRadius(FLASH_CORNER_RADIUS.toPx()),
+                alpha = strength * FLASH_ALPHA,
+            )
+        }
+    }
 }
 
-/** Where a part a jump may go to was last laid out; read only by a jump, never in composition. */
+/** Where a part a jump may go to was last laid out, and its arrival flash; read only by a jump and its drawing. */
 internal class PlacedPart {
     var coordinates: LayoutCoordinates? = null
+
+    /** How strongly the arrival flash shows, from none (0) to its full tint (1). */
+    val flash = Animatable(0f)
+    var fadeIn: AnimationSpec<Float> = snap()
+    var fadeOut: AnimationSpec<Float> = snap()
+
+    /**
+     * Fades the tint in, holds it, and fades it out: about 700 ms with the motion scheme's effects springs. A jump cut short
+     * (its note leaving the page) takes the tint away at once, so that it is never left standing.
+     */
+    suspend fun flash() {
+        try {
+            flash.animateTo(1f, fadeIn)
+            delay(FLASH_HOLD_MILLIS)
+            flash.animateTo(0f, fadeOut)
+        } finally {
+            if (flash.value > 0f && !flash.isRunning) withContext(NonCancellable) { flash.snapTo(0f) }
+        }
+    }
 }
+
+private const val FLASH_HOLD_MILLIS = 250L
+private const val FLASH_ALPHA = 0.16f
+private val FLASH_OUTSET_HORIZONTAL = 8.dp
+private val FLASH_OUTSET_VERTICAL = 4.dp
+private val FLASH_CORNER_RADIUS = 12.dp
