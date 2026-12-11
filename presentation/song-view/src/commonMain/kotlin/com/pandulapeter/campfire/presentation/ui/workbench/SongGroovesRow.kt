@@ -37,7 +37,6 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.songView.GrooveNameChip
-import com.pandulapeter.campfire.presentation.ui.songView.GrooveChipLook
 import com.pandulapeter.campfire.presentation.ui.songView.GrooveChipSurface
 import com.pandulapeter.campfire.presentation.ui.songView.lineHeightOf
 import org.jetbrains.compose.resources.painterResource
@@ -76,7 +75,6 @@ internal fun SongGroovesRow(
             GrooveNameChip(
                 modifier = Modifier.animateItem(),
                 name = name,
-                look = if (isSelected == true) GrooveChipLook.SELECTED else GrooveChipLook.OWN,
                 style = style,
                 // Its name alone, the row being headed Grooves; the parts' chips say which groove a part plays.
                 description = name,
@@ -102,7 +100,7 @@ internal fun songGrooveChipsOf(reading: BackingDraftReading, builtIns: List<Pair
 private fun NewGrooveRowChip(modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(Res.string.backing_new_groove)
     CampfireTooltip(modifier = modifier, label = label) {
-        GrooveChipSurface(look = GrooveChipLook.SONGS, description = label, clickLabel = null, isSelected = null, onClick = onClick) {
+        GrooveChipSurface(description = label, clickLabel = null, isSelected = null, onClick = onClick) {
             Icon(
                 modifier = Modifier.size(lineHeightOf(MaterialTheme.typography.titleSmall)),
                 painter = painterResource(Res.drawable.ic_add),

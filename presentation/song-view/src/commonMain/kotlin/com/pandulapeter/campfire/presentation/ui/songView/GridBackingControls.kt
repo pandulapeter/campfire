@@ -94,8 +94,8 @@ internal fun GridBackingControls(
 }
 
 /**
- * The groove a grid's section plays, by name ("Automatic" where neither it nor the song names one that plays): filled
- * where it is the section's own, outlined where it is the song's.
+ * The groove a grid's section plays, by name ("Automatic" where neither it nor the song names one that plays), drawn
+ * alike whether the section names it or plays the song's.
  */
 @Composable
 private fun GrooveChip(
@@ -106,7 +106,6 @@ private fun GrooveChip(
     val name = groove.name ?: stringResource(Res.string.backing_groove_automatic)
     GrooveNameChip(
         name = name,
-        look = if (groove.isOwn) GrooveChipLook.OWN else GrooveChipLook.SONGS,
         style = style,
         description = textResource(Res.string.song_details_backing_groove, name),
         clickLabel = stringResource(Res.string.song_details_backing_groove_choose),

@@ -45,7 +45,7 @@ going to the field holding it, so a header line or a groove lands where it belon
   groove. From `WindowSize.EXPANDED`, with the backing shown, the Grooves part is a pinned side panel's at the end edge
   (`SongGroovePanel`; `SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under
   the transport: the same row, a radio group here, the groove the panel edits filled in the accent (the song's at
-  first), and under it the groove sheet's editor on the pane's own session (`BackingEditedGroove`, no chips of its
+  first), the others outlined as the heads' chips are, and under it the groove sheet's editor on the pane's own session (`BackingEditedGroove`, no chips of its
   own): Reset, the swing, the groove's Rename and Remove in one wrapping row, which parts play it, each a link to the
   part as the heads' notes are (`groovePlaysNoteOf`: named as the page heads them, the section holding an unlabelled
   grid, a part played over a grid by its own title, each once; one `PartJumps` for the panel and the song), and the

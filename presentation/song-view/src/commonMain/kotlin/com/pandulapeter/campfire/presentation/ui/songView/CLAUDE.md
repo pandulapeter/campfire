@@ -61,7 +61,8 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   A drawn bar is the heard one with the same grid environment, line, and bar index (`:libs:chordpro`'s `grid/`).
 - A paragraph holding only one tab or grid run is headed "Tab" / "Grid" (screen and PDF).
 - **A grid's backing** (song details alone, `LocalGridBacking`): a grid heading that plays a chord has a play chip and
-  a groove chip after it (the Backing icon before its name), as tall as the heading (`GridBackingControls`; read only mode keeps play alone, naming an
+  a groove chip after it (the Backing icon before its name; outlined, every part's alike: which part names its groove and
+  which plays the song's is the sheet's to say, not a fill's), as tall as the heading (`GridBackingControls`; read only mode keeps play alone, naming an
   unlabelled grid chevron-less to hold it), and the bar heard is lit, read only by the line's drawing (`GridBarProgress`):
   a faint box, the track, filled from its left edge like a progress bar (music is LTR) through its chords by their
   beats, gliding through each beat by its tempo and held at the beat's end until the next is heard (`gridBarFillEndOf`).

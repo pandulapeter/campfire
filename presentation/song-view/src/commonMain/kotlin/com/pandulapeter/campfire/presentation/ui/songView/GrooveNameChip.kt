@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * A groove by its [name], led by the groove mark, as song details' headings and the song editor's Visual pane name the
- * groove a part plays and list the song's grooves ([GrooveChipSurface] in its [look]). Named in full on hover and to a
+ * groove a part plays and list the song's grooves ([GrooveChipSurface]). Named in full on hover and to a
  * screen reader ([description]), the chip's own name being cut short where it is long; only the name crossfades when it
  * changes.
  *
@@ -40,14 +40,13 @@ import org.jetbrains.compose.resources.painterResource
 internal fun GrooveNameChip(
     modifier: Modifier = Modifier,
     name: String,
-    look: GrooveChipLook,
     style: TextStyle,
     description: String,
     clickLabel: String?,
     isSelected: Boolean? = null,
     onClick: () -> Unit,
 ) = CampfireTooltip(modifier = modifier, label = description) {
-    GrooveChipSurface(look = look, description = description, clickLabel = clickLabel, isSelected = isSelected, onClick = onClick) {
+    GrooveChipSurface(description = description, clickLabel = clickLabel, isSelected = isSelected, onClick = onClick) {
         // No taller than the line, so that the chip and what the song measures stay as they were; still, as the icon
         // carries no state of the player.
         Icon(

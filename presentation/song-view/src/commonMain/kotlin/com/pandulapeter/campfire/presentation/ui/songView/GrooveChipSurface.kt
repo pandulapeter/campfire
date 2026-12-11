@@ -30,27 +30,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/** How a [GrooveChipSurface] is drawn. */
-internal enum class GrooveChipLook {
-
-    /** Filled: a part's own groove, or one of the song's grooves listed. */
-    OWN,
-
-    /** Outlined: the song's groove a part plays, having none of its own, or an action at the end of a row of grooves. */
-    SONGS,
-
-    /** Filled in the theme's accent: the groove picked in a row of choices. */
-    SELECTED,
-}
-
 /**
  * The round chip a groove is named in ([GrooveNameChip]), or an action beside a row of them, a button ([isSelected] null)
- * or one of a row of choices, holding its [content] in a row.
+ * or one of a row of choices, holding its [content] in a row. Outlined, every groove alike whether a part names it or
+ * plays the song's; filled in the theme's accent only where it is the one picked in a row of choices.
  */
 @Composable
 internal fun GrooveChipSurface(
     modifier: Modifier = Modifier,
-    look: GrooveChipLook,
     description: String,
     clickLabel: String?,
     isSelected: Boolean?,
@@ -63,23 +50,13 @@ internal fun GrooveChipSurface(
     } else {
         Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
     }
-    // A pick moves the fill from one chip to the other rather than switching it.
-    val containerColor by animateColorAsState(
-        when (look) {
-            GrooveChipLook.OWN -> colors.surfaceContainerHighest
-            GrooveChipLook.SONGS -> Color.Transparent
-            GrooveChipLook.SELECTED -> colors.secondaryContainer
-        },
-        MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
-    val contentColor by animateColorAsState(
-        when (look) {
-            GrooveChipLook.OWN -> colors.onSurface
-            GrooveChipLook.SONGS -> colors.onSurfaceVariant
-            GrooveChipLook.SELECTED -> colors.onSecondaryContainer
-        },
-        MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
+    // A pick moves the fill from one chip to the other rather than switching it; the outline takes the fill's color, so
+    // that the picked chip stands as wide as the others with nothing around it.
+    val isPicked = isSelected == true
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val containerColor by animateColorAsState(if (isPicked) colors.secondaryContainer else Color.Transparent, effects)
+    val borderColor by animateColorAsState(if (isPicked) colors.secondaryContainer else colors.outlineVariant, effects)
+    val contentColor by animateColorAsState(if (isPicked) colors.onSecondaryContainer else colors.onSurfaceVariant, effects)
     Surface(
         modifier = modifier
             .semantics { contentDescription = description }
@@ -87,7 +64,7 @@ internal fun GrooveChipSurface(
             .then(press),
         shape = CircleShape,
         color = containerColor,
-        border = if (look == GrooveChipLook.SONGS) BorderStroke(1.dp, colors.outlineVariant) else null,
+        border = BorderStroke(1.dp, borderColor),
         contentColor = contentColor,
     ) {
         Row(
