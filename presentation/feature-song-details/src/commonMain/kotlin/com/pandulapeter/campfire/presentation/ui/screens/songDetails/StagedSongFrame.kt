@@ -50,7 +50,6 @@ internal data class SongLook(
      * shapes, take away even where the dock keeps an instrument card.
      */
     val hasChordDiagrams: Boolean,
-    val hasScaleSuggestions: Boolean,
     val showsDegrees: Boolean,
     val chordSpelling: UserPreferences.ChordSpelling,
     val shouldNumberSections: Boolean,
@@ -68,7 +67,6 @@ internal fun songLookOf(
 ) = SongLook(
     shouldShowChords = shouldShowChords,
     hasChordDiagrams = frame.chordDiagrams?.tuning != null,
-    hasScaleSuggestions = frame.scaleSuggestions != null,
     showsDegrees = showsDegrees,
     chordSpelling = chordSpelling,
     shouldNumberSections = shouldNumberSections,
@@ -80,7 +78,6 @@ internal fun songLookOf(
 internal fun leavingPartsOf(shown: SongLook, target: SongLook) = LeavingParts(
     chords = shown.shouldShowChords && !target.shouldShowChords,
     chordsSection = shown.hasChordDiagrams && !target.hasChordDiagrams,
-    scalesSection = shown.hasScaleSuggestions && !target.hasScaleSuggestions,
     timing = shown.shouldShowTempo && !target.shouldShowTempo,
     foldChevrons = shown.isFoldable && !target.isFoldable,
 )

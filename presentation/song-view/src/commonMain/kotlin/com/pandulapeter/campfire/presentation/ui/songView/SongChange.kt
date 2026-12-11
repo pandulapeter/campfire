@@ -73,18 +73,13 @@ data class LeavingParts(
     val chords: Boolean,
     /** The diagrams a `{chord}` draws where it stands. */
     val chordsSection: Boolean,
-    /**
-     * The scale suggestions, which song details draws in its dock rather than on the page, but whose switching off holds
-     * the page before the change through the leaving step all the same.
-     */
-    val scalesSection: Boolean,
     /** The changes of the tempo and the time signature further down the song. */
     val timing: Boolean,
     /** The chevrons that fold the sections, which read only mode takes away. */
     val foldChevrons: Boolean = false,
 ) {
 
-    val isEmpty get() = !chords && !chordsSection && !scalesSection && !timing && !foldChevrons
+    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons
 }
 
 /** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's Visual pane). */

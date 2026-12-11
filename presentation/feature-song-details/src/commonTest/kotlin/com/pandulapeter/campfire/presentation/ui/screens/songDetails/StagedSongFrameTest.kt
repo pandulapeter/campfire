@@ -27,7 +27,6 @@ class StagedSongFrameTest {
     private val everything = SongLook(
         shouldShowChords = true,
         hasChordDiagrams = true,
-        hasScaleSuggestions = true,
         showsDegrees = true,
         chordSpelling = UserPreferences.ChordSpelling(accidentals = UserPreferences.Accidentals.ORIGINAL, notation = Notation.STANDARD),
         shouldNumberSections = false,
@@ -52,8 +51,8 @@ class StagedSongFrameTest {
 
     @Test
     fun `switching the chords off takes everything they bring`() {
-        val parts = leavingPartsOf(everything, everything.copy(shouldShowChords = false, hasChordDiagrams = false, hasScaleSuggestions = false))
-        assertTrue(parts.chords && parts.chordsSection && parts.scalesSection)
+        val parts = leavingPartsOf(everything, everything.copy(shouldShowChords = false, hasChordDiagrams = false))
+        assertTrue(parts.chords && parts.chordsSection)
         assertFalse(parts.timing)
     }
 
@@ -95,7 +94,7 @@ class StagedSongFrameTest {
 
     @Test
     fun `switching something on takes nothing away`() {
-        val shown = everything.copy(shouldShowChords = false, hasChordDiagrams = false, hasScaleSuggestions = false, shouldShowTempo = false, isFoldable = false)
+        val shown = everything.copy(shouldShowChords = false, hasChordDiagrams = false, shouldShowTempo = false, isFoldable = false)
         assertTrue(leavingPartsOf(shown, everything).isEmpty)
     }
 

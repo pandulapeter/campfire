@@ -18,8 +18,8 @@ import kotlin.test.assertTrue
 
 class SongChangeTest {
 
-    private val chordsOff = LeavingParts(chords = true, chordsSection = true, scalesSection = true, timing = false)
-    private val nothing = LeavingParts(chords = false, chordsSection = false, scalesSection = false, timing = false)
+    private val chordsOff = LeavingParts(chords = true, chordsSection = true, timing = false)
+    private val nothing = LeavingParts(chords = false, chordsSection = false, timing = false)
 
     @Test
     fun `the chords switched off take the diagrams and the key changes`() {
