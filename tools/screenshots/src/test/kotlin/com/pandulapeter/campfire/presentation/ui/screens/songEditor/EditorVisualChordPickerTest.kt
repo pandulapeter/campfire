@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.suggestedChord
 import com.pandulapeter.campfire.screenshots.tap
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -62,6 +63,16 @@ internal class EditorVisualChordPickerTest {
         openPlace(hasContentDescription(SECOND_VERSE_WORDS))
         val suggestions = onAllNodes(hasClickAction() and !isSelectable() and inSheet and hasText("⁦", substring = true)).fetchSemanticsNodes()
         assertEquals("G".isolatedLeftToRight(), suggestions.first().config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text)
+        tap(suggestedChord("G") and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription("[G]$SECOND_VERSE_WORDS"))
+    }
+
+    @Test
+    fun `the chord sheet stays open and picks as the window is made taller under it`() = runPickerTest {
+        openPlace(hasContentDescription(SECOND_VERSE_WORDS))
+        resizeWindow(TALLER_WIDTH.dp, TALLER_HEIGHT.dp)
+        waitForIdle()
         tap(suggestedChord("G") and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         assertDrawn(hasContentDescription("[G]$SECOND_VERSE_WORDS"))
@@ -127,6 +138,8 @@ internal class EditorVisualChordPickerTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CHORD_INSET = 4f
+        const val TALLER_WIDTH = 800
+        const val TALLER_HEIGHT = 1000
         const val FIELD_CLEARING_PRESSES = 8
         const val TITLE = "Campfire picker test"
         const val SONG_PATH = "songs/campfire_tests-editor_picker.cho"
