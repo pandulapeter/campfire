@@ -793,6 +793,7 @@
     <string name="backing_track_locked">not editable here</string>
     <string name="backing_groove">Groove</string>
     <string name="backing_groove_for_part">Groove for %1$s</string>
+    <string name="backing_grooves">Grooves</string>
     <string name="backing_chart">Chart</string>
     <string name="backing_view_visual">Visual</string>
     <string name="backing_view_text">Text</string>
@@ -1933,6 +1934,7 @@
     <string name="backing_groove_saved">Groove saved</string>
     <string name="edit_groove">Edit groove</string>
     <string name="groove_starting_point">Starting point</string>
+    <string name="groove_reset">Reset</string>
     <string name="groove_from_scratch">From scratch</string>
     <string name="groove_of_section">%1$s groove</string>
     <string name="rename_groove">Rename groove</string>

@@ -793,6 +793,7 @@
     <string name="backing_track_locked">hier nicht bearbeitbar</string>
     <string name="backing_groove">Stil</string>
     <string name="backing_groove_for_part">Stil für %1$s</string>
+    <string name="backing_grooves">Stile</string>
     <string name="backing_chart">Akkorde</string>
     <string name="backing_view_visual">Visuell</string>
     <string name="backing_view_text">Text</string>
@@ -1923,6 +1924,7 @@
     <string name="backing_groove_saved">Stil gespeichert</string>
     <string name="edit_groove">Stil bearbeiten</string>
     <string name="groove_starting_point">Ausgangspunkt</string>
+    <string name="groove_reset">Zurücksetzen</string>
     <string name="groove_from_scratch">Ohne Vorlage</string>
     <string name="groove_of_section">Stil – %1$s</string>
     <string name="rename_groove">Stil umbenennen</string>

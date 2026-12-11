@@ -9,37 +9,22 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -47,12 +32,9 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
-import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove_choose
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
-import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * What stands after a grid's heading, or a lyric section's sung over a grid, on song details ([LocalGridBacking]): play
@@ -122,56 +104,14 @@ private fun GrooveChip(
     onClick: () -> Unit,
 ) {
     val name = groove.name ?: stringResource(Res.string.backing_groove_automatic)
-    val description = textResource(Res.string.song_details_backing_groove, name)
-    val clickLabel = stringResource(Res.string.song_details_backing_groove_choose)
-    // Named in full on hover, the chip's own name being cut short where it is long.
-    CampfireTooltip(label = description) { GrooveChipSurface(groove = groove, name = name, description = description, clickLabel = clickLabel, style = style, onClick = onClick) }
-}
-
-@Composable
-private fun GrooveChipSurface(
-    groove: SongGridGroove,
-    name: String,
-    description: String,
-    clickLabel: String,
-    style: TextStyle,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier
-            .semantics { contentDescription = description }
-            .clip(CircleShape)
-            .clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick),
-        shape = CircleShape,
-        color = if (groove.isOwn) colors.surfaceContainerHighest else Color.Transparent,
-        border = if (groove.isOwn) null else BorderStroke(1.dp, colors.outlineVariant),
-        contentColor = if (groove.isOwn) colors.onSurface else colors.onSurfaceVariant,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = GROOVE_HORIZONTAL_PADDING, vertical = BACKING_CHIP_VERTICAL_PADDING),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // No taller than the line, so that the chip and what the song measures stay as they were; still, as the
-            // icon carries no state of the player. Only the name crossfades when the groove changes.
-            Icon(
-                modifier = Modifier.padding(end = 4.dp).size(lineHeightOf(style) * 0.8f),
-                painter = painterResource(Res.drawable.ic_backing),
-                contentDescription = null,
-            )
-            AnimatedContent(
-                targetState = name,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-            ) { shown ->
-                Text(
-                    text = shown,
-                    style = style,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
+    GrooveNameChip(
+        name = name,
+        look = if (groove.isOwn) GrooveChipLook.OWN else GrooveChipLook.SONGS,
+        style = style,
+        description = textResource(Res.string.song_details_backing_groove, name),
+        clickLabel = stringResource(Res.string.song_details_backing_groove_choose),
+        onClick = onClick,
+    )
 }
 
 /**
@@ -198,7 +138,6 @@ private class LastShown<T : Any> {
 }
 
 private val CHIP_GAP = 8.dp
-private val GROOVE_HORIZONTAL_PADDING = 12.dp
 
 /** The fold toggle row's own, so that the heading is as tall with the chips as without them. */
 internal val BACKING_CHIP_VERTICAL_PADDING = 4.dp

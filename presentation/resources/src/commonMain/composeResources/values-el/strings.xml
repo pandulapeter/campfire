@@ -793,6 +793,7 @@
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
     <string name="backing_groove">Στιλ</string>
     <string name="backing_groove_for_part">Στιλ για %1$s</string>
+    <string name="backing_grooves">Στιλ</string>
     <string name="backing_chart">Συγχορδίες</string>
     <string name="backing_view_visual">Οπτικά</string>
     <string name="backing_view_text">Κείμενο</string>
@@ -1923,6 +1924,7 @@
     <string name="backing_groove_saved">Το στιλ αποθηκεύτηκε</string>
     <string name="edit_groove">Επεξεργασία στιλ</string>
     <string name="groove_starting_point">Σημείο εκκίνησης</string>
+    <string name="groove_reset">Επαναφορά</string>
     <string name="groove_from_scratch">Από το μηδέν</string>
     <string name="groove_of_section">Στιλ – %1$s</string>
     <string name="rename_groove">Μετονομασία στιλ</string>

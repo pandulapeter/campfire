@@ -796,6 +796,7 @@
     <string name="backing_track_locked">non modifiable ici</string>
     <string name="backing_groove">Style</string>
     <string name="backing_groove_for_part">Style pour %1$s</string>
+    <string name="backing_grooves">Styles</string>
     <string name="backing_chart">Grille</string>
     <string name="backing_view_visual">Visuel</string>
     <string name="backing_view_text">Texte</string>
@@ -1929,6 +1930,7 @@
     <string name="backing_groove_saved">Style enregistré</string>
     <string name="edit_groove">Modifier le style</string>
     <string name="groove_starting_point">Point de départ</string>
+    <string name="groove_reset">Réinitialiser</string>
     <string name="groove_from_scratch">À partir de zéro</string>
     <string name="groove_of_section">Style – %1$s</string>
     <string name="rename_groove">Renommer le style</string>

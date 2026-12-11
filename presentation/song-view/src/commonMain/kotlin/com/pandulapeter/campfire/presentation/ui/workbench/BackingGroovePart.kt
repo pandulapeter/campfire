@@ -9,12 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -23,6 +22,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
+import com.pandulapeter.campfire.presentation.ui.chart.HeadNoteText
 
 /**
  * The groove, the page's first part: the step grid of the [groove] edited, headed by [title] (Groove on the
@@ -30,7 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
  * style and setting the time signature ([styleControls], a [BackingSettingsRow] given its padding), then the chart's
  * grooves to pick the one edited from where sections play more than one ([grooveChips]), scrolling with the page rather than
  * pinned, so the pinned height is the transport's alone, and under them the [chipsNote] where there is one (which parts
- * play the groove, on the song editor's Visual pane), the title's row ending in its [titleAction]. A head opens its
+ * play the groove, on the song editor's Visual pane, each a link to the part), the title's row ending in its [titleAction]. A head opens its
  * track's sheet, which the screen hosts ([onTrackHeadClicked]).
  */
 @Composable
@@ -47,7 +48,7 @@ internal fun BackingGroovePart(
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
     titleAction: (@Composable () -> Unit)? = null,
-    chipsNote: String? = null,
+    chipsNote: HeadNote? = null,
 ) = BackingPart(
     modifier = modifier,
     title = title,
@@ -67,16 +68,15 @@ internal fun BackingGroovePart(
         contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
     )
     if (chipsNote != null) {
-        Text(
+        Box(
             modifier = Modifier.padding(
                 start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
                 end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
                 bottom = 8.dp,
             ),
-            text = chipsNote,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ) {
+            HeadNoteText(note = chipsNote)
+        }
     }
     if (grid != null) {
         BackingGrooveGrid(

@@ -70,7 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
  * blocks (`ChordProSongBlocks`) and a chord by its line and bracket (`ChordProLyricChords`). The chord heard over a
  * sung syllable is lit, the part heard filled, and what was played dimmed as on song details, the page following the
  * backing once ([BackingFollower], over [visualGridBackingOf]); a part's name in another's head takes the page to it
- * ([PartJumps]). Without the
+ * ([PartJumps]: the workbench's where it provides them, so that the side panel's notes link to the song too). Without the
  * backing ([isBackingShown] false) only the song's own editing is offered: no suggestions, Add section, grooves, or
  * timings, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
  */
@@ -166,7 +166,7 @@ internal fun VisualSongHost(
     // The page itself follows what plays too, as song details' does, but never under a line typed into.
     val pageFollow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.line != null || editing.pending != null } }.takeIf { gridBacking != null }
     if (pageFollow != null) LaunchedEffect(pageFollow) { pageFollow.watchReader() }
-    val jumps = remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
+    val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
         LocalBackingFollower provides follower,

@@ -22,13 +22,15 @@ import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 
 /**
  * The groove [session] edits ([style], the song's or a section's, and its [grid]), as the workbench and song details'
  * groove sheet show it: its part ([BackingGroovePart]) headed by [title] (Groove, never the groove's name, which its pill
  * says), the controls at the groove's head ([styleControls], given the groove's origin: the workbench's style and time signature pills and swing,
  * [BackingStyleControls], or the groove sheet's own), the chart's grooves to pick the one edited from ([BackingGrooveChips],
- * always shown and ending in New groove where [onNewGroove] is given), the step grid, and the sheet of a track whose
+ * always shown and ending in New groove where [onNewGroove] is given; none where not [areChipsShown], the side panel's
+ * row of the song's grooves standing over it), the step grid, and the sheet of a track whose
  * head is selected ([BackingTrackSheetHost]). A song's own grooves ([isSongs]: the song editor's, the groove sheet's)
  * carry no `*`, having no saved version to differ from. The title's row ends in [titleAction], and [chipsNote] stands
  * under the chips, as [BackingGroovePart] places them.
@@ -47,7 +49,8 @@ internal fun BackingEditedGroove(
     onNewGroove: (() -> Unit)?,
     contentPadding: PaddingValues,
     titleAction: (@Composable () -> Unit)? = null,
-    chipsNote: String? = null,
+    areChipsShown: Boolean = true,
+    chipsNote: HeadNote? = null,
 ) {
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val stamps = rememberStepStamps(style?.name)
@@ -72,7 +75,7 @@ internal fun BackingEditedGroove(
         title = title,
         groove = style?.name,
         grooveChips = { startPadding, endPadding ->
-            BackingGrooveChips(
+            if (areChipsShown) BackingGrooveChips(
                 reading = reading,
                 edited = style,
                 songOrigin = songOrigin,

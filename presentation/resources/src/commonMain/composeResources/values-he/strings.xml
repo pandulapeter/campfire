@@ -834,6 +834,7 @@
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
     <string name="backing_groove">סגנון</string>
     <string name="backing_groove_for_part">סגנון עבור %1$s</string>
+    <string name="backing_grooves">סגנונות</string>
     <string name="backing_chart">אקורדים</string>
     <string name="backing_view_visual">חזותי</string>
     <string name="backing_view_text">טקסט</string>
@@ -1984,6 +1985,7 @@
     <string name="backing_groove_saved">הסגנון נשמר</string>
     <string name="edit_groove">עריכת סגנון</string>
     <string name="groove_starting_point">נקודת התחלה</string>
+    <string name="groove_reset">איפוס</string>
     <string name="groove_from_scratch">מאפס</string>
     <string name="groove_of_section">סגנון – %1$s</string>
     <string name="rename_groove">שינוי שם הסגנון</string>

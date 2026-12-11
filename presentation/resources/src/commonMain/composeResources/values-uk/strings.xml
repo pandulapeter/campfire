@@ -835,6 +835,7 @@
     <string name="backing_track_locked">тут не редагується</string>
     <string name="backing_groove">Стиль</string>
     <string name="backing_groove_for_part">Стиль для %1$s</string>
+    <string name="backing_grooves">Стилі</string>
     <string name="backing_chart">Акорди</string>
     <string name="backing_view_visual">Візуально</string>
     <string name="backing_view_text">Текст</string>
@@ -1987,6 +1988,7 @@
     <string name="backing_groove_saved">Стиль збережено</string>
     <string name="edit_groove">Редагувати стиль</string>
     <string name="groove_starting_point">Початкова точка</string>
+    <string name="groove_reset">Скинути</string>
     <string name="groove_from_scratch">З нуля</string>
     <string name="groove_of_section">Стиль – %1$s</string>
     <string name="rename_groove">Перейменувати стиль</string>

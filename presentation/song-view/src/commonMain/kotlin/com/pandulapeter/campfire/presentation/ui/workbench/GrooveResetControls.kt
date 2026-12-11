@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -24,7 +25,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.groove_starting_point
+import com.pandulapeter.campfire.presentation.resources.groove_reset
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveStart
@@ -33,12 +34,13 @@ import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 
 /**
- * The head of a song's groove edited (song details' groove sheet, the song editor's Visual pane): Starting point, opening
- * the starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step,
- * its name kept), offered in the groove's meter (else [timeSignature]), and the swing where the groove can swing.
+ * The head of a song's groove edited (song details' groove sheet, the song editor's Visual pane): Reset, opening the
+ * starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
+ * name kept), offered in the groove's meter (else [timeSignature]), the swing where the groove can swing, then the
+ * [actions] where given (the side panel's Rename and Remove), wrapping as the row narrows.
  */
 @Composable
-internal fun StartingPointControls(
+internal fun GrooveResetControls(
     modifier: Modifier,
     style: BackingStyle?,
     session: BackingSession,
@@ -46,6 +48,7 @@ internal fun StartingPointControls(
     grooves: BackingGrooves,
     subtitle: String,
     edits: BackingEdits,
+    actions: (@Composable () -> Unit)? = null,
 ) {
     var isPickerOpen by remember { mutableStateOf(false) }
     if (isPickerOpen) {
@@ -66,7 +69,7 @@ internal fun StartingPointControls(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        val label = stringResource(Res.string.groove_starting_point)
+        val label = stringResource(Res.string.groove_reset)
         GroovePill(
             modifier = placement,
             text = label,
@@ -74,5 +77,6 @@ internal fun StartingPointControls(
             onClick = { isPickerOpen = true },
         )
         GrooveSwing(modifier = placement, style = style, onSwingChanged = edits::changeSwing)
+        if (actions != null) Box(modifier = placement) { actions() }
     }
 }

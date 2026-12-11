@@ -54,7 +54,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
  * ([BackingSession.remove], one undo step; not offered for the automatic style). Pinned under its header, the workbench's transport
  * ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the groove part alone ([BackingEditedGroove], no heading of its own): the song's grooves as chips
- * ending in New groove ([SongGrooveEditing.create]), the Starting point pill (a starting point poured in,
+ * ending in New groove ([SongGrooveEditing.create]), the Reset pill (a starting point poured in,
  * [BackingSession.pour], which gives the automatic style's song a groove) beside the swing, and the step grid; no time
  * signature (the chart's, edited in the song editor), tempo, key, or chart. Space plays and stops the loop, as on the
  * song's screen. What the session writes stays in it until the sheet closes, which its host writes ([onDismiss]).
@@ -181,7 +181,7 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
             // The sheet's own title names the groove.
             title = null,
             styleControls = { modifier, _ ->
-                StartingPointControls(
+                GrooveResetControls(
                     modifier = modifier,
                     style = style,
                     session = session,

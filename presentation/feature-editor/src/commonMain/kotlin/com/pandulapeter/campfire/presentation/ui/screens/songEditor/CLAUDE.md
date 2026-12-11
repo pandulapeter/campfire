@@ -95,10 +95,10 @@ key leaves numbers nothing to count from.
 ## Visual (`backing/`)
 
 - The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text (its key, capo, tempo,
-  and time signature being the About the song sheet's Song defaults, from the title, edited nowhere on the pane): Groove (a pill for each of the song's grooves, then New groove), and Chart, always shown
+  and time signature being the About the song sheet's Song defaults, from the title, edited nowhere on the pane): Grooves (a chip for each of the song's grooves, then New groove), and Chart, always shown
   whole, no Text view and no undo of its own.
-  **A song's grooves are song details' sheets** (`ui/songBacking`, `EditorGrooveSheets`): a Groove pill opens the
-  groove sheet on its groove (its steps, swing, starting point, rename, Remove, and the song's other grooves), a
+  **A song's grooves are song details' sheets** (`ui/songBacking`, `EditorGrooveSheets`): a Grooves chip opens the
+  groove sheet on its groove (its steps, swing, Reset, rename, Remove, and the song's other grooves), a
   part's groove chip the song's grooves, each read from and written into the field (`EditorGrooveWrites`: a pick at
   once, the groove sheet as it closes, one undo step each; nothing while paused, the field being the draft). Each edit
   is written into the field as the stretch that changed, keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's

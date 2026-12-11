@@ -23,7 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
-import com.pandulapeter.campfire.presentation.resources.groove_starting_point
+import com.pandulapeter.campfire.presentation.resources.groove_reset
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.edit_groove
@@ -54,10 +54,10 @@ internal fun AppTestScope.openNewGrooveSheetFrom(startingPoint: String) {
     val done = hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
     tap(done)
-    // The groove sheet is up once its Starting point pill is, and alone once the picker and the name sheet have slid away.
+    // The groove sheet is up once its Reset pill is, and alone once the picker and the name sheet have slid away.
     val close = hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-        onAllNodes(hasText(string(Res.string.groove_starting_point)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
+        onAllNodes(hasText(string(Res.string.groove_reset)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
             onAllNodes(close).fetchSemanticsNodes().size == 1
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
+import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
@@ -147,17 +150,21 @@ fun BackingWorkbench(
         )
     }
     if (isSong) {
-        SongVisualLayout(
-            modifier = outer,
-            isBackingShown = isBackingShown,
-            contentPadding = contentPadding,
-            transport = { transport {} },
-            // Without the backing there is no panel, and the page has no head.
-            head = { padding, isPanel ->
-                if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, padding)
-            },
-            page = visualPage,
-        )
+        // One for the song and the side panel, whose note links to the song's parts.
+        val jumps = remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
+        CompositionLocalProvider(LocalPartJumps provides jumps) {
+            SongVisualLayout(
+                modifier = outer,
+                isBackingShown = isBackingShown,
+                contentPadding = contentPadding,
+                transport = { transport {} },
+                // Without the backing there is no panel, and the page has no head.
+                head = { padding, isPanel ->
+                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, padding)
+                },
+                page = visualPage,
+            )
+        }
     } else {
         Column(modifier = outer) {
             if (isBackingShown) transport {

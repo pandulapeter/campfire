@@ -835,6 +835,7 @@
     <string name="backing_track_locked">nu se poate edita aici</string>
     <string name="backing_groove">Stil</string>
     <string name="backing_groove_for_part">Stil pentru %1$s</string>
+    <string name="backing_grooves">Stiluri</string>
     <string name="backing_chart">Acorduri</string>
     <string name="backing_view_visual">Vizual</string>
     <string name="backing_view_text">Text</string>
@@ -1987,6 +1988,7 @@
     <string name="backing_groove_saved">Stil salvat</string>
     <string name="edit_groove">Editează stilul</string>
     <string name="groove_starting_point">Punct de pornire</string>
+    <string name="groove_reset">Resetează</string>
     <string name="groove_from_scratch">De la zero</string>
     <string name="groove_of_section">Stil – %1$s</string>
     <string name="rename_groove">Redenumește stilul</string>

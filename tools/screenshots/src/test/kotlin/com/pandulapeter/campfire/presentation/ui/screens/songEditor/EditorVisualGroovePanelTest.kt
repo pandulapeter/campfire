@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -33,7 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.edit_groove
 import com.pandulapeter.campfire.presentation.resources.groove_plays_in
-import com.pandulapeter.campfire.presentation.resources.groove_starting_point
+import com.pandulapeter.campfire.presentation.resources.groove_reset
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -77,8 +78,14 @@ internal class EditorVisualGroovePanelTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencil).fetchSemanticsNodes().any { it.config.getOrNull(SemanticsProperties.Disabled) == null } }
         onAllNodes(pencil).fetchSemanticsNodes().size.let { onAllNodes(pencil)[it - 1].performClick() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
-        assertTrue(onAllNodes(hasText(string(Res.string.groove_starting_point))).fetchSemanticsNodes().isNotEmpty(), "The panel lost its groove.")
+        assertTrue(onAllNodes(hasText(string(Res.string.groove_reset))).fetchSemanticsNodes().isNotEmpty(), "The panel lost its groove.")
         assertTrue(onAllNodes(hasText(note)).fetchSemanticsNodes().isNotEmpty(), "The panel does not show the groove the pencil named.")
+        // The panel's row of the song's grooves shows the one it edits picked, and a press on another edits that one.
+        onNode(hasText(BASS_GROOVE) and isSelected()).assertExists("The panel's row does not show its groove picked.")
+        tap(hasText(string(Res.string.backing_groove_automatic)) and isSelectable())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(BASS_GROOVE) and isSelected()).fetchSemanticsNodes().isEmpty() }
+        tap(hasText(BASS_GROOVE) and isSelectable())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(note)).fetchSemanticsNodes().isNotEmpty() }
         // A step edited in the panel is one edit of the song's text.
         val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "2")) and hasClickAction()
         onNode(step).performScrollTo().performTouchInput { click() }
@@ -101,7 +108,7 @@ internal class EditorVisualGroovePanelTest {
         onNode(hasContentDescription(string(Res.string.backing_new_groove)) and hasClickAction()).assertExists("No new groove is offered.")
         tap(pill(BASS_GROOVE))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(hasText(string(Res.string.groove_starting_point)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasText(string(Res.string.groove_reset)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
         onNode(hasText(BASS_GROOVE) and isSelected() and hasAnyAncestor(isDialog())).assertExists("The groove sheet is not on the pill's groove.")
     }

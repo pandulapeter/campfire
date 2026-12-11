@@ -9,6 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
+import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
+import com.pandulapeter.campfire.presentation.resources.backing_grooves
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Column
@@ -18,11 +27,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -32,7 +41,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.ic_edit
@@ -61,12 +69,13 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * A song's grooves edited in a wide window's side panel on the song editor's Visual pane, in place of song details'
- * groove sheet: the same groove editor ([BackingEditedGroove] under [StartingPointControls], the song's grooves as chips,
- * the step grid) on the pane's own [session], so that every edit is one undo step of the editor's, heard from the next
- * beat on the pane's transport. Titled by the groove's name, which its pencil renames wherever the song names it, and
- * Remove; under the chips, which parts play it ([groovePlaysNoteOf]).
+ * groove sheet: under the Grooves heading the row of the song's grooves the narrow page heads the song with
+ * ([SongGroovesRow]), here picking the one the panel edits (the song's at first) and ending in New groove; under it the
+ * same groove editor as the sheet's ([BackingEditedGroove]: [GrooveResetControls] with the groove's Rename and Remove
+ * beside the swing, which parts play it, each a link to the part ([groovePlaysNoteOf]), and the step grid) on the pane's
+ * own [session], so that every edit is one undo step of the editor's, heard from the next beat on the pane's transport.
  *
- * The groove shown is the one a part's groove chip opened, or the one a row of its sheet edits, the sheet closing
+ * The groove shown is also the one a part's groove chip opened, or the one a row of its sheet edits, the sheet closing
  * ([LocalSongGrooveOpener]'s `editGroovesInPlace`): no groove sheet opens while the panel is there. A groove made for a
  * section there is made here and asked its name. While the backing plays, the panel shows the groove heard, until the
  * panel is touched, which keeps the one chosen until the backing stops.
@@ -130,42 +139,60 @@ internal fun SongGroovePanel(
             onDismiss = { isNewGroovePicked = false },
         )
     }
+    val labels = rememberDefaultSectionLabels()
+    // The page's parts, so that the note names them as the page heads them and links to them.
+    val parts = remember(reading, labels) {
+        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), chordLaneOf(reading), reading.lyricSections, reading.song, labels, emptyList())
+    }
+    val layoutDirection = LocalLayoutDirection.current
     // Any press in the panel keeps the groove it shows, rather than the next one heard taking its place under the finger.
     Column(modifier = Modifier.pointerInput(Unit) { pinOnPress { isPinned = true } }) {
-        BackingEditedGroove(
-        session = session,
-        grooves = grooves,
-        reading = reading,
-        style = style,
-        grid = grid,
-        edits = edits,
-        isSongs = true,
-        title = style?.name ?: stringResource(Res.string.backing_groove_automatic),
-        styleControls = { modifier, _ ->
-            StartingPointControls(
-                modifier = modifier,
-                style = style,
-                session = session,
-                timeSignature = reading.timeSignature,
+        BackingPart(title = stringResource(Res.string.backing_grooves), contentPadding = contentPadding) {
+            SongGroovesRow(
+                modifier = Modifier.padding(bottom = 12.dp),
+                reading = reading,
                 grooves = grooves,
-                subtitle = subtitle,
-                edits = edits,
+                selected = GrooveRowSelection(editedGroove),
+                startPadding = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+                endPadding = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+                onPicked = session::edit,
+                onNewGroove = { isNewGroovePicked = true },
             )
-        },
-        // Only a song playing the automatic style is given a groove here, which becomes its own; a section's new groove
-        // is made from its groove chip.
-        onNewGroove = if (reading.style == null) ({ isNewGroovePicked = true }) else null,
-        contentPadding = contentPadding,
-        titleAction = style?.name?.let { name ->
-            {
-                GrooveTitleActions(
-                    onRename = { naming = GrooveNaming(name, step = null) },
-                    onRemove = { session.remove(name) },
+        }
+        BackingEditedGroove(
+            session = session,
+            grooves = grooves,
+            reading = reading,
+            style = style,
+            grid = grid,
+            edits = edits,
+            isSongs = true,
+            // The row above names the groove, picked there.
+            title = null,
+            styleControls = { modifier, _ ->
+                GrooveResetControls(
+                    modifier = modifier,
+                    style = style,
+                    session = session,
+                    timeSignature = reading.timeSignature,
+                    grooves = grooves,
+                    subtitle = subtitle,
+                    edits = edits,
+                    actions = style?.name?.let { name ->
+                        {
+                            GrooveActions(
+                                onRename = { naming = GrooveNaming(name, step = null) },
+                                onRemove = { session.remove(name) },
+                            )
+                        }
+                    },
                 )
-            }
-        },
-        chipsNote = groovePlaysNoteOf(reading, style?.name, builtIns),
-    )
+            },
+            onNewGroove = null,
+            contentPadding = contentPadding,
+            areChipsShown = false,
+            chipsNote = groovePlaysNoteOf(reading, style?.name, builtIns, parts),
+        )
     }
 }
 
@@ -198,9 +225,9 @@ private data class GrooveNaming(val name: String, val step: Any?)
 private fun songTargetOf(reading: BackingDraftReading) =
     SongGrooveTarget(environments = emptyList(), sung = null, timeSignature = reading.timeSignature, isAutomatic = reading.style == null)
 
-/** The groove title's pencil, renaming it, and Remove, taking it out of the song (one undo step, as on its sheet). */
+/** The groove's pencil, renaming it, and Remove, taking it out of the song (one undo step, as on its sheet). */
 @Composable
-private fun GrooveTitleActions(onRename: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+private fun GrooveActions(onRename: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
     CampfireIconButton(
         icon = painterResource(Res.drawable.ic_edit),
         label = stringResource(Res.string.rename_groove),

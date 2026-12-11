@@ -831,6 +831,7 @@
     <string name="backing_track_locked">zde nelze upravit</string>
     <string name="backing_groove">Styl</string>
     <string name="backing_groove_for_part">Styl pro %1$s</string>
+    <string name="backing_grooves">Styly</string>
     <string name="backing_chart">Akordy</string>
     <string name="backing_view_visual">Vizuálně</string>
     <string name="backing_view_text">Text</string>
@@ -1980,6 +1981,7 @@
     <string name="backing_groove_saved">Styl uložen</string>
     <string name="edit_groove">Upravit styl</string>
     <string name="groove_starting_point">Výchozí bod</string>
+    <string name="groove_reset">Obnovit</string>
     <string name="groove_from_scratch">Od nuly</string>
     <string name="groove_of_section">Styl – %1$s</string>
     <string name="rename_groove">Přejmenovat styl</string>

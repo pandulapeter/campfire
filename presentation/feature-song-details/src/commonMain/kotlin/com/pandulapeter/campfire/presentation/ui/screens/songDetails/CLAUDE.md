@@ -197,8 +197,8 @@ style or a groove of the library. The sheets are `ui/songBacking`'s (`SongGroove
 - **Only the song's groove(s), over its own grids**, titled by the groove's name alone (no `*`, no starting point named;
   "Song's groove" on the automatic style), its pencil renaming it (`rename_groove`, a refused name saying it is taken):
   pinned, the workbench's transport (play and stop with the wait and the count-in, the click, Undo, and Redo of a history
-  of its own); scrolling, the groove part alone, with no heading of its own: the Starting point pill (a starting point
-  poured into the groove, From scratch emptying it, its name kept, one undo step, `BackingSession.pour`, tested; on the
+  of its own); scrolling, the groove part alone, with no heading of its own: the Reset pill (a starting point, from the Starting
+  point picker, poured into the groove, From scratch emptying it, its name kept, one undo step, `BackingSession.pour`, tested; on the
   automatic style it gives the song a groove) beside the swing, the chips of every groove the song holds of its meter,
   played or not (always shown), ending in New groove, the step grid, a track's sheet. A groove no section plays loops
   over the section the sheet was opened for. Remove, in the header (`SheetRemoveButton`, the sheet left open, as the

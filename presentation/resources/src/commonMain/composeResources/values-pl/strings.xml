@@ -826,6 +826,7 @@
     <string name="backing_track_locked">nie do edycji tutaj</string>
     <string name="backing_groove">Styl</string>
     <string name="backing_groove_for_part">Styl dla %1$s</string>
+    <string name="backing_grooves">Style</string>
     <string name="backing_chart">Akordy</string>
     <string name="backing_view_visual">Wizualnie</string>
     <string name="backing_view_text">Tekst</string>
@@ -1974,6 +1975,7 @@
     <string name="backing_groove_saved">Zapisano styl</string>
     <string name="edit_groove">Edytuj styl</string>
     <string name="groove_starting_point">Punkt wyjścia</string>
+    <string name="groove_reset">Resetuj</string>
     <string name="groove_from_scratch">Od zera</string>
     <string name="groove_of_section">Styl – %1$s</string>
     <string name="rename_groove">Zmień nazwę stylu</string>

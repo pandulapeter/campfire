@@ -793,6 +793,7 @@
     <string name="backing_track_locked">hier niet te bewerken</string>
     <string name="backing_groove">Stijl</string>
     <string name="backing_groove_for_part">Stijl voor %1$s</string>
+    <string name="backing_grooves">Stijlen</string>
     <string name="backing_chart">Akkoorden</string>
     <string name="backing_view_visual">Visueel</string>
     <string name="backing_view_text">Tekst</string>
@@ -1923,6 +1924,7 @@
     <string name="backing_groove_saved">Stijl opgeslagen</string>
     <string name="edit_groove">Stijl bewerken</string>
     <string name="groove_starting_point">Startpunt</string>
+    <string name="groove_reset">Herstellen</string>
     <string name="groove_from_scratch">Vanaf nul</string>
     <string name="groove_of_section">Stijl – %1$s</string>
     <string name="rename_groove">Stijl hernoemen</string>
