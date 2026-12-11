@@ -82,6 +82,9 @@ wrong or undo it".
 
 ## Kotlin Multiplatform rules
 
+- **A `commonMain` dependency must publish a wasmJs variant**: read its `.module` file (Maven Central, dl.google.com)
+  for `wasmJsApiElements-published` before adding it (Room published none, and a Ktorfit converter miscompiled on
+  Kotlin/Wasm whatever the toolchain). One only some platforms need goes into their source sets instead.
 - **`commonMain` stays JVM-free**: no `java.*`, no `KoinJavaComponent`, no JVM-only libraries. Use
   `kotlin.uuid.Uuid`, `androidx.compose.ui.text.intl.Locale`, `KoinPlatform.getKoin()` and
   `import kotlinx.coroutines.IO` for `Dispatchers.IO`.
@@ -189,7 +192,9 @@ wrong or undo it".
 - **No hardcoded user-facing strings in UI code** — `Text`, `contentDescription`, titles, labels, hints,
   dialog and notification text all come from `composeResources/values/strings.xml`.
 - Read them with `com.pandulapeter.campfire.presentation.localization.stringResource(Res.string.x)`.
-  **Never** the `org.jetbrains.compose.resources` overload: it ignores the in-app language.
+  **Never** the `org.jetbrains.compose.resources` overload: it ignores the in-app language. Each key is a generated
+  extension property, so the call site also imports it (`import com.pandulapeter.campfire.presentation.resources.x`,
+  as beside `Res`): without it every target says "Unresolved reference", and a clean build does not help.
 - **Every new or changed user-facing string is translated into every supported language in the same change.**
   The supported languages are the `values-*` folders beside `values/` in `composeResources` (list them, never
   assume): add a new key to each one's `strings.xml`, in the same commented group in each file, and when the

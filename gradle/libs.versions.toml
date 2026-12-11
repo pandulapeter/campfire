@@ -23,6 +23,9 @@ androidx-lifecycle = "2.11.0" # https://github.com/JetBrains/compose-multiplatfo
 androidx-navigation3 = "1.2.0" # https://github.com/JetBrains/compose-multiplatform-core/releases (org.jetbrains.androidx.navigation3)
 # Android only, over the one androidx-navigation3 brings: Google's NavDisplay follows a back gesture started mid-transition
 # (DeferredTransitionState). Must ask for no Compose newer than jetbrains-compose maps to on Android (alpha05 asks 1.14).
+# On every bump of androidx-navigation3 or jetbrains-compose, look for DeferredTransitionState in JetBrains' NavDisplay.kt:
+# once there, drop this entry and its forced dependency, MidTransitionBackHandler, isBackGestureFollowedMidTransition, and
+# their chrome/CLAUDE.md bullet, make PredictiveBackTest expect a finger followed mid-push, and check on an Android device.
 androidx-navigation3-android = "1.3.0-alpha04" # https://developer.android.com/jetpack/androidx/releases/navigation3
 androidx-profileinstaller = "1.4.1" # https://developer.android.com/jetpack/androidx/releases/profileinstaller
 androidx-test-junit = "1.3.0" # https://developer.android.com/jetpack/androidx/releases/test
@@ -38,11 +41,16 @@ google-playServicesAuth = "22.0.0" # https://developers.google.com/android/guide
 gradle = "9.5.3" # https://developer.android.com/studio/releases/gradle-plugin
 hyperether-localization = "2.0.1" # https://github.com/hyperether/compose-multiplatform-localize/releases
 jbr-api = "1.12.0" # https://github.com/JetBrains/JetBrainsRuntimeApi/releases
+# Bumped with jetbrains-compose-material3, androidx-lifecycle, and androidx-navigation3 (their .module files' requires on
+# foundation and runtime). On every bump, check whether LazyGridPrefetch.kt's flag still exists and the bug it avoids is
+# fixed, then drop it.
 jetbrains-compose = "1.13.0" # https://github.com/JetBrains/compose-multiplatform/releases
 jetbrains-compose-material3 = "1.13.0" # https://github.com/JetBrains/compose-multiplatform-core/releases (org.jetbrains.compose.material3)
 #noinspection UnusedVersionCatalogEntry
 jvmTarget = "21" # https://kotlinlang.org/docs/gradle.html
 koin = "4.2.2" # https://github.com/InsertKoinIO/koin/tags
+# Each release trusts only the exact Kotlin versions its release notes name, and warns on any other (it can break wasmJs
+# and Native klib serialization): bump it with every Kotlin bump.
 koin-compilerPlugin = "1.3.0-Beta1" # https://github.com/InsertKoinIO/koin-compiler-plugin/releases
 #noinspection GradleDependency,NewerVersionAvailable: koin-compilerPlugin has to name a Kotlin version before Kotlin moves to it
 kotlin = "2.5.0" # https://kotlinlang.org/docs/releases.html#release-details

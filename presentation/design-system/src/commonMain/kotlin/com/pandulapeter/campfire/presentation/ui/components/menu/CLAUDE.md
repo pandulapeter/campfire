@@ -20,7 +20,9 @@
 - **Every overflow button opens a dropdown**, touch included. Long press and right click (`ContextClick.kt`, which beats
   the row's clickable, since Android clickables answer a right click like a left), and Shift + F10 where it has the focus
   (the context menu key arrives as no `Key` on the desktop or the web), open the same dropdown from the row's button,
-  which is always there, since a gesture announces itself to nobody.
+  which is always there, since a gesture announces itself to nobody. Never branch an overflow button on
+  `isDesktopPlatform`: a new one goes through `ActionsMenu` with a width budget, and menus that belong together start
+  alike (Edit first, then assignments). The entries kept in the menu stay there: a clean UI beats a saved tap.
 - `OverflowMenu` counts open menus (for the desktop Escape handler outside the composition), and
   `OverflowMenuState.select` runs an entry once per opening: a `DropdownMenu` stays tappable during its exit, so a
   double tap on Export would export twice.

@@ -37,6 +37,12 @@ its packages keep theirs.
 - **A resized window moves nothing abruptly**: what a new width or height rearranges (a column count, chips wrapping
   onto another line, a tab row or chrome coming or going) travels or at least crossfades, never jumps
   (`components/PlacementAnimation.kt` for wrapping rows, `SettingsPage`'s sliding sections for columns).
+- **A whole-page rearrangement is staged** (a song preference switched behind the Preferences sheet): what leaves fades
+  out with the old layout held, everything glides by position (never size: `animateBounds` re-wraps chips at every
+  in-between size) on one spring, then what arrives fades in. Never a crossfade, nor every element at once.
+- **What scrolls runs edge to edge** under the navigation bar (not the keyboard: sheets pad above it outside their
+  scroll), its last item kept clear only by content padding inside the scroll, the bottom inset plus 16 dp; no padding
+  around it and no spacer after it. A gap above a list is its top content padding, so rows scroll under what is above.
 - **Content scrolled under a bar fades out** (`fadingTopEdge` / `fadingVerticalEdges` in `components/EdgeFade.kt`,
   `ListTopFade`); bars never gain elevation, shadow, or a divider.
 - **Every modal with a text input is a bottom sheet** (`TextFieldBottomSheet` over `CampfireBottomSheet`), the date

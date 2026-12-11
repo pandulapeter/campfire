@@ -36,6 +36,8 @@
 - **Interrupted transitions**: every entry reports `transition.isRunning` (`ReportNavigationTransition`); a back stack
   change during a running transition bumps `navigationGeneration` into the entry metadata so the new scene never equals
   the one it started from. Without it, Navigation 3 takes its "predictive back cancelled" path and gets stuck halfway.
+  Not on the pop that completes a predictive back gesture (`isPredictiveBackCompleted`): Nav3 finishes a gesture only
+  onto the scene it seeked to, and a bumped one starts a second animation that freezes children's `animateFloat`s.
 - Top level screens keep their scroll in the view model (`ScrollPosition`, `rememberRetainedLazyGridState` /
   `rememberRetainedScrollState`): Navigation 3 drops an entry's remembered state and tab selection rebuilds the stack.
 

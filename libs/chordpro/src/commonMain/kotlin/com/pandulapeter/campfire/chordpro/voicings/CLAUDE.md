@@ -15,7 +15,10 @@
   (a moved shape a new one would come before is filed under its chord). The search never goes past four frets and
   offers rootless shapes only after every one that keeps the root.
 - Each table ends in shapes picked from the search for the chords a chart names that it had none for (the rules in
-  `ChordVoicingTables`' KDoc); no player has reviewed them.
+  `ChordVoicingTables`' KDoc); no player has reviewed them. Nor the mandolin, banjo, and open-tuning tables, typed
+  without openly licensed data: treat a reported wrong shape as likely. Chorducate's library may not be scraped (its
+  terms), nor olvidalo's mandolin data used (it derives from starenka/chordata, which has no licence). Default shapes
+  should prefer open strings (the mandolin's Asus4 2 0 0 0 over 2 2 5 0), a low priority since players pick their own.
 - **Every chord a seven-note scale stacks has a table shape in every key and fretted tuning** (`ScaleChordsTest`): the
   scale sheet draws only the tables'.
 - A table is read on its first use (a `lazy`); `ChordVoicings.prepare` reads it ahead, off the main thread. The stored

@@ -61,7 +61,8 @@ and most dialogs open with a field focused.
   developer tools, and Y (redo) and F3 (the search's steps); the Backing screen's Text side, the same field, keeps
   the search's, the formatting's, and the redo's keys while it is typed into.
 - **Ctrl/Cmd + E**: prevented on song details outside read only mode and an import preview, where it opens the editor;
-  Chrome would focus its address bar.
+  Chrome would focus its address bar. The Claude in Chrome extension takes the key before the page does, and no page
+  can tell; few users have it and it can be moved, so the shortcut and its hint stay (never `NOT_WEB`).
 - **Ctrl/Cmd + V**: the `paste` event, not the key, since it carries the text with no permission asked; a paste into an
   editable target is left alone.
 - **Zoom** (song details only): Ctrl/Cmd + plus/minus/zero matched by `key` like the browser's zoom. Ctrl + wheel is

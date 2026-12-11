@@ -15,6 +15,9 @@ song lyrics and chords, with a metronome, a tuner, and chord diagrams. The app o
 tunes, zip archives, and other apps' songs and backups. Every module, `:presentation` source set, and package with
 something the code cannot say has its own `CLAUDE.md`; read the nearest one before changing code there.
 
+How Claude works with the owner (what to decide alone, how to verify, what never to propose again), loaded with this
+file: @.claude/working-style.md
+
 ## Privacy: what reaches the network
 
 Only these, all in `:data:source:remote:implementation`, the only module that makes a network call:

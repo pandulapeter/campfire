@@ -181,7 +181,8 @@ same-named helper scripts and committed into the wrong worktree:
    ```
 
    Never create another branch, merge, push, bump the version, or dispatch a workflow from a lane; landing is the
-   orchestrator's.
+   orchestrator's. No `/code-review` of each plan's commits, nor a step adding one: there are many, and the tokens
+   add up.
 7. After the last plan, with nothing uncommitted: `git rebase main` and `.githooks/verify --branch`; a failure is
    fixed in a commit of its own on top. Lane report: `NN: <hash> "<message>" — verified: <commands>; skipped manual:
    <what, why>`, then `Not done: NN — <why>`, then the `verify --branch` result.

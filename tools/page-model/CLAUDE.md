@@ -83,7 +83,16 @@ Two folders feed it, both named in `local.properties`:
   song told as such, and title and artist hits. Its `unsure` crop is the rule the app runs (`CropRule.kt`). The plain
   model's baseline is gate-plain-greek in `.runs/`; give each run its own `--out`.
 - **One training proves little**: seeds of one recipe differ by up to 0.02 F1 and tens of lost song lines; compare
-  two seeds or more (`--seed`).
+  the mean of two seeds or more (`--seed`), the spread beside the difference. If that is too slow, make training faster
+  first, and say before an overnight run what it can and cannot show.
+- **What matters, in order**: Ultimate Guitar (about nine in ten users; a change that regresses it never ships), then
+  Hungarian (the owner's priority: more Hungarian pages across sites, never a rule for one site), then the overall
+  held-out score, then unseen sites. A solution that works everywhere, never tuning for one site: a site a bug is
+  reported on is an example of a general weakness, so fix the recipe, features, or labels, not per-site weights or
+  rules.
+- **One GPU job at a time** on the owner's Mac (24 GB, shared with their IDE and other sessions' Gradle daemons): check
+  its memory (`footprint <pid>`) a minute in, cap a batch by its total lines rather than pages, and write a checkpoint
+  or partial results after every epoch so a crash loses little.
 - `PageCorpusTest` (`:domain:implementation`) shows what the shipped models do, held out only for pages added after
   it was trained, and fails only on loose sanity bounds.
 

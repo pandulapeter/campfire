@@ -13,7 +13,9 @@ The Koin application (`CampfireDependencyGraph.kt`), called by the four entry po
 shared module allowed to depend on `implementation` modules, so their list is written once.
 
 - Adding a Koin module means naming it in `CampfireDependencyGraph`; the compiler plugin validates the whole graph
-  here (so this module recompiles every build).
+  here (so this module recompiles every build). What a parameter resolves to shows in the generated `…ModuleKt.class`
+  (`javap -c -p` under `build/classes/kotlin/desktop/main`): `Scope.getAll` is a `List<T>` taken as every `T`, which
+  passes the check and arrives empty. The plugin's options are in its Gradle plugin's sources jar when its site fails.
 - `startCampfireDependencyGraph` starts Koin globally (not the `KoinApplication` composable: the graph belongs to the
   process, and `koinViewModel()` finds the global instance). It declares the `SyncRedirectScheme` it is given (Android's
   build type picks it; null is `campfire`), and Android passes `androidContext`, the other `@Provided` dependency.

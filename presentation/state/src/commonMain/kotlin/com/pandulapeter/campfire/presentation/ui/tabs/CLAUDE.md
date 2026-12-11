@@ -17,7 +17,9 @@ Tabs follow the instrument; how a tab is moved, and which staffs get a notice, i
   the guitar's.
 - Staff instrument: its selector, else the player's if string counts match, else bass (4–5) / guitar (6–8), unless its
   string names are another instrument's open strings (`A E C G` → ukulele).
-- Keyboard and violin hide tabs with a line saying so; Other shows them as written. **No switch** for any of it.
+- Keyboard and violin hide tabs with a line saying so; Other shows them as written. **No switch** for any of it, no
+  "show as written" toggle, and nothing a song says of its tuning (an import's `{meta: tuning}` is only kept) moves
+  its tabs: the owner's rulings, as the staff's string names are its tuning.
 - Details and PDF follow it; the editor's preview and field only rename strings in the reader's notation. The Tab
   button's staff is stored in standard notation on Save.
 - Sheet music's tab staves follow the same player (`abcTablature`): its strings and the capo the frets are counted

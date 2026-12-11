@@ -54,7 +54,7 @@ them to its draft and player); they live here so that an interactive editor of a
   quiet line and its button): a grid's chords some lyric parts have (`SungSuggestionRow`), Add backing to every section.
 - **Words**: here, in the Visual pane, and in their sheets a chart is made of bars, and a part is "played over the bars
   of" one, never "sung" (not every part is sung); "grid" is left to Text's Shortcuts, the reader, and the format. The
-  code and the format keep "sung over" (`x_campfire_over`).
+  code and the format keep "sung over" (`x_campfire_over`). No colour links a grid to its sections: text says which.
 - **A grid's title** (`sectionTitleOf`) is its label, else the song section holding it as the song names it (the first
   unlabelled grid there only, `gridTitlesOf`; a draft's grids have none), else "Section N": on its head, its sheet, the
   suggestion, the "Played over the bars of" note, and the sung-over sheet's rows (`SungChoice.title`; `name` is written) alike.

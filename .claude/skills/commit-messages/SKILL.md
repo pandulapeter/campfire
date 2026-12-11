@@ -13,8 +13,10 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   branch is created unless the user asks for one. A worktree has its own index and `build/`, so nothing in it waits on
   another session or builds another session's work.
 - **Commit often, unasked.** Commit each step once it compiles, without waiting for the user's hand check (subagents
-  too). Stage your paths, run `.githooks/verify` (the hook's checks and Gradle, queued two builds at a time across every
-  worktree, recording the staged tree), then `git commit -m "…"` naming no paths, which the hook then passes in seconds.
+  too). Stage your paths by name, never `git add -A` or `git add .` (the owner edits files such as notes while a
+  session runs, and one was once swept into a commit; `git status --short` first, and mention what you left), run
+  `.githooks/verify` (the hook's checks and Gradle, queued two builds at a time across every worktree, recording the
+  staged tree), then `git commit -m "…"` naming no paths, which the hook then passes in seconds.
 - **Land each commit right away**: `git rebase main` in the worktree, then `git -C <main checkout> merge --ff-only
   <branch>`; if `main` moved in between, rebase again. A merge the main checkout's own uncommitted files refuse is the
   user's to resolve: ask. Never push unless asked.
@@ -26,7 +28,10 @@ while the pre-commit hook builds, and each one's tests ran over the others' half
   rebases on `main`, and reports its branch; the parent lands it and removes the worktree and branch.
 - **Never touch another session's locks**: a `.git/index.lock` or a slot in `.git/gradle-slots` belongs to a running
   process (the queue takes over a dead one's slot itself).
-- **When the task is done**, `git worktree remove` the worktree and `git branch -d` its branch.
+- **When the task is done**, `git worktree remove` the worktree and `git branch -d` its branch, before the final report.
+  After subagent lanes, check each branch is an ancestor of `main` and its worktree holds nothing uncommitted, then
+  remove every worktree (`git worktree remove -f -f`: the harness keeps it locked while the agent's process lives),
+  delete its branch (`worktree-agent-*` too), and delete the empty folders left under `.claude/worktrees/`.
 
 # Campfire commit messages
 

@@ -21,7 +21,8 @@
   as the Transposition control names it; omitted where the song has no `{key}` or chords are off.
 - Lyrics-only mode drops tab, grid, and verbatim lines (comments inside a tab or grid too), and the info section's key,
   capo, tempo, and time line (the section where nothing else is). **A section left with no line keeps its heading**, the
-  singer's cue for an instrumental part; only one that is nothing but notation (ABC, LilyPond, SVG) goes whole.
+  singer's cue for an instrumental part, never flagged or "fixed" in a review; only one that is nothing but notation
+  (ABC, LilyPond, SVG) goes whole.
 - A comment's bracketed chords are transposed and colored, as in the editor.
 - **A hidden grid's lines are left out here** (`prepareForDisplay`), never from the song; a section of nothing else goes
   whole, its notes about the grid with it. A section sung over a grid carries its ordinal (`RenderSection.Lines.sung`,
