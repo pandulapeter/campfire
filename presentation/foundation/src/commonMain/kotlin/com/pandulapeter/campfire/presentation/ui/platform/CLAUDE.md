@@ -21,23 +21,16 @@ The `expect` declarations and the interfaces the platform shells provide.
 - `canAskForDonations` is false on Apple platforms: guideline 3.1.1 allows only in-app purchase.
 - The desktop actuals of these and `dynamicColorSchemePair` read `PlatformImpersonation` on every access:
   `tools/screenshots` sets it to draw other platforms; the desktop app never does.
-- `requestLibraryPersistence()` is asked once, when the view model is created (asked by the settings screen, its row
-  popped in mid transition). On the web it is `navigator.storage.persist()`, which stops eviction of the only copy of
-  the library; ask exactly once, since some browsers prompt the user.
+- `requestLibraryPersistence()` is asked once, when the view model is created, never by the settings screen (its row
+  popped in mid transition). On the web it is `navigator.storage.persist()`; some browsers prompt the user.
 
 ## Re-encoding a picture (`reencodePicture`)
 
-What `ui/pictures`' `PictureFitter` shrinks or converts with: decoded once, bounded by the target size (the 25 MP cap
-exists because Skia decodes whole), upright, sRGB where easy, no metadata (nor a photo's location, which `ui/pictures` cuts from
-the ones kept as they are), each attempt
-encoded from the decoded pixels; null, never a throw, on any failure. Android: `ImageDecoder` with `setTargetSize` from
-the header callback, software allocator; its header size and target share one space, and a bitmap that comes out turned
-has the attempts' sides swapped. iOS: ImageIO's thumbnail (`ThumbnailMaxPixelSize`, `WithTransform`), drawn per attempt
-into an sRGB bitmap, written by `CGImageDestination`. Desktop: `javax.imageio` with source subsampling, the EXIF
-orientation read by Skia's codec from the header and applied by hand, halving with bilinear filtering; what ImageIO
-cannot read (WebP) or reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) is Skia's whole
-decode up to 64 MP; HEIC fails (tested for real, `PictureReencoderTest`).
-Web: `createImageBitmap` and a canvas, outside the Wasm heap; HEIC only in Safari.
+What `ui/pictures`' `PictureFitter` shrinks or converts with; the contract and each platform's decoder are in the
+KDocs. The 25 MP cap (`ImageInfo.MAX_PIXELS`) exists because Skia decodes whole. Android: `ImageDecoder`'s header size
+and target share one space, and a bitmap that comes out turned has the attempts' sides swapped. Desktop: what ImageIO
+reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) goes to Skia too; HEIC fails
+(`PictureReencoderTest`). Web: outside the Wasm heap; HEIC only in Safari.
 
 ## Background work
 
@@ -47,21 +40,19 @@ Web: `createImageBitmap` and a canvas, outside the Wasm heap; HEIC only in Safar
 - The run started by leaving the app (`AppExitController.onAppPaused`) is handed over from the ON_PAUSE callback itself,
   not through state: turning the screen off pauses and stops with no frame between, and shells can only be told while in
   front.
-- `BackgroundNotificationScheduler` (both phone shells, sync and import, tested): progress throttled to one post per
-  interval; the keep-alive released only after a 2 s grace with no run, so a chained run (a download's unpacking) can
-  start in it.
+- `BackgroundNotificationScheduler` (both phone shells, sync and import): the keep-alive is released only after a 2 s
+  grace with no run, so a chained run (a download's unpacking) can start in it.
 - `ImportNotifier` hands the shells an import's words the same way (`ImportNotification`, resolved by
   `ui/ImportNotificationEffect.kt`); the shells watch `ImportWork` themselves and render the text with
-  `state/importing/ImportNotificationText.kt`. `ImportKeepAlive` (tested) is what the iOS shell asks for: only a
-  continued task's expiry interrupts the import; background time running out lets the app be suspended, import paused.
+  `state/importing/ImportNotificationText.kt`. `ImportKeepAlive` (iOS): only a continued task's expiry interrupts the
+  import; background time running out lets the app be suspended, import paused.
 - `BeatHaptics.kt`: web vibration only where `navigator.vibrate` can vibrate; on Android felt while composed, not only
   resumed. Every heard click is felt, at three strengths (`BeatTap`).
 
 ## Files, text, and the clipboard
 
-- `ShareInboxManifest` is the iOS share extension's `share.json` (`app/ios`), decoded here so the test runs on the
-  desktop: unknown fields ignored, a newer `version` left in the inbox, anything else null. Keep it in step with the
-  extension's Swift. A Safari page's `marks` (optional, so no new version) reach the import as `SharedTextPayload.marks`,
+- `ShareInboxManifest` is the iOS share extension's `share.json` (`app/ios`): keep it in step with the extension's
+  Swift. A newer `version` is left in the inbox. A Safari page's `marks` reach the import as `SharedTextPayload.marks`,
   decoded as `PageSnapshot` decodes the app's own page read's.
 - `saveFile` returns false for a dismissed dialog and throws for a failed write.
 - `shareText` exists only where `canShare`. `canShareFile` asks per kind of file, since a browser shares only its own
@@ -90,11 +81,9 @@ Web: `createImageBitmap` and a canvas, outside the Wasm heap; HEIC only in Safar
   is opened. The platform's `close` lets go of its stream once, also on a discard before the copy stops, so a blocked
   read ends. Android and the desktop copy an `InputStream` in `jvmSharedMain` (`copyInto`: a copy shorter than the size
   given is unreadable). Picture and attachment pickers (`receiver = null`) read whole, never staging.
-- **Attachments** are picked with `pickAttachment`: one file of any type, read within 50 MB (decimal,
+- **Attachments** are picked with `pickAttachment`: one file, read within 50 MB (decimal,
   `MAX_PICKED_ATTACHMENT_SIZE`, as the messages and file managers count) rather than the import's budget
-  (`pickedAttachment`: a type no song takes is handed back unread, one too large unread and `isTooLarge`, its size asked
-  first where the platform says it). Android's `OpenDocument` launcher of its own, whose orphaned result is let
-  go of; iOS's document picker for `UTTypeItem` (a copy, mapped, then deleted); the desktop's dialog; the web's input.
+  (`pickedAttachment`). Android's `OpenDocument` launcher of its own, whose orphaned result is let go of; iOS's document picker for `UTTypeItem` (a copy, mapped, then deleted); the desktop's dialog; the web's input.
 - **Opening a file** (`FileOpener`, `rememberFileOpener`): a song's attachment, copied into `exports/` under its shown
   name first (`ExportAttachmentUseCase`), so the opening app shows that name and never writes into the library; numbered
   (`_2`, `_3`…) where a copy of that name is there, since the app it went to may still have it open. Android:
@@ -104,8 +93,8 @@ Web: `createImageBitmap` and a canvas, outside the Wasm heap; HEIC only in Safar
   Look (`:app:ios`'s `IosFileOpener`, provided through `LocalIosFileOpener`), over the topmost presented controller, its
   share button the way to any other app. Desktop: `Desktop.open`, else `open` / `xdg-open` / `cmd /c start` (their exit
   code answers); the Mac App Store sandbox allows it, since Launch Services opens a file in the app's own container and
-  hands the opening app a sandbox extension. Web: a new tab on the OPFS `File`'s `blob:` address for what browsers show
-  (PDF, text, audio, video, pictures), a download for the rest or where the tab is refused.
+  hands the opening app a sandbox extension. Web: a new tab on the OPFS `File`'s `blob:` address, a download where the
+  browser shows no such type or the tab is refused.
 - `CompactKeyboardEffect` (Android only): while typing in a short window, hides the status bar of the window it is in
   (the dialog's own or the activity's), swipeable back, restoring what it found afterwards. A landscape keyboard leaves
   the smallest phone ~150dp, a third of which the status bar would take.
