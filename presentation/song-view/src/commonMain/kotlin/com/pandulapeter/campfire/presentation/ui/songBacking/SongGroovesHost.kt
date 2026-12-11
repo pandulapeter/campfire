@@ -25,10 +25,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_groove_for_part
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.edit_groove
@@ -55,7 +57,7 @@ import org.jetbrains.compose.resources.painterResource
  * is named on the section, written at once ([SongGrooveWrites.pick]), nothing copied. Each row's Edit groove opens the
  * groove sheet on it (a lyric section's first row, Grid's groove, the grid's), and New groove, always last, the
  * start-from picker ([SongBackingControls.startFrom]); both wait, disabled, for the built-ins, which the groove sheet reads
- * the song with. The song is named under the title ([subtitle]).
+ * the song with. The title names the part ([partNameOf]: "Groove for Verse 1"), the song under it ([subtitle]).
  */
 @Composable
 fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites, subtitle: String) {
@@ -64,9 +66,11 @@ fun SongGroovesHost(controls: SongBackingControls?, writes: SongGrooveWrites, su
     val automatic = stringResource(Res.string.backing_groove_automatic)
     val rows = remember(pick, builtIns, automatic) { songGrooveRowsOf(pick, builtIns.orEmpty(), automatic) }
     val isRead = builtIns != null
+    val partName = remember(pick) { partNameOf(pick) }
+    val title = partName?.let { textResource(Res.string.backing_groove_for_part, it) } ?: stringResource(Res.string.backing_groove)
     LaunchedEffect(pick) { println("Song grooves sheet opened: ${if (pick.place is BackingPlace.Sung) "lyric section" else "grid"}") }
     // Each choice closes the sheet, which clears its own pick once it has slid away, as for any other way it closes.
-    CampfireBottomSheet(title = stringResource(Res.string.backing_groove), subtitle = subtitle, onDismiss = { controls.pick = null }) { contentPadding ->
+    CampfireBottomSheet(title = title, subtitle = subtitle, onDismiss = { controls.pick = null }) { contentPadding ->
         CountAsOverlay()
         val sheet = this
         fun edit(groove: String?) = { controls.openGrooveSheet(SongGrooveOpening(pick, groove, start = null)).also { sheet.close() } }

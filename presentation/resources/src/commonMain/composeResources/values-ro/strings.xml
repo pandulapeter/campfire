@@ -834,6 +834,7 @@
     <string name="backing_hold">ținut</string>
     <string name="backing_track_locked">nu se poate edita aici</string>
     <string name="backing_groove">Stil</string>
+    <string name="backing_groove_for_part">Stil pentru %1$s</string>
     <string name="backing_chart">Acorduri</string>
     <string name="backing_view_visual">Vizual</string>
     <string name="backing_view_text">Text</string>

@@ -98,6 +98,12 @@ internal fun songGrooveTargetOf(pick: SongGroovePick) = SongGrooveTarget(
     isAutomatic = !pick.groove.isOwn && pick.groove.name == null,
 )
 
+/**
+ * The name of the part [pick] is for, which titles the sheet of its grooves: its heading's as the page shows it, else the
+ * label the text gives it (a grid's, or a lyric section's sung over a grid), or null where it has neither.
+ */
+internal fun partNameOf(pick: SongGroovePick): String? = pick.partName?.takeIf { it.isNotBlank() } ?: sectionLabelOf(pick)
+
 /** The label the section [pick] names shows, which a new groove made for it is named after, or null where it has none. */
 internal fun sectionLabelOf(pick: SongGroovePick): String? = sectionLabelOf(pick.text, pick.place)
 

@@ -45,7 +45,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * @param isPressedBySpace Whether Space presses the play chip of a place (`KeyShortcut.PLAY`), which its tooltip then names.
  * @param onPlayStop Plays the song from the first bar of the place it is handed, or stops it where its chip shows stop.
  * @param onGrooveSelected Opens the groove picker of the place a heading stands for, the pick written to each of its grids
- *   or into its directive; null where the file is not to be written (read only mode), which takes the groove chips away.
+ *   or into its directive, titled by the heading's name as the page shows it (null where it shows none); null where the
+ *   file is not to be written (read only mode), which takes the groove chips away.
  */
 @Stable
 class GridBacking(
@@ -58,7 +59,7 @@ class GridBacking(
     val grooveOf: (place: BackingPlace) -> SongGridGroove?,
     val isPressedBySpace: (place: BackingPlace) -> Boolean,
     val onPlayStop: (place: BackingPlace) -> Unit,
-    val onGrooveSelected: ((place: BackingPlace) -> Unit)?,
+    val onGrooveSelected: ((place: BackingPlace, name: String?) -> Unit)?,
 )
 
 /** The backing of the song drawn, see [GridBacking]. */

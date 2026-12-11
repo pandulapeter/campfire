@@ -825,6 +825,7 @@
     <string name="backing_hold">trzymane</string>
     <string name="backing_track_locked">nie do edycji tutaj</string>
     <string name="backing_groove">Styl</string>
+    <string name="backing_groove_for_part">Styl dla %1$s</string>
     <string name="backing_chart">Akordy</string>
     <string name="backing_view_visual">Wizualnie</string>
     <string name="backing_view_text">Tekst</string>

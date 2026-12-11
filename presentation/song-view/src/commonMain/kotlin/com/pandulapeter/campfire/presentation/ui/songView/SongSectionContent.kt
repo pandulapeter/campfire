@@ -240,6 +240,7 @@ private fun SectionHeading(
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
     val backingPlace = section.headedBackingPlace()
+    val wholeLabel = wholeSectionKind?.let { section.firstEnvironmentLabel ?: defaultLabels.labelOf(it, section.lines) }
     when {
         // A grid its backing plays is headed in read only mode too, its name alone, so that its play button has a place.
         header == null || !isHeaderShown -> if (wholeSectionKind != null && (toggle != null || backingPlace != null)) HeadingWithPartPicker(
@@ -248,10 +249,11 @@ private fun SectionHeading(
             style = style,
             headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
             backingPlace = backingPlace,
+            backingName = wholeLabel,
         ) {
             FoldToggleRow(
                 kind = wholeSectionKind,
-                label = section.firstEnvironmentLabel ?: defaultLabels.labelOf(wholeSectionKind, section.lines),
+                label = wholeLabel.orEmpty(),
                 toggle = toggle,
                 style = style,
                 chevronSize = chevronSize,
@@ -280,6 +282,7 @@ private fun SectionHeading(
             style = style,
             headingOverhang = HEADER_HORIZONTAL_PADDING,
             backingPlace = backingPlace,
+            backingName = header.takeIf { it != UNNAMED_SECTION_HEADER },
         ) {
             SectionHeaderPill(
                 header = header,
@@ -325,15 +328,17 @@ private fun SectionRun(
     val runModifier = if (!hasToggle || (foldedRuns == null && gridEnvironment == null)) {
         Modifier
     } else {
+        val runLabel = run.first().environmentLabel ?: defaultLabels.labelOf(kind, run)
         if (0 in shownSlots) HeadingWithPartPicker(
             picker = notations.partPickerOf(tune),
             style = headerStyle,
             headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
             backingPlace = gridEnvironment?.let { BackingPlace.Grids(listOf(it)) },
+            backingName = runLabel,
         ) {
             FoldToggleRow(
                 kind = kind,
-                label = run.first().environmentLabel ?: defaultLabels.labelOf(kind, run),
+                label = runLabel,
                 toggle = foldedRuns?.let { FoldToggle(isExpanded = it.isShownExpanded(runFoldKey), onToggled = { it.toggle(runFoldKey) }) },
                 style = headerStyle,
                 chevronSize = chevronSize,
@@ -445,7 +450,7 @@ private fun CardTitleRow(
         style = style,
         chevronSize = chevronSize,
         isChevronAtEnd = true,
-        afterHeader = { GridBackingControls(place = backingPlace, style = style) },
+        afterHeader = { GridBackingControls(place = backingPlace, style = style, name = header.takeIf { it != UNNAMED_SECTION_HEADER }) },
     )
 }
 

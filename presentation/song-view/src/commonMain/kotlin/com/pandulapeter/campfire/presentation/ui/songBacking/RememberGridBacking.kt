@@ -142,7 +142,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 }
             },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { place -> grids.pickOf(page.fileName, currentPage.text, place, currentPage.playback)?.let { controls.pick = it } }
+                { place, name -> grids.pickOf(page.fileName, currentPage.text, place, currentPage.playback, name)?.let { controls.pick = it } }
             } else {
                 null
             },

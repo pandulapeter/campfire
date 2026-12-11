@@ -65,12 +65,15 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param place What the heading plays ([headedBackingPlace]), the groove of a grid's first one named; null for a heading
  *   of nothing played, which shows nothing.
+ * @param name The heading's name as the page shows it, which titles the sheet its groove chip opens; null where it has
+ *   none to show.
  */
 @Composable
 internal fun GridBackingControls(
     modifier: Modifier = Modifier,
     place: BackingPlace?,
     style: TextStyle,
+    name: String? = null,
 ) {
     val backing = LocalGridBacking.current
     val groove = place?.let { backing?.grooveOf(it) }
@@ -99,7 +102,7 @@ internal fun GridBackingControls(
                 GrooveChip(
                     groove = shownGroove,
                     style = style,
-                    onClick = { onGrooveSelected?.invoke(shownPlace) },
+                    onClick = { onGrooveSelected?.invoke(shownPlace, name) },
                 )
             }
         }

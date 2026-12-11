@@ -792,6 +792,7 @@
     <string name="backing_hold">κρατημένο</string>
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
     <string name="backing_groove">Στιλ</string>
+    <string name="backing_groove_for_part">Στιλ για %1$s</string>
     <string name="backing_chart">Συγχορδίες</string>
     <string name="backing_view_visual">Οπτικά</string>
     <string name="backing_view_text">Κείμενο</string>

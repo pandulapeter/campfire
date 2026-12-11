@@ -792,6 +792,7 @@
     <string name="backing_hold">kitartva</string>
     <string name="backing_track_locked">itt nem szerkeszthető</string>
     <string name="backing_groove">Stílus</string>
+    <string name="backing_groove_for_part">Stílus ehhez: %1$s</string>
     <string name="backing_chart">Akkordok</string>
     <string name="backing_view_visual">Vizuális</string>
     <string name="backing_view_text">Szöveg</string>

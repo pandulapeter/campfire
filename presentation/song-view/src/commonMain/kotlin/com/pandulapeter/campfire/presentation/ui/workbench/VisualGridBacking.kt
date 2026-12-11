@@ -78,7 +78,7 @@ internal fun visualGridBackingOf(
                 state = playStateOf(place),
             )
         },
-        onGrooveSelected = opener?.let { { place -> it.openGrooves(place) } },
+        onGrooveSelected = opener?.let { { place, _ -> it.openGrooves(place) } },
     )
 }
 

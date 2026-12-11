@@ -831,6 +831,7 @@
     <string name="backing_hold">držané</string>
     <string name="backing_track_locked">tu sa nedá upraviť</string>
     <string name="backing_groove">Štýl</string>
+    <string name="backing_groove_for_part">Štýl pre %1$s</string>
     <string name="backing_chart">Akordy</string>
     <string name="backing_view_visual">Vizuálne</string>
     <string name="backing_view_text">Text</string>

@@ -51,7 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  * A sheet music heading ([heading]) with the picker of the part its score shows right after it, where there is one to
  * pick (see `NotationPartChoices`). It comes and goes with the player's instrument, so it travels in and out. A grid's
  * heading, or a lyric section's sung over a grid, has its backing's controls there instead ([GridBackingControls], for
- * [backingPlace]).
+ * [backingPlace], its groove's sheet titled by [backingName]).
  *
  * [headingOverhang] is how far [heading] is drawn out of its place towards the start (a pill or a fold row reaching into
  * the column's padding, by an offset that leaves its layout where it was): what follows it is drawn moved by as much,
@@ -64,6 +64,7 @@ internal fun HeadingWithPartPicker(
     style: TextStyle,
     headingOverhang: Dp,
     backingPlace: BackingPlace? = null,
+    backingName: String? = null,
     heading: @Composable () -> Unit,
 ) = Row(
     modifier = modifier,
@@ -85,6 +86,7 @@ internal fun HeadingWithPartPicker(
         modifier = Modifier.offset(x = -headingOverhang),
         place = backingPlace,
         style = style,
+        name = backingName,
     )
 }
 
