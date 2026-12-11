@@ -411,6 +411,8 @@ try {
         await tap(/^Title$/);
         await type('Typed Song');
         await tap(/^Create$/);
+        // The editor opens on Visual; the line is typed into the text.
+        await tap(/^Text$/);
         // The text field's middle is below the template's last line, where a press puts the cursor at the end of the
         // text. A wide window shows the editor beside the song's details, so the field is no more than its left half.
         await tap(/^\{title: Typed Song\}$/);

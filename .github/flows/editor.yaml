@@ -26,6 +26,10 @@ appId: com.pandulapeter.campfire
 - extendedWaitUntil:
     visible: "Save"
     timeout: 30000
+# The editor opens on Visual; the line is typed into the text.
+- tapOn: "Text"
+- waitForAnimationToEnd:
+    timeout: 10000
 # Below the template's last line, where a tap puts the cursor at the end of the text.
 - tapOn:
     point: "50%,85%"
