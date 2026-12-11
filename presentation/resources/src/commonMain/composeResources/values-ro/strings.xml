@@ -883,6 +883,7 @@
     <string name="backing_section_name_reserved">„none” înseamnă fără acompaniament, așa că alege alt nume.</string>
     <string name="backing_section_name_title">Numele secțiunii</string>
     <string name="backing_section_other_name">Altul…</string>
+    <string name="backing_section_rename">Redenumește</string>
     <string name="backing_section_times">De câte ori se cântă</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Repetările acestei secțiuni sunt scrise în măsurile ei și rămân așa.</string>

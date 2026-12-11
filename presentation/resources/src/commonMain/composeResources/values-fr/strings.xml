@@ -842,6 +842,7 @@
     <string name="backing_section_name_reserved">« none » signifie sans accompagnement, choisissez donc un autre nom.</string>
     <string name="backing_section_name_title">Nom de la section</string>
     <string name="backing_section_other_name">Autre…</string>
+    <string name="backing_section_rename">Renommer</string>
     <string name="backing_section_times">Nombre de fois jouée</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Les reprises de cette section sont écrites dans ses mesures et restent telles quelles.</string>

@@ -78,7 +78,8 @@ workbench's `VisualSongHost`.
   over a grid is followed by its lines alone: the grid's bars, written elsewhere (a hidden grid's lit and filling under
   it), never pull the page to them; a grid is followed only where it plays at its own place (`ChordLane.isFollowedAt`).
 - **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written as
-  the environment with no label so the song view names it in the reader's language, and Other), Repeat for a chorus, Add
+  the environment with no label so the song view names it in the reader's language, Other, and Rename, opening the
+  picker on its name as it reads, every part keeping what it plays), Repeat for a chorus, Add
   section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding chords,
   its own kind first), and what plays under it (`ui/chart`'s `SungSectionContent`); for every part Duplicate, Move up,
   Move down, and Remove in the header while another part is left. A recall or any other part gets those four only. A

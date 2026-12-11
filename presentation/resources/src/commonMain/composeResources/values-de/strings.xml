@@ -839,6 +839,7 @@
     <string name="backing_section_name_reserved">„none“ bedeutet keine Begleitung, wähle also einen anderen Namen.</string>
     <string name="backing_section_name_title">Name des Abschnitts</string>
     <string name="backing_section_other_name">Anderer…</string>
+    <string name="backing_section_rename">Umbenennen</string>
     <string name="backing_section_times">Wie oft gespielt</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Die Wiederholungen dieses Abschnitts stehen in seinen Takten und bleiben, wie sie sind.</string>

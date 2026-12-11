@@ -882,6 +882,7 @@
     <string name="backing_section_name_reserved">המילה “none” פירושה ללא ליווי, ולכן בחרו שם אחר.</string>
     <string name="backing_section_name_title">שם הקטע</string>
     <string name="backing_section_other_name">אחר…</string>
+    <string name="backing_section_rename">שינוי שם</string>
     <string name="backing_section_times">מספר הפעמים שמתנגן</string>
     <string name="backing_section_times_automatic">אוטו׳ (%1$d)</string>
     <string name="backing_section_repeats_written">החזרות של הקטע הזה כתובות בתיבות שלו ונשארות כפי שהן.</string>

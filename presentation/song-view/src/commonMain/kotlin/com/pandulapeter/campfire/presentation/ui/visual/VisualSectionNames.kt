@@ -26,17 +26,23 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_title
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
+import com.pandulapeter.campfire.presentation.resources.backing_section_rename
+import com.pandulapeter.campfire.presentation.resources.ic_rename
+import com.pandulapeter.campfire.presentation.ui.chart.SectionAction
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKindChips
 import com.pandulapeter.campfire.presentation.ui.sections.SectionPickerSheet
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
+import com.pandulapeter.campfire.presentation.ui.sections.sectionKindOf
 
 /**
  * A section's name on its Visual sheet, as a grid's is picked: the kinds as chips, the one it is written as marked, then
- * Other, showing its own label, which opens the shared picker. A kind picked makes it that environment with no label of
- * its own (`{start_of_chorus}`), so the song view names it in the reader's language; a name typed is its label, in the
- * kind picked with it, else the one it is, else a verse ([onRenamed]).
+ * Other, showing its own label, which opens the shared picker, and Rename under them, opening it on the name as the
+ * section reads (its label, else its kind's name). A kind picked makes it that environment with no label of its own
+ * (`{start_of_chorus}`), so the song view names it in the reader's language, and so does the picked kind's own name
+ * typed (Rename confirmed as it opened); any other name typed is its label, in the kind picked with it, else the one it
+ * is, else a verse ([onRenamed]).
  */
 @Composable
 internal fun VisualSectionNames(
@@ -45,15 +51,19 @@ internal fun VisualSectionNames(
 ) {
     val names = sectionKindNames()
     val kind = kindOf(block)
-    var isNaming by rememberSaveable { mutableStateOf(false) }
-    if (isNaming) {
+    // The name the picker opens on, null while it is closed: Other asks for a name of the player's own, Rename changes this one.
+    var naming by rememberSaveable { mutableStateOf<String?>(null) }
+    naming?.let { name ->
         SectionPickerSheet(
             title = stringResource(Res.string.backing_section_name_title),
             kind = kind,
-            name = block.label.orEmpty(),
+            name = name,
             isNameFocused = true,
-            onPicked = { picked, name -> onRenamed(picked?.environment ?: block.environment ?: SectionKind.VERSE.environment, name) },
-            onDismiss = { isNaming = false },
+            onPicked = { picked, typed ->
+                val label = typed?.takeUnless { picked != null && sectionKindOf(it, names) == picked }
+                onRenamed(picked?.environment ?: block.environment ?: SectionKind.VERSE.environment, label)
+            },
+            onDismiss = { naming = null },
         )
     }
     SectionKindChips(
@@ -66,11 +76,17 @@ internal fun VisualSectionNames(
         SelectableChip(
             isSelected = other != null,
             role = Role.RadioButton,
-            onClick = { isNaming = true },
+            onClick = { naming = block.label.orEmpty() },
         ) { contentColor ->
             Text(text = other ?: stringResource(Res.string.backing_section_other_name), style = MaterialTheme.typography.labelLarge, color = contentColor)
         }
     }
+    SectionAction(
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        icon = Res.drawable.ic_rename,
+        label = Res.string.backing_section_rename,
+        onClick = { naming = block.label ?: kind?.let(names::get).orEmpty() },
+    )
 }
 
 /** The kind [block] is written as: its environment's, else a Campfire 3 heading's type's. */

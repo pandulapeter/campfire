@@ -843,6 +843,7 @@
     <string name="backing_section_name_reserved">“none” means no backing, so pick another name.</string>
     <string name="backing_section_name_title">Section name</string>
     <string name="backing_section_other_name">Other…</string>
+    <string name="backing_section_rename">Rename</string>
     <string name="backing_section_times">Times played</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">This section’s repeats are written in its bars, and stay as they are.</string>

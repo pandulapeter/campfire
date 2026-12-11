@@ -839,6 +839,7 @@
     <string name="backing_section_name_reserved">“none” betekent geen begeleiding, dus kies een andere naam.</string>
     <string name="backing_section_name_title">Naam van de sectie</string>
     <string name="backing_section_other_name">Andere…</string>
+    <string name="backing_section_rename">Hernoemen</string>
     <string name="backing_section_times">Aantal keer gespeeld</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">De herhalingen van deze sectie staan in haar maten en blijven zoals ze zijn.</string>

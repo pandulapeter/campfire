@@ -26,7 +26,8 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
 - **A section's sheet** (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`'
   `SectionKindChips`), the kind's name written as the label in the reader's language, since a label is the player's
   words, and Other, the shared picker (`SectionPickerSheet`, which refuses the reserved `none`) on a name of the
-  player's own. **A grid has no kind**: its label is the name where one is typed, else the kind's, and a kind is read
+  player's own; Rename under them opens it on the label as it reads, and every part keeps playing what it did
+  (`:libs:chordpro`'s `withPlaysKept`). **A grid has no kind**: its label is the name where one is typed, else the kind's, and a kind is read
   back from a label that is a kind's name, localized or English (`sectionKindOf`); Show in the song (a song only); its
   **Tempo and time signature** (`SectionTimingControls`: the song's `TempoStepper`, highlighted while the tempo is its
   own, its reset going back to the one in force before it, and a pill opening the shared `TimeSignaturePicker`, a pick

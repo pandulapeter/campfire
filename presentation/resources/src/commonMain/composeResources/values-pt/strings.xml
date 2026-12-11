@@ -840,6 +840,7 @@
     <string name="backing_section_name_reserved">“none” significa sem base, por isso escolha outro nome.</string>
     <string name="backing_section_name_title">Nome da parte</string>
     <string name="backing_section_other_name">Outro…</string>
+    <string name="backing_section_rename">Renomear</string>
     <string name="backing_section_times">Vezes tocada</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">As repetições desta parte estão escritas nos seus compassos e ficam como estão.</string>

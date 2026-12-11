@@ -839,6 +839,7 @@
     <string name="backing_section_name_reserved">Το «none» σημαίνει χωρίς συνοδεία, οπότε επιλέξτε άλλο όνομα.</string>
     <string name="backing_section_name_title">Όνομα ενότητας</string>
     <string name="backing_section_other_name">Άλλο…</string>
+    <string name="backing_section_rename">Μετονομασία</string>
     <string name="backing_section_times">Φορές που παίζεται</string>
     <string name="backing_section_times_automatic">Αυτόμ. (%1$d)</string>
     <string name="backing_section_repeats_written">Οι επαναλήψεις αυτής της ενότητας είναι γραμμένες στα μέτρα της και μένουν όπως είναι.</string>

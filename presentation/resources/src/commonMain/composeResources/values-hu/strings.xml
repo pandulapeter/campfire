@@ -839,6 +839,7 @@
     <string name="backing_section_name_reserved">A „none” azt jelenti, hogy nincs kíséret, ezért válassz másik nevet.</string>
     <string name="backing_section_name_title">A rész neve</string>
     <string name="backing_section_other_name">Egyéb…</string>
+    <string name="backing_section_rename">Átnevezés</string>
     <string name="backing_section_times">Ennyiszer szól</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Ennek a résznek az ismétlései az ütemeiben vannak leírva, és úgy maradnak.</string>

@@ -839,6 +839,7 @@
     <string name="backing_section_name_reserved">«none» significa nessuna base, quindi scegli un altro nome.</string>
     <string name="backing_section_name_title">Nome della sezione</string>
     <string name="backing_section_other_name">Altro…</string>
+    <string name="backing_section_rename">Rinomina</string>
     <string name="backing_section_times">Volte suonata</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Le ripetizioni di questa sezione sono scritte nelle sue battute e restano come sono.</string>

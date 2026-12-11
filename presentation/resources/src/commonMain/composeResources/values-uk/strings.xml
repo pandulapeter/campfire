@@ -883,6 +883,7 @@
     <string name="backing_section_name_reserved">«none» означає без акомпанементу, тож оберіть іншу назву.</string>
     <string name="backing_section_name_title">Назва частини</string>
     <string name="backing_section_other_name">Інша…</string>
+    <string name="backing_section_rename">Перейменувати</string>
     <string name="backing_section_times">Скільки разів звучить</string>
     <string name="backing_section_times_automatic">Авто (%1$d)</string>
     <string name="backing_section_repeats_written">Повтори цієї частини записані в її тактах і лишаються як є.</string>

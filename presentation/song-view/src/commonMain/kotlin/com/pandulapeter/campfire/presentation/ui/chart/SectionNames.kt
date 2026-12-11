@@ -24,6 +24,8 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_title
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
+import com.pandulapeter.campfire.presentation.resources.backing_section_rename
+import com.pandulapeter.campfire.presentation.resources.ic_rename
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKindChips
 import com.pandulapeter.campfire.presentation.ui.sections.SectionPickerSheet
@@ -33,8 +35,9 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionLabelOf
 
 /**
  * The section kinds as chips, the one its label names marked ([sectionKindOf]), then Other, showing a label of the
- * player's own, which opens the shared picker ([SectionPickerSheet]) on the name. A grid has no kind of its own, so a kind
- * picked writes its name as the label, and a name typed is the label alone ([sectionLabelOf]).
+ * player's own, which opens the shared picker ([SectionPickerSheet]) on the name, and Rename under them, opening it on the
+ * label as it reads, so that a name is changed rather than typed anew. A grid has no kind of its own, so a kind picked
+ * writes its name as the label, and a name typed is the label alone ([sectionLabelOf]).
  */
 @Composable
 internal fun SectionNames(
@@ -43,15 +46,16 @@ internal fun SectionNames(
 ) {
     val names = sectionKindNames()
     val kind = sectionKindOf(label, names)
-    var isNaming by rememberSaveable { mutableStateOf(false) }
-    if (isNaming) {
+    // The name the picker opens on, null while it is closed: Other asks for a name of the player's own, Rename changes this one.
+    var naming by rememberSaveable { mutableStateOf<String?>(null) }
+    naming?.let { name ->
         SectionPickerSheet(
             title = stringResource(Res.string.backing_section_name_title),
             kind = kind,
-            name = if (kind == null) label.orEmpty() else "",
+            name = name,
             isNameFocused = true,
-            onPicked = { picked, name -> onLabelChanged(sectionLabelOf(picked, name, names)) },
-            onDismiss = { isNaming = false },
+            onPicked = { picked, typed -> onLabelChanged(sectionLabelOf(picked, typed, names)) },
+            onDismiss = { naming = null },
         )
     }
     SectionKindChips(
@@ -64,9 +68,15 @@ internal fun SectionNames(
         SelectableChip(
             isSelected = other != null,
             role = Role.RadioButton,
-            onClick = { isNaming = true },
+            onClick = { naming = other.orEmpty() },
         ) { contentColor ->
             Text(text = other ?: stringResource(Res.string.backing_section_other_name), style = MaterialTheme.typography.labelLarge, color = contentColor)
         }
     }
+    SectionAction(
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        icon = Res.drawable.ic_rename,
+        label = Res.string.backing_section_rename,
+        onClick = { naming = label.orEmpty() },
+    )
 }

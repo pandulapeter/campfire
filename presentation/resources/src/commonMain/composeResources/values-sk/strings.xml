@@ -880,6 +880,7 @@
     <string name="backing_section_name_reserved">„none“ znamená bez sprievodu, zvoľte preto iný názov.</string>
     <string name="backing_section_name_title">Názov časti</string>
     <string name="backing_section_other_name">Iný…</string>
+    <string name="backing_section_rename">Premenovať</string>
     <string name="backing_section_times">Koľkokrát zaznie</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Opakovania tejto časti sú zapísané v jej taktoch a zostávajú, ako sú.</string>

@@ -874,6 +874,7 @@
     <string name="backing_section_name_reserved">„none” oznacza brak podkładu, więc wybierz inną nazwę.</string>
     <string name="backing_section_name_title">Nazwa sekcji</string>
     <string name="backing_section_other_name">Inna…</string>
+    <string name="backing_section_rename">Zmień nazwę</string>
     <string name="backing_section_times">Ile razy grana</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Powtórzenia tej sekcji są zapisane w jej taktach i zostają bez zmian.</string>
