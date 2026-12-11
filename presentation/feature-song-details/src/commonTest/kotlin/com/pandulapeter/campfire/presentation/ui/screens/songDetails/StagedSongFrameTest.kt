@@ -27,6 +27,7 @@ class StagedSongFrameTest {
     private val everything = SongLook(
         shouldShowChords = true,
         hasChordDiagrams = true,
+        hasScaleSuggestions = true,
         showsDegrees = true,
         chordSpelling = UserPreferences.ChordSpelling(accidentals = UserPreferences.Accidentals.ORIGINAL, notation = Notation.STANDARD),
         shouldNumberSections = false,
@@ -91,6 +92,10 @@ class StagedSongFrameTest {
     fun `an instrument card without diagrams is no diagrams`() {
         assertFalse(lookWith(ChordDiagrams(tuning = null)).hasChordDiagrams)
     }
+
+    @Test
+    fun `switching scale suggestions off takes nothing off the page`() =
+        assertTrue(leavingPartsOf(everything, everything.copy(hasScaleSuggestions = false)).isEmpty)
 
     @Test
     fun `switching something on takes nothing away`() {

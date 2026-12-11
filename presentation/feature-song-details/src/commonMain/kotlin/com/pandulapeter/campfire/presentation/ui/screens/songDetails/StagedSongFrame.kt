@@ -50,6 +50,11 @@ internal data class SongLook(
      * shapes, take away even where the dock keeps an instrument card.
      */
     val hasChordDiagrams: Boolean,
+    /**
+     * Whether scale suggestions show, which song details draws in its dock, not on the page: nothing of the page leaves
+     * with them ([leavingPartsOf]), but their row coming or going is staged with the rest so that the dock glides to it.
+     */
+    val hasScaleSuggestions: Boolean,
     val showsDegrees: Boolean,
     val chordSpelling: UserPreferences.ChordSpelling,
     val shouldNumberSections: Boolean,
@@ -67,6 +72,7 @@ internal fun songLookOf(
 ) = SongLook(
     shouldShowChords = shouldShowChords,
     hasChordDiagrams = frame.chordDiagrams?.tuning != null,
+    hasScaleSuggestions = frame.scaleSuggestions != null,
     showsDegrees = showsDegrees,
     chordSpelling = chordSpelling,
     shouldNumberSections = shouldNumberSections,
