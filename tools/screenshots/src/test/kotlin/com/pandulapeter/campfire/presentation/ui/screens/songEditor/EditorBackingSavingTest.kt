@@ -17,14 +17,15 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
-import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
@@ -48,7 +49,8 @@ import kotlin.test.assertTrue
  * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Chart from chords at the head
  * of its chart, never opened by itself, one
  * section per sung section shown in the song, or one hidden grid per chord sequence, which only Save writes into the
- * file; Save as new keeps a groove of it; and the menu offers no New groove, which would replace the song's.
+ * file; the groove sheet's Save groove as new… keeps a groove of it; and nothing is pinned over the pane, no menu
+ * among it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorBackingSavingTest {
@@ -110,29 +112,30 @@ internal class EditorBackingSavingTest {
     }
 
     @Test
-    fun `Save as new keeps the style a song names as a groove and leaves the song as it was`() = runAppTest(
+    fun `the groove sheet’s Save as new keeps the style a song names as a groove and leaves the song as it was`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray()),
     ) {
         openEditBacking()
-        tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
-        tap(hasText(string(Res.string.backing_save_as_new)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        // The Groove part's pill, the first of the song's grooves named on the pane.
+        onAllNodes(hasText(STYLE) and hasClickAction() and !inSheet).onFirst().performClick()
+        val saveAsNew = hasContentDescription(string(Res.string.backing_save_as_new)) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveAsNew).fetchSemanticsNodes().isNotEmpty() }
+        tap(saveAsNew)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasSetTextAction() and inSheet).performTextReplacement(GROOVE)
-        tap(hasText(string(Res.string.save)) and hasClickAction() and inSheet)
+        onAllNodes(hasSetTextAction() and inSheet).onLast().performTextReplacement(GROOVE)
+        onAllNodes(hasText(string(Res.string.save)) and hasClickAction() and inSheet).onLast().performClick()
         waitForLibrary { grooveFiles().any { "label=\"$GROOVE\"" in it.readText() } }
         assertTrue(grooveFiles().all { "{x_campfire_track" in it.readText() }, "The groove keeps no track.")
         assertEquals(WITH_GRID, songFile().readText())
     }
 
     @Test
-    fun `the Visual menu offers no New groove on a song`() = runAppTest(libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray())) {
+    fun `the Visual pane has no menu of its own over a song`() = runAppTest(libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray())) {
         openEditBacking()
-        tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
-        val saveAsNew = hasText(string(Res.string.backing_save_as_new)) and hasAnyAncestor(isPopup())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveAsNew).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
         assertTrue(
-            onAllNodes(hasText(string(Res.string.backing_new_groove)) and hasAnyAncestor(isPopup())).fetchSemanticsNodes().isEmpty(),
-            "The song editor's menu offered New groove, which replaces the song's groove.",
+            onAllNodes(hasContentDescription(string(Res.string.backing_actions))).fetchSemanticsNodes().isEmpty(),
+            "The Visual pane showed the Backing screen's menu.",
         )
     }
 
@@ -164,6 +167,7 @@ internal class EditorBackingSavingTest {
         const val TITLE = "Campfire chart backing test"
         const val SONG_PATH = "songs/campfire_tests-editor_backing_saving.cho"
         const val GROOVE = "Campfire song groove"
+        const val STYLE = "Boom-chuck"
         val CHORDS_ONLY = """
             {title: $TITLE}
             {artist: Campfire Tests}

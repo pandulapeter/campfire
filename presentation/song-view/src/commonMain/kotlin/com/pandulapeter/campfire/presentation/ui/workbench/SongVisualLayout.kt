@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -34,18 +35,17 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.PaddingBesidePanel
 import com.pandulapeter.campfire.presentation.ui.components.SlidingSidePanel
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
-import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
-import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
- * A song's Visual page: the [transport] pinned at the top (where [isBackingShown]), over the song's [page], whose [head]
- * (its grooves; told whether it is the panel's) scrolls at its top. In a wide window ([WindowSize.EXPANDED]) with the backing shown the head is a
- * side panel's instead, at the end edge ([SlidingSidePanel], about a third of the window, [songPanelWidthOf], with its
- * own scroll), the transport's play staying at the window's top end over it, and the song beside it from the top, right
- * under the editor's control row, its sections' drag scrolling the song alone. Crossing the width travels in stages
- * ([SongPanelMotion]). With the backing hidden there is no panel, and nothing heads the song.
+ * A song's Visual page: the song's [page], whose [head] (its grooves; told whether it is the panel's) scrolls at its top,
+ * right under the editor's control row, nothing pinned over it, and where [isBackingShown] the [playButton] at the
+ * bottom end of the song's own column ([BackingPlayFab]), the page's bottom given [BACKING_PLAY_FAB_ROOM] more. In a wide
+ * window ([WindowSize.EXPANDED]) with the backing shown the head is a side panel's instead, at the end edge
+ * ([SlidingSidePanel], about a third of the window, [songPanelWidthOf], with its own scroll, from the top too), and the
+ * song beside it, its sections' drag scrolling the song alone. Crossing the width travels in stages ([SongPanelMotion]).
+ * With the backing hidden there is no panel, and nothing heads the song.
  *
  * @param page The song's page, laid out with the padding it is handed (its end inset what the panel leaves of it) and
  *   the head to draw at its top, which draws nothing once the head is the panel's.
@@ -55,9 +55,9 @@ internal fun SongVisualLayout(
     modifier: Modifier,
     isBackingShown: Boolean,
     contentPadding: PaddingValues,
-    transport: @Composable () -> Unit,
     head: @Composable (contentPadding: PaddingValues, isPanel: Boolean) -> Unit,
     page: @Composable (contentPadding: PaddingValues, head: @Composable () -> Unit) -> Unit,
+    playButton: @Composable BoxScope.(contentPadding: PaddingValues) -> Unit,
 ) = Box(modifier = modifier.fillMaxSize()) {
     // In the interface's dp, as the window size classes are counted (ProvideInterfaceScale), not the window's own.
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
@@ -65,40 +65,40 @@ internal fun SongVisualLayout(
     val endInset = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
     val fullWidth = songPanelWidthOf(windowWidth) + endInset
     val currentFullWidth by rememberUpdatedState(fullWidth)
-    val transportHeight = if (isBackingShown) NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE else 0.dp
     val pagePadding = remember(contentPadding, motion) { PaddingBesidePanel(contentPadding) { currentFullWidth * motion.glide.value } }
+    val songPadding = remember(pagePadding, isBackingShown) {
+        if (isBackingShown) pagePadding.only(start = true, top = true, end = true, bottom = true, extraBottom = BACKING_PLAY_FAB_ROOM) else pagePadding
+    }
     val glide = motion.glide.value
     Row(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.weight(1f).fillMaxHeight().topInset { transportHeight * (1f - motion.glide.value) }) {
-            page(pagePadding) {
+        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            page(songPadding) {
                 if (glide < 1f) {
                     Box(modifier = Modifier.shownOfItsHeight { 1f - motion.glide.value }.graphicsLayer { alpha = motion.headAlpha.value }) {
                         head(pagePadding.only(start = true, end = true), false)
                     }
                 }
             }
+            if (isBackingShown) playButton(pagePadding)
         }
         if (glide > 0f) SongSidePanel(
             width = fullWidth * glide,
             fullWidth = fullWidth,
-            topInset = transportHeight,
             contentPadding = contentPadding,
             alpha = { motion.panelAlpha.value },
             head = head,
         )
     }
-    if (isBackingShown) transport()
 }
 
 /**
- * The side panel of [SongVisualLayout]: the head under the transport's room, scrolling on its own, its end inset and the
- * window's bottom one its own padding, fading in and out by [alpha] as it arrives and leaves.
+ * The side panel of [SongVisualLayout]: the head, scrolling on its own, its end inset and the window's bottom one its own
+ * padding, fading in and out by [alpha] as it arrives and leaves.
  */
 @Composable
 private fun SongSidePanel(
     width: Dp,
     fullWidth: Dp,
-    topInset: Dp,
     contentPadding: PaddingValues,
     alpha: () -> Float,
     head: @Composable (contentPadding: PaddingValues, isPanel: Boolean) -> Unit,
@@ -106,7 +106,6 @@ private fun SongSidePanel(
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
-            .padding(top = topInset)
             .weight(1f)
             .fillMaxWidth()
             .graphicsLayer { this.alpha = alpha() }

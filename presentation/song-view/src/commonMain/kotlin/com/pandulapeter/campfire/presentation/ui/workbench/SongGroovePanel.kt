@@ -59,6 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.isGrooveNameFree
 import com.pandulapeter.campfire.presentation.ui.backing.renameSongGroove
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.chart.EditPencil
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveStartSheet
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
 import com.pandulapeter.campfire.presentation.ui.songBacking.songGrooveTargetOf
@@ -74,9 +75,10 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.sectionLabelOf
  * A song's grooves edited in a wide window's side panel on the song editor's Visual pane, in place of song details'
  * groove sheet: under the Grooves heading the row of the song's grooves the narrow page heads the song with
  * ([SongGroovesRow]), here picking the one the panel edits (the song's at first) and ending in New groove; under it the
- * same groove editor as the sheet's ([BackingEditedGroove]: [GrooveResetControls] with the groove's Rename and Remove
- * beside the swing, which parts play it, each a link to the part ([groovePlaysNoteOf]), and the step grid) on the pane's
- * own [session], so that every edit is one undo step of the editor's, heard from the next beat on the pane's transport.
+ * same groove editor as the sheet's ([BackingEditedGroove]: [GrooveResetControls] with the groove's Rename, Save groove
+ * as new… (a library groove kept of it, as Ctrl / Cmd + Shift + S does while the pane is shown), and Remove beside the
+ * swing, which parts play it, each a link to the part ([groovePlaysNoteOf]), and the step grid) on the pane's own
+ * [session], so that every edit is one undo step of the editor's, heard from the next beat.
  *
  * The groove shown is also the one a part's groove chip opened, or the one a row of its sheet edits, the sheet closing
  * ([LocalSongGrooveOpener]'s `editGroovesInPlace`): no groove sheet opens while the panel is there. A groove made for a
@@ -227,6 +229,7 @@ private fun SongEditedGroove(
                 {
                     GrooveActions(
                         onRename = { onRename(name) },
+                        onSaveAsNew = { grooves.saveAsNew(from = session) },
                         onRemove = { session.remove(name) },
                     )
                 }
@@ -268,10 +271,14 @@ private data class GrooveNaming(val name: String, val step: Any?)
 private fun songTargetOf(reading: BackingDraftReading) =
     SongGrooveTarget(environments = emptyList(), sung = null, timeSignature = reading.timeSignature, isAutomatic = reading.style == null)
 
-/** The groove's pencil, renaming it, and Remove, taking it out of the song (one undo step, as on its sheet). */
+/**
+ * The groove's pencil, renaming it, Save groove as new…, and Remove, taking it out of the song (one undo step, as on its
+ * sheet).
+ */
 @Composable
-private fun GrooveActions(onRename: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+private fun GrooveActions(onRename: () -> Unit, onSaveAsNew: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
     EditPencil(label = stringResource(Res.string.rename_groove), onClick = onRename)
+    SaveGrooveAsNewButton(onClick = onSaveAsNew, shortcut = KeyShortcut.SAVE_AS_NEW, iconModifier = Modifier.size(18.dp))
     SheetRemoveButton(onRemove = onRemove, close = {}, iconModifier = Modifier.size(18.dp))
 }
 

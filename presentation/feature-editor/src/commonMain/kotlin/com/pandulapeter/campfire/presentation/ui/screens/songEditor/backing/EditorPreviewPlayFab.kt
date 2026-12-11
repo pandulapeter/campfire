@@ -10,31 +10,26 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
-import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
-import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
-import com.pandulapeter.campfire.presentation.ui.workbench.BackingPlayStopButton
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingPlayFab
 
 /**
- * The song editor's Preview's play and stop, where the Visual pane's transport has it (the window's top end), so that
- * switching panes moves nothing: the song's backing from its first bar as song details plays it (the Preview's section
- * chips lighting as it plays), or the pane's own where no section starts it; while anything plays, wherever it was
- * started, its stop. Space presses it while the Preview is shown (`SongSpaceBackings.editorPreview`).
+ * The song editor's Preview's play and stop ([BackingPlayFab], the Visual pane's too): the song's backing from its first
+ * bar as song details plays it (the Preview's section chips lighting as it plays), or the pane's own where no section
+ * starts it; while anything plays, wherever it was started, its stop. Space presses it while the Preview is shown and
+ * nothing is typed (`SongSpaceBackings.editorPreview`).
  */
 @Composable
-internal fun EditorPreviewTransport(
+internal fun EditorPreviewPlayFab(
     modifier: Modifier = Modifier,
     backing: EditorBacking,
     contentPadding: PaddingValues,
@@ -63,13 +58,11 @@ internal fun EditorPreviewTransport(
         backing.controller.songSpaceBackings.editorPreview = playStop
         onDispose { if (backing.controller.songSpaceBackings.editorPreview === playStop) backing.controller.songSpaceBackings.editorPreview = null }
     }
-    BackingPlayStopButton(
-        modifier = modifier.padding(
-            top = NEW_ITEM_BUTTON_TOP_INSET,
-            end = contentPadding.calculateEndPadding(LocalLayoutDirection.current) + NEW_ITEM_BUTTON_END_INSET,
-        ),
+    BackingPlayFab(
+        modifier = modifier,
         playState = playState,
         onPlayStop = playStop,
         shortcut = KeyShortcut.PLAY,
+        contentPadding = contentPadding,
     )
 }

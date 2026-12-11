@@ -69,6 +69,8 @@ import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -225,6 +227,7 @@ internal fun LoadedSongEditor(
                     canRevert = hasUnsavedChanges && hasSavedText && !isSaving,
                     onRevert = { dialogHost.showDialog(DialogType.RevertChanges) },
                     onOpenChordProReference = { urlOpener(CHORDPRO_REFERENCE_URL) },
+                    onOpenPreferences = if (isBackingShown) ({ dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) }) else null,
                 )
             },
             bottomContent = {
@@ -308,7 +311,6 @@ internal fun LoadedSongEditor(
                     backing = backing,
                     text = text,
                     userPreferences = userPreferencesFlow,
-                    dialogHost = dialogHost,
                     contentPadding = contentPadding,
                     isBackingShown = isBackingShown,
                     onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },

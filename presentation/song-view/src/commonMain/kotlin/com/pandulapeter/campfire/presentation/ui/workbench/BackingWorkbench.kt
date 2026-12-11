@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.boundsInWindow
@@ -54,8 +55,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. Pinned at
- * the top, the choice of Visual, one page of two parts, the groove (its step grid) over the chart (the tempo, the key,
- * and the sections), or Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the
+ * the top of the Backing screen, the choice of Visual, one page of two parts, the groove (its step grid) over the chart
+ * (the tempo, the key, and the sections), or Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the
  * click, and the [menu] on the search pill's spot (handed the Text side's editing while Text is shown, for its Find,
  * Find and replace, and Shortcuts entries), and play and stop (on the New button's spot, as the Metronome's). The
  * style and the time signature head the groove ([BackingGroovePart]), scrolling with the page; Text has no need of them,
@@ -64,10 +65,11 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The tempo is the [tempoPart]'s, given the reading of the text (the Backing screen's alone). On a song ([isSong]) the
  * page is Visual alone, headed by its grooves (its key, capo, tempo, and time signature being the About the song sheet's,
- * which the song editor's title opens, so that the page edits none of them a second time), and its pill has no Undo or
- * Redo, the editor's text and history being the song editor's own; the chart has no key (the
- * editor's stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song only) the page is
- * the chart alone, the song edited as it is drawn: no transport, no groove or tempo, and nothing of the chart's backing.
+ * which the song editor's title opens, so that the page edits none of them a second time), with nothing pinned over it
+ * and no [menu] given, its play and stop a floating button at the song's bottom end ([VisualPlayFab]): the editor's bar
+ * has its text's history and Save, and the groove's own Save as new… is the groove sheet's and the side panel's. The chart has no key (the editor's
+ * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
+ * only) the page is the chart alone, the song edited as it is drawn: no groove or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Chart from chords); the Backing screen has none.
  * A song's grooves are edited in the groove sheet song details opens ([SongGroovePart]), or in a wide window's side
  * panel ([SongGroovePanel]).
@@ -83,7 +85,7 @@ fun BackingWorkbench(
     isSong: Boolean,
     isBackingShown: Boolean,
     tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
-    menu: @Composable (textEditing: BackingTextEditing?) -> Unit,
+    menu: @Composable (textEditing: BackingTextEditing?) -> Unit = {},
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
 ) {
@@ -123,7 +125,6 @@ fun BackingWorkbench(
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
             contentPadding = contentPadding.only(start = true, end = true),
-            isHistoryShown = !isSong,
             menu = { menu(textEditing) },
             viewToggle = viewToggle,
         )
@@ -157,12 +158,12 @@ fun BackingWorkbench(
                 modifier = outer,
                 isBackingShown = isBackingShown,
                 contentPadding = contentPadding,
-                transport = { transport {} },
                 // Without the backing there is no panel, and the page has no head.
                 head = { padding, isPanel ->
                     if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, padding)
                 },
                 page = visualPage,
+                playButton = { padding -> VisualPlayFab(modifier = Modifier.align(Alignment.BottomEnd), session = session, contentPadding = padding) },
             )
         }
     } else {

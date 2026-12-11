@@ -31,7 +31,7 @@ internal fun SongDetailsGrooveSheets(controls: SongBackingControls?, holders: So
     val fileName = controls?.pick?.fileName ?: controls?.startFrom?.fileName ?: controls?.grooveSheet?.pick?.fileName
     val subtitle = songs.firstOrNull { it.fileName == fileName }?.let { songLabel(it) }.orEmpty()
     val writes = remember(holders.songSectionGrooves, holders.songTextStore) { SongFileGrooveWrites(holders.songSectionGrooves, holders.songTextStore) }
-    SongGrooveSheets(controls, holders.backingGrooves, writes, holders.metronomeController, subtitle)
+    SongGrooveSheets(controls, holders.backingGrooves, writes, holders.metronomeController, subtitle, canSaveAsNew = false)
 }
 
 /** The song's file, written by [sectionGrooves] under the song write lock, as every song write is. */

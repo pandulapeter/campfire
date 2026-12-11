@@ -32,9 +32,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorPreviewTransport
-import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
-import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorPreviewPlayFab
+import com.pandulapeter.campfire.presentation.ui.workbench.BACKING_PLAY_FAB_ROOM
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
@@ -84,8 +83,8 @@ import kotlinx.coroutines.withContext
  * @param scrollState Where the preview is scrolled to, hoisted so that it survives the pane being composed again.
  * @param backing The editor's backing, where the Backing tracks are on: the preview then plays the song from each section's
  *   heading and picks its grooves as song details does ([rememberEditorGridBacking]), the sheets of those grooves hosted
- *   here while the preview is the pane shown ([EditorGrooveSheets]), and it has the Visual pane's play and stop at the
- *   top end ([EditorPreviewTransport]).
+ *   here while the preview is the pane shown ([EditorGrooveSheets]), and it has the Visual pane's play and stop at its
+ *   bottom end ([EditorPreviewPlayFab]), the song's last lines kept clear of it.
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @Composable
@@ -161,8 +160,7 @@ internal fun SongPreview(
     LaunchedEffect(text, imageLoader) {
         snapshotFlow { text.value }.debounce(PREVIEW_DELAY_MILLIS).collectLatest { imageLoader.loadSizesOf(listOf(it)) }
     }
-    // Under the play and stop pinned at the top end, where the Visual pane's transport has it.
-    val topPadding = if (backing != null) NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE else 8.dp
+    val topPadding = 8.dp
     // The keyboard only ever covers the lower part of the preview, which the scroll room below the last line lets the
     // user scroll past, so it decides that room and not the columns: the height the sections are laid out against is
     // the pane's less the resting inset, and the preview keeps its columns while the keyboard comes and goes.
@@ -184,7 +182,7 @@ internal fun SongPreview(
                         .fadingOverNavigationBar(scrollState, MaterialTheme.colorScheme.background, bottomInset = restingBottomInset)
                         .bounceVerticalScroll(scrollState)
                         .padding(start = startPadding, end = endPadding, top = topPadding)
-                        .padding(contentPadding.only(bottom = true, extraBottom = 32.dp)),
+                        .padding(contentPadding.only(bottom = true, extraBottom = if (backing != null) BACKING_PLAY_FAB_ROOM else 32.dp)),
                     model = preview.second,
                     availableWidth = maxWidth - startPadding - endPadding,
                     availableHeight = maxHeight - topPadding - restingBottomPadding,
@@ -194,7 +192,7 @@ internal fun SongPreview(
                     chordDiagrams = remember { ChordDiagrams(tuning = ChordTuning.GUITAR, showsDefinitionsOnly = true, notation = notation.toChordNotation()) },
                 )
             }
-            backing?.let { EditorPreviewTransport(modifier = Modifier.align(Alignment.TopEnd), backing = it, contentPadding = contentPadding) }
+            backing?.let { EditorPreviewPlayFab(modifier = Modifier.align(Alignment.BottomEnd), backing = it, contentPadding = contentPadding) }
         }
     }
 }

@@ -42,6 +42,7 @@ fun SongGrooveSheetHost(
     writes: SongGrooveWrites,
     controller: MetronomeController,
     subtitle: String,
+    canSaveAsNew: Boolean,
 ) {
     val opening = controls?.grooveSheet ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
@@ -86,6 +87,7 @@ fun SongGrooveSheetHost(
         grooves = grooves,
         controller = controller,
         subtitle = subtitle,
+        canSaveAsNew = canSaveAsNew,
         onDismiss = { controls.grooveSheet = null },
     )
 }

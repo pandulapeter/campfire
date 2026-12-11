@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.presentation.resources.ic_refresh
 import com.pandulapeter.campfire.presentation.resources.ic_open_in_new
 import com.pandulapeter.campfire.presentation.resources.ic_prettify
 import com.pandulapeter.campfire.presentation.resources.ic_search
+import com.pandulapeter.campfire.presentation.resources.ic_tune
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
@@ -35,9 +37,11 @@ import org.jetbrains.compose.resources.painterResource
  * the song details screen uses: first Find and Find and replace, the two that come out of the menu as buttons of their
  * own where the bar has the room for them (as wide as the caller lets the menu be, see [editorMenuMaxWidth]), then the
  * About the song sheet over the text being typed — in every pane, so that the song's details are a tap away also while
- * the preview's card that edits them is out of sight — then prettifying, the revert and the ChordPro reference, the one place that explains every directive the Shortcuts write (a `{define}` above all,
- * which is not something to guess the shape of). Those stay in the menu however much room the bar has
- * ([ActionsMenuItem.isAlwaysInMenu]), since throwing away everything typed since the last save is not something to end
+ * the preview's card that edits them is out of sight — then prettifying, the ChordPro reference, the one place that
+ * explains every directive the Shortcuts write (a `{define}` above all, which is not something to guess the shape of),
+ * the Preferences where the backing tracks are on ([onOpenPreferences], opened on the Backing page: its count-in and
+ * mixer are what the Visual pane and the Preview play by), and the revert. Those stay in the menu however much room the
+ * bar has ([ActionsMenuItem.isAlwaysInMenu]), since throwing away everything typed since the last save is not something to end
  * up in by mistapping the button next to Save.
  */
 @Composable
@@ -51,11 +55,12 @@ internal fun EditorMenu(
     canRevert: Boolean,
     onRevert: () -> Unit,
     onOpenChordProReference: () -> Unit,
+    onOpenPreferences: (() -> Unit)?,
 ) = ActionsMenu(
     modifier = modifier,
     // Save always stands before it.
     isAfterButton = true,
-    items = listOf(
+    items = listOfNotNull(
         ActionsMenuItem(
             title = stringResource(Res.string.song_editor_find),
             icon = painterResource(Res.drawable.ic_search),
@@ -87,6 +92,14 @@ internal fun EditorMenu(
             isAlwaysInMenu = true,
             onClick = onOpenChordProReference,
         ),
+        onOpenPreferences?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.settings_preferences),
+                icon = painterResource(Res.drawable.ic_tune),
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
         ActionsMenuItem(
             title = stringResource(Res.string.song_editor_revert),
             icon = painterResource(Res.drawable.ic_refresh),

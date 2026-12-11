@@ -11,10 +11,12 @@
 
 The Backing screen's workbench (`BackingWorkbench`) and its parts: the step grid and its tracks, the tempo, and the
 chart part wiring `ui/chart`'s controls to a draft and the player. Kept here rather than in `ui/screens/backing` so
-that the song editor's Visual pane shows them too (`isSong`: no Text view and no Undo or Redo of its own, the
-editor's being the text's, and no key pill, the editor's own stepper above the pane being the song's key; no groove
+that the song editor's Visual pane shows them too (`isSong`: no Text view and nothing pinned, neither the transport
+nor its pill and menu, play and stop a floating button at the song column's bottom end, `VisualPlayFab` over
+`BackingPlayFab`, the editor's bar holding the text's history; no key pill, the editor's own stepper above the pane
+being the song's key; no groove
 part or step grid either, a song's grooves being edited in song details' sheets, `SongGroovePart`, below;
-`isBackingShown` false, the Backing tracks switched off: the chart part alone, no transport, groove, tempo, or Chart
+`isBackingShown` false, the Backing tracks switched off: the chart part alone, no groove, tempo, or Chart
 heading over the song's words, and nothing lit; with them on, the Chart heading only once the song holds a grid); the
 screens' own rules are in `ui/screens/backing/CLAUDE.md` and `ui/screens/songEditor/CLAUDE.md`. The Text view is the
 song editor's field, Shortcuts rows, and search (`ui/chordProField`, `ui/chordProToolbar`, `ui/chordProSearch`) over the
@@ -38,15 +40,16 @@ going to the field holding it, so a header line or a groove lands where it belon
 - **A song's groove is edited in one way on every screen**: the song editor's Visual pane opens song details' sheets
   (`ui/songBacking`'s `SongGrooveSheets`, through `LocalSongGrooveOpener`, the editor's) rather than editing a groove on
   the page. The key, capo, tempo, and time signature are the About the song sheet's Song defaults (the editor's title
-  opens it), so the page has no Tempo part or time signature pill of its own. Under the transport, always shown whole
+  opens it), so the page has no Tempo part or time signature pill of its own. At the page's top, always shown whole
   (nothing folds), the Grooves part (`SongGroovePart`): a row of the song's grooves scrolling sideways
   (`SongGroovesRow`), each by its full name in the chip the parts' heads name a groove by (`songView`'s
   `GrooveNameChip`; the song's first, "Song's groove · Automatic" where it names none), opening the groove sheet on it, then New
   groove. From `WindowSize.EXPANDED`, with the backing shown, the Grooves part is a pinned side panel's at the end edge
-  (`SongGroovePanel`; `SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) under
-  the transport: the same row, a radio group here, the groove the panel edits filled in the accent (the song's at
+  (`SongGroovePanel`; `SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) from
+  the top: the same row, a radio group here, the groove the panel edits filled in the accent (the song's at
   first), the others outlined as the heads' chips are, and under it the groove sheet's editor on the pane's own session (`BackingEditedGroove`, no chips of its
-  own): Reset, the swing, the groove's Rename and Remove in one wrapping row, which parts play it, each a link to the
+  own): Reset, the swing, the groove's Rename, Save groove as new… (`SaveGrooveAsNewButton`, as in the editor's groove
+  sheet's header, `SongGrooveSheet`'s `canSaveAsNew`), and Remove in one wrapping row, which parts play it, each a link to the
   part as the heads' notes are (`groovePlaysNoteOf`: named as the page heads them, the section holding an unlabelled
   grid, a part played over a grid by its own title, each once; one `PartJumps` for the panel and the song), and the
   step grid. The automatic style picked has no editor (`SongAutomaticGroove`): it says the song has no groove of its

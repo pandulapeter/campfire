@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
  * How a song's head (its card and groove) travels between the top of the song and the side panel of a wide window
  * ([SongVisualLayout]), staged rather than crossfaded: what leaves fades out where it stands ([headAlpha] in the song,
  * [panelAlpha] in the panel), then everything glides by position on one spring ([glide], 0 with no panel, 1 with it:
- * the panel growing in from the end edge, the head's room in the song closing and the song rising into the transport's),
+ * the panel growing in from the end edge, the head's room in the song closing),
  * then what arrives fades in. Starts where it already is, so that a window opened wide draws its panel on its first frame.
  */
 @Stable
@@ -63,17 +63,6 @@ internal fun rememberSongPanelMotion(isPanel: Boolean): SongPanelMotion {
 internal fun Modifier.shownOfItsHeight(shown: () -> Float) = clipToBounds().layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     layout(placeable.width, (placeable.height * shown().coerceIn(0f, 1f)).roundToInt()) { placeable.place(0, 0) }
-}
-
-/**
- * Lays this out [inset] lower, the room above it given up as the inset shrinks (read as it lays out): the song rising
- * into the transport's row as the transport becomes the panel's.
- */
-internal fun Modifier.topInset(inset: () -> Dp) = layout { measurable, constraints ->
-    val top = inset().coerceAtLeast(0.dp).roundToPx()
-    val maxHeight = if (constraints.hasBoundedHeight) (constraints.maxHeight - top).coerceAtLeast(0) else constraints.maxHeight
-    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = maxHeight))
-    layout(placeable.width, placeable.height + top) { placeable.place(0, top) }
 }
 
 /**

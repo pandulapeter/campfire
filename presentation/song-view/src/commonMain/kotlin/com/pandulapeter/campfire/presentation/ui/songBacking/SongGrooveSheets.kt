@@ -17,6 +17,9 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
  * The sheets of a section's groove, the same on song details and in the song editor: the song's grooves
  * ([SongGroovesHost]), the start-from picker of a new one ([SongGrooveStartHost]), and the groove sheet either opens
  * ([SongGrooveSheetHost]), each naming the song under its title ([subtitle]) and reading and writing it through [writes].
+ *
+ * @param canSaveAsNew Whether the groove sheet keeps its groove as a library groove too (the song editor's), whose
+ *   questions the caller hosts (`GrooveSavingHost`).
  */
 @Composable
 fun SongGrooveSheets(
@@ -25,8 +28,9 @@ fun SongGrooveSheets(
     writes: SongGrooveWrites,
     controller: MetronomeController,
     subtitle: String,
+    canSaveAsNew: Boolean,
 ) {
     SongGroovesHost(controls, writes, subtitle)
     SongGrooveStartHost(controls, grooves, subtitle)
-    SongGrooveSheetHost(controls, grooves, writes, controller, subtitle)
+    SongGrooveSheetHost(controls, grooves, writes, controller, subtitle, canSaveAsNew)
 }

@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
  * every Visual edit is; only Save writes the file. Nothing is written while the app is paused: the field, the editor's
  * draft, is what is kept, and the sheet writes into it as it closes.
  *
- * @param isHeard Whether the Visual pane is shown, so that its transport hears a write from the next beat; the Preview's
+ * @param isHeard Whether the Visual pane is shown, so that its backing hears a write from the next beat; the Preview's
  * player is song details' and plays the file as it was started.
  */
 internal class EditorGrooveWrites(

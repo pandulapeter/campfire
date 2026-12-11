@@ -36,20 +36,19 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabC
 
 /**
  * The Metronome tab's play button, drawn the same, so that a tab swap carries it over as that button; its mark also shows
- * the wait for the first beat and the count-in ([BackingPlayMark]). The Backing screen's and the song editor's Visual
- * transport end in it, M said as its key; the song editor's Preview has it at the same spot ([shortcut] Space there).
+ * the wait for the first beat and the count-in ([BackingPlayMark]). The Backing screen's transport ends in it, M said as
+ * its key; the song editor's panes have a floating one instead ([BackingPlayFab]).
  */
 @Composable
 fun BackingPlayStopButton(
     modifier: Modifier = Modifier,
     playState: BackingPlayState,
     onPlayStop: () -> Unit,
-    shortcut: KeyShortcut = KeyShortcut.METRONOME,
 ) {
     val shownState = playState.withStopPreviewed()
     val isPlaying = shownState.isStoppable
     val label = stringResource(if (isPlaying) Res.string.metronome_stop else Res.string.metronome_start)
-    CampfireTooltip(modifier = modifier, label = label, shortcut = shortcut) {
+    CampfireTooltip(modifier = modifier, label = label, shortcut = KeyShortcut.METRONOME) {
         val colors = IconButtonDefaults.filledIconButtonColors()
         val chrome = rememberSharedTabChrome(
             element = TabChromeElement.NEW_BUTTON,

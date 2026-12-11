@@ -33,20 +33,13 @@ import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords
 import com.pandulapeter.campfire.presentation.resources.chart_from_chords_suggestion
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
-import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
-import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
-import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
 import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
-import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
 import com.pandulapeter.campfire.presentation.ui.workbench.ChartFromChordsSheet
-import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -54,15 +47,15 @@ import kotlinx.coroutines.flow.first
 /**
  * The editor's Visual pane: the Backing screen's Visual page (the grooves and the chart, `ui/workbench`), on the
  * field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
- * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Its menu
- * holds Save groove as new… (the groove edited kept as a library groove) and the Preferences; the song itself is
- * saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it through the controller while it is shown,
- * and the backing stops as it is left. A line typed into hands the focus back to the editor's
- * ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
+ * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Nothing
+ * is pinned over it: each part's head plays the song from there, and the groove sheet and the side panel keep a groove
+ * as a library groove; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
+ * through the controller while it is shown, and the backing stops as it is left. A line typed into hands the focus
+ * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
  *
- * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no transport,
- * groove, or menu, nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
+ * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no groove,
+ * nothing of the chart's backing, no Chart from chords offered, and no keys handed to the controller, so
  * nothing can play; the song's own sections, chords, and lines are edited as ever.
  */
 @Composable
@@ -71,7 +64,6 @@ internal fun EditorBackingPage(
     backing: EditorBacking,
     text: State<String>,
     userPreferences: StateFlow<UserPreferences?>,
-    dialogHost: DialogHost,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
     onEditOnText: (line: Int) -> Unit,
@@ -84,7 +76,7 @@ internal fun EditorBackingPage(
     LaunchedEffect(backing) {
         snapshotFlow { text.value }.collect(backing::follow)
     }
-    if (isBackingShown) BackingHosts(backing = backing, grooves = grooves, controller = controller, userPreferences = userPreferences)
+    if (isBackingShown) BackingHosts(backing = backing, controller = controller, userPreferences = userPreferences)
     val editOnText = remember(session, text, onEditOnText) {
         { line: Int -> onEditOnText(fieldLineOf(draft = session.draft.current.orEmpty(), field = text.value, line = line)) }
     }
@@ -103,17 +95,6 @@ internal fun EditorBackingPage(
             isSong = true,
             isBackingShown = isBackingShown,
             tempoPart = null,
-            menu = {
-                BackingMenu(
-                    onSave = null,
-                    isSaveEnabled = false,
-                    onSaveAsNew = { grooves.saveAsNew(from = session) },
-                    onSaveAsSong = null,
-                    onNewGroove = null,
-                    onStartOver = null,
-                    onPreferencesClicked = { dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
-                )
-            },
             contentPadding = contentPadding,
             chartLead = { if (isBackingShown) ChartFromChordsOffer(backing = backing) },
         )
@@ -121,13 +102,12 @@ internal fun EditorBackingPage(
 }
 
 /**
- * What only the backing needs: the controller's keys, the player stopped as the pane is left, Save groove as new's sheet, the
- * sheets of the song's grooves ([EditorGrooveSheets]), and Chart from chords' sheet, which writes a backing grid, while the offer's button has it open.
+ * What only the backing needs: the controller's keys, the player stopped as the pane is left, the sheets of the song's
+ * grooves and of saving one ([EditorGrooveSheets]), and Chart from chords' sheet, which writes a backing grid, while the offer's button has it open.
  */
 @Composable
 private fun BackingHosts(
     backing: EditorBacking,
-    grooves: BackingGrooves,
     controller: MetronomeController,
     userPreferences: StateFlow<UserPreferences?>,
 ) {
@@ -139,7 +119,6 @@ private fun BackingHosts(
             if (session.player.isPlaying.value) session.player.stop()
         }
     }
-    GrooveSavingHost(grooves = grooves)
     EditorGrooveSheets(backing = backing)
     ChartFromChordsHost(backing = backing, userPreferences = userPreferences)
 }

@@ -40,8 +40,8 @@ internal fun rememberClickBeat(controller: MetronomeController, isClickSounding:
 }
 
 /**
- * The pinned transport: the [viewToggle], then the pill of Undo and Redo (where [isHistoryShown]), the click, and the
- * [menu], and play and stop: the workbench's, and song details' groove sheet's, which has neither a toggle nor a menu.
+ * The pinned transport: the [viewToggle], then the pill of Undo, Redo, the click, and the [menu], and play and stop: the
+ * Backing screen's, and song details' groove sheet's, which has neither a toggle nor a menu.
  */
 @Composable
 internal fun BackingTopControls(
@@ -50,7 +50,6 @@ internal fun BackingTopControls(
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
     contentPadding: PaddingValues,
-    isHistoryShown: Boolean,
     menu: @Composable () -> Unit,
     viewToggle: @Composable () -> Unit,
 ) {
@@ -66,7 +65,7 @@ internal fun BackingTopControls(
         clickBeat = clickBeat,
         canUndo = canUndo,
         canRedo = canRedo,
-        onUndo = if (isHistoryShown) ({ session.undo() }) else null,
+        onUndo = { session.undo() },
         onRedo = { session.redo() },
         onClickToggled = session.player::toggleClick,
         onPlayStop = session::toggle,

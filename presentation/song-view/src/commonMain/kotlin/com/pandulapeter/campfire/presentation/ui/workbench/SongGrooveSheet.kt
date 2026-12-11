@@ -51,7 +51,9 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
  * song, titled by the groove's name alone (a song's groove has no saved version to differ from, so there is no `*`; the automatic style, which
  * has none, is the song's groove), which a press renames wherever the song names it ([GrooveNameSheet],
  * [SongGrooveEditing.rename]), the song named under it ([subtitle]), Remove in its header taking the groove out of the song
- * ([BackingSession.remove], one undo step; not offered for the automatic style). Pinned under its header, the workbench's transport
+ * ([BackingSession.remove], one undo step; not offered for the automatic style), and where [canSaveAsNew] (the song
+ * editor's) Save groove as new… before it, keeping the groove as a library groove ([BackingGrooves.saveAsNew], the song
+ * untouched; not for the automatic style either). Pinned under its header, the workbench's transport
  * ([BackingTopControls]: Undo, Redo, the click, and play and stop) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the groove part alone ([BackingEditedGroove], no heading of its own): the song's grooves as chips
  * ending in New groove ([SongGrooveEditing.create]), the Reset pill (a starting point poured in,
@@ -65,6 +67,7 @@ fun SongGrooveSheet(
     grooves: BackingGrooves,
     controller: MetronomeController,
     subtitle: String,
+    canSaveAsNew: Boolean,
     onDismiss: () -> Unit,
 ) {
     val session = editing.session
@@ -83,7 +86,12 @@ fun SongGrooveSheet(
         titleEdit = name?.let { TitleEdit(label = renameLabel, onClick = { renamed = it }) },
         // Removing is one undo step of the sheet's history, so the sheet stays open rather than closing as other sheets'
         // Remove does: closing would write the removal before Undo could take it back.
-        actions = name?.let { removed -> { SheetRemoveButton(onRemove = { session.remove(removed) }, close = {}) } },
+        actions = name?.let { removed ->
+            {
+                if (canSaveAsNew) SaveGrooveAsNewButton(onClick = { grooves.saveAsNew(from = session) })
+                SheetRemoveButton(onRemove = { session.remove(removed) }, close = {})
+            }
+        },
         onDismiss = onDismiss,
     ) { contentPadding ->
         CountAsOverlay()
@@ -156,7 +164,6 @@ private fun BottomSheetContentScope.SongGrooveSheetContent(
         isClickSounding = isClickSounding,
         clickBeat = clickBeat,
         contentPadding = PaddingValues(),
-        isHistoryShown = true,
         menu = {},
         viewToggle = {},
     )

@@ -42,7 +42,7 @@ workbench's `VisualSongHost`.
   (never after the head's widest line, a note or the timing) a chip's gap from its icon, drawn into the pencil's touch
   target, whose room past the icon would read as a gap between two groups (the pencil is the side panel's groove pencil,
   `ui/chart`'s `EditPencil`, a compact ripple round a small icon): the play button, playing the
-  song from its first bar on the pane's transport (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or
+  song from its first bar on the pane's own session (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or
   moving there where it plays, and the chip naming the groove the part plays (outlined alike whether the part names it or plays the song's), which opens
   song details' sheet of the song's grooves for it (`LocalSongGrooveOpener`), so which part plays which groove is read
   off the page and its groove is two presses away; no grey groove line on the Visual pane's heads, a hidden grid's
