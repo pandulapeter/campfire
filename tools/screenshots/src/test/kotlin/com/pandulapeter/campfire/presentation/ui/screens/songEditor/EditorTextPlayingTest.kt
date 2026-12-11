@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -86,6 +87,9 @@ internal class EditorTextPlayingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldPixels().let { it != barLit && it != unlit } }
         waitForIdle()
         assertNotEquals(unlit, fieldPixels(), "Nothing is lit in $notation notation while a line is sung.")
+        tap(hasContentDescription(string(Res.string.metronome_stop)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldPixels() == unlit }
     }
 
     private fun AppTestScope.fieldPixels() = onNode(hasSetTextAction()).captureToImage().toPixelMap().let { pixels ->
