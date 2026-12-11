@@ -889,6 +889,7 @@
     <string name="backing_bar_halves">Dva akordy v této části</string>
     <string name="backing_bar_hold">Předchozí akord</string>
     <string name="backing_bar_suggestions">Návrhy</string>
+    <string name="backing_bar_build">Sestavit akord</string>
     <string name="backing_bar_more">Více</string>
     <string name="backing_bar_bass">Bas</string>
     <string name="backing_bar_no_bass">Žádný</string>

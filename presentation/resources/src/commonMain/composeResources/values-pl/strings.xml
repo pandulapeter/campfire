@@ -884,6 +884,7 @@
     <string name="backing_bar_halves">Dwa akordy w tej części</string>
     <string name="backing_bar_hold">Poprzedni akord</string>
     <string name="backing_bar_suggestions">Propozycje</string>
+    <string name="backing_bar_build">Złóż akord</string>
     <string name="backing_bar_more">Więcej</string>
     <string name="backing_bar_bass">Bas</string>
     <string name="backing_bar_no_bass">Brak</string>

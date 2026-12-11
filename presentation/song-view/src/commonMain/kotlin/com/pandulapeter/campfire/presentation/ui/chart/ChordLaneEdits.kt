@@ -34,13 +34,21 @@ internal fun List<List<String>>.resized(count: Int): List<List<String>> {
 }
 
 /**
- * [this] with the part [part] of the cell [cell] made [chord]; a null [chord] makes a whole cell hold, and is ignored
- * for a half.
+ * [this] with the part [part] of the cell [cell] made [chord]; a null [chord] holds the chord before. A grid cannot write
+ * a half that holds, so a second half held joins the cell into its first half's chord, and a first half held is written
+ * as [chordBefore] (the chord sounding before the cell), the whole cell holding where that is its second half's too;
+ * unchanged where nothing sounds before it.
  */
-internal fun List<List<String>>.withPart(cell: Int, part: Int, chord: String?): List<List<String>> {
+internal fun List<List<String>>.withPart(cell: Int, part: Int, chord: String?, chordBefore: String?): List<List<String>> {
     val parts = getOrNull(cell) ?: return this
     val changed = when {
-        chord == null -> if (parts.size > 1) return this else emptyList()
+        chord == null && parts.size > 1 -> when {
+            part > 0 -> parts.take(1)
+            chordBefore == null -> return this
+            chordBefore == parts[1] -> emptyList()
+            else -> listOf(chordBefore) + parts.drop(1)
+        }
+        chord == null -> emptyList()
         parts.isEmpty() -> listOf(chord)
         part in parts.indices -> parts.toMutableList().also { it[part] = chord }
         else -> return this

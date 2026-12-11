@@ -850,6 +850,7 @@
     <string name="backing_bar_halves">Dois acordes nesta parte</string>
     <string name="backing_bar_hold">Acorde anterior</string>
     <string name="backing_bar_suggestions">Sugestões</string>
+    <string name="backing_bar_build">Montar um acorde</string>
     <string name="backing_bar_more">Mais</string>
     <string name="backing_bar_bass">Baixo</string>
     <string name="backing_bar_no_bass">Nenhum</string>

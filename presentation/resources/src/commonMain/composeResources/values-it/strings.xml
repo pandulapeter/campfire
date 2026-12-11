@@ -849,6 +849,7 @@
     <string name="backing_bar_halves">Due accordi in questa parte</string>
     <string name="backing_bar_hold">Accordo precedente</string>
     <string name="backing_bar_suggestions">Suggerimenti</string>
+    <string name="backing_bar_build">Componi un accordo</string>
     <string name="backing_bar_more">Altro</string>
     <string name="backing_bar_bass">Basso</string>
     <string name="backing_bar_no_bass">Nessuno</string>

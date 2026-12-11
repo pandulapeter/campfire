@@ -36,12 +36,16 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar_typed
 import com.pandulapeter.campfire.presentation.resources.backing_bar_typed_error
+import com.pandulapeter.campfire.presentation.resources.confirm
+import com.pandulapeter.campfire.presentation.resources.ic_check
+import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.LocalShowsShortcutHints
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * A chord typed by its name (`F#m7/C#`), in the reader's notation as the Chords tab's search reads one ([typedChordOf]),
- * handed over in the standard one by Done or Enter ([onTyped]); a name that reads as no chord marks the field and hands
+ * handed over in the standard one by the check at its end, Done, or Enter ([onTyped]); a name that reads as no chord marks the field and hands
  * over nothing. The caret is put in it as the sheet opens only where a hardware keyboard is there to type on, so that a
  * player at a desktop selects a place and types `Am7` and Enter, while a phone's sheet never opens behind its keyboard.
  * There it comes back after each chip picked above it ([picks], their count), so typing goes on in it.
@@ -77,6 +81,14 @@ internal fun TypedChordField(
             { Text(stringResource(Res.string.backing_bar_typed_error)) }
         } else {
             null
+        },
+        trailingIcon = {
+            CampfireIconButton(
+                icon = painterResource(Res.drawable.ic_check),
+                label = stringResource(Res.string.confirm),
+                onClick = submit,
+                enabled = typed.isNotBlank(),
+            )
         },
         isError = isWrong,
         singleLine = true,

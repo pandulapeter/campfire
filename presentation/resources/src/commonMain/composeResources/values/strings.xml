@@ -853,6 +853,7 @@
     <string name="backing_bar_halves">Two chords in this part</string>
     <string name="backing_bar_hold">Previous chord</string>
     <string name="backing_bar_suggestions">Suggestions</string>
+    <string name="backing_bar_build">Build a chord</string>
     <string name="backing_bar_more">More</string>
     <string name="backing_bar_bass">Bass</string>
     <string name="backing_bar_no_bass">None</string>

@@ -892,6 +892,7 @@
     <string name="backing_bar_halves">שני אקורדים בחלק זה</string>
     <string name="backing_bar_hold">האקורד הקודם</string>
     <string name="backing_bar_suggestions">הצעות</string>
+    <string name="backing_bar_build">בניית אקורד</string>
     <string name="backing_bar_more">עוד</string>
     <string name="backing_bar_bass">בס</string>
     <string name="backing_bar_no_bass">ללא</string>

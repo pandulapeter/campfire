@@ -849,6 +849,7 @@
     <string name="backing_bar_halves">Zwei Akkorde in diesem Teil</string>
     <string name="backing_bar_hold">Vorheriger Akkord</string>
     <string name="backing_bar_suggestions">Vorschläge</string>
+    <string name="backing_bar_build">Akkord zusammenstellen</string>
     <string name="backing_bar_more">Mehr</string>
     <string name="backing_bar_bass">Bass</string>
     <string name="backing_bar_no_bass">Keiner</string>

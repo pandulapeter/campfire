@@ -849,6 +849,7 @@
     <string name="backing_bar_halves">Két akkord ebben a részben</string>
     <string name="backing_bar_hold">Előző akkord</string>
     <string name="backing_bar_suggestions">Javaslatok</string>
+    <string name="backing_bar_build">Akkord összeállítása</string>
     <string name="backing_bar_more">Több</string>
     <string name="backing_bar_bass">Basszus</string>
     <string name="backing_bar_no_bass">Nincs</string>

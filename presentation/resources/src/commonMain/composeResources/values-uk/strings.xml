@@ -893,6 +893,7 @@
     <string name="backing_bar_halves">Два акорди в цій частині</string>
     <string name="backing_bar_hold">Попередній акорд</string>
     <string name="backing_bar_suggestions">Пропозиції</string>
+    <string name="backing_bar_build">Скласти акорд</string>
     <string name="backing_bar_more">Більше</string>
     <string name="backing_bar_bass">Бас</string>
     <string name="backing_bar_no_bass">Без басу</string>

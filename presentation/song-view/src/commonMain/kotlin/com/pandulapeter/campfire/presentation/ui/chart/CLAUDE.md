@@ -79,15 +79,16 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   (`dimmedOncePlayed`): a bar after its last pass while its section has bars ahead, else the whole section; stopping
   fades it all back.
 - **A bar's sheet** (`BackingBarSheet`, nothing to save): the bar's parts (1 to 4), the part picked, its halves (`C~G`),
-  its chord (`ChordPicker`), Repeat bar, and Remove while another bar is left. Only what a grid can say: a half never
-  holds. More parts hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
+  its chord (`ChordPicker`), Repeat bar, and Remove while another bar is left. Only what a grid can say: a half held is
+  written out (the second joins the part into the first's chord, the first takes the chord before's name). More parts
+  hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
 - **The chord picker** (`ChordPicker`, the bar sheet's and the Visual pane's lyric chord sheet's): Suggestions
   (`:libs:chordpro`'s `ChordSuggestions`, in the song's `{key}` else the one inferred), a tap writing the chord and
-  closing the sheet: a place, a chord, done; Previous chord (a bar's whole part only) and the roots, a tap writing and
-  staying; the qualities, the eight a chart plays most then More (unfolded where the chord's is among the rest); Bass,
-  unfolding No bass and the roots (a grid cell holds a slash chord as a lyric does; a new root drops the bass, a new
-  quality keeps it); last a chord typed in the reader's notation, read as the Chords tab's search reads one, Enter
-  writing it and closing the sheet, an unreadable name marked. The caret starts in it, and comes back to it after a chip
+  closing the sheet: a place, a chord, done; then under "Build a chord" Previous chord (a bar's part where a chord
+  sounds before it) and the roots, a tap writing and staying; the qualities, the eight a chart plays most, then More
+  (unfolded where the chord's is among the rest) and Bass ending that row, Bass unfolding No bass and the roots (a grid cell holds a slash chord as a lyric does; a new root drops the bass, a new
+  quality keeps it); last a chord typed in the reader's notation, read as the Chords tab's search reads one, the field's
+  check button or Enter writing it and closing the sheet, an unreadable name marked. The caret starts in it, and comes back to it after a chip
   picked, only with a hardware keyboard (`LocalShowsShortcutHints`), never raising a touch keyboard. A chord name drawn
   alone (a chip, a sheet's title) is in a left-to-right isolate (`chordLabelOf`), so `E♭` never reads `♭E` in a Hebrew
   interface.

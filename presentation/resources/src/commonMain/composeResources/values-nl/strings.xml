@@ -849,6 +849,7 @@
     <string name="backing_bar_halves">Twee akkoorden in dit deel</string>
     <string name="backing_bar_hold">Vorig akkoord</string>
     <string name="backing_bar_suggestions">Suggesties</string>
+    <string name="backing_bar_build">Akkoord samenstellen</string>
     <string name="backing_bar_more">Meer</string>
     <string name="backing_bar_bass">Bas</string>
     <string name="backing_bar_no_bass">Geen</string>

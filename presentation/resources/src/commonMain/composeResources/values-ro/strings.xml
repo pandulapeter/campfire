@@ -893,6 +893,7 @@
     <string name="backing_bar_halves">Două acorduri în această parte</string>
     <string name="backing_bar_hold">Acordul anterior</string>
     <string name="backing_bar_suggestions">Sugestii</string>
+    <string name="backing_bar_build">Construiește un acord</string>
     <string name="backing_bar_more">Mai multe</string>
     <string name="backing_bar_bass">Bas</string>
     <string name="backing_bar_no_bass">Niciunul</string>

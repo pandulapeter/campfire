@@ -80,6 +80,7 @@ internal fun LyricChordSheet(
             keys = keys,
             notation = notation,
             canHold = false,
+            isHeld = false,
             onPicked = { picked -> picked?.let(onPicked) },
             onChosen = { name, isTyped ->
                 onChosen(name, isTyped)

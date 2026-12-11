@@ -51,7 +51,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 
 /**
  * What a bar of the chord lane opens: how many parts the bar is divided into, its parts to pick one of, whether that one
- * is split in halves, and the chord it holds ([ChordPicker], the song's likely chords there first), then Repeat bar,
+ * is split in halves, and the chord it holds ([ChordPicker], the song's likely chords there first, Previous chord where
+ * one sounds before it, a held half written as `withPart` says), then Repeat bar,
  * with Remove in the header while the grid keeps another bar. Nothing to save: every pick is written at once and heard
  * from the next beat, so the close button only closes it; a suggestion or a typed chord also closes it.
  *
@@ -127,14 +128,15 @@ fun BackingBarSheet(
         val before = if (selected.part > 0) parts[selected.part - 1] else chordBefore(selected.cell)
         val pickChord = { picked: String?, how: String ->
             println(if (picked == null) "Backing bar chord picked: hold" else "Backing bar chord picked$how")
-            onCellsChanged(cells.withPart(selected.cell, selected.part, picked))
+            onCellsChanged(cells.withPart(selected.cell, selected.part, picked, chordBefore(selected.cell)))
         }
         ChordPicker(
             chord = chord,
             suggestions = remember(before, chord) { suggestionsOf(before, chord) },
             keys = keys,
             notation = notation,
-            canHold = parts.size <= 1,
+            canHold = parts.size <= 1 || before != null,
+            isHeld = chord == null || (parts.size > 1 && chord == before),
             onPicked = { picked -> pickChord(picked, "") },
             onChosen = { picked, isTyped ->
                 pickChord(picked, if (isTyped) ": typed" else ": suggested")

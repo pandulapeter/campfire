@@ -35,15 +35,18 @@ class ChordLaneEditsTest {
 
     @Test
     fun `a part picked takes its chord and a whole cell may hold`() {
-        assertEquals(listOf(listOf("Am"), g), listOf(c, g).withPart(0, 0, "Am"))
-        assertEquals(listOf(c, hold), listOf(c, g).withPart(1, 0, null))
-        assertEquals(listOf(listOf("C", "F")), listOf(listOf("C", "G")).withPart(0, 1, "F"))
+        assertEquals(listOf(listOf("Am"), g), listOf(c, g).withPart(0, 0, "Am", chordBefore = null))
+        assertEquals(listOf(c, hold), listOf(c, g).withPart(1, 0, null, chordBefore = "C"))
+        assertEquals(listOf(listOf("C", "F")), listOf(listOf("C", "G")).withPart(0, 1, "F", chordBefore = null))
     }
 
     @Test
-    fun `a half never holds since a grid cannot say so`() {
+    fun `a held half is written as the chord it holds since a grid cannot write a half that holds`() {
         val halved = listOf(listOf("C", "G"))
-        assertEquals(halved, halved.withPart(0, 1, null))
+        assertEquals(listOf(listOf("C")), halved.withPart(0, 1, null, chordBefore = "D"))
+        assertEquals(listOf(listOf("D", "G")), halved.withPart(0, 0, null, chordBefore = "D"))
+        assertEquals(listOf(hold), halved.withPart(0, 0, null, chordBefore = "G"))
+        assertEquals(halved, halved.withPart(0, 0, null, chordBefore = null))
     }
 
     @Test

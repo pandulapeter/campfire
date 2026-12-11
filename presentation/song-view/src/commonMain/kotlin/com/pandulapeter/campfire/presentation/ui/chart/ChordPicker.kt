@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar_bass
+import com.pandulapeter.campfire.presentation.resources.backing_bar_build
 import com.pandulapeter.campfire.presentation.resources.backing_bar_hold
 import com.pandulapeter.campfire.presentation.resources.backing_bar_more
 import com.pandulapeter.campfire.presentation.resources.backing_bar_no_bass
@@ -45,16 +46,18 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 
 /**
  * A chord picked for a place of a lyric line or a part of a bar, top to bottom: the chords the song most likely wants
- * there ([suggestions], `ChordSuggestions`), each written at once and done with ([onChosen]); the twelve roots spelled as
- * the reader asked (`libraryKeys`), after Previous chord where the place can hold ([canHold]); once there is a chord,
- * its quality, the common ones first and More unfolding the rest the Chords tab lists, then Bass unfolding the roots for
- * a slash chord (a grid's cell holds one as a lyric line does); last a chord typed by name ([TypedChordField]). A root,
+ * there ([suggestions], `ChordSuggestions`), each written at once and done with ([onChosen]); then, under one title, a
+ * chord built: the twelve roots spelled as the reader asked (`libraryKeys`), after Previous chord where the place can
+ * hold ([canHold]), and once there is a chord, its quality, the common ones first, then More unfolding the rest the
+ * Chords tab lists and Bass unfolding the roots for a slash chord (a grid's cell holds one as a lyric line does), both at
+ * the row's end rather than on rows of their own; last a chord typed by name ([TypedChordField]). A root,
  * a quality, a bass, or Previous chord is written at once too ([onPicked]) and the picker stays, picking for the chord
  * written. Names are drawn in the reader's notation, left to right whatever the interface's direction, and written in
  * the standard one.
  *
  * @param chord The place's chord in the standard notation, or null for none (a chord to add, a cell holding the one
  *   before it).
+ * @param isHeld Whether the place holds the chord before it, Previous chord marked.
  * @param onPicked The chord picked, or null for Previous chord.
  * @param onChosen A suggestion or a typed chord, after which the caller closes the picker.
  */
@@ -65,6 +68,7 @@ internal fun ChordPicker(
     keys: List<String>,
     notation: ChordNotation,
     canHold: Boolean,
+    isHeld: Boolean,
     onPicked: (String?) -> Unit,
     onChosen: (name: String, isTyped: Boolean) -> Unit,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
@@ -83,13 +87,23 @@ internal fun ChordPicker(
             }
         }
     }
-    RootChips(chord = chord, keys = keys, notation = notation, canHold = canHold, onPicked = onPicked)
+    GroupTitle(text = stringResource(Res.string.backing_bar_build))
+    RootChips(chord = chord, keys = keys, notation = notation, canHold = canHold, isHeld = isHeld, onPicked = onPicked)
     AnimatedVisibility(visible = chord != null) {
         // The last chord stays drawn while the rows leave, rather than the rows emptying first.
         val shown = chord ?: return@AnimatedVisibility
+        var isBassUnfolded by rememberSaveable { mutableStateOf(bassOf(shown) != null) }
         Column {
-            QualityChips(chord = shown, notation = notation, onPicked = onPicked)
-            BassChips(chord = shown, keys = keys, notation = notation, onPicked = onPicked)
+            QualityChips(
+                chord = shown,
+                notation = notation,
+                isBassUnfolded = isBassUnfolded,
+                onBassUnfolded = { isBassUnfolded = true },
+                onPicked = onPicked,
+            )
+            AnimatedVisibility(visible = isBassUnfolded) {
+                BassChips(chord = shown, keys = keys, notation = notation, onPicked = onPicked)
+            }
         }
     }
     TypedChordField(notation = notation, picks = picks, onTyped = { onChosen(it, true) })
@@ -97,11 +111,18 @@ internal fun ChordPicker(
 
 /** Previous chord where the place can hold, then the twelve roots: a new chord is a major on the root picked. */
 @Composable
-private fun RootChips(chord: String?, keys: List<String>, notation: ChordNotation, canHold: Boolean, onPicked: (String?) -> Unit) {
-    val rootIndex = rootIndexIn(keys, chord)
-    ChipRow(isGroup = true, top = 16.dp) {
+private fun RootChips(
+    chord: String?,
+    keys: List<String>,
+    notation: ChordNotation,
+    canHold: Boolean,
+    isHeld: Boolean,
+    onPicked: (String?) -> Unit,
+) {
+    val rootIndex = rootIndexIn(keys, chord).takeUnless { isHeld }
+    ChipRow(isGroup = true, top = 8.dp) {
         if (canHold) {
-            PickerChip(text = stringResource(Res.string.backing_bar_hold), isSelected = chord == null) { onPicked(null) }
+            PickerChip(text = stringResource(Res.string.backing_bar_hold), isSelected = isHeld) { if (!isHeld) onPicked(null) }
         }
         keys.forEachIndexed { index, key ->
             PickerChip(text = chordLabelOf(key, notation), isSelected = index == rootIndex) {
@@ -113,13 +134,19 @@ private fun RootChips(chord: String?, keys: List<String>, notation: ChordNotatio
 
 /**
  * The qualities of [chord]'s root, the [COMMON_QUALITY_COUNT] most played first and More unfolding the rest, unfolded
- * from the start where the chord's own is among those.
+ * from the start where the chord's own is among those; Bass, unfolding [BassChips], ends the row while folded.
  */
 @Composable
-private fun QualityChips(chord: String, notation: ChordNotation, onPicked: (String?) -> Unit) {
+private fun QualityChips(
+    chord: String,
+    notation: ChordNotation,
+    isBassUnfolded: Boolean,
+    onBassUnfolded: () -> Unit,
+    onPicked: (String?) -> Unit,
+) {
     val quality = qualityOf(chord)
     var isUnfolded by rememberSaveable { mutableStateOf(quality in CHORD_PICKER_QUALITIES.drop(COMMON_QUALITY_COUNT)) }
-    ChipRow(isGroup = true, top = 16.dp) {
+    ChipRow(isGroup = true, top = 8.dp) {
         CHORD_PICKER_QUALITIES.take(if (isUnfolded) CHORD_PICKER_QUALITIES.size else COMMON_QUALITY_COUNT).forEach { choice ->
             PickerChip(text = chordLabelOf(withQuality(chord, choice), notation), isSelected = choice == quality) {
                 if (choice != quality) onPicked(withQuality(chord, choice))
@@ -128,22 +155,17 @@ private fun QualityChips(chord: String, notation: ChordNotation, onPicked: (Stri
         if (!isUnfolded) {
             PickerChip(text = stringResource(Res.string.backing_bar_more), isSelected = false, role = Role.Button) { isUnfolded = true }
         }
+        if (!isBassUnfolded) {
+            PickerChip(text = stringResource(Res.string.backing_bar_bass), isSelected = false, role = Role.Button, onClick = onBassUnfolded)
+        }
     }
 }
 
-/** Bass, unfolding No bass and the twelve roots for a slash chord; unfolded from the start where [chord] has one. */
+/** Bass's title over No bass and the twelve roots, for a slash chord. */
 @Composable
-private fun BassChips(chord: String, keys: List<String>, notation: ChordNotation, onPicked: (String?) -> Unit) {
+private fun BassChips(chord: String, keys: List<String>, notation: ChordNotation, onPicked: (String?) -> Unit) = Column {
     val bassIndex = bassIndexIn(keys, chord)
-    var isUnfolded by rememberSaveable { mutableStateOf(bassOf(chord) != null) }
-    val title = stringResource(Res.string.backing_bar_bass)
-    if (!isUnfolded) {
-        ChipRow(isGroup = false, top = 16.dp) {
-            PickerChip(text = title, isSelected = false, role = Role.Button) { isUnfolded = true }
-        }
-        return
-    }
-    GroupTitle(text = title)
+    GroupTitle(text = stringResource(Res.string.backing_bar_bass))
     ChipRow(isGroup = true, top = 8.dp) {
         PickerChip(text = stringResource(Res.string.backing_bar_no_bass), isSelected = bassOf(chord) == null) {
             if (bassOf(chord) != null) onPicked(withBass(chord, null))

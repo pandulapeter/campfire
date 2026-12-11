@@ -849,6 +849,7 @@
     <string name="backing_bar_halves">Δύο συγχορδίες σε αυτό το μέρος</string>
     <string name="backing_bar_hold">Προηγούμενη συγχορδία</string>
     <string name="backing_bar_suggestions">Προτάσεις</string>
+    <string name="backing_bar_build">Σύνθεση συγχορδίας</string>
     <string name="backing_bar_more">Περισσότερα</string>
     <string name="backing_bar_bass">Μπάσο</string>
     <string name="backing_bar_no_bass">Κανένα</string>
