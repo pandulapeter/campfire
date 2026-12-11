@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
@@ -66,11 +65,7 @@ internal fun Modifier.shownOfItsHeight(shown: () -> Float) = clipToBounds().layo
 }
 
 /**
- * The side panel's width in a [windowWidth] window, its end inset aside: about a third of it, never narrower than the
- * card and the style need nor wider than they use.
+ * The side panel's width in a [windowWidth] window, its end inset aside: half of it, uncapped, since editing a style's
+ * step grid is what the panel is for and the grid uses every column it gets; the song keeps the other half.
  */
-internal fun songPanelWidthOf(windowWidth: Dp) = (windowWidth * SONG_PANEL_SHARE).coerceIn(SONG_PANEL_MIN_WIDTH, SONG_PANEL_MAX_WIDTH)
-
-private const val SONG_PANEL_SHARE = 0.34f
-private val SONG_PANEL_MIN_WIDTH = 360.dp
-private val SONG_PANEL_MAX_WIDTH = 520.dp
+internal fun songPanelWidthOf(windowWidth: Dp) = windowWidth / 2

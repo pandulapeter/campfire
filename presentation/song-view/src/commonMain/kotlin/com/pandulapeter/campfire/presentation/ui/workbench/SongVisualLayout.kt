@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
  * [BACKING_PLAY_FAB_ROOM] more, for the editor's play and stop ([BackingPlayFab]) at the bottom end of the song's own
  * column ([songColumnEndRoom]), and there [playNote], what is said beside that button. In a wide window
  * ([WindowSize.EXPANDED]) with the backing shown the head is a side panel's instead, at the end edge
- * ([SlidingSidePanel], about a third of the window, [songPanelWidthOf], with its own scroll, from the top too), and the
+ * ([SlidingSidePanel], half the window, [songPanelWidthOf], with its own scroll, from the top too), and the
  * song beside it, its sections' drag scrolling the song alone. Crossing the width travels in stages ([SongPanelMotion]).
  * With the backing hidden there is no panel, and nothing heads the song.
  *

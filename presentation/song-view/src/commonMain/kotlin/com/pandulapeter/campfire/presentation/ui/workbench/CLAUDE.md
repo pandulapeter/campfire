@@ -49,7 +49,7 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   the chip the parts' heads name a style by (`songView`'s `StyleNameChip`; the song's first, "Song's style ·
   Automatic" where it names none), opening the style sheet on it, then New style.
 - **From `WindowSize.EXPANDED`, with the backing shown**, the Styles part is a pinned side panel's at the end edge
-  (`SongStylePanel`; `SongVisualLayout`: `SlidingSidePanel`, about a third of the window, scrolling on its own) from
+  (`SongStylePanel`; `SongVisualLayout`: `SlidingSidePanel`, half the window, scrolling on its own) from
   the top: the same row, a radio group here, the style the panel edits filled in the accent (the song's at first), the
   others outlined as the heads' chips are, and under it the style sheet's editor on the pane's own session
   (`BackingEditedStyle`, no chips of its own): Reset, the swing, the style's Rename, Save style as new…
