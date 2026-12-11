@@ -1930,15 +1930,14 @@
     <string name="rename_groove">Stijl hernoemen</string>
     <string name="delete_groove">Stijl verwijderen</string>
     <string name="delete_groove_confirmation">‘%1$s’ verwijderen? Hij wordt uit je bibliotheek verwijderd; nummers die hem spelen houden hun eigen kopie.</string>
-    <string name="song_groove_not_written">Het nummer is veranderd terwijl de stijl werd bewerkt, dus je wijzigingen zijn niet opgeslagen.</string>
     <string name="backing_nothing_to_play">Nog niets om af te spelen. Voeg eerst een maat met een akkoord toe.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Stijl van het liedje</string>
     <string name="backing_groove_automatic">Automatisch</string>
     <string name="backing_songs_groove_automatic">Stijl van het liedje · Automatisch</string>
     <string name="backing_songs_groove_choose">Kiezen</string>
-    <string name="backing_songs_groove_choose_label">Stijl van het liedje kiezen</string>
-    <string name="backing_songs_groove_automatic_note">Het liedje heeft geen eigen stijl, dus de delen die er geen noemen spelen een eenvoudige begeleiding. Kies een van zijn stijlen of begin een nieuwe.</string>
+    <string name="backing_songs_groove_choose_label">Stijl voor het liedje kiezen</string>
+    <string name="backing_songs_groove_automatic_note">Er is geen stijl ingesteld voor het hele liedje, dus delen zonder eigen stijl spelen een eenvoudige begeleiding. Kies een stijl voor het liedje of begin een nieuwe.</string>
     <string name="song_details_backing_play">Begeleiding afspelen</string>
     <string name="song_details_backing_stop">Begeleiding stoppen</string>
     <string name="song_details_backing_heard_part">Speelt: %1$s</string>

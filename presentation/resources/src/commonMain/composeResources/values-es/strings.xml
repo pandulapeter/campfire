@@ -1930,15 +1930,14 @@
     <string name="rename_groove">Renombrar estilo</string>
     <string name="delete_groove">Eliminar estilo</string>
     <string name="delete_groove_confirmation">¿Eliminar «%1$s»? Se quitará de tu biblioteca; las canciones que lo tocan conservan su propia copia.</string>
-    <string name="song_groove_not_written">La canción cambió mientras se editaba su estilo, así que tus cambios no se guardaron.</string>
     <string name="backing_nothing_to_play">Todavía no hay nada que reproducir. Añade primero un compás con un acorde.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Estilo de la canción</string>
     <string name="backing_groove_automatic">Automático</string>
     <string name="backing_songs_groove_automatic">Estilo de la canción · Automático</string>
     <string name="backing_songs_groove_choose">Elegir</string>
-    <string name="backing_songs_groove_choose_label">Elegir el estilo de la canción</string>
-    <string name="backing_songs_groove_automatic_note">La canción no tiene un estilo propio, así que sus partes que no nombran ninguno tocan un acompañamiento sencillo. Elige uno de sus estilos o empieza uno nuevo.</string>
+    <string name="backing_songs_groove_choose_label">Elegir un estilo para la canción</string>
+    <string name="backing_songs_groove_automatic_note">No hay ningún estilo para toda la canción, así que las partes sin uno propio tocan un acompañamiento sencillo. Elige un estilo para la canción o empieza uno nuevo.</string>
     <string name="song_details_backing_play">Reproducir el acompañamiento</string>
     <string name="song_details_backing_stop">Detener el acompañamiento</string>
     <string name="song_details_backing_heard_part">Sonando: %1$s</string>

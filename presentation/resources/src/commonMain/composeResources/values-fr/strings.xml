@@ -1936,15 +1936,14 @@
     <string name="rename_groove">Renommer le style</string>
     <string name="delete_groove">Supprimer le style</string>
     <string name="delete_groove_confirmation">Supprimer « %1$s » ? Il sera retiré de la bibliothèque ; les chansons qui le jouent gardent leur propre copie.</string>
-    <string name="song_groove_not_written">Le morceau a changé pendant la modification de son style, vos modifications n’ont donc pas été enregistrées.</string>
     <string name="backing_nothing_to_play">Rien à jouer pour l’instant. Ajoutez d’abord une mesure avec un accord.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Style de la chanson</string>
     <string name="backing_groove_automatic">Automatique</string>
     <string name="backing_songs_groove_automatic">Style de la chanson · Automatique</string>
     <string name="backing_songs_groove_choose">Choisir</string>
-    <string name="backing_songs_groove_choose_label">Choisir le style de la chanson</string>
-    <string name="backing_songs_groove_automatic_note">La chanson n’a pas de style à elle, donc ses parties qui n’en nomment aucun jouent un accompagnement simple. Choisis l’un de ses styles, ou commences-en un nouveau.</string>
+    <string name="backing_songs_groove_choose_label">Choisir un style pour la chanson</string>
+    <string name="backing_songs_groove_automatic_note">Aucun style n’est défini pour toute la chanson, donc les parties sans style à elles jouent un accompagnement simple. Choisis un style pour la chanson, ou commences-en un nouveau.</string>
     <string name="song_details_backing_play">Lire l’accompagnement</string>
     <string name="song_details_backing_stop">Arrêter l’accompagnement</string>
     <string name="song_details_backing_heard_part">En cours : %1$s</string>

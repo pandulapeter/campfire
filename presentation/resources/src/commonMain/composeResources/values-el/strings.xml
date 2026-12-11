@@ -1930,15 +1930,14 @@
     <string name="rename_groove">Μετονομασία στιλ</string>
     <string name="delete_groove">Διαγραφή στιλ</string>
     <string name="delete_groove_confirmation">Να διαγραφεί το στιλ «%1$s»; Αφαιρείται από τη βιβλιοθήκη σου· τα τραγούδια που το παίζουν κρατούν το δικό τους αντίγραφο.</string>
-    <string name="song_groove_not_written">Το τραγούδι άλλαξε όσο επεξεργαζόσουν το στιλ του, οπότε οι αλλαγές σου δεν αποθηκεύτηκαν.</string>
     <string name="backing_nothing_to_play">Δεν υπάρχει ακόμη τίποτα για αναπαραγωγή. Πρόσθεσε πρώτα ένα μέτρο με συγχορδία.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Στιλ του τραγουδιού</string>
     <string name="backing_groove_automatic">Αυτόματος</string>
     <string name="backing_songs_groove_automatic">Στιλ του τραγουδιού · Αυτόματος</string>
     <string name="backing_songs_groove_choose">Επιλογή</string>
-    <string name="backing_songs_groove_choose_label">Επιλογή στιλ του τραγουδιού</string>
-    <string name="backing_songs_groove_automatic_note">Το τραγούδι δεν έχει δικό του στιλ, οπότε τα μέρη του που δεν ορίζουν κανένα παίζουν απλή συνοδεία. Διάλεξε ένα από τα στιλ του ή ξεκίνα ένα καινούργιο.</string>
+    <string name="backing_songs_groove_choose_label">Επιλογή στιλ για το τραγούδι</string>
+    <string name="backing_songs_groove_automatic_note">Δεν έχει οριστεί στιλ για όλο το τραγούδι, οπότε τα μέρη χωρίς δικό τους στιλ παίζουν απλή συνοδεία. Διάλεξε ένα στιλ για το τραγούδι ή ξεκίνα ένα καινούργιο.</string>
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
     <string name="song_details_backing_heard_part">Παίζει: %1$s</string>

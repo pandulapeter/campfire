@@ -1981,15 +1981,14 @@
     <string name="rename_groove">Zmień nazwę stylu</string>
     <string name="delete_groove">Usuń styl</string>
     <string name="delete_groove_confirmation">Usunąć „%1$s”? Zostanie usunięty z twojej biblioteki; piosenki, które go grają, zachowują własną kopię.</string>
-    <string name="song_groove_not_written">Utwór zmienił się podczas edycji jego stylu, więc twoje zmiany nie zostały zapisane.</string>
     <string name="backing_nothing_to_play">Na razie nie ma czego odtworzyć. Najpierw dodaj takt z akordem.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Styl piosenki</string>
     <string name="backing_groove_automatic">Automatyczny</string>
     <string name="backing_songs_groove_automatic">Styl piosenki · Automatyczny</string>
     <string name="backing_songs_groove_choose">Wybierz</string>
-    <string name="backing_songs_groove_choose_label">Wybierz styl piosenki</string>
-    <string name="backing_songs_groove_automatic_note">Piosenka nie ma własnego stylu, więc jej części, które żadnego nie nazywają, grają prosty akompaniament. Wybierz jeden z jej stylów albo zacznij nowy.</string>
+    <string name="backing_songs_groove_choose_label">Wybierz styl dla piosenki</string>
+    <string name="backing_songs_groove_automatic_note">Dla całej piosenki nie ustawiono stylu, więc części bez własnego stylu grają prosty akompaniament. Wybierz styl dla piosenki albo zacznij nowy.</string>
     <string name="song_details_backing_play">Odtwórz podkład</string>
     <string name="song_details_backing_stop">Zatrzymaj podkład</string>
     <string name="song_details_backing_heard_part">Gra: %1$s</string>

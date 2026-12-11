@@ -1987,15 +1987,14 @@
     <string name="rename_groove">Přejmenovat styl</string>
     <string name="delete_groove">Smazat styl</string>
     <string name="delete_groove_confirmation">Smazat „%1$s“? Odstraní se z knihovny; písně, které ho hrají, si ponechají vlastní kopii.</string>
-    <string name="song_groove_not_written">Píseň se během úprav stylu změnila, takže tvé změny nebyly uloženy.</string>
     <string name="backing_nothing_to_play">Zatím není co přehrát. Nejdřív přidej takt s akordem.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Styl písně</string>
     <string name="backing_groove_automatic">Automatický</string>
     <string name="backing_songs_groove_automatic">Styl písně · Automatický</string>
     <string name="backing_songs_groove_choose">Vybrat</string>
-    <string name="backing_songs_groove_choose_label">Vybrat styl písně</string>
-    <string name="backing_songs_groove_automatic_note">Píseň nemá vlastní styl, takže její části, které žádný neuvádějí, hrají jednoduchý doprovod. Vyber jeden z jejích stylů, nebo začni nový.</string>
+    <string name="backing_songs_groove_choose_label">Vybrat styl pro píseň</string>
+    <string name="backing_songs_groove_automatic_note">Pro celou píseň není nastaven žádný styl, takže části bez vlastního stylu hrají jednoduchý doprovod. Vyber styl pro píseň, nebo začni nový.</string>
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>
     <string name="song_details_backing_heard_part">Hraje: %1$s</string>

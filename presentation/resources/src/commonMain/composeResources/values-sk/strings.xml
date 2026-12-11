@@ -1991,15 +1991,14 @@
     <string name="rename_groove">Premenovať štýl</string>
     <string name="delete_groove">Odstrániť štýl</string>
     <string name="delete_groove_confirmation">Odstrániť „%1$s“? Odstráni sa z knižnice; piesne, ktoré ho hrajú, si ponechajú vlastnú kópiu.</string>
-    <string name="song_groove_not_written">Pieseň sa počas úprav štýlu zmenila, takže tvoje zmeny neboli uložené.</string>
     <string name="backing_nothing_to_play">Zatiaľ nie je čo prehrať. Najprv pridaj takt s akordom.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Štýl piesne</string>
     <string name="backing_groove_automatic">Automatický</string>
     <string name="backing_songs_groove_automatic">Štýl piesne · Automatický</string>
     <string name="backing_songs_groove_choose">Vybrať</string>
-    <string name="backing_songs_groove_choose_label">Vybrať štýl piesne</string>
-    <string name="backing_songs_groove_automatic_note">Pieseň nemá vlastný štýl, takže jej časti, ktoré žiadny neuvádzajú, hrajú jednoduchý sprievod. Vyber jeden z jej štýlov alebo začni nový.</string>
+    <string name="backing_songs_groove_choose_label">Vybrať štýl pre pieseň</string>
+    <string name="backing_songs_groove_automatic_note">Pre celú pieseň nie je nastavený žiadny štýl, takže časti bez vlastného štýlu hrajú jednoduchý sprievod. Vyber štýl pre pieseň alebo začni nový.</string>
     <string name="song_details_backing_play">Prehrať sprievod</string>
     <string name="song_details_backing_stop">Zastaviť sprievod</string>
     <string name="song_details_backing_heard_part">Hrá: %1$s</string>

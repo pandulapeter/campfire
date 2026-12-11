@@ -1930,15 +1930,14 @@
     <string name="rename_groove">Stil umbenennen</string>
     <string name="delete_groove">Stil löschen</string>
     <string name="delete_groove_confirmation">„%1$s“ löschen? Er wird aus deiner Bibliothek entfernt; Songs, die ihn spielen, behalten ihre eigene Kopie.</string>
-    <string name="song_groove_not_written">Der Song hat sich geändert, während sein Stil bearbeitet wurde, daher wurden deine Änderungen nicht gespeichert.</string>
     <string name="backing_nothing_to_play">Noch nichts zum Abspielen. Füge zuerst einen Takt mit einem Akkord hinzu.</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Stil des Lieds</string>
     <string name="backing_groove_automatic">Automatisch</string>
     <string name="backing_songs_groove_automatic">Stil des Lieds · Automatisch</string>
     <string name="backing_songs_groove_choose">Auswählen</string>
-    <string name="backing_songs_groove_choose_label">Stil des Lieds auswählen</string>
-    <string name="backing_songs_groove_automatic_note">Das Lied hat keinen eigenen Stil, daher spielen seine Teile, die keinen nennen, eine einfache Begleitung. Wähle einen seiner Stile oder beginne einen neuen.</string>
+    <string name="backing_songs_groove_choose_label">Stil für das Lied auswählen</string>
+    <string name="backing_songs_groove_automatic_note">Für das ganze Lied ist kein Stil festgelegt, daher spielen Teile ohne eigenen Stil eine einfache Begleitung. Wähle einen Stil für das Lied oder beginne einen neuen.</string>
     <string name="song_details_backing_play">Begleitung abspielen</string>
     <string name="song_details_backing_stop">Begleitung stoppen</string>
     <string name="song_details_backing_heard_part">Läuft: %1$s</string>
