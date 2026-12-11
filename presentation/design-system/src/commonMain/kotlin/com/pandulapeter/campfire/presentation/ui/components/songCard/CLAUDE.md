@@ -7,12 +7,10 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-
-
 # :presentation — ui/components/songCard
 
-- Beside the cover: title, artist, and details (as the list's `SongCardOptions` say); a missing line closes up, labels go
-  under all of it, 4dp under any last line, a title alone included, and 8dp under a cover. The title's line height is
+- Beside the cover: title, artist, and details (as the list's `SongCardOptions` say); a missing line closes up, labels
+  go under all of it, 4dp under any last line, a title alone included, and 8dp under a cover. The title's line height is
   22sp with two lines and three alike, so a wrapped title is spaced the same in both; the cover is the text's height,
   58dp with three lines and 42dp with two (the card then lower), and animates.
 - A song inside a setlist shows its one-based place, missing files included, as the Setlist widget does: bold in the
@@ -29,14 +27,14 @@
   time signature unless 4/4. Both come from scanned metadata, never by parsing the file. "Lyrics only" replaces the key
   for a chordless song, but with Chords off the place is empty. Changes crossfade. Values are set apart by a gap only,
   since each starts with its own mark.
-- **A value of the details line is whole or left out**, never cut: short of room, the tempo drops its time signature, then
-  itself, then the duration goes (`SongCardDetails`). The line never wraps, which would make the card taller.
+- **A value of the details line is whole or left out**, never cut: short of room, the tempo drops its time signature,
+  then itself, then the duration goes (`SongCardDetails`). The line never wraps, which would make the card taller.
 - **Under an artist header the artist is left off** (Songs sorted by artist, search closed): it fades and closes up,
   unless nothing else is under the title, and is still read out.
 - Card text (or the cover) starts 8dp in, as far as a three-line card's cover stands from its top and bottom; headers
   follow (`SONG_CARD_TEXT_KEYLINE`). **In a window under 480dp wide** titles get two lines; touch targets stay.
 - **Column width** (`minSongColumnWidth`): 292dp, +68dp while covers are on (whether or not a song has one, so arriving
   covers never change the count), so an unfolded iPhone Duo or Galaxy Z Fold8 on its side fits two columns beside the
-  rail (the Duo's 84pt trailing inset included), and so does a large phone on its side. The details line adds nothing. Setlists use
-  the same width, so both screens fit the same columns. Either sort keeps it too, though one sorted by artist leaves the
-  artist off its cards: a change of sort never reflows the grid.
+  rail (the Duo's 84pt trailing inset included), and so does a large phone on its side. The details line adds nothing.
+  Setlists use the same width, so both screens fit the same columns. Either sort keeps it too, though one sorted by
+  artist leaves the artist off its cards: a change of sort never reflows the grid.

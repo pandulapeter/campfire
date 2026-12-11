@@ -7,8 +7,6 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-
-
 # :presentation — ui/components
 
 The shared building blocks of the screens; subpackages with something to say have their own `CLAUDE.md`.
@@ -18,12 +16,13 @@ The shared building blocks of the screens; subpackages with something to say hav
   floating button, a toggle, a clickable `Surface`) is wrapped in `CampfireTooltip`, a parent's `weight` or `align` on
   the wrapper. Hover and long press are the wrapper's own, Material's off: its `TooltipBox` drops a parent's modifier,
   opens on keyboard focus for good (eating Escape), and opens the moment a pointer passes. Hover waits 500 ms, none
-  within 300 ms of another tooltip going (timed by a coroutine, not a clock); a press
-  hides it. Material's box and its state are made only once the wrapper's hover or long press first asks for a tooltip,
-  beside the control, never around it, so that an anchor costs one box and one pointer handler (a long song has dozens). A long press that is already the control's (a repeating stepper) leaves hover alone (`isShownOnLongPress`);
-  a label the control sometimes shows itself turns it off (`isEnabled`). A toggle's tooltip names what a press does. Drawn as the app's tonal pills are,
-  not Material's dark slab. Kept off every inset, keyboard included (`TooltipPosition.kt`, `PopupRoom`). Settings → General's Tooltips switch turns every one off
-  (`LocalAreTooltipsEnabled`). `HoverTooltip`: text a mouse rests on.
+  within 300 ms of another tooltip going (timed by a coroutine, not a clock); a press hides it. Material's box and its
+  state are made only once the wrapper's hover or long press first asks for a tooltip, beside the control, never around
+  it, so that an anchor costs one box and one pointer handler (a long song has dozens). A long press that is already the
+  control's (a repeating stepper) leaves hover alone (`isShownOnLongPress`); a label the control sometimes shows itself
+  turns it off (`isEnabled`). A toggle's tooltip names what a press does. Drawn as the app's tonal pills are, not
+  Material's dark slab. Kept off every inset, keyboard included (`TooltipPosition.kt`, `PopupRoom`). Settings →
+  General's Tooltips switch turns every one off (`LocalAreTooltipsEnabled`). `HoverTooltip`: text a mouse rests on.
 - **Removing what a sheet, a panel, or a row is about is `RemoveButton`** (`SheetRemoveButton` in a sheet's header): the
   trash icon alone, its tooltip what it takes ("Remove", "Remove cover"), in the content color (the error color is a
   confirmation dialog's); never a text button. A menu's entries keep their text.
@@ -41,15 +40,16 @@ The shared building blocks of the screens; subpackages with something to say hav
   (`dialogs/shortcuts`, Ctrl / Cmd + slash or `?`) and the system lists (Android's Meta + /, iOS's Command-hold overlay,
   `systemShortcutGroups`) show them under (Find and the numbers under the main screens, not "Anywhere", since a song or
   the onboarding has neither); a key heard in several of those places is listed in each (`alsoIn`: Find, which names the
-  main screens it searches, `screensSearchedByKey`; Save; M, Undo, and Redo, also the Backing screen's), worded for each by `descriptionIn`, an exhaustive `when`, so
-  a new entry is described; `rowLead` puts a pair in one row. Keys meaning something else elsewhere (Page Down on a song
-  and in the print preview) are an entry each; the root asks only the app-wide ones. Lists show only what works with the
-  features on (`ShortcutFeatures`: no song keys with the songs off, nothing whose control read only mode hides, Space only
-  in one column or on a song with a backing (`SongSpaceBackings`), worded for what it plays; a song's arrows, Page Up, and Page Down are one row worded for the
-  layout and Turn by, `SongStep`), Ctrl / Cmd + Y not on an Apple keyboard, and Ctrl / Cmd + the scroll
-  wheel, which is no key, in the sheet only. `?` is Shift + slash (`Shift.IN_LABEL`, written as the character): a US
-  layout's key, so elsewhere Ctrl / Cmd + slash, the numpad's slash, or Settings → About open the sheet; `?` does
-  nothing while a text field is being typed in.
+  main screens it searches, `screensSearchedByKey`; Save; M, Undo, and Redo, also the Backing screen's), worded for each
+  by `descriptionIn`, an exhaustive `when`, so a new entry is described; `rowLead` puts a pair in one row. Keys meaning
+  something else elsewhere (Page Down on a song and in the print preview) are an entry each; the root asks only the
+  app-wide ones. Lists show only what works with the features on (`ShortcutFeatures`: no song keys with the songs off,
+  nothing whose control read only mode hides, Space only in one column or on a song with a backing
+  (`SongSpaceBackings`), worded for what it plays; a song's arrows, Page Up, and Page Down are one row worded for the
+  layout and Turn by, `SongStep`), Ctrl / Cmd + Y not on an Apple keyboard, and Ctrl / Cmd + the scroll wheel, which is
+  no key, in the sheet only. `?` is Shift + slash (`Shift.IN_LABEL`, written as the character): a US layout's key, so
+  elsewhere Ctrl / Cmd + slash, the numpad's slash, or Settings → About open the sheet; `?` does nothing while a text
+  field is being typed in.
 - **`saveShortcut`**: Ctrl / Cmd + S, **not with Alt** (AltGr arrives as Alt); in a `CampfireBottomSheet` it presses
   the header's `BottomSheetConfirmButton` (library deletion opts out), nothing while disabled or closing. Keys travel
   only along the focus path, so each surface takes focus with a bare focus target as it opens — a sheet a frame in and
@@ -72,11 +72,12 @@ The shared building blocks of the screens; subpackages with something to say hav
   the child's modifiers; never in lazy list items, whose reused nodes would travel from the previous item's places.
 - **Overscroll** is Compose's own (none on desktop/web), which Foundation skips when content fits, so short containers
   use the `bounce…` modifiers (`ContentOverscroll.kt`), offering drags to parents first so a fitting sheet still drags
-  down, and taking only what the content inside left over (a pager holding one song still lets its strip scroll). Installed whether or not the content fits (deciding while composing would compose every row twice); the clip is
-  drawn only while it fits (a scrolling container must not clip its cross axis), and never as a layer's clip, which on
-  Android can keep the layer's first size. The vertical form draws its own top fade while pulled (`fadingTopEdge` is
-  off at scroll zero); list screens pass their `ListTopFade`'s `OverscrollPull`. No pull is recorded where the effect
-  leaves the content in place (Android's glow before 12, `isContentCarriedByOverscroll`), so nothing fades there.
+  down, and taking only what the content inside left over (a pager holding one song still lets its strip scroll).
+  Installed whether or not the content fits (deciding while composing would compose every row twice); the clip is drawn
+  only while it fits (a scrolling container must not clip its cross axis), and never as a layer's clip, which on Android
+  can keep the layer's first size. The vertical form draws its own top fade while pulled (`fadingTopEdge` is off at
+  scroll zero); list screens pass their `ListTopFade`'s `OverscrollPull`. No pull is recorded where the effect leaves
+  the content in place (Android's glow before 12, `isContentCarriedByOverscroll`), so nothing fades there.
 - **A list's cards compose an animation only once its value first changes** (`ChangeAnimations.kt`:
   `AnimatedContentOnChange`, `AnimatedVisibilityOnChange`, the star's own gate), since a pop or a tab switch composes
   every card at once; `AnimatedContentOnChange`'s resting content is movable, so the arming frame keeps its state (a

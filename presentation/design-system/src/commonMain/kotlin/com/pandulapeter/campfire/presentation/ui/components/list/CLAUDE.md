@@ -7,8 +7,6 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-
-
 # :presentation — ui/components/list
 
 ### The fast scroller (`FastScroller.kt`)
@@ -34,8 +32,8 @@
   together. The estimate shifts as rows of other heights scroll in, so a drag scrolls by the thumb's step plus a
   bounded share of the error, never against the thumb; only a jump over a screen and the two ends are placed absolutely.
   The bottom end is the list's own end even where its last item is taller than the screen (the hint on importing).
-- **A held thumb keeps the height it was taken at** (`DraggedThumb`): its height follows that estimate, so on a short list
-  of uneven rows a height that changed with the scroll changed the fraction asked for, and the list flipped between two
+- **A held thumb keeps the height it was taken at** (`DraggedThumb`): its height follows that estimate, and on a short
+  list of uneven rows a height changing with the scroll changes the fraction asked for, flipping the list between two
   places on every move.
 - Haptics (touch only): a tick per row, a notch per section letter and at the ends, the end decided by where the finger
   asked the thumb to be. Pointer events go through a conflated channel read once per frame, so they can't cancel the
@@ -60,4 +58,5 @@
 - **Every sticky item is `pinnedOverList()`** (z 0.5): Foundation gives a pinned item no drawing order, and its grids
   place it before rows that then draw over it, its background, and its fade below. Below a dragged setlist row (z 1).
 - **Every sticky item animates with `pinnedItemAnimation`**: fades only, never a placement animation, which Foundation
-  applies to a pinned header as if it were at its slot, so a filter or sort moving the slot can leave it stuck elsewhere.
+  applies to a pinned header as if it were at its slot, so a filter or sort moving the slot can leave it stuck
+  elsewhere.
