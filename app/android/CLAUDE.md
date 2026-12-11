@@ -99,36 +99,37 @@
   to Android 12 (API 31), where a list's rows go through Glance's own service, and a second composition's rows leave
   the launcher holding stale ones for good.
 - Both widgets list songs in one row (`WidgetSongRow`: title, artist, the cover where it has one, 36 dp, rounded from
-  Android 12 and square before it, as the widget is, and in a setlist its number, centered on the row), spanning the widget edge to edge so its touch feedback does:
-  `widgetBackground` pads only above and below, and every other part pads its own sides. The headers tell the widgets
+  Android 12 and square before it, as the widget is, and in a setlist its number, centered on the row), spanning the
+  widget edge to edge so its touch feedback does: `widgetBackground` pads only above and below, and every other part
+  pads its own sides. The headers tell the widgets
   apart.
 - Both widgets' songs scroll under the header (`WidgetSongList`: a `LazyColumn`, so any number and any height; a plain
   container draws only its first ten children), a Setlist's each opening the setlist at it.
 - Random picks: `SizeMode.Responsive` with two layouts: the header over every pick of its draw, and below the header's
-  and one row's height a compact one (a song and Shuffle, no header) for a launcher's shortest cell. The draw is a seed in the widget's own
-  state, drawn again by Shuffle (`ShuffleAction`, its constructor kept by `proguard-rules.pro`, since Glance makes it by reflection) and by
-  `provideGlance` once 55 minutes old (the hourly `updatePeriodMillis` alarm repeats from itself, not from the draw).
+  and one row's height a compact one (a song and Shuffle, no header) for a launcher's shortest cell. The draw is a seed
+  in the widget's own state, drawn again by Shuffle (`ShuffleAction`, its constructor kept by `proguard-rules.pro`,
+  since Glance makes it by reflection) and by `provideGlance` once 55 minutes old (the hourly `updatePeriodMillis` alarm repeats from itself, not from the draw).
   Its pick count and tag and language filter are in its state too, set by `RandomPicksWidgetConfigurationActivity`.
 - **The setup screens** (`WidgetConfigurationActivity`, `android:configure`, `reconfigurable`; own task affinity, out of
-  Recents, so they never raise the app) show `:presentation:feature-widget`'s `SetlistWidgetSetup` and `RandomPicksWidgetSetup`; only
-  their Done writes the widget's state. A snapshot without the setup texts (none yet, or an older app's) adds the widget
+  Recents, so they never raise the app) show `:presentation:feature-widget`'s `SetlistWidgetSetup` and
+  `RandomPicksWidgetSetup`; only their Done writes the widget's state. A snapshot without the setup texts (none yet, or an older app's) adds the widget
   as it is.
 - **An app update leaves every placed widget in its loading layout**, and the snapshot it then writes is usually the
   file as it was, so both receivers hear `MY_PACKAGE_REPLACED` and redraw (`refreshAllAsync`).
-- **Add to home screen** (a setlist's menu, `SetlistWidgetPinner` from `:presentation:foundation`'s `ui/platform`, offered where
-  `isRequestPinAppWidgetSupported`): `SetlistWidgetPinning` asks the launcher, whose popup places the widget without
+- **Add to home screen** (a setlist's menu, `SetlistWidgetPinner` from `:presentation:foundation`'s `ui/platform`,
+  offered where `isRequestPinAppWidgetSupported`): `SetlistWidgetPinning` asks the launcher, whose popup places the widget without
   the configuration screen, and `SetlistWidgetPinnedReceiver` (its mutable callback, given the new widget's id) pins it.
-- Setlist: `SetlistWidgetConfigurationActivity` keeps the file name (none for Next gig) in the widget's state. Today is `LocalDate.now()`; the receiver also hears `DATE_CHANGED`, `TIME_SET`, and
-  `TIMEZONE_CHANGED` (the date's isn't exempt from the background limits everywhere; the hourly update covers it).
+- Setlist: `SetlistWidgetConfigurationActivity` keeps the file name (none for Next gig) in the widget's state. Today is
+  `LocalDate.now()`; the receiver also hears `DATE_CHANGED`, `TIME_SET`, and `TIMEZONE_CHANGED` (the date's isn't exempt from the background limits everywhere; the hourly update covers it).
 - A launcher lays a widget out in the system's direction, so one in an app language written the other way is mirrored
   by hand (`isMirrored`: lines aligned to their end, the header's button first).
 - Every tap is an app link aimed at the enabled launcher entry (`WidgetLaunchEntry`), whose icon (the theme's) the
   splash draws, not `.CampfireIntentActivity`'s; the PendingIntent is the app's own, so no filter has to match, and a
   switch of the icon redraws the widgets, since a tap aimed at a disabled entry opens nothing. Text is the system font
-  (a launcher can't load Inter); colors are the snapshot's theme (`WidgetTheme.kt`): its palette where it has one, else the wallpaper's from Android 12 (the
-  app's `widgetLightColorScheme` before), in a fixed half where the app has one, which also spares a launcher below 12
-  the half it resolved at drawing time. Gallery names,
-  descriptions, and the open-the-app sentence are `res/values*/strings.xml` in every app language (`values-iw` for
+  (a launcher can't load Inter); colors are the snapshot's theme (`WidgetTheme.kt`): its palette where it has one, else
+  the wallpaper's from Android 12 (the app's `widgetLightColorScheme` before), in a fixed half where the app has one,
+  which also spares a launcher below 12 the half it resolved at drawing time. Gallery names, descriptions, and the
+  open-the-app sentence are `res/values*/strings.xml` in every app language (`values-iw` for
   Hebrew); `previewLayout`s are plain RemoteViews layouts with placeholder lines.
 
 ## Permissions
@@ -162,7 +163,7 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
   end stop the service, so the staging is deleted under it. `onTimeout` calls `ImportWork.interrupt` (the import screen
   then says why, with Try again) and stops at once.
 - The URI is never passed to it: the activity's copy job opens the stream, which keeps reading after the grant ends
-  while the process lives (step 0's spike in the streaming import plan).
+  while the process lives.
 - The Play Console's `dataSync` declaration names the import as a use beside sync.
 
 ## `metronome/CampfireMetronomeService`
@@ -188,10 +189,10 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
   component explicitly disabled but not of one set back to its disabled default, so the user's place is lost only at
   the first switch.
 - A switch refused by device policy is logged, not recorded, and retried at the next change or stop.
-- Android Studio's "Default Activity" is `.CampfireActivity`, disabled after a switch, so use "Android" (`.run/Android.run.xml`).
-  From the command line, `adb shell monkey -p com.pandulapeter.campfire.debug -c android.intent.category.LAUNCHER 1`.
+- Android Studio's "Default Activity" is `.CampfireActivity`, disabled after a switch, so use "Android"
+  (`.run/Android.run.xml`). From the command line, `adb shell monkey -p com.pandulapeter.campfire.debug -c android.intent.category.LAUNCHER 1`.
 - The debug build's logo is the ring drawn dashed: `src/debug/res/drawable/ic_launcher_foreground.xml`, a vector made
-  once from the release logo's path, which replaces the release vector the theme colors' aliases and the themed icon
+  from the release logo's path, which replaces the release vector the theme colors' aliases and the themed icon
   take, and which `src/debug/res/mipmap-anydpi/ic_launcher_foreground.xml` hands on to the app's own alias in place of
   the release WebPs. Made again only if the logo changes.
 
@@ -209,8 +210,7 @@ shows their placeholders until sync or an import brings them back.
 - The release packages the committed `src/main/generated/baselineProfiles` and never generates them
   (`automaticGenerationDuringBuild = false`); `profileinstaller` installs the profile for non-Play installs.
   `generateBaselineProfile` marks every method rule hot (`H`), which is all ART compiles ahead of time: the recording
-  leaves most of the app's own code startup-only (`SP`), which ran interpreted, the first frame of a screen ~20% slower
-  on a Galaxy S9.
+  leaves most of the app's own code startup-only (`SP`), which runs interpreted, the first frame of each screen slower.
 - The theme is the platform's `Theme.Material` with the window background pinned to Material 3's
   (`campfire_window_background`), painting the starting window, splash, and pre-preferences frame. A splash icon
   background color is named only so Android 12+ draws the whole adaptive icon. `icon_preferred` (Android 13+) gives a
