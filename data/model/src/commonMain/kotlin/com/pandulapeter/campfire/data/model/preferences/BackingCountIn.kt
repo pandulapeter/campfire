@@ -11,11 +11,11 @@ package com.pandulapeter.campfire.data.model.preferences
 
 /**
  * The bars of clicks a backing started from silence is counted in with on this device ([UserPreferences.backingCountInBars]):
- * none, one (the default: the play button counts its beats, so a player sees and hears where the first bar falls), or
- * two, the counts players come in with. A backing joining a playing click is never counted in, whatever this says, since
+ * none (the default: a backing starts at once, with no click before it), or one or two, the counts players come in with,
+ * the play button counting their beats so a player sees and hears where the first bar falls. A backing joining a playing click is never counted in, whatever this says, since
  * the click already counted.
  */
 object BackingCountIn {
-    const val DEFAULT_BARS = 1
+    const val DEFAULT_BARS = 0
     val BARS = 0..2
 }

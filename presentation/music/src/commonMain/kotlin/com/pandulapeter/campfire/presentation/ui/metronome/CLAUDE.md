@@ -55,7 +55,7 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
 
 - Started from silence it starts the engine with the clicks silent unless the Backing screen's toggle sounded them for
   this backing (pressed while playing or before Play; every backing ends with them silent, nothing remembered) and the device's count-in
-  (`UserPreferences.backingCountInBars`: none, one bar by default, or two); started under a playing click it comes in
+  (`UserPreferences.backingCountInBars`: none by default, one bar, or two); started under a playing click it comes in
   from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. **The song editor never sounds a
   click** (`BackingSession`'s `isClickHeard`, its transports showing none): its backing's clicks stay silent but for the
   count-in, a click it joins included. An edit or a mixer change reaches

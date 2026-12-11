@@ -404,8 +404,8 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the backing count-in is one bar by default and survives saving and reloading held within off and two bars`() {
-        assertEquals(1, UserPreferencesDocumentFormat.decode("{}").document.toModel().backingCountInBars)
+    fun `the backing count-in is off by default and survives saving and reloading held within off and two bars`() {
+        assertEquals(0, UserPreferencesDocumentFormat.decode("{}").document.toModel().backingCountInBars)
         val preferences = UserPreferencesDocument().toModel().copy(backingCountInBars = 2)
         assertEquals(2, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel().backingCountInBars)
         assertEquals(0, UserPreferencesDocument(backingCountInBars = 0).toModel().backingCountInBars)

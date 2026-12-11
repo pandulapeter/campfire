@@ -57,11 +57,11 @@ class BackingPlayerTest {
     ).joinToString("\n")
 
     @Test
-    fun `a backing from silence starts the engine with one bar counted in and the clicks silent`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a backing from silence starts the engine with no count-in by default and the clicks silent`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.start(draft("C . . .", "G . . ."))
         val started = metronome.starts.single()
-        assertEquals(1, started.accompaniment?.countInBars)
+        assertEquals(0, started.accompaniment?.countInBars)
         assertFalse(started.isClickSounding)
         assertEquals(90, started.bpm)
         assertTrue(player.isPlaying.value)
@@ -114,9 +114,7 @@ class BackingPlayerTest {
             assertTrue(metronome.updates.isEmpty())
             assertTrue(metronome.starts.isEmpty())
             player.start(draft("C . . ."))
-            val started = metronome.starts.single()
-            assertTrue(started.isClickSounding)
-            assertEquals(1, started.accompaniment?.countInBars)
+            assertTrue(metronome.starts.single().isClickSounding)
             player.stop()
             assertFalse(player.isClickSounding.value)
             player.start(draft("C . . ."))
@@ -139,9 +137,7 @@ class BackingPlayerTest {
         val player = player()
         player.toggleClick()
         player.start(BackingSource(text = draft("C . . .")), isClickHeard = false)
-        val started = metronome.starts.single()
-        assertFalse(started.isClickSounding)
-        assertEquals(1, started.accompaniment?.countInBars)
+        assertFalse(metronome.starts.single().isClickSounding)
         player.toggleClick()
         assertFalse(player.isClickSounding.value)
         assertTrue(metronome.updates.isEmpty())
@@ -453,7 +449,7 @@ class BackingPlayerTest {
 
     @Test
     fun `a backing started from a later bar starts the engine there after its count-in`() = runTest(UnconfinedTestDispatcher()) {
-        player().start(BackingSource(text = draft("C . . .", "G . . .", "D . . .")), startBar = 2)
+        player(testPreferences().copy(backingCountInBars = 1)).start(BackingSource(text = draft("C . . .", "G . . .", "D . . .")), startBar = 2)
         val accompaniment = metronome.starts.single().accompaniment!!
         assertEquals(2, accompaniment.startBar)
         assertEquals(1, accompaniment.countInBars)
