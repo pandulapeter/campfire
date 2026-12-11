@@ -39,7 +39,7 @@ internal class GridEnvironmentSpan(
      */
     val lines: List<GridTextLine>,
     /**
-     * The directive lines standing inside it, after its start line, in order: its groove line ([GridSectionGrooves]) and
+     * The directive lines standing inside it, after its start line, in order: its style line ([GridSectionStyles]) and
      * whatever else a writer put among its lines. A selector's line and a `#` line are none.
      */
     val directives: List<ChordProLineScanner.ScannedLine>,

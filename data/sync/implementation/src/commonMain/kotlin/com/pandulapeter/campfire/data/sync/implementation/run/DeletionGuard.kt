@@ -102,7 +102,7 @@ internal object DeletionGuard {
     /**
      * Whether [this] many deletions are too many of a collection of [total] documents: the proportional rule of
      * [isTooManyToDeleteOutOf] alone. Its "all of it" clause stays the whole index's, since applied to one collection it
-     * would ask every time someone deletes their only groove or their two setlists.
+     * would ask every time someone deletes their only style or their two setlists.
      */
     internal fun Int.isTooManyOfPart(total: Int) = this >= MIN_DELETIONS_TO_ASK && this * 2 > total
 

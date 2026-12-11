@@ -84,11 +84,11 @@ public object ChordProHighlighter {
         COMMENT,
 
         /**
-         * A groove's name in a directive's value, where the song names the one it plays, a groove line names itself, or a
-         * section names its own ([GrooveNameHighlights]): told apart from the name of a section or a grid, which the
+         * A style's name in a directive's value, where the song names the one it plays, a style line names itself, or a
+         * section names its own ([StyleNameHighlights]): told apart from the name of a section or a grid, which the
          * same word may be. The rest of the value around it is [DIRECTIVE_VALUE].
          */
-        GROOVE_NAME,
+        STYLE_NAME,
 
         /**
          * A whole directive line whose value the app reads as something - a time signature, a tempo, a capo, a
@@ -402,7 +402,7 @@ public object ChordProHighlighter {
     /**
      * The value of a directive, cut around the chords in it where it is text the song shows (see
      * [ChordProDirectives.hasChordsInValue]): those brackets are moved by the transposition, and the editor says so. It
-     * is cut around a groove's name too ([TokenType.GROOVE_NAME]).
+     * is cut around a style's name too ([TokenType.STYLE_NAME]).
      */
     private fun ChordProDirectives.Directive.valueTokens(value: String, valueStart: Int): List<Token> {
         if (name == BACKING_TRACK || name == BACKING_FILL) BackingTrackHighlights.tokensOf(value, valueStart)?.let { return it }
@@ -414,9 +414,9 @@ public object ChordProHighlighter {
                 .map { Token(TokenType.CHORD, valueStart + it.first, valueStart + it.last + 1) }
             else -> emptyList()
         }
-        val grooves = GrooveNameHighlights.rangesIn(name, value).map { Token(TokenType.GROOVE_NAME, valueStart + it.first, valueStart + it.last + 1) }
-        // A bracket inside a groove's name is part of the name, never a chord the transposition moves.
-        val marked = (chords.filter { chord -> grooves.none { chord.start < it.end && it.start < chord.end } } + grooves).sortedBy { it.start }
+        val styles = StyleNameHighlights.rangesIn(name, value).map { Token(TokenType.STYLE_NAME, valueStart + it.first, valueStart + it.last + 1) }
+        // A bracket inside a style's name is part of the name, never a chord the transposition moves.
+        val marked = (chords.filter { chord -> styles.none { chord.start < it.end && it.start < chord.end } } + styles).sortedBy { it.start }
         val tokens = mutableListOf<Token>()
         var consumedUntil = valueStart
         marked.forEach { chord ->

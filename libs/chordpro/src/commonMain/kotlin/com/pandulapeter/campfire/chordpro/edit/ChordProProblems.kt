@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_FILL
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
@@ -41,17 +41,17 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
  * length, so a caller may run it per version of a text being typed (off the main thread, as it reads the whole text);
  * a text naming `{x_campfire_over}` or hiding a grid is parsed once more, for the sections whose chords match nothing
  * and the grids their names find. Names that find nothing, and names given twice, are problems wherever a line names a
- * grid to sing over or a groove to play ([GrooveReferenceProblems]).
+ * grid to sing over or a style to play ([StyleReferenceProblems]).
  * Lines are read as written, so a backing line continued with a backslash over several lines is not checked.
  */
 public object ChordProProblems {
 
     /**
-     * The problems of [text], in the order of their ranges' starts. [knownGrooves] are the grooves a line may name that
-     * the text does not define, as a `{x_campfire_groove}` line stores them (the app's built-in ids): naming any other
+     * The problems of [text], in the order of their ranges' starts. [knownStyles] are the styles a line may name that
+     * the text does not define, as a `{x_campfire_style}` line stores them (the app's built-in ids): naming any other
      * is a problem.
      */
-    public fun of(text: String, knownGrooves: Set<String> = emptySet()): List<ChordProProblem> {
+    public fun of(text: String, knownStyles: Set<String> = emptySet()): List<ChordProProblem> {
         val problems = mutableListOf<ChordProProblem>()
         val directives = mutableListOf<Triple<String, String, Int>>()
         var grids = 0
@@ -76,9 +76,9 @@ public object ChordProProblems {
                         gridStart = lineRangeOf(scanned, lineStart)
                     }
                     when (directive.name) {
-                        GROOVE_START, BACKING_TRACK, BACKING_FILL -> backingLine(scanned, lineStart, backing)
+                        STYLE_START, BACKING_TRACK, BACKING_FILL -> backingLine(scanned, lineStart, backing)
                         // A file of several songs ends a block left open where the next song begins, as the reader does.
-                        GROOVE_END, "new_song", "ns" -> backing.end()
+                        STYLE_END, "new_song", "ns" -> backing.end()
                     }
                     valueOf(scanned, lineStart)?.let { (value, offset) ->
                         directives += Triple(directive.name, value, offset)
@@ -103,7 +103,7 @@ public object ChordProProblems {
         }
         grid?.end()
         backing.end()
-        GrooveReferenceProblems.addTo(problems, directives, knownGrooves)
+        StyleReferenceProblems.addTo(problems, directives, knownStyles)
         return problems.sortedBy { it.range.first }
     }
 
@@ -167,7 +167,7 @@ public object ChordProProblems {
         val written = valueOf(scanned, lineStart)
         val value = written?.first.orEmpty()
         val valueOffset = written?.second ?: lineStart
-        if (scanned.directive?.name == GROOVE_START) {
+        if (scanned.directive?.name == STYLE_START) {
             backing.styleLine(value, valueOffset)
         } else {
             backing.trackLine(value, valueOffset, lineRangeOf(scanned, lineStart))

@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
-import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
@@ -27,8 +27,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * A song's backing as its headings show it on song details: each grid's head, and each lyric section's sung over a grid,
  * plays the song's backing from there (or stops it where that section is the one heard); the bar heard is lit, and in a
  * section sung over a grid the chord heard over its syllable. Song details and the editor's Preview provide one
- * ([LocalGridBacking]) for a song with a grid that has a chord, the Visual pane one that also names each part's groove
- * ([onGrooveSelected]); the PDF has none.
+ * ([LocalGridBacking]) for a song with a grid that has a chord, the Visual pane one that also names each part's style
+ * ([onStyleSelected]); the PDF has none.
  *
  * [playStateOf], [isPressedBySpace], [litBar], [heardBeat], [heardSung], and [progressOf] read state, and are read only
  * where they are drawn (the play mark, a line's drawing), so a beat or a bar heard recomposes nothing else.
@@ -42,11 +42,11 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * @param heardSung The line and the chord heard in a lyric section sung over a grid, null while none is.
  * @param progressOf How far the section a heading stands for has played, from 0 to 1, the bar heard counted as far as
  *   it is handed (`songSectionProgressOf`), null while it is not the one heard: drawn on its pill ([sectionProgress]).
- * @param grooveOf The groove a place plays (a grid's, the first of several), or null for one that plays nothing.
+ * @param styleOf The style a place plays (a grid's, the first of several), or null for one that plays nothing.
  * @param isPressedBySpace Whether Space presses the play chip of a place (`KeyShortcut.PLAY`), which its tooltip then names.
  * @param onPlayStop Plays the song from the first bar of the place it is handed, or stops it where its chip shows stop.
- * @param onGrooveSelected Opens the song's grooves for the place a head stands for, which a chip naming its groove does
- *   beside the play chip: the editor's Visual pane's alone, song details only playing the grooves (null, no chip).
+ * @param onStyleSelected Opens the song's styles for the place a head stands for, which a chip naming its style does
+ *   beside the play chip: the editor's Visual pane's alone, song details only playing the styles (null, no chip).
  */
 @Stable
 class GridBacking(
@@ -56,10 +56,10 @@ class GridBacking(
     val heardBeat: () -> MetronomeBeat?,
     val heardSung: () -> SungHeard?,
     val progressOf: (place: BackingPlace, barFraction: Float) -> Float?,
-    val grooveOf: (place: BackingPlace) -> SongGridGroove?,
+    val styleOf: (place: BackingPlace) -> SongGridStyle?,
     val isPressedBySpace: (place: BackingPlace) -> Boolean,
     val onPlayStop: (place: BackingPlace) -> Unit,
-    val onGrooveSelected: ((place: BackingPlace) -> Unit)?,
+    val onStyleSelected: ((place: BackingPlace) -> Unit)?,
 )
 
 /** The backing of the song drawn, see [GridBacking]. */
@@ -72,15 +72,15 @@ val LocalGridBacking = compositionLocalOf<GridBacking?> { null }
 @Composable
 internal fun List<ChordProLine>.backedGridEnvironment(): Int? {
     val environment = firstNotNullOfOrNull { (it as? ChordProLine.Grid)?.environment } ?: return null
-    return environment.takeIf { LocalGridBacking.current?.grooveOf(BackingPlace.Grids(listOf(it))) != null }
+    return environment.takeIf { LocalGridBacking.current?.styleOf(BackingPlace.Grids(listOf(it))) != null }
 }
 
 /**
- * What a section's heading plays (and on the Visual pane picks the groove of), where the song drawn has a backing that plays it: the
+ * What a section's heading plays (and on the Visual pane picks the style of), where the song drawn has a backing that plays it: the
  * section's own grids where it is nothing but grids (several each headed by a row of their own besides, [headedGrids]), else every lone unnamed row among its lyrics ([SectionItem.RunSlot.isFoldable]
  * false), which has no heading of its own and would otherwise have no play button, else the grid the section is sung
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over
- * each of its lines plays and grooves as one verse. A run of a grid with a heading of its own is not the section's: its
+ * each of its lines plays and styles as one verse. A run of a grid with a heading of its own is not the section's: its
  * heading plays it.
  */
 @Composable
@@ -96,10 +96,10 @@ internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
                 .distinct()
                 .toList()
             else -> emptyList()
-        }.filter { backing.grooveOf(BackingPlace.Grids(listOf(it))) != null }
+        }.filter { backing.styleOf(BackingPlace.Grids(listOf(it))) != null }
         when {
             environments.isNotEmpty() -> BackingPlace.Grids(environments)
-            else -> sung?.let(BackingPlace::Sung)?.takeIf { backing.grooveOf(it) != null }
+            else -> sung?.let(BackingPlace::Sung)?.takeIf { backing.styleOf(it) != null }
         }
     }
 }

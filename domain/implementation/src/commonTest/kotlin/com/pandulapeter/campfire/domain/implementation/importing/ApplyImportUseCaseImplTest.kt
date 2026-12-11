@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.importing.SharedLinkPart
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.repository.api.DemoLibraryRepository
-import com.pandulapeter.campfire.domain.implementation.FakeGrooveRepository
+import com.pandulapeter.campfire.domain.implementation.FakeStyleRepository
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.library.RememberDemoLibraryFilesUseCaseImpl
@@ -50,7 +50,7 @@ class ApplyImportUseCaseImplTest {
                 return written
             }
         },
-        importGrooves = ImportGrooves(FakeGrooveRepository(), Logger {}),
+        importStyles = ImportStyles(FakeStyleRepository(), Logger {}),
         rememberDemoLibraryFiles = RememberDemoLibraryFilesUseCaseImpl(
             object : DemoLibraryRepository {
                 override suspend fun rememberDemoLibraryFiles(songFileNames: Collection<String>, setlistFileNames: Collection<String>) {

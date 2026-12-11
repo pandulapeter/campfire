@@ -31,8 +31,8 @@ class EditOnTextTest {
     }
 
     @Test
-    fun `a line of a draft holding a copy of a built in groove is the field’s line holding its id`() {
-        val field = "{title: Riff}\n{x_campfire_groove: folk}\n\n{start_of_verse}\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n{end_of_verse}\n"
+    fun `a line of a draft holding a copy of a built in style is the field’s line holding its id`() {
+        val field = "{title: Riff}\n{x_campfire_style: folk}\n\n{start_of_verse}\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n{end_of_verse}\n"
         val folk = BackingStyle(
             name = "Folk",
             tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Hit(isAccent = false)))))),

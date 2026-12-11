@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 /**
  * One opening of a section's time signature sheet, which its picks share as the song's meter pill's share a
  * [TimeSignatureSheetOpening]: each is worked out from the draft as it was when the sheet opened ([opened]), so that a meter
- * the section's groove is not of, picked and picked back, takes nothing away, and all of them are one undo step, this
+ * the section's style is not of, picked and picked back, takes nothing away, and all of them are one undo step, this
  * opening (compared by identity) being their merge.
  */
 internal class SectionTimeSignatureOpening(private val opened: String) {
@@ -27,14 +27,14 @@ internal class SectionTimeSignatureOpening(private val opened: String) {
     /**
      * The opened draft with the section at [section] in [timeSignature] (`ChordLane.withTimeSignature`, [builtInOf] reading
      * a built-in's id). The section opening the song plays in the song's meter, so its pick is the song's meter pill's,
-     * refitting the grooves of the song's meter as that one does ([BackingDraftText.withTimeSignature]).
+     * refitting the styles of the song's meter as that one does ([BackingDraftText.withTimeSignature]).
      */
     fun picked(section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?): String {
         val reading = BackingDraftReading(opened)
         val lane = chordLaneOf(reading) ?: return opened
         val environment = lane.sections.getOrNull(section)?.environment ?: return opened
         if (reading.sectionTimings.getOrNull(environment)?.isOpening != false) {
-            return BackingDraftText.withTimeSignature(opened, timeSignature, reading.grooves.filter { it.fits(reading.timeSignature) })
+            return BackingDraftText.withTimeSignature(opened, timeSignature, reading.styles.filter { it.fits(reading.timeSignature) })
         }
         return lane.withTimeSignature(opened, section, timeSignature, builtInOf)
     }

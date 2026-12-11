@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
-import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
@@ -42,17 +42,17 @@ class SectionLabelTest {
         assertNull(sectionLabelOf(pick(BackingPlace.Grids(listOf(0)))))
     }
 
-    private fun pick(place: BackingPlace) = SongGroovePick(
+    private fun pick(place: BackingPlace) = SongStylePick(
         fileName = "song.cho",
         text = text,
         place = place,
-        groove = SongGridGroove(name = null, isOwn = false, style = null, origin = null),
+        style = SongGridStyle(name = null, isOwn = false, style = null, origin = null),
         timeSignature = TimeSignature.COMMON_TIME,
         playback = SongPlayback(
             transposition = 0,
             capo = EffectiveCapo(fret = 0, songFret = 0),
             tempo = EffectiveTempo(bpm = 120, source = EffectiveTempo.Source.LIBRARY_OVERRIDE, songBpm = 120),
         ),
-        gridGroove = null,
+        gridStyle = null,
     )
 }

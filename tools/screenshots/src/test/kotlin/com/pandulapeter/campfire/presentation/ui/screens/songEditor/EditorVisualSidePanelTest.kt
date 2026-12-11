@@ -17,7 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_grooves
+import com.pandulapeter.campfire.presentation.resources.backing_styles
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -33,32 +33,32 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The editor's Visual pane in a desktop's window: the song and the side panel holding its groove alone stand side
+ * The editor's Visual pane in a desktop's window: the song and the side panel holding its style alone stand side
  * by side; narrowed under 840 dp of the interface (the desktop's interface is drawn smaller, so
- * that is a narrower window than 840 of the test's), the panel goes and the groove heads the song again.
+ * that is a narrower window than 840 of the test's), the panel goes and the style heads the song again.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualSidePanelTest {
 
     @Test
-    fun `in a desktop’s window the song and the panel with its groove stand side by side`() = runSidePanelTest {
+    fun `in a desktop’s window the song and the panel with its style stand side by side`() = runSidePanelTest {
         val line = requireNotNull(boundsOf(LINE))
-        // The song's grooves, under their heading.
-        val groove = requireNotNull(boundsOf(string(Res.string.backing_grooves)))
-        assertTrue(groove.left >= line.right, "The groove ($groove) did not stand beside the song ($line).")
+        // The song's styles, under their heading.
+        val stylesHeading = requireNotNull(boundsOf(string(Res.string.backing_styles)))
+        assertTrue(stylesHeading.left >= line.right, "The styles ($stylesHeading) did not stand beside the song ($line).")
         // No card of the song in the panel or over the song: the editor's title is the one way to the About the song sheet.
         assertEquals(1, onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().size, "The pane showed a card of the song.")
     }
 
     @Test
-    fun `a window narrowed past the wide layout heads the song with its groove again`() = runSidePanelTest {
+    fun `a window narrowed past the wide layout heads the song with its style again`() = runSidePanelTest {
         // 600 of the window's dp, under 840 of the desktop's smaller interface.
         resizeWindow(width = 600.dp, height = TestWindow.DESKTOP.height)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            val groove = boundsOf(string(Res.string.backing_grooves))
+            val stylesHeading = boundsOf(string(Res.string.backing_styles))
             // The song may stand under the window's edge by now, where its drawn bounds are none.
             val lineTop = onAllNodes(hasContentDescription(LINE)).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
-            groove != null && lineTop != null && groove.bottom <= lineTop && groove.left < windowSize.width / 2f
+            stylesHeading != null && lineTop != null && stylesHeading.bottom <= lineTop && stylesHeading.left < windowSize.width / 2f
         }
     }
 

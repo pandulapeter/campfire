@@ -26,24 +26,24 @@ import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
-import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpener
-import com.pandulapeter.campfire.presentation.ui.songBacking.SongGrooveOpening
-import com.pandulapeter.campfire.presentation.ui.songBacking.SongGroovePick
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpener
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpening
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongStylePick
 import com.pandulapeter.campfire.presentation.ui.songBacking.pickOf
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.workbench.withBackingAddedEverywhere
@@ -53,8 +53,8 @@ import com.pandulapeter.campfire.presentation.ui.workbench.withBackingAddedEvery
  * the field's text through [field] (one draft, the field's, and one undo history, the field's), where the page was
  * scrolled to, and what takes the focus as a line of the pane stops being
  * typed into ([typingEndFocus], the editor's own target, so its keys are heard again). The song's backing as song details
- * plays it and the sheets of its grooves are [songControls]'s, over the field ([grooveWrites]): the Preview's section chips
- * and the Visual pane's groove pills open the same sheets ([SongGrooveOpener]).
+ * plays it and the sheets of its styles are [songControls]'s, over the field ([styleWrites]): the Preview's section chips
+ * and the Visual pane's style pills open the same sheets ([SongStyleOpener]).
  */
 @Stable
 internal class EditorBacking(
@@ -65,12 +65,12 @@ internal class EditorBacking(
     val typingEndFocus: FocusRequester,
     private val addBackingAsked: MutableState<Boolean>,
     val songControls: SongBackingControls,
-    val grooveWrites: EditorGrooveWrites,
+    val styleWrites: EditorStyleWrites,
     val fileName: String,
-    val grooves: BackingGrooves,
+    val styles: BackingStyles,
     val controller: MetronomeController,
     private val text: State<String>,
-) : SongGrooveOpener {
+) : SongStyleOpener {
     val scrollState = ScrollState(0)
 
     private var isAddBackingOffered = false
@@ -104,39 +104,39 @@ internal class EditorBacking(
         )
     }
 
-    override fun openGrooves(place: BackingPlace) {
-        val text = grooveWrites.fileText()
+    override fun openStyles(place: BackingPlace) {
+        val text = styleWrites.fileText()
         val pick = songGridBackingOf(BackingDraftReading(text).song, text, builtIns)?.pickOf(fileName, text, place, playbackOf(text)) ?: return
-        // Edited in place, the section's groove is the one shown as its grooves open.
-        if (songControls.inPlace != null) session.edit(pick.groove.name.takeUnless { it == session.draft.current?.let(session.draft::readingOf)?.style?.name })
+        // Edited in place, the section's style is the one shown as its styles open.
+        if (songControls.inPlace != null) session.edit(pick.style.name.takeUnless { it == session.draft.current?.let(session.draft::readingOf)?.style?.name })
         songControls.pick = pick
     }
 
-    override fun editGroovesInPlace(editor: ((SongGrooveOpening) -> Unit)?) {
+    override fun editStylesInPlace(editor: ((SongStyleOpening) -> Unit)?) {
         songControls.inPlace = editor
     }
 
-    override fun openSongGroove(groove: String?) {
-        songControls.openGrooveSheet(SongGrooveOpening(songPick(), groove = groove, start = null))
+    override fun openSongStyle(styleName: String?) {
+        songControls.openStyleSheet(SongStyleOpening(songPick(), styleName = styleName, start = null))
     }
 
-    override fun startSongGroove() {
+    override fun startSongStyle() {
         songControls.startFrom = songPick()
     }
 
-    /** The song itself as the sheets' section: a groove made for it is the song's, or held by the song alone. */
-    private fun songPick(): SongGroovePick {
-        val text = grooveWrites.fileText()
-        // The song's groove as the pane names it: a built-in the file names by its id alone is a copy in the draft.
+    /** The song itself as the sheets' section: a style made for it is the song's, or held by the song alone. */
+    private fun songPick(): SongStylePick {
+        val text = styleWrites.fileText()
+        // The song's style as the pane names it: a built-in the file names by its id alone is a copy in the draft.
         val style = session.draft.current?.let(session.draft::readingOf)?.style
-        return SongGroovePick(
+        return SongStylePick(
             fileName = fileName,
             text = text,
             place = BackingPlace.Grids(emptyList()),
-            groove = SongGridGroove(name = style?.name, isOwn = false, style = style, origin = null),
+            style = SongGridStyle(name = style?.name, isOwn = false, style = style, origin = null),
             timeSignature = BackingDraftReading(text).timeSignature,
             playback = playbackOf(text),
-            gridGroove = null,
+            gridStyle = null,
         )
     }
 
@@ -170,9 +170,9 @@ internal fun isAddBackingOfferedFor(reading: BackingDraftReading): Boolean =
     ChordProGridSections.sectionsOf(reading.text).isEmpty() && ChordProChartFromChords.sungSectionsOf(reading.song).isNotEmpty()
 
 /**
- * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in grooves have been
+ * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in styles have been
  * read, which the draft opens a built-in named by its id alone as a copy of; backing added to every section once where
- * [addsBacking] ([EditorBacking.takeAddBackingRequest]). The song's backing and grooves are named by its
+ * [addsBacking] ([EditorBacking.takeAddBackingRequest]). The song's backing and styles are named by its
  * [fileName], as song details names them. The draft follows the field in every pane, typing once it rests on Text
  * ([isFieldShown]), and what it plays stops only as the editor closes or the backing is switched off ([isBackingShown],
  * [FollowFieldAndStopWithEditor]).
@@ -184,7 +184,7 @@ internal fun rememberEditorBacking(
     summaryCache: ChordProSummaryCache,
     songRenderer: SongRenderer,
     notation: UserPreferences.Notation,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     controller: MetronomeController,
     typingEndFocus: FocusRequester,
     addsBacking: Boolean,
@@ -192,7 +192,7 @@ internal fun rememberEditorBacking(
     isFieldShown: Boolean,
     isBackingShown: Boolean,
 ): EditorBacking? {
-    val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
+    val builtIns by styles.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val addBackingAsked = rememberSaveable { mutableStateOf(addsBacking) }
     val read = builtIns ?: return null
@@ -208,7 +208,7 @@ internal fun rememberEditorBacking(
             namesKey = false,
             field = field,
         )
-        val session = BackingSession(draft = draft, player = controller.backingPlayer, keepsGrooves = true)
+        val session = BackingSession(draft = draft, player = controller.backingPlayer, keepsStyles = true)
         // The draft is the song's whole text at its own tempo, as Save will write it.
         EditorBacking(
             editorField = editorField,
@@ -220,10 +220,10 @@ internal fun rememberEditorBacking(
             songControls = SongBackingControls(
                 playback = controller.songBackingPlayback,
                 player = controller.backingPlayer,
-                builtIns = grooves.builtIns,
+                builtIns = styles.builtIns,
                 stopSound = controller::stopSound,
             ),
-            grooveWrites = EditorGrooveWrites(
+            styleWrites = EditorStyleWrites(
                 textFieldState = editorField.textFieldState,
                 session = session,
                 field = field,
@@ -233,7 +233,7 @@ internal fun rememberEditorBacking(
                 isHeard = { controller.editorBackingSession == session },
             ),
             fileName = fileName,
-            grooves = grooves,
+            styles = styles,
             controller = controller,
             text = text,
         )

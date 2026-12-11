@@ -31,7 +31,7 @@ data class ImportReviewSection(
         CONFLICTS,
         SONGS,
         SETLISTS,
-        GROOVES,
+        STYLES,
         DUPLICATES,
         SKIPPED,
         OVERSIZED,
@@ -46,7 +46,7 @@ data class ImportReviewSection(
  *   that cannot be imported).
  * @param rowKey Unique within the whole list, which neither the file name nor the title is: a batch can bring the same
  *   name twice.
- * @param title What the incoming song's header calls it, the setlist's title, or the groove's style name; null where only the file name is known.
+ * @param title What the incoming song's header calls it, the setlist's title, or the style's name; null where only the file name is known.
  * @param subtitle The incoming song's artist.
  * @param isSong Whether the row is about a song, which is what a library file can be opened from it as.
  * @param libraryFileName The library file the row is about: the one a taken name would be numbered next to or replace,
@@ -132,14 +132,14 @@ fun importReviewSections(
             setlistSongsInImport = entries.count { it.songFileName in incomingSongFileNames },
         )
     }
-    fun grooveRows(kind: ImportReviewSection.Kind, status: ImportPlan.Status) = plan.grooves.mapIndexedNotNull { index, entry ->
+    fun styleRows(kind: ImportReviewSection.Kind, status: ImportPlan.Status) = plan.styles.mapIndexedNotNull { index, entry ->
         if (entry.status != status) return@mapIndexedNotNull null
-        val key = ImportEntryKey(ImportEntryKey.Kind.GROOVE, index)
+        val key = ImportEntryKey(ImportEntryKey.Kind.STYLE, index)
         ImportReviewRow(
             key = key.takeIf { status != ImportPlan.Status.IDENTICAL },
             rowKey = "${kind}_${key.kind}_${key.index}",
             fileName = entry.sourceFileName,
-            title = entry.groove.name,
+            title = entry.style.name,
             libraryFileName = entry.fileName.takeIf { status != ImportPlan.Status.NEW },
         )
     }
@@ -165,11 +165,11 @@ fun importReviewSections(
             ImportReviewSection.Kind.CONFLICTS,
             songRows(ImportReviewSection.Kind.CONFLICTS, ImportPlan.Status.CONFLICTING) +
                 setlistRows(ImportReviewSection.Kind.CONFLICTS, ImportPlan.Status.CONFLICTING) +
-                grooveRows(ImportReviewSection.Kind.CONFLICTS, ImportPlan.Status.CONFLICTING),
+                styleRows(ImportReviewSection.Kind.CONFLICTS, ImportPlan.Status.CONFLICTING),
         ),
         ImportReviewSection(ImportReviewSection.Kind.SONGS, songRows(ImportReviewSection.Kind.SONGS, ImportPlan.Status.NEW)),
         ImportReviewSection(ImportReviewSection.Kind.SETLISTS, setlistRows(ImportReviewSection.Kind.SETLISTS, ImportPlan.Status.NEW)),
-        ImportReviewSection(ImportReviewSection.Kind.GROOVES, grooveRows(ImportReviewSection.Kind.GROOVES, ImportPlan.Status.NEW)),
+        ImportReviewSection(ImportReviewSection.Kind.STYLES, styleRows(ImportReviewSection.Kind.STYLES, ImportPlan.Status.NEW)),
         // Named as the library names them, which is the file the import leaves alone and a tap opens.
         ImportReviewSection(
             ImportReviewSection.Kind.DUPLICATES,
@@ -178,7 +178,7 @@ fun importReviewSections(
                 if (song == null) row else row.copy(title = song.title, subtitle = song.artist.takeIf { it.isNotBlank() })
             } + setlistRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL).map { row ->
                 row.copy(title = row.libraryTitle ?: row.title)
-            } + grooveRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL),
+            } + styleRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL),
         ),
         ImportReviewSection(ImportReviewSection.Kind.SKIPPED, plan.skippedFileNames.toReviewRows(ImportReviewSection.Kind.SKIPPED)),
         ImportReviewSection(ImportReviewSection.Kind.OVERSIZED, plan.oversizedFileNames.toReviewRows(ImportReviewSection.Kind.OVERSIZED)),
@@ -221,7 +221,7 @@ fun List<ImportReviewSection>.matchingReview(query: String, normalize: (String) 
 data class ImportReviewSummary(
     val songCount: Int,
     val setlistCount: Int,
-    val grooveCount: Int,
+    val styleCount: Int,
     val replacedCount: Int,
     val numberedCount: Int,
     val alreadyThereCount: Int,
@@ -234,13 +234,13 @@ data class ImportReviewSummary(
 ) {
 
     /** How many files Import writes, which its button says. */
-    val importCount get() = songCount + setlistCount + grooveCount
+    val importCount get() = songCount + setlistCount + styleCount
 }
 
 fun importReviewSummary(plan: ImportPlan, choices: ImportChoices): ImportReviewSummary {
     var songCount = 0
     var setlistCount = 0
-    var grooveCount = 0
+    var styleCount = 0
     var replacedCount = 0
     var numberedCount = 0
     var leftOutCount = 0
@@ -257,21 +257,21 @@ fun importReviewSummary(plan: ImportPlan, choices: ImportChoices): ImportReviewS
     }
     plan.songs.forEachIndexed { index, entry -> count(ImportEntryKey(ImportEntryKey.Kind.SONG, index), entry.status) { songCount++ } }
     plan.setlists.forEachIndexed { index, entry -> count(ImportEntryKey(ImportEntryKey.Kind.SETLIST, index), entry.status) { setlistCount++ } }
-    plan.grooves.forEachIndexed { index, entry -> count(ImportEntryKey(ImportEntryKey.Kind.GROOVE, index), entry.status) { grooveCount++ } }
+    plan.styles.forEachIndexed { index, entry -> count(ImportEntryKey(ImportEntryKey.Kind.STYLE, index), entry.status) { styleCount++ } }
     return ImportReviewSummary(
         songCount = songCount,
         setlistCount = setlistCount,
-        grooveCount = grooveCount,
+        styleCount = styleCount,
         replacedCount = replacedCount,
         numberedCount = numberedCount,
         alreadyThereCount = plan.songs.count { it.status == ImportPlan.Status.IDENTICAL && it.repeatedEntryIndex == null } +
-            plan.setlists.count { it.status == ImportPlan.Status.IDENTICAL } + plan.grooves.count { it.status == ImportPlan.Status.IDENTICAL },
+            plan.setlists.count { it.status == ImportPlan.Status.IDENTICAL } + plan.styles.count { it.status == ImportPlan.Status.IDENTICAL },
         leftOutCount = leftOutCount,
         skippedCount = plan.skippedFileNames.size,
         oversizedCount = plan.oversizedFileNames.size,
         unreadableCount = plan.unreadableDocumentFileNames.size,
         hasNameTaken = plan.songs.any { it.status == ImportPlan.Status.CONFLICTING } ||
-            plan.setlists.any { it.status == ImportPlan.Status.CONFLICTING } || plan.grooves.any { it.status == ImportPlan.Status.CONFLICTING },
+            plan.setlists.any { it.status == ImportPlan.Status.CONFLICTING } || plan.styles.any { it.status == ImportPlan.Status.CONFLICTING },
         hasEntriesToChoose = plan.hasEntriesToChoose,
     )
 }
@@ -282,7 +282,7 @@ fun replaceCount(plan: ImportPlan, choices: ImportChoices) = importReviewSummary
 /** Whether the review of [plan] has anything to tick, which is what an Import button is there for. */
 val ImportPlan.hasEntriesToChoose
     get() = songs.any { it.status != ImportPlan.Status.IDENTICAL } || setlists.any { it.status != ImportPlan.Status.IDENTICAL } ||
-        grooves.any { it.status != ImportPlan.Status.IDENTICAL }
+        styles.any { it.status != ImportPlan.Status.IDENTICAL }
 
 /** Whether the review of [plan] has a song it could write, which is what the import's tags are for. */
 val ImportPlan.hasSongsToChoose get() = songs.any { it.status != ImportPlan.Status.IDENTICAL }

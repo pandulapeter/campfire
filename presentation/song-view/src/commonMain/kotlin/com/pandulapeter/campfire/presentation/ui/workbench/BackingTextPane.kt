@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
-import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblems
@@ -48,14 +48,14 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorToolbar
 import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
- * The Text side: the draft in two of the song editor's fields ([ChordProTextField]), its groove and its chart
+ * The Text side: the draft in two of the song editor's fields ([ChordProTextField]), its style and its chart
  * (`BackingDraftAreas`, kept in step by [SyncAreasWithDraft]), each under its heading ([BackingPart]) and scrolling by
  * itself, sharing the height, under the editor's Shortcuts rows ([EditorToolbar]), with its highlighting, its arrow
  * keys, its pasting of chord sheets, its Find and Find and replace ([EditorSearchSheet]), and its keys: the search's and
  * undo and redo. The rows are the backing's set ([EditorShortcuts.BACKING]: no title, tags, tabs, lyrics' formatting, or
  * sections of words, which a draft never uses) and act on the whole draft ([BackingWholeDraft]), every write split back
  * into the field it belongs to, the caret following it, and so does the search, each field drawing the matches it holds.
- * The groove stands on a tinted band, edge to edge, the chart on the page under it, so that where one field ends and the
+ * The style stands on a tinted band, edge to edge, the chart on the page under it, so that where one field ends and the
  * other begins shows whatever they hold. While the keyboard is up only the field that last held the caret is shown, the other folded to its
  * heading, which brings the caret back into it: the smallest phone has no room for two fields over the keyboard. The
  * draft is the one history, so Ctrl / Cmd + Z, Shift + Z, and Y step the draft's ([onUndo], [onRedo]) from either field,
@@ -95,13 +95,13 @@ internal fun BackingTextPane(
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = editing::foldShortcuts)
     // A draft is a file, read from the left in every language, as the step grid and the chart are.
     val textDirection = remember { mutableStateOf(WritingDirection.LEFT_TO_RIGHT) }
-    val folded = editing.activeArea.takeIf { isKeyboardVisible }?.let { if (it == BackingDraftAreas.Area.GROOVE) BackingDraftAreas.Area.CHART else BackingDraftAreas.Area.GROOVE }
+    val folded = editing.activeArea.takeIf { isKeyboardVisible }?.let { if (it == BackingDraftAreas.Area.STYLE) BackingDraftAreas.Area.CHART else BackingDraftAreas.Area.STYLE }
     Column(
         // Heard along the focus path, so while the caret is in a field, which the rows' buttons never take it from.
         modifier = modifier
             .editorSearchShortcuts(onFind = editing::find, onReplace = editing::findAndReplace)
             .undoShortcuts(onUndo = onUndo, onRedo = onRedo)
-            // The chart's heading, folded under the groove's field, stands over the keyboard rather than behind it.
+            // The chart's heading, folded under the style's field, stands over the keyboard rather than behind it.
             .then(if (folded == BackingDraftAreas.Area.CHART) Modifier.padding(contentPadding.only(bottom = true)) else Modifier),
     ) {
         AnimatedVisibility(visible = editing.areShortcutsShown) {
@@ -118,7 +118,7 @@ internal fun BackingTextPane(
                 typingRequest = editing.whole.typingRequest,
             )
         }
-        listOf(editing.groove, editing.chart).forEach { area ->
+        listOf(editing.style, editing.chart).forEach { area ->
             val isFolded = area.area == folded
             BackingTextAreaPart(
                 modifier = if (isFolded) Modifier else Modifier.weight(1f),
@@ -151,7 +151,7 @@ internal fun BackingTextPane(
 }
 
 /**
- * One of the two fields under its heading, the groove's or the chart's. Folded ([isFolded]) it is its heading alone, the
+ * One of the two fields under its heading, the style's or the chart's. Folded ([isFolded]) it is its heading alone, the
  * field kept but given no height, so that it keeps its caret, its scroll, and its focus target, and a press on the heading
  * puts the caret back into it.
  */
@@ -171,9 +171,9 @@ private fun BackingTextAreaPart(
     contentPadding: PaddingValues,
 ) = BackingPart(
     modifier = modifier
-        .then(if (area.area == BackingDraftAreas.Area.GROOVE) Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow) else Modifier)
+        .then(if (area.area == BackingDraftAreas.Area.STYLE) Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow) else Modifier)
         .then(if (isFolded) Modifier.clickable(onClick = area.typingRequest::request) else Modifier),
-    title = stringResource(if (area.area == BackingDraftAreas.Area.GROOVE) Res.string.backing_groove else Res.string.backing_chart),
+    title = stringResource(if (area.area == BackingDraftAreas.Area.STYLE) Res.string.backing_style else Res.string.backing_chart),
     contentPadding = contentPadding,
     action = action,
 ) {
@@ -188,7 +188,7 @@ private fun BackingTextAreaPart(
         scrollState = area.scrollState,
         horizontalScrollState = area.horizontalScrollState,
         contentPadding = contentPadding,
-        edgeFadeColor = if (area.area == BackingDraftAreas.Area.GROOVE) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.background,
+        edgeFadeColor = if (area.area == BackingDraftAreas.Area.STYLE) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.background,
         searchHighlights = remember(whole, area) { { whole.highlightsIn(area.area) } },
         problems = remember(areaProblems) { { areaProblems.value } },
         heard = remember(playhead, area) { { playhead.highlightsIn(area.area, area.textFieldState.text) } },

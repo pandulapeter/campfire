@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings

@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
+import com.pandulapeter.campfire.presentation.resources.backing_songs_style
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
@@ -43,7 +43,7 @@ import kotlin.test.assertTrue
 
 /**
  * A section's own tempo and time signature on the Backing screen: set in its sheet, written as the `{tempo}` and
- * `{time}` lines before its grid, named on its head, offering the grooves of its meter, and played from its first bar,
+ * `{time}` lines before its grid, named on its head, offering the styles of its meter, and played from its first bar,
  * its bars lit as they are heard.
  */
 internal class BackingSectionTimingTest {
@@ -64,10 +64,10 @@ internal class BackingSectionTimingTest {
         waitForLibrary { chorusTiming()?.let { it.tempo == "121" && it.hasOwnTempo } == true }
         assertEquals(VERSE_TIMING, ChordProSectionTimings.timingsOf(storedBackingDraft()!!).first().let { it.tempo to it.time }, "The verse was moved too.")
 
-        // The section's groove picker offers the grooves of its own meter.
-        tap(hasText(string(Res.string.backing_songs_groove)) and hasClickAction() and inSheet)
+        // The section's style picker offers the styles of its own meter.
+        tap(hasText(string(Res.string.backing_songs_style)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(WALTZ) and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(onAllNodes(hasText(BOOM_CHUCK) and inSheet).fetchSemanticsNodes().isEmpty(), "A groove of another meter was offered.")
+        assertTrue(onAllNodes(hasText(BOOM_CHUCK) and inSheet).fetchSemanticsNodes().isEmpty(), "A style of another meter was offered.")
         pressBack()
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
@@ -117,7 +117,7 @@ internal class BackingSectionTimingTest {
             "{key: G}",
             "{tempo: 120}",
             "{time: 4/4}",
-            "{x_campfire_groove: boom-chuck}",
+            "{x_campfire_style: boom-chuck}",
             "{start_of_grid: $VERSE}",
             "| G . . . | C . . . |",
             "{end_of_grid}",

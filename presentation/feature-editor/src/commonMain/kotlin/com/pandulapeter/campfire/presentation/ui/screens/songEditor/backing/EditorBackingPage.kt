@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
-import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -44,16 +44,16 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
 /**
- * The editor's Visual pane: the Backing screen's Visual page (the grooves and the chart, `ui/workbench`), on the
+ * The editor's Visual pane: the Backing screen's Visual page (the styles and the chart, `ui/workbench`), on the
  * field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Nothing
- * is pinned over it: each part's head plays the song from there, and the groove sheet and the side panel keep a groove
- * as a library groove; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
+ * is pinned over it: each part's head plays the song from there, and the style sheet and the side panel keep a style
+ * as a library style; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
  * through the controller while it is shown, and the backing plays on in the other panes ([FollowFieldAndStopWithEditor]). A line typed into hands the focus
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. What the song holds that
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's).
  *
- * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no groove,
+ * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no style,
  * nothing of the chart's backing, no Add backing offered, and no keys handed to the controller, so
  * nothing can play; the song's own sections, chords, and lines are edited as ever.
  */
@@ -67,7 +67,7 @@ internal fun EditorBackingPage(
     isBackingShown: Boolean,
     onEditOnText: (line: Int) -> Unit,
 ) {
-    val grooves = backing.grooves
+    val styles = backing.styles
     val controller = backing.controller
     val session = backing.session
     // Followed while composing, not after, so that the page's first frame draws what was typed on the Text page, typing
@@ -80,12 +80,12 @@ internal fun EditorBackingPage(
     CompositionLocalProvider(
         LocalTypingEndFocus provides backing.typingEndFocus,
         LocalEditOnText provides editOnText,
-        LocalSongGrooveOpener provides backing.takeIf { isBackingShown },
+        LocalSongStyleOpener provides backing.takeIf { isBackingShown },
     ) {
         BackingWorkbench(
             modifier = modifier,
             session = session,
-            grooves = grooves,
+            styles = styles,
             controller = controller,
             userPreferences = userPreferences,
             scrollState = backing.scrollState,
@@ -100,7 +100,7 @@ internal fun EditorBackingPage(
 
 /**
  * What only the backing needs: the controller's keys while the pane is shown, and the sheets of the
- * song's grooves and of saving one ([EditorGrooveSheets]).
+ * song's styles and of saving one ([EditorStyleSheets]).
  */
 @Composable
 private fun BackingHosts(
@@ -114,7 +114,7 @@ private fun BackingHosts(
             if (controller.editorBackingSession == session) controller.editorBackingSession = null
         }
     }
-    EditorGrooveSheets(backing = backing)
+    EditorStyleSheets(backing = backing)
 }
 
 /**

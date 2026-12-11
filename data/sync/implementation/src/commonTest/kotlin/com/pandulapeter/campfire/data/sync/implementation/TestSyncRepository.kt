@@ -119,7 +119,7 @@ internal fun TestScope.syncRepository(
         folderDocument = folderDocument,
         steps = steps,
         indexStore = indexStore,
-        libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(songRepository, setlistRepository, RecordingGrooveRepository(), imageRepository), environment),
+        libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(songRepository, setlistRepository, RecordingStyleRepository(), imageRepository), environment),
         stateHolder = stateHolder,
         environment = environment,
     )

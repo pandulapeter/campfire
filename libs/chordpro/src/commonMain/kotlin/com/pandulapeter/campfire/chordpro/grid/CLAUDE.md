@@ -63,7 +63,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   lighting read it. Writers write no `times` the chords imply (a suggestion, a matching pick); the editor's Auto is
   none.
 - **`{x_campfire_over}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
-  opened (`SectionGroup`), and so does a groove line read while it heads it; the first readable one counts; ignored (no
+  opened (`SectionGroup`), and so does a style line read while it heads it; the first readable one counts; ignored (no
   `SungOver`, no ordinal) in a section holding a grid line. Ordinals count the directives that took effect, in file
   order. `label` (or a bare value) names; `times` is 1 to 16, null (automatic) where absent or unreadable. A name is a
   grid's label, else for an unlabelled one its section's label, else its kind (`intro`); first match, any case, trimmed;
@@ -79,9 +79,9 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   renumbers none. No directive is written for it unless something is picked for it; a relabelled grid's following writes
   none. No backing (`withoutBacking`) writes `{x_campfire_over: none}` only where taking the directives away would leave
   the section bound, else takes them away; `withSungOver` with no name only takes them away (a removed grid's following
-  sections may then bind), groove lines too. The parser records sections when the text names the directive or
-  `x_campfire_hidden`. A groove line is no directive here.
-- **`{x_campfire_hidden}`** anywhere in a grid's block hides it (`GridSectionHiding`); written after its groove line.
+  sections may then bind), style lines too. The parser records sections when the text names the directive or
+  `x_campfire_hidden`. A style line is no directive here.
+- **`{x_campfire_hidden}`** anywhere in a grid's block hides it (`GridSectionHiding`); written after its style line.
 - `ChordProSungBars` matches a section's chords to a play's changes, every pass (neighbours of one name merged on both
   sides; silence inside the grid a change), for display alone. A run the grid states more often than the lyrics is cut
   where a lyric line's first chord restates it, at the last statement opening a written row (a pass opens one) that
@@ -96,7 +96,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   them (`GridProblems`).
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
-  unnamed paragraph's first line, a groove line after it. Relabelling a grid renames the directives finding it;
+  unnamed paragraph's first line, a style line after it. Relabelling a grid renames the directives finding it;
   removing it removes them. `gridNamesOf` names only a grid its name finds (`GridFinder`, built once per reading:
   every lookup by name is a map's).
 - `ChordProOwnGrids` writes hidden grids, each uniquely named, before its first section's `SectionGroup.firstLine`:
@@ -121,7 +121,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 - **A section is a standard labelled grid** (`{start_of_grid: Chorus}`). A label is written as the plain argument where
   ChordPro reads it back as the label alone (`GridShapes.isPlainLabel`), else as `label="…"`. A start line holding
   attributes keeps them, the label among them, and a bare value's shape is made a `shape` attribute (`{start_of_grid: 2
-  Chorus}` relabelled `shape="2" label="Verse"`), so no relabelling or removed label drops a shape. Its groove and
+  Chorus}` relabelled `shape="2" label="Verse"`), so no relabelling or removed label drops a shape. Its style and
   hiding are lines after it.
 - **Passes are the grid's own signs**: `|:` on its first bar, `:|` on its last, `x3` after it past two (a one-line grid
   counted without signs reads the same). A grid writing a repeat inside it, a volta, a count on another line, or other
@@ -177,7 +177,7 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
   with its run of blank lines; a paragraph's or heading's only line with its block.
 
 `SongBlock.contents` (`ChordProSongBlockContents`) names everything a block holds in order, its own start, end, heading,
-sung-over, and groove lines aside: each of its `lines`, each comment, and a run of one kind of anything else, so the
+sung-over, and style lines aside: each of its `lines`, each comment, and a run of one kind of anything else, so the
 pane draws what it cannot edit; `lines` stays as it is, its indices what every caller means by a line.
 `ChordProBlockComments` writes, adds, and removes those comments, each on one line in its own directive, so its style
 stays.
@@ -207,7 +207,7 @@ bars. A line is at least two bars, as a lyric line is rarely sung over one: Bad 
 its chords (`LyricSection.matchingGrids`, a name finding it, shown or hidden) is named in an `{x_campfire_over}` alone;
 else a hidden grid of its chords by the rule above, labelled as asked, goes before the first section to use it
 (`ChordProOwnGrids`), every other section of those chords (line breaks aside) playing nothing played over it too. A
-section saying `none` (`LyricSection.isNone`) keeps it, unless it is the one asked for. No groove line is written. The
+section saying `none` (`LyricSection.isNone`) keeps it, unless it is the one asked for. No style line is written. The
 label is numbered further until no other section that played nothing binds to it by its label (`SungOver.isImplicit`). A
 recall plays what its chorus plays (its `section` is the chorus's), so it is never asked for nor written for.
 `withBackingAddedEverywhere` does it to every such section in the order sung.
@@ -216,7 +216,7 @@ recall plays what its chorus plays (its `section` is the chorus's), so it is nev
 
 `ChordProChartCopy.chartOf` copies a song's chart out of it for the Backing screen (scanned once into
 `Song.backingChart`): the key given, the timing in force at the first grid, then each grid as written after the
-`{tempo}` and `{time}` lines between it and the one before, shown and naming no groove, one left open closed; nothing
+`{tempo}` and `{time}` lines between it and the one before, shown and naming no style, one left open closed; nothing
 else of the song.
 
 ## Suggesting chords

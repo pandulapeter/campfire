@@ -1,8 +1,8 @@
-{x_campfire_start_of_groove: label="Reggae" time="4/4"}
+{x_campfire_start_of_style: label="Reggae" time="4/4"}
 {x_campfire_track: kick:   . . . . x . . . | . . . . x . . .}
 {x_campfire_track: rim:    . . . . x . . . | . . . . x . . .}
 {x_campfire_track: hat:    x x x x x x x x | x x x x x x x x}
 {x_campfire_track: bass:   R . . R . 5 R . | . . R . 3 . 5 .}
 {x_campfire_track: guitar: . . x . . . x . | . . x . . . x .}
 {x_campfire_track: organ:  . x . x . x . x | . x . x . x . x}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}

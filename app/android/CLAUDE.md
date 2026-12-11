@@ -205,7 +205,7 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 ## Backup
 
 `data_extraction_rules.xml` (API 31+) and `full_backup_content.xml` (API 28–30) **must say the same thing**: an
-allow-list of `library/songs/`, `library/setlists/`, `library/grooves/`, and `preferences/preferences.json`. No
+allow-list of `library/songs/`, `library/setlists/`, `library/styles/`, and `preferences/preferences.json`. No
 `<exclude>`s (lint rejects one outside an included path), so the widgets' `widget/` (the snapshot and its covers) stays
 out by not being listed.
 The 25 MB quota is all or nothing, which is why the songs' pictures (`library/files/`) stay out: a restored library

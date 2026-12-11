@@ -225,7 +225,7 @@ private fun rememberSongRows(
         // Read here, in the composition that first needs it: the page, composed as the pager is measured, hands up what
         // it has a frame later, by which time it would have been laid out against the wrong dock.
         val hasChords = hasSongChords(ChordProParser.parse(songText), ChordNotation.STANDARD)
-        // A song of chords plays a backing (its own grooves, else the automatic one) as surely as it has scales.
+        // A song of chords plays a backing (its own styles, else the automatic one) as surely as it has scales.
         facts[songKey] = SongDockFacts(hasChords = hasChords, hasScales = hasChords, hasBacking = hasChords)
     }
     if (songKey != null && content != null) {

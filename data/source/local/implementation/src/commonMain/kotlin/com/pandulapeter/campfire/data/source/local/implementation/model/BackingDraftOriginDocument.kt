@@ -12,14 +12,14 @@ package com.pandulapeter.campfire.data.source.local.implementation.model
 import kotlinx.serialization.Serializable
 
 /**
- * The on-disk shape of `backing-draft-origin.json`: a built-in's id, or a library groove's file name with the text its
- * file held, the song's groove's; and the same of each groove a section plays, by its name ([grooves]). Only gains fields;
+ * The on-disk shape of `backing-draft-origin.json`: a built-in's id, or a library style's file name with the text its
+ * file held, the song's style's; and the same of each style a section plays, by its name ([styles]). Only gains fields;
  * one with neither name is no origin.
  */
 @Serializable
 internal data class BackingDraftOriginDocument(
     val builtInId: String? = null,
-    val grooveFileName: String? = null,
-    val grooveText: String? = null,
-    val grooves: Map<String, BackingDraftOriginDocument> = emptyMap(),
+    val styleFileName: String? = null,
+    val styleText: String? = null,
+    val styles: Map<String, BackingDraftOriginDocument> = emptyMap(),
 )

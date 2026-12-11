@@ -30,7 +30,7 @@ internal class CaretActions(private val textFieldState: TextFieldState, private 
     private val text get() = textFieldState.text.toString()
     private val caret get() = textFieldState.selection.max
 
-    /** [value] for the part the caret is in: a groove's name, a grid's name, a number of passes, a meter. */
+    /** [value] for the part the caret is in: a style's name, a grid's name, a number of passes, a meter. */
     fun onValue(value: String) {
         val written = ChordProCaretWrites.valueWritten(text, caret, value) ?: return println("Editor: shortcut value found no part at the caret")
         textFieldState.writeChanged(written)
@@ -44,16 +44,16 @@ internal class CaretActions(private val textFieldState: TextFieldState, private 
         println("Editor: shortcut attribute removed: $name")
     }
 
-    /** The groove line under the caret taken out, for what it named to fall back to its default ([ChordProCaretWrites.grooveRemoved]). */
-    fun onGrooveRemoved() {
-        val written = ChordProCaretWrites.grooveRemoved(text, caret) ?: return println("Editor: shortcut removal found no groove line")
+    /** The style line under the caret taken out, for what it named to fall back to its default ([ChordProCaretWrites.styleRemoved]). */
+    fun onStyleRemoved() {
+        val written = ChordProCaretWrites.styleRemoved(text, caret) ?: return println("Editor: shortcut removal found no style line")
         textFieldState.writeChanged(written)
-        println("Editor: shortcut section's groove removed")
+        println("Editor: shortcut section's style removed")
     }
 
-    /** The groove line of the grid or lyric section at the caret selected, or one added ([selectSectionGroove]). */
-    fun onGroove() {
-        if (textFieldState.selectSectionGroove()) typingRequest.request()
+    /** The style line of the grid or lyric section at the caret selected, or one added ([selectSectionStyle]). */
+    fun onStyle() {
+        if (textFieldState.selectSectionStyle()) typingRequest.request()
     }
 
     fun onChord(name: String) {
@@ -78,9 +78,9 @@ internal class CaretActions(private val textFieldState: TextFieldState, private 
         println("Editor: shortcut attribute selected: $name")
     }
 
-    /** A track of the instrument [id] under the track or groove line at the caret ([ChordProCaretTracks.trackAdded]). */
+    /** A track of the instrument [id] under the track or style line at the caret ([ChordProCaretTracks.trackAdded]). */
     fun onAddTrack(id: String) {
-        val written = ChordProCaretTracks.trackAdded(text, caret, id) ?: return println("Editor: shortcut track found no groove")
+        val written = ChordProCaretTracks.trackAdded(text, caret, id) ?: return println("Editor: shortcut track found no style")
         textFieldState.writeChanged(written)
         typingRequest.reveal()
         println("Editor: shortcut track added: $id")

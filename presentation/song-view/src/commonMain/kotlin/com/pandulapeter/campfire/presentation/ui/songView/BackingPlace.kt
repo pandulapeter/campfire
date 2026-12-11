@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.runtime.Immutable
 
-/** What a heading's backing chips play and pick the groove of ([GridBacking]): grids, or a lyric section sung over one. */
+/** What a heading's backing chips play and pick the style of ([GridBacking]): grids, or a lyric section sung over one. */
 @Immutable
 sealed interface BackingPlace {
 

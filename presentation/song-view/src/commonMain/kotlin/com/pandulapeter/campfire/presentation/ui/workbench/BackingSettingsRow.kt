@@ -21,29 +21,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.presentation.resources.backing_groove_name_edited
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
-import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
-import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
-import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
+import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.backing_style_name_edited
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
+import com.pandulapeter.campfire.presentation.ui.backing.StyleChoice
+import com.pandulapeter.campfire.presentation.ui.backing.StyleChoices
+import com.pandulapeter.campfire.presentation.ui.backing.StylePickerTab
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
-import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
-import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
+import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePickerSheet
+import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
 
 /**
- * What the Backing screen's draft is played as, a row at the head of the groove ([BackingGroovePart]), under its heading,
- * the grid's width: the style, named on a [GroovePill] opening the groove picker ([GroovePickerSheet]: the built-ins, the
- * library's grooves, and the songs' own styles of the meter of the groove edited, [grooveTimeSignature]; a style picked
+ * What the Backing screen's draft is played as, a row at the head of the style ([BackingStylePart]), under its heading,
+ * the grid's width: the style, named on a [StylePill] opening the style picker ([StylePickerSheet]: the built-ins, the
+ * library's styles, and the songs' own styles of the meter of the style edited, [styleTimeSignature]; a style picked
  * is a copy loaded onto the draft, never a link), `*` beside its name while it differs from the version picked or saved
- * ([isEdited]), the one place the groove is named, the heading over it saying only Groove; the song's time signature
- * ([TimeSignaturePill]); and the style's swing ([GrooveSwing]). The row wraps rather than cutting a pill short, the swing
- * first. The picker's library grooves are renamed and deleted through [libraryGrooves]. The tempo and the key are the
+ * ([isEdited]), the one place the style is named, the heading over it saying only Style; the song's time signature
+ * ([TimeSignaturePill]); and the style's swing ([StyleSwing]). The row wraps rather than cutting a pill short, the swing
+ * first. The picker's library styles are renamed and deleted through [libraryStyles]. The tempo and the key are the
  * draft's own ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
@@ -51,29 +51,29 @@ internal fun BackingSettingsRow(
     modifier: Modifier = Modifier,
     style: BackingStyle?,
     isEdited: Boolean,
-    grooves: List<BackingStyle>,
-    origin: GrooveOrigin?,
-    choices: GrooveChoices?,
+    styles: List<BackingStyle>,
+    origin: StyleOrigin?,
+    choices: StyleChoices?,
     timeSignature: TimeSignature,
-    grooveTimeSignature: TimeSignature,
+    styleTimeSignature: TimeSignature,
     normalizeForSearch: (String) -> String,
-    libraryGrooves: BackingGrooves,
-    onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
-    onNewGroove: () -> Unit,
+    libraryStyles: BackingStyles,
+    onStylePicked: (StyleChoice, StylePickerTab) -> Unit,
+    onNewStyle: () -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
     onSwingChanged: (Int) -> Unit,
 ) {
     var isPickerOpen by remember { mutableStateOf(false) }
     if (isPickerOpen) {
-        GroovePickerSheet(
+        StylePickerSheet(
             choices = choices,
             style = style,
             origin = origin,
-            timeSignature = grooveTimeSignature,
+            timeSignature = styleTimeSignature,
             normalizeForSearch = normalizeForSearch,
-            onPicked = onGroovePicked,
-            onNewGroove = onNewGroove,
-            libraryGrooves = libraryGrooves,
+            onPicked = onStylePicked,
+            onNewStyle = onNewStyle,
+            libraryStyles = libraryStyles,
             onDismiss = { isPickerOpen = false },
         )
     }
@@ -86,14 +86,14 @@ internal fun BackingSettingsRow(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        val title = stringResource(Res.string.backing_groove)
-        GroovePill(
+        val title = stringResource(Res.string.backing_style)
+        StylePill(
             modifier = placement,
-            text = style?.name?.let { name -> if (isEdited) textResource(Res.string.backing_groove_name_edited, name) else name } ?: title,
+            text = style?.name?.let { name -> if (isEdited) textResource(Res.string.backing_style_name_edited, name) else name } ?: title,
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )
-        TimeSignaturePill(modifier = placement, timeSignature = timeSignature, grooves = grooves, onTimeSignatureChanged = onTimeSignatureChanged)
-        GrooveSwing(modifier = placement, style = style, onSwingChanged = onSwingChanged)
+        TimeSignaturePill(modifier = placement, timeSignature = timeSignature, styles = styles, onTimeSignatureChanged = onTimeSignatureChanged)
+        StyleSwing(modifier = placement, style = style, onSwingChanged = onSwingChanged)
     }
 }

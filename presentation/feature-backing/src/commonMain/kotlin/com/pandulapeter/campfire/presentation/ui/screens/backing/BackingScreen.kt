@@ -29,14 +29,14 @@ import com.pandulapeter.campfire.presentation.ui.workbench.BackingEdits
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingTempoPart
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
-import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
-import com.pandulapeter.campfire.presentation.ui.workbench.rememberGrooveSaveEnabled
-import com.pandulapeter.campfire.presentation.ui.workbench.rememberNewGroove
+import com.pandulapeter.campfire.presentation.ui.workbench.StyleSavingHost
+import com.pandulapeter.campfire.presentation.ui.workbench.rememberStyleSaveEnabled
+import com.pandulapeter.campfire.presentation.ui.workbench.rememberNewStyle
 
 /**
  * The groovebox: the draft's backing played while it is edited ([BackingWorkbench]), its tempo written into the draft,
- * its menu ([BackingMenu]) saving the groove, Start over, New groove, and the Preferences. Only the menu's saves write
- * into the library (`BackingGrooves`).
+ * its menu ([BackingMenu]) saving the style, Start over, New style, and the Preferences. Only the menu's saves write
+ * into the library (`BackingStyles`).
  */
 @Composable
 fun BackingScreen(
@@ -47,7 +47,7 @@ fun BackingScreen(
 ) {
     val controller = holders.metronomeController
     val session = controller.backingSession
-    val grooves = holders.backingGrooves
+    val styles = holders.backingStyles
     val edits = remember(session) { BackingEdits(session) }
     val scrollState = rememberRetainedScrollState(scrollPosition)
     ScrollToTopOnRequest(
@@ -57,11 +57,11 @@ fun BackingScreen(
         onSelectDestination = holders.selectTopLevelDestination,
     )
     StopSoundOnBack(controller = controller, playback = holders.navigator.playback)
-    GrooveSavingHost(grooves = grooves)
+    StyleSavingHost(styles = styles)
     BackingWorkbench(
         modifier = modifier,
         session = session,
-        grooves = grooves,
+        styles = styles,
         controller = controller,
         userPreferences = holders.userPreferences,
         scrollState = scrollState,
@@ -81,16 +81,16 @@ fun BackingScreen(
             )
         },
         menu = { textEditing ->
-            val isSaveEnabled = rememberGrooveSaveEnabled(grooves = grooves, session = session)
-            // Read only mode hides the library's writes; New groove and Start over change only the draft, the device's.
-            val isReadOnly by grooves.isLibraryReadOnly.collectAsStateWithLifecycle()
+            val isSaveEnabled = rememberStyleSaveEnabled(styles = styles, session = session)
+            // Read only mode hides the library's writes; New style and Start over change only the draft, the device's.
+            val isReadOnly by styles.isLibraryReadOnly.collectAsStateWithLifecycle()
             BackingMenu(
-                onSave = if (isSaveEnabled != null && !isReadOnly) grooves::save else null,
+                onSave = if (isSaveEnabled != null && !isReadOnly) styles::save else null,
                 isSaveEnabled = isSaveEnabled == true,
-                onSaveAsNew = if (isReadOnly) null else ({ grooves.saveAsNew() }),
-                onSaveAsSong = if (isReadOnly) null else grooves::saveAsSong,
-                onNewGroove = rememberNewGroove(session),
-                onStartOver = grooves::startOver,
+                onSaveAsNew = if (isReadOnly) null else ({ styles.saveAsNew() }),
+                onSaveAsSong = if (isReadOnly) null else styles::saveAsSong,
+                onNewStyle = rememberNewStyle(session),
+                onStartOver = styles::startOver,
                 onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
                 textEditing = textEditing,
             )

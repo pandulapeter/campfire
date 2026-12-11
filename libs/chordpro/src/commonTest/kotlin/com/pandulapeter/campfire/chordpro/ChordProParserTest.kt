@@ -477,7 +477,7 @@ class ChordProParserTest {
         val bound = ChordProParser.parse(text(2).replace("start_of_verse: V", "start_of_verse: G")).blocks
             .filterIsInstance<ChordProBlock.Section>()
             .mapNotNull { it.sungOver }
-        assertEquals((0..1).map { SungOver("G$it", groove = null, ordinal = it, isImplicit = true) }, bound)
+        assertEquals((0..1).map { SungOver("G$it", styleName = null, ordinal = it, isImplicit = true) }, bound)
     }
 
     @Test

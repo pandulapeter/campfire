@@ -243,36 +243,36 @@ internal class SectionBuilder(
     }
 
     /**
-     * Whether an `{x_campfire_over}` read while no section ran heads the next section opened, which a groove line read
+     * Whether an `{x_campfire_over}` read while no section ran heads the next section opened, which a style line read
      * before it heads too. A flag cleared by every section opened rather than a look at [heading], which only a reading
      * that records groups replaces.
      */
     private var isHeadingNext = false
 
     /**
-     * The index of every `{x_campfire_groove}` line that is the song's ([readGroove]), in order: what a text edit of the
-     * song's own groove finds its lines by.
+     * The index of every `{x_campfire_style}` line that is the song's ([readStyle]), in order: what a text edit of the
+     * song's own style finds its lines by.
      */
-    val songGrooveLines = mutableListOf<Int>()
+    val songStyleLines = mutableListOf<Int>()
 
     /**
-     * A `{x_campfire_groove}` naming [name] (as written) at the line being read, and whether it is a section's rather than
+     * A `{x_campfire_style}` naming [name] (as written) at the line being read, and whether it is a section's rather than
      * the song's. While a section runs it is the section's, as an `{x_campfire_over}` would be, unless a tab, grid, or
-     * delegated environment is open, whose own it is (a grid's, read by `grid/`'s `GridSectionGrooves`; a later version's
+     * delegated environment is open, whose own it is (a grid's, read by `grid/`'s `GridSectionStyles`; a later version's
      * otherwise), never the lyric section's. While none runs, it heads the next section opened wherever an
      * `{x_campfire_over}` heading that section was read before it (any lines between), as that directive does; else it
      * is the song's.
      */
-    fun readGroove(name: String?): Boolean {
+    fun readStyle(name: String?): Boolean {
         if (type != null) {
-            if (lineMode == null) group?.readGroove(name, line)
+            if (lineMode == null) group?.readStyle(name, line)
             return true
         }
         if (isHeadingNext) {
-            heading.readGroove(name, line)
+            heading.readStyle(name, line)
             return true
         }
-        songGrooveLines += line
+        songStyleLines += line
         return false
     }
 

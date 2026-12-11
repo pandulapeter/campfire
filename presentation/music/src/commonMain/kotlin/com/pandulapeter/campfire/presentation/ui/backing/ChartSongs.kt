@@ -27,7 +27,7 @@ class ChartSong(
     val meters: Set<TimeSignature>,
 ) {
 
-    /** Whether every grid of the chart plays in [timeSignature], so that the groove edited, written for it, plays them all. */
+    /** Whether every grid of the chart plays in [timeSignature], so that the style edited, written for it, plays them all. */
     fun fits(timeSignature: TimeSignature) = meters.all { it == timeSignature }
 }
 
@@ -51,7 +51,7 @@ fun chartSongsOf(songs: Collection<Song>, normalize: (String) -> String): List<C
 
 /**
  * The [songs] a search for [query] finds: those whose title or artist holds it, both compared as [normalize] gives them,
- * as the groove picker's search compares. A blank query finds every one.
+ * as the style picker's search compares. A blank query finds every one.
  */
 fun chartSongsMatching(songs: List<ChartSong>, query: String, normalize: (String) -> String): List<ChartSong> {
     val normalizedQuery = normalize(query)
@@ -60,14 +60,14 @@ fun chartSongsMatching(songs: List<ChartSong>, query: String, normalize: (String
 }
 
 /**
- * What From a song… lists for a search for [query] in a groove of [timeSignature]: the songs it can take ([fitting]),
+ * What From a song… lists for a search for [query] in a style of [timeSignature]: the songs it can take ([fitting]),
  * then those of one other meter ([others]), shown disabled with their meter, as a time signature changed would take
  * them. A song whose grids mix meters is in neither: no time signature makes it fit. [hasFitting] says whether any song
  * fits at all, the search aside, which tells the sheet's line.
  */
 class ChartSongRows(val fitting: List<ChartSong>, val others: List<ChartSong>, val hasFitting: Boolean)
 
-/** The [ChartSongRows] of [songs] for [query] (compared as [normalize] gives it) in a groove of [timeSignature]. */
+/** The [ChartSongRows] of [songs] for [query] (compared as [normalize] gives it) in a style of [timeSignature]. */
 fun chartSongRowsOf(songs: List<ChartSong>, timeSignature: TimeSignature, query: String, normalize: (String) -> String): ChartSongRows {
     val fitting = songs.filter { it.fits(timeSignature) }
     val others = songs.filter { it.meters.size == 1 && !it.fits(timeSignature) }

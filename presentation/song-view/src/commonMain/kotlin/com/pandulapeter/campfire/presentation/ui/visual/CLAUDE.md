@@ -14,11 +14,11 @@ workbench's `VisualSongHost`.
 
 - **The parts are the song's blocks in the order written** (`ChordProSongBlocks`, `ui/chart`'s `SongPart`): a block of
   grids is drawn as the chord lane's sections (one holding lyrics too as its grids, its words left to Text), any other
-  as a head over what it holds (`SongBlock.contents`; a section's own sung-over and groove lines are its head's, never
+  as a head over what it holds (`SongBlock.contents`; a section's own sung-over and style lines are its head's, never
   shown as other content). A head's pencil follows its pill, and the rows without one (a suggestion, other content) are
   at most `PART_HEAD_MAX_WIDTH` wide. A head's title (`visualPartTitleOf`): a section's name, else its place ("Section
   2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or text block what it
-  is. With grids it also says what it is sung over, its times, and its groove.
+  is. With grids it also says what it is sung over, its times, and its style.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**
@@ -41,22 +41,22 @@ workbench's `VisualSongHost`.
 - **Every part the backing plays has song details' controls after its pencil** (`ui/chart`'s `SectionHeadControls` over
   `GridBackingControls`, with the backing; a grid, a lyric section played over one), on the pencil's own line (never
   after the head's widest line, a note or the timing) a chip's gap from its icon, drawn into the pencil's touch target,
-  whose room past the icon would read as a gap between two groups (the pencil is the side panel's groove pencil,
+  whose room past the icon would read as a gap between two groups (the pencil is the side panel's style pencil,
   `ui/chart`'s `EditPencil`, a compact ripple round a small icon): the play button, playing the song from its first bar
   on the pane's own session (`ui/workbench`'s `VisualSectionPlay`, `BackingSession.playFrom`) or moving there where it
-  plays, and the chip naming the groove the part plays (outlined alike whether the part names it or plays the song's),
-  which opens the sheet of the song's grooves for it (`LocalSongGrooveOpener`, `ui/songBacking`: the one place a part's
-  groove is picked), so which part plays which groove is read off the page and its groove is two presses away; no grey
-  groove line on the Visual pane's heads, a hidden grid's groove being named by the chips of the parts played over it,
-  and no groove pill in a part's sheet. A hidden grid has the play button alone. In a window under 600 dp they take a
+  plays, and the chip naming the style the part plays (outlined alike whether the part names it or plays the song's),
+  which opens the sheet of the song's styles for it (`LocalSongStyleOpener`, `ui/songBacking`: the one place a part's
+  style is picked), so which part plays which style is read off the page and its style is two presses away; no grey
+  style line on the Visual pane's heads, a hidden grid's style being named by the chips of the parts played over it,
+  and no style pill in a part's sheet. A hidden grid has the play button alone. In a window under 600 dp they take a
   line of their own under the pill, so that the name is not cut short. It all stops with the pane.
 - **Add backing** stands in their place on a lyric section holding chords that plays nothing (`canBeGivenBacking`: no
-  recall, which plays its chorus's; nothing with the backing hidden): an outlined chip like the groove chip, a plus and
+  recall, which plays its chorus's; nothing with the backing hidden): an outlined chip like the style chip, a plus and
   "Add backing", read as "Add backing to Verse 1" (`songView`'s `AddBackingChip`, `SectionHeadControls`). A tap gives
   the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`, `:libs:chordpro`'s `ChordProAddedBacking`): over
   a grid already holding its chords, else a hidden grid of them made for it (named as the pane heads the part, numbered
   where that name would bind another part), which every other part of the same chords playing nothing is played over
-  too; no groove line. The chip turns into the play button and the groove chip in place, no sheet opening, nothing
+  too; no style line. The chip turns into the play button and the style chip in place, no sheet opening, nothing
   playing, and the part holds still on the screen as the grid comes in above it (`PartJumps.holdStill`). The part's
   sheet offers the same. Breadcrumbs: `Visual backing added: new bars` / `shared bars` with the parts played over them,
   `Visual backing not added: <reason>`.
@@ -122,7 +122,7 @@ workbench's `VisualSongHost`.
   (`BackingSession.moves`) closes the part's, chord's, and note's sheets (`OpenedLyricSheets`). A run of typing is one
   step (`TypingRun`).
 - **With the Backing tracks off** (`isBackingShown`) only the song's own editing stays: no suggestions, Add bars, or
-  anything of grooves, timing, or backing on heads and sheets. A grid hidden from the song is not drawn
+  anything of styles, timing, or backing on heads and sheets. A grid hidden from the song is not drawn
   (`shownBlocksOf`): a part moved over one passes it (`blockOffsetOf`), so the text keeps the order shown.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /

@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 /**
  * What the song editor's Text pane lights of a song's whole [text] (the field's, in the reader's notation) as its backing
  * plays, the Backing screen's Text view's playhead ([TextPlayhead]) over one field: the grid bar heard at its own place,
- * the steps of the song's own groove, and the lyric line sung over a grid (by its section's ordinal and its line, as
+ * the steps of the song's own style, and the lyric line sung over a grid (by its section's ordinal and its line, as
  * `SungHeard` names it).
  */
 @Immutable
@@ -51,7 +51,7 @@ internal class SongTextRanges(
     val heard: TextHeardRanges,
     val grids: SongGridBacking?,
     val sungLines: Map<Pair<Int, Int>, IntRange>,
-    val songGroove: String?,
+    val songStyle: String?,
     val beats: Int,
     val steps: Int,
 ) {
@@ -87,7 +87,7 @@ internal class SongTextRanges(
                 heard = TextHeardRanges.of(shown, song, steps, reading.style),
                 grids = songGridBackingOf(song, standard, builtIns = null),
                 sungLines = sungLines,
-                songGroove = reading.style?.name,
+                songStyle = reading.style?.name,
                 beats = beats,
                 steps = steps,
             )
@@ -107,8 +107,8 @@ internal class SongTextRanges(
 
 /**
  * What to light in [ranges]' text while [step] is heard in the whole song's bar [songBar] ([BackingLoop.songBarOf]: a
- * groove looped alone counts its own), [fraction] of the way through it: the line sung there where a lyric section is
- * sung over the bar, else the grid bar written there ([heardHighlightsOf]), and the song's groove's steps where
+ * style looped alone counts its own), [fraction] of the way through it: the line sung there where a lyric section is
+ * sung over the bar, else the grid bar written there ([heardHighlightsOf]), and the song's style's steps where
  * [lightsTracks].
  */
 internal fun songTextHighlightsOf(ranges: SongTextRanges, step: HeardStep, songBar: Int, fraction: Double, lightsTracks: Boolean): HeardHighlights {
@@ -138,14 +138,14 @@ class SongTextPlayhead internal constructor(
         val step = heardStep.value ?: return null
         val read = ranges.value?.takeIf { it.text.contentEquals(shown) } ?: return null
         val playing = loop.value
-        val groove = playing?.grooveAt(step.loopBar)
+        val style = playing?.styleAt(step.loopBar)
         val beat = heardBeat.value
         return songTextHighlightsOf(
             ranges = read,
             step = step,
             songBar = playing?.songBarOf(step.loopBar) ?: step.loopBar,
             fraction = beat?.let { beatFractionOf(it.beatIndex, it.timeSignature.beats) } ?: 0.0,
-            lightsTracks = groove?.kind == BackingStyleKind.CUSTOM && groove.name == read.songGroove,
+            lightsTracks = style?.kind == BackingStyleKind.CUSTOM && style.name == read.songStyle,
         )
     }
 }

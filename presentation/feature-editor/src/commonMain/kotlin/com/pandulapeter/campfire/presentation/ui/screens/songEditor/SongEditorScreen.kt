@@ -156,7 +156,7 @@ fun SongEditorScreen(
                 contentPadding = contentPadding,
                 urlOpener = urlOpener,
                 imagePick = imagePick,
-                backingGrooves = holders.backingGrooves,
+                backingStyles = holders.backingStyles,
                 metronomeController = holders.metronomeController,
                 onEditorPicked = { isVisual ->
                     holders.preferencesController.changeUserPreferences { if (isEditorVisualShown == isVisual) this else copy(isEditorVisualShown = isVisual) }

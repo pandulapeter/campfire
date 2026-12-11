@@ -36,7 +36,7 @@ class BackingLoopTest {
 
     @Test
     fun `a built-in style the text names plays as it ships`() = runTest {
-        val loop = loopOf("{x_campfire_groove: rock}", *grid)!!
+        val loop = loopOf("{x_campfire_style: rock}", *grid)!!
         assertEquals(BackingStyleKind.BUILT_IN, loop.styleKind)
         assertEquals(BuiltInBackingStyles.read("rock")!!.tracks.map { it.kind }, loop.instruments)
     }
@@ -44,10 +44,10 @@ class BackingLoopTest {
     @Test
     fun `a style the text defines plays before a built-in of its name`() = runTest {
         val loop = loopOf(
-            "{x_campfire_groove: rock}",
-            "{x_campfire_start_of_groove: label=\"rock\"}",
+            "{x_campfire_style: rock}",
+            "{x_campfire_start_of_style: label=\"rock\"}",
             "{x_campfire_track: pad: ~}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             *grid,
         )!!
         assertEquals(BackingStyleKind.CUSTOM, loop.styleKind)
@@ -57,10 +57,10 @@ class BackingLoopTest {
     @Test
     fun `a style needing a newer version plays the automatic one and never a built-in of its name`() = runTest {
         val loop = loopOf(
-            "{x_campfire_groove: rock}",
-            "{x_campfire_start_of_groove: label=\"rock\" requires=\"tuplets\"}",
+            "{x_campfire_style: rock}",
+            "{x_campfire_start_of_style: label=\"rock\" requires=\"tuplets\"}",
             "{x_campfire_track: pad: ~}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             *grid,
         )!!
         assertEquals(BackingStyleKind.AUTOMATIC, loop.styleKind)
@@ -76,7 +76,7 @@ class BackingLoopTest {
 
     @Test
     fun `a style of another meter gives way to the automatic one of the grid’s`() = runTest {
-        val loop = loopOf("{x_campfire_groove: waltz}", "{time: 4/4}", *grid)!!
+        val loop = loopOf("{x_campfire_style: waltz}", "{time: 4/4}", *grid)!!
         assertEquals(BackingStyleKind.AUTOMATIC, loop.styleKind)
         assertEquals(TimeSignature.COMMON_TIME, loop.accompaniment.spans.single().timeSignature)
     }
@@ -155,9 +155,9 @@ class BackingLoopTest {
     }
 
     @Test
-    fun `a groove plays only in the sections of its own meter and the others in their meter’s automatic one`() = runTest {
+    fun `a style plays only in the sections of its own meter and the others in their meter’s automatic one`() = runTest {
         val loop = loopOf(
-            "{x_campfire_groove: waltz}",
+            "{x_campfire_style: waltz}",
             "{time: 3/4}",
             "{start_of_grid: label=\"Verse\"}",
             "| C . . | G . . |",
@@ -167,7 +167,7 @@ class BackingLoopTest {
             "| F . . . |",
             "{end_of_grid}",
         )!!
-        assertEquals(listOf(BackingStyleKind.BUILT_IN, BackingStyleKind.AUTOMATIC), loop.grooves.map { it.kind })
+        assertEquals(listOf(BackingStyleKind.BUILT_IN, BackingStyleKind.AUTOMATIC), loop.styles.map { it.kind })
         assertEquals(listOf(TimeSignature(3, 4), TimeSignature.COMMON_TIME), loop.accompaniment.spans.map { it.timeSignature })
     }
 
@@ -207,12 +207,12 @@ class BackingLoopTest {
     private fun AccompanimentTrack.barsWithHits() = hits.map { it.tick / 1920 }.toSet()
 
     private val drumsAndBass = arrayOf(
-        "{x_campfire_groove: Beat}",
-        "{x_campfire_start_of_groove: label=\"Beat\"}",
+        "{x_campfire_style: Beat}",
+        "{x_campfire_start_of_style: label=\"Beat\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_track: bass: R . 5 .}",
         "{x_campfire_track: pad: ~}",
-        "{x_campfire_end_of_groove}",
+        "{x_campfire_end_of_style}",
     )
 
     @Test
@@ -272,10 +272,10 @@ class BackingLoopTest {
     @Test
     fun `sections and their passes play in the order the text writes them`() = runTest {
         val loop = loopOf(
-            "{x_campfire_groove: Roots}",
-            "{x_campfire_start_of_groove: label=\"Roots\"}",
+            "{x_campfire_style: Roots}",
+            "{x_campfire_start_of_style: label=\"Roots\"}",
             "{x_campfire_track: bass: R . . .}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             "{start_of_grid: label=\"Verse\"}",
             "|: C . . . | G . . . :|",
             "{end_of_grid}",
@@ -296,7 +296,7 @@ class BackingLoopTest {
     fun `a guitar plays the player’s shape for a chord and the capo raises it`() = runTest {
         val g = ChordProChords.parse("G")!!
         val pick = ChordVoicings.all(g, ChordTuning.GUITAR).first { it != ChordVoicings.default(g, ChordTuning.GUITAR) }
-        val text = arrayOf("{x_campfire_start_of_groove: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_groove: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
+        val text = arrayOf("{x_campfire_start_of_style: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_style: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
         val loop = loopOf(*text, storedShapes = mapOf(g.id to ChordVoicings.write(pick)), pitch = BackingPitch(shapeTransposition = 0, capo = 2))!!
         assertEquals(pick.soundingNotes(ChordTuning.GUITAR, capo = 2), loop.accompaniment.tracks.single().hits.first().hit.notes)
     }
@@ -307,7 +307,7 @@ class BackingLoopTest {
         val _ = runCatching {
             coroutineScope {
                 cancel()
-                loopOf("{x_campfire_start_of_groove: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_groove: Hit}", *grid)
+                loopOf("{x_campfire_start_of_style: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_style: Hit}", *grid)
                 isFinished = true
             }
         }
@@ -319,7 +319,7 @@ class BackingLoopTest {
         val g = ChordProChords.parse("G")!!
         val default = ChordVoicings.default(g, ChordTuning.GUITAR)!!
         val pick = ChordVoicings.all(g, ChordTuning.GUITAR).first { it != default }
-        val text = arrayOf("{x_campfire_start_of_groove: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_groove: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
+        val text = arrayOf("{x_campfire_start_of_style: label=\"Hit\"}", "{x_campfire_track: guitar: x . . .}", "{x_campfire_style: Hit}", "{start_of_grid}", "| G |", "{end_of_grid}")
         fun notesOf(loop: BackingLoop?) = loop!!.accompaniment.tracks.single().hits.first().hit.notes
         assertEquals(default.soundingNotes(ChordTuning.GUITAR, capo = 0), notesOf(loopOf(*text)))
         assertEquals(pick.soundingNotes(ChordTuning.GUITAR, capo = 0), notesOf(loopOf(*text, storedShapes = mapOf(g.id to ChordVoicings.write(pick)))))
@@ -328,7 +328,7 @@ class BackingLoopTest {
 
     @Test
     fun `the mixer sets each track’s level by its kind and a mute silences it`() = runTest {
-        val loop = loopOf("{x_campfire_groove: rock}", *grid)!!
+        val loop = loopOf("{x_campfire_style: rock}", *grid)!!
         val mixer = BackingMixer(channels = mapOf("drums" to BackingChannel(volume = 0.5f), "bass" to BackingChannel(volume = 0.8f, isMuted = true)))
         val levels = loop.mixedBy(mixer).tracks.map { it.level }
         val expected = loop.instruments.map { instrument ->

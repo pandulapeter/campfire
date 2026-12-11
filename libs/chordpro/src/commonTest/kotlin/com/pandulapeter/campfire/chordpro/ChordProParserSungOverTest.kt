@@ -24,7 +24,7 @@ class ChordProParserSungOverTest {
 
     @Test
     fun `a directive inside a section is the section’s`() {
-        assertEquals(listOf(SungOver("Intro", groove = null, ordinal = 0)), sungOver("{start_of_verse}\n{x_campfire_over: Intro}\n[D]Words\n{end_of_verse}"))
+        assertEquals(listOf(SungOver("Intro", styleName = null, ordinal = 0)), sungOver("{start_of_verse}\n{x_campfire_over: Intro}\n[D]Words\n{end_of_verse}"))
     }
 
     @Test
@@ -41,9 +41,9 @@ class ChordProParserSungOverTest {
     }
 
     @Test
-    fun `attributes name the grid and the groove`() {
-        assertEquals(listOf(SungOver("Intro", groove = "folk", ordinal = 0)), sungOver("{x_campfire_over: label=\"Intro\"}\n{x_campfire_groove: folk}\n[D]Words"))
-        assertEquals(listOf(SungOver("Rock = Pop", groove = null, ordinal = 0)), sungOver("{x_campfire_over: Rock = Pop}\n[D]Words"))
+    fun `attributes name the grid and the style`() {
+        assertEquals(listOf(SungOver("Intro", styleName = "folk", ordinal = 0)), sungOver("{x_campfire_over: label=\"Intro\"}\n{x_campfire_style: folk}\n[D]Words"))
+        assertEquals(listOf(SungOver("Rock = Pop", styleName = null, ordinal = 0)), sungOver("{x_campfire_over: Rock = Pop}\n[D]Words"))
     }
 
     @Test
@@ -94,7 +94,7 @@ class ChordProParserSungOverTest {
 
     @Test
     fun `a song sung over grids survives the serializer’s round trip`() {
-        val text = "{start_of_grid: label=\"Intro\"}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_groove: folk}\n[C]One [G]two\n\n" +
+        val text = "{start_of_grid: label=\"Intro\"}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}\n\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_style: folk}\n[C]One [G]two\n\n" +
             "{start_of_chorus}\n{x_campfire_over: Intro}\n[C]Three\n{end_of_chorus}\n\n{chorus}"
         val song = ChordProParser.parse(text)
         assertEquals(song, ChordProParser.parse(ChordProSerializer.serialize(song)))
@@ -110,10 +110,10 @@ class ChordProParserSungOverTest {
         ).drop(2)
         assertEquals(
             listOf(
-                SungOver("Pre-chorus", groove = null, ordinal = 1, isImplicit = true),
-                SungOver("Pre-chorus", groove = null, ordinal = 2, isImplicit = true),
-                SungOver("Bridge", groove = null, ordinal = 0),
-                SungOver("Bridge", groove = null, ordinal = 3, isImplicit = true),
+                SungOver("Pre-chorus", styleName = null, ordinal = 1, isImplicit = true),
+                SungOver("Pre-chorus", styleName = null, ordinal = 2, isImplicit = true),
+                SungOver("Bridge", styleName = null, ordinal = 0),
+                SungOver("Bridge", styleName = null, ordinal = 3, isImplicit = true),
             ),
             sung,
         )
@@ -132,6 +132,6 @@ class ChordProParserSungOverTest {
     fun `a recalled chorus bound by its label is sung over the same grid`() {
         val text = "{start_of_grid: label=\"Chorus\"}\n{x_campfire_hidden}\n| G |\n{end_of_grid}\n\n{start_of_chorus}\n[G]One\n{end_of_chorus}\n\n{chorus}"
         val recalled = ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.ChorusRecall>().single()
-        assertEquals(SungOver("Chorus", groove = null, ordinal = 0, isImplicit = true), (recalled.blocks.first() as ChordProBlock.Section).sungOver)
+        assertEquals(SungOver("Chorus", styleName = null, ordinal = 0, isImplicit = true), (recalled.blocks.first() as ChordProBlock.Section).sungOver)
     }
 }

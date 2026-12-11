@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
@@ -33,11 +33,11 @@ class BackingSessionTest {
     }
 
     @Test
-    fun `a groove name retyped a character at a time keeps its mix`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a style name retyped a character at a time keeps its mix`() = runTest(UnconfinedTestDispatcher()) {
         val session = fieldSession(opened = songOf("bass", "kick"))
         session.player.updateTrackMix { with("Rock") { withTrack(1) { copy(isMuted = true) } } }
         listOf("Roc", "Ro", "Rol", "Ro", "Roc", "Rock").forEach { name ->
-            session.follow(songOf("bass", "kick", groove = name), isHistoryMove = false)
+            session.follow(songOf("bass", "kick", styleName = name), isHistoryMove = false)
         }
         assertEquals(listOf(true, false), (0..1).map(session.player.trackMix.value.of("Rock")::isHeard))
     }
@@ -54,13 +54,13 @@ class BackingSessionTest {
     }
 
     @Test
-    fun `looping the groove edited plays its plays alone until it is switched off or the groove removed`() = runTest(UnconfinedTestDispatcher()) {
+    fun `looping the style edited plays its plays alone until it is switched off or the style removed`() = runTest(UnconfinedTestDispatcher()) {
         val song = listOf(
             songOf("bass"),
-            "{x_campfire_start_of_groove: label=\"Pad\" time=\"4/4\"}",
+            "{x_campfire_start_of_style: label=\"Pad\" time=\"4/4\"}",
             "{x_campfire_track: bass: R . . .}",
             "{start_of_grid: label=\"Chorus\"}",
-            "{x_campfire_groove: Pad}",
+            "{x_campfire_style: Pad}",
             "| F . . . | G . . . |",
             "{end_of_grid}",
         ).joinToString("\n")
@@ -81,8 +81,8 @@ class BackingSessionTest {
         assertEquals(3, session.player.loop.value?.accompaniment?.bars)
     }
 
-    private fun songOf(vararg instruments: String, groove: String = "Rock") = (
-        listOf("{title: Song}", "{x_campfire_groove: $groove}", "{x_campfire_start_of_groove: label=\"$groove\" time=\"4/4\"}") +
+    private fun songOf(vararg instruments: String, styleName: String = "Rock") = (
+        listOf("{title: Song}", "{x_campfire_style: $styleName}", "{x_campfire_start_of_style: label=\"$styleName\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +
             listOf("{start_of_grid}", "| C . . . |", "{end_of_grid}")
         ).joinToString("\n")

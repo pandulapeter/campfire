@@ -15,17 +15,17 @@
   click, and the menu on the search pill's spot, play and stop on the New button's (M on a keyboard,
   `toggleMetronomeByKey`); neither moves for the choice. Nothing else is pinned (the 360 × 640 dp budget).
 - **The style and time signature pills** (`BackingSettingsRow`, wrapping, the swing going to a line of its own first)
-  head the Groove part, under its name and at the step grid's margins, scrolling with the page. Text has none: it is the
+  head the Style part, under its name and at the step grid's margins, scrolling with the page. Text has none: it is the
   whole draft, `{time}` and the style's lines included, and leaves with the Visual page, unfaded as the choice is.
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
   switched unfaded: the names alone, as the song editor's pane choice shows them, where the row holds both whole
   (measured, `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips; the two forms grow into
   each other. Breadcrumbs: the view picked.
-- **Visual: one page, all in sight** (the owner's, over tabs): **Groove** (the step grid), **Tempo**, and **Chart** (the
+- **Visual: one page, all in sight** (the owner's, over tabs): **Style** (the step grid), **Tempo**, and **Chart** (the
   key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under the pinned controls;
   none scrolls by itself. A tap on the bar scrolls the page to the top.
 - **Text: the whole draft in two areas** (the owner's: the key, tempo, and meter belong to the progression, not the
-  groove), **Groove** over **Chart**, each headed by its name (`BackingPart`), the groove's part on a tinted band
+  style), **Style** over **Chart**, each headed by its name (`BackingPart`), the style's part on a tinted band
   (`surfaceContainerLow`, edge to edge, the field's fades into it), the chart's on the page, and a field scrolling by
   itself both ways, sharing the height; the stored draft stays one text (`BackingDraftAreas`, `ui/backing`'s "The
   draft"). While the keyboard is up only the field holding the caret is shown, the other folded to its heading, a press
@@ -48,9 +48,9 @@
   stopping; a run of it is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named
   (`rememberChordProProblems`). Breadcrumbs: the search opened (which), the Shortcuts shown or hidden.
 - **From a song…** at the end of the Chart heading (capped at the start edge on a wide window, `ui/workbench`), on
-  Visual and on Text (`ChartFromSongButton`, never on a song's own pane): a sheet (`ChartSongPickerSheet`, the groove
+  Visual and on Text (`ChartFromSongButton`, never on a song's own pane): a sheet (`ChartSongPickerSheet`, the style
   picker's search field and line, `CampfireListItem` rows) of the library's songs holding a grid whose every grid is in
-  the edited groove's meter (`ChartSong`, `Song.backingChart`, read by the scan), by title, a search finding a title or
+  the edited style's meter (`ChartSong`, `Song.backingChart`, read by the scan), by title, a search finding a title or
   an artist; the other meters' songs listed after them, disabled, each naming its meter (a song mixing meters never, as
   nothing makes it fit: `chartSongRowsOf`, tested); a line says where none is, or says to change the time signature
   where none fits.
@@ -58,44 +58,44 @@
   (`ChartSectionPickerSheet`, stacked over the list as its local state, all checked, each named as the lane names it
   with its bars and first chords; back returns to the list with its search; Take closes both), replaces the draft's
   chart with those sections as a copy (`chartWithSectionsOf`, the lane's Remove; `BackingDraftText.withChart`, tested:
-  its key, else the one inferred, tempo, meter, and grids as written, every grid shown and on the draft's groove; no
-  lyric or groove of the song's), one undo step, never confirmed, heard from the next beat; the song's groove stays, a
-  groove only the replaced sections played goes. Breadcrumbs: the picker opened, closed without a pick, the checklist
+  its key, else the one inferred, tempo, meter, and grids as written, every grid shown and on the draft's style; no
+  lyric or style of the song's), one undo step, never confirmed, heard from the next beat; the song's style stays, a
+  style only the replaced sections played goes. Breadcrumbs: the picker opened, closed without a pick, the checklist
   closed without taking, a chart taken (sections taken of how many).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`), fading only beside a tab
   without one; play and stop is the New button part, as the Metronome's.
 - **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): on Text first Find, Find and
   replace, and Show or Hide shortcuts (the editor's chevron, which the pinned row has no room for beside the choice at
   360 dp; `BackingTextEditing`), then Save (Ctrl / Cmd + S, `saveBackingByKey`, under Undo's rules; in the menu only for
-  a library groove, pressable while its `*` shows, `grooveSaveEnabledOf`, the owner's: else it would only repeat Save as
+  a library style, pressable while its `*` shows, `styleSaveEnabledOf`, the owner's: else it would only repeat Save as
   new…, which its key still opens), Save as new… (Ctrl / Cmd + Shift + S, `saveBackingAsNewByKey`, not on the web, whose
-  browsers take the keys; Save refuses Shift), Save as song…, New groove, Start over (the whole starting draft, one undo
+  browsers take the keys; Save refuses Shift), Save as song…, New style, Start over (the whole starting draft, one undo
   step, the mix cleared), and Preferences (`ic_tune`), whose sheet (`PreferencesContext.BACKING`) opens on the Backing
-  page. Read only mode hides the three saves and leaves their keys unconsumed (`BackingGrooves.isLibraryReadOnly`); New
-  groove and Start over change only the draft, the device's.
-- **Saving** (`BackingGrooves`, `GrooveSavingHost`): Save writes over the library groove the draft came from, only where
+  page. Read only mode hides the three saves and leaves their keys unconsumed (`BackingStyles.isLibraryReadOnly`); New
+  style and Start over change only the draft, the device's.
+- **Saving** (`BackingStyles`, `StyleSavingHost`): Save writes over the library style the draft came from, only where
   its file still holds the text it was taken with (else it asks: Save over it, Save as new…, or Cancel); a built-in's, a
   song's style's, or one whose file sync deleted or renamed is Save as new… instead. Save as new… asks a name
-  (`GrooveNameSheet`), and on a name a groove has (`LibraryFiles.isSameLibraryName`) Replace, Another name, or Cancel;
+  (`StyleNameSheet`), and on a name a style has (`LibraryFiles.isSameLibraryName`) Replace, Another name, or Cancel;
   the draft's style takes the name, one undo step. Save as song… asks a title and opens the song written
-  (`BackingDraftText.asSong`); the draft stays. A snackbar says a groove was saved. Breadcrumbs: each save by its kind,
-  each question asked, New groove, and Start over.
-- **New groove** (`rememberNewGroove`, `BackingSession.newGroove`), in the menu and in the groove picker's header (an
+  (`BackingDraftText.asSong`); the draft stays. A snackbar says a style was saved. Breadcrumbs: each save by its kind,
+  each question asked, New style, and Start over.
+- **New style** (`rememberNewStyle`, `BackingSession.newStyle`), in the menu and in the style picker's header (an
   icon across from its close button, there on every tab and taking no pinned height): a style of no track in the grid's
-  meter, named "New groove" in the app's language, in place of the draft's; the chart, the tempo, the key, and the time
-  signature kept. No origin, so Save asks a name (a built-in's or a library groove's name is fine, asked about as any).
+  meter, named "New style" in the app's language, in place of the draft's; the chart, the tempo, the key, and the time
+  signature kept. No origin, so Save asks a name (a built-in's or a library style's name is fine, asked about as any).
   One undo step, never confirmed, the mix cleared. It plays silence (a style of the meter is never the automatic one),
   and the step grid shows only its footer, Add track first. Start over, unlike it, puts back the whole starting draft.
-- **A groove per section** (`ui/backing`'s "The draft"): the groove part edits the groove of the section whose sheet was
-  last opened, or the one picked on a chip row over the step grid (`BackingGrooveChips`: the chart's grooves, the song's
-  first, shown only while there are two, the one heard marked); the style pill, New groove, the saves, the track sheet,
-  and the step grid act on it, and the grid lights only bars playing it. A section's sheet picks its groove
-  (`SectionGroovePicker`: "Song's groove" first, no New groove). Breadcrumbs: a section's groove picked (its tab) or
-  cleared, the groove edited switched (song's or section's).
-- **The groove's name** heads the Groove part ("Groove · Folk"), `*` beside it while the style differs from the version
-  picked or saved (`isGrooveEdited`, normalized), none for a song's style, which has no saved version.
+- **A style per section** (`ui/backing`'s "The draft"): the style part edits the style of the section whose sheet was
+  last opened, or the one picked on a chip row over the step grid (`BackingStyleChips`: the chart's styles, the song's
+  first, shown only while there are two, the one heard marked); the style pill, New style, the saves, the track sheet,
+  and the step grid act on it, and the grid lights only bars playing it. A section's sheet picks its style
+  (`SectionStylePicker`: "Song's style" first, no New style). Breadcrumbs: a section's style picked (its tab) or
+  cleared, the style edited switched (song's or section's).
+- **The style's name** heads the Style part ("Style · Folk"), `*` beside it while the style differs from the version
+  picked or saved (`isStyleEdited`, normalized), none for a song's style, which has no saved version.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
-  draft's grooves by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the grooves it opened
+  draft's styles by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the styles it opened
   on, so a meter browsed and put back loses no step.
 - **The tempo and the key are the song's**, not the style's. The tempo is a part of its own (`BackingTempoPart`, the
   owner's: it belongs to no section today, and a tempo per section is set there later): the Metronome tab's layout, the
@@ -115,21 +115,21 @@
   next one (the session's choice). It never starts a click alone, which would count the Metronome tab's tempo, not the
   draft's. Its mark, never the navigation's, moves with the beats while the clicks sound. On the pill it is primary
   while sounding or chosen and the pill's quiet color otherwise.
-- **The style picker** is a sheet (`GroovePickerSheet`) of three tabs, each listing only the grid's meter: Built-in
-  (each named by its file's English `label`), Yours (the library's grooves by name, namesakes told apart by their file
+- **The style picker** is a sheet (`StylePickerSheet`) of three tabs, each listing only the grid's meter: Built-in
+  (each named by its file's English `label`), Yours (the library's styles by name, namesakes told apart by their file
   names), and From songs (the distinct styles songs define, by the first title, but those equal to a built-in or one of
   yours; read at scan time, `Song.backingStyles`). The tabs are pinned at the sheet's bottom, as the Preferences' page
-  buttons are (`SheetFooterFrame`), the list scrolling above them. It opens on the tab the draft's groove came from. A
+  buttons are (`SheetFooterFrame`), the list scrolling above them. It opens on the tab the draft's style came from. A
   pick loads a copy, never a link, and sets the draft's origin (none for a song's). A row is marked only while the draft
   plays it unchanged and from there: an edited or refitted copy marks none, and picking it again is the reset. A tab
   with none of the meter says so in a line, once the built-ins are read; none is refitted. A search field over the list
   narrows the open tab by name or by what tells a row apart (a song's title, a file name), kept across tabs, empty on
   each opening. It is the tag sheet's field in look, but the sheet opens for browsing, the caret left out of it, and
-  keeps its tallest height, so that no search or tab moves it. A Yours row's menu renames or deletes that library groove
-  (`ui/groovePicker`). Breadcrumb: the tab picked from.
+  keeps its tallest height, so that no search or tab moves it. A Yours row's menu renames or deletes that library style
+  (`ui/stylePicker`). Breadcrumb: the tab picked from.
 - **Undo and Redo** (the pill's buttons, each disabled with nothing to do, and Ctrl / Cmd + Z, Shift + Z, or Y,
   `undoBackingByKey`, never while a value is typed) step through the draft's history (`ui/backing`'s "The draft"), heard
   from the next beat; no snackbar, no confirmation.
 - **A song's backing** is edited on the song editor's Visual pane (`ui/screens/songEditor`), the same workbench
   (`BackingWorkbench`) over the editor's text, and the retired Edit backing's route `song/…/backing` opens the editor
-  there, a song's grooves alone in its groove sheet (`ui/songBacking`).
+  there, a song's styles alone in its style sheet (`ui/songBacking`).

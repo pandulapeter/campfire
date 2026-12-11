@@ -55,13 +55,13 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.DIALOG_CHECKLIST_ROW_INSET
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.retainSheetContentHeight
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
-import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerLine
-import com.pandulapeter.campfire.presentation.ui.groovePicker.GrooveSearchField
+import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePickerLine
+import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleSearchField
 
 /**
  * From a song…'s sheet: the library's songs holding a chord grid ([ChartSong], read by the scan) whose every grid is in
- * the meter of the groove edited ([timeSignature]), by title, under the groove picker's search field and in its list's
- * look ([GrooveSearchField], [GroovePickerLine]), the search finding a title or an artist. A song of one section picked
+ * the meter of the style edited ([timeSignature]), by title, under the style picker's search field and in its list's
+ * look ([StyleSearchField], [StylePickerLine]), the search finding a title or an artist. A song of one section picked
  * closes the sheet and is taken ([onPicked]); one of several opens [ChartSectionPickerSheet] over the list first, as its
  * local state (the song held as picked, so a sync changing it meanwhile changes nothing taken), whose back returns here
  * with the search kept and whose Take closes both. A list with none says why in a line. Breadcrumb: a sheet closed
@@ -99,7 +99,7 @@ internal fun ChartSongPickerSheet(
             onPicked(song, sections)
             sheet.close()
         }
-        GrooveSearchField(query = query, label = stringResource(Res.string.songs_search), isFocused = true, onQueryChange = { query = it })
+        StyleSearchField(query = query, label = stringResource(Res.string.songs_search), isFocused = true, onQueryChange = { query = it })
         ChartSongList(
             modifier = Modifier.weight(1f, fill = false).retainSheetContentHeight(contentPadding),
             songs = songs,
@@ -161,7 +161,7 @@ private fun ChartSongList(
         state = listState,
     ) {
         if (line != null) {
-            item(key = LINE_KEY) { GroovePickerLine(modifier = listItemAnimation(listState), text = line) }
+            item(key = LINE_KEY) { StylePickerLine(modifier = listItemAnimation(listState), text = line) }
         }
         items(items = rows?.fitting.orEmpty(), key = { it.fileName }) { song ->
             ChartSongRow(modifier = listItemAnimation(listState), song = song, otherMeter = null, onPicked = onPicked)

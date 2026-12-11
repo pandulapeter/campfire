@@ -85,10 +85,10 @@ class ChordProBlockContentsTest {
     }
 
     @Test
-    fun `a section’s own sung-over and groove lines are never among what it holds`() {
-        val inside = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "{x_campfire_over: Verse 1}", "{x_campfire_groove: Folk}", "[G]Words", "{end_of_verse}"))
+    fun `a section’s own sung-over and style lines are never among what it holds`() {
+        val inside = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "{x_campfire_over: Verse 1}", "{x_campfire_style: Folk}", "[G]Words", "{end_of_verse}"))
         assertEquals(listOf(Line(0, 3, 3)), inside.single().contents)
-        val heading = ChordProSongBlocks.blocksOf(text("{x_campfire_over: Verse 1}", "{x_campfire_groove: Folk}", "{start_of_verse}", "[G]Words", "{end_of_verse}"))
+        val heading = ChordProSongBlocks.blocksOf(text("{x_campfire_over: Verse 1}", "{x_campfire_style: Folk}", "{start_of_verse}", "[G]Words", "{end_of_verse}"))
         assertEquals(listOf(Line(0, 3, 3)), heading.single().contents)
         val other = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "{x_foo: bar}", "[G]Words", "{end_of_verse}"))
         assertEquals(listOf(Other(Kind.OTHER, null, 1, 1), Line(0, 2, 2)), other.single().contents)

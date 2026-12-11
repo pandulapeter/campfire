@@ -28,16 +28,16 @@ class BackingChartFromSongTest {
     private val chart = "{key: D}\n{tempo: 90}\n{time: 4/4}\n\n{start_of_grid: Verse}\n| D . . . | A . . . |\n{end_of_grid}\n"
 
     @Test
-    fun `a song’s chart replaces the draft’s and the song’s groove stays while a replaced section’s goes`() {
-        val draft = BackingDraftText.withSectionGroove(BackingDraftText.of(bpm = 120, style = folk), environment = 0, style = pad)
+    fun `a song’s chart replaces the draft’s and the song’s style stays while a replaced section’s goes`() {
+        val draft = BackingDraftText.withSectionStyle(BackingDraftText.of(bpm = 120, style = folk), environment = 0, style = pad)
         val taken = BackingDraftText.withChart(draft, chart)
         val reading = BackingDraftReading(taken)
         assertEquals("Folk", reading.style?.name)
-        assertEquals(listOf("Folk"), reading.grooves.map { it.name })
+        assertEquals(listOf("Folk"), reading.styles.map { it.name })
         assertEquals("D", reading.namedKey)
         assertEquals(90, reading.tempo)
         assertEquals(listOf("Verse"), ChordProGridSections.sectionsOf(taken).map { it.label })
-        assertEquals(BackingDraftAreas.split(draft).groove.lines().take(3), BackingDraftAreas.split(taken).groove.lines())
+        assertEquals(BackingDraftAreas.split(draft).style.lines().take(3), BackingDraftAreas.split(taken).style.lines())
     }
 
     @Test
@@ -98,7 +98,7 @@ class BackingChartFromSongTest {
     }
 
     @Test
-    fun `the sections picked replace the draft’s chart and the song’s groove stays`() {
+    fun `the sections picked replace the draft’s chart and the song’s style stays`() {
         val taken = BackingDraftText.withChart(BackingDraftText.of(bpm = 120, style = folk), chartWithSectionsOf(threeParts, setOf(0, 2)))
         assertEquals("Folk", BackingDraftReading(taken).style?.name)
         assertEquals(listOf("Intro", "Chorus"), ChordProGridSections.sectionsOf(taken).map { it.label })

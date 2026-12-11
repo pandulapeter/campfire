@@ -64,7 +64,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * A part of a song that is no grid on the Visual pane: its head, as a grid section's (its title, and for a lyric section
  * on a song with grids what plays under it, "Played over the bars of Intro" (the grid's name a link to it) or "No
- * backing", its times and groove, lit while heard,
+ * backing", its times and style, lit while heard,
  * its pencil opening its sheet), then its lines drawn and edited in place ([VisualLyricLine]), a line not yet written
  * where [editing] has one pending in it ([PartRow.Line.isPending]), then Add line, which starts one at its end, where it is a
  * lyric section of its own (never a recall or another program's block, `SongBlock.isLyricSection`). A part with no line
@@ -158,8 +158,8 @@ private fun VisualLyricPartContent(
         handleModifier = handle,
         title = title,
         passes = backing?.times?.takeIf { isSungOver },
-        // Its groove chip names its groove.
-        groove = null,
+        // Its style chip names its style.
+        styleName = null,
         timing = null,
         litPass = litPass,
         isLit = isLit,

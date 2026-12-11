@@ -69,7 +69,7 @@ internal object BackingTrackLines {
         else -> null
     }
 
-    /** Whether a directive of [name] writes a track or a fill: a line of a groove block. */
+    /** Whether a directive of [name] writes a track or a fill: a line of a style block. */
     fun isTrackLine(name: String?) = name == BACKING_TRACK || name == BACKING_FILL
 
     /**

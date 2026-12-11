@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
  * The Backing screen's draft, a ChordPro text of a header (`{tempo}`, `{time}`), its sections (labelled grids), and the
- * style it plays as a copy of its own (its own `{x_campfire_groove}` naming the `{x_campfire_start_of_groove}` block under it), read and
+ * style it plays as a copy of its own (its own `{x_campfire_style}` naming the `{x_campfire_start_of_style}` block under it), read and
  * written through `:libs:chordpro` alone, so that the screen and `backingLoopOf` read the same text the same way.
  */
 object BackingDraftText {
@@ -37,124 +37,124 @@ object BackingDraftText {
     }
 
     /**
-     * [text] playing a copy of [style] instead of its own, the song's groove: the style it plays taken out first, since a
+     * [text] playing a copy of [style] instead of its own, the song's style: the style it plays taken out first, since a
      * style of another name is a block beside the old one to `withStyle`, and one of the same name would be edited rather
      * than replaced. A section naming the style replaced plays [style] too. Every other line, the grid and the tempo
      * among them, is kept as written.
      */
-    fun withStyle(text: String, style: BackingStyle): String = withGrooveReplaced(text, groove = null, style = style)
+    fun withStyle(text: String, style: BackingStyle): String = withStyleReplaced(text, styleName = null, style = style)
 
     /**
-     * [text] playing a copy of [style] wherever it played the groove named [groove] (the song's where that is null): the
-     * song's style line and every section naming it name [style] instead, the groove's block taken out and [style]'s
+     * [text] playing a copy of [style] wherever it played the style named [styleName] (the song's where that is null): the
+     * song's style line and every section naming it name [style] instead, the style's block taken out and [style]'s
      * written, over a style of its name where the text has one ([ChordProBacking.withStyleReplaced]).
      */
-    fun withGrooveReplaced(text: String, groove: String?, style: BackingStyle): String {
-        val name = groove ?: styleOf(text)?.name ?: return ChordProBacking.withStyle(ChordProBacking.withStyleName(text, style.name), style)
+    fun withStyleReplaced(text: String, styleName: String?, style: BackingStyle): String {
+        val name = styleName ?: styleOf(text)?.name ?: return ChordProBacking.withStyle(ChordProBacking.withStyleName(text, style.name), style)
         return ChordProBacking.withStyleReplaced(text, name, style)
     }
 
     /**
      * [text] with the section of the grid [environment] playing a copy of [style] (written as a block of the text's own,
-     * over one of its name where there is one), or the song's groove where that is null. The groove it played before goes
-     * with it where nothing else plays it ([withoutUnusedGroove]), but in a song's file ([keepsGroove]), which keeps every
-     * groove it holds until one is removed.
+     * over one of its name where there is one), or the song's style where that is null. The style it played before goes
+     * with it where nothing else plays it ([withoutUnusedStyle]), but in a song's file ([keepsStyle]), which keeps every
+     * style it holds until one is removed.
      */
-    fun withSectionGroove(text: String, environment: Int, style: BackingStyle?, keepsGroove: Boolean = false): String {
-        val before = ChordProGridSections.groovesOf(text).getOrNull(environment)
+    fun withSectionStyle(text: String, environment: Int, style: BackingStyle?, keepsStyle: Boolean = false): String {
+        val before = ChordProGridSections.stylesOf(text).getOrNull(environment)
         val written = if (style == null) {
-            ChordProGridSections.withGroove(text, environment, null)
+            ChordProGridSections.withSectionStyle(text, environment, null)
         } else {
             val normalized = style.normalized()
-            ChordProGridSections.withGroove(ChordProBacking.withStyle(text, normalized), environment, normalized.name)
+            ChordProGridSections.withSectionStyle(ChordProBacking.withStyle(text, normalized), environment, normalized.name)
         }
-        return if (keepsGroove) written else withoutUnusedGroove(written, before)
+        return if (keepsStyle) written else withoutUnusedStyle(written, before)
     }
 
     /**
-     * [text] with the lyric section whose `{x_campfire_over}` is [ordinal] playing a copy of [style] (its own groove
-     * line), or its grid's groove where that is null, as [withSectionGroove] gives a grid's section one.
+     * [text] with the lyric section whose `{x_campfire_over}` is [ordinal] playing a copy of [style] (its own style
+     * line), or its grid's style where that is null, as [withSectionStyle] gives a grid's section one.
      */
-    fun withSungSectionGroove(text: String, ordinal: Int, style: BackingStyle?, keepsGroove: Boolean = false): String {
-        val before = BackingDraftReading(text).lyricSections.firstOrNull { it.sungOver?.ordinal == ordinal }?.sungOver?.groove
+    fun withSungSectionStyle(text: String, ordinal: Int, style: BackingStyle?, keepsStyle: Boolean = false): String {
+        val before = BackingDraftReading(text).lyricSections.firstOrNull { it.sungOver?.ordinal == ordinal }?.sungOver?.styleName
         val written = if (style == null) {
-            ChordProSungSections.withSungGroove(text, ordinal, null)
+            ChordProSungSections.withSungStyle(text, ordinal, null)
         } else {
             val normalized = style.normalized()
-            ChordProSungSections.withSungGroove(ChordProBacking.withStyle(text, normalized), ordinal, normalized.name)
+            ChordProSungSections.withSungStyle(ChordProBacking.withStyle(text, normalized), ordinal, normalized.name)
         }
-        return if (keepsGroove) written else withoutUnusedGroove(written, before)
+        return if (keepsStyle) written else withoutUnusedStyle(written, before)
     }
 
     /**
-     * [text] without the groove named [groove], an explicit Remove ([BackingSession.remove]): its block taken out, every
-     * section naming it playing the song's groove again, and where it is the song's own, the song the automatic style
-     * ([ChordProBacking.withoutStyle]). A groove it holds no block of (a built-in named by its id alone, which a song's
-     * groove sheet opens as a copy) is left as it is.
+     * [text] without the style named [styleName], an explicit Remove ([BackingSession.remove]): its block taken out, every
+     * section naming it playing the song's style again, and where it is the song's own, the song the automatic style
+     * ([ChordProBacking.withoutStyle]). A style it holds no block of (a built-in named by its id alone, which a song's
+     * style sheet opens as a copy) is left as it is.
      */
-    fun withGrooveRemoved(text: String, groove: String): String = ChordProBacking.withoutStyle(text, groove)
+    fun withStyleRemoved(text: String, styleName: String): String = ChordProBacking.withoutStyle(text, styleName)
 
     /**
-     * [text] without the style named [groove] where nothing references it any more ([BackingDraftReading.referencedGrooves]:
-     * the song, a section, or a later version's directive): a section given another groove, or removed, leaves no block
+     * [text] without the style named [styleName] where nothing references it any more ([BackingDraftReading.referencedStyles]:
+     * the song, a section, or a later version's directive): a section given another style, or removed, leaves no block
      * nothing plays behind it.
      */
-    fun withoutUnusedGroove(text: String, groove: String?): String {
-        groove ?: return text
-        if (groove in BackingDraftReading(text).referencedGrooves) return text
-        return ChordProBacking.withoutStyle(text, groove)
+    fun withoutUnusedStyle(text: String, styleName: String?): String {
+        styleName ?: return text
+        if (styleName in BackingDraftReading(text).referencedStyles) return text
+        return ChordProBacking.withoutStyle(text, styleName)
     }
 
     /**
-     * [after], what an edit of the chart made of [before], without the grooves only the sections it removed played: a
+     * [after], what an edit of the chart made of [before], without the styles only the sections it removed played: a
      * section's removal, or its last bar's, leaves no block nothing plays behind it.
      */
-    fun withoutGroovesLeft(before: String, after: String): String {
-        val left = BackingDraftReading(before).referencedGrooves - BackingDraftReading(after).referencedGrooves
-        return left.fold(after, ::withoutUnusedGroove)
+    fun withoutStylesLeft(before: String, after: String): String {
+        val left = BackingDraftReading(before).referencedStyles - BackingDraftReading(after).referencedStyles
+        return left.fold(after, ::withoutUnusedStyle)
     }
 
     /**
-     * [text] playing a new, blank groove named [name] in place of the groove named [groove] (the song's where that is
-     * null): a style of no track in the meter of the groove it replaces (the song's where that is none of the text's own),
+     * [text] playing a new, blank style named [name] in place of the style named [styleName] (the song's where that is
+     * null): a style of no track in the meter of the style it replaces (the song's where that is none of the text's own),
      * which plays silence (the step grid offers Add track) rather than the automatic style, as a style of the meter is
      * played as written. The chart, the tempo, the key, and the time signature are kept.
      */
-    fun withNewGroove(text: String, name: String, groove: String? = null): String {
+    fun withNewStyle(text: String, name: String, styleName: String? = null): String {
         val reading = BackingDraftReading(text)
-        val replaced = groove?.let { reading.grooves.firstOrNull { style -> style.name == it } }
+        val replaced = styleName?.let { reading.styles.firstOrNull { style -> style.name == it } }
         val timeSignature = replaced?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature
-        return withGrooveReplaced(text, groove, BackingStyle(name = name, tracks = emptyList(), beats = timeSignature.beats, unit = timeSignature.unit))
+        return withStyleReplaced(text, styleName, BackingStyle(name = name, tracks = emptyList(), beats = timeSignature.beats, unit = timeSignature.unit))
     }
 
     /**
-     * [text] as a song titled [title], every line of the draft kept, but each groove equal to a built-in, named by its id
+     * [text] as a song titled [title], every line of the draft kept, but each style equal to a built-in, named by its id
      * alone ([withBuiltInsNamed]).
      */
     fun asSong(text: String, title: String, builtInIdOf: (BackingStyle) -> String?) =
         ChordProMetadataFields.set(withBuiltInsNamed(text, builtInIdOf), mapOf(ChordProMetadataFields.Field.TITLE to title))
 
     /**
-     * [text] with each groove equal to a built-in, which [builtInIdOf] names, named by that one's id alone: its copy
-     * taken out, and the song's groove line and its sections' naming the id, as a built-in picked in a
-     * song is named; every other line as it is. A groove holding anything this version cannot read
+     * [text] with each style equal to a built-in, which [builtInIdOf] names, named by that one's id alone: its copy
+     * taken out, and the song's style line and its sections' naming the id, as a built-in picked in a
+     * song is named; every other line as it is. A style holding anything this version cannot read
      * ([BackingStyle.isFullyRead]) is kept as a copy whatever it equals, since the id would keep none of that.
      */
-    fun withBuiltInsNamed(text: String, builtInIdOf: (BackingStyle) -> String?) = BackingDraftReading(text).grooves.fold(text) { written, groove ->
-        groove.takeIf { it.isFullyRead }?.let(builtInIdOf)?.let { ChordProBacking.withStyleReferenced(written, groove.name, it) } ?: written
+    fun withBuiltInsNamed(text: String, builtInIdOf: (BackingStyle) -> String?) = BackingDraftReading(text).styles.fold(text) { written, style ->
+        style.takeIf { it.isFullyRead }?.let(builtInIdOf)?.let { ChordProBacking.withStyleReferenced(written, style.name, it) } ?: written
     }
 
     /**
-     * [text] playing [chart] (a song's, `Song.backingChart`, its grids shown and naming no groove) in place of its own: the
-     * chart's key, tempo, meter, and grids, as a copy, under the song's groove [text] plays (its own `{x_campfire_groove}`
-     * and its blocks, [BackingDraftAreas]); a groove only the replaced sections played goes ([withoutGroovesLeft]), and
+     * [text] playing [chart] (a song's, `Song.backingChart`, its grids shown and naming no style) in place of its own: the
+     * chart's key, tempo, meter, and grids, as a copy, under the song's style [text] plays (its own `{x_campfire_style}`
+     * and its blocks, [BackingDraftAreas]); a style only the replaced sections played goes ([withoutStylesLeft]), and
      * the key is named where the chart names none ([withKeyNamed]).
      */
     fun withChart(text: String, chart: String): String {
         val reading = BackingDraftReading(text)
         val named = ChordProBacking.withStyleName(chart, ChordProBacking.styleNameOf(reading.song))
-        val joined = BackingDraftAreas.join(BackingDraftAreas.split(text).groove, named)
-        return withKeyNamed(withoutGroovesLeft(text, joined))
+        val joined = BackingDraftAreas.join(BackingDraftAreas.split(text).style, named)
+        return withKeyNamed(withoutStylesLeft(text, joined))
     }
 
     /** [text] with [style] written over its own copy of the style of that name, every other line kept as written. */
@@ -164,14 +164,14 @@ object BackingDraftText {
     fun withTempo(text: String, bpm: Int) = ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.TEMPO to bpm.toString()))
 
     /**
-     * [text] in [timeSignature]: its header's `{time}` rewritten where it stands, and the styles [from] (every groove of
+     * [text] in [timeSignature]: its header's `{time}` rewritten where it stands, and the styles [from] (every style of
      * the draft's own unless given: the song's and the sections', which play in one meter) moved into the new bar by
      * beats ([BackingStyle.refitted]) with their `time` written, so that they go on fitting the grid they play over. A
      * refit cuts the beats a shorter bar has no room for, so a screen browsing meters passes the styles as they were
      * before the first pick: a meter picked and picked back then loses nothing, and a style in its own meter is written
      * as it is, never spread finer. The grid is kept as written: its cells divide whatever bar it is in.
      */
-    fun withTimeSignature(text: String, timeSignature: TimeSignature, from: List<BackingStyle> = BackingDraftReading(text).grooves): String {
+    fun withTimeSignature(text: String, timeSignature: TimeSignature, from: List<BackingStyle> = BackingDraftReading(text).styles): String {
         val timed = ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.TIME to timeSignature.toString()))
         return from.fold(timed) { written, style ->
             val fitted = if (style.beats == timeSignature.beats && style.unit == timeSignature.unit) {

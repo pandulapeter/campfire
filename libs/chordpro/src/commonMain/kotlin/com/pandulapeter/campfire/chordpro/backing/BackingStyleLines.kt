@@ -10,25 +10,25 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProTime
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
 import kotlin.math.roundToInt
 
 /**
- * The `{x_campfire_start_of_groove: label="…" time="3/4"}` line opening a backing style, read and written. Its value is
+ * The `{x_campfire_start_of_style: label="…" time="3/4"}` line opening a backing style, read and written. Its value is
  * attributes, their values quoted or bare as ChordPro writes them, or a name written as no attributes
- * (`{x_campfire_start_of_groove: Driving rock}`); an attribute but `label`, `time`, and `swing` (a later version's), and a bare word among them, is kept as
+ * (`{x_campfire_start_of_style: Driving rock}`); an attribute but `label`, `time`, and `swing` (a later version's), and a bare word among them, is kept as
  * written when the line is rewritten. Only reading takes bare values: every value written is quoted. `swing` is the
  * share of a triplet's delay the off-beat is moved by, a decimal from 0 to 1 ([BackingStyle.swing] in hundredths),
  * written only where the style swings; one that is no such number reads as straight.
  */
 internal object BackingStyleLines {
 
-    /** The attribute a groove's start line and an `{x_campfire_over}` name by, as ChordPro names a section. */
+    /** The attribute a style's start line and an `{x_campfire_over}` name by, as ChordPro names a section. */
     const val LABEL = "label"
 
-    /** The line closing a groove block, which every writer writes. */
-    const val END_LINE = "{$GROOVE_END}"
+    /** The line closing a style block, which every writer writes. */
+    const val END_LINE = "{$STYLE_END}"
 
     private const val TIME = "time"
     private const val SWING = "swing"
@@ -65,7 +65,7 @@ internal object BackingStyleLines {
     }
 
     /**
-     * Where the name stands in a [trimmed] value read as a style line's is (a groove's start line, an `{x_campfire_over}`,
+     * Where the name stands in a [trimmed] value read as a style line's is (a style's start line, an `{x_campfire_over}`,
      * each naming by its [LABEL]): what is between that attribute's quotes, or the whole of a value that is no
      * attributes; null where it names nothing.
      */
@@ -133,13 +133,13 @@ internal object BackingStyleLines {
 
     private fun labelAttribute(name: String) = "$LABEL=" + if ('"' in name) "'$name'" else "\"$name\""
 
-    private fun line(attributes: List<String>) = attributes.joinToString(" ", prefix = "{$GROOVE_START: ", postfix = "}")
+    private fun line(attributes: List<String>) = attributes.joinToString(" ", prefix = "{$STYLE_START: ", postfix = "}")
 
     /**
      * The attributes [value] is written as, as ChordPro writes them: each a name, an `=`, and a value in either quotes or
      * bare up to the next whitespace, whitespace between them, and any other run of non-whitespace a bare word among them.
      * Null, which makes the whole value a name, unless every item is a quoted attribute standing apart or one of them is
-     * the [LABEL] (a groove's, an `{x_campfire_over}`'s): so a name such as `6=8 feel` or
+     * the [LABEL] (a style's, an `{x_campfire_over}`'s): so a name such as `6=8 feel` or
      * `Rock = Pop` stays a name. Names are lowercased; walked by hand, since a regex of a repeated group is matched
      * recursively by the JVM's engine.
      */

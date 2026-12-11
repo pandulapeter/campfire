@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
-import com.pandulapeter.campfire.domain.implementation.GrooveRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.StyleRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
@@ -42,7 +42,7 @@ class DeleteLibraryUseCaseImplTest {
                 "cancelSynchronization",
                 "deleteAllSongs",
                 "deleteAllSetlists",
-                "deleteAllGrooves",
+                "deleteAllStyles",
                 "updateUserPreferences",
                 "stopSharingEverything",
                 "synchronize(DELETE_REMOTELY)",
@@ -63,7 +63,7 @@ class DeleteLibraryUseCaseImplTest {
             listOf(
                 "cancelSynchronization",
                 "deleteAllSetlists",
-                "deleteAllGrooves",
+                "deleteAllStyles",
                 "updateUserPreferences",
                 "stopSharingEverything",
                 "synchronize(DELETE_REMOTELY)",
@@ -92,9 +92,9 @@ class DeleteLibraryUseCaseImplTest {
                 events += "deleteAllSetlists"
             }
         },
-        grooveRepository = object : GrooveRepositoryStub() {
-            override suspend fun deleteAllGrooves() {
-                events += "deleteAllGrooves"
+        styleRepository = object : StyleRepositoryStub() {
+            override suspend fun deleteAllStyles() {
+                events += "deleteAllStyles"
             }
         },
         userPreferencesRepository = object : UserPreferencesRepositoryStub() {

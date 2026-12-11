@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
- * How a song's head (its card and groove) travels between the top of the song and the side panel of a wide window
+ * How a song's head (its card and style) travels between the top of the song and the side panel of a wide window
  * ([SongVisualLayout]), staged rather than crossfaded: what leaves fades out where it stands ([headAlpha] in the song,
  * [panelAlpha] in the panel), then everything glides by position on one spring ([glide], 0 with no panel, 1 with it:
  * the panel growing in from the end edge, the head's room in the song closing),
@@ -67,7 +67,7 @@ internal fun Modifier.shownOfItsHeight(shown: () -> Float) = clipToBounds().layo
 
 /**
  * The side panel's width in a [windowWidth] window, its end inset aside: about a third of it, never narrower than the
- * card and the groove need nor wider than they use.
+ * card and the style need nor wider than they use.
  */
 internal fun songPanelWidthOf(windowWidth: Dp) = (windowWidth * SONG_PANEL_SHARE).coerceIn(SONG_PANEL_MIN_WIDTH, SONG_PANEL_MAX_WIDTH)
 

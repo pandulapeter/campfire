@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.data.model.library
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 
 /**
- * The collections Campfire's library is made of: songs, setlists, and grooves, and [FILES], what songs keep besides
+ * The collections Campfire's library is made of: songs, setlists, and styles, and [FILES], what songs keep besides
  * their text.
  * Their ids are the folder names in the cloud and the keys of `sync-index.json`, which every release since sync
  * began reads and writes.
@@ -40,12 +40,12 @@ object LibraryCollections {
 
     /**
      * The backing styles the user saved. A version without them leaves the folder alone in the cloud, as it does [FILES];
-     * a library backup's `grooves/` entries are still offered as songs by 5.8.2 and earlier, which read a text entry of
-     * an unknown name by its content ([LibraryFiles.GROOVE_EXTENSION]).
+     * a library backup's `styles/` entries are still offered as songs by 5.8.2 and earlier, which read a text entry of
+     * an unknown name by its content ([LibraryFiles.STYLE_EXTENSION]).
      */
-    val GROOVES = SyncCollection(
-        id = "grooves",
-        matches = LibraryFiles::isGrooveFileName,
+    val STYLES = SyncCollection(
+        id = "styles",
+        matches = LibraryFiles::isStyleFileName,
         maxSize = ImportLimits.MAX_TEXT_FILE_SIZE,
         role = SyncCollection.Role.DOCUMENT,
     )
@@ -57,7 +57,7 @@ object LibraryCollections {
         role = SyncCollection.Role.CONTENT_FILE,
     )
 
-    val all = SyncCollections(all = listOf(SONGS, SETLISTS, GROOVES, FILES))
+    val all = SyncCollections(all = listOf(SONGS, SETLISTS, STYLES, FILES))
 
     /**
      * Above this, a file sync moves is moved alone rather than beside others: a few attachments at 50 MB each, held

@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.tempoMarking
 import kotlin.math.roundToInt
 
 /**
- * The tempo, a part of its own between the groove and the chart: it belongs to neither the style nor the sections, and is
+ * The tempo, a part of its own between the style and the chart: it belongs to neither the style nor the sections, and is
  * where a tempo per section will be set. The Italian marking the tempo falls under stands beside the song's own tempo pill
  * (Tap and a typed number included), as on the Metronome tab (read from the felt beat of [timeSignature]), with its slider across the whole range under them for the
  * long way from one tempo to another, at most [TEMPO_SLIDER_MAX_WIDTH] wide; a run of steps, taps, or a drag is undone as one.

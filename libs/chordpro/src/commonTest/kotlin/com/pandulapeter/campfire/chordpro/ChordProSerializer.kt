@@ -191,7 +191,7 @@ object ChordProSerializer {
         // again before any line of its own, so that empty environment is written to give it back.
         // A directive heading a paragraph, or standing first in an environment, is the section's.
         val over = section.sungOver?.takeUnless { it.isImplicit }?.let { "{x_campfire_over: label=\"${it.name}\"" + (it.times?.let { times -> " times=\"$times\"" } ?: "") + "}\n" }.orEmpty()
-        val sungOver = over + section.sungOver?.groove?.let { "{x_campfire_groove: $it}\n" }.orEmpty()
+        val sungOver = over + section.sungOver?.styleName?.let { "{x_campfire_style: $it}\n" }.orEmpty()
         if (section.type == SectionType.Paragraph) {
             val first = section.lines.firstOrNull { it is ChordProLine.Tab || it is ChordProLine.Grid }
             if (section.label == null || first == null || first.environmentLabel == section.label) return sungOver + serializeLines(pieces, writer, section.label)

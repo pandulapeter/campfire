@@ -33,7 +33,7 @@ package com.pandulapeter.campfire.metronome.api.model
  *   coming with it, its hits placed from its start as in any bar; one not named, and any of the count-in, lasts a
  *   whole bar. A value outside 1 until the signature's beats is a whole bar too.
  * @param isPlayedOnce Whether the loop ends at the end of its last bar rather than going round to bar zero (a song played
- *   to its end, not a groove repeated): no hit of a bar after it is placed, its last hits ring on as under a stop made as
+ *   to its end, not a style repeated): no hit of a bar after it is placed, its last hits ring on as under a stop made as
  *   that bar line is heard, and the click with it is stopped as `Metronome.stop` stops it, unless its clicks sound
  *   ([MetronomePattern.isClickSounding]), which then play on without the loop, as after an update leaving it out.
  *   `Metronome.accompanimentEnds` counts the end once it is heard. An update from the next beat keeps it (a loop that has

@@ -18,33 +18,33 @@ class BackingLoopSungTest {
     private suspend fun loopOf(vararg lines: String) = backingLoopOf(BackingSource(text = lines.joinToString("\n")), emptyMap(), referencePitch = 440)!!
 
     private val styles = arrayOf(
-        "{x_campfire_groove: Kick}",
-        "{x_campfire_start_of_groove: label=\"Kick\"}",
+        "{x_campfire_style: Kick}",
+        "{x_campfire_start_of_style: label=\"Kick\"}",
         "{x_campfire_track: kick: x . x .}",
-        "{x_campfire_end_of_groove}",
-        "{x_campfire_start_of_groove: label=\"Pad\"}",
+        "{x_campfire_end_of_style}",
+        "{x_campfire_start_of_style: label=\"Pad\"}",
         "{x_campfire_track: pad: ~}",
-        "{x_campfire_end_of_groove}",
-        "{x_campfire_start_of_groove: label=\"Bass\"}",
+        "{x_campfire_end_of_style}",
+        "{x_campfire_start_of_style: label=\"Bass\"}",
         "{x_campfire_track: bass: R . . .}",
-        "{x_campfire_end_of_groove}",
+        "{x_campfire_end_of_style}",
     )
 
     @Test
-    fun `a sung section plays its grid’s bars at its place in the directive’s groove - else the grid’s - else the song’s`() = runTest {
+    fun `a sung section plays its grid’s bars at its place in the directive’s style - else the grid’s - else the song’s`() = runTest {
         val loop = loopOf(
             *styles,
-            "{start_of_grid: label=\"Intro\"}", "{x_campfire_groove: Pad}", "| C . . . | G . . . |", "{end_of_grid}", "",
+            "{start_of_grid: label=\"Intro\"}", "{x_campfire_style: Pad}", "| C . . . | G . . . |", "{end_of_grid}", "",
             "{start_of_grid: Outro}", "| F . . . |", "{end_of_grid}", "",
             "{x_campfire_over: Intro}", "[C]One", "",
-            "{x_campfire_over: label=\"Intro\"}", "{x_campfire_groove: Bass}", "[C]Two", "",
+            "{x_campfire_over: label=\"Intro\"}", "{x_campfire_style: Bass}", "[C]Two", "",
             "{x_campfire_over: Outro}", "[F]Three",
         )
         assertEquals(
             listOf(BackingLoopSpan(0, 0, 2, 1), BackingLoopSpan(1, 2, 1, 0), BackingLoopSpan(0, 3, 2, 1, sung = 0), BackingLoopSpan(0, 5, 2, 2, sung = 1), BackingLoopSpan(1, 7, 1, 0, sung = 2)),
             loop.spans,
         )
-        assertEquals(listOf("Kick", "Pad", "Bass"), loop.grooves.map { it.name })
+        assertEquals(listOf("Kick", "Pad", "Bass"), loop.styles.map { it.name })
         assertEquals(8, loop.accompaniment.bars)
     }
 

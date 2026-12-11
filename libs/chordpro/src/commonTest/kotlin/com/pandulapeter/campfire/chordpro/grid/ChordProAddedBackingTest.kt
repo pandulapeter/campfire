@@ -53,7 +53,7 @@ class ChordProAddedBackingTest {
         assertEquals(listOf("Verse 2", null, "Verse 2", null), sungOver(added.text))
         val lines = added.text.lines()
         assertTrue(lines.indexOf("{end_of_grid}") < lines.indexOf("{start_of_verse}"), added.text)
-        assertTrue("x_campfire_groove" !in added.text, added.text)
+        assertTrue("x_campfire_style" !in added.text, added.text)
     }
 
     @Test

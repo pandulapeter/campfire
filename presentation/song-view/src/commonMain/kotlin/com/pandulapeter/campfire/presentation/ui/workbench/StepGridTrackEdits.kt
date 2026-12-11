@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 
-/** The pattern lengths the step grid offers, in bars: one or two for a groove, four or eight for a phrase that varies. */
+/** The pattern lengths the step grid offers, in bars: one or two for a style, four or eight for a phrase that varies. */
 internal val PATTERN_BAR_COUNTS = listOf(1, 2, 4, 8)
 
 /** The most tracks Add track makes a style hold, all of them still on screen as rows; the format itself has no limit. */
@@ -51,7 +51,7 @@ internal fun BackingStyle.fillsOf(index: Int): List<Int> {
 /**
  * [style] with a fill of the track at [index] (its switch on the track's sheet), right after it: the track's first bar
  * of [grid] to start from, as the fill plays it in place of the track's bar, so that an edit is heard as a change from
- * the groove. Off takes every fill of the track away. Unchanged for a fill, and for a track the grid cannot edit.
+ * the style. Off takes every fill of the track away. Unchanged for a fill, and for a track the grid cannot edit.
  */
 internal fun BackingStyle.withFill(grid: StepGrid, index: Int, isOn: Boolean): BackingStyle {
     val track = tracks.getOrNull(index)?.takeUnless { it.isFill } ?: return this

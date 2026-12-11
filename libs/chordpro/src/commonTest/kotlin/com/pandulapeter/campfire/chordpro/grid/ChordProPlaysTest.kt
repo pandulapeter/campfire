@@ -34,10 +34,10 @@ class ChordProPlaysTest {
             "{start_of_grid: Intro}", "| C | G |", "{end_of_grid}",
             "", "{x_campfire_over: intro }", "[C]One",
             "", "{start_of_grid: Outro}", "| F |", "{end_of_grid}",
-            "", "{start_of_verse}", "{x_campfire_over: label=\"INTRO\"}", "{x_campfire_groove: folk}", "[C]Two", "{end_of_verse}",
+            "", "{start_of_verse}", "{x_campfire_over: label=\"INTRO\"}", "{x_campfire_style: folk}", "[C]Two", "{end_of_verse}",
         )
         assertEquals(listOf(0 to null, 0 to 0, 1 to null, 0 to 1), plays.named())
-        assertEquals(listOf(null, null, null, "folk"), plays.map { it.groove })
+        assertEquals(listOf(null, null, null, "folk"), plays.map { it.styleName })
     }
 
     @Test

@@ -46,7 +46,7 @@ internal fun gridsHeadedOf(lines: List<ChordProLine>, wholeKind: FoldableKind?, 
 internal fun RenderSection.Lines.headedGrids(): List<SectionGrid>? {
     val backing = LocalGridBacking.current ?: return null
     return remember(this, backing) {
-        gridsHeadedOf(lines, wholeFoldableKind) { backing.grooveOf(BackingPlace.Grids(listOf(it))) != null }
+        gridsHeadedOf(lines, wholeFoldableKind) { backing.styleOf(BackingPlace.Grids(listOf(it))) != null }
     }
 }
 

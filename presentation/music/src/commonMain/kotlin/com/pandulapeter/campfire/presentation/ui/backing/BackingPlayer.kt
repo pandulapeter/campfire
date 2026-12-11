@@ -111,7 +111,7 @@ class BackingPlayer(
     private val _trackMix = MutableStateFlow(BackingTrackMixes())
 
     /**
-     * The groovebox's mute, solo, and volume per track of each groove, the session's (never written): applied to every
+     * The groovebox's mute, solo, and volume per track of each style, the session's (never written): applied to every
      * loop of a style of its own or a built-in, from the next beat, nothing arranged again, except a song's
      * ([start]'s `isTrackMixed`): a song naming a built-in plays it whole, whatever the Backing screen muted in it.
      */
@@ -180,15 +180,15 @@ class BackingPlayer(
 
     /**
      * Plays [text] instead of what plays, from the next beat, the loop keeping its place and the source what it played
-     * the text at (its pitch, its tempo, the groove it is limited to); ignored while nothing plays.
+     * the text at (its pitch, its tempo, the style it is limited to); ignored while nothing plays.
      */
     fun update(text: String) {
         requests.value?.let { update(it.source.copy(text = text)) }
     }
 
-    /** Plays [text] as [update] does, limited to [onlyGroove] instead (null for every play), the pitch and tempo kept. */
-    fun update(text: String, onlyGroove: OnlyGroove?) {
-        requests.value?.let { update(it.source.copy(text = text, onlyGroove = onlyGroove)) }
+    /** Plays [text] as [update] does, limited to [onlyStyle] instead (null for every play), the pitch and tempo kept. */
+    fun update(text: String, onlyStyle: OnlyStyle?) {
+        requests.value?.let { update(it.source.copy(text = text, onlyStyle = onlyStyle)) }
     }
 
     fun update(source: BackingSource) {
@@ -198,7 +198,7 @@ class BackingPlayer(
     /**
      * Stops the backing, the engine with it, unless its clicks sound and are a click of their own: one the backing joined,
      * or, for a song's backing played on its screen, the song's click whichever came first ([isClickOfItsOwn]), which
-     * plays on. Anywhere a groove is edited (the Backing screen, the editor, a song's groove sheet) a click the player
+     * plays on. Anywhere a style is edited (the Backing screen, the editor, a song's style sheet) a click the player
      * sounded under a backing started from silence is the backing's own layer and goes with it: nothing there but the
      * backing's own controls could stop it.
      */

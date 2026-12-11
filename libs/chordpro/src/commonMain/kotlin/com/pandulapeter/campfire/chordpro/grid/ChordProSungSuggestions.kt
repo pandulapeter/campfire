@@ -28,13 +28,13 @@ public object ChordProSungSuggestions {
 
     /**
      * [text] with every section the suggestion of the grid [environment] names sung over it, writing no `times`: the play
-     * takes as many passes as its chords match ([MatchingGrid.times]), and a groove its directive named kept. Unchanged
+     * takes as many passes as its chords match ([MatchingGrid.times]), and a style its directive named kept. Unchanged
      * where there is no such suggestion.
      */
     public fun withSuggestionTaken(text: String, environment: Int): String {
         val suggestion = suggestionsOf(text).firstOrNull { it.environment == environment } ?: return text
         return suggestion.sections.fold(text) { written, section ->
-            ChordProSungSections.withSungOver(written, section.section, suggestion.name, section.sungOver?.groove, times = null)
+            ChordProSungSections.withSungOver(written, section.section, suggestion.name, section.sungOver?.styleName, times = null)
         }
     }
 }

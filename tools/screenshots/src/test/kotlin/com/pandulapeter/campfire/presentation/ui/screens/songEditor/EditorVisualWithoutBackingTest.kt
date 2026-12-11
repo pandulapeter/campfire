@@ -22,7 +22,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
-import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -49,7 +49,7 @@ import kotlin.test.assertTrue
 
 /**
  * With the Backing tracks switched off the editor still offers Visual, the song edited as it is drawn, but nothing of the
- * backing: no transport, groove, or tempo, no Chart heading or second key, no Add section, no grid hidden from the song,
+ * backing: no transport, style, or tempo, no Chart heading or second key, no Add section, no grid hidden from the song,
  * and a section's sheet holds no backing; a part moved over the hidden grid passes it.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -58,7 +58,7 @@ internal class EditorVisualWithoutBackingTest {
     private val inSheet = hasAnyAncestor(isDialog())
 
     @Test
-    fun `the visual pane edits chords with no groove or tempo while the backing tracks are off`() = runAppTest(
+    fun `the visual pane edits chords with no style or tempo while the backing tracks are off`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
@@ -74,7 +74,7 @@ internal class EditorVisualWithoutBackingTest {
         assertNoneShown(inSheet, "A sheet was offered over the Visual pane.")
         assertNoneShown(pencilOf(HIDDEN), "The grid hidden from the song was drawn.")
         assertNoneShown(hasText(string(Res.string.backing_hidden_note)), "A hidden grid's note was shown.")
-        assertNoneShown(hasText(string(Res.string.backing_groove), substring = true), "The groove was shown.")
+        assertNoneShown(hasText(string(Res.string.backing_style), substring = true), "The style was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_tempo_slider)), "The tempo was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_start)), "Play was offered.")
         assertNoneShown(hasText(string(Res.string.visual_add_bars)), "Add bars was offered.")
@@ -84,7 +84,7 @@ internal class EditorVisualWithoutBackingTest {
 
         // A section's sheet keeps its own editing and offers nothing of what plays under it.
         openSectionSheet(VERSE)
-        assertNoneShown(hasText(string(Res.string.backing_groove)) and inSheet, "The section's sheet offered a groove.")
+        assertNoneShown(hasText(string(Res.string.backing_style)) and inSheet, "The section's sheet offered a style.")
         closeSheet()
 
         // The chorus moved up once passes the hidden grid as well as the verse, the place it is drawn in.

@@ -198,7 +198,7 @@ class ChordProSerializerTest {
             B|-----1---1-----|
             {end_of_tab}
 
-            {start_of_grid: Groove}
+            {start_of_grid: Style}
             | Am . . . | C . . . | (twice)
             {end_of_grid}
 

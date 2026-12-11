@@ -63,7 +63,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_count_in
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
-import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_pattern_bars
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
@@ -73,7 +73,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_root
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
-import com.pandulapeter.campfire.presentation.resources.backing_groove_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_track_level
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_muted
@@ -152,8 +152,8 @@ internal class BackingFlowTest {
         assertFalse((metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.isPlayedOnce, "The draft was not looped.")
         metronome.beat(beatIndex = 0, accompanimentBar = 2)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(thirdBar) != unlitBar }
-        // The groove and the chart are one page: scrolling between them neither stops nor restarts the loop.
-        scrollToPart(Res.string.backing_groove)
+        // The style and the chart are one page: scrolling between them neither stops nor restarts the loop.
+        scrollToPart(Res.string.backing_style)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(firstStep) != unlitStep }
         scrollToPart(Res.string.backing_chart)
         assertEquals(1, metronome.starts, "Scrolling started the backing over.")
@@ -505,7 +505,7 @@ internal class BackingFlowTest {
     fun `the style picker says no built-in fits in two four`() = runAppTest {
         openBacking()
         val inSheet = hasAnyAncestor(isDialog())
-        val noneFits = hasText(string(Res.string.backing_groove_none_for_meter, "2/4")) and inSheet
+        val noneFits = hasText(string(Res.string.backing_style_none_for_meter, "2/4")) and inSheet
         tap(hasText("4/4") and hasClickAction())
         tap(hasText("2/4") and hasClickAction() and inSheet)
         pressBack()
@@ -522,7 +522,7 @@ internal class BackingFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         tap(stylePill(BOOM_CHUCK))
         onNode(hasText(FOLK) and inSheet).assertExists()
-        assertTrue(onAllNodes(hasText(string(Res.string.backing_groove_none_for_meter, "4/4"))).fetchSemanticsNodes().isEmpty())
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_style_none_for_meter, "4/4"))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -539,13 +539,13 @@ internal class BackingFlowTest {
 
     /** A draft whose style is a kick of two bars of eight steps, then a strummed guitar, which the grid cannot edit. */
     private fun lockedLastDraft() = draftOf(
-        "{x_campfire_start_of_groove: label=\"Locked last\" time=\"4/4\"}\n" +
+        "{x_campfire_start_of_style: label=\"Locked last\" time=\"4/4\"}\n" +
             "{x_campfire_track: kick: x . . . x . . . | x . x . x . . .}\n{x_campfire_track: guitar: strum}",
     )
 
     /** A draft whose style is a bass of two bars of eight steps, wider than a phone's grid. */
     private fun twoBarBassDraft() = draftOf(
-        "{x_campfire_start_of_groove: label=\"Two bars\" time=\"4/4\"}\n{x_campfire_track: bass: R . . . 5 . . . | R . 3 . 5 . . .}",
+        "{x_campfire_start_of_style: label=\"Two bars\" time=\"4/4\"}\n{x_campfire_track: bass: R . . . 5 . . . | R . 3 . 5 . . .}",
     )
 
     private fun draftOf(styles: String) =
@@ -565,7 +565,7 @@ internal class BackingFlowTest {
         assertTrue(first.right <= step(2).getBoundsInRoot().left, "Step 1 is not left of step 2.")
         scrollToPart(Res.string.backing_chart)
         assertTrue(onNode(laneBar(1)).getBoundsInRoot().right <= onNode(laneBar(2)).getBoundsInRoot().left, "Bar 1 is not left of bar 2.")
-        scrollToPart(Res.string.backing_groove)
+        scrollToPart(Res.string.backing_style)
 
         step(1).performTouchInput { swipeLeft() }
         waitForIdle()
@@ -659,7 +659,7 @@ internal class BackingFlowTest {
     /** The style pill, named [style] (with the `*` it carries once edited), never the picker's row of that name over it. */
     private fun stylePill(style: String) = hasText(style, substring = true) and hasClickAction() and !hasAnyAncestor(isDialog())
 
-    /** Scrolls the Backing screen's page to its part named [name], the groove (headed by its name too) or the chart. */
+    /** Scrolls the Backing screen's page to its part named [name], the style (headed by its name too) or the chart. */
     private fun AppTestScope.scrollToPart(name: StringResource) {
         onNode(hasText(string(name), substring = true)).performScrollTo()
         waitForIdle()

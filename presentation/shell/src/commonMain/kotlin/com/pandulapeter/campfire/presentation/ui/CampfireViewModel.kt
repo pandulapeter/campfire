@@ -92,7 +92,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.state.ModeEndings
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -409,7 +409,7 @@ class CampfireViewModel(
         pendingWrites = pendingWrites,
     )
 
-    internal val backingGrooves: BackingGrooves = BackingGrooves(
+    internal val backingStyles: BackingStyles = BackingStyles(
         scope = viewModelScope,
         session = metronomeController.backingSession,
         songs = libraryState.songsByFileName,

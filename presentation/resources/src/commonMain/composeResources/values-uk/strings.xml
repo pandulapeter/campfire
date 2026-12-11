@@ -130,7 +130,7 @@
         <item quantity="few">Імпортовано %1$d сетлисти</item>
         <item quantity="other">Імпортовано %1$d сетлистів</item>
     </plurals>
-    <plurals name="import_result_grooves">
+    <plurals name="import_result_styles">
         <item quantity="one">Імпортовано %1$d стиль</item>
         <item quantity="few">Імпортовано %1$d стилі</item>
         <item quantity="other">Імпортовано %1$d стилів</item>
@@ -257,7 +257,7 @@
         <item quantity="few">%1$d сетлисти</item>
         <item quantity="other">%1$d сетлистів</item>
     </plurals>
-    <plurals name="import_review_grooves">
+    <plurals name="import_review_styles">
         <item quantity="one">%1$d стиль</item>
         <item quantity="few">%1$d стилі</item>
         <item quantity="other">%1$d стилів</item>
@@ -516,7 +516,7 @@
     <string name="settings">Параметри</string>
     <string name="settings_library">Бібліотека</string>
     <string name="settings_library_summary">Пісні: %1$d · Сетлисти: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Пісні: %1$d · Сетлисти: %2$d · Стилі: %3$d</string>
+    <string name="settings_library_summary_with_styles">Пісні: %1$d · Сетлисти: %2$d · Стилі: %3$d</string>
     <string name="settings_library_size">%1$s на диску</string>
     <string name="settings_library_size_bytes">%1$s Б</string>
     <string name="settings_library_size_kilobytes">%1$s КБ</string>
@@ -525,7 +525,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Пісні: %1$s</string>
     <string name="settings_library_size_setlists">Сетлисти: %1$s</string>
-    <string name="settings_library_size_grooves">Стилі: %1$s</string>
+    <string name="settings_library_size_styles">Стилі: %1$s</string>
     <string name="settings_library_size_pictures">Зображення: %1$s</string>
     <string name="settings_library_size_attachments">Вкладення: %1$s</string>
     <string name="settings_library_cover_art_cache">Кеш обкладинок</string>
@@ -816,7 +816,7 @@
     <string name="backing_marimba">Марімба</string>
     <string name="backing_plucked_strings">Щипкові інструменти</string>
     <string name="backing">Акомпанемент</string>
-    <string name="backing_groove_none_for_meter">Жоден вбудований стиль не написаний у розмірі %1$s.</string>
+    <string name="backing_style_none_for_meter">Жоден вбудований стиль не написаний у розмірі %1$s.</string>
     <string name="backing_kick">Бочка</string>
     <string name="backing_snare">Малий барабан</string>
     <string name="backing_open_hat">Відкритий хай-хет</string>
@@ -833,9 +833,9 @@
     <string name="backing_click_silence">Вимкнути клік</string>
     <string name="backing_hold">утримано</string>
     <string name="backing_track_locked">тут не редагується</string>
-    <string name="backing_groove">Стиль</string>
-    <string name="backing_groove_for_part">Стиль для %1$s</string>
-    <string name="backing_grooves">Стилі</string>
+    <string name="backing_style">Стиль супроводу</string>
+    <string name="backing_style_for_part">Стиль супроводу для %1$s</string>
+    <string name="backing_styles">Стилі</string>
     <string name="backing_chart">Акорди</string>
     <string name="backing_view_visual">Візуально</string>
     <string name="backing_view_text">Текст</string>
@@ -899,14 +899,14 @@
     <string name="backing_bar_typed">Введіть акорд</string>
     <string name="backing_bar_typed_error">Це не акорд</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Грається на такти частини %1$s</string>
     <string name="backing_no_backing">Без акомпанементу</string>
     <string name="backing_sung_over_title">Грається на</string>
     <string name="backing_sung_matching">Має акорди цієї частини</string>
-    <string name="backing_grids_groove">Стиль сітки</string>
-    <string name="backing_bars_groove">Стиль її тактів</string>
+    <string name="backing_grids_style">Стиль сітки</string>
+    <string name="backing_bars_style">Стиль її тактів</string>
     <string name="backing_add">Додати акомпанемент</string>
     <string name="backing_add_to">Додати акомпанемент: %1$s</string>
     <string name="backing_add_everywhere">Додати акомпанемент до кожної частини</string>
@@ -915,9 +915,9 @@
     <string name="backing_hidden_unsung">Поки на них не грається жодна частина</string>
     <string name="backing_played_under">Звучить під частинами: %1$s</string>
     <string name="backing_go_to_part">Перейти до: %1$s</string>
-    <string name="groove_plays_in">Звучить у частинах: %1$s</string>
-    <string name="groove_songs_plays_in">Стиль пісні · звучить у частинах: %1$s</string>
-    <string name="groove_plays_nowhere">Жодна частина його не грає</string>
+    <string name="style_plays_in">Звучить у частинах: %1$s</string>
+    <string name="style_songs_plays_in">Стиль супроводу пісні · звучить у частинах: %1$s</string>
+    <string name="style_plays_nowhere">Жодна частина його не грає</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
     <string name="backing_show_in_song_off">Якщо вимкнено, ці такти приховані й звучать лише під частинами, що на них граються.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -1337,7 +1337,7 @@
     <string name="field_problem_meter_not_filled">Такти жодної доріжки не відповідають цьому розміру.</string>
     <string name="field_problem_unreadable_meter">Це не музичний розмір, тож стиль звучить так, як його записано для 4/4.</string>
     <string name="field_problem_unreadable_track">Цей рядок не називає інструмента перед двокрапкою, тож із нього нічого не звучить.</string>
-    <string name="field_problem_line_outside_groove">Цей рядок стоїть поза будь-яким стилем, тож із нього нічого не звучить.</string>
+    <string name="field_problem_line_outside_style">Цей рядок стоїть поза будь-яким стилем, тож із нього нічого не звучить.</string>
     <string name="field_problem_unreadable_cell">Це не акорд і не удар, тож тут звучить тиша.</string>
     <string name="field_problem_repeat_left_open">Цей |: ніде не закривається :|, тож такти після нього звучать один раз.</string>
     <string name="field_problem_repeat_without_start">Перед цим :| немає |:, тож повтор іде від початку сітки або від попереднього повтору.</string>
@@ -1348,11 +1348,11 @@
     <string name="field_problem_uneven_bar">Клітинки цього такту ділять його долі нерівномірно, на відміну від решти сітки, тож його акорди потрапляють повз долю.</string>
     <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, на які її грають, тож жоден із них не підсвічується, поки вона звучить.</string>
     <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодну частину не грають на сітку з такою назвою. Перейменуйте її.</string>
-    <string name="field_problem_reserved_groove_label">«none» означає без стилю, тож жоден стиль ніколи не грає під такою назвою. Перейменуйте його.</string>
+    <string name="field_problem_reserved_style_label">«none» означає без стилю, тож жоден стиль ніколи не грає під такою назвою. Перейменуйте його.</string>
     <string name="field_problem_unknown_grid">Жодна сітка не має такої назви, тож акомпанемент пропускає цю частину.</string>
     <string name="field_problem_shadowed_grid">На цю назву вже відгукується сітка вище, тож під частинами, які грають на неї, звучить та. Перейменуйте одну з них.</string>
-    <string name="field_problem_unknown_groove">Жоден стиль не має такої назви, тож замість нього грає автоматичний.</string>
-    <string name="field_problem_shadowed_groove">Стиль вище вже має цю назву, тож цей ніколи не грає. Перейменуйте його.</string>
+    <string name="field_problem_unknown_style">Жоден стиль не має такої назви, тож замість нього грає автоматичний.</string>
+    <string name="field_problem_shadowed_style">Стиль вище вже має цю назву, тож цей ніколи не грає. Перейменуйте його.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Попередня пісня</string>
@@ -1948,16 +1948,16 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s і %2$s</string>
     <string name="list_with_last">%1$s і %2$s</string>
-    <!-- Backing grooves: the picker and saving -->
-    <string name="backing_groove_built_in">Вбудовані</string>
-    <string name="backing_groove_yours">Ваші</string>
-    <string name="backing_groove_from_songs">З пісень</string>
-    <string name="backing_groove_yours_empty">Ще немає збережених стилів. Стилі, збережені на екрані «Акомпанемент», з’являються тут.</string>
-    <string name="backing_groove_yours_none_for_meter">Жоден із ваших стилів не написаний у розмірі %1$s.</string>
-    <string name="backing_groove_songs_empty">Жодна пісня бібліотеки не має власного стилю.</string>
-    <string name="backing_groove_songs_none_for_meter">Жоден стиль пісні не написаний у розмірі %1$s.</string>
-    <string name="backing_groove_search">Знайти стиль</string>
-    <string name="backing_groove_no_search_results">Жоден стиль не відповідає цьому пошуку.</string>
+    <!-- Backing styles: the picker and saving -->
+    <string name="backing_style_built_in">Вбудовані</string>
+    <string name="backing_style_yours">Ваші</string>
+    <string name="backing_style_from_songs">З пісень</string>
+    <string name="backing_style_yours_empty">Ще немає збережених стилів. Стилі, збережені на екрані «Акомпанемент», з’являються тут.</string>
+    <string name="backing_style_yours_none_for_meter">Жоден із ваших стилів не написаний у розмірі %1$s.</string>
+    <string name="backing_style_songs_empty">Жодна пісня бібліотеки не має власного стилю.</string>
+    <string name="backing_style_songs_none_for_meter">Жоден стиль пісні не написаний у розмірі %1$s.</string>
+    <string name="backing_style_search">Знайти стиль</string>
+    <string name="backing_style_no_search_results">Жоден стиль не відповідає цьому пошуку.</string>
     <string name="backing_chart_from_song">З пісні…</string>
     <string name="backing_chart_from_song_title">Акорди з пісні</string>
     <string name="backing_chart_songs_empty">Жодна пісня бібліотеки не має сітки акордів.</string>
@@ -1968,43 +1968,43 @@
     <string name="backing_save_as_new">Зберегти стиль як новий…</string>
     <string name="backing_save_as_song">Зберегти як пісню…</string>
     <string name="backing_start_over">Почати спочатку</string>
-    <string name="backing_new_groove">Новий стиль</string>
+    <string name="backing_new_style">Новий стиль</string>
     <string name="backing_save_as_new_title">Зберегти як новий стиль</string>
     <string name="backing_save_as_song_title">Зберегти як пісню</string>
-    <string name="backing_groove_name">Назва</string>
-    <string name="backing_groove_name_taken_title">«%1$s» вже існує</string>
-    <string name="backing_groove_name_taken">У вашій бібліотеці вже є стиль із такою назвою. Замініть його або виберіть іншу назву.</string>
-    <string name="backing_groove_another_name">Інша назва</string>
-    <string name="backing_groove_changed_title">Стиль змінився</string>
-    <string name="backing_groove_changed">«%1$s» змінився відтоді, як ви його вибрали, через синхронізацію з іншого пристрою. Збережіть поверх нього або залиште обидва, зберігши свій як новий.</string>
-    <string name="backing_groove_save_over">Зберегти поверх</string>
-    <string name="backing_groove_saved">Стиль збережено</string>
-    <string name="edit_groove">Редагувати стиль</string>
-    <string name="groove_starting_point">Початкова точка</string>
-    <string name="groove_reset">Скинути</string>
-    <string name="groove_from_scratch">З нуля</string>
-    <string name="groove_of_section">Стиль – %1$s</string>
-    <string name="rename_groove">Перейменувати стиль</string>
-    <string name="delete_groove">Видалити стиль</string>
-    <string name="delete_groove_confirmation">Видалити «%1$s»? Його буде видалено з бібліотеки; пісні, що його грають, зберігають власну копію.</string>
+    <string name="backing_style_name">Назва</string>
+    <string name="backing_style_name_taken_title">«%1$s» вже існує</string>
+    <string name="backing_style_name_taken">У вашій бібліотеці вже є стиль із такою назвою. Замініть його або виберіть іншу назву.</string>
+    <string name="backing_style_another_name">Інша назва</string>
+    <string name="backing_style_changed_title">Стиль змінився</string>
+    <string name="backing_style_changed">«%1$s» змінився відтоді, як ви його вибрали, через синхронізацію з іншого пристрою. Збережіть поверх нього або залиште обидва, зберігши свій як новий.</string>
+    <string name="backing_style_save_over">Зберегти поверх</string>
+    <string name="backing_style_saved">Стиль збережено</string>
+    <string name="edit_style">Редагувати стиль</string>
+    <string name="style_starting_point">Початкова точка</string>
+    <string name="style_reset">Скинути</string>
+    <string name="style_from_scratch">З нуля</string>
+    <string name="style_of_section">Стиль – %1$s</string>
+    <string name="rename_style">Перейменувати стиль</string>
+    <string name="delete_style">Видалити стиль</string>
+    <string name="delete_style_confirmation">Видалити «%1$s»? Його буде видалено з бібліотеки; пісні, що його грають, зберігають власну копію.</string>
     <string name="backing_nothing_to_play">Поки що нічого відтворювати. Спершу додай такт з акордом.</string>
-    <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Стиль пісні</string>
-    <string name="backing_groove_automatic">Автоматичний</string>
-    <string name="backing_songs_groove_automatic">Стиль пісні · Автоматичний</string>
-    <string name="backing_songs_groove_choose">Вибрати</string>
-    <string name="backing_songs_groove_choose_label">Вибрати стиль для пісні</string>
-    <string name="backing_songs_groove_automatic_note">Для всієї пісні не задано стилю, тож частини без власного стилю грають простий акомпанемент. Вибери стиль для пісні або почни новий.</string>
+    <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_songs_style">Стиль супроводу пісні</string>
+    <string name="backing_style_automatic">Автоматичний</string>
+    <string name="backing_songs_style_automatic">Стиль супроводу пісні · Автоматичний</string>
+    <string name="backing_songs_style_choose">Вибрати</string>
+    <string name="backing_songs_style_choose_label">Вибрати стиль супроводу для пісні</string>
+    <string name="backing_songs_style_automatic_note">Для всієї пісні не задано стилю супроводу, тож частини без власного стилю грають простий акомпанемент. Вибери стиль супроводу для пісні або почни новий.</string>
     <string name="song_details_backing_play">Відтворити акомпанемент</string>
     <string name="song_details_backing_stop">Зупинити акомпанемент</string>
     <string name="song_details_backing_heard_part">Звучить: %1$s</string>
-    <string name="song_details_backing_groove">Стиль: %1$s</string>
-    <string name="song_details_backing_groove_choose">Вибрати стиль цієї частини</string>
-    <string name="backing_groove_heard">Звучить</string>
-    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="groove_loop_only">Повторювати лише цей стиль</string>
-    <string name="groove_loop_status">Звучить лише «%1$s»</string>
-    <string name="groove_loop_end">Грати всю пісню</string>
+    <string name="song_details_backing_style">Стиль супроводу: %1$s</string>
+    <string name="song_details_backing_style_choose">Вибрати стиль супроводу цієї частини</string>
+    <string name="backing_style_heard">Звучить</string>
+    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="style_loop_only">Повторювати лише цей стиль</string>
+    <string name="style_loop_status">Звучить лише «%1$s»</string>
+    <string name="style_loop_end">Грати всю пісню</string>
     <string name="shortcut_backing_save">Зберегти стиль</string>
     <string name="shortcut_backing_save_as_new">Зберегти стиль як новий</string>
     <string name="backing_actions">Дії зі стилем</string>

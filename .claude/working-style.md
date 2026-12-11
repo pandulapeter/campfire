@@ -147,7 +147,7 @@ The rules are in `presentation/CLAUDE.md` and the packages named; these decide w
   pages beats whole sections (a cut needs one line either side); a mostly empty page is never acceptable, slack goes
   at the song's end; no extra space above a page's first line, little padding; every column centered on its own (cut
   columns too; columns leaning apart diagonally and pages justified to both edges were rejected).
-- **Grooves are edited on the song editor's Visual pane only**; song details only plays them (`ui/songView`, `ui/chart`).
+- **Styles are edited on the song editor's Visual pane only**; song details only plays them (`ui/songView`, `ui/chart`).
 - **Chords keep their columns** (`chordpro/chords`): before offering options for a change that rewrites chord names,
   grep every caller and check each option against it; when a subagent reports a side effect that breaks a known
   rule, stop and fix it rather than merge and ask.

@@ -49,8 +49,8 @@ internal fun stampedStep(old: BackingStep, stamp: BackingStep, instrument: Backi
  * Each track's current value, the one a tap on its cells writes ([stampedStep]), and the track the value strip serves.
  * Only the strip sets a value ([pick]); a head tapped ([headSelects]), a cell tapped, or a value picked from a cell's
  * list for that step alone only selects its track ([touch]), so that a value used once never turns every later tap
- * into it. Kept per track by its [StepTrackKey], for as long as the groove part is composed ([rememberStepStamps]);
- * never written: the format has nothing for it, and a value picked for one groove means nothing for the next.
+ * into it. Kept per track by its [StepTrackKey], for as long as the style part is composed ([rememberStepStamps]);
+ * never written: the format has nothing for it, and a value picked for one style means nothing for the next.
  */
 @Stable
 internal class StepStamps {
@@ -87,6 +87,6 @@ internal class StepStamps {
     }
 }
 
-/** The current values of the groove named [groove], started over from the defaults whenever another groove is edited. */
+/** The current values of the style named [styleName], started over from the defaults whenever another style is edited. */
 @Composable
-internal fun rememberStepStamps(groove: String?) = remember(groove) { StepStamps() }
+internal fun rememberStepStamps(styleName: String?) = remember(styleName) { StepStamps() }

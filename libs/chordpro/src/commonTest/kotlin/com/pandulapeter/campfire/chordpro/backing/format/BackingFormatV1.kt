@@ -22,8 +22,8 @@ internal object BackingFormatV1 {
 {key: G}
 {time: 4/4}
 {tempo: 96}
-{x_campfire_groove: Every token}
-{x_campfire_start_of_groove: label="Every token" time="4/4" swing="0.6"}
+{x_campfire_style: Every token}
+{x_campfire_start_of_style: label="Every token" time="4/4" swing="0.6"}
 {x_campfire_track: kick:          x . . . X . . . | x . x . X . . .}
 {x_campfire_fill: kick:           x x X X x x X X}
 {x_campfire_track: hat:           x - x - x - x -}
@@ -31,26 +31,26 @@ internal object BackingFormatV1 {
 {x_campfire_track: rhythm guitar: . . X . u m X .}
 {x_campfire_track: guitar:        strum}
 {x_campfire_track: pad:           ~}
-{x_campfire_end_of_groove}
-{x_campfire_start_of_groove: label="Waltz" time="3/4"}
+{x_campfire_end_of_style}
+{x_campfire_start_of_style: label="Waltz" time="3/4"}
 {x_campfire_track: bass:  R . .}
 {x_campfire_track: keys:  . x x}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}
 
 {start_of_grid: Intro}
-{x_campfire_groove: Waltz}
+{x_campfire_style: Waltz}
 | G . . | C . . | D . . | G . . |
 {end_of_grid}
 
 {start_of_grid: Chords}
-{x_campfire_groove: boom-chuck}
+{x_campfire_style: boom-chuck}
 {x_campfire_hidden}
 | G . . . | C . . . |
 {end_of_grid}
 
 {start_of_verse: Verse 1}
 {x_campfire_over: label="Chords" times="2"}
-{x_campfire_groove: folk}
+{x_campfire_style: folk}
 [G]Words of the [C]verse
 {end_of_verse}
 
@@ -60,26 +60,26 @@ internal object BackingFormatV1 {
 {end_of_chorus}
 """
 
-    /** A `.groove` file: exactly one groove block. */
-    const val GROOVE_FILE = """{x_campfire_start_of_groove: label="Library groove" time="6/8"}
+    /** A `.style` file: exactly one style block. */
+    const val STYLE_FILE = """{x_campfire_start_of_style: label="Library style" time="6/8"}
 {x_campfire_track: kick: x . . x . .}
 {x_campfire_track: bass: R . . 5 . .}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}
 """
 
     /**
      * What a later version may write that this one reads only in part: an unknown attribute, an unknown token, a modified
-     * token, a group, an unknown instrument, a track's attributes, an unknown directive inside the groove's block, an
-     * unknown `x_campfire_` directive beside it, and a groove line in an environment this version plays nothing of.
+     * token, a group, an unknown instrument, a track's attributes, an unknown directive inside the style's block, an
+     * unknown `x_campfire_` directive beside it, and a style line in an environment this version plays nothing of.
      */
-    const val LATER = """{x_campfire_groove: Later}
-{x_campfire_start_of_groove: label="Later" time="4/4" humanize="0.2"}
+    const val LATER = """{x_campfire_style: Later}
+{x_campfire_start_of_style: label="Later" time="4/4" humanize="0.2"}
 {x_campfire_track: kick:  x . Q . x@60 . X? .}
 {x_campfire_track: hat:   x x (x x x) x x x x x}
 {x_campfire_track: sitar: R . . . 5 . . .}
 {x_campfire_track: bass:  R . . . 5 . . . ; octave="-1" volume="0.8"}
 {x_campfire_accent: kick 1 3}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}
 {x_campfire_future: label="Later"}
 
 {start_of_grid}
@@ -87,14 +87,14 @@ internal object BackingFormatV1 {
 {end_of_grid}
 
 {start_of_tab}
-{x_campfire_groove: Later}
+{x_campfire_style: Later}
 e|--0--|
 {end_of_tab}
 """
 
-    /** A groove naming a feature this version does not know: read only, played as the automatic groove. */
-    const val REQUIRES = """{x_campfire_start_of_groove: label="Tuplets" time="4/4" requires="tuplets"}
+    /** A style naming a feature this version does not know: read only, played as the automatic style. */
+    const val REQUIRES = """{x_campfire_start_of_style: label="Tuplets" time="4/4" requires="tuplets"}
 {x_campfire_track: kick: x . (x x x) .}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}
 """
 }

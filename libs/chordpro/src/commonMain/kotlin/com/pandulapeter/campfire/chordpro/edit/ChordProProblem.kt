@@ -48,8 +48,8 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
         /** A track line that writes no track (its value), having no instrument before a colon: nothing of it plays. */
         UNREADABLE_TRACK,
 
-        /** A track or fill line outside every groove block (the line), which belongs to no groove: nothing of it plays. */
-        LINE_OUTSIDE_GROOVE,
+        /** A track or fill line outside every style block (the line), which belongs to no style: nothing of it plays. */
+        LINE_OUTSIDE_STYLE,
 
         /** A cell of a grid naming no chord, or a cell of a strum row no stroke (the cell): it plays as silence. */
         UNREADABLE_CELL,
@@ -120,22 +120,22 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
         SHADOWED_GRID,
 
         /**
-         * A groove's name (the name) where a line names one to play (any `{x_campfire_groove}` line: the song's, a grid's, or
-         * a sung section's) that is neither a groove of the text's own nor one the caller knows (a built-in's id): the
-         * automatic groove plays in its place.
+         * A style's name (the name) where a line names one to play (any `{x_campfire_style}` line: the song's, a grid's, or
+         * a sung section's) that is neither a style of the text's own nor one the caller knows (a built-in's id): the
+         * automatic style plays in its place.
          */
-        UNKNOWN_GROOVE,
+        UNKNOWN_STYLE,
 
         /**
-         * A groove line's name (the name) that an earlier groove of the text already has: the earlier one is played and
+         * A style line's name (the name) that an earlier style of the text already has: the earlier one is played and
          * edited by that name, never this one.
          */
-        SHADOWED_GROOVE,
+        SHADOWED_STYLE,
 
         /**
-         * A groove's start line labelling it `none` (`ChordProBacking.isReservedName`), which a groove line names no
-         * groove by: the groove is never played by that name.
+         * A style's start line labelling it `none` (`ChordProBacking.isReservedName`), which a style line names no
+         * style by: the style is never played by that name.
          */
-        RESERVED_GROOVE_LABEL,
+        RESERVED_STYLE_LABEL,
     }
 }

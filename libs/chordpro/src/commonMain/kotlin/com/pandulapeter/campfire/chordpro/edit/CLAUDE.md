@@ -51,7 +51,7 @@
   attributes, and goes only once it has none.
 - `ChordProCaret*` read and write a backing directive at a caret for the editor's Shortcuts: its parts (`Directives`, a
   line's written name kept), a part's value or an attribute selected, added, or taken off (`Writes`), a track's steps,
-  tracks, and fills (`Tracks`: a new track goes after the block's last track line, so before its end line), a groove line, the song's or the section's (after its start or over line),
+  tracks, and fills (`Tracks`: a new track goes after the block's last track line, so before its end line), a style line, the song's or the section's (after its start or over line),
   a sung-over line, the grid, and a meter (`Sections`), and a chord in brackets (`Chords`). New lines are written as the readers read them, never through a model.
 
 ### `ChordProHighlighter`
@@ -72,8 +72,8 @@ Grids and backing tracks are read in the kinds there are, so the editor's colour
 beats, `%`, `/`, `~`, a count the playback reads, rests, holds, and a track's `|` are `ANNOTATION`; a track's
 instrument and colon are `DIRECTIVE_NAME`. A track is laid out by `BackingTrackLayout`, the reader's own walk.
 
-A groove's name is `GROOVE_NAME` wherever a line names one (`GrooveNameHighlights`: every `{x_campfire_groove}` line,
-and a groove's start line's label), whether or not a groove answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
+A style's name is `STYLE_NAME` wherever a line names one (`StyleNameHighlights`: every `{x_campfire_style}` line,
+and a style's start line's label), whether or not a style answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
 
 ### `ChordProProblems`
 
@@ -85,18 +85,18 @@ walk, linear in the text, a text naming `{x_campfire_over}` or hiding a grid inc
 The readers stay total: this only says where they gave in, by their own functions (`BackingTrackLayout`, `BackingStyleLines`, `BackingStyle.resolution`, `parseGridTokens`,
 `ChordProGridBars.kindOf`, the playback's count and no-chord rules). A volta and an inner repeat are no problem; a `:|`
 with none open is none inside a volta's endings (`:|3`). A meter none of a style's tracks divides into is marked once,
-at its `time`, instead of every bar. A track or fill line outside every groove block (before a start line or after an
+at its `time`, instead of every bar. A track or fill line outside every style block (before a start line or after an
 end line) is marked whole; a block left open is no problem, since it reads as it was meant.
 Lines are read as written, so a line continued over several is not checked.
 
 **Names** are checked one way wherever a line names something to play: one that finds nothing is marked at the name
-(`UNKNOWN_GRID`, an `{x_campfire_over}`'s; `UNKNOWN_GROOVE`, wherever `GrooveNameHighlights` finds a reference), and a
-second definition of a name is marked where it stands (`SHADOWED_GROOVE` at the name, `SHADOWED_GRID` on the start
-line), the first being the one played. A groove is the text's own, defined anywhere in it, or one of the caller's
-`knownGrooves` (the built-in ids, which this module does not know). Grids may share a name, as a chart's sections do
+(`UNKNOWN_GRID`, an `{x_campfire_over}`'s; `UNKNOWN_STYLE`, wherever `StyleNameHighlights` finds a reference), and a
+second definition of a name is marked where it stands (`SHADOWED_STYLE` at the name, `SHADOWED_GRID` on the start
+line), the first being the one played. A style is the text's own, defined anywhere in it, or one of the caller's
+`knownStyles` (the built-in ids, which this module does not know). Grids may share a name, as a chart's sections do
 (Duplicate keeps the label): a later one is marked only where a section is sung over that name, by a directive or by a
-hidden grid's label. `none` (an over line's or a groove line's), a directive naming nothing, and a section bound by no label are no
-problem; a groove's start line labelled `none` is (`RESERVED_GROOVE_LABEL`).
+hidden grid's label. `none` (an over line's or a style line's), a directive naming nothing, and a section bound by no label are no
+problem; a style's start line labelled `none` is (`RESERVED_STYLE_LABEL`).
 
 `ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
 playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's

@@ -64,11 +64,11 @@ internal fun caretContextsOf(
 private const val CARET_CONTEXT_TYPING_REST_MILLIS = 120L
 
 /**
- * Every built-in groove by its id, in the picker's order ([BuiltInBackingStyles.ids]), read once for the groove name's
+ * Every built-in style by its id, in the picker's order ([BuiltInBackingStyles.ids]), read once for the style name's
  * Built-in menu; one that does not read is left out, and none is offered until they are read.
  */
 @Composable
-internal fun rememberBuiltInGrooves(): State<List<Pair<String, BackingStyle>>> = produceState(initialValue = emptyList()) {
+internal fun rememberBuiltInStyles(): State<List<Pair<String, BackingStyle>>> = produceState(initialValue = emptyList()) {
     value = BuiltInBackingStyles.ids.mapNotNull { id ->
         try {
             BuiltInBackingStyles.read(id)?.let { id to it }

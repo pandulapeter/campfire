@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProField.replaceChanged
 /**
  * The editor's field as the Visual pane's draft sees it. The draft is the song's text in the standard notation, a
  * built-in the song or a section names by its id alone opened as a copy the step grid edits ([draftTextOf],
- * `SongBackingText.openedTextOf`); the field is the reader's notation, every groove written in full but the built-ins the
+ * `SongBackingText.openedTextOf`); the field is the reader's notation, every style written in full but the built-ins the
  * field named by id, still unchanged, named so again ([fieldTextOf], `SongBackingText.savedTextOf`).
  *
  * Every edit is written into the field as the stretch of it that changed, keeping the caret, one step of the field's

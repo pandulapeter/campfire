@@ -42,8 +42,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_bar
-import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.presentation.resources.backing_new_groove
+import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.metronome_start
@@ -82,7 +82,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The Backing screen's Visual / Text choice: Text is the whole draft, its groove and its chart, each in a field of the
+ * The Backing screen's Visual / Text choice: Text is the whole draft, its style and its chart, each in a field of the
  * editor's, the choice the device's, kept through a second start; what is typed there is read back in Visual, a run of it
  * one undo step. The fields stand under the editor's Shortcuts rows and is searched by the editor's Find, both reached from the menu.
  */
@@ -94,7 +94,7 @@ internal class BackingTextTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasSetTextAction() and hasText("{x_campfire_start_of_groove:", substring = true)).assertExists()
+        onNode(hasSetTextAction() and hasText("{x_campfire_start_of_style:", substring = true)).assertExists()
         onNode(draftField() and hasText(BackingDraftText.STARTING_GRID, substring = true)).assertExists()
         assertTrue(onAllNodes(laneBar(1)).fetchSemanticsNodes().isEmpty(), "Text still shows the Visual side's chord lane.")
         waitForLibrary { storedPreferences()["isBackingTextShown"]?.toString() == "true" }
@@ -103,7 +103,7 @@ internal class BackingTextTest {
         openBacking()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         tap(viewChoice(Res.string.backing_view_visual))
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { !isGone(Res.string.backing_groove) && onAllNodes(draftField()).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { !isGone(Res.string.backing_style) && onAllNodes(draftField()).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
@@ -187,7 +187,7 @@ internal class BackingTextTest {
         waitForLibrary { storedBackingDraft()?.let { it.occurrencesOf("{key:") == 1 && it.occurrencesOf("{tempo:") == 1 } == true }
         assertEquals(1, fieldText(draftField()).occurrencesOf("{key:"))
         assertEquals(1, fieldText(draftField()).occurrencesOf("{tempo:"))
-        assertTrue("{key:" !in fieldText(grooveField()) && "{tempo:" !in fieldText(grooveField()), "A header line was written into the groove's field.")
+        assertTrue("{key:" !in fieldText(styleField()) && "{tempo:" !in fieldText(styleField()), "A header line was written into the style's field.")
 
         openMenuEntry(Res.string.song_editor_find)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
@@ -220,22 +220,22 @@ internal class BackingTextTest {
     }
 
     @Test
-    fun `a section’s groove line in Chart offers the draft’s own grooves`() = runAppTest {
+    fun `a section’s style line in Chart offers the draft’s own styles`() = runAppTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         showShortcuts()
-        val groove = BackingDraftReading(storedBackingDraftOrStarting()).style!!.name
-        val offered = hasText(groove) and hasClickAction() and !hasAnyAncestor(isPopup())
-        assertTrue(onAllNodes(offered).fetchSemanticsNodes().isEmpty(), "The groove was offered before the caret was on a groove line.")
-        val chart = fieldText(draftField()).replace("{start_of_grid}", "{start_of_grid}\n$GROOVE_LINE")
+        val styleName = BackingDraftReading(storedBackingDraftOrStarting()).style!!.name
+        val offered = hasText(styleName) and hasClickAction() and !hasAnyAncestor(isPopup())
+        assertTrue(onAllNodes(offered).fetchSemanticsNodes().isEmpty(), "The style was offered before the caret was on a style line.")
+        val chart = fieldText(draftField()).replace("{start_of_grid}", "{start_of_grid}\n$STYLE_LINE")
         onNode(draftField()).performTextReplacement(chart)
-        onNode(draftField()).performTextInputSelection(TextRange(chart.indexOf(GROOVE_LINE) + GROOVE_LINE.length - 1))
+        onNode(draftField()).performTextInputSelection(TextRange(chart.indexOf(STYLE_LINE) + STYLE_LINE.length - 1))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offered).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
-    fun `Backing’s New groove from Chart writes the new groove into the Groove field`() = runAppTest {
+    fun `Backing’s New style from Chart writes the new style into the Style field`() = runAppTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
@@ -245,18 +245,18 @@ internal class BackingTextTest {
         // The rows' Backing menu, past the window's edge in a row that scrolls sideways; the screen's own tab is a radio button.
         onNode(hasText(string(Res.string.backing)) and hasClickAction() and !SemanticsMatcher.keyIsDefined(SemanticsProperties.Role)).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
-        tap(hasText(string(Res.string.backing_new_groove)) and hasClickAction() and hasAnyAncestor(isPopup()))
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText(grooveField()).occurrencesOf("{x_campfire_start_of_groove:") == 2 }
-        assertTrue("{x_campfire_start_of_groove:" !in fieldText(draftField()), "A groove was written into the chart's field.")
-        waitForLibrary { storedBackingDraft()?.let { it.occurrencesOf("{x_campfire_start_of_groove:") == 2 && it.occurrencesOf("{x_campfire_groove:") == 1 } == true }
+        tap(hasText(string(Res.string.backing_new_style)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText(styleField()).occurrencesOf("{x_campfire_start_of_style:") == 2 }
+        assertTrue("{x_campfire_start_of_style:" !in fieldText(draftField()), "A style was written into the chart's field.")
+        waitForLibrary { storedBackingDraft()?.let { it.occurrencesOf("{x_campfire_start_of_style:") == 2 && it.occurrencesOf("{x_campfire_style:") == 1 } == true }
     }
 
     @Test
-    fun `Find searches the chart from the groove’s field`() = runAppTest {
+    fun `Find searches the chart from the style’s field`() = runAppTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(grooveField()).performTextInputSelection(TextRange(0))
+        onNode(styleField()).performTextInputSelection(TextRange(0))
         waitForIdle()
         openMenuEntry(Res.string.song_editor_find)
         val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
@@ -274,16 +274,16 @@ internal class BackingTextTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
-        val groove = BackingDraftReading(storedBackingDraftOrStarting()).style!!.name
+        val styleName = BackingDraftReading(storedBackingDraftOrStarting()).style!!.name
         openMenuEntry(Res.string.song_editor_find_and_replace)
         val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
         val replacement = hasSetTextAction() and hasText(string(Res.string.song_editor_find_replacement)) and hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(replacement).fetchSemanticsNodes().isNotEmpty() }
-        onNode(query).performTextReplacement(groove)
+        onNode(query).performTextReplacement(styleName)
         onNode(replacement).performTextReplacement(RENAMED)
         tap(hasText(string(Res.string.song_editor_replace_all)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitForLibrary {
-            storedBackingDraft()?.let { "label=\"$RENAMED\"" in it && "{x_campfire_groove: $RENAMED}" in it && !it.contains(groove, ignoreCase = true) } == true
+            storedBackingDraft()?.let { "label=\"$RENAMED\"" in it && "{x_campfire_style: $RENAMED}" in it && !it.contains(styleName, ignoreCase = true) } == true
         }
     }
 
@@ -343,7 +343,7 @@ internal class BackingTextTest {
 
     private fun String.occurrencesOf(part: String) = windowed(part.length).count { it == part }
 
-    private fun grooveField() = hasSetTextAction() and hasText("{x_campfire_start_of_groove:", substring = true)
+    private fun styleField() = hasSetTextAction() and hasText("{x_campfire_start_of_style:", substring = true)
 
     private fun AppTestScope.fieldPixels() = onNode(draftField()).captureToImage().toPixelMap()
 
@@ -379,10 +379,10 @@ internal class BackingTextTest {
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val CARET_COLUMNS = 4
-        const val GROOVE_LINE = "{x_campfire_groove: }"
+        const val STYLE_LINE = "{x_campfire_style: }"
         const val RENAMED = "Renamed"
 
-        /** A stretch only the starting grid holds: a bare `C` also matches the groove's directive names, the search ignoring case. */
+        /** A stretch only the starting grid holds: a bare `C` also matches the style's directive names, the search ignoring case. */
         const val CHART_ONLY = "| C ."
     }
 }

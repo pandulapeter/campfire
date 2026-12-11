@@ -30,7 +30,7 @@ internal fun LitStep.lights(track: StepGridTrack, bar: Int, step: Int) = when {
 /**
  * The step being heard: the loop's bar [loopBar], the bar into its section the pattern plays ([barIntoSection], not yet
  * taken round the pattern's length, which each track may have its own of), the [step] in it at the grid's resolution, and
- * whether the bar plays its groove's fills ([isFillBar]).
+ * whether the bar plays its style's fills ([isFillBar]).
  */
 @Immutable
 internal data class HeardStep(val loopBar: Int, val barIntoSection: Int, val step: Int, val isFillBar: Boolean = false) {

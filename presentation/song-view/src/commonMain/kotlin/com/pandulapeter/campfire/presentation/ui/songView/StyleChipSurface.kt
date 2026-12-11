@@ -1,0 +1,78 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+/**
+ * The round chip a style is named in ([StyleNameChip]), or an action beside a row of them, a button ([isSelected] null)
+ * or one of a row of choices, holding its [content] in a row. Outlined, every style alike whether a part names it or
+ * plays the song's; filled in the theme's accent only where it is the one picked in a row of choices.
+ */
+@Composable
+internal fun StyleChipSurface(
+    modifier: Modifier = Modifier,
+    description: String,
+    clickLabel: String?,
+    isSelected: Boolean?,
+    onClick: () -> Unit,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val press = if (isSelected == null) {
+        Modifier.clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick)
+    } else {
+        Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+    }
+    // A pick moves the fill from one chip to the other rather than switching it; the outline takes the fill's color, so
+    // that the picked chip stands as wide as the others with nothing around it.
+    val isPicked = isSelected == true
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val containerColor by animateColorAsState(if (isPicked) colors.secondaryContainer else Color.Transparent, effects)
+    val borderColor by animateColorAsState(if (isPicked) colors.secondaryContainer else colors.outlineVariant, effects)
+    val contentColor by animateColorAsState(if (isPicked) colors.onSecondaryContainer else colors.onSurfaceVariant, effects)
+    Surface(
+        modifier = modifier
+            .semantics { contentDescription = description }
+            .clip(CircleShape)
+            .then(press),
+        shape = CircleShape,
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
+        contentColor = contentColor,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = STYLE_CHIP_HORIZONTAL_PADDING, vertical = BACKING_CHIP_VERTICAL_PADDING),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+}
+
+private val STYLE_CHIP_HORIZONTAL_PADDING = 12.dp

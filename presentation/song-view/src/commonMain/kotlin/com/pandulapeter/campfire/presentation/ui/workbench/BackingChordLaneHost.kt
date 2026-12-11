@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.chart.BackingChordLane
@@ -51,7 +51,7 @@ internal fun BackingChordLaneHost(
     loop: BackingLoop?,
     userPreferences: StateFlow<UserPreferences?>,
     readingOf: (text: String) -> BackingDraftReading,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     session: BackingSession,
     onDraftChanged: (merge: Any?, change: (String) -> String) -> Unit,
     isSong: Boolean,
@@ -75,7 +75,7 @@ internal fun BackingChordLaneHost(
     // The lane as it was when a bar's Remove was pressed, drawn until the sheet has slid out: the bar's index then names
     // the next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
-    val lanes = rememberLaneEdits(readingOf = readingOf, onDraftChanged = onDraftChanged, isInert = { removedFrom != null }, keepsGrooves = isSong)
+    val lanes = rememberLaneEdits(readingOf = readingOf, onDraftChanged = onDraftChanged, isInert = { removedFrom != null }, keepsStyles = isSong)
     if (isSong) {
         VisualSongHost(
             modifier = modifier,
@@ -88,7 +88,7 @@ internal fun BackingChordLaneHost(
             readLitSung = { litSung.value },
             keys = keys,
             notation = notation,
-            grooves = grooves,
+            styles = styles,
             session = session,
             edits = lanes,
             removedFrom = removedFrom,
@@ -121,7 +121,7 @@ internal fun BackingChordLaneHost(
         reading = reading,
         openedSection = openedSection,
         gridTitles = emptyMap(),
-        grooves = grooves,
+        styles = styles,
         session = session,
         change = lanes::changeMerged,
         isSong = false,
@@ -137,7 +137,7 @@ internal fun BackingChordLaneHost(
     BackingChordLane(
         modifier = modifier,
         lane = lane,
-        songGroove = reading.style?.name,
+        songStyle = reading.style?.name,
         sectionDragScroll = sectionDragScroll,
         readLitBar = { litBar.value },
         readLitPass = { litPass.value },
@@ -150,8 +150,8 @@ internal fun BackingChordLaneHost(
         },
         onSectionClicked = { index ->
             openedSection = index
-            // The groove part edits the groove of the section last opened.
-            session.edit(lane.sections.getOrNull(index)?.groove?.takeUnless { it == currentReading.style?.name })
+            // The style part edits the style of the section last opened.
+            session.edit(lane.sections.getOrNull(index)?.styleName?.takeUnless { it == currentReading.style?.name })
         },
         onSectionAdded = { label ->
             println("Backing section added")

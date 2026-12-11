@@ -22,24 +22,24 @@ body's start, and it splits no section wherever it stands.
 
 ## The lines
 
-- `{x_campfire_groove: <id or name>}` (`GrooveLines`) names a groove, whose by where it stands
-  (`SectionBuilder.readGroove`): inside a section, the section's; after an `{x_campfire_over}` heading a paragraph (any
-  lines between, until a section opens), that paragraph's; else the song's (`SongReading.songGrooveLines`, in
+- `{x_campfire_style: <id or name>}` (`StyleLines`) names a style, whose by where it stands
+  (`SectionBuilder.readStyle`): inside a section, the section's; after an `{x_campfire_over}` heading a paragraph (any
+  lines between, until a section opens), that paragraph's; else the song's (`SongReading.songStyleLines`, in
   `ChordProMetadata.custom` from `parse` alone, read by `styleNameOf(song)`). The first line naming something counts,
   per song and per section. A style of the song's own with that name wins over a built-in with that id (resolving
   built-ins is the player's). Names are compared as `normalized` writes one, so a line typed by hand is found too.
   `withStyleName` rewrites the song's first line, takes out its others, or writes one at the header's end. A grid's line
-  is written first after its start line (`GridSectionGrooves`), a lyric section's after its over line
-  (`ChordProSungSections`). `none` (`isReservedName`, the grid's rule) names no groove: a part naming it plays silence;
+  is written first after its start line (`GridSectionStyles`), a lyric section's after its over line
+  (`ChordProSungSections`). `none` (`isReservedName`, the grid's rule) names no style: a part naming it plays silence;
   renames refuse it, and a block labelled so is marked.
-- **Every groove line anywhere is a reference, and nothing else is** (`grooveReferencesIn`, `GrooveLines.withRenamed`),
-  so a later version's (in a tab, a tune) counts as playing its groove and follows its rename and removal; a
+- **Every style line anywhere is a reference, and nothing else is** (`styleReferencesIn`, `StyleLines.withRenamed`),
+  so a later version's (in a tab, a tune) counts as playing its style and follows its rename and removal; a
   selector's line and a `#` line are none. Several style blocks may stand in one file.
-- A style is a block: `{x_campfire_start_of_groove: label="…" time="3/4"}`, then every `{x_campfire_track}` and
-  `{x_campfire_fill}` line, wherever they stand, up to `{x_campfire_end_of_groove}`. A block left open ends at the next
+- A style is a block: `{x_campfire_start_of_style: label="…" time="3/4"}`, then every `{x_campfire_track}` and
+  `{x_campfire_fill}` line, wherever they stand, up to `{x_campfire_end_of_style}`. A block left open ends at the next
   start line, a `{new_song}`, or the text's end; an end line with no block open, and a track or fill line outside every
   block, belong to none and are left alone (`ChordProProblems` marks the latter). Inside a closed block, an
-  `x_campfire_` line that is none of the groove, over, and hidden lines, and a `#` line, is the block's too
+  `x_campfire_` line that is none of the style, over, and hidden lines, and a `#` line, is the block's too
   (`BackingStyle.otherLines`): moved, removed, and copied with it, written after the tracks by a copy; a block left open
   owns none. The start line's value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
   value that is not all quoted attributes and has no `label` is the name, so `6=8 feel` and `Rock = Pop` stay names
@@ -92,22 +92,22 @@ body's start, and it splits no section wherever it stands.
   it in the style, else before the first track line, else after the start line, so before the end line. A block left
   open is rewritten left open. An unchanged style is the text itself, byte for byte.
 - `withStyleRenamed` rewrites the `label` of every start line of the name, where it stands (a bare-name line becomes
-  `label="…"`), so a shadowed one never takes the old name's place, and every groove line naming that style. A new name
+  `label="…"`), so a shadowed one never takes the old name's place, and every style line naming that style. A new name
   that is empty or already a style's changes nothing, so a rename never hides one style behind another.
 - `withoutStyle` takes out every style of the name (every line of its block), so a shadowed one never takes its place,
-  and every groove line naming it, so nothing falls to a built-in of that id by surprise. `withStyleReplaced` puts
+  and every style line naming it, so nothing falls to a built-in of that id by surprise. `withStyleReplaced` puts
   another style wherever one played, `withStyleReferenced` a built-in's id.
 - `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`); `atResolution`
   writes the tracks the groovebox edits at another number of steps a bar, each step kept at its time where the new bar
   has one (`BackingRegridTest`), so the grid's steps per beat is written as steps and needs no attribute.
-- **Grooves are defined at the top**: read wherever they stand, but written where the placement is Campfire's after the
-  directives the song opens with (its metadata, its groove line, and the grooves already there,
+- **Styles are defined at the top**: read wherever they stand, but written where the placement is Campfire's after the
+  directives the song opens with (its metadata, its style line, and the styles already there,
   `ChordProHeaderLayout.headerEndIndex`, which counts the end lines too), before the first section, a comment or a
   hidden grid opening it included. A new style is one block (`linesOf`: the start line, its tracks with their steps in
   one column, the end line) written there, never after the lyrics, unless that place is inside a block (one left open
   reaches to the next start line), when it moves before that block's start line; an edited style stays where it stands,
-  so no unrelated edit moves a block. Only the editor's prettify (`ChordProPrettifier`, through `withGroovesAtTop`,
-  tested in `GroovePlacementTest`) moves the blocks written further down up there, each to the top of its own song in a
+  so no unrelated edit moves a block. Only the editor's prettify (`ChordProPrettifier`, through `withStylesAtTop`,
+  tested in `StylePlacementTest`) moves the blocks written further down up there, each to the top of its own song in a
   file of several, in their order, closing one left open so that it takes no line at its new place, and sets every block
   at the top apart by a blank line.
 
@@ -118,15 +118,15 @@ The first release reads every file a version after it writes, so **an app never 
 - An unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument plays
   muted and is written back as it was, its steps moved by beats on a meter change as any track's (a refit fills it with
   holds, which cost a drum nothing).
-- The model carries all of it, a line a later version writes inside a block among it (`otherLines`), so a copy (a groove
-  picked into a song, a song's groove offered in the picker) keeps it, a save over a groove file changes only the lines
+- The model carries all of it, a line a later version writes inside a block among it (`otherLines`), so a copy (a style
+  picked into a song, a song's style offered in the picker) keeps it, a save over a style file changes only the lines
   that differ (`withStyle` over the file's text, so a line of a later version beside the style stays), and only a style
-  that `isFullyRead` is ever replaced by a built-in's id; an import tells grooves apart by it and by
+  that `isFullyRead` is ever replaced by a built-in's id; an import tells styles apart by it and by
   `linesBesideStyles`.
 - A style line's `requires="<feature>[,…]"` naming a feature this version does not know (`BackingStyle.KNOWN_FEATURES`,
-  none yet) makes the groove read only (`needsNewerVersion`): its lines are kept as `writtenLines` (with an end line
+  none yet) makes the style read only (`needsNewerVersion`): its lines are kept as `writtenLines` (with an end line
   where the block was left open), which every copy writes, `withStyle` never rewrites its block, a refit and a regrid
-  leave it alone, and the player passes its name over, as a name that finds nothing (`GrooveResolver`).
+  leave it alone, and the player passes its name over, as a name that finds nothing (`StyleResolver`).
 - A change that a reader of the first release could not degrade to "plays less, loses nothing" names a `requires`
   feature or takes a new directive name, which that reader ignores; there is no version number.
 - A file holding several style lines of one name plays the first, the rest kept, renamed, and removed with it.

@@ -23,7 +23,7 @@ class ChordProProblemsTest {
     private fun grid(vararg lines: String) = (listOf("{start_of_grid}") + lines + "{end_of_grid}").joinToString("\n")
 
     private fun style(time: String?, vararg tracks: String) =
-        (listOf("{x_campfire_start_of_groove: label=\"Rock\"" + (time?.let { " time=\"$it\"" } ?: "") + "}") + tracks.map { "{x_campfire_track: $it}" } + "{x_campfire_end_of_groove}").joinToString("\n")
+        (listOf("{x_campfire_start_of_style: label=\"Rock\"" + (time?.let { " time=\"$it\"" } ?: "") + "}") + tracks.map { "{x_campfire_track: $it}" } + "{x_campfire_end_of_style}").joinToString("\n")
 
     @Test
     fun `a song whose grid and style read as written has no problem`() {
@@ -43,8 +43,8 @@ class ChordProProblemsTest {
     @Test
     fun `a fill of an instrument Campfire plays is no problem and one of another marks that instrument`() {
         val fills = "{x_campfire_fill: kick: x x x x}\n{x_campfire_fill: rhythm guitar: x u x m}\n"
-        assertEquals(emptyList(), problems(style(null, "kick: x . x .").replace("{x_campfire_end_of_groove}", fills + "{x_campfire_end_of_groove}")))
-        val theremin = style(null).replace("{x_campfire_end_of_groove}", "{x_campfire_fill: theremin: x . x .}\n{x_campfire_end_of_groove}")
+        assertEquals(emptyList(), problems(style(null, "kick: x . x .").replace("{x_campfire_end_of_style}", fills + "{x_campfire_end_of_style}")))
+        val theremin = style(null).replace("{x_campfire_end_of_style}", "{x_campfire_fill: theremin: x . x .}\n{x_campfire_end_of_style}")
         assertEquals(listOf(Kind.UNKNOWN_INSTRUMENT to "theremin"), problems(theremin))
     }
 
@@ -69,13 +69,13 @@ class ChordProProblemsTest {
 
     @Test
     fun `a meter that names none and track lines that write no track or belong to no style are marked`() {
-        val text = "{x_campfire_track: kick: x}\n" + style("waltz", "kick: x . x . x . x .", "nothing here") + "\n{x_campfire_fill: hat: x}\n{x_campfire_end_of_groove}"
+        val text = "{x_campfire_track: kick: x}\n" + style("waltz", "kick: x . x . x . x .", "nothing here") + "\n{x_campfire_fill: hat: x}\n{x_campfire_end_of_style}"
         assertEquals(
             listOf(
-                Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_track: kick: x}",
+                Kind.LINE_OUTSIDE_STYLE to "{x_campfire_track: kick: x}",
                 Kind.UNREADABLE_METER to "time=\"waltz\"",
                 Kind.UNREADABLE_TRACK to "nothing here",
-                Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_fill: hat: x}",
+                Kind.LINE_OUTSIDE_STYLE to "{x_campfire_fill: hat: x}",
             ),
             problems(text),
         )
@@ -94,16 +94,16 @@ class ChordProProblemsTest {
     }
 
     @Test
-    fun `a groove line naming none is no problem and a groove labelled none is`() {
-        assertEquals(emptyList(), problems("{x_campfire_groove: none}\n\n{start_of_grid}\n| G |\n{end_of_grid}"))
-        val labelled = "{x_campfire_start_of_groove: label=\"None\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_end_of_groove}"
-        assertEquals(listOf(Kind.RESERVED_GROOVE_LABEL to "None"), problems(labelled))
+    fun `a style line naming none is no problem and a style labelled none is`() {
+        assertEquals(emptyList(), problems("{x_campfire_style: none}\n\n{start_of_grid}\n| G |\n{end_of_grid}"))
+        val labelled = "{x_campfire_start_of_style: label=\"None\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_end_of_style}"
+        assertEquals(listOf(Kind.RESERVED_STYLE_LABEL to "None"), problems(labelled))
     }
 
     @Test
-    fun `a track line of the next song is outside a groove left open`() {
-        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{new_song}\n{x_campfire_track: snare: x . x .}"
-        assertEquals(listOf(Kind.LINE_OUTSIDE_GROOVE to "{x_campfire_track: snare: x . x .}"), problems(text))
+    fun `a track line of the next song is outside a style left open`() {
+        val text = "{x_campfire_start_of_style: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{new_song}\n{x_campfire_track: snare: x . x .}"
+        assertEquals(listOf(Kind.LINE_OUTSIDE_STYLE to "{x_campfire_track: snare: x . x .}"), problems(text))
     }
 
     @Test
@@ -239,27 +239,27 @@ class ChordProProblemsTest {
     }
 
     @Test
-    fun `a groove named that is neither the text’s own nor a known one is marked at its name`() {
-        val own = "{x_campfire_start_of_groove: label=\"Riff\"}\n{x_campfire_track: kick: x . x .}\n"
-        val song = "{x_campfire_groove: Riff}\n{start_of_grid: label=\"Intro\"}\n{x_campfire_groove: folk}\n| G | C |\n{end_of_grid}\n" +
-            "{start_of_verse}\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_groove: Funky}\n[G]One [C]two\n{end_of_verse}\n"
+    fun `a style named that is neither the text’s own nor a known one is marked at its name`() {
+        val own = "{x_campfire_start_of_style: label=\"Riff\"}\n{x_campfire_track: kick: x . x .}\n"
+        val song = "{x_campfire_style: Riff}\n{start_of_grid: label=\"Intro\"}\n{x_campfire_style: folk}\n| G | C |\n{end_of_grid}\n" +
+            "{start_of_verse}\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_style: Funky}\n[G]One [C]two\n{end_of_verse}\n"
         assertEquals(
-            listOf(Kind.UNKNOWN_GROOVE to "Riff", Kind.UNKNOWN_GROOVE to "folk", Kind.UNKNOWN_GROOVE to "Funky"),
+            listOf(Kind.UNKNOWN_STYLE to "Riff", Kind.UNKNOWN_STYLE to "folk", Kind.UNKNOWN_STYLE to "Funky"),
             problems(song),
         )
-        // A groove is found wherever the text defines it, after the lines naming it too.
+        // A style is found wherever the text defines it, after the lines naming it too.
         assertEquals(
-            listOf(Kind.UNKNOWN_GROOVE to "Funky"),
-            ChordProProblems.of(song + own, knownGrooves = setOf("folk")).map { it.kind to (song + own).substring(it.range) },
+            listOf(Kind.UNKNOWN_STYLE to "Funky"),
+            ChordProProblems.of(song + own, knownStyles = setOf("folk")).map { it.kind to (song + own).substring(it.range) },
         )
-        assertEquals(emptyList(), problems("{meta: x_campfire_groove Riff}\n{x_campfire_backing: Riff}"))
+        assertEquals(emptyList(), problems("{meta: x_campfire_style Riff}\n{x_campfire_backing: Riff}"))
     }
 
     @Test
-    fun `a groove repeating an earlier one’s name is marked at its name`() {
-        val groove = "{x_campfire_start_of_groove: label=\"Riff\"}\n{x_campfire_track: kick: x . x .}\n"
-        assertEquals(listOf(Kind.SHADOWED_GROOVE to "Riff"), problems(groove + "{x_campfire_start_of_groove: Riff}\n{x_campfire_track: kick: x x x x}"))
-        assertEquals(emptyList(), problems(groove + "{x_campfire_start_of_groove: label=\"Riff 2\"}\n{x_campfire_track: kick: x x x x}"))
+    fun `a style repeating an earlier one’s name is marked at its name`() {
+        val styleText = "{x_campfire_start_of_style: label=\"Riff\"}\n{x_campfire_track: kick: x . x .}\n"
+        assertEquals(listOf(Kind.SHADOWED_STYLE to "Riff"), problems(styleText + "{x_campfire_start_of_style: Riff}\n{x_campfire_track: kick: x x x x}"))
+        assertEquals(emptyList(), problems(styleText + "{x_campfire_start_of_style: label=\"Riff 2\"}\n{x_campfire_track: kick: x x x x}"))
     }
 
     @Test

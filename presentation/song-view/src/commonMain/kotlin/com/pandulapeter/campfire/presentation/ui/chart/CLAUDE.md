@@ -20,7 +20,7 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the reader's notation, written
   in the standard one.
 - **A section's head** (in the raised pill song details heads a section by: its label, else "Section 2"; the times it
-  plays, the pass heard while it plays; under the pill a groove it plays other than the song's, and its own tempo and
+  plays, the pass heard while it plays; under the pill a style it plays other than the song's, and its own tempo and
   time signature, "90 BPM · 3/4") is no button: its pencil, right after the pill in a window of any width, opens its
   sheet.
 - **A section's sheet** (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`'
@@ -31,10 +31,10 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   **Tempo and time signature** (`SectionTimingControls`: the song's `TempoStepper`, highlighted while the tempo is its
   own, its reset going back to the one in force before it, and a pill opening the shared `TimeSignaturePicker`, a pick
   of the one before it taking its own away; the opening section's are the song's, plain, with no reset, a meter picked
-  there refitting grooves as the song's meter pill does), written as the `{tempo}` and `{time}` lines before its grid
-  (`ChordProSectionTimings`, which keeps every other section in its own), before the Groove, since the meter decides the
-  grooves offered; its Groove, a pill naming it or the song's (Automatic where the song's is of another meter), opening
-  the caller's picker (the grooves of its meter); the times it plays, 1 to 4 (its own where more), written as repeat
+  there refitting styles as the song's meter pill does), written as the `{tempo}` and `{time}` lines before its grid
+  (`ChordProSectionTimings`, which keeps every other section in its own), before the Style, since the meter decides the
+  styles offered; its Style, a pill naming it or the song's (Automatic where the song's is of another meter), opening
+  the caller's picker (the styles of its meter); the times it plays, 1 to 4 (its own where more), written as repeat
   signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and Remove while another
   section is left (on the Visual pane a grid moves with the part of the song holding it). The sheet follows a moved
   section.
@@ -48,7 +48,7 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
 - **A song's sections** (the editor's Visual pane) are drawn and edited by `ui/visual`, which reuses the lane's section
   for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):
   Played over (No backing, writing `none` where a hidden grid's label would bind the part otherwise, then the grids a
-  name finds, matching ones first and marked, `sungChoicesOf`), Times and Groove while sung over one, Add backing where
+  name finds, matching ones first and marked, `sungChoicesOf`), Times and Style while sung over one, Add backing where
   it has chords and plays nothing (`ui/visual`'s rules). Its parts are `SongPart`s (`songPartsOf`), named as the song
   view names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
   words), lit with the pass heard (`litSungOf`). An edit the chart offers rather than makes is a `SuggestionRow` (a
@@ -94,4 +94,4 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
 - Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked (`: suggested`,
   `: typed`) or held, a typed name refused; a section added, renamed, duplicated, moved, dragged, removed, shown, or
   hidden, and the times it plays, never its name; a part sung over a grid (none, matching, other), its times, its
-  groove, and a suggestion taken (how many parts).
+  style, and a suggestion taken (how many parts).

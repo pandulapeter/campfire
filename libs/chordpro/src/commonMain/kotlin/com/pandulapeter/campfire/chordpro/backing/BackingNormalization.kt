@@ -36,7 +36,7 @@ internal object BackingNormalization {
     }
 
     /**
-     * A style's name as its `label` attribute and a `{x_campfire_groove}` line naming it hold it: one directive's value,
+     * A style's name as its `label` attribute and a `{x_campfire_style}` line naming it hold it: one directive's value,
      * trimmed, in quotes of one kind, so a name with both loses its double ones. Brackets are dropped too, so that the
      * name never holds what a ChordPro reader takes for a chord.
      */

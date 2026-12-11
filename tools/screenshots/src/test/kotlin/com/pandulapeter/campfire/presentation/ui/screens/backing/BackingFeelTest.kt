@@ -60,7 +60,7 @@ import kotlin.test.assertTrue
 /**
  * Step 10's feel on the Backing screen: a fill switched on in a track's sheet plays in each section's last bar, the swing
  * stepper moves only the off-beats, and a strummed track's cell picks an upstroke from its dropdown; at a large text size
- * the groove's pills and the step grid's footer wrap rather than cutting a pill short.
+ * the style's pills and the step grid's footer wrap rather than cutting a pill short.
  */
 internal class BackingFeelTest {
 
@@ -126,7 +126,7 @@ internal class BackingFeelTest {
     }
 
     @Test
-    fun `at a large text size the groove pill wraps whole beside the swing rather than being cut short`() = runAppTest(
+    fun `at a large text size the style pill wraps whole beside the swing rather than being cut short`() = runAppTest(
         appearance = TestAppearance(textScale = 1.5f),
         preferenceFiles = mapOf(BACKING_DRAFT_FILE to DRAFT.replace(STYLE, BOOM_CHUCK)),
     ) {
@@ -186,10 +186,10 @@ internal class BackingFeelTest {
         const val BOOM_CHUCK = "Boom-chuck"
         val SIXTEENTHS_DRAFT = listOf(
             "{time: 4/4}",
-            "{x_campfire_groove: Sixteenths}",
-            "{x_campfire_start_of_groove: label=\"Sixteenths\" time=\"4/4\"}",
+            "{x_campfire_style: Sixteenths}",
+            "{x_campfire_start_of_style: label=\"Sixteenths\" time=\"4/4\"}",
             "{x_campfire_track: hat: x x x x x x x x x x x x x x x x}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             "{start_of_grid: Verse}",
             "| G . . . | C . . . |",
             "{end_of_grid}",
@@ -198,12 +198,12 @@ internal class BackingFeelTest {
             "{key: G}",
             "{tempo: 120}",
             "{time: 4/4}",
-            "{x_campfire_groove: $STYLE}",
-            "{x_campfire_start_of_groove: label=\"$STYLE\" time=\"4/4\"}",
+            "{x_campfire_style: $STYLE}",
+            "{x_campfire_start_of_style: label=\"$STYLE\" time=\"4/4\"}",
             "{x_campfire_track: kick:   x . . . x . . .}",
             "{x_campfire_track: hat:    x x x x x x x x}",
             "{x_campfire_track: guitar: x . x . x . x .}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             "{start_of_grid: Verse}",
             "| G . . . | C . . . |",
             "{end_of_grid}",

@@ -71,7 +71,7 @@ class SungOverNoneTest {
     @Test
     fun `picking a grid replaces a none line`() {
         val text = hiddenChorus + chorus.replace("{start_of_chorus}\n", "{start_of_chorus}\n{x_campfire_over: none}\n")
-        val written = ChordProSungSections.withSungOver(text, section = 1, name = "Chorus", groove = null, times = 2)
+        val written = ChordProSungSections.withSungOver(text, section = 1, name = "Chorus", styleName = null, times = 2)
         assertEquals(text.replace("{x_campfire_over: none}", "{x_campfire_over: label=\"Chorus\" times=\"2\"}"), written)
         assertEquals(0, ChordProSungSections.sectionsOf(written).single().grid)
     }

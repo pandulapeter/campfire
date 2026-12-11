@@ -22,8 +22,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
  * How song details and the song editor play their songs' backings (`ui/backing`'s [SongBackingPlayback], one song at a
- * time), and how the editor's Visual pane picks its sections' grooves among the song's ([pick], the sheet [SongGroovesHost]
- * opens), starts new ones ([startFrom]), or edits them ([grooveSheet]); song details only plays them. None with the
+ * time), and how the editor's Visual pane picks its sections' styles among the song's ([pick], the sheet [SongStylesHost]
+ * opens), starts new ones ([startFrom]), or edits them ([styleSheet]); song details only plays them. None with the
  * Backing tracks feature off, nor over an import preview, which has no metronome.
  */
 @Stable
@@ -33,34 +33,34 @@ class SongBackingControls(
     val builtIns: StateFlow<List<Pair<String, BackingStyle>>?>,
     private val stopSound: () -> Unit,
 ) {
-    /** The section whose sheet of the song's grooves is open ([SongGroovesHost]), or null while none is. */
-    var pick by mutableStateOf<SongGroovePick?>(null)
+    /** The section whose sheet of the song's styles is open ([SongStylesHost]), or null while none is. */
+    var pick by mutableStateOf<SongStylePick?>(null)
 
-    /** The section a new groove is being started for ([SongGrooveStartHost]), from its New groove, or null. */
-    var startFrom by mutableStateOf<SongGroovePick?>(null)
+    /** The section a new style is being started for ([SongStyleStartHost]), from its New style, or null. */
+    var startFrom by mutableStateOf<SongStylePick?>(null)
 
-    /** The groove sheet open ([SongGrooveSheetHost]), from a row's Edit groove or a new groove started, or null. */
-    var grooveSheet by mutableStateOf<SongGrooveOpening?>(null)
+    /** The style sheet open ([SongStyleSheetHost]), from a row's Edit style or a new style started, or null. */
+    var styleSheet by mutableStateOf<SongStyleOpening?>(null)
 
     /**
-     * Where a groove is edited in place of its sheet, while there is room to show it beside the song (the song editor's
-     * Visual pane in a wide window): a row's Edit groove and a new groove started reach it rather than the groove sheet.
+     * Where a style is edited in place of its sheet, while there is room to show it beside the song (the song editor's
+     * Visual pane in a wide window): a row's Edit style and a new style started reach it rather than the style sheet.
      */
-    var inPlace by mutableStateOf<((SongGrooveOpening) -> Unit)?>(null)
+    var inPlace by mutableStateOf<((SongStyleOpening) -> Unit)?>(null)
 
     /**
-     * Opens the groove sheet as [opening] says, or hands it to the groove edited in place ([inPlace]), which plays on as it
+     * Opens the style sheet as [opening] says, or hands it to the style edited in place ([inPlace]), which plays on as it
      * was. Otherwise what plays (the Visual pane's transport, a click), which the sheet covers the controls of, is stopped.
      */
-    fun openGrooveSheet(opening: SongGrooveOpening) {
+    fun openStyleSheet(opening: SongStyleOpening) {
         inPlace?.let { edit ->
-            println(if (opening.start == null) "Song groove edited in place" else "Song groove made in place")
+            println(if (opening.start == null) "Song style edited in place" else "Song style made in place")
             return edit(opening)
         }
-        println(if (opening.start == null) "Song groove sheet opened" else "Song groove sheet opened on a new groove")
+        println(if (opening.start == null) "Song style sheet opened" else "Song style sheet opened on a new style")
         playback.stop(opening.pick.fileName)
         stopSound()
-        grooveSheet = opening
+        styleSheet = opening
     }
 
     /** What plays each composed page's backing from the loop's first bar, by its song's file name: what Space starts. */

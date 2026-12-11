@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
-import com.pandulapeter.campfire.data.repository.api.GrooveRepository
+import com.pandulapeter.campfire.data.repository.api.StyleRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
@@ -23,7 +23,7 @@ import org.koin.core.annotation.Factory
 internal class LoadScreenDataUseCaseImpl(
     private val setlistRepository: SetlistRepository,
     private val songRepository: SongRepository,
-    private val grooveRepository: GrooveRepository,
+    private val styleRepository: StyleRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
 ) : LoadScreenDataUseCase {
 
@@ -31,16 +31,16 @@ internal class LoadScreenDataUseCaseImpl(
      * Every source is loaded even if another one has already failed, so that one broken part of the screen does not
      * keep the rest of it empty: the repositories never throw for a failed read, each reports its own failure through
      * its `DataState`. They run side by side in the caller's own scope, so a caller that goes away takes the reads with
-     * it rather than leaving them running in a scope nothing ever cancels. The grooves are read with the songs, though
+     * it rather than leaving them running in a scope nothing ever cancels. The styles are read with the songs, though
      * no list screen shows them, since they are library files counted in the library's size, and a rescan that
-     * missed them would leave a groove added by hand uncounted until the next launch.
+     * missed them would leave a style added by hand uncounted until the next launch.
      */
     override suspend operator fun invoke(isRescan: Boolean) {
         coroutineScope {
             listOf(
                 async { if (isRescan) songRepository.rescan() else songRepository.loadSongsIfNeeded() },
                 async { if (isRescan) setlistRepository.rescan() else setlistRepository.loadSetlistsIfNeeded() },
-                async { if (isRescan) grooveRepository.rescan() else grooveRepository.loadGroovesIfNeeded() },
+                async { if (isRescan) styleRepository.rescan() else styleRepository.loadStylesIfNeeded() },
                 async { userPreferencesRepository.loadUserPreferencesIfNeeded() },
             ).awaitAll()
         }

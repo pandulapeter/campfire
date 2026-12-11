@@ -11,31 +11,31 @@ package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.domain.api.backing.GetBackingDraftUseCase
 import com.pandulapeter.campfire.domain.api.backing.SaveBackingDraftUseCase
-import com.pandulapeter.campfire.domain.api.grooves.DeleteGrooveUseCase
-import com.pandulapeter.campfire.domain.api.grooves.GetGrooveUseCase
-import com.pandulapeter.campfire.domain.api.grooves.GetGroovesUseCase
-import com.pandulapeter.campfire.domain.api.grooves.RenameGrooveUseCase
-import com.pandulapeter.campfire.domain.api.grooves.SaveGrooveUseCase
+import com.pandulapeter.campfire.domain.api.styles.DeleteStyleUseCase
+import com.pandulapeter.campfire.domain.api.styles.GetStyleUseCase
+import com.pandulapeter.campfire.domain.api.styles.GetStylesUseCase
+import com.pandulapeter.campfire.domain.api.styles.RenameStyleUseCase
+import com.pandulapeter.campfire.domain.api.styles.SaveStyleUseCase
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongFromTextUseCase
 import org.koin.core.annotation.Factory
 
 /**
- * The use cases [LibraryState] reads the library and its grooves with, those the Backing screen's draft and Edit
- * backing's working text are kept on the device with, and those its groove is saved into the library with and a library
- * groove renamed or deleted with (`BackingGrooves`), which the view model passes on as one.
+ * The use cases [LibraryState] reads the library and its styles with, those the Backing screen's draft and Edit
+ * backing's working text are kept on the device with, and those its style is saved into the library with and a library
+ * style renamed or deleted with (`BackingStyles`), which the view model passes on as one.
  */
 @Factory
 class LibraryUseCases(
     val getScreenData: GetScreenDataUseCase,
     val loadScreenData: LoadScreenDataUseCase,
-    val getGrooves: GetGroovesUseCase,
+    val getStyles: GetStylesUseCase,
     val getBackingDraft: GetBackingDraftUseCase,
     val saveBackingDraft: SaveBackingDraftUseCase,
-    val getGroove: GetGrooveUseCase,
-    val saveGroove: SaveGrooveUseCase,
-    val renameGroove: RenameGrooveUseCase,
-    val deleteGroove: DeleteGrooveUseCase,
+    val getStyle: GetStyleUseCase,
+    val saveStyle: SaveStyleUseCase,
+    val renameStyle: RenameStyleUseCase,
+    val deleteStyle: DeleteStyleUseCase,
     val createSongFromText: CreateSongFromTextUseCase,
 )

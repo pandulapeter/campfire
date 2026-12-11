@@ -31,23 +31,23 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove_choose
-import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
+import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_style_choose
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
 
 /**
  * What stands after a grid's heading, or a lyric section's sung over a grid ([LocalGridBacking]): play of the song's
  * backing from the heading's section, or stop where that section is the one heard, its mark also the wait for the first
- * bar (the count-in's beat), and on the editor's Visual pane the groove the section plays, which opens the song's grooves
- * for it ([GridBacking.onGrooveSelected]; song details only plays). Both are chips no taller than the heading they stand
+ * bar (the count-in's beat), and on the editor's Visual pane the style the section plays, which opens the song's styles
+ * for it ([GridBacking.onStyleSelected]; song details only plays). Both are chips no taller than the heading they stand
  * beside, so the section is as tall with them as without them and the song takes no page more; they come and go
  * travelling sideways.
  *
  * The chips are the same beside every heading: a card's title, a line of text alone, keeps room for them
  * ([backingChipHeight]) whether they are there or not.
  *
- * @param place What the heading plays ([headedBackingPlace]), the groove of a grid's first one named; null for a heading
+ * @param place What the heading plays ([headedBackingPlace]), the style of a grid's first one named; null for a heading
  *   of nothing played, which shows nothing.
  */
 @Composable
@@ -57,16 +57,16 @@ internal fun GridBackingControls(
     style: TextStyle,
 ) {
     val backing = LocalGridBacking.current
-    val groove = place?.let { backing?.grooveOf(it) }
+    val gridStyle = place?.let { backing?.styleOf(it) }
     AnimatedVisibility(
         modifier = modifier,
-        visible = backing != null && groove != null,
+        visible = backing != null && gridStyle != null,
         enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
         exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
     ) {
         // Kept while it leaves, so that it leaves as it was rather than as nothing.
         val shownBacking = remember { LastShown<GridBacking>() }.keep(backing) ?: return@AnimatedVisibility
-        val shownGroove = remember { LastShown<SongGridGroove>() }.keep(groove) ?: return@AnimatedVisibility
+        val shownStyle = remember { LastShown<SongGridStyle>() }.keep(gridStyle) ?: return@AnimatedVisibility
         val shownPlace = remember { LastShown<BackingPlace>() }.keep(place) ?: return@AnimatedVisibility
         Row(
             modifier = Modifier.padding(start = CHIP_GAP),
@@ -74,16 +74,16 @@ internal fun GridBackingControls(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BackingPlayChip(backing = shownBacking, place = shownPlace, style = style)
-            val onGrooveSelected = shownBacking.onGrooveSelected
+            val onStyleSelected = shownBacking.onStyleSelected
             AnimatedVisibility(
-                visible = onGrooveSelected != null && place != null,
+                visible = onStyleSelected != null && place != null,
                 enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
                 exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
             ) {
-                GrooveChip(
-                    groove = shownGroove,
+                StyleChip(
+                    gridStyle = shownStyle,
                     style = style,
-                    onClick = { onGrooveSelected?.invoke(shownPlace) },
+                    onClick = { onStyleSelected?.invoke(shownPlace) },
                 )
             }
         }
@@ -91,21 +91,21 @@ internal fun GridBackingControls(
 }
 
 /**
- * The groove a grid's section plays, by name ("Automatic" where neither it nor the song names one that plays), drawn
+ * The style a grid's section plays, by name ("Automatic" where neither it nor the song names one that plays), drawn
  * alike whether the section names it or plays the song's.
  */
 @Composable
-private fun GrooveChip(
-    groove: SongGridGroove,
+private fun StyleChip(
+    gridStyle: SongGridStyle,
     style: TextStyle,
     onClick: () -> Unit,
 ) {
-    val name = groove.name ?: stringResource(Res.string.backing_groove_automatic)
-    GrooveNameChip(
+    val name = gridStyle.name ?: stringResource(Res.string.backing_style_automatic)
+    StyleNameChip(
         name = name,
         style = style,
-        description = textResource(Res.string.song_details_backing_groove, name),
-        clickLabel = stringResource(Res.string.song_details_backing_groove_choose),
+        description = textResource(Res.string.song_details_backing_style, name),
+        clickLabel = stringResource(Res.string.song_details_backing_style_choose),
         onClick = onClick,
     )
 }
@@ -117,7 +117,7 @@ private fun GrooveChip(
 @Composable
 internal fun backingChipHeight(style: TextStyle): Dp = lineHeightOf(style) + BACKING_CHIP_VERTICAL_PADDING * 2
 
-/** The height of a line of [style], which the play mark is drawn at so that its chip is as tall as the groove's. */
+/** The height of a line of [style], which the play mark is drawn at so that its chip is as tall as the style's. */
 @Composable
 internal fun lineHeightOf(style: TextStyle): Dp = with(LocalDensity.current) {
     (if (style.lineHeight != TextUnit.Unspecified) style.lineHeight else style.fontSize * LINE_HEIGHT_FALLBACK).toDp()

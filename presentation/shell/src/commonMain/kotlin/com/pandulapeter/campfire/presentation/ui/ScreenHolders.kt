@@ -73,7 +73,7 @@ internal fun CampfireViewModel.metronomeHolders() = MetronomeHolders(
 
 /** The holders the Backing screen takes. */
 internal fun CampfireViewModel.backingHolders() = BackingHolders(
-    backingGrooves = backingGrooves,
+    backingStyles = backingStyles,
     dialogHost = dialogHost,
     metronomeController = metronomeController,
     navigator = navigator,
@@ -134,7 +134,7 @@ internal fun CampfireViewModel.settingsHolders() = SettingsHolders(
 
 /** The holders the song editor takes. */
 internal fun CampfireViewModel.songEditorHolders() = SongEditorHolders(
-    backingGrooves = backingGrooves,
+    backingStyles = backingStyles,
     dialogHost = dialogHost,
     editorSession = editorSession,
     metronomeController = metronomeController,
@@ -191,7 +191,7 @@ internal fun CampfireViewModel.songDetailsHolders() = SongDetailsHolders(
     songTextStore = songTextStore,
     userPreferences = userPreferences,
     openTunerSheet = this::openTunerSheet,
-    backingGrooves = backingGrooves,
+    backingStyles = backingStyles,
 )
 
 /** The holders the export screen takes. */

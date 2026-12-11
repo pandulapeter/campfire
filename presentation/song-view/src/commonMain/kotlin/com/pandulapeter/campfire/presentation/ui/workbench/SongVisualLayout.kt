@@ -39,7 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
- * A song's Visual page: the song's [page], whose [head] (its grooves; told whether it is the panel's) scrolls at its top,
+ * A song's Visual page: the song's [page], whose [head] (its styles; told whether it is the panel's) scrolls at its top,
  * right under the editor's control row, nothing pinned over it, and where [isBackingShown] the page's bottom given
  * [BACKING_PLAY_FAB_ROOM] more, for the editor's play and stop ([BackingPlayFab]) at the bottom end of the song's own
  * column ([songColumnEndRoom]), and there [playNote], what is said beside that button. In a wide window

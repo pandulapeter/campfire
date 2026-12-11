@@ -80,7 +80,7 @@ internal class OpenedLyricSheets {
  * The [OpenedLyricSheets] of a draft moved [draftMoves] times from outside the pane (`BackingSession.moves`: an undo or a
  * redo of the editor's field, a sync the editor followed, typing on Text), closed at every move after the first count
  * seen, which may have moved what they name by its line or block, so that a pick never lands on another chord or part.
- * Whatever the pane writes itself (a groove picked in a part's sheet, a section added, a line typed) is no move and
+ * Whatever the pane writes itself (a style picked in a part's sheet, a section added, a line typed) is no move and
  * closes nothing.
  */
 @Composable

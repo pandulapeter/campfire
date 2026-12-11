@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -21,11 +21,11 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * What the Backing screen uses of the view model, which the shell hands it so that no file of the screen takes the view
  * model itself. The draft and the backing player are the metronome controller's, since a backing is a layer of the
- * click's engine; the grooves it is saved as and picked from are [backingGrooves]'.
+ * click's engine; the styles it is saved as and picked from are [backingStyles]'.
  */
 @Immutable
 data class BackingHolders(
-    val backingGrooves: BackingGrooves,
+    val backingStyles: BackingStyles,
     val dialogHost: DialogHost,
     val metronomeController: MetronomeController,
     val navigator: Navigator,

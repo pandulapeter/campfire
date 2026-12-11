@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * @param sung The [com.pandulapeter.campfire.chordpro.model.SungOver.ordinal] of the section sung over [grid], or null for
  *   a grid played where it is written. With [PlayableGrid.environment] it names the play, so a grid played twice lights
  *   only where it is heard.
- * @param groove The groove the section's groove line names, or null where it names none or [sung] is null.
+ * @param style The style the section's style line names, or null where it names none or [sung] is null.
  * @param times How many passes of [grid] ([PlayableGrid.pass]) play here in a row ([ChordProPlays.timesOf]), 1 for a grid
  *   at its place, which plays as written, every pass of it.
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
 public data class SongPlay(
     val grid: PlayableGrid,
     val sung: Int?,
-    val groove: String?,
+    val styleName: String?,
     val times: Int = 1,
     val tempo: String? = grid.tempo,
 ) {
@@ -66,7 +66,7 @@ public object ChordProPlays {
             val sungOver = section?.sungOver ?: return
             finder.of(sungOver)?.let {
                 val times = timesOf(sungOver, it, sungLines[sungOver.ordinal].orEmpty())
-                plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove, times = times, tempo = tempo)
+                plays += SongPlay(grid = it, sung = sungOver.ordinal, styleName = sungOver.styleName, times = times, tempo = tempo)
             }
         }
         // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
@@ -76,7 +76,7 @@ public object ChordProPlays {
                     if (!block.isContinuation) sung(block)
                     block.lines.forEach { line ->
                         if (line is ChordProLine.Grid && seen.add(line.environment)) {
-                            finder.byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(grid = it, sung = null, groove = null) }
+                            finder.byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(grid = it, sung = null, styleName = null) }
                         }
                     }
                 }

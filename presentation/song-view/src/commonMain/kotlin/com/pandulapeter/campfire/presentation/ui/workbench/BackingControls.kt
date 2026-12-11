@@ -66,7 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
  * what the list screens have there: a floating pill of Undo, Redo, the click under the backing, and the screen's menu
  * ([menu], a three-dot button: saving, Start over, and the Preferences) on the search pill's spot, and play and stop on
  * the New button's, as the Metronome tab's. A tab swap carries both over, so neither moves for what
- * stands before them. The style and the time signature head the groove instead ([BackingSettingsRow]).
+ * stands before them. The style and the time signature head the style instead ([BackingSettingsRow]).
  *
  * @param isClickSounding Whether the clicks sound under the backing, or will under the next one while none plays: the
  *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.

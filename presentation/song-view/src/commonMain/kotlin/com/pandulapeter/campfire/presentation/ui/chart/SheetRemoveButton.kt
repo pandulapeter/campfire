@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.components.RemoveButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 
 /**
- * The Remove of a groovebox sheet's or panel's header (a track, a bar, a section, a chord, a groove): the app's trash
+ * The Remove of a groovebox sheet's or panel's header (a track, a bar, a section, a chord, a style): the app's trash
  * [RemoveButton], since these sheets have no Save for it to stand beside and an undoable removal is no action to draw the
  * eye. Pressed once: a sheet stays tappable while it slides out, and Ctrl / Cmd + S, which presses a sheet's Save, never
  * presses it.

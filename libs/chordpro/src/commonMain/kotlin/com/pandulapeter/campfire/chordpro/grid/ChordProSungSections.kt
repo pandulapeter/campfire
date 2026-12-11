@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingEdit
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
-import com.pandulapeter.campfire.chordpro.backing.GrooveLines
+import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
@@ -25,10 +25,10 @@ import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
 import com.pandulapeter.campfire.chordpro.syntax.SongReading
 
 /**
- * A text's lyric sections, the `{x_campfire_over}` each is sung over, and the `{x_campfire_groove}` each plays it in,
+ * A text's lyric sections, the `{x_campfire_over}` each is sung over, and the `{x_campfire_style}` each plays it in,
  * read and edited. A directive belongs to the section it stands in, else to the next one opened, so a section's own is
- * written as its first line (after its `{start_of_…}`), or as the line heading an unnamed paragraph; a groove line goes
- * directly after the section's `{x_campfire_over}`, where a groove line still heads a paragraph, else as its first line.
+ * written as its first line (after its `{start_of_…}`), or as the line heading an unnamed paragraph; a style line goes
+ * directly after the section's `{x_campfire_over}`, where a style line still heads a paragraph, else as its first line.
  * Every edit keeps every line it does not touch.
  */
 public object ChordProSungSections {
@@ -111,14 +111,14 @@ public object ChordProSungSections {
     }
 
     /**
-     * [text] with the section [section] ([LyricSection.section]) sung over the grid named [name] in [groove] (none where
+     * [text] with the section [section] ([LyricSection.section]) sung over the grid named [name] in [styleName] (none where
      * null or blank), played [times] passes (1 to 16; none written where null, as many as its chords take): its directive
      * rewritten where it stands, every other attribute kept, else written as its first line or heading its paragraph, and
-     * its groove line written as [withSectionGroove] writes one; or with no directive and no groove line where [name] is
+     * its style line written as [withSectionStyle] writes one; or with no directive and no style line where [name] is
      * null or blank, which a hidden grid's label may then bind ([withoutBacking] keeps it from that). A second directive of
      * the section goes.
      */
-    public fun withSungOver(text: String, section: Int, name: String?, groove: String?, times: Int?): String {
+    public fun withSungOver(text: String, section: Int, name: String?, styleName: String?, times: Int?): String {
         val group = Reading(text).groups.getOrNull(section) ?: return text
         val wanted = ChordProDirectiveValues.name(name)
         val lines = ChordProLineScanner.read(text).associateBy { it.index }
@@ -126,7 +126,7 @@ public object ChordProSungSections {
         val kept = group.directiveLine.takeIf { wanted != null }
         group.directiveLines.filter { it != kept }.forEach { index -> lines[index]?.let { edit.replace(it, newLine = null) } }
         if (wanted == null) {
-            group.grooveLines.forEach { index -> lines[index]?.let { edit.replace(it, newLine = null) } }
+            group.styleLines.forEach { index -> lines[index]?.let { edit.replace(it, newLine = null) } }
             return edit.applyTo(text)
         }
         val line = kept?.let(lines::get)
@@ -135,31 +135,31 @@ public object ChordProSungSections {
         } else {
             SungOverDirectives.lineOf(wanted, times, line.directive?.value).takeIf { it != line.raw.trim() }?.also { edit.replace(line, it) }
         }
-        val newGroove = writeGroove(edit, group, lines, groove, overLine = line)
-        if (line == null) edit.insert(group.insertAt, listOfNotNull(over, newGroove))
+        val newStyle = writeStyle(edit, group, lines, styleName, overLine = line)
+        if (line == null) edit.insert(group.insertAt, listOfNotNull(over, newStyle))
         return edit.applyTo(text)
     }
 
     /**
-     * Writes into [edit] the section [group] (its [lines] by index) playing [groove], or its grid's where that is null or
-     * blank: its first groove line naming something (else its first) rewritten where it stands and every other one taken
+     * Writes into [edit] the section [group] (its [lines] by index) playing [styleName], or its grid's where that is null or
+     * blank: its first style line naming something (else its first) rewritten where it stands and every other one taken
      * out, or a new one written directly after [overLine]. Where the section has neither, the new line is given back for
      * the caller to place.
      */
-    private fun writeGroove(
+    private fun writeStyle(
         edit: BackingEdit,
         group: SectionGroup,
         lines: Map<Int, ChordProLineScanner.ScannedLine>,
-        groove: String?,
+        styleName: String?,
         overLine: ChordProLineScanner.ScannedLine?,
     ): String? {
-        val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        val written = group.grooveLines.mapNotNull(lines::get)
-        val kept = wanted?.let { written.firstOrNull { GrooveLines.nameOn(it) != null } ?: written.firstOrNull() }
+        val wanted = styleName?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
+        val written = group.styleLines.mapNotNull(lines::get)
+        val kept = wanted?.let { written.firstOrNull { StyleLines.nameOn(it) != null } ?: written.firstOrNull() }
         written.filter { it != kept }.forEach { edit.replace(it, newLine = null) }
-        val newLine = wanted?.let(GrooveLines::lineOf) ?: return null
+        val newLine = wanted?.let(StyleLines::lineOf) ?: return null
         when {
-            kept != null -> if (GrooveLines.nameOn(kept) != wanted) edit.replace(kept, kept.raw.takeWhile { it.isWhitespace() } + newLine)
+            kept != null -> if (StyleLines.nameOn(kept) != wanted) edit.replace(kept, kept.raw.takeWhile { it.isWhitespace() } + newLine)
             overLine != null -> edit.insert(overLine.index + overLine.writtenLines.size, listOf(newLine))
             else -> return newLine
         }
@@ -167,18 +167,18 @@ public object ChordProSungSections {
     }
 
     /**
-     * [text] with the section [section] ([LyricSection.section]) playing [groove] over its grid, or its grid's where that is
-     * null or blank ([writeGroove]), its `{x_campfire_over}` as it was: a section a hidden grid's label binds stays bound,
-     * as a groove line is no directive of it. A section with no `{x_campfire_over}` gets a new groove line as its first
-     * line; a paragraph, which has no line of its own to write it after, after its first line, since a groove line
+     * [text] with the section [section] ([LyricSection.section]) playing [styleName] over its grid, or its grid's where that is
+     * null or blank ([writeStyle]), its `{x_campfire_over}` as it was: a section a hidden grid's label binds stays bound,
+     * as a style line is no directive of it. A section with no `{x_campfire_over}` gets a new style line as its first
+     * line; a paragraph, which has no line of its own to write it after, after its first line, since a style line
      * heading it with no `{x_campfire_over}` would be the song's.
      */
-    private fun withSectionGroove(text: String, section: Int, groove: String?): String {
+    private fun withSectionStyle(text: String, section: Int, styleName: String?): String {
         val group = Reading(text).groups.getOrNull(section) ?: return text
         val lines = ChordProLineScanner.read(text).associateBy { it.index }
         val edit = BackingEdit()
         val overLine = (group.directiveLine ?: group.directiveLines.firstOrNull())?.let(lines::get)
-        writeGroove(edit, group, lines, groove, overLine)?.let { newLine ->
+        writeStyle(edit, group, lines, styleName, overLine)?.let { newLine ->
             val at = if (group.isParagraph) lines[group.startLine]?.let { it.index + it.writtenLines.size } else null
             edit.insert(at ?: group.insertAt, listOf(newLine))
         }
@@ -192,23 +192,23 @@ public object ChordProSungSections {
      * (`{x_campfire_over: none}`, [SungOverDirectives.NONE]), its first readable one rewritten where it stands.
      */
     public fun withoutBacking(text: String, section: Int): String {
-        val removed = withSungOver(text, section, name = null, groove = null, times = null)
+        val removed = withSungOver(text, section, name = null, styleName = null, times = null)
         val isBound = Reading(removed).groups.getOrNull(section)?.sungOver?.isImplicit == true
-        return if (isBound) withSungOver(text, section, SungOverDirectives.NONE, groove = null, times = null) else removed
+        return if (isBound) withSungOver(text, section, SungOverDirectives.NONE, styleName = null, times = null) else removed
     }
 
     /**
      * [text] with the section whose directive is [ordinal] ([com.pandulapeter.campfire.chordpro.model.SungOver.ordinal])
-     * sung in [groove], or in its grid's where that is null or blank: its groove line written or taken out
-     * ([withSectionGroove]), its `{x_campfire_over}` as it was. Unchanged where no section has that ordinal.
+     * sung in [styleName], or in its grid's where that is null or blank: its style line written or taken out
+     * ([withSectionStyle]), its `{x_campfire_over}` as it was. Unchanged where no section has that ordinal.
      */
-    public fun withSungGroove(text: String, ordinal: Int, groove: String?): String {
+    public fun withSungStyle(text: String, ordinal: Int, styleName: String?): String {
         val reading = Reading(text)
         val index = reading.groups.indexOfFirst { it.sungOver?.ordinal == ordinal }.takeIf { it >= 0 } ?: return text
         val sungOver = reading.groups[index].sungOver ?: return text
-        val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        if (sungOver.groove == wanted) return text
-        return withSectionGroove(text, index, wanted)
+        val wanted = styleName?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
+        if (sungOver.styleName == wanted) return text
+        return withSectionStyle(text, index, wanted)
     }
 
     /**
@@ -221,7 +221,7 @@ public object ChordProSungSections {
         val index = reading.groups.indexOfFirst { it.sungOver?.ordinal == ordinal }.takeIf { it >= 0 } ?: return text
         val sungOver = reading.groups[index].sungOver ?: return text
         if (sungOver.times == SungOverDirectives.timesOf(times)) return text
-        return withSungOver(text, index, sungOver.name, sungOver.groove, times)
+        return withSungOver(text, index, sungOver.name, sungOver.styleName, times)
     }
 
     /**
@@ -243,10 +243,10 @@ public object ChordProSungSections {
     public fun isReservedName(name: String?): Boolean = SungOverDirectives.isReserved(name)
 
     /**
-     * The groove every lyric section of [text] names in its own groove line, in order, each once: grooves a section plays,
-     * which a groove nothing plays any longer is not.
+     * The style every lyric section of [text] names in its own style line, in order, each once: styles a section plays,
+     * which a style nothing plays any longer is not.
      */
-    public fun groovesOf(text: String): List<String> = ChordProParser.readAsWritten(text).groups.mapNotNull { it.groove }.distinct()
+    public fun stylesOf(text: String): List<String> = ChordProParser.readAsWritten(text).groups.mapNotNull { it.styleName }.distinct()
 
     /**
      * [edited], what an edit of the grid [environment] made of [text], with every section that was sung over that grid
@@ -260,12 +260,12 @@ public object ChordProSungSections {
             before.groups[index].sungOver?.takeUnless { it.isImplicit }?.let { before.finder.named(it.name)?.environment } == environment
         }
         if (following.isEmpty()) return edited
-        if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, groove = null, times = null) }
+        if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, styleName = null, times = null) }
         val after = Reading(edited)
         val name = after.finder.names[environment] ?: return edited
         return following.fold(edited) { written, index ->
             val sungOver = after.groups.getOrNull(index)?.sungOver ?: return@fold written
-            if (SungOverDirectives.matches(sungOver.name, name)) written else withSungOver(written, index, name, sungOver.groove, sungOver.times)
+            if (SungOverDirectives.matches(sungOver.name, name)) written else withSungOver(written, index, name, sungOver.styleName, sungOver.times)
         }
     }
 

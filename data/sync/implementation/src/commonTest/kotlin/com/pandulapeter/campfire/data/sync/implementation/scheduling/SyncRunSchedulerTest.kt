@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.data.sync.implementation.preferencesDocument
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.FakeUserPreferencesRepository
 import com.pandulapeter.campfire.data.sync.implementation.NoSetlistComparison
-import com.pandulapeter.campfire.data.sync.implementation.RecordingGrooveRepository
+import com.pandulapeter.campfire.data.sync.implementation.RecordingStyleRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingImageRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingSetlistRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingSongRepository
@@ -449,7 +449,7 @@ class SyncRunSchedulerTest {
             folderDocument = folderDocument,
             steps = steps,
             indexStore = SyncIndexStore(FakeSyncIndexLocalSource(index = index, onSaveIndex = runs::onSaveIndex), environment),
-            libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingGrooveRepository(), RecordingImageRepository()), environment),
+            libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingStyleRepository(), RecordingImageRepository()), environment),
             stateHolder = stateHolder,
             environment = environment,
         )

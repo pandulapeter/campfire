@@ -18,60 +18,60 @@ import kotlin.test.assertTrue
 class ChordProCaretSectionsTest {
 
     @Test
-    fun `the song’s groove line is added to the header with the caret in its value`() {
-        val written = ChordProCaretSections.songGrooveNamed("{title: Song}\n\n{start_of_verse}\nWords\n{end_of_verse}\n")
-        assertEquals("{title: Song}\n{x_campfire_groove: }\n\n{start_of_verse}\nWords\n{end_of_verse}\n", written.text)
+    fun `the song’s style line is added to the header with the caret in its value`() {
+        val written = ChordProCaretSections.songStyleNamed("{title: Song}\n\n{start_of_verse}\nWords\n{end_of_verse}\n")
+        assertEquals("{title: Song}\n{x_campfire_style: }\n\n{start_of_verse}\nWords\n{end_of_verse}\n", written.text)
         assertEquals(written.text.indexOf(": }") + 2, written.selectionStart)
     }
 
     @Test
-    fun `the song’s groove line is added before an over line in the header - whose section it would head`() {
-        val written = ChordProCaretSections.songGrooveNamed("{title: T}\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words")
-        assertEquals("{title: T}\n{x_campfire_groove: }\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words", written.text)
+    fun `the song’s style line is added before an over line in the header - whose section it would head`() {
+        val written = ChordProCaretSections.songStyleNamed("{title: T}\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words")
+        assertEquals("{title: T}\n{x_campfire_style: }\n{x_campfire_over: Intro}\n{key: G}\n\n[G]Words", written.text)
         assertEquals(written.text.indexOf(": }") + 2, written.selectionStart)
     }
 
     @Test
-    fun `the song’s own groove line has its value selected - never a section’s`() {
-        val text = "{title: Song}\n{x_campfire_groove: folk}\n\n{start_of_verse}\n{x_campfire_groove: funk}\nWords\n{end_of_verse}\n"
-        val written = ChordProCaretSections.songGrooveNamed(text)
+    fun `the song’s own style line has its value selected - never a section’s`() {
+        val text = "{title: Song}\n{x_campfire_style: folk}\n\n{start_of_verse}\n{x_campfire_style: funk}\nWords\n{end_of_verse}\n"
+        val written = ChordProCaretSections.songStyleNamed(text)
         assertEquals(text, written.text)
         assertEquals("folk", text.substring(written.selectionStart, written.selectionEnd))
-        val sectionOnly = text.replace("{x_campfire_groove: folk}\n", "")
-        assertEquals(text.replace("folk", ""), ChordProCaretSections.songGrooveNamed(sectionOnly).text)
+        val sectionOnly = text.replace("{x_campfire_style: folk}\n", "")
+        assertEquals(text.replace("folk", ""), ChordProCaretSections.songStyleNamed(sectionOnly).text)
     }
 
     @Test
-    fun `a grid’s groove line goes first after its start line - and is selected once there`() {
+    fun `a grid’s style line goes first after its start line - and is selected once there`() {
         val text = "{start_of_grid: Intro}\n{x_campfire_hidden}\n| G |\n{end_of_grid}\n"
-        val written = ChordProCaretSections.grooveNamed(text, text.indexOf("G |"))!!
-        assertEquals("{start_of_grid: Intro}\n{x_campfire_groove: }\n{x_campfire_hidden}\n| G |\n{end_of_grid}\n", written.text)
+        val written = ChordProCaretSections.styleNamed(text, text.indexOf("G |"))!!
+        assertEquals("{start_of_grid: Intro}\n{x_campfire_style: }\n{x_campfire_hidden}\n| G |\n{end_of_grid}\n", written.text)
         assertEquals(written.text.indexOf(": }") + 2, written.selectionStart)
         val named = written.text.replace(": }", ": folk}")
-        val selected = ChordProCaretSections.grooveNamed(named, named.indexOf("{end_of_grid}"))!!
+        val selected = ChordProCaretSections.styleNamed(named, named.indexOf("{end_of_grid}"))!!
         assertEquals(named, selected.text)
         assertEquals("folk", named.substring(selected.selectionStart, selected.selectionEnd))
-        assertEquals(ChordProCaretSections.GrooveScope.GRID, ChordProCaretSections.grooveScopeOf(named, 1))
+        assertEquals(ChordProCaretSections.StyleScope.GRID, ChordProCaretSections.styleScopeOf(named, 1))
     }
 
     @Test
-    fun `a lyric section’s groove line goes after its sung over line - else first in it`() {
+    fun `a lyric section’s style line goes after its sung over line - else first in it`() {
         val over = "{start_of_verse}\n{x_campfire_over: Intro}\nOne\n{end_of_verse}\n"
         assertEquals(
-            "{start_of_verse}\n{x_campfire_over: Intro}\n{x_campfire_groove: }\nOne\n{end_of_verse}\n",
-            ChordProCaretSections.grooveNamed(over, over.indexOf("One"))!!.text,
+            "{start_of_verse}\n{x_campfire_over: Intro}\n{x_campfire_style: }\nOne\n{end_of_verse}\n",
+            ChordProCaretSections.styleNamed(over, over.indexOf("One"))!!.text,
         )
         val bare = "{start_of_verse}\nOne\n{end_of_verse}\n"
-        val written = ChordProCaretSections.grooveNamed(bare, bare.indexOf("One"))!!.text
-        assertEquals("{start_of_verse}\n{x_campfire_groove: }\nOne\n{end_of_verse}\n", written)
-        assertEquals(ChordProCaretSections.GrooveScope.SECTION, ChordProCaretSections.grooveScopeOf(written, 1))
-        assertEquals(ChordProCaretSections.GrooveScope.SONG, ChordProCaretSections.grooveScopeOf("{x_campfire_groove: folk}\n$bare", 0))
-        assertNull(ChordProCaretSections.grooveScopeOf(bare, 1))
+        val written = ChordProCaretSections.styleNamed(bare, bare.indexOf("One"))!!.text
+        assertEquals("{start_of_verse}\n{x_campfire_style: }\nOne\n{end_of_verse}\n", written)
+        assertEquals(ChordProCaretSections.StyleScope.SECTION, ChordProCaretSections.styleScopeOf(written, 1))
+        assertEquals(ChordProCaretSections.StyleScope.SONG, ChordProCaretSections.styleScopeOf("{x_campfire_style: folk}\n$bare", 0))
+        assertNull(ChordProCaretSections.styleScopeOf(bare, 1))
     }
 
     @Test
-    fun `no groove line is written outside a grid or a lyric section`() {
-        assertNull(ChordProCaretSections.grooveNamed("{title: Song}\n", 0))
+    fun `no style line is written outside a grid or a lyric section`() {
+        assertNull(ChordProCaretSections.styleNamed("{title: Song}\n", 0))
     }
 
     @Test
@@ -120,9 +120,9 @@ class ChordProCaretSectionsTest {
     }
 
     @Test
-    fun `a groove’s meter is the one in force where it plays`() {
-        val text = "{time: 3/4}\n{x_campfire_groove: waltz}\n{start_of_grid: A}\n{x_campfire_groove: a}\n| G |\n{end_of_grid}\n{time: 6/8}\n" +
-            "{start_of_grid: B}\n{x_campfire_groove: b}\n| C |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: label=\"B\"}\n{x_campfire_groove: }\nWords\n{end_of_verse}\n"
+    fun `a style’s meter is the one in force where it plays`() {
+        val text = "{time: 3/4}\n{x_campfire_style: waltz}\n{start_of_grid: A}\n{x_campfire_style: a}\n| G |\n{end_of_grid}\n{time: 6/8}\n" +
+            "{start_of_grid: B}\n{x_campfire_style: b}\n| C |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: label=\"B\"}\n{x_campfire_style: }\nWords\n{end_of_verse}\n"
         assertEquals(3 to 4, ChordProCaretSections.meterAt(text, text.indexOf("waltz")))
         assertEquals(3 to 4, ChordProCaretSections.meterAt(text, text.indexOf(": a}")))
         assertEquals(6 to 8, ChordProCaretSections.meterAt(text, text.indexOf(": b}")))

@@ -25,23 +25,23 @@ class ArchiveEntryPolicyTest {
 
     @Test
     fun `every text folder of the library is read with the text limit`() {
-        listOf("songs/a.cho", "setlists/a.setlist.json", "grooves/folk_strum.groove").forEach { name ->
+        listOf("songs/a.cho", "setlists/a.setlist.json", "styles/folk_strum.style").forEach { name ->
             assertEquals(EntryPolicy.Read(ImportLimits.MAX_TEXT_FILE_SIZE), ArchiveEntryPolicy.limitOf(name, declaredSize = 100), name)
         }
     }
 
     @Test
-    fun `a groove is known by its name and never taken for a text read for its bytes`() {
-        val groove = ArchiveEntryPolicy.importedFileOf("grooves/folk_strum.groove", "{x_campfire_start_of_groove: label=\"Folk strum\"}\n".encodeToByteArray())
+    fun `a style is known by its name and never taken for a text read for its bytes`() {
+        val style = ArchiveEntryPolicy.importedFileOf("styles/folk_strum.style", "{x_campfire_start_of_style: label=\"Folk strum\"}\n".encodeToByteArray())
 
-        assertEquals("folk_strum.groove", groove.name)
-        assertFalse(groove.isPlainTextByContent)
-        assertNull(ArchiveEntryPolicy.foreignSongs(groove))
+        assertEquals("folk_strum.style", style.name)
+        assertFalse(style.isPlainTextByContent)
+        assertNull(ArchiveEntryPolicy.foreignSongs(style))
     }
 
     @Test
     fun `the files the archiving tool wrote for itself are still skipped`() {
-        assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf("grooves/._folk_strum.groove", declaredSize = 100))
-        assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf(".Trash/folk_strum.groove", declaredSize = 100))
+        assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf("styles/._folk_strum.style", declaredSize = 100))
+        assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf(".Trash/folk_strum.style", declaredSize = 100))
     }
 }

@@ -29,24 +29,24 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.writeKeepingSel
 internal fun SyncAreasWithDraft(editing: BackingTextEditing, draft: String, onTyped: (String) -> Unit) {
     val latestDraft = rememberUpdatedState(draft)
     val latestOnTyped = rememberUpdatedState(onTyped)
-    // The fields as last written from the draft, which no typing of the player's made: a draft whose grooves a hand
-    // scattered splits into fields whose join puts the grooves back at the top, which only typing is to write.
+    // The fields as last written from the draft, which no typing of the player's made: a draft whose styles a hand
+    // scattered splits into fields whose join puts the styles back at the top, which only typing is to write.
     val written = remember(editing) { arrayOf<Pair<String, String>?>(fieldsOf(editing)) }
     LaunchedEffect(editing, draft) {
-        val (groove, chart) = fieldsOf(editing)
-        if (BackingDraftAreas.join(groove, chart) == draft) return@LaunchedEffect
+        val (style, chart) = fieldsOf(editing)
+        if (BackingDraftAreas.join(style, chart) == draft) return@LaunchedEffect
         val areas = BackingDraftAreas.split(draft)
-        written[0] = areas.groove to areas.chart
+        written[0] = areas.style to areas.chart
         // Both in one snapshot, so that the fields are never seen half written, the one new and the other old, which
         // would read as typing.
         Snapshot.withMutableSnapshot {
-            if (groove != areas.groove) editing.groove.textFieldState.writeKeepingSelection(areas.groove)
+            if (style != areas.style) editing.style.textFieldState.writeKeepingSelection(areas.style)
             if (chart != areas.chart) editing.chart.textFieldState.writeKeepingSelection(areas.chart)
         }
     }
     LaunchedEffect(editing) {
         snapshotFlow { fieldsOf(editing) }.collect { fields ->
-            editing.groove.textFieldState.undoState.clearHistory()
+            editing.style.textFieldState.undoState.clearHistory()
             editing.chart.textFieldState.undoState.clearHistory()
             if (fields == written[0]) return@collect
             written[0] = null
@@ -56,4 +56,4 @@ internal fun SyncAreasWithDraft(editing: BackingTextEditing, draft: String, onTy
     }
 }
 
-private fun fieldsOf(editing: BackingTextEditing) = editing.groove.textFieldState.text.toString() to editing.chart.textFieldState.text.toString()
+private fun fieldsOf(editing: BackingTextEditing) = editing.style.textFieldState.text.toString() to editing.chart.textFieldState.text.toString()

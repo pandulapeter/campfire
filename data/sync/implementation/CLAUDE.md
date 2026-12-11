@@ -22,14 +22,14 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
   what names it holds, a size limit, and a role. `DOCUMENT`s are counted by the deletion guard, each collection on its
   own too, and kept both in a conflict; `CONTENT_FILE`s are named by their content, hashed by size, never a conflict,
   kept while a document names them, and restored from the folder's history. → `LibraryCollections` (`songs`, `setlists`,
-  `grooves`, `files`).
+  `styles`, `files`).
 - **References** (`run/SyncReferences`, by collection): which content files a document names; a collection in the map
   is a referencing one, whose unreadable or oversized document holds back every content file deletion.
   **Conflict policies** (`run/ConflictPolicy`, by collection): parts a conflict may ignore. → `LibrarySyncRules` (songs
   through `libraryFilesNamedBy`, setlists' day through `SetlistComparison`).
 - **Library observer** (`scheduling/SyncLibraryObserver`): what re-reading the files means for the app, and what it
   holds off for a whole run (`duringRun`: Campfire's pruning of pictures, which would judge pictures downloaded before
-  their songs); the throttle stays `SyncLibraryRefresher`'s. → `LibrarySyncObserver` (the song, setlist, groove, and
+  their songs); the throttle stays `SyncLibraryRefresher`'s. → `LibrarySyncObserver` (the song, setlist, style, and
   image repositories).
 - **Run steps** (`scheduling/SyncRunStep` in `SyncRunSteps`): what the app keeps in the folder beside the library, run
   in order after the files inside the run lock, failures reported by id in `SyncSummary.failedSteps`, forgotten with

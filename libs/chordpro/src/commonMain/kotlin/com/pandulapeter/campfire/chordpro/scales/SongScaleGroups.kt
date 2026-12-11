@@ -179,7 +179,7 @@ public object SongScaleGroups {
     /**
      * The fit of a part that plays one chord, on its root: what the chord's sheet offers, its quality's textbook scales
      * first ([ChordScaleChoices]), so a `Dm7` vamp is Dorian before the minor key, as every player names it, and an
-     * `E9` groove Mixolydian. A key in force says otherwise and is read before this.
+     * `E9` style Mixolydian. A key in force says otherwise and is read before this.
      */
     private fun oneChordFitOf(harmony: Harmony): Fit? {
         val chord = harmony.chords.distinct().singleOrNull() ?: return null

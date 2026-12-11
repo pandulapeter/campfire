@@ -415,10 +415,10 @@ class ChordProGridSectionsTest {
     }
 
     @Test
-    fun `a section’s groove and hiding lines stay after its start line through every edit`() {
-        val own = listOf("{x_campfire_groove: Funk}", "{x_campfire_hidden}")
+    fun `a section’s style and hiding lines stay after its start line through every edit`() {
+        val own = listOf("{x_campfire_style: Funk}", "{x_campfire_hidden}")
         val text = text("{start_of_grid: Verse}", "| G |", "{end_of_grid}", "", "{start_of_grid: Chorus}", *own.toTypedArray(), "| D |", "{end_of_grid}")
-        fun ownOf(edited: String, environment: Int) = ChordProGridSections.sectionsOf(edited)[environment].let { it.groove to it.isHidden }
+        fun ownOf(edited: String, environment: Int) = ChordProGridSections.sectionsOf(edited)[environment].let { it.styleName to it.isHidden }
         listOf(
             ChordProGridSections.withLabel(text, 1, "Refrain"),
             ChordProGridSections.withLabel(text, 1, null),

@@ -24,7 +24,7 @@ class EditorCaretContextTest {
     private fun contextOf(marked: String, isBackingShown: Boolean = true, notation: ChordNotation = ChordNotation.STANDARD) =
         editorCaretContextOf(marked.replace("¦", ""), marked.indexOf('¦'), isBackingShown, notation)
 
-    private val groove = "{x_campfire_start_of_groove: label=\"Folk\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n{x_campfire_track: guitar: x x x}\n"
+    private val styleText = "{x_campfire_start_of_style: label=\"Folk\" time=\"3/4\"}\n{x_campfire_track: kick: x . .}\n{x_campfire_track: guitar: x x x}\n"
 
     @Test
     fun `lyrics and an empty song give the content row`() {
@@ -38,15 +38,15 @@ class EditorCaretContextTest {
     }
 
     @Test
-    fun `the song’s groove value lists its own grooves in the meter of the song`() {
-        val context = contextOf("{time: 3/4}\n{x_campfire_groove: F¦}\n$groove")
-        assertEquals(EditorCaretContext.GrooveName(listOf("Folk"), 3 to 4, ChordProCaretSections.GrooveScope.SONG), context)
+    fun `the song’s style value lists its own styles in the meter of the song`() {
+        val context = contextOf("{time: 3/4}\n{x_campfire_style: F¦}\n$styleText")
+        assertEquals(EditorCaretContext.StyleName(listOf("Folk"), 3 to 4, ChordProCaretSections.StyleScope.SONG), context)
     }
 
     @Test
-    fun `a groove line gives its parts and its time its meters`() {
-        assertEquals(EditorCaretContext.GrooveLine, contextOf("{x_campfire_start_of_gro¦ove: label=\"Folk\" time=\"3/4\"}"))
-        assertEquals(EditorCaretContext.Meter, contextOf("{x_campfire_start_of_groove: label=\"Folk\" time=\"3/¦4\"}"))
+    fun `a style line gives its parts and its time its meters`() {
+        assertEquals(EditorCaretContext.StyleLine, contextOf("{x_campfire_start_of_st¦yle: label=\"Folk\" time=\"3/4\"}"))
+        assertEquals(EditorCaretContext.Meter, contextOf("{x_campfire_start_of_style: label=\"Folk\" time=\"3/¦4\"}"))
     }
 
     @Test
@@ -56,18 +56,18 @@ class EditorCaretContextTest {
 
     @Test
     fun `a track line gives its instrument and whether it is a fill`() {
-        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = false), contextOf("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x ¦.}"))
-        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = true), contextOf("{x_campfire_start_of_groove: A}\n{x_campfire_fill: kick: x ¦.}"))
+        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = false), contextOf("{x_campfire_start_of_style: A}\n{x_campfire_track: kick: x ¦.}"))
+        assertEquals(EditorCaretContext.TrackLine(BackingInstrument.KICK, isFill = true), contextOf("{x_campfire_start_of_style: A}\n{x_campfire_fill: kick: x ¦.}"))
     }
 
     @Test
-    fun `a grid’s start line gives its hiding and passes — its groove the grooves`() {
+    fun `a grid’s start line gives its hiding and passes — its style the styles`() {
         val start = contextOf("{start_of_grid: Intro¦}\n| G | C |\n{end_of_grid}")
         assertEquals(EditorCaretContext.GridStart(isHidden = false, passes = 1), start)
         val hidden = contextOf("{start_of_grid: label=\"Intro\"¦}\n{x_campfire_hidden}\n| G |\n{end_of_grid}")
         assertIs<EditorCaretContext.GridStart>(hidden)
         assertTrue(hidden.isHidden)
-        assertIs<EditorCaretContext.GrooveName>(contextOf("{start_of_grid: label=\"Intro\"}\n{x_campfire_groove: Fo¦}\n| G |\n{end_of_grid}\n$groove"))
+        assertIs<EditorCaretContext.StyleName>(contextOf("{start_of_grid: label=\"Intro\"}\n{x_campfire_style: Fo¦}\n| G |\n{end_of_grid}\n$styleText"))
     }
 
     @Test
@@ -80,8 +80,8 @@ class EditorCaretContextTest {
 
     @Test
     fun `the backing tracks switch off leaves the backing’s lines to the content row`() {
-        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_groove: F¦}", isBackingShown = false))
-        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x ¦.}", isBackingShown = false))
+        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_style: F¦}", isBackingShown = false))
+        assertEquals(EditorCaretContext.Content, contextOf("{x_campfire_start_of_style: A}\n{x_campfire_track: kick: x ¦.}", isBackingShown = false))
     }
 
     @Test
@@ -101,18 +101,18 @@ class EditorCaretContextTest {
     }
 
     @Test
-    fun `a groove line says whose it is - for a section’s to be taken out`() {
-        val grid = contextOf("{start_of_grid: label=\"Intro\"}\n{x_campfire_groove: Fo¦}\n| G |\n{end_of_grid}\n$groove")
-        assertEquals(ChordProCaretSections.GrooveScope.GRID, (grid as EditorCaretContext.GrooveName).scope)
-        val sung = contextOf("{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_groove: F¦}\nWords\n{end_of_verse}")
-        assertEquals(ChordProCaretSections.GrooveScope.SECTION, (sung as EditorCaretContext.GrooveName).scope)
-        assertEquals(ChordProCaretSections.GrooveScope.SONG, (contextOf("{x_campfire_groove: F¦}\n$groove") as EditorCaretContext.GrooveName).scope)
+    fun `a style line says whose it is - for a section’s to be taken out`() {
+        val grid = contextOf("{start_of_grid: label=\"Intro\"}\n{x_campfire_style: Fo¦}\n| G |\n{end_of_grid}\n$styleText")
+        assertEquals(ChordProCaretSections.StyleScope.GRID, (grid as EditorCaretContext.StyleName).scope)
+        val sung = contextOf("{start_of_grid: Intro}\n| G |\n{end_of_grid}\n{start_of_verse}\n{x_campfire_over: label=\"Intro\"}\n{x_campfire_style: F¦}\nWords\n{end_of_verse}")
+        assertEquals(ChordProCaretSections.StyleScope.SECTION, (sung as EditorCaretContext.StyleName).scope)
+        assertEquals(ChordProCaretSections.StyleScope.SONG, (contextOf("{x_campfire_style: F¦}\n$styleText") as EditorCaretContext.StyleName).scope)
     }
 
     @Test
-    fun `the old spellings of a groove name are no groove name`() {
+    fun `the old spellings of a style name are no style name`() {
         assertIs<EditorCaretContext.GridStart>(contextOf("{start_of_grid: label=\"Intro\" x_campfire_backing=\"Fo¦\"}\n| G |\n{end_of_grid}"))
-        assertTrue(contextOf("{meta: x_campfire_backing F¦}\n$groove") !is EditorCaretContext.GrooveName)
+        assertTrue(contextOf("{meta: x_campfire_backing F¦}\n$styleText") !is EditorCaretContext.StyleName)
     }
 
     @Test

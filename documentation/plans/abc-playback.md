@@ -91,14 +91,14 @@ voice first (below), not a new one. The plan for picking which sections From a s
 - **A tune is a span of the meter map, as a section is**: it plays in its own `M:` (a 6/8 jig inside a 4/4 song
   switches the click at its first bar and back after it), at the tempo in force at its place (the `{tempo}` before it,
   else the song's, with the per-device override; the tune's first `Q:` only where no `{tempo}` is in force, converted
-  to the click's beat). Its groove is a grid's: its own, else the song's, each only where it fits the tune's meter,
+  to the click's beat). Its style is a grid's: its own, else the song's, each only where it fits the tune's meter,
   else the automatic one. Unlike a grid, a tune carries no `{time}` or `{tempo}` lines through the section edits: its
   own fields travel with it. **Still no play** (no chip, nothing heard): `M:none`, and a tune changing `M:` inside it
   (one span a play; several are later). A `Q:` inside the tune changes nothing heard; the host fixes the walk's rate,
   so an event's time is a position in whole notes, never in seconds.
 - **Not followed, as abc2svg's own player does not follow them**: D.C., D.S., Coda, and Fine; dynamics and
   articulations (every note at one level, humanized as the arranger humanizes, only later); `%%MIDI` programs,
-  `%%MIDI gchord`, `%%playbeats`, and `%%playswing` (the band is the groove's; `chord-1.js`, `drum-1.js`, and `swing`
+  `%%MIDI gchord`, `%%playbeats`, and `%%playswing` (the band is the style's; `chord-1.js`, `drum-1.js`, and `swing`
   are never loaded).
 - **A block of several tunes (`X:1`, `X:2`) plays them in order**, one play.
 
@@ -120,11 +120,11 @@ voice first (below), not a new one. The plan for picking which sections From a s
 
 - **Nothing new is needed in the file**: the tune is the source, its `M:`, `L:`, `K:`, notes, and chord symbols say
   everything. Two existing stored values reach it:
-  - **Its groove**: a `{x_campfire_groove: …}` line inside the block, as the first line after `{start_of_abc}`, as in a
-    grid, written by the same groove chip; absent, the song's groove plays. It is already a reference wherever it stands
+  - **Its style**: a `{x_campfire_style: …}` line inside the block, as the first line after `{start_of_abc}`, as in a
+    grid, written by the same style chip; absent, the song's style plays. It is already a reference wherever it stands
     (`BACKING_FORMAT.md`), so a rename or a removal reaches it today. A directive with a colon is a directive inside a
     delegated environment, so the parser keeps it out of the tune's lines and abc2svg never sees it.
-  - **Sung over a tune** (if in v1, below): `{x_campfire_over: <label>}`, `times` included, with its own groove line,
+  - **Sung over a tune** (if in v1, below): `{x_campfire_over: <label>}`, `times` included, with its own style line,
     the label being the tune's `{start_of_abc: label=…}`, else its first `T:`. **A grid answering to the name wins**, so no file already
     written changes what it plays.
 - An older version, or another program, draws the tune and plays nothing of it: it plays less and loses nothing. The
@@ -132,14 +132,14 @@ voice first (below), not a new one. The plan for picking which sections From a s
 
 ### On the song's screen
 
-- **The tune's heading has the play and groove chips**, as a grid's does (`BackingPlace` gains `Tune`), on the heading
+- **The tune's heading has the play and style chips**, as a grid's does (`BackingPlace` gains `Tune`), on the heading
   the part picker shares; a tune with no heading gets a chevron-less one, as a lone unlabelled grid does. The chips
   appear once the tune's performance is read (it arrives as data, like its rendering), never on a tune that cannot play.
   Play from here, Space, the loop, the count-in, stop, and the four stop rules are a grid's.
 - **The note heard is lit** (a tint behind its head and stem, crossfading as the lit bar does), and the page follows
   the system holding it, as a grid line is followed; a note's box comes from the rendering, keyed by its `istart` in the
   tune as written, so the part cut and the format lines are mapped back as `AbcMessages` maps messages.
-- **Edit backing's chart** shows a tune as one row ("Tune · Amazing Grace", its groove), not editable there: the tune is
+- **Edit backing's chart** shows a tune as one row ("Tune · Amazing Grace", its style), not editable there: the tune is
   edited as text in the editor.
 
 ### Left out
@@ -172,9 +172,9 @@ Each as recommended:
   and key-change offset, `ui/notation/AbcTuneOffsets.kt`), `abcPartsOf` / `abcTuneWithPart` (`AbcParts.kt`),
   `NotationChordSpelling.semitones`, `NotationCache`, `NotationEngineWarmUp`, and the drawing (`NotationDrawing`,
   `NotationDrawingParser`, `DrawNotationSystem`).
-- **The plays**: `ChordProPlays.playsOf`, `SongPlay` (`bars`, `sung`, `groove`, `times`), `PlayableGrid`,
+- **The plays**: `ChordProPlays.playsOf`, `SongPlay` (`bars`, `sung`, `style`, `times`), `PlayableGrid`,
   `GridPlayedBar` (`chords` as cells, fractional ones allowed; `line` and `bar` for lighting), `ChordProSungBars`,
-  `SungOverDirectives.matches`, and the section writers (`withSectionGroove`, `withSungOver`).
+  `SungOverDirectives.matches`, and the section writers (`withSectionStyle`, `withSungOver`).
 - **The loop**: `backingLoopOf` (`BackingLoop.kt`, its spans `BackingLoopSpan` and `barsIntoSection`), `arrangeBacking`,
   `BackingShortBars.kt`, `BackingTiming.kt`, `BackingMixKind`, `BackingTrackMixes`, `BackingPlayer`, `MetronomeController`
   (which builds it, and would hand it the performer), and `backingPitchOf`.
@@ -232,7 +232,7 @@ Each as recommended:
   stays engine-free) and puts each tune's play at its place, a `PlayedTune` source naming it (the sealed source the tab
   plan makes, whichever lands first), its `bars` the tune's (so spans, `shortBarsOf`, and the matching read it
   unchanged). The tune's name for the directive is read natively (`label`, else the first `T:`, through
-  `AbcFieldValues`), grids answering first. Writers: `withSectionGroove` on `{start_of_abc}`.
+  `AbcFieldValues`), grids answering first. Writers: `withSectionStyle` on `{start_of_abc}`.
 - `backingLoopOf` asks the performer (an app-wide LRU cache of performances, keyed by tune, offset, and transposition,
   which the song's screen shares), arranges a tune's bars as a grid's, its timing (`BackingSectionTiming`) from its
   `M:` and the tempo in force, and adds the melody track: each note a `TONE` hit at its tick, its length in
@@ -244,7 +244,7 @@ Each as recommended:
 
 ### 5. On the song's screen
 
-- `BackingPlace.Tune`, the chips on the tune's heading (and a heading for a tune without one), the groove chip writing
+- `BackingPlace.Tune`, the chips on the tune's heading (and a heading for a tune without one), the style chip writing
   the start line's attribute, play from here, Space, and stop; the performance read when the tune is (with the warm-up),
   the chips shown once it is. Edit backing's chart row for a tune. Strings in every language.
 - Tests: `songSectionPlayStateOf` with a tune; a UI test (`SongTunePlaybackTest`): the tune's chip plays the song from
@@ -265,7 +265,7 @@ Each as recommended:
   or as many passes as its chords take where it writes none (the automatic times grids have); Edit backing's lyric row
   offers tunes among the grids to sing over. A section is bound by its label alone only to a hidden grid, never to a
   tune; a tune labelled `none` is never sung over (the name is reserved); the editor's problem for a name that finds
-  no grid or groove finds tunes too. Tests: a verse sung over Amazing Grace's tune
+  no grid or style finds tunes too. Tests: a verse sung over Amazing Grace's tune
   plays it, its chords lit over the syllables as today; a grid and a tune of one name play the grid.
 
 ## With the backing's meter map (built)
@@ -275,7 +275,7 @@ Each as recommended:
 - The pickup (step 2 here) is the first non-default bar shape the map must keep (a span's first bar can be a pickup).
   A song's backing now plays once and stops, so a last short bar meeting the next pass's pickup happens only where a
   play repeats: a tune sung over `times` times, and the Backing screen's loop.
-- Fills: a tune's last bar takes a fill as a section's does. Swing: a tune's notes are not swung by the groove (its
+- Fills: a tune's last bar takes a fill as a section's does. Swing: a tune's notes are not swung by the style (its
   rhythm is written); only the band is.
 
 ## Estimate

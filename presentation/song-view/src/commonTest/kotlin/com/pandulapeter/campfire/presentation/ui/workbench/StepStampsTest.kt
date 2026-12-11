@@ -25,9 +25,9 @@ class StepStampsTest {
     private fun grid(vararg tracks: String) = stepGridOf(
         ChordProBacking.stylesIn(
             (
-                listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"4/4\"}") +
+                listOf("{x_campfire_start_of_style: label=\"Test\" time=\"4/4\"}") +
                     tracks.map { if (it.startsWith("fill ")) "{x_campfire_fill: ${it.removePrefix("fill ")}}" else "{x_campfire_track: $it}" } +
-                    "{x_campfire_end_of_groove}"
+                    "{x_campfire_end_of_style}"
                 ).joinToString("\n"),
         ).single(),
     )

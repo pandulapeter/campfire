@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.data.model.DataState
-import com.pandulapeter.campfire.data.model.groove.Groove
+import com.pandulapeter.campfire.data.model.style.LibraryStyle
 import com.pandulapeter.campfire.data.model.library.LibraryFileSizes
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.ScreenData
@@ -23,44 +23,44 @@ class LibrarySummaryTest {
     private val fileSizes = LibraryFileSizes(picturesSize = 1_000, attachmentsSize = 0)
 
     @Test
-    fun `a library with grooves counts them and adds their size`() {
-        val summary = librarySummaryOf(library(song("a.cho", 100)), fileSizes, DataState.Idle(listOf(groove("x.groove", 20), groove("y.groove", 30))))
+    fun `a library with styles counts them and adds their size`() {
+        val summary = librarySummaryOf(library(song("a.cho", 100)), fileSizes, DataState.Idle(listOf(style("x.style", 20), style("y.style", 30))))
 
-        assertEquals(2, summary?.grooveCount)
-        assertEquals(50L, summary?.groovesSize)
+        assertEquals(2, summary?.styleCount)
+        assertEquals(50L, summary?.stylesSize)
         assertEquals(1_150L, summary?.size)
     }
 
     @Test
-    fun `a library of grooves alone is counted`() {
-        val summary = librarySummaryOf(library(), fileSizes, DataState.Idle(listOf(groove("x.groove", 20))))
+    fun `a library of styles alone is counted`() {
+        val summary = librarySummaryOf(library(), fileSizes, DataState.Idle(listOf(style("x.style", 20))))
 
         assertEquals(0, summary?.songCount)
-        assertEquals(1, summary?.grooveCount)
+        assertEquals(1, summary?.styleCount)
         assertEquals(false, summary?.isEmpty)
     }
 
     @Test
-    fun `nothing is counted until the grooves have been read`() {
+    fun `nothing is counted until the styles have been read`() {
         assertNull(librarySummaryOf(library(song("a.cho", 100)), fileSizes, DataState.Loading(null)))
     }
 
     @Test
-    fun `grooves that could not be read count as none`() {
+    fun `styles that could not be read count as none`() {
         val summary = librarySummaryOf(library(song("a.cho", 100)), fileSizes, DataState.Failure(null))
 
         assertEquals(1, summary?.songCount)
-        assertEquals(0, summary?.grooveCount)
+        assertEquals(0, summary?.styleCount)
         assertEquals(1_100L, summary?.size)
     }
 
     @Test
-    fun `a rescan of the grooves keeps counting what was read before`() {
-        assertEquals(1, librarySummaryOf(library(), fileSizes, DataState.Loading(listOf(groove("x.groove", 20))))?.grooveCount)
+    fun `a rescan of the styles keeps counting what was read before`() {
+        assertEquals(1, librarySummaryOf(library(), fileSizes, DataState.Loading(listOf(style("x.style", 20))))?.styleCount)
     }
 
     @Test
-    fun `a library with an unreadable part is not counted whatever its grooves`() {
+    fun `a library with an unreadable part is not counted whatever its styles`() {
         assertNull(librarySummaryOf(library(song("a.cho", 100), isWholeLibrary = false), fileSizes, DataState.Idle(emptyList())))
     }
 
@@ -81,5 +81,5 @@ class LibrarySummaryTest {
         coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = size,
     )
 
-    private fun groove(fileName: String, size: Long) = Groove(fileName = fileName, name = fileName, text = "", size = size)
+    private fun style(fileName: String, size: Long) = LibraryStyle(fileName = fileName, name = fileName, text = "", size = size)
 }

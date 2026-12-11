@@ -80,15 +80,15 @@ internal class SongMappersTest {
     }
 
     @Test
-    fun `a song’s own styles are carried as a groove file holds them and only those a picker could offer`() {
-        val text = "{title: A}\n{x_campfire_groove: Folk}\n{X_Campfire_Start_Of_Groove: label=\"Folk\" time=\"3/4\"}\n" +
-            "{x_campfire_track: bass: R . 5}\n{x_campfire_end_of_groove}\n{x_campfire_start_of_groove: label=\"Empty\"}\n{x_campfire_end_of_groove}\n[G]La"
+    fun `a song’s own styles are carried as a style file holds them and only those a picker could offer`() {
+        val text = "{title: A}\n{x_campfire_style: Folk}\n{X_Campfire_Start_Of_Style: label=\"Folk\" time=\"3/4\"}\n" +
+            "{x_campfire_track: bass: R . 5}\n{x_campfire_end_of_style}\n{x_campfire_start_of_style: label=\"Empty\"}\n{x_campfire_end_of_style}\n[G]La"
 
         val styles = assertNotNull(song(fileName = "a.cho", text = text).backingStyles)
 
         assertEquals(listOf("Folk"), ChordProBacking.stylesIn(styles).map { it.name })
         assertEquals(ChordProBacking.stylesIn(text).first(), ChordProBacking.stylesIn(styles).single())
-        assertNull(song(fileName = "a.cho", text = "{title: A}\n{x_campfire_groove: rock}\n[G]La").backingStyles)
+        assertNull(song(fileName = "a.cho", text = "{title: A}\n{x_campfire_style: rock}\n[G]La").backingStyles)
     }
 
     @Test

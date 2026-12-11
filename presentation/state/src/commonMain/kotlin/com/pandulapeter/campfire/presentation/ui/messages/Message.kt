@@ -38,8 +38,8 @@ sealed interface Message {
     data object ExportFailed : Message
     data object PdfSaved : Message
 
-    /** The Backing screen's groove written into the library, by Save, Save as new, or Replace. */
-    data object GrooveSaved : Message
+    /** The Backing screen's style written into the library, by Save, Save as new, or Replace. */
+    data object StyleSaved : Message
 
     /** Play pressed on a backing whose bars name no chord, which the player stopped at once: nothing heard. */
     data object BackingNothingToPlay : Message

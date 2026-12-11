@@ -117,19 +117,19 @@ class LibraryFileLocalSourceImplTest {
     }
 
     @Test
-    fun `grooves are library files of their own folder and nothing else there is`() = runTest {
+    fun `styles are library files of their own folder and nothing else there is`() = runTest {
         val localSource = LibraryFileLocalSourceImpl(InMemoryFileStorage())
-        localSource.writeLibraryFile(LibraryCollections.GROOVES, "folk.groove", LOCAL)
-        localSource.writeLibraryFile(LibraryCollections.GROOVES, "notes.txt", OTHER)
-        localSource.writeLibraryFile(LibraryCollections.GROOVES, "._folk.groove", OTHER)
+        localSource.writeLibraryFile(LibraryCollections.STYLES, "folk.style", LOCAL)
+        localSource.writeLibraryFile(LibraryCollections.STYLES, "notes.txt", OTHER)
+        localSource.writeLibraryFile(LibraryCollections.STYLES, "._folk.style", OTHER)
         localSource.writeLibraryFile(LibraryCollections.SONGS, "song.cho", LOCAL)
 
         assertEquals(
-            setOf("grooves/folk.groove", "songs/song.cho"),
+            setOf("styles/folk.style", "songs/song.cho"),
             localSource.loadLibraryFiles().map { "${it.kind.id}/${it.name}" }.toSet(),
         )
-        assertContentEquals(LOCAL, localSource.readLibraryFile(LibraryCollections.GROOVES, "folk.groove"))
-        assertNull(localSource.readLibraryFile(LibraryCollections.SONGS, "folk.groove"))
+        assertContentEquals(LOCAL, localSource.readLibraryFile(LibraryCollections.STYLES, "folk.style"))
+        assertNull(localSource.readLibraryFile(LibraryCollections.SONGS, "folk.style"))
     }
 
     private companion object {

@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.chordProField.FoldToolbarWithKeyboard
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
 import com.pandulapeter.campfire.presentation.ui.chordProField.replaceWithPrettification
@@ -93,7 +93,7 @@ internal fun LoadedSongEditor(
     contentPadding: PaddingValues,
     urlOpener: (String) -> Unit,
     imagePick: EditorImagePick?,
-    backingGrooves: BackingGrooves,
+    backingStyles: BackingStyles,
     metronomeController: MetronomeController,
     onEditorPicked: (isVisual: Boolean) -> Unit,
     onBack: () -> Unit,
@@ -142,7 +142,7 @@ internal fun LoadedSongEditor(
         if (hasUnsavedChanges) editorSession.saveSongContent(destination.fileName, textFieldState.text.toString())
         Unit
     }
-    // The editor opens on whichever of Text and Visual was last picked, or on Visual where the groove picker's Edit backing
+    // The editor opens on whichever of Text and Visual was last picked, or on Visual where the style picker's Edit backing
     // or the Tempo sheet's offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
     var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.addsBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
     val isBackingShown = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
@@ -262,7 +262,7 @@ internal fun LoadedSongEditor(
             },
         )
         EditorBanners(editorSession.wholePage, text, textFieldState, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingGrooves, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown)
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown)
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
             EditorTextPane(
                 modifier = paneModifier,

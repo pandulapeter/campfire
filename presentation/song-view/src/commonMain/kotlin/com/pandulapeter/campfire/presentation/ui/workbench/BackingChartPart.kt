@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
@@ -51,7 +51,7 @@ internal fun BackingChartPart(
     edits: BackingEdits,
     isSong: Boolean,
     isBackingShown: Boolean,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     session: BackingSession,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
@@ -59,7 +59,7 @@ internal fun BackingChartPart(
     onFromSong: (() -> Unit)?,
 ) = BackingPart(
     modifier = modifier,
-    title = if (isBackingShown && (!isSong || reading.sectionGrooves.isNotEmpty())) stringResource(Res.string.backing_chart) else null,
+    title = if (isBackingShown && (!isSong || reading.sectionStyles.isNotEmpty())) stringResource(Res.string.backing_chart) else null,
     contentPadding = contentPadding,
     action = onFromSong?.let { { ChartFromSongButton(onClick = it) } },
 ) {
@@ -89,7 +89,7 @@ internal fun BackingChartPart(
             loop = loop.takeIf { isBackingShown },
             userPreferences = userPreferences,
             readingOf = edits::readingOf,
-            grooves = grooves,
+            styles = styles,
             session = session,
             onDraftChanged = { merge, change -> edits.change(merge = merge, change = change) },
             isSong = isSong,

@@ -40,15 +40,15 @@ internal sealed interface EditorCaretContext {
     data class GridRow(val kind: ChordProGridRows.Kind) : EditorCaretContext
 
     /**
-     * The name of a groove ([com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.valueWritten]): the song's own
-     * [grooves] by name, then the built-ins of [meter] (beats and unit; the song's where null). [scope] is whose groove
-     * line it is, which can be taken out for what it falls back to (a grid's to the song's groove, a sung part's to its
+     * The name of a style ([com.pandulapeter.campfire.chordpro.edit.ChordProCaretWrites.valueWritten]): the song's own
+     * [styles] by name, then the built-ins of [meter] (beats and unit; the song's where null). [scope] is whose style
+     * line it is, which can be taken out for what it falls back to (a grid's to the song's style, a sung part's to its
      * grid's); the song's own, which nothing stands in for, offers none.
      */
-    data class GrooveName(
-        val grooves: List<String>,
+    data class StyleName(
+        val styles: List<String>,
         val meter: Pair<Int, Int>?,
-        val scope: ChordProCaretSections.GrooveScope?,
+        val scope: ChordProCaretSections.StyleScope?,
     ) : EditorCaretContext
 
     /** The grid a sung-over line names: the [names] the song's grids are found by, never the reserved one. */
@@ -57,7 +57,7 @@ internal sealed interface EditorCaretContext {
     /** How many passes of its grid a sung-over line plays. */
     data object Times : EditorCaretContext
 
-    /** A `{time}`'s meter, or a groove's. */
+    /** A `{time}`'s meter, or a style's. */
     data object Meter : EditorCaretContext
 
     /** A chord in brackets on a lyric line: the chords it most likely wants ([suggestions], in the field's notation). */
@@ -69,13 +69,13 @@ internal sealed interface EditorCaretContext {
      */
     data class TrackLine(val instrument: BackingInstrument?, val isFill: Boolean) : EditorCaretContext
 
-    /** A groove line: its name, time signature, and swing, and Add track. */
-    data object GrooveLine : EditorCaretContext
+    /** A style line: its name, time signature, and swing, and Add track. */
+    data object StyleLine : EditorCaretContext
 
-    /** A grid's start line: its name, groove, passes ([passes], null where its repeats are written in its bars), and hiding. */
+    /** A grid's start line: its name, style, passes ([passes], null where its repeats are written in its bars), and hiding. */
     data class GridStart(val isHidden: Boolean, val passes: Int?) : EditorCaretContext
 
-    /** A sung-over line: its grid, groove, and passes. */
+    /** A sung-over line: its grid, style, and passes. */
     data object SungOverLine : EditorCaretContext
 }
 
@@ -100,10 +100,10 @@ internal fun editorCaretContextOf(text: String, caret: Int, isBackingShown: Bool
 }
 
 private fun backingContextOf(text: String, caret: Int, directive: ChordProCaretDirectives.Directive, part: String?, isInPart: Boolean): EditorCaretContext? = when (directive.kind) {
-        Kind.GROOVE -> EditorCaretContext.GrooveName(
-            grooves = ChordProBacking.stylesIn(text).map { it.name }.distinct(),
+        Kind.STYLE -> EditorCaretContext.StyleName(
+            styles = ChordProBacking.stylesIn(text).map { it.name }.distinct(),
             meter = ChordProCaretSections.meterAt(text, caret),
-            scope = ChordProCaretSections.grooveScopeOf(text, directive.line),
+            scope = ChordProCaretSections.styleScopeOf(text, directive.line),
         )
         Kind.GRID_START -> {
             val grid = ChordProCaretSections.gridAt(text, caret)
@@ -117,7 +117,7 @@ private fun backingContextOf(text: String, caret: Int, directive: ChordProCaretD
             )
             else -> EditorCaretContext.SungOverLine
         }
-        Kind.GROOVE_START -> if (isInPart && part == TIME_ATTRIBUTE) EditorCaretContext.Meter else EditorCaretContext.GrooveLine
+        Kind.STYLE_START -> if (isInPart && part == TIME_ATTRIBUTE) EditorCaretContext.Meter else EditorCaretContext.StyleLine
         Kind.TRACK, Kind.FILL -> ChordProCaretTracks.trackAt(text, caret).let { track ->
             EditorCaretContext.TrackLine(instrument = track?.track?.kind, isFill = track?.track?.isFill != false)
         }

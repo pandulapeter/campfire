@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 
 class SongPartTest {
 
-    private val song = "{start_of_grid: Intro}\n| G | C |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_over: label=\"Intro\" times=\"2\"}\n{x_campfire_groove: folk}\n" +
+    private val song = "{start_of_grid: Intro}\n| G | C |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_over: label=\"Intro\" times=\"2\"}\n{x_campfire_style: folk}\n" +
         "[G]One [C]two\n{end_of_verse}\n\n{start_of_verse}\n[G]Three [C]four\n{end_of_verse}\n\n{start_of_grid: Solo}\n| D |\n{end_of_grid}\n\n" +
         "[D]Five words of a paragraph\n\n{start_of_chorus}\n[D]Six\n{end_of_chorus}\n\n{chorus}"
 

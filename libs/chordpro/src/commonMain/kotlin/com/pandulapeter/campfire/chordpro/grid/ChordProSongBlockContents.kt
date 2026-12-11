@@ -19,7 +19,7 @@ internal object ChordProSongBlockContents {
 
     /**
      * The contents of a block among [scanned] (in order of their lines) from the one at [from] until the written line
-     * [lastLine], whose lyric and blank lines are [lines]: its own lines [skipped] (its start, end, or heading, and its sung-over and groove lines) left out.
+     * [lastLine], whose lyric and blank lines are [lines]: its own lines [skipped] (its start, end, or heading, and its sung-over and style lines) left out.
      */
     fun contentsOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int, lines: List<SongBlockLine>, skipped: Set<Int>): List<SongBlockContent> {
         val lineAt = lines.indices.associateBy { lines[it].line }

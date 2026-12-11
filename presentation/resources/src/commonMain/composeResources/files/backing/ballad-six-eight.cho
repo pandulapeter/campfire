@@ -1,7 +1,7 @@
-{x_campfire_start_of_groove: label="6/8 ballad" time="6/8"}
+{x_campfire_start_of_style: label="6/8 ballad" time="6/8"}
 {x_campfire_track: guitar: R 5 8 3 8 5}
 {x_campfire_track: bass:   R - - 5 - -}
 {x_campfire_track: kick:   x . . . . .}
 {x_campfire_track: rim:    . . . x . .}
 {x_campfire_track: hat:    x x x x x x}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}

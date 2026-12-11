@@ -19,7 +19,7 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
   as each other: the second holds what goes into nearly every line (chords, formatting, sections in song order), the
   first what a song needs now and then. What is reached for less often goes into a menu rather than lengthen its row.
   Sheet music is named like the reader's section, not for its notation.
-- Two sets (`EditorShortcuts`): the song editor's, every directive; the Backing Text view's, only what a groove and a
+- Two sets (`EditorShortcuts`): the song editor's, every directive; the Backing Text view's, only what a style and a
   chart are written with (the list in `EditorShortcuts`' KDoc); the caret contexts are the same in both.
 - Buttons and menus **take no focus**, or the keyboard closes on every tap and the insertion lands where the caret used
   to be. The rows scroll sideways rather than wrap.
@@ -46,10 +46,10 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
 - Grid offers a grid or a strum pattern: an empty `|S` row, never a ready-made pattern (the buttons write scaffolding,
   not music), added to the grid the caret is in, and Chart from chords (the chords of the section at the caret, a bar
   each and a row per line, written after it; nothing where it has none).
-- **Backing** follows Grid while Backing tracks is on: Groove (the song's own `{x_campfire_groove}`), New groove (the
-  first built-in of the song's meter as a block of its own under a free name, `Folk 2`; named as the song's groove only
-  where it names none), Add track (to the groove line at the caret, else the first; New groove where there is none),
-  Sung over (an empty `{x_campfire_over: }` first in the lyric section at the caret), Section's groove, and Not shown in
+- **Backing** follows Grid while Backing tracks is on: Style (the song's own `{x_campfire_style}`), New style (the
+  first built-in of the song's meter as a block of its own under a free name, `Folk 2`; named as the song's style only
+  where it names none), Add track (to the style line at the caret, else the first; New style where there is none),
+  Sung over (an empty `{x_campfire_over: }` first in the lyric section at the caret), Section's style, and Not shown in
   the song (the grid at the caret). Each selects what exists or starts the line; one with nothing to act on only logs.
 - **Named section** ends the sections' group: the shared picker (`ui/sections`' `SectionPickerSheet`, the Backing
   section sheet's too) on Verse, the kind written as the environment and an optional name of the section's own as its
@@ -81,16 +81,16 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
   step. Worked out off the main thread (`rememberCaretContext`), once typing rests (a caret moved at once,
   `caretContextsOf`, tested): typing a chord into a long song would parse it per key; the row crossfades only when the
   kind changes, a label (not a button) naming it, and the content row keeps its scroll.
-- Values: a groove's name (the song's grooves, then Built-in: those of the meter, shown by name, written as id; in a
-  section's line first one taking it out, named for the fallback: Song's groove in a grid, Grid's groove in a lyric
+- Values: a style's name (the song's styles, then Built-in: those of the meter, shown by name, written as id; in a
+  section's line first one taking it out, named for the fallback: Song's style in a grid, Grid's style in a lyric
   section), a sung-over line's grid (the song's grid names, never the reserved `none`, then No backing writing it), its
   times (Automatic taking `times` off, the plain `{x_campfire_over: Name}` where only a name is left, then 1, 2, 3, 4,
-  6, 8), a meter (`{time}`'s or a groove's: 2/4, 3/4, 4/4, 6/8, 12/8), and a chord in brackets on a lyric line (the
+  6, 8), a meter (`{time}`'s or a style's: 2/4, 3/4, 4/4, 6/8, 12/8), and a chord in brackets on a lyric line (the
   Visual pane's suggestions, in the field's notation).
 - Lines: a track (its instrument's steps as the groovebox's dropdown offers them, typed over the step at the caret, then
-  Bar line, Add track, and Fill), a groove (Name, Time signature, Swing, Add track), a grid's start (Name, Groove, Times
+  Bar line, Add track, and Fill), a style (Name, Time signature, Swing, Add track), a grid's start (Name, Style, Times
   played by repeat signs unless its bars write them, and the hiding toggle named for what it does), a sung-over line
-  (Grid, Groove, Times), a grid's rows (what they are made of), else the content row. `times` is written only when
+  (Grid, Style, Times), a grid's rows (what they are made of), else the content row. `times` is written only when
   picked. The backing's contexts follow the Backing tracks switch; a chord, a `{time}`, and a grid's rows do not.
 
 ## Folding

@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.source.local.api.BackingDraftLocalSource
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
@@ -37,7 +37,7 @@ internal class BackingDraftLocalSourceImpl(
     override suspend fun loadBackingDraft() = try {
         fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.takeIf { it.isNotBlank() }?.let { text ->
             val origins = loadOrigins()
-            StoredBackingDraft(text = text, origin = origins?.toModel(), grooveOrigins = origins?.grooves.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap())
+            StoredBackingDraft(text = text, origin = origins?.toModel(), styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap())
         }
     } catch (exception: CancellationException) {
         throw exception
@@ -52,7 +52,7 @@ internal class BackingDraftLocalSourceImpl(
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
-        // The draft is worth more than knowing where its groove came from: without it the groove is named as an unsaved one.
+        // The draft is worth more than knowing where its style came from: without it the style is named as an unsaved one.
         logger.log("Could not read the backing draft's origin: ${exception::class.simpleName}")
         null
     }
@@ -64,11 +64,11 @@ internal class BackingDraftLocalSourceImpl(
             fileStorage.writeText(StorageDirectory.PREFERENCES, FILE_NAME, draft.text)
         }
         val origin = draft?.origin
-        val grooveOrigins = draft?.grooveOrigins.orEmpty()
-        if (origin == null && grooveOrigins.isEmpty()) {
+        val styleOrigins = draft?.styleOrigins.orEmpty()
+        if (origin == null && styleOrigins.isEmpty()) {
             fileStorage.delete(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME)
         } else {
-            val document = (origin?.toDocument() ?: BackingDraftOriginDocument()).copy(grooves = grooveOrigins.mapValues { it.value.toDocument() })
+            val document = (origin?.toDocument() ?: BackingDraftOriginDocument()).copy(styles = styleOrigins.mapValues { it.value.toDocument() })
             fileStorage.writeText(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME, json.encodeToString(document))
         }
     }

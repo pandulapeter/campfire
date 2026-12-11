@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

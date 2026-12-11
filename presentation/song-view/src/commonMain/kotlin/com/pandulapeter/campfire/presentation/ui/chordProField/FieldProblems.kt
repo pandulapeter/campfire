@@ -84,11 +84,11 @@ class FieldProblems(
 
         /**
          * Reads the backing lines and grids of [text] for problems ([ChordProProblems]) off the main thread, since it
-         * reads the whole text. A song's chords over its lyrics are never checked: no reader of them gives in. A groove
+         * reads the whole text. A song's chords over its lyrics are never checked: no reader of them gives in. A style
          * named is one of the text's own or a built-in's id, as the player finds one.
          */
         suspend fun readChordPro(text: String) = withContext(Dispatchers.Default) {
-            ofChordPro(text, ChordProProblems.of(text, knownGrooves = BuiltInBackingStyles.ids.toSet()))
+            ofChordPro(text, ChordProProblems.of(text, knownStyles = BuiltInBackingStyles.ids.toSet()))
         }
     }
 }

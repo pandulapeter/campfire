@@ -79,11 +79,11 @@
   converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
 - All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in
   the library.
-- **Grooves** (`.groove`, a library backup's `grooves/`): planned by `GroovePlanner`, by the style they hold (read as
-  the Backing screen reads it): one the library or an earlier groove of the batch holds is identical, a name the library
-  gives another style a conflict, raised once per library file (a later groove wanting it is numbered). A file holding
+- **Styles** (`.style`, a library backup's `styles/`): planned by `StylePlanner`, by the style they hold (read as
+  the Backing screen reads it): one the library or an earlier style of the batch holds is identical, a name the library
+  gives another style a conflict, raised once per library file (a later style wanting it is numbered). A file holding
   no style is kept by its file name where it came from an archive, skipped where it was picked alone; one holding a
-  style without a name is kept by its file name. Two styleless grooves are the same where their texts are. `.groove`
+  style without a name is kept by its file name. Two styleless styles are the same where their texts are. `.style`
   is in `IMPORTABLE_EXTENSIONS`, so an archive's entry is read by its name with the text limit, never sniffed as a song.
 
 ### Applying
@@ -109,8 +109,8 @@
   under its arrival name (shown as missing). Identical entries are disregarded whatever the choices say.
 - The result lists songs naming files the batch left out (`songsWithFilesLeftOut`, the review's counts); what the
   batch wrote is never also a duplicate.
-- Grooves are written last (`ImportGrooves`, from `ApplyImportUseCaseImpl`), by the songs' rules, nothing after a
-  failure; nothing points at a groove, so its plan is never redone at write time.
+- Styles are written last (`ImportStyles`, from `ApplyImportUseCaseImpl`), by the songs' rules, nothing after a
+  failure; nothing points at a style, so its plan is never redone at write time.
 - A write failure stops before any dependent setlist. What was written is adopted in one change (`adoptImported`, also
   after failure or cancellation), from the models built, not by rescanning.
 - `ApplyImportUseCaseImpl` writes the plan and then its records (the demo's names, each shared link's) whole, even for a

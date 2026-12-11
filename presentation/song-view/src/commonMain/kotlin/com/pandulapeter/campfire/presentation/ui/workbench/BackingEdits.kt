@@ -35,12 +35,12 @@ class BackingEdits(
     fun readingOf(text: String) = session.draft.readingOf(text)
 
     /**
-     * Writes what [edit] makes of the groove edited (the song's, or one a section plays, [BackingSession.editedGroove]) and its grid, every
+     * Writes what [edit] makes of the style edited (the song's, or one a section plays, [BackingSession.editedStyle]) and its grid, every
      * section playing it hearing the change, one undo step with the edit before it where both name [merge]; nothing where
      * the draft has no style.
      */
     internal fun changeStyle(merge: Any? = null, edit: (BackingStyle, StepGrid) -> BackingStyle) = change(merge) { current ->
-        val style = session.draft.readingOf(current).grooveNamed(session.editedGroove.value)
+        val style = session.draft.readingOf(current).styleNamed(session.editedStyleName.value)
         if (style == null) current else BackingDraftText.withEditedStyle(current, edit(style, stepGridOf(style)))
     }
 }

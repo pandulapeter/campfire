@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 /** Every frozen file of the format reads as it did, and a write that changes nothing, or one step, changes no other byte. */
 class BackingFormatTest {
 
-    private val texts = listOf(BackingFormatV1.SONG, BackingFormatV1.GROOVE_FILE, BackingFormatV1.LATER, BackingFormatV1.REQUIRES)
+    private val texts = listOf(BackingFormatV1.SONG, BackingFormatV1.STYLE_FILE, BackingFormatV1.LATER, BackingFormatV1.REQUIRES)
 
     private fun steps(style: BackingStyle, track: Int) = (style.tracks[track].pattern as BackingPattern.Steps).bars
 
@@ -53,19 +53,19 @@ class BackingFormatTest {
         assertEquals(listOf(BackingStep.Upstroke, BackingStep.MutedStroke), steps(style, 4).single().subList(4, 6))
         assertTrue(style.isFullyRead && waltz.isFullyRead)
         assertEquals(listOf(BackingInstrument.BASS, BackingInstrument.KEYS), waltz.tracks.map { it.kind })
-        assertEquals(listOf("Waltz", "boom-chuck"), ChordProGridSections.groovesOf(text))
-        assertEquals(listOf("folk"), ChordProSungSections.groovesOf(text))
+        assertEquals(listOf("Waltz", "boom-chuck"), ChordProGridSections.stylesOf(text))
+        assertEquals(listOf("folk"), ChordProSungSections.stylesOf(text))
         assertEquals(
-            listOf(SungOver("Chords", groove = "folk", ordinal = 0, times = 2), SungOver("Intro", groove = null, ordinal = 1)),
+            listOf(SungOver("Chords", styleName = "folk", ordinal = 0, times = 2), SungOver("Intro", styleName = null, ordinal = 1)),
             ChordProSungSections.sectionsOf(text).mapNotNull { it.sungOver },
         )
-        assertEquals(setOf("Every token", "Waltz", "boom-chuck", "folk"), ChordProBacking.grooveReferencesIn(text))
+        assertEquals(setOf("Every token", "Waltz", "boom-chuck", "folk"), ChordProBacking.styleReferencesIn(text))
     }
 
     @Test
-    fun `version 1 groove file and later content read as the format says`() {
-        val groove = ChordProBacking.stylesIn(BackingFormatV1.GROOVE_FILE).single()
-        assertEquals(Triple("Library groove", 6, 8), Triple(groove.name, groove.beats, groove.unit))
+    fun `version 1 style file and later content read as the format says`() {
+        val libraryStyle = ChordProBacking.stylesIn(BackingFormatV1.STYLE_FILE).single()
+        assertEquals(Triple("Library style", 6, 8), Triple(libraryStyle.name, libraryStyle.beats, libraryStyle.unit))
         val later = ChordProBacking.stylesIn(BackingFormatV1.LATER).single()
         assertEquals(listOf("humanize=\"0.2\""), later.attributes)
         assertEquals(BackingStep.Unknown("Q"), steps(later, 0).single()[2])
@@ -78,14 +78,14 @@ class BackingFormatTest {
         val beside = ChordProBacking.linesBesideStyles(BackingFormatV1.LATER)
         assertTrue("{x_campfire_future: label=\"Later\"}" in beside)
         assertFalse("{x_campfire_accent: kick 1 3}" in beside)
-        assertEquals(setOf("Later"), ChordProBacking.grooveReferencesIn(BackingFormatV1.LATER))
+        assertEquals(setOf("Later"), ChordProBacking.styleReferencesIn(BackingFormatV1.LATER))
         val requires = ChordProBacking.stylesIn(BackingFormatV1.REQUIRES).single()
         assertTrue(requires.needsNewerVersion)
         assertEquals(BackingFormatV1.REQUIRES.trimEnd().lines(), requires.writtenLines)
     }
 
     @Test
-    fun `writing an unchanged groove of version 1 changes no byte`() {
+    fun `writing an unchanged style of version 1 changes no byte`() {
         texts.forEach { text ->
             ChordProBacking.stylesIn(text).forEach { style -> assertEquals(text, ChordProBacking.withStyle(text, style)) }
         }
@@ -110,7 +110,7 @@ class BackingFormatTest {
     }
 
     @Test
-    fun `an edit of a groove needing a newer version changes no byte`() {
+    fun `an edit of a style needing a newer version changes no byte`() {
         val style = ChordProBacking.stylesIn(BackingFormatV1.REQUIRES).single()
         assertEquals(BackingFormatV1.REQUIRES, ChordProBacking.withStyle(BackingFormatV1.REQUIRES, style.copy(tracks = emptyList())))
     }

@@ -45,8 +45,8 @@ import kotlin.test.assertTrue
 /**
  * The editor's Visual pane, beyond a plain Save: a song with chords but no grid is offered Add backing to every section
  * at the head of its chart and on each part's head, nothing done by itself; a part's Add backing writes a hidden grid of
- * its chords that it is played over, turning into its play and groove chips, and the offer for every section one per
- * chord sequence, which only Save writes into the file; the groove sheet's Save groove as new… keeps a groove of it; and
+ * its chords that it is played over, turning into its play and style chips, and the offer for every section one per
+ * chord sequence, which only Save writes into the file; the style sheet's Save style as new… keeps a style of it; and
  * nothing is pinned over the pane, no menu among it.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -76,7 +76,7 @@ internal class EditorBackingSavingTest {
         assertEquals(listOf(true), ChordProGridSections.sectionsOf(saved).map { it.isHidden }, saved)
         assertEquals(listOf(0, null), ChordProSungSections.sectionsOf(saved).filterNot { it.isRecall }.map { it.grid }, saved)
         assertTrue("| G | C |" in saved, "A chord of a two-chord line does not take a bar:\n$saved")
-        assertTrue("x_campfire_groove" !in saved, "Add backing wrote a groove line:\n$saved")
+        assertTrue("x_campfire_style" !in saved, "Add backing wrote a style line:\n$saved")
     }
 
     @Test
@@ -99,20 +99,20 @@ internal class EditorBackingSavingTest {
     }
 
     @Test
-    fun `the groove sheet’s Save as new keeps the style a song names as a groove and leaves the song as it was`() = runAppTest(
+    fun `the style sheet’s Save as new keeps the style a song names as a style and leaves the song as it was`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray()),
     ) {
         openEditBacking()
-        // The Groove part's pill, the first of the song's grooves named on the pane.
+        // The Style part's pill, the first of the song's styles named on the pane.
         onAllNodes(hasText(STYLE) and hasClickAction() and !inSheet).onFirst().performClick()
         val saveAsNew = hasContentDescription(string(Res.string.backing_save_as_new)) and hasClickAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveAsNew).fetchSemanticsNodes().isNotEmpty() }
         tap(saveAsNew)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasSetTextAction() and inSheet).onLast().performTextReplacement(GROOVE)
+        onAllNodes(hasSetTextAction() and inSheet).onLast().performTextReplacement(SAVED_STYLE)
         onAllNodes(hasText(string(Res.string.save)) and hasClickAction() and inSheet).onLast().performClick()
-        waitForLibrary { grooveFiles().any { "label=\"$GROOVE\"" in it.readText() } }
-        assertTrue(grooveFiles().all { "{x_campfire_track" in it.readText() }, "The groove keeps no track.")
+        waitForLibrary { styleFiles().any { "label=\"$SAVED_STYLE\"" in it.readText() } }
+        assertTrue(styleFiles().all { "{x_campfire_track" in it.readText() }, "The style keeps no track.")
         assertEquals(WITH_GRID, songFile().readText())
     }
 
@@ -142,13 +142,13 @@ internal class EditorBackingSavingTest {
 
     private fun AppTestScope.songFile() = File(library, SONG_PATH)
 
-    private fun AppTestScope.grooveFiles() = File(library, "grooves").listFiles().orEmpty().filter { it.name.endsWith(".groove") }
+    private fun AppTestScope.styleFiles() = File(library, "styles").listFiles().orEmpty().filter { it.name.endsWith(".style") }
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
         const val TITLE = "Campfire chart backing test"
         const val SONG_PATH = "songs/campfire_tests-editor_backing_saving.cho"
-        const val GROOVE = "Campfire song groove"
+        const val SAVED_STYLE = "Campfire song style"
         const val STYLE = "Boom-chuck"
         val CHORDS_ONLY = """
             {title: $TITLE}
@@ -183,7 +183,7 @@ internal class EditorBackingSavingTest {
         val WITH_GRID = """
             {title: $TITLE}
             {artist: Campfire Tests}
-            {x_campfire_groove: boom-chuck}
+            {x_campfire_style: boom-chuck}
 
             {start_of_grid: label="Verse"}
             | G . . . | C . . . |

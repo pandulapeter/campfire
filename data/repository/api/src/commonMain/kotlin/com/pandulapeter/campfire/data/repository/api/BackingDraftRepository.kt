@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.api
 
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 
 /**
  * The Backing screen's draft, a ChordPro text kept on the device outside the library and the preferences: never

@@ -46,7 +46,7 @@ internal class BackingSwing(style: BackingStyle) {
  * How many steps of [style]'s resolution the subdivision its swing moves is: one, the step itself, unless no track this
  * reader plays (a fill or a track of an instrument it does not know never counts) strikes an odd step and the
  * subdivision twice as long can swing too (sixteenths with every note on an eighth), which is then the one swung: a fill
- * is heard in one bar and an unplayed track nowhere, so neither changes how the groove feels in every bar. A groove written at sixteenths for one fill, or regridded to them, would otherwise
+ * is heard in one bar and an unplayed track nowhere, so neither changes how the style feels in every bar. A style written at sixteenths for one fill, or regridded to them, would otherwise
  * swing nothing at all, its off-beat sixteenths being silent, while the same notes at eighths swing.
  */
 internal fun swungStepsOf(style: BackingStyle): Int {
@@ -76,8 +76,8 @@ fun canSwing(style: BackingStyle): Boolean = style.resolution() % (2 * style.bea
 
 /**
  * Which of a loop's bars play a fill: the last bar of each section heard (`sectionOfBar`, one section a play), before
- * another section or groove begins or the loop comes round, unless the section is heard for one bar only, which has no
- * groove of its own to break from.
+ * another section or style begins or the loop comes round, unless the section is heard for one bar only, which has no
+ * style of its own to break from.
  */
 internal fun fillBarsOf(sectionOfBar: List<Int>): List<Boolean> = sectionOfBar.indices.map { bar ->
     val isLast = bar == sectionOfBar.lastIndex || sectionOfBar[bar + 1] != sectionOfBar[bar]

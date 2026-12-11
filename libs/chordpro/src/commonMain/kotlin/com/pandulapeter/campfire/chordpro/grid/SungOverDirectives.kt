@@ -17,8 +17,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 /**
  * The `{x_campfire_over}` line, read and written. Its value is read as a style line's is ([BackingStyleLines]): quoted
  * attributes (`label="Intro" times="4"`), else the whole value is the label; any other attribute is kept as written when
- * the line is written again. The groove a section plays over the grid is a groove line of its own beside it
- * (`SectionGroup.groove`), never an attribute of it.
+ * the line is written again. The style a section plays over the grid is a style line of its own beside it
+ * (`SectionGroup.style`), never an attribute of it.
  */
 internal object SungOverDirectives {
 

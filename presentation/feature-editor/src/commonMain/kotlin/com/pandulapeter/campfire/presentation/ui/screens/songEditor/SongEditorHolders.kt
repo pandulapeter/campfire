@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
@@ -22,12 +22,12 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * What the song editor uses of the view model, which the shell hands it so that no file of the screen takes the view
- * model itself; its Visual pane shares the grooves and the backing player ([metronomeController]) with the Backing
+ * model itself; its Visual pane shares the styles and the backing player ([metronomeController]) with the Backing
  * screen.
  */
 @Immutable
 data class SongEditorHolders(
-    val backingGrooves: BackingGrooves,
+    val backingStyles: BackingStyles,
     val dialogHost: DialogHost,
     val editorSession: EditorSession,
     val metronomeController: MetronomeController,

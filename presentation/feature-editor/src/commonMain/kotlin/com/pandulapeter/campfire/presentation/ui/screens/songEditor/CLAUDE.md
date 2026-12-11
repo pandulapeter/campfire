@@ -100,30 +100,30 @@ key leaves numbers nothing to count from.
 
 - The Backing screen's workbench (`:presentation:song-view`'s `ui/workbench`) over the field's own text (its key, capo,
   tempo, and time signature being the About the song sheet's Song defaults, from the title, edited nowhere on the pane):
-  Grooves (a chip for each of the song's grooves, then New groove), and Chart, always shown whole, no Text view and no
-  undo of its own. **A song's grooves are picked and edited here alone**, song details and the Preview only playing them
-  (`ui/songBacking`, `EditorGrooveSheets`): a Grooves chip opens the groove sheet on its groove (its steps, swing,
-  Reset, rename, Remove, and the song's other grooves), a part's groove chip the song's grooves, each read from and
-  written into the field (`EditorGrooveWrites`: a pick at once, the groove sheet as it closes, one undo step each;
+  Styles (a chip for each of the song's styles, then New style), and Chart, always shown whole, no Text view and no
+  undo of its own. **A song's styles are picked and edited here alone**, song details and the Preview only playing them
+  (`ui/songBacking`, `EditorStyleSheets`): a Styles chip opens the style sheet on its style (its steps, swing,
+  Reset, rename, Remove, and the song's other styles), a part's style chip the song's styles, each read from and
+  written into the field (`EditorStyleWrites`: a pick at once, the style sheet as it closes, one undo step each;
   nothing while paused, the field being the draft). Each edit is written into the field as the stretch that changed,
   keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's Undo, Save,
   and the unsaved question are the editor's; a run of one control's edits (the tempo's slider) is one undo step. A
-  groove made in the song, from a starting point too, is written in full; a built-in the song already names by its id
+  style made in the song, from a starting point too, is written in full; a built-in the song already names by its id
   stays so while unchanged (`ui/backing`).
-- **From `WindowSize.EXPANDED` the side panel is the groove sheet** (`SongGroovePanel`, `ui/workbench`): no groove sheet
-  opens over the pane (`SongBackingControls.inPlace`), a part's groove chip shows its groove in the panel as its
-  grooves' sheet opens, a row's pencil shows its own, and each edit is the pane's session's, an undo step of the field
+- **From `WindowSize.EXPANDED` the side panel is the style sheet** (`SongStylePanel`, `ui/workbench`): no style sheet
+  opens over the pane (`SongBackingControls.inPlace`), a part's style chip shows its style in the panel as its
+  styles' sheet opens, a row's pencil shows its own, and each edit is the pane's session's, an undo step of the field
   at once.
 - **Nothing is pinned at its top** (no transport, click, or menu; song details has the click): its play and stop is the
-  editor's one floating button (below). Save groove as new… (the groove kept as a library groove, the song untouched) is
-  the groove sheet's header's and the side panel's title's, Ctrl / Cmd + Shift + S the panel's groove's while the pane
-  is shown (none under a sheet); no New groove, which would replace the song's groove, only Remove taking one out. The
+  editor's one floating button (below). Save style as new… (the style kept as a library style, the song untouched) is
+  the style sheet's header's and the side panel's title's, Ctrl / Cmd + Shift + S the panel's style's while the pane
+  is shown (none under a sheet); no New style, which would replace the song's style, only Remove taking one out. The
   sections unmoved, and no key pill of the chart's, the control row's stepper being the song's key, never shown twice.
   The retired Edit backing's address opens the editor on Visual (`SongEditor.startsOnBacking`, not remembered as the
   player's pick).
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
   grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named (the
-  draft's, counted from the end, since a built-in groove named by id is a copy in the draft's header: `fieldLineOf`),
+  draft's, counted from the end, since a built-in style named by id is a copy in the draft's header: `fieldLineOf`),
   typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Add backing to every
   section** at the head of its chart, a line and a button (`SuggestionRow`, `isAddBackingOfferedFor`, tested), never
   done by itself: the player came to edit the song. It gives every lyric section holding chords that plays nothing its
@@ -135,7 +135,7 @@ key leaves numbers nothing to count from.
   Breadcrumbs: the pane picked, the offer shown (once per editor), the request, and what Add backing wrote
   (`ui/visual`'s).
 - **With the Backing tracks off** (`isBackingShown`) the pane is the chart alone, the song's own editing: no play
-  button, groove, tempo, or Chart heading, no Add backing, no keys handed to the controller (nothing can play, so
+  button, style, tempo, or Chart heading, no Add backing, no keys handed to the controller (nothing can play, so
   nothing is lit), and in the chart none of the backing (`ui/visual`'s rules). Only hidden: the file is the same
   whichever way the switch stands.
 
@@ -144,7 +144,7 @@ key leaves numbers nothing to count from.
 - **Shows the text as written**: none of the reader's transposition (the file's own `{transpose}` applies), and it
   ignores the Chords and Metronome switches.
 - **Plays the song's backing as song details does** (Backing tracks on, `rememberEditorGridBacking`): each section's
-  heading has its play chip (the song from there, played once, its own capo and tempo), its grooves being the Visual
+  heading has its play chip (the song from there, played once, its own capo and tempo), its styles being the Visual
   pane's to pick. The text size preference reaches the preview but not the field (source; scaling would break tab
   columns).
 - Typing in a tune keeps its staff until the new one is engraved, so the sections under it hold still.
@@ -158,14 +158,14 @@ key leaves numbers nothing to count from.
   started, it stops it; else the Preview plays the song from its first bar as song details does, Text and Visual the
   pane's loop. Space presses it in the Preview while nothing is typed, M on Visual, nothing on Text.
 - **Whatever plays goes on as the panes change places** and stops only as the editor closes or the Backing tracks are
-  switched off (`FollowFieldAndStopWithEditor`), or a groove sheet opens; never carried into song details, which plays
+  switched off (`FollowFieldAndStopWithEditor`), or a style sheet opens; never carried into song details, which plays
   the saved file at the reader's own pitch and tempo. The loop follows the field in every pane, typing on Text once it
   rests (`BackingDraft.TYPING_REST_MILLIS`, so a half-typed chord is never heard), an undo, a redo, or a press of play
   at once. A song played from the Preview's chips plays the text it had as the Preview was left.
 - **Every pane shows what is heard, whichever started it**: the Visual pane reads the player itself; the Preview takes
-  what song details' playback does not name for the panes' draft (`rememberGridBacking`'s `isPlayedElsewhere`, a groove
+  what song details' playback does not name for the panes' draft (`rememberGridBacking`'s `isPlayedElsewhere`, a style
   looped alone counted in the song's bars), its chips' stop stopping it too. Text lights as the Backing screen's Text
-  view does (`SongTextPlayhead`): the grid bar heard at its own place, the song's groove's steps, and the lyric line
+  view does (`SongTextPlayhead`): the grid bar heard at its own place, the song's style's steps, and the lyric line
   sung over a grid, read off the main thread only while the backing plays, nothing while typing has not rested. What
   plays is read from the field in the standard notation (`EditorBackingField.standardTextOf`), the ranges from the
   field's own, so every notation lights alike (tested in each).

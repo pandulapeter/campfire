@@ -22,7 +22,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The small pencil right after a name that edits what it names (a part's head on the song editor's Visual pane, the
- * groove in its side panel), read and shown on hover as [label]: an icon button's compact ripple around a small icon, so
+ * style in its side panel), read and shown on hover as [label]: an icon button's compact ripple around a small icon, so
  * that it reads as belonging to the name rather than as a toolbar's button, in a full touch target whatever the window's
  * minimum, since it is often the only button its name has.
  */

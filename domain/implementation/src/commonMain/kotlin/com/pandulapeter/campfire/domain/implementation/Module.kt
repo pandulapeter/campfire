@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.domain.implementation
 
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.ExportFileRepository
-import com.pandulapeter.campfire.data.repository.api.GrooveRepository
+import com.pandulapeter.campfire.data.repository.api.StyleRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
@@ -32,7 +32,7 @@ object DomainModule {
         songRepository: SongRepository,
         songContentRepository: SongContentRepository,
         setlistRepository: SetlistRepository,
-        grooveRepository: GrooveRepository,
+        styleRepository: StyleRepository,
         archiveRepository: ArchiveRepository,
         exportFileRepository: ExportFileRepository,
         imageRepository: ImageRepository,
@@ -40,7 +40,7 @@ object DomainModule {
         songRepository = songRepository,
         songContentRepository = songContentRepository,
         setlistRepository = setlistRepository,
-        grooveRepository = grooveRepository,
+        styleRepository = styleRepository,
         archiveRepository = archiveRepository,
         exportFileRepository = exportFileRepository,
         imageRepository = imageRepository,

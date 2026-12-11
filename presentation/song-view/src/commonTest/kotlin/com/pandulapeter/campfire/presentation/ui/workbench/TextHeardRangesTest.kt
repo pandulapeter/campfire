@@ -22,11 +22,11 @@ import kotlin.test.assertNull
 class TextHeardRangesTest {
 
     private val text = listOf(
-        "{x_campfire_groove: Rock}",
-        "{x_campfire_start_of_groove: label=\"Rock\" time=\"4/4\"}",
+        "{x_campfire_style: Rock}",
+        "{x_campfire_start_of_style: label=\"Rock\" time=\"4/4\"}",
         "{x_campfire_track: kick: x . x . x . x . | X . . . X . . .}",
         "{x_campfire_track: bass: R 5 R 5}",
-        "{x_campfire_end_of_groove}",
+        "{x_campfire_end_of_style}",
         "{start_of_grid: label=\"Verse\"}",
         "|: G | C :|",
         "{end_of_grid}",
@@ -74,9 +74,9 @@ class TextHeardRangesTest {
         val chart = heardHighlightsIn(ranges.areas, Area.CHART, highlights)
         assertEquals(" G ", chart.bar?.let(ranges.areas.chart::substring))
         assertEquals(emptyList(), chart.steps)
-        val groove = heardHighlightsIn(ranges.areas, Area.GROOVE, highlights)
-        assertNull(groove.bar)
-        assertEquals(listOf("x", "R"), groove.steps.map { ranges.areas.groove.substring(it) })
+        val styleHighlights = heardHighlightsIn(ranges.areas, Area.STYLE, highlights)
+        assertNull(styleHighlights.bar)
+        assertEquals(listOf("x", "R"), styleHighlights.steps.map { ranges.areas.style.substring(it) })
     }
 
     @Test
@@ -87,18 +87,18 @@ class TextHeardRangesTest {
         val chart = areaProblemsOf(problems, Area.CHART)
         assertEquals(ranges.areas.chart, chart.text)
         assertEquals(listOf("| D"), chart.problems.map { chart.text.substring(it.range) })
-        assertEquals(emptyList(), areaProblemsOf(problems, Area.GROOVE).problems)
+        assertEquals(emptyList(), areaProblemsOf(problems, Area.STYLE).problems)
     }
 
     @Test
     fun `a fill’s step is lit in a bar playing the fills and its track’s there is not`() {
         val filled = listOf(
-            "{x_campfire_groove: Fills}",
-            "{x_campfire_start_of_groove: label=\"Fills\" time=\"4/4\"}",
+            "{x_campfire_style: Fills}",
+            "{x_campfire_start_of_style: label=\"Fills\" time=\"4/4\"}",
             "{x_campfire_track: kick: x . . . x . . .}",
             "{x_campfire_track: hat: x x x x x x x x}",
             "{x_campfire_fill: kick: X X X X X X X X}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             "{start_of_grid}",
             "| G | C |",
             "{end_of_grid}",

@@ -35,7 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
 
 /**
  * A grid's section: its head, then its bars. Without the backing ([isBackingShown] false, a song's grid on the Visual
- * pane) its head names no groove, no tempo or time signature of its own, and nothing of what is sung over it. The bar
+ * pane) its head names no style, no tempo or time signature of its own, and nothing of what is sung over it. The bar
  * heard ([readLitBar], among the lane's bars) and its pass ([readLitPass]) are read here, each section deriving whether
  * it holds that bar, so that a beat recomposes only the section it lights and the one it leaves, never the whole lane.
  *
@@ -50,7 +50,7 @@ internal fun LaneSection(
     lane: ChordLane,
     index: Int,
     songParts: SongChartParts?,
-    songGroove: String?,
+    songStyle: String?,
     isBackingShown: Boolean,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
@@ -89,7 +89,7 @@ internal fun LaneSection(
             handleModifier = handleModifier,
             title = sectionTitleOf(section, index, songParts?.gridTitles.orEmpty()),
             passes = section.passes,
-            groove = section.groove?.takeUnless { it == songGroove || !isBackingShown },
+            styleName = section.styleName?.takeUnless { it == songStyle || !isBackingShown },
             timing = sectionTimingOf(lane.timings.getOrNull(section.environment)).takeIf { isBackingShown },
             litPass = litPass,
             isLit = isLit,

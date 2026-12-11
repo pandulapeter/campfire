@@ -42,7 +42,7 @@ class SongBackingTextTest {
 
     @Test
     fun `a built in named by id opens as a copy and is saved by its id alone when unchanged`() {
-        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}", "", "Words")
+        val song = text("{title: Song}", "{x_campfire_style: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}", "", "Words")
         val opened = SongBackingText.openedTextOf(song, builtIns)
         assertEquals(folk.normalized(), BackingDraftText.styleOf(opened))
         assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
@@ -50,12 +50,12 @@ class SongBackingTextTest {
 
     @Test
     fun `an edited copy of a built in is saved as a style of the song’s own`() {
-        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
+        val song = text("{title: Song}", "{x_campfire_style: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         val opened = SongBackingText.openedTextOf(song, builtIns)
         val edited = BackingDraftText.withEditedStyle(opened, folk.copy(tracks = folk.tracks.take(1)))
         val saved = SongBackingText.savedTextOf(edited, builtIns, SongBackingText.builtInCopiesOf(song, builtIns))
         assertEquals(edited, saved)
-        assertTrue("x_campfire_start_of_groove" in saved)
+        assertTrue("x_campfire_start_of_style" in saved)
     }
 
     @Test
@@ -63,24 +63,24 @@ class SongBackingTextTest {
         val song = text(
             "{title: Song}", "",
             "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
-            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: folk}", "| C . . . |", "{end_of_grid}",
+            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_style: folk}", "| C . . . |", "{end_of_grid}",
         )
         val opened = SongBackingText.openedTextOf(song, builtIns)
-        assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(opened))
-        assertEquals(folk.normalized(), BackingDraftReading(opened).grooveNamed("Folk"))
+        assertEquals(listOf(null, "Folk"), ChordProGridSections.stylesOf(opened))
+        assertEquals(folk.normalized(), BackingDraftReading(opened).styleNamed("Folk"))
         assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
     }
 
     @Test
     fun `a copy of a built in holding what this version cannot read is never saved by the id alone`() {
-        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
+        val song = text("{title: Song}", "{x_campfire_style: folk}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         val opened = SongBackingText.openedTextOf(song, builtIns)
         val later = opened.replace("time=\"4/4\"", "time=\"4/4\" humanize=\"0.2\"")
         assertEquals(later, SongBackingText.savedTextOf(later, builtIns, SongBackingText.builtInCopiesOf(song, builtIns)))
     }
 
     @Test
-    fun `a groove made from a built in is saved in full and never by the id`() {
+    fun `a style made from a built in is saved in full and never by the id`() {
         val song = text("{title: Song}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         val made = BackingDraftText.withStyle(song, folk)
         val saved = SongBackingText.savedTextOf(made, builtIns, SongBackingText.builtInCopiesOf(song, builtIns))
@@ -95,89 +95,89 @@ class SongBackingTextTest {
     }
 
     @Test
-    fun `a section given a groove the file holds names it and copies nothing`() {
+    fun `a section given a style the file holds names it and copies nothing`() {
         val song = withFolk("{title: Song}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "", "{start_of_grid: Chorus}", "| C . . . |", "{end_of_grid}")
-        val picked = SongBackingText.withSectionGroove(song, environment = 1, groove = "Folk")
-        assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(picked))
-        assertEquals(1, Regex("x_campfire_start_of_groove").findAll(picked).count())
-        assertEquals(folk.normalized(), BackingDraftReading(picked).grooveNamed("Folk"))
+        val picked = SongBackingText.withSectionStyle(song, environment = 1, styleName = "Folk")
+        assertEquals(listOf(null, "Folk"), ChordProGridSections.stylesOf(picked))
+        assertEquals(1, Regex("x_campfire_start_of_style").findAll(picked).count())
+        assertEquals(folk.normalized(), BackingDraftReading(picked).styleNamed("Folk"))
     }
 
     @Test
     fun `a section given a built in the song names by id is named by that id alone`() {
-        val song = text("{title: Song}", "{x_campfire_groove: folk}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}")
-        val picked = SongBackingText.withSectionGroove(song, environment = 0, groove = "folk")
-        assertEquals(listOf("folk"), ChordProGridSections.groovesOf(picked))
-        assertFalse("x_campfire_start_of_groove" in picked)
+        val song = text("{title: Song}", "{x_campfire_style: folk}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}")
+        val picked = SongBackingText.withSectionStyle(song, environment = 0, styleName = "folk")
+        assertEquals(listOf("folk"), ChordProGridSections.stylesOf(picked))
+        assertFalse("x_campfire_start_of_style" in picked)
     }
 
     @Test
-    fun `the song’s groove picked for a section takes its own away and keeps the block nothing plays any more`() {
+    fun `the song’s style picked for a section takes its own away and keeps the block nothing plays any more`() {
         val song = withFolk("{title: Song}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}")
-        val picked = SongBackingText.withSectionGroove(song, environment = 0, groove = "Folk")
-        val cleared = SongBackingText.withSectionGroove(picked, environment = 0, groove = null)
-        assertEquals(listOf(null), ChordProGridSections.groovesOf(cleared))
-        assertEquals(folk.normalized(), BackingDraftReading(cleared).grooveNamed("Folk"))
+        val picked = SongBackingText.withSectionStyle(song, environment = 0, styleName = "Folk")
+        val cleared = SongBackingText.withSectionStyle(picked, environment = 0, styleName = null)
+        assertEquals(listOf(null), ChordProGridSections.stylesOf(cleared))
+        assertEquals(folk.normalized(), BackingDraftReading(cleared).styleNamed("Folk"))
     }
 
     @Test
-    fun `a groove removed is gone from the file and every section naming it plays the song’s groove`() {
-        val song = withFolk("{title: Song}", "{x_campfire_groove: Folk}", "", "{start_of_grid: label=\"Verse\"}", "{x_campfire_groove: Folk}", "| G . . . |", "{end_of_grid}", "", "{x_campfire_over: label=\"Verse\"}", "{x_campfire_groove: Folk}", "[G]Words")
-        val removed = BackingDraftText.withGrooveRemoved(song, "Folk")
+    fun `a style removed is gone from the file and every section naming it plays the song’s style`() {
+        val song = withFolk("{title: Song}", "{x_campfire_style: Folk}", "", "{start_of_grid: label=\"Verse\"}", "{x_campfire_style: Folk}", "| G . . . |", "{end_of_grid}", "", "{x_campfire_over: label=\"Verse\"}", "{x_campfire_style: Folk}", "[G]Words")
+        val removed = BackingDraftText.withStyleRemoved(song, "Folk")
         assertEquals(null, ChordProBacking.styleIn(removed, "Folk"))
-        assertEquals(listOf(null), ChordProGridSections.groovesOf(removed))
-        assertEquals(emptyList(), ChordProSungSections.groovesOf(removed))
-        // The song's own groove removed leaves the song on the automatic style.
+        assertEquals(listOf(null), ChordProGridSections.stylesOf(removed))
+        assertEquals(emptyList(), ChordProSungSections.stylesOf(removed))
+        // The song's own style removed leaves the song on the automatic style.
         assertEquals(null, BackingDraftReading(removed).style)
     }
 
     @Test
-    fun `a groove the song or another section still plays keeps its block`() {
+    fun `a style the song or another section still plays keeps its block`() {
         val song = withFolk("{title: Song}", "", "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "", "{start_of_grid: Chorus}", "| C . . . |", "{end_of_grid}")
-        val both = listOf(0, 1).fold(song) { text, environment -> SongBackingText.withSectionGroove(text, environment, "Folk") }
-        val cleared = SongBackingText.withSectionGroove(both, environment = 0, groove = null)
-        assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(cleared))
-        assertEquals(folk.normalized(), BackingDraftReading(cleared).grooveNamed("Folk"))
+        val both = listOf(0, 1).fold(song) { text, environment -> SongBackingText.withSectionStyle(text, environment, "Folk") }
+        val cleared = SongBackingText.withSectionStyle(both, environment = 0, styleName = null)
+        assertEquals(listOf(null, "Folk"), ChordProGridSections.stylesOf(cleared))
+        assertEquals(folk.normalized(), BackingDraftReading(cleared).styleNamed("Folk"))
     }
 
     @Test
-    fun `a sung section’s groove is written after its directive and its block stays when nothing plays it`() {
+    fun `a sung section’s style is written after its directive and its block stays when nothing plays it`() {
         val song = withFolk("{title: Song}", "", "{start_of_grid: Intro}", "| G . . . |", "{end_of_grid}", "", "{x_campfire_over: Intro}", "[G]Words")
-        val picked = SongBackingText.withSungGroove(song, sung = 0, groove = "Folk")
-        assertEquals(listOf("Folk"), ChordProSungSections.groovesOf(picked))
-        assertEquals(folk.normalized(), BackingDraftReading(picked).grooveNamed("Folk"))
-        val builtIn = SongBackingText.withSungGroove(song, sung = 0, groove = "folk")
-        assertTrue("{x_campfire_over: Intro}\n{x_campfire_groove: folk}" in builtIn, builtIn)
-        val cleared = SongBackingText.withSungGroove(picked, sung = 0, groove = null)
-        assertEquals(folk.normalized(), BackingDraftReading(cleared).grooveNamed("Folk"))
+        val picked = SongBackingText.withSungStyle(song, sung = 0, styleName = "Folk")
+        assertEquals(listOf("Folk"), ChordProSungSections.stylesOf(picked))
+        assertEquals(folk.normalized(), BackingDraftReading(picked).styleNamed("Folk"))
+        val builtIn = SongBackingText.withSungStyle(song, sung = 0, styleName = "folk")
+        assertTrue("{x_campfire_over: Intro}\n{x_campfire_style: folk}" in builtIn, builtIn)
+        val cleared = SongBackingText.withSungStyle(picked, sung = 0, styleName = null)
+        assertEquals(folk.normalized(), BackingDraftReading(cleared).styleNamed("Folk"))
     }
 
     @Test
-    fun `a groove only a sung section plays is still played`() {
+    fun `a style only a sung section plays is still played`() {
         val song = withFolk("{title: Song}", "", "{start_of_grid: Intro}", "| G . . . |", "{end_of_grid}", "", "{x_campfire_over: Intro}", "[G]Words")
-        val sung = SongBackingText.withSungGroove(song, sung = 0, groove = "Folk")
-        val both = SongBackingText.withSectionGroove(sung, environment = 0, groove = "Folk")
-        val cleared = SongBackingText.withSectionGroove(both, environment = 0, groove = null)
-        assertEquals(folk.normalized(), BackingDraftReading(cleared).grooveNamed("Folk"))
-        assertEquals(cleared, BackingDraftText.withoutUnusedGroove(cleared, "Folk"))
+        val sung = SongBackingText.withSungStyle(song, sung = 0, styleName = "Folk")
+        val both = SongBackingText.withSectionStyle(sung, environment = 0, styleName = "Folk")
+        val cleared = SongBackingText.withSectionStyle(both, environment = 0, styleName = null)
+        assertEquals(folk.normalized(), BackingDraftReading(cleared).styleNamed("Folk"))
+        assertEquals(cleared, BackingDraftText.withoutUnusedStyle(cleared, "Folk"))
     }
 
-    /** A song of [lines] holding a block of the Folk groove, which no line names yet. */
+    /** A song of [lines] holding a block of the Folk style, which no line names yet. */
     private fun withFolk(vararg lines: String) = ChordProBacking.withStyle(text(*lines), folk.normalized())
 
     @Test
     fun `a built in named by id beside a block of its title is opened as a copy named apart and saved by its id again`() {
         val own = folk.copy(swing = 30)
         val song = ChordProBacking.withStyle(
-            text("{title: Song}", "{x_campfire_groove: Folk}", "", "{start_of_grid: label=\"Verse\"}", "{x_campfire_groove: folk}", "| G . . . |", "{end_of_grid}"),
+            text("{title: Song}", "{x_campfire_style: Folk}", "", "{start_of_grid: label=\"Verse\"}", "{x_campfire_style: folk}", "| G . . . |", "{end_of_grid}"),
             own.normalized(),
         )
         val copies = SongBackingText.builtInCopiesOf(song, builtIns)
         assertEquals(mapOf("folk" to "Folk 2"), copies)
         val opened = SongBackingText.openedTextOf(song, builtIns)
         val reading = BackingDraftReading(opened)
-        assertEquals(own.normalized(), reading.grooveNamed("Folk"))
-        assertEquals(listOf("Folk 2"), ChordProGridSections.groovesOf(opened))
+        assertEquals(own.normalized(), reading.styleNamed("Folk"))
+        assertEquals(listOf("Folk 2"), ChordProGridSections.stylesOf(opened))
         assertEquals(song, SongBackingText.savedTextOf(opened, builtIns, copies))
     }
 }

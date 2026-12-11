@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.data.model.importing
 
 /**
- * One entry of an [ImportPlan], by its place in [ImportPlan.songs], [ImportPlan.setlists], or [ImportPlan.grooves]; names are
+ * One entry of an [ImportPlan], by its place in [ImportPlan.songs], [ImportPlan.setlists], or [ImportPlan.styles]; names are
  * not unique within a batch.
  */
 data class ImportEntryKey(
@@ -20,7 +20,7 @@ data class ImportEntryKey(
     enum class Kind {
         SONG,
         SETLIST,
-        GROOVE,
+        STYLE,
     }
 }
 

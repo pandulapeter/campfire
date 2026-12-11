@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.domain.implementation.FakeStaging
 import com.pandulapeter.campfire.domain.implementation.FakeExportFileRepository
 import com.pandulapeter.campfire.domain.implementation.export.ExportSongsUseCaseImpl
 import com.pandulapeter.campfire.domain.implementation.FakeImportDownloadRepository
-import com.pandulapeter.campfire.domain.implementation.FakeGrooveRepository
+import com.pandulapeter.campfire.domain.implementation.FakeStyleRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
 import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
@@ -258,7 +258,7 @@ class ImportFilesUseCaseImplTest {
         setlists: FakeSetlistRepository = FakeSetlistRepository(),
         images: FakeImageRepository = FakeImageRepository(),
         downloads: FakeImportDownloadRepository = FakeImportDownloadRepository(),
-        grooves: FakeGrooveRepository = FakeGrooveRepository(),
+        styles: FakeStyleRepository = FakeStyleRepository(),
     ) = PrepareImportUseCaseImpl(
         archiveRepository = archive,
         songRepository = songs,
@@ -266,7 +266,7 @@ class ImportFilesUseCaseImplTest {
             override suspend fun loadSongContent(fileName: String, useCache: Boolean) = songs.files[fileName]?.let { SongContent(fileName, it) }
         },
         setlistRepository = setlists,
-        grooveRepository = grooves,
+        styleRepository = styles,
         documentRepository = documents,
         imageRepository = images,
         pictureLinks = incomingPictureLinks(downloads = downloads, images = images),
@@ -981,7 +981,7 @@ class ImportFilesUseCaseImplTest {
                 override suspend fun loadSongContent(fileName: String, useCache: Boolean): SongContent? = null
             },
             setlistRepository = FakeSetlistRepository(),
-            grooveRepository = FakeGrooveRepository(),
+            styleRepository = FakeStyleRepository(),
             documentRepository = object : DocumentRepository {
                 override suspend fun extract(file: ImportedFile): ChordSheet? = null
             },

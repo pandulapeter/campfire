@@ -116,7 +116,7 @@
         <item quantity="one">%1$d repertório importado</item>
         <item quantity="other">%1$d repertórios importados</item>
     </plurals>
-    <plurals name="import_result_grooves">
+    <plurals name="import_result_styles">
         <item quantity="one">%1$d estilo importado</item>
         <item quantity="other">%1$d estilos importados</item>
     </plurals>
@@ -227,7 +227,7 @@
         <item quantity="one">%1$d repertório</item>
         <item quantity="other">%1$d repertórios</item>
     </plurals>
-    <plurals name="import_review_grooves">
+    <plurals name="import_review_styles">
         <item quantity="one">%1$d estilo</item>
         <item quantity="other">%1$d estilos</item>
     </plurals>
@@ -475,7 +475,7 @@
     <string name="settings">Ajustes</string>
     <string name="settings_library">Biblioteca</string>
     <string name="settings_library_summary">Músicas: %1$d · Repertórios: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Músicas: %1$d · Repertórios: %2$d · Estilos: %3$d</string>
+    <string name="settings_library_summary_with_styles">Músicas: %1$d · Repertórios: %2$d · Estilos: %3$d</string>
     <string name="settings_library_size">%1$s em disco</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -484,7 +484,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Músicas %1$s</string>
     <string name="settings_library_size_setlists">Repertórios %1$s</string>
-    <string name="settings_library_size_grooves">Estilos %1$s</string>
+    <string name="settings_library_size_styles">Estilos %1$s</string>
     <string name="settings_library_size_pictures">Imagens %1$s</string>
     <string name="settings_library_size_attachments">Anexos %1$s</string>
     <string name="settings_library_cover_art_cache">Cache de capas</string>
@@ -775,7 +775,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cordas dedilhadas</string>
     <string name="backing">Bases</string>
-    <string name="backing_groove_none_for_meter">Nenhum estilo incluído está escrito em %1$s.</string>
+    <string name="backing_style_none_for_meter">Nenhum estilo incluído está escrito em %1$s.</string>
     <string name="backing_kick">Bumbo</string>
     <string name="backing_snare">Caixa</string>
     <string name="backing_open_hat">Chimbal aberto</string>
@@ -792,9 +792,9 @@
     <string name="backing_click_silence">Silenciar o clique</string>
     <string name="backing_hold">sustentado</string>
     <string name="backing_track_locked">não editável aqui</string>
-    <string name="backing_groove">Estilo</string>
-    <string name="backing_groove_for_part">Estilo para %1$s</string>
-    <string name="backing_grooves">Estilos</string>
+    <string name="backing_style">Estilo de acompanhamento</string>
+    <string name="backing_style_for_part">Estilo de acompanhamento para %1$s</string>
+    <string name="backing_styles">Estilos</string>
     <string name="backing_chart">Acordes</string>
     <string name="backing_view_visual">Visual</string>
     <string name="backing_view_text">Texto</string>
@@ -856,14 +856,14 @@
     <string name="backing_bar_typed">Digite um acorde</string>
     <string name="backing_bar_typed_error">Não é um acorde</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Tocada sobre os compassos de %1$s</string>
     <string name="backing_no_backing">Sem base</string>
     <string name="backing_sung_over_title">Tocada sobre</string>
     <string name="backing_sung_matching">Tem os acordes desta parte</string>
-    <string name="backing_grids_groove">Estilo da grade</string>
-    <string name="backing_bars_groove">Estilo dos seus compassos</string>
+    <string name="backing_grids_style">Estilo da grade</string>
+    <string name="backing_bars_style">Estilo dos seus compassos</string>
     <string name="backing_add">Adicionar base</string>
     <string name="backing_add_to">Adicionar base a %1$s</string>
     <string name="backing_add_everywhere">Adicionar base a cada parte</string>
@@ -872,9 +872,9 @@
     <string name="backing_hidden_unsung">Nenhuma parte é tocada sobre eles ainda</string>
     <string name="backing_played_under">Tocada sob %1$s</string>
     <string name="backing_go_to_part">Ir para %1$s</string>
-    <string name="groove_plays_in">Toca em %1$s</string>
-    <string name="groove_songs_plays_in">Estilo da música · toca em %1$s</string>
-    <string name="groove_plays_nowhere">Nenhuma secção o toca</string>
+    <string name="style_plays_in">Toca em %1$s</string>
+    <string name="style_songs_plays_in">Estilo de acompanhamento da música · toca em %1$s</string>
+    <string name="style_plays_nowhere">Nenhuma secção o toca</string>
     <string name="backing_show_in_song">Mostrar na música</string>
     <string name="backing_show_in_song_off">Desativado, estes compassos ficam ocultos e só tocam sob as partes tocadas sobre eles.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -1290,7 +1290,7 @@
     <string name="field_problem_meter_not_filled">Os compassos de nenhuma faixa se encaixam nesta fórmula de compasso.</string>
     <string name="field_problem_unreadable_meter">Isto não é uma fórmula de compasso, por isso o estilo soa como está escrito para 4/4.</string>
     <string name="field_problem_unreadable_track">Esta linha não nomeia nenhum instrumento antes dos dois-pontos, por isso nada dela soa.</string>
-    <string name="field_problem_line_outside_groove">Esta linha está fora de qualquer estilo, por isso nada dela soa.</string>
+    <string name="field_problem_line_outside_style">Esta linha está fora de qualquer estilo, por isso nada dela soa.</string>
     <string name="field_problem_unreadable_cell">Isto não é um acorde nem uma batida, por isso soa silêncio.</string>
     <string name="field_problem_repeat_left_open">Este |: nunca é fechado com :|, por isso os compassos depois dele soam uma vez.</string>
     <string name="field_problem_repeat_without_start">Este :| não tem um |: antes, por isso repete desde o início da grade ou desde a repetição anterior.</string>
@@ -1301,11 +1301,11 @@
     <string name="field_problem_uneven_bar">As células deste compasso não dividem os seus tempos por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
     <string name="field_problem_sung_chords_unmatched">Os acordes desta parte não são os dos compassos sobre os quais é tocada, por isso nenhum se acende enquanto toca.</string>
     <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma parte é tocada sobre uma grelha com este nome. Mude-lhe o nome.</string>
-    <string name="field_problem_reserved_groove_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Mude-lhe o nome.</string>
+    <string name="field_problem_reserved_style_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Mude-lhe o nome.</string>
     <string name="field_problem_unknown_grid">Nenhuma grelha tem este nome, por isso a base salta esta parte.</string>
     <string name="field_problem_shadowed_grid">Uma grelha mais acima já responde a este nome, por isso é essa que soa sob as partes tocadas sobre ele. Mude o nome a uma delas.</string>
-    <string name="field_problem_unknown_groove">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>
-    <string name="field_problem_shadowed_groove">Um estilo mais acima já tem este nome, por isso este nunca toca. Mude-lhe o nome.</string>
+    <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>
+    <string name="field_problem_shadowed_style">Um estilo mais acima já tem este nome, por isso este nunca toca. Mude-lhe o nome.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Música anterior</string>
@@ -1885,16 +1885,16 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s e %2$s</string>
     <string name="list_with_last">%1$s e %2$s</string>
-    <!-- Backing grooves: the picker and saving -->
-    <string name="backing_groove_built_in">Incluídos</string>
-    <string name="backing_groove_yours">Seus</string>
-    <string name="backing_groove_from_songs">De músicas</string>
-    <string name="backing_groove_yours_empty">Nenhum estilo salvo ainda. Os estilos salvos na tela Bases aparecem aqui.</string>
-    <string name="backing_groove_yours_none_for_meter">Nenhum dos seus estilos está escrito em %1$s.</string>
-    <string name="backing_groove_songs_empty">Nenhuma música da biblioteca tem um estilo próprio.</string>
-    <string name="backing_groove_songs_none_for_meter">Nenhuma música tem um estilo escrito em %1$s.</string>
-    <string name="backing_groove_search">Encontrar um estilo</string>
-    <string name="backing_groove_no_search_results">Nenhum estilo corresponde a esta pesquisa.</string>
+    <!-- Backing styles: the picker and saving -->
+    <string name="backing_style_built_in">Incluídos</string>
+    <string name="backing_style_yours">Seus</string>
+    <string name="backing_style_from_songs">De músicas</string>
+    <string name="backing_style_yours_empty">Nenhum estilo salvo ainda. Os estilos salvos na tela Bases aparecem aqui.</string>
+    <string name="backing_style_yours_none_for_meter">Nenhum dos seus estilos está escrito em %1$s.</string>
+    <string name="backing_style_songs_empty">Nenhuma música da biblioteca tem um estilo próprio.</string>
+    <string name="backing_style_songs_none_for_meter">Nenhuma música tem um estilo escrito em %1$s.</string>
+    <string name="backing_style_search">Encontrar um estilo</string>
+    <string name="backing_style_no_search_results">Nenhum estilo corresponde a esta pesquisa.</string>
     <string name="backing_chart_from_song">De uma música…</string>
     <string name="backing_chart_from_song_title">Acordes de uma música</string>
     <string name="backing_chart_songs_empty">Nenhuma música da biblioteca tem uma grade de acordes.</string>
@@ -1905,43 +1905,43 @@
     <string name="backing_save_as_new">Salvar estilo como novo…</string>
     <string name="backing_save_as_song">Salvar como música…</string>
     <string name="backing_start_over">Recomeçar</string>
-    <string name="backing_new_groove">Novo estilo</string>
+    <string name="backing_new_style">Novo estilo</string>
     <string name="backing_save_as_new_title">Salvar como novo estilo</string>
     <string name="backing_save_as_song_title">Salvar como música</string>
-    <string name="backing_groove_name">Nome</string>
-    <string name="backing_groove_name_taken_title">“%1$s” já existe</string>
-    <string name="backing_groove_name_taken">Sua biblioteca já tem um estilo com este nome. Substitua-o ou escolha outro nome.</string>
-    <string name="backing_groove_another_name">Outro nome</string>
-    <string name="backing_groove_changed_title">O estilo mudou</string>
-    <string name="backing_groove_changed">“%1$s” mudou desde que você o escolheu, pela sincronização de outro dispositivo. Salve por cima ou fique com os dois salvando o seu como novo.</string>
-    <string name="backing_groove_save_over">Salvar por cima</string>
-    <string name="backing_groove_saved">Estilo salvo</string>
-    <string name="edit_groove">Editar estilo</string>
-    <string name="groove_starting_point">Ponto de partida</string>
-    <string name="groove_reset">Redefinir</string>
-    <string name="groove_from_scratch">Do zero</string>
-    <string name="groove_of_section">Estilo de %1$s</string>
-    <string name="rename_groove">Renomear estilo</string>
-    <string name="delete_groove">Excluir estilo</string>
-    <string name="delete_groove_confirmation">Excluir “%1$s”? Ele será removido da sua biblioteca; as músicas que o tocam mantêm sua própria cópia.</string>
+    <string name="backing_style_name">Nome</string>
+    <string name="backing_style_name_taken_title">“%1$s” já existe</string>
+    <string name="backing_style_name_taken">Sua biblioteca já tem um estilo com este nome. Substitua-o ou escolha outro nome.</string>
+    <string name="backing_style_another_name">Outro nome</string>
+    <string name="backing_style_changed_title">O estilo mudou</string>
+    <string name="backing_style_changed">“%1$s” mudou desde que você o escolheu, pela sincronização de outro dispositivo. Salve por cima ou fique com os dois salvando o seu como novo.</string>
+    <string name="backing_style_save_over">Salvar por cima</string>
+    <string name="backing_style_saved">Estilo salvo</string>
+    <string name="edit_style">Editar estilo</string>
+    <string name="style_starting_point">Ponto de partida</string>
+    <string name="style_reset">Redefinir</string>
+    <string name="style_from_scratch">Do zero</string>
+    <string name="style_of_section">Estilo de %1$s</string>
+    <string name="rename_style">Renomear estilo</string>
+    <string name="delete_style">Excluir estilo</string>
+    <string name="delete_style_confirmation">Excluir “%1$s”? Ele será removido da sua biblioteca; as músicas que o tocam mantêm sua própria cópia.</string>
     <string name="backing_nothing_to_play">Ainda não há nada para tocar. Adicione primeiro um compasso com um acorde.</string>
-    <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Estilo da música</string>
-    <string name="backing_groove_automatic">Automático</string>
-    <string name="backing_songs_groove_automatic">Estilo da música · Automático</string>
-    <string name="backing_songs_groove_choose">Escolher</string>
-    <string name="backing_songs_groove_choose_label">Escolher um estilo para a música</string>
-    <string name="backing_songs_groove_automatic_note">Nenhum estilo está definido para a música inteira, então as partes sem um estilo próprio tocam um acompanhamento simples. Escolha um estilo para a música ou comece um novo.</string>
+    <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_songs_style">Estilo de acompanhamento da música</string>
+    <string name="backing_style_automatic">Automático</string>
+    <string name="backing_songs_style_automatic">Estilo de acompanhamento da música · Automático</string>
+    <string name="backing_songs_style_choose">Escolher</string>
+    <string name="backing_songs_style_choose_label">Escolher um estilo de acompanhamento para a música</string>
+    <string name="backing_songs_style_automatic_note">Nenhum estilo de acompanhamento está definido para a música inteira, então as partes sem um estilo próprio tocam um acompanhamento simples. Escolha um estilo de acompanhamento para a música ou comece um novo.</string>
     <string name="song_details_backing_play">Tocar o acompanhamento</string>
     <string name="song_details_backing_stop">Parar o acompanhamento</string>
     <string name="song_details_backing_heard_part">Tocando: %1$s</string>
-    <string name="song_details_backing_groove">Estilo: %1$s</string>
-    <string name="song_details_backing_groove_choose">Escolher o estilo desta secção</string>
-    <string name="backing_groove_heard">Tocando</string>
-    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="groove_loop_only">Repetir só este estilo</string>
-    <string name="groove_loop_status">Só “%1$s” está tocando</string>
-    <string name="groove_loop_end">Tocar a música inteira</string>
+    <string name="song_details_backing_style">Estilo de acompanhamento: %1$s</string>
+    <string name="song_details_backing_style_choose">Escolher o estilo de acompanhamento desta secção</string>
+    <string name="backing_style_heard">Tocando</string>
+    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="style_loop_only">Repetir só este estilo</string>
+    <string name="style_loop_status">Só “%1$s” está tocando</string>
+    <string name="style_loop_end">Tocar a música inteira</string>
     <string name="shortcut_backing_save">Salvar o estilo</string>
     <string name="shortcut_backing_save_as_new">Salvar o estilo como novo</string>
     <string name="backing_actions">Ações do estilo</string>

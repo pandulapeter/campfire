@@ -34,7 +34,7 @@ internal data class ImportReportSection(
         FILES_LEFT_OUT,
         SONGS,
         SETLISTS,
-        GROOVES,
+        STYLES,
         DUPLICATES,
     }
 }
@@ -106,8 +106,8 @@ internal fun importReportSections(
                 ImportReportRow(key = fileName, fileName = fileName, title = setlistsByFileName[fileName]?.title)
             },
         ),
-        // A groove is named by its file alone: the library's grooves are not at hand here, and nothing opens one from the report.
-        ImportReportSection(ImportReportSection.Kind.GROOVES, result.importedGrooveFileNames.toRows()),
+        // A style is named by its file alone: the library's styles are not at hand here, and nothing opens one from the report.
+        ImportReportSection(ImportReportSection.Kind.STYLES, result.importedStyleFileNames.toRows()),
         // A duplicate is a song or a setlist the library already had, so it is named like one.
         ImportReportSection(
             ImportReportSection.Kind.DUPLICATES,

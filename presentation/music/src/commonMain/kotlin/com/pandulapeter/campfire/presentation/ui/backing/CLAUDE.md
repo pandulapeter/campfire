@@ -28,20 +28,20 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   `Message.BackingNothingToPlay`, and a loop an edit leaves without a chord stops silently, the edit showing why), then
   round, each in its grid's `{time}` and the `{tempo}` in force where it is heard (`SongPlay.tempo`; 120 and 4/4 where
   none), reaching the engine as a span at its first bar where either changes (`BackingSectionTiming`,
-  `Accompaniment.spans`), in the style the song's groove line names (the text's own before a built-in of that id; else
-  the automatic one, as for a groove of the text's own that `needsNewerVersion`, which never falls to a built-in; `none`
-  names silence, no groove, the bars still passing).
-- A sung play takes its section's groove line, else its grid's; a grid its own, else the song's, each only where it fits
-  the play's meter, else the automatic one of it (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar
+  `Accompaniment.spans`), in the style the song's style line names (the text's own before a built-in of that id; else
+  the automatic one, as for a style of the text's own that `needsNewerVersion`, which never falls to a built-in; `none`
+  names silence, no style, the bars still passing).
+- A sung play takes its section's style line, else its grid's; a grid its own, else the song's, each only where it fits
+  the play's meter, else the automatic one of it (`BackingLoop.styles`, and per play `spans`, with `sung`). Guitar
   shapes as `selectShape` picks them for the standard guitar.
-- A source limited to one groove (`BackingSource.onlyGroove`, `OnlyGroove`: a groove's name, or the automatic style's
+- A source limited to one style (`BackingSource.onlyStyle`, `OnlyStyle`: a style's name, or the automatic style's
   plays where null) plays only the plays heard in it, in song order, then round (`playsKeptFor`, tested), the whole song
-  where none of them sounds a chord; a groove no section plays is heard over the plays of the section its sheet was
-  opened for (`OnlyGroove.over`, `GrooveOver`, tested), in place of theirs. `BackingPlayer.update(text)` keeps the
+  where none of them sounds a chord; a style no section plays is heard over the plays of the section its sheet was
+  opened for (`OnlyStyle.over`, `StyleOver`, tested), in place of theirs. `BackingPlayer.update(text)` keeps the
   playing source's pitch, tempo, and limit. Such a loop names the whole song's bar each of its bars plays
   (`BackingLoop.songBars`, `songBarOf`, tested), which a page of the whole song lights. The song editor's Visual pane
   limits its own session only on request (`BackingSession.loopEdited`, `isEditedLooped`, tested: never written, ended by
-  Remove), the loop following the groove edited.
+  Remove), the loop following the style edited.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets
   track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing page, its own
@@ -50,7 +50,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   own, written through `TunerController` so it never races a tuner's pending write; no play-A toggle, a tuner's tone
   living only with a tuner), then a switch per kind over its volume, folding away while the kind is off. The breadcrumbs
   name the style's kind, never its name.
-- **The groovebox's track mix is the session's** (`BackingTrackMixes`, a `BackingTrackMix` per groove name, in
+- **The groovebox's track mix is the session's** (`BackingTrackMixes`, a `BackingTrackMix` per style name, in
   `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic
   style; a song on its screen is heard without it (`BackingPlayer.start`'s `isTrackMixed`), whatever the screen muted.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMixes.alignedTo`, through
@@ -67,91 +67,91 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   `Accompaniment.startBar`), or moves a playing one there at the next bar line (`moveTo`, an update from the next bar
   with no count-in); the player keeps that bar on every pattern it hands the engine, since an update from the next beat
   made while a move waits for its bar line replaces it. The section pressed is `pending` until its first bar is heard.
-- `songGridBackingOf` names each grid's and sung section's groove (`grooveOfSung`) and finds the loop's bar among the
+- `songGridBackingOf` names each grid's and sung section's style (`styleOfSung`) and finds the loop's bar among the
   drawn ones (`SongHeardBar.sung`: a grid lights only where `sung` is null; `firstBarOf` counts a grid's own place,
-  `firstBarOfSung` a sung section's); a section's groove picked on the song editor's Visual pane, among the song's own
-  (`songGroovesOf`, `songsGrooveOf`), is named on it and written at once, nothing copied (`withSectionGroove`,
-  `withSungGroove`, tested). A chip names a grid's `environments` or a sung section (`SongBackingSection.sung`,
+  `firstBarOfSung` a sung section's); a section's style picked on the song editor's Visual pane, among the song's own
+  (`songStylesOf`, `songsStyleOf`), is named on it and written at once, nothing copied (`withSectionStyle`,
+  `withSungStyle`, tested). A chip names a grid's `environments` or a sung section (`SongBackingSection.sung`,
   `songSectionPlayStateOf`), and its pill how far it has played (`songSectionProgressOf`: a grid section's bars at their
   own places, a sung section's of the play heard, `SongHeardBar.occurrence`).
 - What is heard in a sung section (`SongSungLines.heardAt`: its line, its chord by the beat, which play of it, and the
   words sung to the chord, `SungWords`: from it to the next chord heard, a line's words before its first chord the
   chord's before) is matched once per song (`SongGridBacking.sungLines`, `ChordProSungBars`), with the rest the
   built-ins have no say in (`SongBackingPlays`), which song details builds with the song's model, off the main thread
-  and kept with it; only the grooves' names are resolved where the page is drawn. A section's pickups are heard over the
+  and kept with it; only the styles' names are resolved where the page is drawn. A section's pickups are heard over the
   end of the play before it (`SungPickupsHeard`, keyed by that play's `SungPlayKey`): `heardAt` names the next section
   there, so the page moves on as they are sung. The play mark (`BackingPlayMark`, `backingPlayStateOf`) shows the wait
   for the first beat and the count-in, on both screens.
 
-- **A song's groove sheet** (the song editor's, `SongGrooveEditing`; opening it stops whatever plays): a
+- **A song's style sheet** (the song editor's, `SongStyleEditing`; opening it stops whatever plays): a
   `BackingSession` of its own over the song's file as the editor opens it (`openedTextOf`, built-ins named by id read as
-  copies, `builtInCopiesOf`: named apart where the song holds a groove of the built-in's name), with a history of its
-  own (no field, nothing stored; each step keeps the groove edited at it, `BackingDraft.editedGroove`, so an undo or a
-  redo edits that groove again, a renamed one's mix following it, `BackingTrackMixes.followingRename`), built in
-  composition and opened by an effect (`start`) editing the groove of the section it was opened for. The session builds
+  copies, `builtInCopiesOf`: named apart where the song holds a style of the built-in's name), with a history of its
+  own (no field, nothing stored; each step keeps the style edited at it, `BackingDraft.editedStyle`, so an undo or a
+  redo edits that style again, a renamed one's mix following it, `BackingTrackMixes.followingRename`), built in
+  composition and opened by an effect (`start`) editing the style of the section it was opened for. The session builds
   its sources (`sourceOf`): the song's pitch and per-device tempo (`SongBackingPlayback.sourceOf`), looping, with a
   track mix of its own (the player's is held as it opens and put back as it closes, so that nothing muted in the sheet
-  reaches the Backing screen's or the editor's grooves of the same name), limited to the groove edited (`OnlyGroove`, by
-  the name `grooveNamed` gives it), so `BackingSession.edit` moves a playing loop to another groove's plays from the
-  next beat, and a pick renames the groove edited before the text is heard.
-- A groove created in the sheet (`create`, from a `GrooveStart`) is a copy named apart (`numberedGrooveName`, tested),
-  given the section it was opened for (`SongGrooveTarget`), or the song where it plays the automatic style, or, made for
+  reaches the Backing screen's or the editor's styles of the same name), limited to the style edited (`OnlyStyle`, by
+  the name `styleNamed` gives it), so `BackingSession.edit` moves a playing loop to another style's plays from the
+  next beat, and a pick renames the style edited before the text is heard.
+- A style created in the sheet (`create`, from a `StyleStart`) is a copy named apart (`numberedStyleName`, tested),
+  given the section it was opened for (`SongStyleTarget`), or the song where it plays the automatic style, or, made for
   a song that has one, held by it and played nowhere (`BackingSession.pickHeld`); a starting point poured in
-  (`BackingSession.pour`, shared with the song editor's style pill; From scratch a blank one) keeps the groove's name. A
-  rename (`rename`, `BackingSession.rename`, `BackingDraft.renamed`) is one undo step naming the groove anew wherever
-  the song names it (`withGrooveRenamed`, refused where `isGrooveNameFree` says no, also to a built-in's title a row is
+  (`BackingSession.pour`, shared with the song editor's style pill; From scratch a blank one) keeps the style's name. A
+  rename (`rename`, `BackingSession.rename`, `BackingDraft.renamed`) is one undo step naming the style anew wherever
+  the song names it (`withStyleRenamed`, refused where `isStyleNameFree` says no, also to a built-in's title a row is
   shown under, tested), its origin, session mix, and loop limit moved with it.
-- Closing the sheet stops its loop and writes once (`SongGrooveWriter.writeEdited`, the editor's field,
-  `songGrooveWriteOf`, tested), launched where it outlives the sheet (`SongGrooveWriter.launch`): nothing where the
+- Closing the sheet stops its loop and writes once (`SongStyleWriter.writeEdited`, the editor's field,
+  `songStyleWriteOf`, tested), launched where it outlives the sheet (`SongStyleWriter.launch`): nothing where the
   draft is as it opened or saves back as the file was (`savedTextOf`: in full, but the built-ins the file named by id,
-  unchanged, by their id again), nothing (`songGrooveOutcomeOf`, tested) where the text changed meanwhile in or next to
-  a line the sheet changed (`linesMerged`, tested), or so that the merge would name a groove it does not hold or hold
+  unchanged, by their id again), nothing (`songStyleOutcomeOf`, tested) where the text changed meanwhile in or next to
+  a line the sheet changed (`linesMerged`, tested), or so that the merge would name a style it does not hold or hold
   one twice (`isMergeSound`), or is gone; a change elsewhere is kept, the sheet's written over it.
 
 ## The draft
 
 - **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, its sections
   (labelled grids, played one after another by `backingLoopOf`, each in its own tempo and meter), and a style of its own
-  (its groove line naming its block), every write through `:libs:chordpro` (`withStyle`, `withStyleName`,
+  (its style line naming its block), every write through `:libs:chordpro` (`withStyle`, `withStyleName`,
   `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read back. Picking a style is a
-  copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is replaced by the picked one
-  wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A section's groove is a copy
-  written beside the song's (`withSectionGroove`, a sung one's `withSungSectionGroove`). On the Backing screen a block
-  nothing plays any longer goes (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit; every groove line
-  counts as played, a later version's too, `BackingDraftReading.referencedGrooves`). **A song's file keeps every groove
-  it holds** (`keepsGrooves`: the song editor's session and lanes, its groove sheet and at-once picks,
-  `SongBackingText.withSectionGroove`): a section given another groove never takes the one it played out; only Remove
-  does (`BackingSession.remove`, `withGrooveRemoved`, tested: the block goes, every section naming it plays the song's
-  groove, the song's own leaves the song on the automatic style). Its grooves are read with `heldGrooves`, played or
+  copy: the style edited (the song's, or a section's, `BackingSession.editedStyle`) is replaced by the picked one
+  wherever it plays (`withStyleReplaced`; one name is one style), every other line kept. A section's style is a copy
+  written beside the song's (`withSectionStyle`, a sung one's `withSungSectionStyle`). On the Backing screen a block
+  nothing plays any longer goes (`withoutUnusedStyle`, `withoutStylesLeft` after a chart edit; every style line
+  counts as played, a later version's too, `BackingDraftReading.referencedStyles`). **A song's file keeps every style
+  it holds** (`keepsStyles`: the song editor's session and lanes, its style sheet and at-once picks,
+  `SongBackingText.withSectionStyle`): a section given another style never takes the one it played out; only Remove
+  does (`BackingSession.remove`, `withStyleRemoved`, tested: the block goes, every section naming it plays the song's
+  style, the song's own leaves the song on the automatic style). Its styles are read with `heldStyles`, played or
   not.
 - **The song editor's Backing pane edits a song's whole file the same way**, a `BackingSession` and a draft of its own
   (no `{key}` written) whose every edit goes into the editor's field (`BackingDraftField`): the field's history is the
   only one, its Save the only write, its draft what a second start keeps, and the draft follows the field
   (`BackingDraft.follow`). A built-in a song or section names alone is read as a copy and named alone again while
   unchanged (`SongBackingText.savedTextOf`, given the copies the file opened with, `builtInCopiesOf`), so a file is not
-  rewritten until its grooves are edited; **a groove made in a song is always written in full**, a starting point copied
-  included, never as a built-in's id (the song editor's Save and its groove sheet alike; the Backing screen's Save as
+  rewritten until its styles are edited; **a style made in a song is always written in full**, a starting point copied
+  included, never as a built-in's id (the song editor's Save and its style sheet alike; the Backing screen's Save as
   song still names a built-in it plays unchanged by its id, `asSong`). Its tempo is the song's `{tempo}`, written like
   any other edit.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
-  refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the styles to refit (`from`, every groove
+  refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the styles to refit (`from`, every style
   of the draft): the screen passes those its sheet opened on, and a style in its own meter is written as it is.
 - **The key moves the progression**: a new `{key}` transposes the text as the editor's stepper does, grid and key
   together, the style untouched. A draft naming none is in the key of its grid's first chord, written as `{key}` on its
   next edit (`withKeyNamed`); `?` only where the grid plays no chord.
-- **The groove's origin** (`BackingDraft.origin`, a `GrooveOrigin`: a built-in's id, or a library groove's file name and
-  the text its file held) is kept beside the text, written with it, and one per section's groove (`grooveOrigins`,
-  `originOf`, let go of with the groove): set by a groove picked (`pick`) or started over (`starting`), cleared by a new
-  groove (`BackingDraftText.withNewGroove`, a style of no track in the grid's meter, which plays silence), and set by a
+- **The style's origin** (`BackingDraft.origin`, a `StyleOrigin`: a built-in's id, or a library style's file name and
+  the text its file held) is kept beside the text, written with it, and one per section's style (`styleOrigins`,
+  `originOf`, let go of with the style): set by a style picked (`pick`) or started over (`starting`), cleared by a new
+  style (`BackingDraftText.withNewStyle`, a style of no track in the grid's meter, which plays silence), and set by a
   save (`saved`, no undo step); an undo or a redo puts back the origin its text had.
-- **The grooves** (`BackingGrooves`, the view model's): the picker's choices (`grooveChoicesOf`, pure and tested), the
-  `*` (`isGrooveEdited`), where Save writes (`saveTargetOf`), and every save, each a library write through
-  `launchLibraryChange` whose question waits in `saving` (`GrooveSaving`) for the screen to answer; and a library
-  groove's rename and delete (`rename`, `delete`, `isLibraryNameFree`); `isLibraryReadOnly`, read only mode in effect,
-  hides every one of these writes wherever it is offered. A rename of the groove the draft's song or a section plays,
+- **The styles** (`BackingStyles`, the view model's): the picker's choices (`styleChoicesOf`, pure and tested), the
+  `*` (`isStyleEdited`), where Save writes (`saveTargetOf`), and every save, each a library write through
+  `launchLibraryChange` whose question waits in `saving` (`StyleSaving`) for the screen to answer; and a library
+  style's rename and delete (`rename`, `delete`, `isLibraryNameFree`); `isLibraryReadOnly`, read only mode in effect,
+  hides every one of these writes wherever it is offered. A rename of the style the draft's song or a section plays,
   from that file and still of its old name, renames it in the draft too (`BackingSession.rename`, one undo step, its
-  tracks and their unsaved edits untouched, the origin moved to the renamed file), unless another groove of the draft
-  has the new name; otherwise, and after a delete, the draft keeps its groove, whose Save is Save as new….
+  tracks and their unsaved edits untouched, the origin moved to the renamed file), unless another style of the draft
+  has the new name; otherwise, and after a delete, the draft keeps its style, whose Save is Save as new….
 - `BackingDraft` keeps it in a file of its own (`preferences/backing-draft.cho`, `SaveBackingDraftUseCase`), not in the
   preferences document, which every write would rewrite and publish whole: written once it holds still and on the way
   out (`PendingWrites.write`), never synced, backed up, or in the library; with none stored it is the first readable
@@ -169,21 +169,21 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 - **Typing** (`BackingDraft.type`, the Text side): the draft and its file at once, but `settled`, the text the readers
   and the player take, only once typing rests (`TYPING_REST_MILLIS`), so a chord half typed is never heard. A run of
   typing up to its rest is one undo step; any other edit, an undo, or a redo settles the draft at once.
-- **The Text view's two areas** (`BackingDraftAreas`, tested): `split` puts every groove and track line (and the blank
-  lines between two of them) in the groove's, every other line in the chart's, with a line mapping for the playhead and
-  the problems (`rangeIn`) and back for the Shortcuts rows' caret (`offsetInDraft`); `join` writes the groove's lines
-  into the chart where `:libs:chordpro` writes a new groove (`newGrooveLineIndexIn`). A draft the app writes splits and
-  joins back unchanged; one whose grooves a hand scattered comes back with them at the top on its next typing.
-- **A song's chart taken** (`withChart`, `BackingGrooves.takeChart`, offered by `chartSongs`, `chartSongsOf`, cut by
+- **The Text view's two areas** (`BackingDraftAreas`, tested): `split` puts every style and track line (and the blank
+  lines between two of them) in the style's, every other line in the chart's, with a line mapping for the playhead and
+  the problems (`rangeIn`) and back for the Shortcuts rows' caret (`offsetInDraft`); `join` writes the style's lines
+  into the chart where `:libs:chordpro` writes a new style (`newStyleLineIndexIn`). A draft the app writes splits and
+  joins back unchanged; one whose styles a hand scattered comes back with them at the top on its next typing.
+- **A song's chart taken** (`withChart`, `BackingStyles.takeChart`, offered by `chartSongs`, `chartSongsOf`, cut by
   `chartWithSectionsOf`, tested): the sections picked of the song's chart as the scan copied it (`Song.backingChart`,
   `ChordProChartCopy`; every other taken out by `withSectionRemoved`, from the last back, each kept one at the timing it
-  had) in place of the draft's, under the draft's song groove and its blocks, through `withoutGroovesLeft`; a section's
-  groove edited that went leaves the song's edited.
+  had) in place of the draft's, under the draft's song style and its blocks, through `withoutStylesLeft`; a section's
+  style edited that went leaves the song's edited.
 
 ## The built-in styles
 
 - `BuiltInBackingStyles` lists the shipped styles in the picker's order, each a `files/backing/<id>.cho` read like a
-  song's own style. The id is the file name and what a `{x_campfire_groove}` line stores: never renamed or reused.
+  song's own style. The id is the file name and what a `{x_campfire_style}` line stores: never renamed or reused.
 - **A built-in is permanent once released**: a song that names it by its id alone (one written so before, or saved as a
   song from the Backing screen) sounds as the app's copy does. Its content never changes (only the shown `label` may);
   an improved one is a new id. `BuiltInBackingStylesTest` pins the released ids and a checksum of each file.
@@ -230,13 +230,13 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   the new chord struck on the change. A bass's first note on or after a chord change, inside a bar or at its bar line
   (the bar opening on another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a
   soft 40 ms chuck, an upstroke softer than a downstroke, whether the strum row's or a step's (`u`, `m`).
-- **Fills** (`fillBarsOf`, `isHeardIn`): the last bar of each play heard (before another section or groove, or the
-  loop's wrap) plays its groove's fills, each its first bar, in place of the track it fills; the other tracks play on. A
+- **Fills** (`fillBarsOf`, `isHeardIn`): the last bar of each play heard (before another section or style, or the
+  loop's wrap) plays its style's fills, each its first bar, in place of the track it fills; the other tracks play on. A
   play of one bar plays none. A song played once ends on its last play's fill, as a drummer's ending. The UI reads which
   loop bars play them from `BackingLoop.fillBars`, so that the playhead lights a fill where it is heard.
 - **Swing** (`BackingSwing`, `canSwing`): where a beat of the style's resolution holds an even number of steps, every
   off-beat (a sound's start and its end) is moved later by the swing's share of a third of the subdivision swung, the
-  triplet's; an on-beat never moves. The subdivision is the finest the groove's own played tracks strike
+  triplet's; an on-beat never moves. The subdivision is the finest the style's own played tracks strike
   (`swungStepsOf`, tested: fills and tracks of an unknown instrument do not count): the step, or the eighths of a
   sixteenth grid whose every note is on an eighth, which would otherwise swing nothing. Each pair of it is warped
   (`BackingSwing`), so a finer note moves in proportion. Humanizing is applied after it.
@@ -248,7 +248,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 - **A hold over the bar line** (`tiedOverBarLines`, `stepSoundsOf`'s `tie`): a step track's bar opening on `-` holds on
   the sound reaching the end of the bar the track played before (the loop's last before its first), longer over the same
   chord, struck again on the bar line over another (a bass's root, the change then answered); after a rest, across a
-  change of meter or tempo, into or out of a fill or another groove, and on the drums, a rest. A held voice keeps
+  change of meter or tempo, into or out of a fill or another style, and on the drums, a rest. A held voice keeps
   `heldOverBarLines`' limits (one bar line, 16 s), the next bar then striking it again. A loop with no bar opening on
   `-` is read bar by bar.
 - **The loop** is the chart's heard bars, every play's `SongPlay.bars` in order (its first 4,096 at most, as

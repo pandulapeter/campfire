@@ -123,7 +123,7 @@ fun sheetContainerColor() = MaterialTheme.colorScheme.background.let { backgroun
  * @param keyShortcut A key that presses a button of the sheet's own and what it does ([keyShortcut]), as the Playing
  *   sheet's U opens the tuner over it as its tuner button does.
  * @param titleEdit What a press on [title] does and what a screen reader says it does, for a sheet whose title names
- *   something that can be renamed there (a song's groove sheet): the title then reads as a button, a small edit mark
+ *   something that can be renamed there (a song's style sheet): the title then reads as a button, a small edit mark
  *   beside it. Null for a title that is only a title.
  * @param onDismiss Has to dismiss this sheet's own dialog and nothing else (`DialogHost.dismissSheet`): it is
  *   called from the end of a hide animation, by which time another dialog may have taken the sheet's place.

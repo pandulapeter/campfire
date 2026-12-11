@@ -73,23 +73,23 @@ internal class SongSectionGridsBackingTest {
         const val SONG_PATH = "songs/campfire_tests-section_grids_backing.cho"
         const val INTRO = "Intro"
         const val RIFF = "Riff"
-        const val INTRO_GROOVE = "Intro groove"
-        const val MAIN_GROOVE = "Main groove"
+        const val INTRO_STYLE = "Intro style"
+        const val MAIN_STYLE = "Main style"
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
             {time: 4/4}
-            {x_campfire_groove: $MAIN_GROOVE}
-            {x_campfire_start_of_groove: label="$INTRO_GROOVE"}
+            {x_campfire_style: $MAIN_STYLE}
+            {x_campfire_start_of_style: label="$INTRO_STYLE"}
             {x_campfire_track: guitar: x - x - x ~ x x}
-            {x_campfire_end_of_groove}
-            {x_campfire_start_of_groove: label="$MAIN_GROOVE"}
+            {x_campfire_end_of_style}
+            {x_campfire_start_of_style: label="$MAIN_STYLE"}
             {x_campfire_track: kick: x . . . x . . .}
-            {x_campfire_end_of_groove}
+            {x_campfire_end_of_style}
 
             {start_of_intro: $INTRO}
             {start_of_grid}
-            {x_campfire_groove: $INTRO_GROOVE}
+            {x_campfire_style: $INTRO_STYLE}
             | G . . . | D . . . |
             {end_of_grid}
             {start_of_grid: $RIFF}

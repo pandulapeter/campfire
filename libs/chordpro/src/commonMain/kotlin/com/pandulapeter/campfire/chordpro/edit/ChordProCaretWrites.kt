@@ -29,13 +29,13 @@ public object ChordProCaretWrites {
 
     /**
      * [text] with [value] in place of the part of the directive at [caret] that holds it (or the value's own part of a
-     * `{x_campfire_groove}` line, wherever the caret stands on it), the caret then just past it: past its closing quote,
+     * `{x_campfire_style}` line, wherever the caret stands on it), the caret then just past it: past its closing quote,
      * or past the line's closing brace for the value's own part, so the line's other parts are reached next. Null where the
      * caret stands in no part.
      */
     public fun valueWritten(text: String, caret: Int, value: String): Written? {
         val directive = ChordProCaretDirectives.at(text, caret) ?: return null
-        val part = directive.partAt(caret) ?: directive.part(null)?.takeIf { directive.kind == Kind.GROOVE } ?: return null
+        val part = directive.partAt(caret) ?: directive.part(null)?.takeIf { directive.kind == Kind.STYLE } ?: return null
         val quote = if (part.isQuoted) text[part.end] else null
         val cleaned = value.filter { it != '\n' && it != '\r' && it != '{' && it != '}' && it != quote }.trim()
         val written = (if (part.start == part.end) part.opening else "") + cleaned
@@ -51,16 +51,16 @@ public object ChordProCaretWrites {
 
     /**
      * [text] with the value of the attribute [name] of the directive at [caret] selected, or with the attribute added after
-     * the others, holding [default] selected (the caret inside its quotes where that is empty). A groove's and a grid's
+     * the others, holding [default] selected (the caret inside its quotes where that is empty). A style's and a grid's
      * `label`, and a sung-over line's `label`, select a plain name or label too ([ChordProCaretDirectives.Part.name] null). A
-     * value of no attributes is written as them first: a groove's plain name as `label="…"`, a sung-over line's as
+     * value of no attributes is written as them first: a style's plain name as `label="…"`, a sung-over line's as
      * `label="…"` too, a grid's label and shape as `shape` and `label` (as
-     * [GridSectionLabels.withAttribute] writes one). Null where [caret] stands on no groove, grid start, or sung-over
+     * [GridSectionLabels.withAttribute] writes one). Null where [caret] stands on no style, grid start, or sung-over
      * line.
      */
     public fun attributeSelected(text: String, caret: Int, name: String, default: String = ""): Written? {
         val directive = ChordProCaretDirectives.at(text, caret) ?: return null
-        if (directive.kind != Kind.GROOVE_START && directive.kind != Kind.GRID_START && directive.kind != Kind.SUNG_OVER) return null
+        if (directive.kind != Kind.STYLE_START && directive.kind != Kind.GRID_START && directive.kind != Kind.SUNG_OVER) return null
         val existing = directive.part(name) ?: directive.part(null)?.takeIf { name == LABEL && it.opening.isEmpty() }
         if (existing != null) return Written(text, existing.start, existing.end)
         val line = lineWith(directive, name, quoted(default))
@@ -112,12 +112,12 @@ public object ChordProCaretWrites {
     }
 
     /**
-     * [text] without the groove line at [caret], so that what it named falls back to its default: a grid's groove to the
-     * song's, a lyric section's to its grid's. The caret goes where the line stood. Null where [caret] stands on no groove
+     * [text] without the style line at [caret], so that what it named falls back to its default: a grid's style to the
+     * song's, a lyric section's to its grid's. The caret goes where the line stood. Null where [caret] stands on no style
      * line.
      */
-    public fun grooveRemoved(text: String, caret: Int): Written? {
-        val directive = ChordProCaretDirectives.at(text, caret)?.takeIf { it.kind == Kind.GROOVE } ?: return null
+    public fun styleRemoved(text: String, caret: Int): Written? {
+        val directive = ChordProCaretDirectives.at(text, caret)?.takeIf { it.kind == Kind.STYLE } ?: return null
         val end = if (directive.lineEnd < text.length) directive.lineEnd + 1 else directive.lineEnd
         // On the last line the break before it goes instead, a CRLF one whole.
         val start = if (end == directive.lineEnd && directive.lineStart > 0) {

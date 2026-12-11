@@ -29,11 +29,11 @@ class LibrarySizeBreakdownTest {
     }
 
     @Test
-    fun `grooves are a part of their own after the setlists and count in the total`() {
-        val summary = summary(songsSize = 1_200, setlistsSize = 300, groovesSize = 500, picturesSize = 34_000)
+    fun `styles are a part of their own after the setlists and count in the total`() {
+        val summary = summary(songsSize = 1_200, setlistsSize = 300, stylesSize = 500, picturesSize = 34_000)
 
         assertEquals(
-            listOf(LibraryPart.SONGS to 1_200L, LibraryPart.SETLISTS to 300L, LibraryPart.GROOVES to 500L, LibraryPart.PICTURES to 34_000L),
+            listOf(LibraryPart.SONGS to 1_200L, LibraryPart.SETLISTS to 300L, LibraryPart.STYLES to 500L, LibraryPart.PICTURES to 34_000L),
             sizeBreakdownOf(summary),
         )
         assertEquals(36_000L, summary.size)
@@ -46,8 +46,8 @@ class LibrarySizeBreakdownTest {
     }
 
     @Test
-    fun `a library of grooves alone is told by its total and is not empty`() {
-        val summary = summary(songCount = 0, grooveCount = 2, groovesSize = 500)
+    fun `a library of styles alone is told by its total and is not empty`() {
+        val summary = summary(songCount = 0, styleCount = 2, stylesSize = 500)
 
         assertTrue(sizeBreakdownOf(summary).isEmpty())
         assertEquals(500L, summary.size)
@@ -55,25 +55,25 @@ class LibrarySizeBreakdownTest {
     }
 
     @Test
-    fun `a library without songs setlists or grooves is empty`() {
+    fun `a library without songs setlists or styles is empty`() {
         assertTrue(summary(songCount = 0).isEmpty)
     }
 
     private fun summary(
         songCount: Int = 1,
-        grooveCount: Int = 0,
+        styleCount: Int = 0,
         songsSize: Long = 0,
         setlistsSize: Long = 0,
-        groovesSize: Long = 0,
+        stylesSize: Long = 0,
         picturesSize: Long = 0,
         attachmentsSize: Long = 0,
     ) = LibrarySummary(
         songCount = songCount,
         setlistCount = 0,
-        grooveCount = grooveCount,
+        styleCount = styleCount,
         songsSize = songsSize,
         setlistsSize = setlistsSize,
-        groovesSize = groovesSize,
+        stylesSize = stylesSize,
         picturesSize = picturesSize,
         attachmentsSize = attachmentsSize,
     )

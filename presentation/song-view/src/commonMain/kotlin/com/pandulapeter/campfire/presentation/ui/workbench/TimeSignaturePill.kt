@@ -25,13 +25,13 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 
 /**
  * The song's time signature on a pill opening the shared picker in a sheet ([BackingTimeSignatureSheet]), every pick of
- * one opening passed with it ([TimeSignatureSheetOpening], refitting the [grooves] of the meter it opened on).
+ * one opening passed with it ([TimeSignatureSheetOpening], refitting the [styles] of the meter it opened on).
  */
 @Composable
 internal fun TimeSignaturePill(
     modifier: Modifier = Modifier,
     timeSignature: TimeSignature,
-    grooves: List<BackingStyle>,
+    styles: List<BackingStyle>,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
 ) {
     var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
@@ -46,11 +46,11 @@ internal fun TimeSignaturePill(
         modifier = modifier,
         text = timeSignature.toString(),
         onClickLabel = stringResource(Res.string.metronome_time_signature),
-        onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
+        onClick = { sheetOpening = TimeSignatureSheetOpening(styles) },
     )
 }
 
-/** A time signature picked on [TimeSignaturePill] written into the draft, refitting the grooves of the song's meter. */
+/** A time signature picked on [TimeSignaturePill] written into the draft, refitting the styles of the song's meter. */
 internal fun BackingEdits.changeTimeSignature(current: TimeSignature, picked: TimeSignature, opening: TimeSignatureSheetOpening) {
     if (picked == current) return
     println("Backing time signature changed: $picked")

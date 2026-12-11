@@ -58,12 +58,12 @@ internal fun TextFieldState.insertChartFromChords(names: Map<SectionKind, String
 }
 
 /**
- * New groove: [text] with a copy of [builtIn] (the first built-in of the song's meter) as a groove of its own, under a name
- * no groove of it has (`Folk`, else `Folk 2`, …), so that it is always a new block, never an edit of one the song holds:
- * where the song names no groove, named by its own `{x_campfire_groove}` too ([BackingDraftText.withStyle]), else written
- * beside the others for a groove name to pick. The caret ends its groove line.
+ * New style: [text] with a copy of [builtIn] (the first built-in of the song's meter) as a style of its own, under a name
+ * no style of it has (`Folk`, else `Folk 2`, …), so that it is always a new block, never an edit of one the song holds:
+ * where the song names no style, named by its own `{x_campfire_style}` too ([BackingDraftText.withStyle]), else written
+ * beside the others for a style name to pick. The caret ends its style line.
  */
-internal fun newGrooveWritten(text: String, builtIn: BackingStyle): ChordProCaretWrites.Written {
+internal fun newStyleWritten(text: String, builtIn: BackingStyle): ChordProCaretWrites.Written {
     val taken = ChordProBacking.stylesIn(text).map { it.name }.toSet()
     val base = builtIn.normalized().name
     val name = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base $it" }.first { it !in taken }
@@ -73,16 +73,16 @@ internal fun newGrooveWritten(text: String, builtIn: BackingStyle): ChordProCare
     } else {
         ChordProBacking.withStyle(text, style)
     }
-    return ChordProCaretWrites.Written(written, grooveLineEndOf(written, name) ?: ChangedStretch.of(text, written).afterEnd)
+    return ChordProCaretWrites.Written(written, styleLineEndOf(written, name) ?: ChangedStretch.of(text, written).afterEnd)
 }
 
-/** Where the line of the groove named [name] ends in [text], or null where none is named so. */
-private fun grooveLineEndOf(text: String, name: String): Int? {
+/** Where the line of the style named [name] ends in [text], or null where none is named so. */
+private fun styleLineEndOf(text: String, name: String): Int? {
     var lineStart = 0
     while (lineStart <= text.length) {
         val directive = ChordProCaretDirectives.onLine(text, lineStart)
         val lineEnd = text.indexOf('\n', lineStart).takeIf { it >= 0 } ?: text.length
-        if (directive?.kind == ChordProCaretDirectives.Kind.GROOVE_START) {
+        if (directive?.kind == ChordProCaretDirectives.Kind.STYLE_START) {
             val part = directive.part(LABEL) ?: directive.part(null)
             if (part != null && text.substring(part.start, part.end).trim() == name) return lineEnd
         }
@@ -92,31 +92,31 @@ private fun grooveLineEndOf(text: String, name: String): Int? {
     return null
 }
 
-/** New groove ([newGrooveWritten]) of [builtIn], one undo step; nothing where no built-in of the song's meter reads. */
-internal fun TextFieldState.insertNewGroove(builtIn: BackingStyle?) {
+/** New style ([newStyleWritten]) of [builtIn], one undo step; nothing where no built-in of the song's meter reads. */
+internal fun TextFieldState.insertNewStyle(builtIn: BackingStyle?) {
     if (builtIn == null) {
-        println("Editor: no built-in groove of the song's meter")
+        println("Editor: no built-in style of the song's meter")
         return
     }
-    writeChanged(newGrooveWritten(text.toString(), builtIn))
-    println("Editor: new groove added")
+    writeChanged(newStyleWritten(text.toString(), builtIn))
+    println("Editor: new style added")
 }
 
-/** Groove: the song's own `{x_campfire_groove}` value selected, or the line added with the caret in it ([ChordProCaretSections.songGrooveNamed]). */
-internal fun TextFieldState.selectSongGroove() {
-    writeChanged(ChordProCaretSections.songGrooveNamed(text.toString()))
-    println("Editor: song's groove selected")
+/** Style: the song's own `{x_campfire_style}` value selected, or the line added with the caret in it ([ChordProCaretSections.songStyleNamed]). */
+internal fun TextFieldState.selectSongStyle() {
+    writeChanged(ChordProCaretSections.songStyleNamed(text.toString()))
+    println("Editor: song's style selected")
 }
 
 /**
- * Add track: the caret put at the end of the line of the groove the caret stands in, else the song's first
- * ([ChordProCaretTracks.grooveLineFor]), where the second row's Add track picks the instrument; false where the song has no
- * groove, which the caller answers with New groove.
+ * Add track: the caret put at the end of the line of the style the caret stands in, else the song's first
+ * ([ChordProCaretTracks.styleLineFor]), where the second row's Add track picks the instrument; false where the song has no
+ * style, which the caller answers with New style.
  */
-internal fun TextFieldState.moveToGrooveForTrack(): Boolean {
-    val end = ChordProCaretTracks.grooveLineFor(text.toString(), selection.max) ?: return false
+internal fun TextFieldState.moveToStyleForTrack(): Boolean {
+    val end = ChordProCaretTracks.styleLineFor(text.toString(), selection.max) ?: return false
     edit { selection = TextRange(end) }
-    println("Editor: groove line found for a track")
+    println("Editor: style line found for a track")
     return true
 }
 
@@ -133,17 +133,17 @@ internal fun TextFieldState.startSungOver(): Boolean {
 }
 
 /**
- * Section's groove (true where written): the groove line of the grid or lyric section the caret stands in selected, or one
- * added with the caret in it ([ChordProCaretSections.grooveNamed]); nothing outside both.
+ * Section's style (true where written): the style line of the grid or lyric section the caret stands in selected, or one
+ * added with the caret in it ([ChordProCaretSections.styleNamed]); nothing outside both.
  */
-internal fun TextFieldState.selectSectionGroove(): Boolean {
-    val written = ChordProCaretSections.grooveNamed(text.toString(), selection.max)
+internal fun TextFieldState.selectSectionStyle(): Boolean {
+    val written = ChordProCaretSections.styleNamed(text.toString(), selection.max)
     if (written == null) {
-        println("Editor: section's groove found no grid or lyric section at the caret")
+        println("Editor: section's style found no grid or lyric section at the caret")
         return false
     }
     writeChanged(written)
-    println("Editor: section's groove selected")
+    println("Editor: section's style selected")
     return true
 }
 

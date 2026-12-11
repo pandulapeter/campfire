@@ -116,9 +116,9 @@
         <item quantity="one">%1$d setlist imported</item>
         <item quantity="other">%1$d setlists imported</item>
     </plurals>
-    <plurals name="import_result_grooves">
-        <item quantity="one">%1$d groove imported</item>
-        <item quantity="other">%1$d grooves imported</item>
+    <plurals name="import_result_styles">
+        <item quantity="one">%1$d style imported</item>
+        <item quantity="other">%1$d styles imported</item>
     </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d missing file added</item>
@@ -227,9 +227,9 @@
         <item quantity="one">%1$d setlist</item>
         <item quantity="other">%1$d setlists</item>
     </plurals>
-    <plurals name="import_review_grooves">
-        <item quantity="one">%1$d groove</item>
-        <item quantity="other">%1$d grooves</item>
+    <plurals name="import_review_styles">
+        <item quantity="one">%1$d style</item>
+        <item quantity="other">%1$d styles</item>
     </plurals>
     <string name="import_review_will_be_numbered">Will be numbered next to the one you have</string>
     <string name="import_review_will_replace">Will replace the one you have: %1$s</string>
@@ -474,7 +474,7 @@
     <string name="settings">Settings</string>
     <string name="settings_library">Library</string>
     <string name="settings_library_summary">Songs: %1$d · Setlists: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Songs: %1$d · Setlists: %2$d · Grooves: %3$d</string>
+    <string name="settings_library_summary_with_styles">Songs: %1$d · Setlists: %2$d · Styles: %3$d</string>
     <string name="settings_library_size">%1$s on disk</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -483,7 +483,7 @@
     <string name="settings_library_size_decimal_separator">.</string>
     <string name="settings_library_size_songs">Songs %1$s</string>
     <string name="settings_library_size_setlists">Setlists %1$s</string>
-    <string name="settings_library_size_grooves">Grooves %1$s</string>
+    <string name="settings_library_size_styles">Styles %1$s</string>
     <string name="settings_library_size_pictures">Pictures %1$s</string>
     <string name="settings_library_size_attachments">Attachments %1$s</string>
     <string name="settings_library_cover_art_cache">Cover art cache</string>
@@ -491,7 +491,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">The cover images kept on this device will be deleted. Each one is downloaded again the next time it is shown.</string>
     <string name="settings_library_cover_art_cache_clear_action">Clear</string>
     <string name="settings_library_delete">Delete library</string>
-    <string name="settings_library_delete_confirmation">Every song, setlist, and groove on this device will be deleted. This cannot be undone.</string>
+    <string name="settings_library_delete_confirmation">Every song, setlist, and style on this device will be deleted. This cannot be undone.</string>
     <string name="settings_library_delete_confirmation_shared">Every shared link stops working.</string>
     <string name="settings_library_delete_confirmation_sync">Dropbox sync starts as soon as they are deleted, and deletes them from your Dropbox folder and from every device synced with it as well.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Google Drive sync starts as soon as they are deleted, and deletes them from your Google Drive folder and from every device synced with it as well.</string>
@@ -774,7 +774,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Plucked strings</string>
     <string name="backing">Backing</string>
-    <string name="backing_groove_none_for_meter">No built-in groove is written in %1$s.</string>
+    <string name="backing_style_none_for_meter">No built-in style is written in %1$s.</string>
     <string name="backing_kick">Kick</string>
     <string name="backing_snare">Snare</string>
     <string name="backing_open_hat">Open hi-hat</string>
@@ -791,9 +791,9 @@
     <string name="backing_click_silence">Silence the click</string>
     <string name="backing_hold">held</string>
     <string name="backing_track_locked">not editable here</string>
-    <string name="backing_groove">Groove</string>
-    <string name="backing_groove_for_part">Groove for %1$s</string>
-    <string name="backing_grooves">Grooves</string>
+    <string name="backing_style">Backing style</string>
+    <string name="backing_style_for_part">Backing style for %1$s</string>
+    <string name="backing_styles">Styles</string>
     <string name="backing_chart">Chart</string>
     <string name="backing_view_visual">Visual</string>
     <string name="backing_view_text">Text</string>
@@ -859,15 +859,15 @@
     <string name="backing_bar_typed">Type a chord</string>
     <string name="backing_bar_typed_error">Not a chord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Played over the bars of Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch, naming the parts played over it; a part's name in those, a link read as "Go to Verse 1"; the one-press
          suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Played over the bars of %1$s</string>
     <string name="backing_no_backing">No backing</string>
     <string name="backing_sung_over_title">Played over</string>
     <string name="backing_sung_matching">Has this part’s chords</string>
-    <string name="backing_grids_groove">Grid’s groove</string>
-    <string name="backing_bars_groove">Groove of its bars</string>
+    <string name="backing_grids_style">Grid’s style</string>
+    <string name="backing_bars_style">Style of its bars</string>
     <string name="backing_add">Add backing</string>
     <string name="backing_add_to">Add backing to %1$s</string>
     <string name="backing_add_everywhere">Add backing to every section</string>
@@ -876,9 +876,9 @@
     <string name="backing_hidden_unsung">No part is played over them yet</string>
     <string name="backing_played_under">Played under %1$s</string>
     <string name="backing_go_to_part">Go to %1$s</string>
-    <string name="groove_plays_in">Plays in %1$s</string>
-    <string name="groove_songs_plays_in">Song’s groove · plays in %1$s</string>
-    <string name="groove_plays_nowhere">No section plays it</string>
+    <string name="style_plays_in">Plays in %1$s</string>
+    <string name="style_songs_plays_in">Song’s backing style · plays in %1$s</string>
+    <string name="style_plays_nowhere">No section plays it</string>
     <string name="backing_show_in_song">Show in the song</string>
     <string name="backing_show_in_song_off">Off, these bars are hidden and heard only under the parts played over them.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -1293,12 +1293,12 @@
     <string name="field_problem_notation">Notation: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire has no such instrument, so this track stays silent.</string>
     <string name="field_problem_unreadable_step">This step can’t be read, so it plays as a rest.</string>
-    <string name="field_problem_needs_newer_version">This groove needs a newer version of Campfire, so the automatic one plays in its place.</string>
-    <string name="field_problem_bar_off_resolution">This bar’s steps don’t fit the groove’s grid: it plays as written, but can’t be edited in the step grid.</string>
+    <string name="field_problem_needs_newer_version">This style needs a newer version of Campfire, so the automatic one plays in its place.</string>
+    <string name="field_problem_bar_off_resolution">This bar’s steps don’t fit the style’s grid: it plays as written, but can’t be edited in the step grid.</string>
     <string name="field_problem_meter_not_filled">No track’s bars fit this time signature.</string>
-    <string name="field_problem_unreadable_meter">This isn’t a time signature, so the groove plays as written for 4/4.</string>
+    <string name="field_problem_unreadable_meter">This isn’t a time signature, so the style plays as written for 4/4.</string>
     <string name="field_problem_unreadable_track">This line names no instrument before a colon, so none of it plays.</string>
-    <string name="field_problem_line_outside_groove">This line is outside a groove, so none of it plays.</string>
+    <string name="field_problem_line_outside_style">This line is outside a style, so none of it plays.</string>
     <string name="field_problem_unreadable_cell">This is neither a chord nor a strum, so it plays as silence.</string>
     <string name="field_problem_repeat_left_open">This |: is never closed with :|, so the bars after it play once.</string>
     <string name="field_problem_repeat_without_start">This :| has no |: before it, so it repeats from the start of the grid or from the repeat before it.</string>
@@ -1309,11 +1309,11 @@
     <string name="field_problem_uneven_bar">This bar’s cells don’t divide its beats evenly, unlike the rest of its grid, so its chords fall off the beat.</string>
     <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s played over, so none of them is lit while it plays.</string>
     <string name="field_problem_reserved_grid_label">“none” means no backing, so no part is ever played over a grid named so. Rename it.</string>
-    <string name="field_problem_reserved_groove_label">“none” means no groove, so no groove is ever played by that name. Rename it.</string>
+    <string name="field_problem_reserved_style_label">“none” means no style, so no style is ever played by that name. Rename it.</string>
     <string name="field_problem_unknown_grid">No grid has this name, so the backing skips this part.</string>
     <string name="field_problem_shadowed_grid">A grid above already answers to this name, so parts played over it play that one. Rename one of them.</string>
-    <string name="field_problem_unknown_groove">No groove has this name, so the automatic one plays in its place.</string>
-    <string name="field_problem_shadowed_groove">A groove above already has this name, so this one never plays. Rename it.</string>
+    <string name="field_problem_unknown_style">No style has this name, so the automatic one plays in its place.</string>
+    <string name="field_problem_shadowed_style">A style above already has this name, so this one never plays. Rename it.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Previous song</string>
@@ -1893,16 +1893,16 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s and %2$s</string>
     <string name="list_with_last">%1$s, and %2$s</string>
-    <!-- Backing grooves: the picker and saving -->
-    <string name="backing_groove_built_in">Built-in</string>
-    <string name="backing_groove_yours">Yours</string>
-    <string name="backing_groove_from_songs">From songs</string>
-    <string name="backing_groove_yours_empty">No grooves saved yet. Grooves saved on the Backing screen are found here.</string>
-    <string name="backing_groove_yours_none_for_meter">None of your grooves is written in %1$s.</string>
-    <string name="backing_groove_songs_empty">No song in the library has a groove of its own.</string>
-    <string name="backing_groove_songs_none_for_meter">No song\'s groove is written in %1$s.</string>
-    <string name="backing_groove_search">Find a groove</string>
-    <string name="backing_groove_no_search_results">No groove matches this search.</string>
+    <!-- Backing styles: the picker and saving -->
+    <string name="backing_style_built_in">Built-in</string>
+    <string name="backing_style_yours">Yours</string>
+    <string name="backing_style_from_songs">From songs</string>
+    <string name="backing_style_yours_empty">No styles saved yet. Styles saved on the Backing screen are found here.</string>
+    <string name="backing_style_yours_none_for_meter">None of your styles is written in %1$s.</string>
+    <string name="backing_style_songs_empty">No song in the library has a style of its own.</string>
+    <string name="backing_style_songs_none_for_meter">No song\'s style is written in %1$s.</string>
+    <string name="backing_style_search">Find a style</string>
+    <string name="backing_style_no_search_results">No style matches this search.</string>
     <string name="backing_chart_from_song">From a song…</string>
     <string name="backing_chart_from_song_title">Chart from a song</string>
     <string name="backing_chart_songs_empty">No song in the library has a chord grid.</string>
@@ -1911,47 +1911,47 @@
     <string name="backing_chart_song_other_meter">In %1$s</string>
     <!-- The header button of From a song…'s checklist, taking the checked sections of a song's chart into the draft: a verb, "take over / use", never "photograph". -->
     <string name="backing_chart_take">Take</string>
-    <string name="backing_save_as_new">Save groove as new…</string>
+    <string name="backing_save_as_new">Save style as new…</string>
     <string name="backing_save_as_song">Save as song…</string>
     <string name="backing_start_over">Start over</string>
-    <string name="backing_new_groove">New groove</string>
-    <string name="backing_save_as_new_title">Save as new groove</string>
+    <string name="backing_new_style">New style</string>
+    <string name="backing_save_as_new_title">Save as new style</string>
     <string name="backing_save_as_song_title">Save as song</string>
-    <string name="backing_groove_name">Name</string>
-    <string name="backing_groove_name_taken_title">“%1$s” already exists</string>
-    <string name="backing_groove_name_taken">Your library already has a groove of this name. Replace it, or choose another name.</string>
-    <string name="backing_groove_another_name">Another name</string>
-    <string name="backing_groove_changed_title">The groove changed</string>
-    <string name="backing_groove_changed">“%1$s” was changed elsewhere since you picked it, by sync from another device. Save over it, or keep both by saving yours as new.</string>
-    <string name="backing_groove_save_over">Save over it</string>
-    <string name="backing_groove_saved">Groove saved</string>
-    <string name="edit_groove">Edit groove</string>
-    <string name="groove_starting_point">Starting point</string>
-    <string name="groove_reset">Reset</string>
-    <string name="groove_from_scratch">From scratch</string>
-    <string name="groove_of_section">%1$s groove</string>
-    <string name="rename_groove">Rename groove</string>
-    <string name="delete_groove">Delete groove</string>
-    <string name="delete_groove_confirmation">Delete \"%1$s\"? It is removed from your library; songs that play it keep their own copy.</string>
+    <string name="backing_style_name">Name</string>
+    <string name="backing_style_name_taken_title">“%1$s” already exists</string>
+    <string name="backing_style_name_taken">Your library already has a style of this name. Replace it, or choose another name.</string>
+    <string name="backing_style_another_name">Another name</string>
+    <string name="backing_style_changed_title">The style changed</string>
+    <string name="backing_style_changed">“%1$s” was changed elsewhere since you picked it, by sync from another device. Save over it, or keep both by saving yours as new.</string>
+    <string name="backing_style_save_over">Save over it</string>
+    <string name="backing_style_saved">Style saved</string>
+    <string name="edit_style">Edit style</string>
+    <string name="style_starting_point">Starting point</string>
+    <string name="style_reset">Reset</string>
+    <string name="style_from_scratch">From scratch</string>
+    <string name="style_of_section">%1$s style</string>
+    <string name="rename_style">Rename style</string>
+    <string name="delete_style">Delete style</string>
+    <string name="delete_style_confirmation">Delete \"%1$s\"? It is removed from your library; songs that play it keep their own copy.</string>
     <string name="backing_nothing_to_play">Nothing to play yet. Add a bar with a chord first.</string>
-    <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Song’s groove</string>
-    <string name="backing_groove_automatic">Automatic</string>
-    <string name="backing_songs_groove_automatic">Song’s groove · Automatic</string>
-    <string name="backing_songs_groove_choose">Choose</string>
-    <string name="backing_songs_groove_choose_label">Choose a groove for the song</string>
-    <string name="backing_songs_groove_automatic_note">No groove is set for the whole song, so parts without one of their own play a simple accompaniment. Choose a groove for the song, or start a new one.</string>
+    <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_songs_style">Song’s backing style</string>
+    <string name="backing_style_automatic">Automatic</string>
+    <string name="backing_songs_style_automatic">Song’s backing style · Automatic</string>
+    <string name="backing_songs_style_choose">Choose</string>
+    <string name="backing_songs_style_choose_label">Choose a backing style for the song</string>
+    <string name="backing_songs_style_automatic_note">No backing style is set for the whole song, so parts without one of their own play a simple accompaniment. Choose a backing style for the song, or start a new one.</string>
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_stop">Stop the backing</string>
     <string name="song_details_backing_heard_part">Playing: %1$s</string>
-    <string name="song_details_backing_groove">Groove: %1$s</string>
-    <string name="song_details_backing_groove_choose">Choose this section’s groove</string>
-    <string name="backing_groove_heard">Playing</string>
-    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="groove_loop_only">Loop this groove only</string>
-    <string name="groove_loop_status">Only “%1$s” plays</string>
-    <string name="groove_loop_end">Play the whole song</string>
-    <string name="shortcut_backing_save">Save the groove</string>
-    <string name="shortcut_backing_save_as_new">Save the groove as new</string>
-    <string name="backing_actions">Groove actions</string>
+    <string name="song_details_backing_style">Backing style: %1$s</string>
+    <string name="song_details_backing_style_choose">Choose this section’s backing style</string>
+    <string name="backing_style_heard">Playing</string>
+    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="style_loop_only">Loop this style only</string>
+    <string name="style_loop_status">Only “%1$s” plays</string>
+    <string name="style_loop_end">Play the whole song</string>
+    <string name="shortcut_backing_save">Save the style</string>
+    <string name="shortcut_backing_save_as_new">Save the style as new</string>
+    <string name="backing_actions">Style actions</string>
 </resources>

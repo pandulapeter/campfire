@@ -34,12 +34,12 @@ object LibraryFiles {
     const val SETLIST_EXTENSION = ".setlist.json"
 
     /**
-     * A groove of the library, one backing style per file. An extension of its own rather than [SONG_EXTENSION], although
+     * A style of the library, one backing style per file. An extension of its own rather than [SONG_EXTENSION], although
      * the text is ChordPro: an import files a `.cho` entry as a song, so the extension is what keeps a library backup's
-     * grooves out of this and later versions' songs. 5.8.2 and earlier, not knowing it, read an entry of an unknown name
-     * by its content, and so still offer a backup's grooves as songs.
+     * styles out of this and later versions' songs. 5.8.2 and earlier, not knowing it, read an entry of an unknown name
+     * by its content, and so still offer a backup's styles as songs.
      */
-    const val GROOVE_EXTENSION = ".groove"
+    const val STYLE_EXTENSION = ".style"
 
     const val ARCHIVE_EXTENSION = ".zip"
 
@@ -95,12 +95,12 @@ object LibraryFiles {
     /**
      * Everything an import will look inside, whether or not Campfire registers itself for it. Documents, plain text,
      * zip and JSON belong to everyone: the app happily reads one that is handed to it, but claiming them system wide would
-     * put Campfire in the way of every archive and note on the device. A groove is Campfire's own, but read only out of a
+     * put Campfire in the way of every archive and note on the device. A style is Campfire's own, but read only out of a
      * library backup or a file picked in the app, never offered to the system either.
      */
     val IMPORTABLE_EXTENSIONS = SONG_EXTENSIONS + DOCUMENT_EXTENSIONS + LIBRARY_BACKUP_EXTENSIONS + FOREIGN_SONG_EXTENSIONS +
         FOREIGN_SETLIST_EXTENSIONS + FOREIGN_JSON_EXTENSIONS +
-        listOf(GROOVE_EXTENSION, TEXT_EXTENSION, ARCHIVE_EXTENSION, ".json", LEGACY_DOCUMENT_EXTENSION)
+        listOf(STYLE_EXTENSION, TEXT_EXTENSION, ARCHIVE_EXTENSION, ".json", LEGACY_DOCUMENT_EXTENSION)
 
     /** Whether a file called [name] is unpacked for what it holds by its name alone: a zip, or another app's backup. */
     fun isArchiveFileName(name: String) = (LIBRARY_BACKUP_EXTENSIONS + ARCHIVE_EXTENSION).any { name.endsWith(it, ignoreCase = true) }
@@ -247,8 +247,8 @@ object LibraryFiles {
     /** The same question about the setlists folder. */
     fun isSetlistFileName(name: String) = !isHiddenFileName(name) && name.endsWith(SETLIST_EXTENSION, ignoreCase = true)
 
-    /** The same question about the grooves folder. */
-    fun isGrooveFileName(name: String) = !isHiddenFileName(name) && name.endsWith(GROOVE_EXTENSION, ignoreCase = true)
+    /** The same question about the styles folder. */
+    fun isStyleFileName(name: String) = !isHiddenFileName(name) && name.endsWith(STYLE_EXTENSION, ignoreCase = true)
 
     /**
      * What stands between the artist and the title in a song's normalized file name, the one piece of a library name

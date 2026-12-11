@@ -32,10 +32,10 @@ class BackingStyleDrawingTest {
     )
 
     private val style = """
-        {x_campfire_start_of_groove: label="Am groove" time="3/4"}
+        {x_campfire_start_of_style: label="Am style" time="3/4"}
         {x_campfire_track: kick: x . .}
         {x_campfire_track: bass: R . 5 .}
-        {x_campfire_end_of_groove}
+        {x_campfire_end_of_style}
     """.trimIndent()
 
     private fun sectionsOf(text: String, shouldShowChords: Boolean) =
@@ -44,7 +44,7 @@ class BackingStyleDrawingTest {
     @Test
     fun `a backing style is never drawn - with chords or lyrics only`() {
         val plain = "{title: Song}\n\n{sov}\n[Am]One\n[G]Two\n{eov}\n\n[C]Three"
-        val withStyle = "{title: Song}\n{x_campfire_groove: Am groove}\n$style\n\n{sov}\n[Am]One\n$style\n[G]Two\n{eov}\n\n[C]Three\n$style"
+        val withStyle = "{title: Song}\n{x_campfire_style: Am style}\n$style\n\n{sov}\n[Am]One\n$style\n[G]Two\n{eov}\n\n[C]Three\n$style"
         listOf(true, false).forEach { shouldShowChords ->
             assertEquals(sectionsOf(plain, shouldShowChords), sectionsOf(withStyle, shouldShowChords))
         }

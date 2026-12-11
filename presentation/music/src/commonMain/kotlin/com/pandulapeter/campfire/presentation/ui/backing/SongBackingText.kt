@@ -36,19 +36,19 @@ object SongBackingText {
 
     /**
      * The copies [openedTextOf] makes of the built-ins the song [text] names by id alone ([builtIns]: the song's
-     * own groove line where it defines no block of that name, and each section's), by id: one copy per built-in,
-     * named as the built-in is shown unless a groove of the song is named so already, then apart from every name of the
-     * song ([numberedGrooveName]), so that a block of the song's own is never written over by a built-in's copy, nor two
-     * rows of one name open one groove. What [savedTextOf] names by the id again while unchanged.
+     * own style line where it defines no block of that name, and each section's), by id: one copy per built-in,
+     * named as the built-in is shown unless a style of the song is named so already, then apart from every name of the
+     * song ([numberedStyleName]), so that a block of the song's own is never written over by a built-in's copy, nor two
+     * rows of one name open one style. What [savedTextOf] names by the id again while unchanged.
      */
     fun builtInCopiesOf(text: String, builtIns: List<Pair<String, BackingStyle>>): Map<String, String> {
         val reading = BackingDraftReading(text)
         val own = ChordProBacking.stylesIn(text).map { it.normalized().name }.toSet()
         val songs = ChordProBacking.styleNameOf(reading.song)?.takeIf { reading.style == null }
-        val ids = (listOfNotNull(songs) + reading.playedSectionGrooves).distinct().filter { id -> id !in own && builtIns.any { it.first == id } }
-        val taken = (own + reading.referencedGrooves).toMutableSet()
+        val ids = (listOfNotNull(songs) + reading.playedSectionStyles).distinct().filter { id -> id !in own && builtIns.any { it.first == id } }
+        val taken = (own + reading.referencedStyles).toMutableSet()
         return ids.associateWith { id ->
-            numberedGrooveName(builtIns.first { it.first == id }.second.normalized().name, taken - id).also { taken += it }
+            numberedStyleName(builtIns.first { it.first == id }.second.normalized().name, taken - id).also { taken += it }
         }
     }
 
@@ -59,11 +59,11 @@ object SongBackingText {
     fun startingChartOf(label: String?) = listOf(NewGridSection(label = label, bars = List(STARTING_BARS) { emptyList() }))
 
     /**
-     * What Save writes of [text], the working text: every groove as its full definition, a groove made in a song from a
-     * starting point included, so a song's file names no built-in by its id for a groove of its own. Only the built-ins
+     * What Save writes of [text], the working text: every style as its full definition, a style made in a song from a
+     * starting point included, so a song's file names no built-in by its id for a style of its own. Only the built-ins
      * the file already named by id, opened as copies ([copies], [builtInCopiesOf]), go back to their id while each is
-     * still the built-in under the name it was opened with (a `{x_campfire_groove: <id>}` line),
-     * so that a file is not rewritten until its grooves are edited; every other line as it is.
+     * still the built-in under the name it was opened with (a `{x_campfire_style: <id>}` line),
+     * so that a file is not rewritten until its styles are edited; every other line as it is.
      */
     fun savedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>, copies: Map<String, String>) =
         copies.entries.fold(text) { written, (id, name) ->
@@ -73,16 +73,16 @@ object SongBackingText {
         }
 
     /**
-     * A song's [text] with the section of the grid [environment] playing the groove the text names [groove] (a block of
-     * its own, or a built-in by its id), picked on the editor's Visual pane, or the song's groove where that is null: one name is one
-     * groove, so nothing is copied, and the groove the section played before stays in the file, which keeps every groove
+     * A song's [text] with the section of the grid [environment] playing the style the text names [styleName] (a block of
+     * its own, or a built-in by its id), picked on the editor's Visual pane, or the song's style where that is null: one name is one
+     * style, so nothing is copied, and the style the section played before stays in the file, which keeps every style
      * it holds until one is removed. Every other line is kept.
      */
-    fun withSectionGroove(text: String, environment: Int, groove: String?): String = ChordProGridSections.withGroove(text, environment, groove)
+    fun withSectionStyle(text: String, environment: Int, styleName: String?): String = ChordProGridSections.withSectionStyle(text, environment, styleName)
 
     /**
-     * A song's [text] with the lyric section whose `{x_campfire_over}` is [sung] (its ordinal) playing [groove], or its
-     * grid's groove where that is null, written as its own groove line as [withSectionGroove] writes a grid's.
+     * A song's [text] with the lyric section whose `{x_campfire_over}` is [sung] (its ordinal) playing [styleName], or its
+     * grid's style where that is null, written as its own style line as [withSectionStyle] writes a grid's.
      */
-    fun withSungGroove(text: String, sung: Int, groove: String?): String = ChordProSungSections.withSungGroove(text, sung, groove)
+    fun withSungStyle(text: String, sung: Int, styleName: String?): String = ChordProSungSections.withSungStyle(text, sung, styleName)
 }

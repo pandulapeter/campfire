@@ -23,10 +23,10 @@ public data class GridSection(
      */
     val passes: Int?,
     /**
-     * The groove it plays, as its groove line names it ([ChordProGridSections.withGroove]): a style's name or a built-in's
+     * The style it plays, as its style line names it ([ChordProGridSections.withSectionStyle]): a style's name or a built-in's
      * id, or null where it names none and plays the song's.
      */
-    val groove: String? = null,
+    val styleName: String? = null,
     /** Whether an `{x_campfire_hidden}` line hides it ([ChordProGridSections.withHidden]): lent to lyric sections, never drawn or played by itself. */
     val isHidden: Boolean = false,
 )

@@ -62,7 +62,7 @@ internal class BackingInstrumentNotes(
 
     /**
      * The second string of each of [notes]' courses, as `InstrumentHit.partners` takes them: a mandolin's strings are
-     * unison pairs, so each note is its own partner; no other instrument a groove plays has courses.
+     * unison pairs, so each note is its own partner; no other instrument a style plays has courses.
      */
     fun partnersOf(notes: List<Int>): List<Int?> = if (instrument == BackingInstrument.MANDOLIN) notes else emptyList()
 

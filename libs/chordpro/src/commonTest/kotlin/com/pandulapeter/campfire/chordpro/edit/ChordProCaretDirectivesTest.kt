@@ -32,29 +32,29 @@ class ChordProCaretDirectivesTest {
 
     @Test
     fun `each backing directive is read whatever its spelling and no other`() {
-        assertEquals(Kind.GROOVE, kindAt("{x_campfire_groove: funk}¦"))
-        assertNull(kindAt("¦{meta: x_campfire_groove funk}"))
+        assertEquals(Kind.STYLE, kindAt("{x_campfire_style: funk}¦"))
+        assertNull(kindAt("¦{meta: x_campfire_style funk}"))
         assertNull(kindAt("{x_campfire_backing: funk}¦"))
-        assertEquals(Kind.GROOVE_START, kindAt("{x_campfire_start_of_groove: label=\"A\"¦}"))
+        assertEquals(Kind.STYLE_START, kindAt("{x_campfire_start_of_style: label=\"A\"¦}"))
         assertEquals(Kind.SUNG_OVER, kindAt("{x_campfire_over: ¦Intro}"))
         assertEquals(Kind.TRACK, kindAt("  {x_campfire_track: kick: x . ¦x .}"))
         assertEquals(Kind.FILL, kindAt("{x_campfire_fill: kick: x x ¦x x}"))
-        assertNull(kindAt("{x_campfire_end_of_groove}¦"))
-        assertNull(kindAt("{x_campfire_style: name=\"A\"¦}"))
+        assertNull(kindAt("{x_campfire_end_of_style}¦"))
+        assertNull(kindAt("{x_campfire_pattern: name=\"A\"¦}"))
         assertNull(kindAt("{x_campfire_bars: ¦Intro}"))
         assertEquals(Kind.GRID_START, kindAt("{sog: Chorus}¦"))
         assertEquals(Kind.TIME, kindAt("{time: 3/4¦}"))
-        assertNull(kindAt("{x_campfire_grooves: funk}¦"))
+        assertNull(kindAt("{x_campfire_styles: funk}¦"))
         assertNull(kindAt("{start_of_verse}¦"))
         assertNull(kindAt("Just [G]words¦"))
     }
 
     @Test
     fun `the value of each part is found where it is written`() {
-        assertEquals("funk", partText("{x_campfire_groove:  funk }¦", null))
-        assertEquals("Driving rock", partText("{x_campfire_start_of_groove: Driving rock}¦", null))
-        assertEquals("6/8", partText("{x_campfire_start_of_groove: label=\"A\" time='6/8' swing=0.5}¦", "time"))
-        assertEquals("0.5", partText("{x_campfire_start_of_groove: label=\"A\" time='6/8' swing=0.5}¦", "swing"))
+        assertEquals("funk", partText("{x_campfire_style:  funk }¦", null))
+        assertEquals("Driving rock", partText("{x_campfire_start_of_style: Driving rock}¦", null))
+        assertEquals("6/8", partText("{x_campfire_start_of_style: label=\"A\" time='6/8' swing=0.5}¦", "time"))
+        assertEquals("0.5", partText("{x_campfire_start_of_style: label=\"A\" time='6/8' swing=0.5}¦", "swing"))
         assertEquals("Chorus", partText("{start_of_grid: 2 Chorus}¦", null))
         assertEquals("Intro", partText("{x_campfire_over: label=\"Intro\" times=\"2\"}¦", "label"))
         assertEquals("2", partText("{x_campfire_over: label=\"Intro\" times=\"2\"}¦", "times"))
@@ -78,7 +78,7 @@ class ChordProCaretDirectivesTest {
         val part = ChordProCaretDirectives.at(text, caret)!!.part(null)!!
         assertEquals(text.indexOf('}'), part.start)
         assertEquals(": ", part.opening)
-        val (groove, grooveCaret) = caretIn("{x_campfire_groove}¦")
-        assertEquals(": ", ChordProCaretDirectives.at(groove, grooveCaret)!!.part(null)!!.opening)
+        val (styleName, styleCaret) = caretIn("{x_campfire_style}¦")
+        assertEquals(": ", ChordProCaretDirectives.at(styleName, styleCaret)!!.part(null)!!.opening)
     }
 }

@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
@@ -45,7 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongGrooveOpener
+import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
 import com.pandulapeter.campfire.presentation.ui.songView.BackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
@@ -74,7 +74,7 @@ import kotlinx.coroutines.launch
  * sung syllable is lit, the part heard filled, and what was played dimmed as on song details, the page following the
  * backing once ([BackingFollower], over [visualGridBackingOf]); a part's name in another's head takes the page to it
  * ([PartJumps]: the workbench's where it provides them, so that the side panel's notes link to the song too). Without the
- * backing ([isBackingShown] false) only the song's own editing is offered: no suggestions, Add section, grooves, or
+ * backing ([isBackingShown] false) only the song's own editing is offered: no suggestions, Add section, styles, or
  * timings, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
  */
 @Composable
@@ -89,7 +89,7 @@ internal fun VisualSongHost(
     readLitSung: () -> LitSung?,
     keys: List<String>,
     notation: ChordNotation,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     session: BackingSession,
     edits: LaneEdits,
     removedFrom: ChordLane?,
@@ -114,7 +114,7 @@ internal fun VisualSongHost(
         openedSection = openedSection,
         keys = keys,
         notation = notation,
-        grooves = grooves,
+        styles = styles,
         session = session,
         edits = edits,
         removedFrom = removedFrom,
@@ -147,7 +147,7 @@ internal fun VisualSongHost(
         onTopMoved = { sheets.chordSheetTop = it },
     )
     VisualNoteSheetHost(opened = sheets.note, edits = edits, onDismiss = { sheets.note = null })
-    val gridBacking = rememberGridBacking(reading, beat, rememberVisualSectionPlay(session).takeIf { isBackingShown }, grooves)
+    val gridBacking = rememberGridBacking(reading, beat, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
     if (follower != null) LaunchedEffect(follower) { follower.follow() }
@@ -182,7 +182,7 @@ internal fun VisualSongHost(
             song = reading.song,
             parts = parts,
             lane = lane,
-            songGroove = reading.style?.name,
+            songStyle = reading.style?.name,
             sectionDragScroll = sectionDragScroll,
             readLitBar = readLitBar,
             readLitPass = readLitPass,
@@ -226,8 +226,8 @@ private fun rememberVisualSongActions(
             onPartClicked = { block ->
                 sheets.part = block
                 val lyric = (currentParts.parts.getOrNull(block) as? SongPart.Lyrics)?.lyric
-                // The groove part edits the groove of the section last opened.
-                session.edit(lyric?.sungOver?.groove?.takeUnless { it == currentReading.style?.name })
+                // The style part edits the style of the section last opened.
+                session.edit(lyric?.sungOver?.styleName?.takeUnless { it == currentReading.style?.name })
             },
             onPartDragged = edits::partDragged,
             onNoteClicked = { sheets.note = OpenedNote.Written(it) },
@@ -252,7 +252,7 @@ private fun rememberVisualSongActions(
             onBarAdded = edits::barAdded,
             onSectionClicked = { index ->
                 currentOnSectionOpened(index)
-                session.edit(currentLane?.sections?.getOrNull(index)?.groove?.takeUnless { it == currentReading.style?.name })
+                session.edit(currentLane?.sections?.getOrNull(index)?.styleName?.takeUnless { it == currentReading.style?.name })
             },
             onSuggestionTaken = { environment ->
                 println("Backing suggestion taken: ${currentParts.suggestions.firstOrNull { it.environment == environment }?.sections?.size} parts")
@@ -281,7 +281,7 @@ private fun GridSheetHosts(
     openedSection: Int?,
     keys: List<String>,
     notation: ChordNotation,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     session: BackingSession,
     edits: LaneEdits,
     removedFrom: ChordLane?,
@@ -311,7 +311,7 @@ private fun GridSheetHosts(
         reading = reading,
         openedSection = openedSection,
         gridTitles = parts.gridTitles,
-        grooves = grooves,
+        styles = styles,
         session = session,
         change = edits::changeMerged,
         isSong = true,
@@ -333,14 +333,14 @@ private fun GridSheetHosts(
 /**
  * The backing the lines are lit by and the parts' heads played from ([visualGridBackingOf]), reading the beat through
  * the latest [beat], which names the loop playing now: the first would light nothing for good where the pane was opened
- * while stopped. Its groove chips open the song's grooves ([LocalSongGrooveOpener]), a built-in a
- * song names by its id named as [grooves] name it.
+ * while stopped. Its style chips open the song's styles ([LocalSongStyleOpener]), a built-in a
+ * song names by its id named as [styles] name it.
  */
 @Composable
-private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?, grooves: BackingGrooves): GridBacking? {
+private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?, styles: BackingStyles): GridBacking? {
     val currentBeat by rememberUpdatedState(beat)
-    val opener = LocalSongGrooveOpener.current
-    val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
+    val opener = LocalSongStyleOpener.current
+    val builtIns by styles.builtIns.collectAsStateWithLifecycle()
     return remember(reading, play, opener, builtIns) {
         visualGridBackingOf(reading, beat = { currentBeat() }, play = play, opener = opener, builtIns = builtIns)
     }

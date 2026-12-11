@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
-import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StyleOrigin
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.runBlocking
@@ -49,8 +49,8 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
-    fun `a library groove’s origin is read back with the text its file held`() = runBlocking {
-        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.Library(fileName = "folk (2).groove", text = "{x_campfire_start_of_groove: label=\"Folk\"}\n"))
+    fun `a library style’s origin is read back with the text its file held`() = runBlocking {
+        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = StyleOrigin.Library(fileName = "folk (2).style", text = "{x_campfire_start_of_style: label=\"Folk\"}\n"))
 
         localSource.saveBackingDraft(draft)
 
@@ -59,8 +59,8 @@ class BackingDraftLocalSourceTest {
 
     @Test
     fun `a built-in’s origin is replaced by none when the draft is saved without one`() = runBlocking {
-        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock")))
-        assertEquals(GrooveOrigin.BuiltIn("rock"), localSource.loadBackingDraft()?.origin)
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = StyleOrigin.BuiltIn("rock")))
+        assertEquals(StyleOrigin.BuiltIn("rock"), localSource.loadBackingDraft()?.origin)
 
         localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = null))
 
@@ -68,9 +68,9 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
-    fun `the origins of the sections’ grooves are read back with the song’s and without it`() = runBlocking {
-        val grooves = mapOf("Funk" to GrooveOrigin.BuiltIn("funk"), "Mine" to GrooveOrigin.Library(fileName = "mine.groove", text = "{x_campfire_start_of_groove: label=\"Mine\"}\n"))
-        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock"), grooveOrigins = grooves)
+    fun `the origins of the sections’ styles are read back with the song’s and without it`() = runBlocking {
+        val styles = mapOf("Funk" to StyleOrigin.BuiltIn("funk"), "Mine" to StyleOrigin.Library(fileName = "mine.style", text = "{x_campfire_start_of_style: label=\"Mine\"}\n"))
+        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = StyleOrigin.BuiltIn("rock"), styleOrigins = styles)
         localSource.saveBackingDraft(draft)
         assertEquals(draft, localSource.loadBackingDraft())
 
@@ -80,7 +80,7 @@ class BackingDraftLocalSourceTest {
 
     @Test
     fun `an unreadable origin costs only the origin`() = runBlocking {
-        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock")))
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = StyleOrigin.BuiltIn("rock")))
         val originName = fileStorage.listNames(StorageDirectory.PREFERENCES).single { it.endsWith(".json") }
         fileStorage.writeText(StorageDirectory.PREFERENCES, originName, "{not json")
 
@@ -99,7 +99,7 @@ class BackingDraftLocalSourceTest {
 
     @Test
     fun `the draft and its origin are kept next to the preferences and never in the library`() = runBlocking {
-        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 120}\n", origin = GrooveOrigin.BuiltIn("rock")))
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 120}\n", origin = StyleOrigin.BuiltIn("rock")))
 
         assertEquals(2, fileStorage.listNames(StorageDirectory.PREFERENCES).size)
         StorageDirectory.entries.filter { it != StorageDirectory.PREFERENCES }.forEach { directory ->

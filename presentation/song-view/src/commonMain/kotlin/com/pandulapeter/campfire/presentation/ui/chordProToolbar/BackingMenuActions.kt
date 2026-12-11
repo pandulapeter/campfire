@@ -19,45 +19,45 @@ import kotlinx.coroutines.launch
 
 /**
  * What the Backing menu of the first row does, each in the song or at the caret, every one a write the second row then
- * offers the values of: the song's groove ([selectSongGroove]), a new groove ([insertNewGroove]), a track
- * ([moveToGrooveForTrack], New groove where the song has none), what the lyric section at the caret is sung over
- * ([startSungOver]), and the groove and the hiding of the grid at the caret ([selectSectionGroove], [toggleGridHidden]).
+ * offers the values of: the song's style ([selectSongStyle]), a new style ([insertNewStyle]), a track
+ * ([moveToStyleForTrack], New style where the song has none), what the lyric section at the caret is sung over
+ * ([startSungOver]), and the style and the hiding of the grid at the caret ([selectSectionStyle], [toggleGridHidden]).
  */
 internal class BackingMenuActions(
-    val onGroove: () -> Unit,
-    val onNewGroove: () -> Unit,
+    val onStyle: () -> Unit,
+    val onNewStyle: () -> Unit,
     val onAddTrack: () -> Unit,
     val onSungOver: () -> Unit,
-    val onGridsGroove: () -> Unit,
+    val onGridsStyle: () -> Unit,
     val onHidden: () -> Unit,
 )
 
 /**
  * The [BackingMenuActions] writing into [textFieldState], [typingRequest] bringing the keyboard up for a value left to
- * type and scrolling to a place moved to; New groove reads the first built-in of the song's meter as it is pressed.
+ * type and scrolling to a place moved to; New style reads the first built-in of the song's meter as it is pressed.
  */
 @Composable
 internal fun rememberBackingMenuActions(textFieldState: TextFieldState, typingRequest: TypingRequest): BackingMenuActions {
     val coroutineScope = rememberCoroutineScope()
     return remember(textFieldState, typingRequest) {
-        val newGroove = {
+        val newStyle = {
             coroutineScope.launch {
-                textFieldState.insertNewGroove(BuiltInBackingStyles.firstForSong(textFieldState.text.toString()))
+                textFieldState.insertNewStyle(BuiltInBackingStyles.firstForSong(textFieldState.text.toString()))
                 typingRequest.reveal()
             }
             Unit
         }
         BackingMenuActions(
-            onGroove = {
-                textFieldState.selectSongGroove()
+            onStyle = {
+                textFieldState.selectSongStyle()
                 typingRequest.request()
             },
-            onNewGroove = newGroove,
+            onNewStyle = newStyle,
             onAddTrack = {
-                if (textFieldState.moveToGrooveForTrack()) typingRequest.reveal() else newGroove()
+                if (textFieldState.moveToStyleForTrack()) typingRequest.reveal() else newStyle()
             },
             onSungOver = { if (textFieldState.startSungOver()) typingRequest.request() },
-            onGridsGroove = { if (textFieldState.selectSectionGroove()) typingRequest.request() },
+            onGridsStyle = { if (textFieldState.selectSectionStyle()) typingRequest.request() },
             onHidden = textFieldState::toggleGridHidden,
         )
     }

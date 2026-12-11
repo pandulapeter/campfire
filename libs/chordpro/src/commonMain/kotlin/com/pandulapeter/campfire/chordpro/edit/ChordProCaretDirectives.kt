@@ -24,15 +24,15 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 public object ChordProCaretDirectives {
 
     /**
-     * What a directive line is: [GROOVE] a `{x_campfire_groove}` naming the groove to play (the song's or a section's),
-     * [GROOVE_START] a groove's start line, [TRACK] and [FILL] a track's and a fill's line (whose values are read alike).
+     * What a directive line is: [STYLE] a `{x_campfire_style}` naming the style to play (the song's or a section's),
+     * [STYLE_START] a style's start line, [TRACK] and [FILL] a track's and a fill's line (whose values are read alike).
      */
-    public enum class Kind { GROOVE, GROOVE_START, TRACK, FILL, GRID_START, SUNG_OVER, TIME }
+    public enum class Kind { STYLE, STYLE_START, TRACK, FILL, GRID_START, SUNG_OVER, TIME }
 
     /**
      * A part of a directive's value, from [start] to [end] (offsets into the whole text, [end] exclusive): an attribute's
-     * value by its [name] (between its quotes, or bare), or the value's own part where [name] is null: the groove a
-     * `{x_campfire_groove}` names, a `{time}`'s meter, a groove's or a sung-over line's plain name, a grid's plain label,
+     * value by its [name] (between its quotes, or bare), or the value's own part where [name] is null: the style a
+     * `{x_campfire_style}` names, a `{time}`'s meter, a style's or a sung-over line's plain name, a grid's plain label,
      * or a track's steps (up to its `;`).
      *
      * @param opening What a value written into it must be preceded by while it is empty: `: ` after a directive written
@@ -103,8 +103,8 @@ public object ChordProCaretDirectives {
     }
 
     private fun kindOf(directive: ChordProDirectives.Directive): Kind? = when (directive.name) {
-        ChordProVocabulary.GROOVE -> Kind.GROOVE
-        ChordProVocabulary.GROOVE_START -> Kind.GROOVE_START
+        ChordProVocabulary.STYLE -> Kind.STYLE
+        ChordProVocabulary.STYLE_START -> Kind.STYLE_START
         ChordProVocabulary.BACKING_TRACK -> Kind.TRACK
         ChordProVocabulary.BACKING_FILL -> Kind.FILL
         ChordProVocabulary.OVER -> Kind.SUNG_OVER
@@ -114,7 +114,7 @@ public object ChordProCaretDirectives {
 
     /** The parts of the trimmed [value] starting at [start] in the text, its line's closing brace at [closing]. */
     private fun partsOf(kind: Kind, value: String, start: Int, closing: Int): List<Part> = when (kind) {
-        Kind.GROOVE, Kind.TIME -> listOf(Part(null, start, start + value.length))
+        Kind.STYLE, Kind.TIME -> listOf(Part(null, start, start + value.length))
         Kind.TRACK, Kind.FILL -> {
             val layout = BackingTrackLayout.of(value)
             if (layout == null) {
@@ -126,7 +126,7 @@ public object ChordProCaretDirectives {
                 listOf(Part(null, start + stepsStart, start + trimmedEnd))
             }
         }
-        Kind.GROOVE_START, Kind.SUNG_OVER -> if (value.isEmpty()) {
+        Kind.STYLE_START, Kind.SUNG_OVER -> if (value.isEmpty()) {
             listOf(Part(null, closing, closing))
         } else if (BackingStyleLines.attributesOf(value) == null) {
             listOf(Part(null, start, start + value.length))

@@ -85,7 +85,7 @@ import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
  * takes the caret out of the field closes the keyboard under itself on every tap, and the insertion the tap asked
  * for would land wherever the caret used to be.
  *
- * @param shortcuts Which set the rows offer ([EditorShortcuts]): every directive for a song, only what a groove and a
+ * @param shortcuts Which set the rows offer ([EditorShortcuts]): every directive for a song, only what a style and a
  *   chart are written with for a backing draft.
  * @param userPreferences What the Chord shape menu writes a definition with for the instrument picked from it
  *   ([chordShapeInstruments], see `chordShapeInsertion`) and the empty staff the Tab button writes where nothing is
@@ -114,7 +114,7 @@ fun EditorToolbar(
 ) {
     val isBackingShown = userPreferences?.areBackingTracksEnabled != false
     val caretContext by rememberCaretContext(textFieldState, isBackingShown, notation.toChordNotation())
-    val builtInGrooves by rememberBuiltInGrooves()
+    val builtInStyles by rememberBuiltInStyles()
     val chordShapes = rememberEditorChordShapes(userPreferences, notation)
     val tabStaff = rememberTabStaff(userPreferences, notation)
     val gridMenu = rememberGridMenuActions(textFieldState)
@@ -156,7 +156,7 @@ fun EditorToolbar(
                 groups = caretContextInsertions(
                     context = shownContext,
                     actions = caretActions,
-                    builtIns = builtInGrooves,
+                    builtIns = builtInStyles,
                     onCell = textFieldState::insertGridCell,
                     onNamedSection = { isNamingSection = true },
                     shortcuts = shortcuts,

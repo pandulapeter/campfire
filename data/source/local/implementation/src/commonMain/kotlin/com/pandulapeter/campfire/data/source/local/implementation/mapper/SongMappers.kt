@@ -70,7 +70,7 @@ internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song
 }
 
 /**
- * The styles [text] defines that a picker could offer (a name and a track each), as a groove file holds them, or null.
+ * The styles [text] defines that a picker could offer (a name and a track each), as a style file holds them, or null.
  * The summary keeps the style lines out (`:libs:chordpro`'s `backing/CLAUDE.md`), so a file holding one is walked again,
  * and only such a file: a case-blind search for the directive's name is all the rest cost (`mayDefineStyles`).
  */

@@ -19,10 +19,10 @@ import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /**
- * The backing styles Campfire ships, each a ChordPro file of one groove block (`{x_campfire_start_of_groove}`) in
+ * The backing styles Campfire ships, each a ChordPro file of one style block (`{x_campfire_start_of_style}`) in
  * `composeResources/files/backing`, read by the same reader as a song's own style, so a built-in is nothing a user
- * could not write. A file is named by its id, which a `{x_campfire_groove}` line stores in the user's songs: never renamed or
- * reused for another style, and what it plays never changed once released (an improved groove is a new id), since a song
+ * could not write. A file is named by its id, which a `{x_campfire_style}` line stores in the user's songs: never renamed or
+ * reused for another style, and what it plays never changed once released (an improved style is a new id), since a song
  * naming it sounds as the app's copy does (`BuiltInBackingStylesTest` pins both). The `label` inside it is only what the
  * picker shows, and may change.
  */
@@ -84,7 +84,7 @@ object BuiltInBackingStyles {
 
     /**
      * The first built-in ([firstOf]) of the meter a song holding [text] names in its header, 4/4 where it names none: the
-     * editor's New groove, a style to start a song's own from.
+     * editor's New style, a style to start a song's own from.
      */
     suspend fun firstForSong(text: String): BackingStyle? =
         firstOf(timeSignatureOf(ChordProParser.parseMetadata(text).time) ?: TimeSignature.COMMON_TIME, ::read)?.second

@@ -18,10 +18,10 @@ public data class SungOver(
     /** The name the directive gives, trimmed: a grid's label, or the name of the section an unlabelled grid stands in. */
     val name: String,
     /**
-     * The groove the section's own groove line names (`{x_campfire_groove}`, beside its directive or inside its block), as a
+     * The style the section's own style line names (`{x_campfire_style}`, beside its directive or inside its block), as a
      * writer writes a style's name, or null where it names none: then it plays its grid's.
      */
-    val groove: String?,
+    val styleName: String?,
     /**
      * Which of the song's directives that took effect this is, counted from 0 in the order the file writes them: what
      * names the section's play, as a grid's environment names a grid's. Every piece of a section, and a recall of its

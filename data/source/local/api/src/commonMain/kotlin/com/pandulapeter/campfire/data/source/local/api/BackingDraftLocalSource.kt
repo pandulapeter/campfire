@@ -9,12 +9,12 @@
  */
 package com.pandulapeter.campfire.data.source.local.api
 
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 
 /**
  * The Backing screen's draft, one ChordPro text kept in a file of its own outside the library and the preferences
  * document: it is rewritten whole every time an edit holds still, and the preferences document, which every screen
- * reads, would be rewritten and published with it. Where its groove came from is kept in a second file beside it, so
+ * reads, would be rewritten and published with it. Where its style came from is kept in a second file beside it, so
  * that the draft's stays plain ChordPro. Never exported, synced, or backed up.
  */
 interface BackingDraftLocalSource {

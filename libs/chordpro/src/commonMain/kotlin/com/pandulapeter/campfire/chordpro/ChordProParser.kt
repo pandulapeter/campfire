@@ -39,7 +39,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_M
 import com.pandulapeter.campfire.chordpro.abc.AbcLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
@@ -88,8 +88,8 @@ public object ChordProParser {
     /**
      * [parseAsWritten]'s song, its sections as the file writes each once
      * ([com.pandulapeter.campfire.chordpro.syntax.SectionGroup]), the pieces of one being its blocks in the song's top-level
-     * [ChordProSong.blocks], and the song's own groove lines: what a text edit of a section's `{x_campfire_over}` or of a
-     * groove line finds it by. Without [recordsGroups] no section is recorded and none is sung over: a group a section
+     * [ChordProSong.blocks], and the song's own style lines: what a text edit of a section's `{x_campfire_over}` or of a
+     * style line finds it by. Without [recordsGroups] no section is recorded and none is sung over: a group a section
      * holds until the parse ends, and a song of hundreds of thousands of them runs Android's heap out where only its
      * blocks fit, so only a text that names the directive or hides a grid (which binds sections by its label) pays for them.
      */
@@ -136,7 +136,7 @@ public object ChordProParser {
         return SongReading(
             song = ChordProSong(metadata = declared, blocks = recalled.blocks),
             groups = section.groups,
-            songGrooveLines = section.songGrooveLines,
+            songStyleLines = section.songStyleLines,
             recalledFrom = recalled.recalledFrom,
         )
     }
@@ -345,7 +345,7 @@ public object ChordProParser {
             // The section's, never metadata; one inside notation handed to another program is that program's text.
             OVER -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
             // The song's own only where no section holds it, which the section builder decides as the line is read.
-            GROOVE -> if (!section.readGroove(directive.value)) metadata.addSongGroove(directive.value)
+            STYLE -> if (!section.readStyle(directive.value)) metadata.addSongStyle(directive.value)
             // Not the section's: each colour holds from here on, across sections, until another one changes it.
             CHORD_COLOUR -> section.chordColor = ChordProColors.parse(directive.value)
             TEXT_COLOUR -> section.textColor = ChordProColors.parse(directive.value)

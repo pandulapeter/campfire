@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.Constraints
 
 /**
  * A sheet's [content] with a [footer] pinned under it, the switch between the sheet's pages (the Preferences' page
- * buttons, the groove picker's tabs): the content scrolls by itself above it, fading out at its bottom edge as it would
+ * buttons, the style picker's tabs): the content scrolls by itself above it, fading out at its bottom edge as it would
  * under a bar, so that another page is picked from wherever this one has been scrolled to, and the footer sits where the
  * thumb is. The sheet takes each page's height, its top edge moving as another is picked; the footer stays on its bottom
  * edge meanwhile, over the sheet's own color, so that what the page has not uncovered yet passes under it. Without

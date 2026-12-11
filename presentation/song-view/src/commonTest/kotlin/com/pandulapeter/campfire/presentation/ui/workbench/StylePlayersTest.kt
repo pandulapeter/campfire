@@ -1,0 +1,163 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.chart.PartJump
+import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
+import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class StylePlayersTest {
+
+    @Test
+    fun `the lyric sections played over a hidden grid are named once each by their own titles in the order they play`() {
+        assertEquals(listOf("Verse 1", "Chorus"), namesOf(SONG, styleName = PAD))
+    }
+
+    @Test
+    fun `an unlabelled grid standing in no named section is named by its number among the grids`() {
+        assertEquals(listOf(StylePlayer(null, 2, PartJump.Grid(1))), playersOf(SONG, styleName = "Song style"))
+    }
+
+    @Test
+    fun `a style no part plays names none`() {
+        assertEquals(emptyList(), playersOf(SONG, styleName = "Unplayed"))
+    }
+
+    @Test
+    fun `an unlabelled grid is named by the section holding it and a labelled one by its label`() {
+        assertEquals(listOf("Intro"), namesOf(BAND_SONG, styleName = "Intro style"))
+        assertEquals(listOf("Riff", "Verse 1", "Verse 2"), namesOf(BAND_SONG, styleName = "Main style"))
+    }
+
+    @Test
+    fun `the parts played over a hidden grid are named for themselves rather than for the grid`() {
+        assertEquals(listOf("Chorus 1", "Solo", "Chorus 2"), namesOf(BAND_SONG, styleName = "Chorus style"))
+    }
+
+    @Test
+    fun `each part named links to its place on the page`() {
+        val players = playersOf(BAND_SONG, styleName = "Main style")
+        assertEquals(PartJump.Grid(1), players.first().target)
+        assertEquals(true, players.drop(1).all { it.target is PartJump.Lyrics })
+    }
+
+    private fun playersOf(text: String, styleName: String?): List<StylePlayer> {
+        val reading = BackingDraftReading(text)
+        val parts = songChartPartsOf(ChordProSongBlocks.blocksOf(text), chordLaneOf(text), reading.lyricSections, reading.song, LABELS, emptyList())
+        return stylePlayersOf(reading, styleName = styleName, builtIns = emptyList(), parts = parts)
+    }
+
+    private fun namesOf(text: String, styleName: String?) = playersOf(text, styleName).map { it.name }
+
+    private companion object {
+        const val PAD = "Pad"
+        val LABELS = DefaultSectionLabels(
+            verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", abc = "ABC", lilyPond = "LilyPond", svg = "SVG",
+            intro = "Intro", preChorus = "Pre-chorus", solo = "Solo", outro = "Outro",
+        )
+        val SONG = """
+            {title: Players}
+            {x_campfire_style: Song style}
+            {x_campfire_start_of_style: label="Song style"}
+            {x_campfire_track: bass: R . . .}
+            {x_campfire_end_of_style}
+            {x_campfire_start_of_style: label="$PAD"}
+            {x_campfire_track: pad: ~}
+            {x_campfire_end_of_style}
+            {x_campfire_start_of_style: label="Unplayed"}
+            {x_campfire_track: pad: ~}
+            {x_campfire_end_of_style}
+
+            {start_of_grid: label="Verse"}
+            {x_campfire_hidden}
+            | G . . . | C . . . |
+            {end_of_grid}
+
+            {start_of_verse: Verse 1}
+            {x_campfire_over: Verse}
+            {x_campfire_style: $PAD}
+            [G]Amazing grace, how [C]sweet the sound
+            {end_of_verse}
+
+            {start_of_chorus: Chorus}
+            {x_campfire_over: Verse}
+            {x_campfire_style: $PAD}
+            [G]That saved a [C]wretch like me
+            {end_of_chorus}
+
+            {chorus}
+
+            {start_of_grid}
+            | D . . . |
+            {end_of_grid}
+        """.trimIndent() + "\n"
+
+        /** A rock song's shape: an intro of two grids, verses played over the second, and choruses over a hidden grid. */
+        val BAND_SONG = """
+            {title: Band}
+            {x_campfire_style: Main style}
+            {x_campfire_start_of_style: label="Intro style" time="4/4"}
+            {x_campfire_track: guitar: x - x -}
+            {x_campfire_end_of_style}
+            {x_campfire_start_of_style: label="Main style" time="4/4"}
+            {x_campfire_track: kick: x . . .}
+            {x_campfire_end_of_style}
+            {x_campfire_start_of_style: label="Chorus style" time="4/4"}
+            {x_campfire_track: snare: . . X .}
+            {x_campfire_end_of_style}
+
+            {start_of_intro: Intro}
+            {start_of_grid}
+            {x_campfire_style: Intro style}
+            | G . . . | D . . . |
+            {end_of_grid}
+            {start_of_grid: Riff}
+            | G . . . | C . . . |
+            {end_of_grid}
+            {end_of_intro}
+
+            {start_of_verse}
+            {x_campfire_over: Riff}
+            She [G]was a fast [C]machine
+            {end_of_verse}
+
+            {start_of_grid: label="Chorus"}
+            {x_campfire_style: Chorus style}
+            {x_campfire_hidden}
+            | G . . . | D . . . |
+            {end_of_grid}
+
+            {start_of_chorus}
+            [G]You shook me all [D]night long
+            {end_of_chorus}
+
+            {start_of_solo}
+            {start_of_grid}
+            {x_campfire_style: Chorus style}
+            | G . . . | D . . . |
+            {end_of_grid}
+            {end_of_solo}
+
+            {start_of_verse}
+            {x_campfire_over: Riff}
+            Working [G]double [C]time
+            {end_of_verse}
+
+            {start_of_chorus}
+            [G]You shook me all [D]night long
+            {end_of_chorus}
+        """.trimIndent() + "\n"
+    }
+}

@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StyleOrigin
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * The Backing screen's draft ([BackingDraftText]), kept on the device in a file of its own (`SaveBackingDraftUseCase`)
  * so that it survives a restart, written once it holds still ([storedWrite]), and never synced or written into the
  * library. Before anything is changed on the screen it is the first built-in style of 4/4 over the starting grid,
- * written nowhere. Where its groove came from ([origin]) is kept with it, since the text cannot say.
+ * written nowhere. Where its style came from ([origin]) is kept with it, since the text cannot say.
  *
  * Its edits can be undone and redone ([undo], [redo]): the last [MAX_UNDO_STEPS] texts before them are kept in memory
  * only, so that they survive switching tabs and leaving the screen, not a restart, after which the stored draft is the
@@ -65,27 +65,27 @@ class BackingDraft(
 
     private var settling: Job? = null
 
-    private val _origin = MutableStateFlow<GrooveOrigin?>(null)
+    private val _origin = MutableStateFlow<StyleOrigin?>(null)
 
     /**
-     * Where the draft's groove came from: a built-in's id or a library groove's file name, which the screen names it by
-     * and compares it with, and which Save writes over. Set by a groove picked ([pick]) and by a save ([saved]); an undo
-     * or a redo puts back the one its text had, so that undoing a pick names the groove before it again.
+     * Where the draft's style came from: a built-in's id or a library style's file name, which the screen names it by
+     * and compares it with, and which Save writes over. Set by a style picked ([pick]) and by a save ([saved]); an undo
+     * or a redo puts back the one its text had, so that undoing a pick names the style before it again.
      */
-    val origin: StateFlow<GrooveOrigin?> = _origin.asStateFlow()
+    val origin: StateFlow<StyleOrigin?> = _origin.asStateFlow()
 
-    private val _grooveOrigins = MutableStateFlow<Map<String, GrooveOrigin>>(emptyMap())
+    private val _styleOrigins = MutableStateFlow<Map<String, StyleOrigin>>(emptyMap())
 
     /**
-     * Where each groove a section plays other than the song's came from, by the name the draft names it: kept, undone, and
-     * written as [origin] is, and let go of once no section names the groove.
+     * Where each style a section plays other than the song's came from, by the name the draft names it: kept, undone, and
+     * written as [origin] is, and let go of once no section names the style.
      */
-    val grooveOrigins: StateFlow<Map<String, GrooveOrigin>> = _grooveOrigins.asStateFlow()
+    val styleOrigins: StateFlow<Map<String, StyleOrigin>> = _styleOrigins.asStateFlow()
 
-    /** Where the groove named [groove] came from: [origin] for the song's (or [groove] null), else [grooveOrigins]'. */
-    fun originOf(groove: String?): GrooveOrigin? {
+    /** Where the style named [styleName] came from: [origin] for the song's (or [styleName] null), else [styleOrigins]'. */
+    fun originOf(styleName: String?): StyleOrigin? {
         val songs = current?.let { readingOf(it).style?.name }
-        return if (groove == null || groove == songs) _origin.value else _grooveOrigins.value[groove]
+        return if (styleName == null || styleName == songs) _origin.value else _styleOrigins.value[styleName]
     }
 
     /**
@@ -96,11 +96,11 @@ class BackingDraft(
     internal val isTypingRestAllowed = MutableStateFlow(true)
 
     /**
-     * The groove its session edits at the current text (`BackingSession.editedGroove`), kept with each step of the history
-     * as the origins are, so that an undo or a redo puts back the groove that was edited at the text it puts back: a groove
+     * The style its session edits at the current text (`BackingSession.editedStyle`), kept with each step of the history
+     * as the origins are, so that an undo or a redo puts back the style that was edited at the text it puts back: a style
      * renamed or created, undone, is edited under the name the text holds again. Set by the session alone.
      */
-    var editedGroove: String? = null
+    var editedStyleName: String? = null
 
     private val undoTexts = ArrayDeque<Entry>()
     private val redoTexts = ArrayDeque<Entry>()
@@ -130,20 +130,20 @@ class BackingDraft(
     fun update(merge: Any? = null, change: (String) -> String): String? = update(merge = merge, origins = { origins }, change = change)
 
     /**
-     * Writes what [change] makes of the draft as a groove picked from [origin] (or one started over), an edit of its
-     * own, the origin undone with it: the origin of the groove named [groove] in the text written, the song's where that
-     * is null. A pick that leaves the text as it was (the groove the draft holds unchanged) still takes its origin, which
-     * no undo step is needed for. [merge] as [update] takes it: a new groove and the name it is first given are one step.
+     * Writes what [change] makes of the draft as a style picked from [origin] (or one started over), an edit of its
+     * own, the origin undone with it: the origin of the style named [styleName] in the text written, the song's where that
+     * is null. A pick that leaves the text as it was (the style the draft holds unchanged) still takes its origin, which
+     * no undo step is needed for. [merge] as [update] takes it: a new style and the name it is first given are one step.
      */
-    fun pick(origin: GrooveOrigin?, groove: String? = null, merge: Any? = null, change: (String) -> String): String? {
-        val written = update(merge = merge, origins = { text -> origins.with(readingOf(text), groove, origin) }, change = change)
-        if (written == null && originOf(groove) != origin) saved(origin, groove)
+    fun pick(origin: StyleOrigin?, styleName: String? = null, merge: Any? = null, change: (String) -> String): String? {
+        val written = update(merge = merge, origins = { text -> origins.with(readingOf(text), styleName, origin) }, change = change)
+        if (written == null && originOf(styleName) != origin) saved(origin, styleName)
         return written
     }
 
     /**
-     * Writes what [change] makes of the draft as the groove named [from] renamed [to], an edit of its own: the origin of
-     * the groove moves to its new name, undone with it, or with the edit before it naming the same [merge].
+     * Writes what [change] makes of the draft as the style named [from] renamed [to], an edit of its own: the origin of
+     * the style moves to its new name, undone with it, or with the edit before it naming the same [merge].
      */
     fun renamed(from: String, to: String, merge: Any? = null, change: (String) -> String): String? =
         update(merge = merge, origins = { text -> origins.renamed(from, to).keptFor(readingOf(text)) }, change = change)
@@ -159,58 +159,58 @@ class BackingDraft(
             field.write(changed, merge)
             return write(changed, origins(changed))
         }
-        if (merge == null || merge != lastMerge) undoTexts.push(Entry(current, this.origins, editedGroove))
+        if (merge == null || merge != lastMerge) undoTexts.push(Entry(current, this.origins, editedStyleName))
         lastMerge = merge
         redoTexts.clear()
         return write(changed, origins(changed))
     }
 
     /**
-     * Makes [origin] the origin of the groove named [groove] (the song's where that is null), the text untouched and no
-     * undo step taken: what a save of the groove wrote it as.
+     * Makes [origin] the origin of the style named [styleName] (the song's where that is null), the text untouched and no
+     * undo step taken: what a save of the style wrote it as.
      */
-    fun saved(origin: GrooveOrigin?, groove: String? = null) {
+    fun saved(origin: StyleOrigin?, styleName: String? = null) {
         val current = current ?: return
-        setOrigins(origins.with(readingOf(current), groove, origin))
+        setOrigins(origins.with(readingOf(current), styleName, origin))
         storedWrite(storedOf(current))
     }
 
-    /** The song's groove's origin and the sections' grooves', as one value an undo step keeps. */
-    private data class Origins(val song: GrooveOrigin?, val grooves: Map<String, GrooveOrigin>) {
+    /** The song's style's origin and the sections' styles', as one value an undo step keeps. */
+    private data class Origins(val song: StyleOrigin?, val styles: Map<String, StyleOrigin>) {
 
         /**
-         * These origins with the groove named [groove] in the text [reading] read (the song's where that is null) coming
-         * from [origin], and none kept for a groove no section of that text names.
+         * These origins with the style named [styleName] in the text [reading] read (the song's where that is null) coming
+         * from [origin], and none kept for a style no section of that text names.
          */
-        fun with(reading: BackingDraftReading, groove: String?, origin: GrooveOrigin?): Origins {
+        fun with(reading: BackingDraftReading, styleName: String?, origin: StyleOrigin?): Origins {
             val songs = reading.style?.name
-            val isSongs = groove == null || groove == songs
-            val named = if (isSongs || origin == null) grooves - groove.orEmpty() else grooves + (groove to origin)
-            return Origins(song = if (isSongs) origin else song, grooves = named).keptFor(reading)
+            val isSongs = styleName == null || styleName == songs
+            val named = if (isSongs || origin == null) styles - styleName.orEmpty() else styles + (styleName to origin)
+            return Origins(song = if (isSongs) origin else song, styles = named).keptFor(reading)
         }
 
-        /** These origins with the one of the section's groove [from] kept as [to]'s. */
-        fun renamed(from: String, to: String) = grooves[from]?.let { copy(grooves = grooves - from + (to to it)) } ?: this
+        /** These origins with the one of the section's style [from] kept as [to]'s. */
+        fun renamed(from: String, to: String) = styles[from]?.let { copy(styles = styles - from + (to to it)) } ?: this
 
-        /** These origins without those of a groove no section of the text [reading] read names, or the song's own. */
+        /** These origins without those of a style no section of the text [reading] read names, or the song's own. */
         fun keptFor(reading: BackingDraftReading) =
-            copy(grooves = grooves.filterKeys { it != reading.style?.name && it in reading.playedSectionGrooves })
+            copy(styles = styles.filterKeys { it != reading.style?.name && it in reading.playedSectionStyles })
     }
 
-    private val origins get() = Origins(_origin.value, _grooveOrigins.value)
+    private val origins get() = Origins(_origin.value, _styleOrigins.value)
 
     private fun setOrigins(origins: Origins) {
         _origin.value = origins.song
-        _grooveOrigins.value = origins.grooves
+        _styleOrigins.value = origins.styles
     }
 
-    private fun storedOf(text: String) = StoredBackingDraft(text, _origin.value, _grooveOrigins.value)
+    private fun storedOf(text: String) = StoredBackingDraft(text, _origin.value, _styleOrigins.value)
 
-    /** What the draft starts as with none stored, which Start over goes back to, and where its groove came from. */
+    /** What the draft starts as with none stored, which Start over goes back to, and where its style came from. */
     suspend fun starting(): StoredBackingDraft {
         // With no built-in read, the draft plays the automatic style.
         val (id, style) = BuiltInBackingStyles.firstOf(TimeSignature.COMMON_TIME, readBuiltInStyle) ?: (null to null)
-        return StoredBackingDraft(text = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style), origin = id?.let(GrooveOrigin::BuiltIn))
+        return StoredBackingDraft(text = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style), origin = id?.let(StyleOrigin::BuiltIn))
     }
 
     /**
@@ -223,7 +223,7 @@ class BackingDraft(
     fun type(text: String, onSettled: (String) -> Unit) {
         val current = current ?: return
         if (text == current) return
-        if (lastMerge != Typing) undoTexts.push(Entry(current, origins, editedGroove))
+        if (lastMerge != Typing) undoTexts.push(Entry(current, origins, editedStyleName))
         lastMerge = Typing
         redoTexts.clear()
         write(text, origins, isTyped = true)
@@ -246,8 +246,8 @@ class BackingDraft(
     /** What a run of typing merges by. */
     private data object Typing
 
-    /** A step of the history: a text, the origins it had, and the groove edited at it ([editedGroove]). */
-    private data class Entry(val text: String, val origins: Origins, val editedGroove: String?)
+    /** A step of the history: a text, the origins it had, and the style edited at it ([editedStyleName]). */
+    private data class Entry(val text: String, val origins: Origins, val editedStyleName: String?)
 
     /** Puts the draft back as it was before the last edit; returns the text, or null where there is nothing to undo. */
     fun undo() = move(from = undoTexts, to = redoTexts)
@@ -258,10 +258,10 @@ class BackingDraft(
     private fun move(from: ArrayDeque<Entry>, to: ArrayDeque<Entry>): String? {
         val current = current ?: return null
         val entry = from.removeLastOrNull() ?: return null
-        to.push(Entry(current, origins, editedGroove))
+        to.push(Entry(current, origins, editedStyleName))
         // An undo ends a merge, so that a tempo step after one is an edit of its own.
         lastMerge = null
-        editedGroove = entry.editedGroove
+        editedStyleName = entry.editedStyleName
         return write(entry.text, entry.origins)
     }
 
@@ -273,7 +273,7 @@ class BackingDraft(
     private fun write(text: String, origins: Origins, isTyped: Boolean = false): String {
         settling?.cancel()
         settling = null
-        // A typed text is not read before it settles, so the origins of the grooves it names are let go of at the next edit.
+        // A typed text is not read before it settles, so the origins of the styles it names are let go of at the next edit.
         setOrigins(if (isTyped) origins else origins.keptFor(readingOf(text)))
         _text.value = text
         storedWrite(storedOf(text))
@@ -305,9 +305,9 @@ class BackingDraft(
             val start = loadStored() ?: starting()
             // A field the draft follows may have been followed before the stored text was read, which it is newer than.
             if (_text.value != null) return@launch
-            // The origin first, so that the text's first reader already knows where its groove came from.
+            // The origin first, so that the text's first reader already knows where its style came from.
             _origin.value = start.origin
-            _grooveOrigins.value = start.grooveOrigins
+            _styleOrigins.value = start.styleOrigins
             _text.value = start.text
             _settled.value = start.text
         }

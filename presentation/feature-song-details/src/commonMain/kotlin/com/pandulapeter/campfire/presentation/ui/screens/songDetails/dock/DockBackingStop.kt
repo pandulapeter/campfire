@@ -22,7 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_heard
+import com.pandulapeter.campfire.presentation.resources.backing_style_heard
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
@@ -74,7 +74,7 @@ internal fun dockBackingStopSemantics(stop: DockBackingStop): SemanticsPropertyR
     val description = when {
         stop.state != BackingPlayState.Playing -> null
         stop.heardPart != null -> textResource(Res.string.song_details_backing_heard_part, stop.heardPart)
-        else -> stringResource(Res.string.backing_groove_heard)
+        else -> stringResource(Res.string.backing_style_heard)
     }
     return {
         if (description != null) stateDescription = description

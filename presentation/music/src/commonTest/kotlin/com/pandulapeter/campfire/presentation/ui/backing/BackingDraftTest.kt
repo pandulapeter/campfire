@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingRole
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
-import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StyleOrigin
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.presentation.ui.state.DebouncedWrite
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
@@ -184,8 +184,8 @@ class BackingDraftTest {
     @Test
     fun `the start is named by the built in it plays and a stored draft by the origin kept with it`() = runTest(UnconfinedTestDispatcher()) {
         val started = BackingDraft(backgroundScope, { null }, storedWrite::set, ::read)
-        assertEquals(GrooveOrigin.BuiltIn(BuiltInBackingStyles.ids[2]), started.origin.value)
-        val origin = GrooveOrigin.Library(fileName = "folk.groove", text = "folk")
+        assertEquals(StyleOrigin.BuiltIn(BuiltInBackingStyles.ids[2]), started.origin.value)
+        val origin = StyleOrigin.Library(fileName = "folk.style", text = "folk")
         val restored = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = origin) }, storedWrite::set, ::read)
         assertEquals(origin, restored.origin.value)
     }
@@ -193,7 +193,7 @@ class BackingDraftTest {
     @Test
     fun `a pick takes its origin and an undo of it puts the one before it back`() = runTest(UnconfinedTestDispatcher()) {
         val draft = storedDraft()
-        val folk = GrooveOrigin.Library(fileName = "folk.groove", text = "folk")
+        val folk = StyleOrigin.Library(fileName = "folk.style", text = "folk")
         draft.pick(folk) { it + "folk" }
         assertEquals(folk, draft.origin.value)
         draft.update { it + "edited" }
@@ -206,22 +206,22 @@ class BackingDraftTest {
     }
 
     @Test
-    fun `a pick of the groove the draft holds takes its origin without an undo step`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a pick of the style the draft holds takes its origin without an undo step`() = runTest(UnconfinedTestDispatcher()) {
         val draft = storedDraft()
-        assertNull(draft.pick(GrooveOrigin.BuiltIn("rock")) { it })
-        assertEquals(GrooveOrigin.BuiltIn("rock"), draft.origin.value)
+        assertNull(draft.pick(StyleOrigin.BuiltIn("rock")) { it })
+        assertEquals(StyleOrigin.BuiltIn("rock"), draft.origin.value)
         assertEquals(false, draft.canUndo.value)
     }
 
     @Test
     fun `a save names the origin the draft is written with and takes no undo step`() = runTest {
-        val origins = mutableListOf<GrooveOrigin?>()
+        val origins = mutableListOf<StyleOrigin?>()
         val draftWithOrigins = DebouncedWrite<StoredBackingDraft> { origins += it.origin }
         val saved = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = null) }, draftWithOrigins::set, ::read)
         runCurrent()
-        saved.saved(GrooveOrigin.Library(fileName = "new.groove", text = "new"))
+        saved.saved(StyleOrigin.Library(fileName = "new.style", text = "new"))
         draftWithOrigins.takeWaiting()()
-        assertEquals(listOf<GrooveOrigin?>(GrooveOrigin.Library(fileName = "new.groove", text = "new")), origins)
+        assertEquals(listOf<StyleOrigin?>(StyleOrigin.Library(fileName = "new.style", text = "new")), origins)
         assertEquals(false, saved.canUndo.value)
     }
 
@@ -231,16 +231,16 @@ class BackingDraftTest {
         val start = draft.starting()
         draft.pick(start.origin) { start.text }
         assertEquals(BackingDraftText.of(bpm = 120, style = strum), draft.text.value)
-        assertEquals(GrooveOrigin.BuiltIn(BuiltInBackingStyles.ids[2]), draft.origin.value)
+        assertEquals(StyleOrigin.BuiltIn(BuiltInBackingStyles.ids[2]), draft.origin.value)
         assertEquals("stored", draft.undo())
     }
 
     @Test
-    fun `a new groove is one undo step with no origin and an undo brings the old groove and its origin back`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a new style is one undo step with no origin and an undo brings the old style and its origin back`() = runTest(UnconfinedTestDispatcher()) {
         val draft = storedDraft()
-        val folk = GrooveOrigin.Library(fileName = "folk.groove", text = "folk")
+        val folk = StyleOrigin.Library(fileName = "folk.style", text = "folk")
         val picked = draft.pick(folk) { BackingDraftText.of(bpm = 120, style = strum) }
-        draft.pick(origin = null) { BackingDraftText.withNewGroove(it, "New groove") }
+        draft.pick(origin = null) { BackingDraftText.withNewStyle(it, "New style") }
         assertNull(draft.origin.value)
         assertEquals(emptyList(), draft.text.value?.let { BackingDraftText.styleOf(it) }?.tracks)
         assertEquals(picked, draft.undo())
@@ -248,25 +248,25 @@ class BackingDraftTest {
     }
 
     @Test
-    fun `a section’s groove keeps an origin of its own which an undo puts back and a cleared groove lets go of`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a section’s style keeps an origin of its own which an undo puts back and a cleared style lets go of`() = runTest(UnconfinedTestDispatcher()) {
         val draft = storedDraft()
-        val song = GrooveOrigin.BuiltIn("strum")
+        val song = StyleOrigin.BuiltIn("strum")
         draft.pick(song) { BackingDraftText.of(bpm = 120, style = strum) }
-        val folk = GrooveOrigin.Library(fileName = "folk.groove", text = "folk")
+        val folk = StyleOrigin.Library(fileName = "folk.style", text = "folk")
         val waltzLike = waltz.copy(name = "Folk", beats = 4).normalized()
-        draft.pick(folk, groove = "Folk") { BackingDraftText.withSectionGroove(it, 0, waltzLike) }
+        draft.pick(folk, styleName = "Folk") { BackingDraftText.withSectionStyle(it, 0, waltzLike) }
         assertEquals(song, draft.origin.value)
-        assertEquals(mapOf("Folk" to folk), draft.grooveOrigins.value)
+        assertEquals(mapOf("Folk" to folk), draft.styleOrigins.value)
         assertEquals(folk, draft.originOf("Folk"))
         assertEquals(song, draft.originOf(null))
-        draft.saved(GrooveOrigin.BuiltIn("folk"), groove = "Folk")
-        assertEquals(GrooveOrigin.BuiltIn("folk"), draft.originOf("Folk"))
-        draft.update { BackingDraftText.withSectionGroove(it, 0, null) }
-        assertEquals(emptyMap(), draft.grooveOrigins.value)
+        draft.saved(StyleOrigin.BuiltIn("folk"), styleName = "Folk")
+        assertEquals(StyleOrigin.BuiltIn("folk"), draft.originOf("Folk"))
+        draft.update { BackingDraftText.withSectionStyle(it, 0, null) }
+        assertEquals(emptyMap(), draft.styleOrigins.value)
         draft.undo()
-        assertEquals(mapOf<String, GrooveOrigin>("Folk" to GrooveOrigin.BuiltIn("folk")), draft.grooveOrigins.value)
+        assertEquals(mapOf<String, StyleOrigin>("Folk" to StyleOrigin.BuiltIn("folk")), draft.styleOrigins.value)
         draft.undo()
-        assertEquals(emptyMap(), draft.grooveOrigins.value)
+        assertEquals(emptyMap(), draft.styleOrigins.value)
         assertEquals(song, draft.origin.value)
     }
 

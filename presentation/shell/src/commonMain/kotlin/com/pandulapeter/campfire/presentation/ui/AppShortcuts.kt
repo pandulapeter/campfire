@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.ui.input.key.Key
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -204,7 +204,7 @@ internal fun CampfireViewModel.undoBackingByKey(isRedo: Boolean): Boolean {
 }
 
 /**
- * The Backing screen's Save of its groove ([BackingGrooves.save]), under the rules of its undo ([undoBackingByKey]); a
+ * The Backing screen's Save of its style ([BackingStyles.save]), under the rules of its undo ([undoBackingByKey]); a
  * sheet over it hears its own Ctrl / Cmd + S first. Not in read only mode, which hides every write to the library, the
  * Backing screen's Save as new… key with it.
  */
@@ -212,19 +212,19 @@ private fun CampfireViewModel.saveBackingByKey(): Boolean {
     val overlayState = dialogHost.overlayState
     if (preferencesController.isPerformanceModeEnabled.value || !isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println("Keyboard: backing save")
-    backingGrooves.save()
+    backingStyles.save()
     return true
 }
 
 /**
- * Save as new… of the groove of [draft] ([BackingGrooves.saveAsNew]), the Backing screen's or the editor's Backing pane's, under the
+ * Save as new… of the style of [draft] ([BackingStyles.saveAsNew]), the Backing screen's or the editor's Backing pane's, under the
  * rules of the Backing screen's Save ([saveBackingByKey]).
  */
 private fun CampfireViewModel.saveBackingAsNewByKey(session: BackingSession): Boolean {
     val overlayState = dialogHost.overlayState
     if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println("Keyboard: backing save as new")
-    backingGrooves.saveAsNew(from = session)
+    backingStyles.saveAsNew(from = session)
     return true
 }
 

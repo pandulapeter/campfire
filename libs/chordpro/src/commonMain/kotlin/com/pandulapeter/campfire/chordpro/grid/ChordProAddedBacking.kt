@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
  * the song already holds whose bars its chords match is used as it is; else a hidden grid of its chords
  * ([ChordProChartFromChords.sectionOf], the one default) is written before the first section to use it, and every other
  * section of the same chords that plays nothing is played over it too, so that one write backs all the verses. Only
- * `{x_campfire_over}` lines are written, never a groove line: the song's groove plays it. A section that says `none`
+ * `{x_campfire_over}` lines are written, never a style line: the song's style plays it. A section that says `none`
  * keeps saying it, unless it is the one asked for. A recall plays what its chorus plays, so it is never one of them.
  */
 public object ChordProAddedBacking {
@@ -32,8 +32,8 @@ public object ChordProAddedBacking {
         if (lyric.grid != null) return BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED)
         val names = ChordProSungSections.gridNamesOf(text)
         lyric.matchingGrids.firstNotNullOfOrNull { names[it.environment] }?.let { name ->
-            val groove = ChordProParser.readAsWritten(text).groups.getOrNull(section)?.groove
-            return BackingAddition.Written(ChordProSungSections.withSungOver(text, section, name, groove, times = null), newGrids = 0, parts = 1)
+            val styleName = ChordProParser.readAsWritten(text).groups.getOrNull(section)?.styleName
+            return BackingAddition.Written(ChordProSungSections.withSungOver(text, section, name, styleName, times = null), newGrids = 0, parts = 1)
         }
         val sung = ChordProOwnGrids.sharingChordsWith(sections, lyric).filter { index -> index == section || sections.none { it.section == index && it.isNone } }
         val grid = ChordProChartFromChords.sectionOf(label, lyric.lines, beatsPerBar)

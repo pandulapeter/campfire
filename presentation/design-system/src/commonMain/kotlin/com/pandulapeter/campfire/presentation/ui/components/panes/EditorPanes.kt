@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.presentation.resources.save
 
 /**
  * Which of the editor's panes it shows, one at a time in every window: the text ([EDIT]), the preview, or the song
- * edited as it is drawn ([VISUAL]), its sections, chords, and grids, and its groove and tempo while the backing is on.
+ * edited as it is drawn ([VISUAL]), its sections, chords, and grids, and its style and tempo while the backing is on.
  */
 enum class EditorPanes {
     EDIT, PREVIEW, VISUAL;

@@ -19,8 +19,8 @@ Inside each platform's app-private data directory:
 ```
 library/songs/*.cho                    one song per file; the file name is its identity
 library/setlists/*.setlist.json        one setlist per file
-library/grooves/*.groove               one backing style the user saved per file, the style block alone; not `.cho`,
-                                       which an import files as a song (5.8.2 and earlier, not knowing `.groove`, still
+library/styles/*.style                 one backing style the user saved per file, the style block alone; not `.cho`,
+                                       which an import files as a song (5.8.2 and earlier, not knowing `.style`, still
                                        import one from a backup as a song: an unknown text name is read by its content)
 library/files/<sha256 hex>.<ext>       the pictures songs show and the files they attach, named by content, deleted
                                        once no song names them
@@ -34,7 +34,7 @@ preferences/shared-links.json          the account's shared links as last read (
 preferences/shared-links-journal.json  renames and deletions of shared items not yet applied to that list
 preferences/editor-draft.json          the editor's unsaved text, survives process death
 preferences/backing-draft.cho          the Backing screen's draft, plain ChordPro, written once an edit holds still
-preferences/backing-draft-origin.json  where that draft's grooves came from (a built-in's id, or a library groove's file
+preferences/backing-draft-origin.json  where that draft's styles came from (a built-in's id, or a library style's file
                                        name and the text it held; the song's and each section's), written with the draft
 editor-draft-images/<sha256 hex>.<ext> pictures the draft names that no saved song holds yet; moved in by Save
 covers/<sha256 of the address>         cover copies; never exported or synced, deleted once unreferenced
@@ -49,7 +49,7 @@ instance.lock / instance.endpoint      desktop only: single-instance guard
 campfire.log / campfire.log.1          desktop only, here (the other platforms keep it elsewhere, ui/platform)
 ```
 
-The Android/iOS system backup copies `library/` (its songs, setlists, and grooves; Android without `library/files/`,
+The Android/iOS system backup copies `library/` (its songs, setlists, and styles; Android without `library/files/`,
 whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
 credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the Backing
 screen's draft, the microphone answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`,
@@ -64,7 +64,7 @@ uninstall.
   fields: a rename or retype is a new key, the old one still read; a change older versions cannot pass through bumps
   the document's `version`, which they refuse. A change to one comes with an `upgrade-<version>` fixture of the file as
   the code before it writes it (from a worktree at the last tag, never regenerated) and a test reading it.
-- The backing format in songs and `.groove` files (`documentation/BACKING_FORMAT.md`) has the same rule: each released
+- The backing format in songs and `.style` files (`documentation/BACKING_FORMAT.md`) has the same rule: each released
   version's files are frozen as fixtures (`:libs:chordpro`'s `backing/format/BackingFormatV1`), never edited, and
   `BackingFormatTest` reads every version's and checks that a write changing nothing, or one step, changes no other byte.
 

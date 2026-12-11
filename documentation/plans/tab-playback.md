@@ -93,25 +93,25 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
   what is heard; the band is still voiced for the standard guitar.
 - **The band under a tab plays only the chords named over its staff.** A name takes effect at the first step at or after
   its first column within its bar (names stand on the pad dash, Amazing Grace's and Poison's alike); a name repeated
-  is no change. The band is the tab's own groove where it names one, else **none**: the song's groove strumming under a
-  picking pattern or a riff doubles it, so a tab is heard alone (with the click, if on) until a groove is picked for it
-  on its chip. A tab with a groove and no names plays it as a chordless grid does: the drums alone.
+  is no change. The band is the tab's own style where it names one, else **none**: the song's style strumming under a
+  picking pattern or a riff doubles it, so a tab is heard alone (with the click, if on) until a style is picked for it
+  on its chip. A tab with a style and no names plays it as a chordless grid does: the drums alone.
 - **The mixer gains a Tabs row** (`BackingMixKind`, a stored id `tab`), the cheap answer to "I play the riff myself";
   the band's plucked strings stay on the `guitar` row.
 
 ### Where it is stored
 
 - **One `x_` directive inside the tab**, the way `{x_campfire_over}` lives inside its section:
-  `{x_campfire_tab: play="true"}` plays the tab at its place in the song, and a `{x_campfire_groove: <name or built-in
-  id>}` line inside the tab names its groove, as in a grid (already a reference wherever it stands, `BACKING_FORMAT.md`).
+  `{x_campfire_tab: play="true"}` plays the tab at its place in the song, and a `{x_campfire_style: <name or built-in
+  id>}` line inside the tab names its style, as in a grid (already a reference wherever it stands, `BACKING_FORMAT.md`).
   Read as a style line's value is; stored values: the directive name and `play`; each written only where it says
-  something, the play line as the tab's first line and the groove line after it. A directive and not an attribute on `{start_of_tab}`: ChordPro's reference
+  something, the play line as the tab's first line and the style line after it. A directive and not an attribute on `{start_of_tab}`: ChordPro's reference
   implementation drops a tab's label beside any attribute but `cc` and `name` (the root `CLAUDE.md`), and every program
   ignores an `x_` directive completely, so a tab block stays free text everywhere else. An older Campfire ignores it:
   it plays less and loses nothing.
 - **A tab without `play` is shown and not played at its place**: a demonstration (Amazing Grace's picking pattern) by
   default, since most tabs met are one, and no song's backing changes until its file says so.
-- **Its chip still plays it**: a tab not in the song loops alone from its chip (its bars, its groove, its count-in), a
+- **Its chip still plays it**: a tab not in the song loops alone from its chip (its bars, its style, its count-in), a
   learner's loop of the pattern; a tab in the song plays the song from there, as a grid's chip does. Same reader, same
   arranger, one play in the loop instead of the song's.
 - **A lyric section may be sung over a tab**: `{x_campfire_over: Riff}` finds a grid by that name first, else a tab
@@ -121,7 +121,7 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
 ### Where it is played
 
 - **A tab's heading** (its label's fold row, or the "Tab" heading of a paragraph of one tab) gets the play chip and the
-  groove chip, as a grid's (`GridBackingControls`); read only mode keeps play. The played tab's chip names the song's
+  style chip, as a grid's (`GridBackingControls`); read only mode keeps play. The played tab's chip names the song's
   section as a grid's does; a tab heard lights **its bar and its moment**: the bar as `GridBarLight` lights a grid's,
   and the frets of the moment heard in the chord colour, worked out from `heardBeat` and the tempo as the groovebox's
   playhead is (`StepPlayhead`), never reported per note. Following, play from here, Space, and the move at the next bar
@@ -129,7 +129,7 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
 
 ### Left out
 
-- **A tab as a groove** (the picking pattern applied to every chord of the song): a pattern's notes are one chord's
+- **A tab as a style** (the picking pattern applied to every chord of the song): a pattern's notes are one chord's
   fingering (Amazing Grace's G picks the low E, its C the A string), and turning them into roles that fit other chords is
   a guess of which string is the root's. The groovebox writes a picking pattern as roles already (`R . 5 . 8 . 3`);
   playing the pattern alone in a loop (above) is the use a demonstration has.
@@ -145,16 +145,16 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
   `fretNumbers`, `chordWords` for the names over the staff); tunings (`ChordProTabRetuner.readSystem`, `StaffSystem`,
   `instrumentOf`); `TabPlayer`, `TabTuning` (`model/`). Unlike `ChordProLine.Grid`, a tab line has no `environment`
   ordinal, which a play needs to be named by.
-- **Plays**: `ChordProPlays.playsOf` and `SongPlay` (`grid: PlayableGrid`, `sung`, `groove`, `times`, `bars`), read by
+- **Plays**: `ChordProPlays.playsOf` and `SongPlay` (`grid: PlayableGrid`, `sung`, `style`, `times`, `bars`), read by
   `backingLoopOf`, `songGridBackingOf`, the chord lane, `shortBarsOf`, and `ChordProSungBars`; `gridNamed` for
   `{x_campfire_over}`.
-- **Arranging**: `arrangeBacking` over `GridPlayedBar`s (`chordSpans`), `BackingLoop` with `grooves` and `spans`
+- **Arranging**: `arrangeBacking` over `GridPlayedBar`s (`chordSpans`), `BackingLoop` with `styles` and `spans`
   (`BackingLoopSpan`), `BackingPitch` and `backingPitchOf`, `BackingMixKind`, `BackingSource`.
 - **The song's screen**: `BackingPlace` (`Grids`, `Sung`), `headedBackingPlace`, `GridBacking` and `LocalGridBacking`,
   `GridBackingControls`, `GridBarLight`, `SongHeardBar`, `SongRows.gridLines`, `BackingHeardLine`; the tab drawing
   `SongTabBlock`, `TabStaffLines`, `ChordProTabWrapper.wrapLines` (rows of `TabRowLine`, which say nothing of the source
   columns they came from).
-- **Writers**: `ChordProSungSections` (the model for a directive inside a block), `withSectionGroove`, the grid
+- **Writers**: `ChordProSungSections` (the model for a directive inside a block), `withSectionStyle`, the grid
   relabel's carrying of `{x_campfire_over}`; problems in `edit/ChordProProblems` drawn by `FieldProblems`.
 - **Edit backing's chart**: the parts in order with what plays under each (step 9b's chart rows).
 
@@ -163,9 +163,9 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
 ### 1. The reader (`:libs:chordpro`, `tabs/`, `explicitApi`)
 
 - `ChordProLine.Tab.environment` (the tab environments counted from 0, as a grid's), and `{x_campfire_tab}` read into
-  the tab (`play`, and its groove line), kept out of `ChordProMetadata.custom` and never drawn; the serializer's round trip held.
+  the tab (`play`, and its style line), kept out of `ChordProMetadata.custom` and never drawn; the serializer's round trip held.
 - `ChordProTabPlayback.tabsOf(song, player)`: each tab environment as a `PlayableTab` (environment, label, selector,
-  instrument and tuning, `isPlayed`, `groove`, the `{tempo}` and `{time}` in force, its heard bars with repeats
+  instrument and tuning, `isPlayed`, `style`, the `{tempo}` and `{time}` in force, its heard bars with repeats
   expanded), each `TabPlayedBar` its moments (a fraction of the bar; each note its string, MIDI pitch, and whether it is
   struck or legato), its chord spans as a `GridPlayedBar`'s, and whether it is readable. `readSystem` and the tuning
   logic opened to it, not copied.
@@ -187,18 +187,18 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
 
 - `arrangeTab`: a tab's notes as one engine track on its instrument's voice, ticks from the moments, durations to the
   next note on the string or the bar's end at the tempo, legato softer, the song's pitch (`BackingPitch`) applied,
-  humanized as every track (later only); the band from `arrangeBacking` over the tab's chord bars in its own groove, or
+  humanized as every track (later only); the band from `arrangeBacking` over the tab's chord bars in its own style, or
   none. `backingLoopOf` takes the reader's selectors in `BackingSource`, and a source of one tab alone (its chip off the
   song's order). `BackingMixKind.TAB` and its row in `BackingSection` (strings in every language).
 - Tests: Amazing Grace's first bar's six hits at ticks 0, 240, …, 1200 of 3/4 at the right pitches; a 6/8 tab's span
-  between two 4/4 sections; capo and transposition; a mandolin's partners; no band without a groove; drums alone over a
+  between two 4/4 sections; capo and transposition; a mandolin's partners; no band without a style; drums alone over a
   nameless tab with one; the Tabs fader touching only the tab's track; the same input giving the same hits.
 
 ### 4. Writers and problems (`:libs:chordpro`, `edit/`)
 
-- `withTabPlayed(environment, isPlayed)` and `withTabGroove(environment, groove)` writing, editing, or removing the
-  directive as the tab's first line and the groove line after it, every other byte kept; a groove renamed or removed
-  reaches its groove line, as it does already; a tab
+- `withTabPlayed(environment, isPlayed)` and `withTabStyle(environment, style)` writing, editing, or removing the
+  directive as the tab's first line and the style line after it, every other byte kept; a style renamed or removed
+  reaches its style line, as it does already; a tab
   relabelled carries the `{x_campfire_over}` naming it.
 - Problems: an unreadable bar (its range, "the notes of this bar fall on no even division of the bar"), a tuning nothing
   settles, a repeat Campfire plays plainly; strings in every language. The highlighter learns `{x_campfire_tab}`.
@@ -209,8 +209,8 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
 - `BackingPlace.Tab(environment)` from a tab's heading in `headedBackingPlace`; the chips; `SongHeardBar` naming a tab;
   `ChordProTabWrapper.wrapLines` saying each row's source column range, so the bar heard is found in the drawn rows;
   the moment's frets lit (`TabMomentLight`, beside `GridBarLight`); `SongRows` giving tab rows to `BackingHeardLine`.
-  The groove picker writes through `withTabGroove`; "Play in the song" and "Not played in the song" in the chip's
-  groove sheet header write `withTabPlayed`. Breadcrumbs: a tab started, alone or in the song, its readable and
+  The style picker writes through `withTabStyle`; "Play in the song" and "Not played in the song" in the chip's
+  style sheet header write `withTabPlayed`. Breadcrumbs: a tab started, alone or in the song, its readable and
   unreadable bar counts, never its content.
 - Tests: the light's column ranges through a retuning and a wrap (pure); a UI test (`SongTabBackingTest`): Amazing
   Grace's tab plays alone from its chip and lights its moment; marked played, the song's backing starts with it and
@@ -219,11 +219,11 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
 ### 6. Edit backing's chart, and sung over a tab
 
 - The chart lists a tab at its place: its name, "tab", its bars drawn as a grid section's (the chords named, notes not
-  edited), its sheet the groove, **Play in the song**, and nothing that would write its notes.
+  edited), its sheet the style, **Play in the song**, and nothing that would write its notes.
 - `gridNamed` falls to a tab of the name; the sung matching reads the tab's named chords, its automatic times
   included; the sung section's sheet lists tabs among the grids to be sung over. A section is bound by its label alone
   only to a hidden grid, never to a tab; a tab labelled `none` is never sung over; the editor's problem for a name that
-  finds no grid or groove finds tabs too.
+  finds no grid or style finds tabs too.
 - Tests: the chart's row for each real tab; a verse of Poison sung over its riff plays it and lights its chords.
 
 ### 7. Documentation
@@ -235,9 +235,9 @@ whichever lands first makes its source sealed (step 2), and the other adds its c
 
 - **A tab is a span like any play**: read in the meter and tempo in force at its own first line (the `{time}` and
   `{tempo}` before it, the reader's rule), so a tab in 6/8 inside a 4/4 song switches the click at its first bar and
-  back after it. Its groove, where it names one, plays only if it fits that meter, as a grid's. Tested in step 3.
-- **Swing**: a tab's off-beat moments swing with the groove under it (one feel for the band and the riff); a tab with
-  no groove plays straight. The rule is written here, with the tab in its tests.
+  back after it. Its style, where it names one, plays only if it fits that meter, as a grid's. Tested in step 3.
+- **Swing**: a tab's off-beat moments swing with the style under it (one feel for the band and the riff); a tab with
+  no style plays straight. The rule is written here, with the tab in its tests.
 - **Strum tokens**: none needed by a tab; the muted stroke's 40 ms chuck is the sound a muted `x` would take if it is
   ever played.
 - Fills: a section's last bar before a tab may fill as before any other span; nothing more.
@@ -248,8 +248,8 @@ Each as recommended:
 
 1. **A tab plays at its place only when its file says `play="true"`**: two of three real tabs are demonstrations, and
    no song changes until its file does.
-2. **The stored names** are `{x_campfire_tab}` with `play`, and the tab's `{x_campfire_groove}` line, never renamed.
-3. **No band under a tab** until a groove is picked for it.
+2. **The stored names** are `{x_campfire_tab}` with `play`, and the tab's `{x_campfire_style}` line, never renamed.
+3. **No band under a tab** until a style is picked for it.
 4. **Of several instrument versions, the one shown plays.**
 5. **An unreadable bar is silent alone**, marked in the editor; the rest of the tab plays.
 6. **The moment heard is lit**, not the bar only.

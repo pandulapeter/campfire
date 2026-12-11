@@ -138,9 +138,9 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 
 - Tags, languages, covers, links, pictures, and attachments are named in the song file, so they travel with it:
   `ui/songInfo`, `ui/pictures`, `chordpro`.
-- A song keeps every groove it holds (only the groove sheet's Remove takes one out), writes one made in it in full,
-  never as a built-in's id, and defines its grooves at the top, after its metadata: `ui/backing`, `chordpro/backing`.
-  Song details only plays a song's backing; its grooves are picked and edited on the editor's Visual pane:
+- A song keeps every style it holds (only the style sheet's Remove takes one out), writes one made in it in full,
+  never as a built-in's id, and defines its styles at the top, after its metadata: `ui/backing`, `chordpro/backing`.
+  Song details only plays a song's backing; its styles are picked and edited on the editor's Visual pane:
   `ui/songBacking`.
 - Transposition, capo, and tempo are overridden per setlist or per device; only the time signature is written:
   `ui/playing`.
@@ -204,7 +204,7 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 ### Sync and sharing
 
 - No Campfire server. Content decides what changed, never a clock; an edit beats a deletion; a rename reaches sync as
-  delete + create; a run that would delete most of the library, or of its songs, setlists, or grooves, on either side
+  delete + create; a run that would delete most of the library, or of its songs, setlists, or styles, on either side
   stops and asks: `data/sync/implementation`.
 - One service at a time. Google Drive's folder is Campfire's own: the app sees only the files it created, never files
   added there by hand: `ui/screens/settings`, `data/source/remote/implementation/googleDrive`.

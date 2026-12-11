@@ -27,15 +27,15 @@ class StepGridTest {
     /** A style of [tracks], each a track's value, or a fill's after `fill `. */
     private fun style(vararg tracks: String, time: String = "4/4") = ChordProBacking.stylesIn(
         (
-            listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}") +
+            listOf("{x_campfire_start_of_style: label=\"Test\" time=\"$time\"}") +
                 tracks.map { if (it.startsWith("fill ")) "{x_campfire_fill: ${it.removePrefix("fill ")}}" else "{x_campfire_track: $it}" } +
-                "{x_campfire_end_of_groove}"
+                "{x_campfire_end_of_style}"
             ).joinToString("\n"),
     ).single()
 
     @Test
     fun `no track of a style needing a newer version can be edited`() {
-        val readOnly = ChordProBacking.stylesIn("{x_campfire_start_of_groove: label=\"T\" requires=\"tuplets\"}\n{x_campfire_track: kick: x . x .}").single()
+        val readOnly = ChordProBacking.stylesIn("{x_campfire_start_of_style: label=\"T\" requires=\"tuplets\"}\n{x_campfire_track: kick: x . x .}").single()
         assertEquals(listOf(null), stepGridOf(readOnly).tracks.map { it.bars })
     }
 

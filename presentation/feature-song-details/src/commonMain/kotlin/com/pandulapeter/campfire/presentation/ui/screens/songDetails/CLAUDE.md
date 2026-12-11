@@ -146,7 +146,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 With Backing tracks on, never in an import preview (`RememberSongBackingControls.kt`, over `:presentation:song-view`'s
 `ui/songBacking`, which the song editor's Preview and Visual pane share): each page's grids, and its lyric sections sung
 over one, play the song's backing (`ui/songView`, `ui/backing`); the pager resting on another song stops it. Song
-details only plays a song's grooves: they are picked and edited on the song editor's Visual pane alone
+details only plays a song's styles: they are picked and edited on the song editor's Visual pane alone
 (`ui/songBacking`).
 
 - **A section's play chip plays the song from there** (`SongBackingSection`, its first bar

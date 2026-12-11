@@ -24,13 +24,13 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
- * The editor's Shortcuts' writes into a groove's track lines where they are written: a step typed over or between the
+ * The editor's Shortcuts' writes into a style's track lines where they are written: a step typed over or between the
  * steps, a track added, and a fill. A new line is written as the groovebox writes one ([BackingTrackLines.write]), its
  * steps in the column of the line it goes under; every other line, and everything after a track's `;`, is kept.
  */
 public object ChordProCaretTracks {
 
-    /** The track the line at a caret writes, and whether a fill of it is written in its groove. */
+    /** The track the line at a caret writes, and whether a fill of it is written in its style. */
     public data class TrackAtCaret(val track: BackingTrack, val hasFill: Boolean)
 
     /** The track the line at [caret] writes, or null where it writes none. */
@@ -82,9 +82,9 @@ public object ChordProCaretTracks {
 
     /**
      * [text] with a track of [instrument] (an instrument's id) under the track line at [caret], rests in as many bars and
-     * steps as that track has, or after the last track line of the groove whose line is at [caret], rests in its
+     * steps as that track has, or after the last track line of the style whose line is at [caret], rests in its
      * resolution ([BackingStyle.resolution]) and as many bars as its longest track; the caret on the new track's first
-     * step. Null where [caret] stands on no track or groove line.
+     * step. Null where [caret] stands on no track or style line.
      */
     public fun trackAdded(text: String, caret: Int, instrument: String): Written? {
         val directive = ChordProCaretDirectives.at(text, caret) ?: return null
@@ -94,34 +94,34 @@ public object ChordProCaretTracks {
                 val bars = (track.pattern as? BackingPattern.Steps)?.bars?.takeIf { it.isNotEmpty() }?.map { it.size } ?: listOf(DEFAULT_STEPS)
                 lineAdded(text, directive.line, directive.line + 1, newTrack(instrument, bars))
             }
-            Kind.GROOVE_START -> blocksOf(text).firstOrNull { it.grooveLine == directive.line }?.let { trackAdded(text, it, instrument) }
+            Kind.STYLE_START -> blocksOf(text).firstOrNull { it.styleLine == directive.line }?.let { trackAdded(text, it, instrument) }
             else -> null
         }
     }
 
     /**
-     * Where the start line of the groove whose block the line at [caret] stands in ends (its start line, its track lines,
-     * its end line, and what stands between them), else the text's first groove's; null where the text writes no groove. Where the Backing menu's
-     * Add track puts the caret, for the groove line's own Add track to pick the instrument.
+     * Where the start line of the style whose block the line at [caret] stands in ends (its start line, its track lines,
+     * its end line, and what stands between them), else the text's first style's; null where the text writes no style. Where the Backing menu's
+     * Add track puts the caret, for the style line's own Add track to pick the instrument.
      */
-    public fun grooveLineFor(text: String, caret: Int): Int? {
+    public fun styleLineFor(text: String, caret: Int): Int? {
         val blocks = blocksOf(text)
         val line = lineOf(text, caret.coerceIn(0, text.length))
-        val block = blocks.lastOrNull { line >= it.grooveLine && line <= it.lastLine } ?: blocks.firstOrNull() ?: return null
-        return ChordProLineOffsets.lineEndOf(text, ChordProLineOffsets.lineStartOf(text, block.grooveLine))
+        val block = blocks.lastOrNull { line >= it.styleLine && line <= it.lastLine } ?: blocks.firstOrNull() ?: return null
+        return ChordProLineOffsets.lineEndOf(text, ChordProLineOffsets.lineStartOf(text, block.styleLine))
     }
 
     private fun trackAdded(text: String, block: Block, instrument: String): Written {
         val tracks = block.tracks.map { it.track }
-        val header = BackingStyleLines.read(block.grooveValue)
+        val header = BackingStyleLines.read(block.styleValue)
         val style = BackingStyle(name = header.name, tracks = tracks, beats = header.beats, unit = header.unit)
         val barCount = tracks.maxOfOrNull { (it.pattern as? BackingPattern.Steps)?.bars?.size ?: 0 }?.coerceAtLeast(1) ?: 1
-        val column = block.tracks.lastOrNull()?.index ?: block.grooveLine
+        val column = block.tracks.lastOrNull()?.index ?: block.styleLine
         return lineAdded(text, column, block.tracksEnd, newTrack(instrument, List(barCount) { style.resolution() }))
     }
 
     /**
-     * [text] with the caret on the first step of the fill of the track at [caret] where its groove writes one, else with
+     * [text] with the caret on the first step of the fill of the track at [caret] where its style writes one, else with
      * one added right under the track: one bar of rests as long as the track's first. Null where [caret] stands on no
      * track line, or on a fill.
      */
@@ -181,14 +181,14 @@ public object ChordProCaretTracks {
     }
 
     /**
-     * A groove's start line and the track and fill lines after it, up to its end line (its [lastLine]), else the next start
+     * A style's start line and the track and fill lines after it, up to its end line (its [lastLine]), else the next start
      * line, as `ChordProBacking` gathers them; [tracksEnd] is the written line after its last track line, else after its
      * start line, where a new track goes.
      */
-    private class Block(val grooveLine: Int, val grooveValue: String?) {
+    private class Block(val styleLine: Int, val styleValue: String?) {
         val tracks = mutableListOf<IndexedTrack>()
-        var lastLine = grooveLine
-        var tracksEnd = grooveLine + 1
+        var lastLine = styleLine
+        var tracksEnd = styleLine + 1
         var isOpen = true
     }
 
@@ -202,11 +202,11 @@ public object ChordProCaretTracks {
             when {
                 // A file of several songs ends a block left open where the next song begins, as the reader does.
                 !line.isDelegated && (directive.name == "new_song" || directive.name == "ns") -> open?.isOpen = false
-                directive.name == ChordProVocabulary.GROOVE_START -> {
+                directive.name == ChordProVocabulary.STYLE_START -> {
                     open?.isOpen = false
                     blocks += Block(line.index, directive.value)
                 }
-                directive.name == ChordProVocabulary.GROOVE_END -> open?.let { block ->
+                directive.name == ChordProVocabulary.STYLE_END -> open?.let { block ->
                     block.lastLine = line.index + line.writtenLines.size - 1
                     block.isOpen = false
                 }

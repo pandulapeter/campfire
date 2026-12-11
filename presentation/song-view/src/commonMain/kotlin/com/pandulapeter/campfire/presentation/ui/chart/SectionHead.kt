@@ -97,12 +97,12 @@ internal fun DraggedSection(
 /**
  * A section's name over its bars, in the pill song details heads a section by: the times it plays beside it where it
  * plays more than once (the pass heard, while it plays), an eye crossed out before it where it is hidden ([isHidden]),
- * how far it has played filling the pill ([progress], null where nothing plays it), under the pill its [notes], the [groove] it plays
+ * how far it has played filling the pill ([progress], null where nothing plays it), under the pill its [notes], the [styleName] it plays
  * where that is not the song's, and its [timing] where it has a tempo or a time signature of its own, the handle it is dragged by leading the row while there is another section, and right after the pill the
  * pencil that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars, and
  * so that in a window of any width it is found by the name it edits rather than at the far edge. Lit while one of its
  * bars is heard. After the pencil, where the song's backing plays from it ([place], the song editor's Visual pane), song
- * details' play button and groove chip ([SectionHeadControls]), the stop mark while the backing plays from it, or Add
+ * details' play button and style chip ([SectionHeadControls]), the stop mark while the backing plays from it, or Add
  * backing where the part plays nothing and can be given backing ([onBackingAdded]); on a line of their own under the
  * pill in a narrow window.
  */
@@ -112,7 +112,7 @@ internal fun SectionHead(
     handleModifier: Modifier,
     title: String,
     passes: Int?,
-    groove: String?,
+    styleName: String?,
     timing: String?,
     litPass: Int?,
     isLit: Boolean,
@@ -147,8 +147,8 @@ internal fun SectionHead(
         modifier = modifier.weight(1f),
         title = title,
         passes = passes,
-        // The groove chip names it, and a hidden grid's is named by the chips of the parts played over it.
-        groove = groove.takeUnless { hasControls },
+        // The style chip names it, and a hidden grid's is named by the chips of the parts played over it.
+        styleName = styleName.takeUnless { hasControls },
         timing = timing,
         litPass = litPass,
         isLit = isLit,
@@ -161,7 +161,7 @@ internal fun SectionHead(
             null
         },
         pencil = { EditPencil(label = textResource(Res.string.backing_section_edit, title), onClick = onEdit) },
-        // On the pencil's own line rather than after the head's widest line (a note, the groove, the timing), so that
+        // On the pencil's own line rather than after the head's widest line (a note, the style, the timing), so that
         // nothing but a chip's gap stands between the two.
         afterPencil = if (hasControls && !isNarrow) {
             { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false, title = title, onBackingAdded = onBackingAdded) }
@@ -174,7 +174,7 @@ internal fun SectionHead(
 /**
  * The name and the times it plays in a raised pill, as song details heads a section, filled as far as the section has
  * played ([progress]), then under it the [controls] where they have a line of their own, the [notes] (the names of
- * parts in them links to the parts, [HeadNoteText]), the groove, and the [timing] (a tempo and a time signature of its
+ * parts in them links to the parts, [HeadNoteText]), the style, and the [timing] (a tempo and a time signature of its
  * own), read as one heading. It is no button: in a section's head its long
  * press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a button of its own, opens
  * the sheet, [afterPencil] following it on the head's top line. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
@@ -184,7 +184,7 @@ internal fun SectionName(
     modifier: Modifier,
     title: String,
     passes: Int?,
-    groove: String?,
+    styleName: String?,
     litPass: Int?,
     isLit: Boolean,
     isHidden: Boolean = false,
@@ -224,7 +224,7 @@ internal fun SectionName(
     }
     controls?.invoke()
     notes.forEach { HeadNoteText(note = it) }
-    FoldingLine(text = groove)
+    FoldingLine(text = styleName)
     FoldingLine(text = timing)
 }
 

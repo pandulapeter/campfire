@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.state.LibrarySummary
 internal enum class LibraryPart {
     SONGS,
     SETLISTS,
-    GROOVES,
+    STYLES,
     PICTURES,
     ATTACHMENTS,
 }
@@ -27,7 +27,7 @@ internal enum class LibraryPart {
 internal fun sizeBreakdownOf(summary: LibrarySummary): List<Pair<LibraryPart, Long>> = listOf(
     LibraryPart.SONGS to summary.songsSize,
     LibraryPart.SETLISTS to summary.setlistsSize,
-    LibraryPart.GROOVES to summary.groovesSize,
+    LibraryPart.STYLES to summary.stylesSize,
     LibraryPart.PICTURES to summary.picturesSize,
     LibraryPart.ATTACHMENTS to summary.attachmentsSize,
 ).filter { it.second > 0 }.takeIf { it.size > 1 }.orEmpty()

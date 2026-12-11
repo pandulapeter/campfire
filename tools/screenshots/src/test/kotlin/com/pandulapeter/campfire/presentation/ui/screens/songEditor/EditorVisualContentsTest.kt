@@ -137,7 +137,7 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
-    fun `a verse sung over a hidden grid shows its own sung-over and groove lines as no other content`() = runContentsTest(SUNG_SONG) {
+    fun `a verse sung over a hidden grid shows its own sung-over and style lines as no other content`() = runContentsTest(SUNG_SONG) {
         assertDrawn(hasContentDescription(VERSE_LINE))
         assertEquals(0, onAllNodes(hasText(string(Res.string.visual_content_other)) and !inSheet).fetchSemanticsNodes().size)
     }
@@ -192,6 +192,6 @@ internal class EditorVisualContentsTest {
             listOf("guitar", "ukulele", "mandolin", "banjo", "bass").joinToString("") { "{start_of_tab-$it: Picking pattern}\nG|--0--2--|\n{end_of_tab}\n\n" }
         val SUNG_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_grid: Verse 1}\n{x_campfire_hidden}\n| G . . . | C . . . |\n{end_of_grid}\n\n" +
-            "{start_of_verse: Verse 1}\n{x_campfire_over: Verse 1}\n{x_campfire_groove: folk}\n$VERSE_LINE\n[C]Drifting down\n{end_of_verse}\n"
+            "{start_of_verse: Verse 1}\n{x_campfire_over: Verse 1}\n{x_campfire_style: folk}\n$VERSE_LINE\n[C]Drifting down\n{end_of_verse}\n"
     }
 }

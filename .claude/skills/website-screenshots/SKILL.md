@@ -73,8 +73,8 @@ The website's shots are in `Website.kt`, every one in every language of the app:
 hero (the setlists on the Mac, Amazing Grace on the iPad, the song list on the iPhone) and the PDF export its tour
 shows, of Amazing Grace too, the song the tour follows. Everything else on that page is drawn by the page itself, from
 what its `tour-extract.py` copies out of this repository. The help pages under the site's `support/` show the iPad's
-Amazing Grace again (its intro's grid, play button, and groove for the backing tracks guide, its sheet music for the
-song files page), and the Backing screen on the iPad (`tablet-backing`), with the built-in Pop groove picked for its
+Amazing Grace again (its intro's grid, play button, and style for the backing tracks guide, its sheet music for the
+song files page), and the Backing screen on the iPad (`tablet-backing`), with the built-in Pop style picked for its
 six tracks in one bar. The iPad's Amazing Grace is set at 120%, the largest size at
 which its intro's 16 bars, the sheet music, and the picking pattern all fit its first column (at 130% the pattern runs
 into the second), with its first three verses in the second column and its fourth on the next page: chords over lyrics,

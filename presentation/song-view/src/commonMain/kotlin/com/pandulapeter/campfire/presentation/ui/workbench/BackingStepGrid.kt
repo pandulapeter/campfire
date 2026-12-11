@@ -49,7 +49,7 @@ import kotlinx.coroutines.flow.StateFlow
  * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
  * every row together (a plain scroll, never paged by the bar, with no overscroll, which would pull one row out of
  * line), its cells fading out beside the head and at the end while there are steps past them, the rows scrolling down with the screen's page. The cell being heard is lit while the loop plays the grid's
- * [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes from the audio
+ * [styleName], worked out per frame from the last beat heard and the tempo, so that nothing per step comes from the audio
  * thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited while another
  * plays. A head selects its track for the value strip, and opens its sheet once selected; Add track, the steps per
  * beat, and the pattern's length follow the rows ([StepGridFooter]), scrolling with them.
@@ -60,7 +60,7 @@ internal fun BackingStepGrid(
     grid: StepGrid,
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
-    groove: String?,
+    styleName: String?,
     trackMix: BackingTrackMix,
     stamps: StepStamps,
     onCellChanged: (track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
@@ -72,12 +72,12 @@ internal fun BackingStepGrid(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val heardStep = rememberHeardStep(heardBeat = heardBeat, loop = loop, beats = grid.beats, steps = grid.steps)
-    // Only a bar playing this groove lights a cell: another groove's steps are not this grid's. The loop, new on every
+    // Only a bar playing this style lights a cell: another style's steps are not this grid's. The loop, new on every
     // edit, is read through an updated state rather than as a key, so that an edit hands the rows the same lit step and
     // every row it left equal skips; the lit step is read only while drawing, after the frame's recomposition wrote it.
     val currentLoop by rememberUpdatedState(loop)
-    val litStep = remember(heardStep, grid.bars, groove) {
-        derivedStateOf { heardStep.value?.takeIf { currentLoop?.grooveAt(it.loopBar)?.name == groove }?.litIn(grid.bars) }
+    val litStep = remember(heardStep, grid.bars, styleName) {
+        derivedStateOf { heardStep.value?.takeIf { currentLoop?.styleAt(it.loopBar)?.name == styleName }?.litIn(grid.bars) }
     }
     val horizontalScrollState = rememberScrollState()
     val headWidth = trackHeadWidthOf(LocalDensity.current.fontScale)

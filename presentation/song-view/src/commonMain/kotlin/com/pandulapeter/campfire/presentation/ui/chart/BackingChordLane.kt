@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 fun BackingChordLane(
     modifier: Modifier = Modifier,
     lane: ChordLane,
-    songGroove: String?,
+    songStyle: String?,
     sectionDragScroll: SectionDragScroll,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
@@ -50,7 +50,7 @@ fun BackingChordLane(
             lane = lane,
             index = index,
             songParts = null,
-            songGroove = songGroove,
+            songStyle = songStyle,
             isBackingShown = true,
             readLitBar = readLitBar,
             readLitPass = readLitPass,

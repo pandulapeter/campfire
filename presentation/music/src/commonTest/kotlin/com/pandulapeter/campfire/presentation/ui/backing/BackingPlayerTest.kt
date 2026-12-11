@@ -46,11 +46,11 @@ class BackingPlayerTest {
     private fun draft(vararg bars: String, time: String = "4/4", tempo: Int = 90) = listOf(
         "{tempo: $tempo}",
         "{time: $time}",
-        "{x_campfire_groove: Test}",
-        "{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}",
+        "{x_campfire_style: Test}",
+        "{x_campfire_start_of_style: label=\"Test\" time=\"$time\"}",
         "{x_campfire_track: kick: x . x .}",
         "{x_campfire_track: bass: R . 5 .}",
-        "{x_campfire_end_of_groove}",
+        "{x_campfire_end_of_style}",
         "{start_of_grid}",
         bars.joinToString(" | ", prefix = "| ", postfix = " |"),
         "{end_of_grid}",
@@ -210,7 +210,7 @@ class BackingPlayerTest {
     }
 
     @Test
-    fun `stopping a groove edited over a song stops the engine even with its clicks sounding`() = runTest(UnconfinedTestDispatcher()) {
+    fun `stopping a style edited over a song stops the engine even with its clicks sounding`() = runTest(UnconfinedTestDispatcher()) {
         val player = player(isClickOfItsOwn = true)
         player.start(draft("C . . ."))
         player.toggleClick()
@@ -266,9 +266,9 @@ class BackingPlayerTest {
     }
 
     @Test
-    fun `an edit of the text keeps the tempo and the groove the playing source was given`() = runTest(UnconfinedTestDispatcher()) {
+    fun `an edit of the text keeps the tempo and the style the playing source was given`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        player.start(BackingSource(text = draft("C . . ."), tempo = 150, onlyGroove = OnlyGroove("Test")))
+        player.start(BackingSource(text = draft("C . . ."), tempo = 150, onlyStyle = OnlyStyle("Test")))
         assertEquals(150, metronome.starts.single().bpm)
         player.update(draft("C . . .", "F . . ."))
         val (pattern, _) = metronome.updates.single()
@@ -279,10 +279,10 @@ class BackingPlayerTest {
     @Test
     fun `an edit adding a bar to a chart under a longer pattern makes the loop the chart’s length`() = runTest(UnconfinedTestDispatcher()) {
         fun chart(vararg verse: String) = listOf(
-            "{x_campfire_groove: Test}",
-            "{x_campfire_start_of_groove: label=\"Test\"}",
+            "{x_campfire_style: Test}",
+            "{x_campfire_start_of_style: label=\"Test\"}",
             "{x_campfire_track: kick: x . . . | . x . . | . . x . | . . . x | x . . . | . x . . | . . x . | . . . x}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             "{start_of_grid}",
             "| C . . . | G . . . |",
             "{end_of_grid}",

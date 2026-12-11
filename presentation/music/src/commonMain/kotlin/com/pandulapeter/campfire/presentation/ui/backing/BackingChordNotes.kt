@@ -42,7 +42,7 @@ internal fun soundingChordOf(name: String, capo: Int, guitarVoicingOf: (String) 
  * it was not written for; except over a slash bass that is none of the chord's tones (G/F, C/Bb), which is the seventh
  * heard and keeps its own octave. A second, a fourth, or a sixth is the chord's own where it has one, else the one its
  * quality makes likeliest (the specification's table): never the root, since a plain triad has none of them. The song's
- * key is not consulted, so that a groove plays the same notes on the same chord in every song.
+ * key is not consulted, so that a style plays the same notes on the same chord in every song.
  */
 internal fun roleNoteOf(chord: Chord, role: BackingRole, lowest: Int): Int {
     val bass = placed(chord.bass ?: chord.root, lowest)

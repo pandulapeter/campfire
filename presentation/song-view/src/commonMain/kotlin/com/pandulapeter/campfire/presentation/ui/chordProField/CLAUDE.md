@@ -29,11 +29,11 @@ here so that every screen typing ChordPro shares it.
 
 - Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems` handed
   in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing lines
-  and grids only, never chords over lyrics; a groove named is the text's own or a built-in's id), each a range and its
+  and grids only, never chords over lyrics; a style named is the text's own or a built-in's id), each a range and its
   reason. Both are read after typing rests, off the main thread (`FieldProblems.readChordPro`,
   `rememberChordProProblems`), and carried over to newer text by `problemsIn`.
-- **A groove's name is underlined** (`GROOVE_NAME`), in the value's colour: a groove and a grid may share a name, and
-  `{x_campfire_groove: Riff}` names the first where `{x_campfire_over: Riff}` names the second.
+- **A style's name is underlined** (`STYLE_NAME`), in the value's colour: a style and a grid may share a name, and
+  `{x_campfire_style: Riff}` names the first where `{x_campfire_over: Riff}` names the second.
 - **A problem's reason shows where a mouse rests on it** (`ProblemHover.kt`, design-system's `HoverTooltip`), musicians'
   wording in every language, the engine's own words after "Notation:". Followed on the main pass, never consumed, so the
   caret and selection work as before. **A finger's way is the caret** (`CaretProblem.kt`): moved into a stretch (a tap,

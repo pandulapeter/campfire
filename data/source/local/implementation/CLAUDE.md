@@ -19,7 +19,7 @@ Skipped or unreadable files are logged to the injected `Logger`.
   `readTexts` is one browser call per batch on OPFS. The scan uses `listForScan` / `readScan` (size and date read with
   the text, oversized files reported and never read).
 - **Directories**: Android's backup rules in `:app:android` name `library/songs/`, `library/setlists/`,
-  `library/grooves/`, and `preferences/preferences.json` by path (never `library/files/`, `data/CLAUDE.md`); moving a
+  `library/styles/`, and `preferences/preferences.json` by path (never `library/files/`, `data/CLAUDE.md`); moving a
   directory or renaming the file means changing those XML files. iOS backs up whole directories, so
   `FoundationFileStorage` marks what the allow-list `isInDeviceBackup` (`storage/file/DeviceBackup.kt`) leaves out, and
   no writer does: `covers/`, `editor-draft-images/`, and `imports/` as folders; in `library/files/` and `preferences/`

@@ -23,8 +23,8 @@ import kotlin.test.assertTrue
 class BackingStepTokensTest {
 
     private val line = "{x_campfire_track: kick: x . x@60 . X x? . (x x x)}"
-    private val groove = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n$line\n{x_campfire_end_of_groove}"
-    private val style = ChordProBacking.stylesIn(groove).single()
+    private val styleText = "{x_campfire_start_of_style: label=\"A\" time=\"4/4\"}\n$line\n{x_campfire_end_of_style}"
+    private val style = ChordProBacking.stylesIn(styleText).single()
     private val steps = (style.tracks.single().pattern as BackingPattern.Steps).bars.single()
 
     @Test
@@ -43,7 +43,7 @@ class BackingStepTokensTest {
 
     @Test
     fun `a track holding a modified step or a group is written back byte for byte and never edited`() {
-        assertEquals(groove, ChordProBacking.withStyle(groove, style))
+        assertEquals(styleText, ChordProBacking.withStyle(styleText, style))
         assertEquals(line, ChordProBacking.linesOf(style)[1])
         assertFalse(style.tracks.single().isFullyRead)
         assertFalse(steps.all { it.isEditable })
@@ -61,7 +61,7 @@ class BackingStepTokensTest {
 
     @Test
     fun `an unclosed group runs to the steps’ end and a semicolon ends it`() {
-        val track = ChordProBacking.stylesIn("{x_campfire_start_of_groove: A}\n{x_campfire_track: kick: x (x x ; tone=\"dry\"}").single().tracks.single()
+        val track = ChordProBacking.stylesIn("{x_campfire_start_of_style: A}\n{x_campfire_track: kick: x (x x ; tone=\"dry\"}").single().tracks.single()
         assertEquals(listOf(listOf(Hit(false), Unknown("(x x"))), (track.pattern as BackingPattern.Steps).bars)
         assertEquals("tone=\"dry\"", track.attributes)
     }
@@ -73,7 +73,7 @@ class BackingStepTokensTest {
         assertEquals(Note(BackingRole.SIXTH), BackingTrackLines.stepOf("6"))
         assertEquals(Modified(Note(BackingRole.SIXTH), "6'"), BackingTrackLines.stepOf("6'"))
         listOf("9", "b3", "#4", "26").forEach { assertEquals(Unknown(it), BackingTrackLines.stepOf(it)) }
-        val scale = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n{x_campfire_track: bass: R 2 3 4 5 6 7 8}\n{x_campfire_end_of_groove}"
+        val scale = "{x_campfire_start_of_style: label=\"A\" time=\"4/4\"}\n{x_campfire_track: bass: R 2 3 4 5 6 7 8}\n{x_campfire_end_of_style}"
         val read = ChordProBacking.stylesIn(scale).single()
         assertEquals(scale, ChordProBacking.withStyle(scale, read))
         assertTrue(read.isFullyRead)

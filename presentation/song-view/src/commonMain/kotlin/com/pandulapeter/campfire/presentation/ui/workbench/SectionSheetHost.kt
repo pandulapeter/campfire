@@ -20,15 +20,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
  * sheet follow it) as far as [canMove] lets it, and its
- * groove picker: on the Backing screen the library's ([SectionGroovePicker]), on a song the song's own grooves, their sheets
- * ([LocalSongGrooveOpener]); its timing, groove, and Show in the song only with the backing
+ * style picker: on the Backing screen the library's ([SectionStylePicker]), on a song the song's own styles, their sheets
+ * ([LocalSongStyleOpener]); its timing, style, and Show in the song only with the backing
  * ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
  * as the section's head is ([sectionTitleOf] with [gridTitles]).
@@ -39,7 +39,7 @@ internal fun SectionSheetHost(
     reading: BackingDraftReading,
     openedSection: Int?,
     gridTitles: Map<Int, String>,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     session: BackingSession,
     change: (merge: Any?, edit: ChordLane.(String) -> String) -> Unit,
     isSong: Boolean,
@@ -49,18 +49,18 @@ internal fun SectionSheetHost(
     onDismiss: () -> Unit,
 ) {
     var removed by remember { mutableStateOf<Pair<Int, GridSection>?>(null) }
-    var isPickingGroove by remember { mutableStateOf(false) }
+    var isPickingStyle by remember { mutableStateOf(false) }
     var timeOpening by remember { mutableStateOf<Pair<Any, SectionTimeSignatureOpening>?>(null) }
     val index = removed?.first ?: openedSection ?: return
     val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
     val isRemoved = removed != null
-    if (isPickingGroove && !isRemoved) {
-        SectionGroovePicker(
+    if (isPickingStyle && !isRemoved) {
+        SectionStylePicker(
             section = section,
             reading = reading,
-            grooves = grooves,
+            styles = styles,
             session = session,
-            onDismiss = { isPickingGroove = false },
+            onDismiss = { isPickingStyle = false },
         )
     }
     val editMerged = { merge: Any?, action: ChordLane.(String) -> String -> if (!isRemoved) change(merge, action) }
@@ -68,8 +68,8 @@ internal fun SectionSheetHost(
     BackingSectionSheet(
         title = sectionTitleOf(section, index, gridTitles),
         label = section.label,
-        groove = section.groove?.takeUnless { it == reading.style?.name },
-        isSongGrooveHeard = reading.style?.fits(reading.timeSignatureOf(section.environment)) != false,
+        styleName = section.styleName?.takeUnless { it == reading.style?.name },
+        isSongStyleHeard = reading.style?.fits(reading.timeSignatureOf(section.environment)) != false,
         passes = section.passes,
         isShown = (!section.isHidden).takeIf { isSong && isBackingShown },
         timing = sectionTimingOf(reading, section.environment).takeIf { isBackingShown },
@@ -80,9 +80,9 @@ internal fun SectionSheetHost(
             println("Backing section renamed")
             edit { current -> withLabel(current, index, label) }
         },
-        // A song's part picks its groove from the groove chip on its head alone.
-        onGrooveClicked = if (isBackingShown && !isSong) {
-            { if (!isRemoved) isPickingGroove = true }
+        // A song's part picks its style from the style chip on its head alone.
+        onStyleClicked = if (isBackingShown && !isSong) {
+            { if (!isRemoved) isPickingStyle = true }
         } else {
             null
         },
@@ -103,7 +103,7 @@ internal fun SectionSheetHost(
             println("Backing section time signature set: $timeSignature")
             val opening = timeOpening?.takeIf { it.first === sheet }?.second ?: SectionTimeSignatureOpening(reading.text).also { timeOpening = sheet to it }
             editMerged(opening) { _ ->
-                opening.picked(index, timeSignature) { id -> grooves.builtIns.value?.firstOrNull { it.first == id }?.second }
+                opening.picked(index, timeSignature) { id -> styles.builtIns.value?.firstOrNull { it.first == id }?.second }
             }
         },
         onDuplicate = {

@@ -1,6 +1,6 @@
-{x_campfire_start_of_groove: label="Bluegrass" time="4/4"}
+{x_campfire_start_of_style: label="Bluegrass" time="4/4"}
 {x_campfire_track: bass:     R . . . 5 . . .}
 {x_campfire_track: guitar:   R . x . 5 . x .}
 {x_campfire_track: mandolin: . . x . . . x .}
 {x_campfire_track: banjo:    3 5 8 3 5 8 3 5}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}

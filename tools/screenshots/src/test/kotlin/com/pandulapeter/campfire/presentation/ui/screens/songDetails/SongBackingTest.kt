@@ -24,10 +24,10 @@ import androidx.compose.ui.test.onRoot
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_groove
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
@@ -44,8 +44,8 @@ import kotlin.test.assertTrue
 /**
  * A song's backing on its screen: a grid's play button starts the engine on the song's bars and lights the bar heard;
  * the dock's click offers play under it, its clicks being silent, and is its Stop while it sounds, naming the part heard
- * to a screen reader, or with the metronome off its own play and stop; no groove is picked there (the editor's Visual
- * pane's, `EditorGrooveSheetsTest`); the Backing tracks switch takes it away; and read only mode keeps the play button.
+ * to a screen reader, or with the metronome off its own play and stop; no style is picked there (the editor's Visual
+ * pane's, `EditorStyleSheetsTest`); the Backing tracks switch takes it away; and read only mode keeps the play button.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingTest {
@@ -53,8 +53,8 @@ internal class SongBackingTest {
     @Test
     fun `a grid’s play button plays the song’s bars and lights the bar heard`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
         openSong()
-        // The song's grooves are picked on the editor's Visual pane alone: here a section only plays.
-        assertTrue(onAllNodes(grooveChip()).fetchSemanticsNodes().isEmpty(), "Song details offered to pick a groove.")
+        // The song's styles are picked on the editor's Visual pane alone: here a section only plays.
+        assertTrue(onAllNodes(styleChip()).fetchSemanticsNodes().isEmpty(), "Song details offered to pick a style.")
         tap(playButton())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
@@ -143,8 +143,8 @@ internal class SongBackingTest {
 
     private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
 
-    private fun AppTestScope.grooveChip() =
-        hasContentDescription(text(Res.string.song_details_backing_groove, string(Res.string.backing_groove_automatic))) and hasClickAction()
+    private fun AppTestScope.styleChip() =
+        hasContentDescription(text(Res.string.song_details_backing_style, string(Res.string.backing_style_automatic))) and hasClickAction()
 
     private fun AppTestScope.screen() = onRoot().captureToImage().toPixelMap().let { pixels ->
         IntArray(pixels.width * pixels.height) { pixels.buffer[it] }.toList()

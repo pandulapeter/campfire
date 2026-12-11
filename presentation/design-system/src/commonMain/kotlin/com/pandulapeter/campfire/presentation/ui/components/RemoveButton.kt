@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_delete
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The one button that takes out what a sheet, a panel, or a row is about (a part, a chord, a groove, a link, a missing
+ * The one button that takes out what a sheet, a panel, or a row is about (a part, a chord, a style, a link, a missing
  * picture): the trash icon alone, [label] its tooltip and content description. Drawn in the button's own content color,
  * not the error color, which the app keeps for a confirmation dialog's destructive answer; a removal behind this button is
  * either undoable or asked about first.

@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.repository.api.BackingDraftRepository
 import com.pandulapeter.campfire.data.source.local.api.BackingDraftLocalSource
 import kotlinx.coroutines.sync.Mutex

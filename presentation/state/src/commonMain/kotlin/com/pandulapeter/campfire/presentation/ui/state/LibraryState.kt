@@ -171,12 +171,12 @@ class LibraryState(
     val songsByFileName = songLookup.map { it.songsByFileName }.asState(scope, emptyMap())
 
     /**
-     * Null until the library and its grooves have actually been read and its files listed, so that the settings screen
-     * never flashes a count of zero, nor a size that grows by its pictures or grooves a moment later. The songs',
-     * setlists', and grooves' sizes are added up from what the reads took off every file, so they cost no listing of
+     * Null until the library and its styles have actually been read and its files listed, so that the settings screen
+     * never flashes a count of zero, nor a size that grows by its pictures or styles a moment later. The songs',
+     * setlists', and styles' sizes are added up from what the reads took off every file, so they cost no listing of
      * their own and arrive in the same value as the counts.
      */
-    val librarySummary = combine(screenData, libraryFileSizes, useCases.getGrooves(), ::librarySummaryOf).asState(scope, null)
+    val librarySummary = combine(screenData, libraryFileSizes, useCases.getStyles(), ::librarySummaryOf).asState(scope, null)
 
     /** When the last rescan started or, once it has finished, finished; see [refreshIfStale]. */
     private var lastRescanAt: TimeMark? = null

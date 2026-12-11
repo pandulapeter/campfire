@@ -38,12 +38,12 @@ internal fun rememberSongBackingControls(
     readFileName: String?,
 ): SongBackingControls? {
     val metronome = holders.metronomeController
-    val controls = remember(metronome, holders.backingGrooves, isEnabled) {
+    val controls = remember(metronome, holders.backingStyles, isEnabled) {
         if (isEnabled) {
             SongBackingControls(
                 playback = metronome.songBackingPlayback,
                 player = metronome.backingPlayer,
-                builtIns = holders.backingGrooves.builtIns,
+                builtIns = holders.backingStyles.builtIns,
                 stopSound = metronome::stopSound,
             )
         } else {

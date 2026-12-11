@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
-import com.pandulapeter.campfire.chordpro.backing.GrooveLines
+import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
@@ -42,16 +42,16 @@ public object ChordProGridSections {
             label = GridShapes.labelOf(span.directiveValue),
             bars = ChordProGridWriter.barsOf(edit),
             passes = GridSectionPasses.passesOf(edit.written),
-            groove = GridSectionGrooves.grooveOf(span),
+            styleName = GridSectionStyles.styleOf(span),
             isHidden = GridSectionHiding.isHidden(span),
         )
     }
 
     /**
-     * The groove each grid of [text] holding a line names ([GridSection.groove]), by its environment, read without its
+     * The style each grid of [text] holding a line names ([GridSection.style]), by its environment, read without its
      * bars: what a player needs to arrange each section in its own.
      */
-    public fun groovesOf(text: String): List<String?> = GridEnvironmentSpan.spansOf(text).map(GridSectionGrooves::grooveOf)
+    public fun stylesOf(text: String): List<String?> = GridEnvironmentSpan.spansOf(text).map(GridSectionStyles::styleOf)
 
     /**
      * [text] with the grid [environment] named [label], or named nothing where that is null or blank. Every lyric section
@@ -67,22 +67,22 @@ public object ChordProGridSections {
     }
 
     /**
-     * [text] with the grid [environment] playing [groove] (a style's name or a built-in's id, written as a style's name is
-     * written), a `{x_campfire_groove}` line inside it, the first after its start line ([GridSectionGrooves]); or naming
-     * none where that is null or blank, its groove lines taken out, when it plays the song's groove. The groove goes
+     * [text] with the grid [environment] playing [styleName] (a style's name or a built-in's id, written as a style's name is
+     * written), a `{x_campfire_style}` line inside it, the first after its start line ([GridSectionStyles]); or naming
+     * none where that is null or blank, its style lines taken out, when it plays the song's style. The style goes
      * wherever the section's lines go: a duplicate plays it too, a move takes it along.
      */
-    public fun withGroove(text: String, environment: Int, groove: String?): String {
+    public fun withSectionStyle(text: String, environment: Int, styleName: String?): String {
         val span = spanOf(text, environment) ?: return text
-        val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        if (GridSectionGrooves.grooveOf(span) == wanted && span.directives.count(GrooveLines::isGrooveLine) <= 1) return text
-        return GridSectionGrooves.withGroove(text, span, wanted)
+        val wanted = styleName?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
+        if (GridSectionStyles.styleOf(span) == wanted && span.directives.count(StyleLines::isStyleLine) <= 1) return text
+        return GridSectionStyles.withSectionStyle(text, span, wanted)
     }
 
     /**
      * [text] with the grid [environment] hidden (an `{x_campfire_hidden}` line inside it, after its start line and its
-     * groove line, [GridSection.isHidden]), or shown, every such line taken out; the line going wherever the section's
-     * lines go, as a groove line does.
+     * style line, [GridSection.isHidden]), or shown, every such line taken out; the line going wherever the section's
+     * lines go, as a style line does.
      */
     public fun withHidden(text: String, environment: Int, isHidden: Boolean): String {
         val span = spanOf(text, environment) ?: return text

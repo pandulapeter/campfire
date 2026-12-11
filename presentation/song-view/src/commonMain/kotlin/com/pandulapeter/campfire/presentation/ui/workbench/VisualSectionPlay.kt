@@ -65,7 +65,7 @@ internal class VisualSectionPlay(
             return
         }
         if (firstBar == null) return
-        // A part plays the song from its place: the loop of one groove ends, which its switch and its pill show by leaving.
+        // A part plays the song from its place: the loop of one style ends, which its switch and its pill show by leaving.
         if (session.isEditedLooped.value) {
             session.loopEdited(false)
             if (isPlaying.value) session.player.stop()

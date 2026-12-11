@@ -58,9 +58,9 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
                 drive = { viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE))) },
             ),
         ),
-        // The Backing screen for the website's guide to backing tracks: a groove as a step grid over its chart of chords.
-        // The groove is Pop, picked from the groove it opens with, for its six tracks of drums, bass, guitar, and pad in
-        // one bar of eighths. The built-in grooves are named the same in every language.
+        // The Backing screen for the website's guide to backing tracks: a style as a step grid over its chart of chords.
+        // The style is Pop, picked from the style it opens with, for its six tracks of drums, bass, guitar, and pad in
+        // one bar of eighths. The built-in styles are named the same in every language.
         Triple(
             "tablet-backing",
             Device.IPAD,
@@ -70,8 +70,8 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
                 drive = {
                     viewModel.selectTopLevelDestination(CampfireDestination.Backing)
                     settle()
-                    tap(BACKING_OPENING_GROOVE)
-                    tap(BACKING_GROOVE)
+                    tap(BACKING_OPENING_STYLE)
+                    tap(BACKING_STYLE)
                 },
             ),
         ),
@@ -95,11 +95,11 @@ private val setlists = Shot(
     drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
 )
 
-/** The built-in groove the Backing screen opens with, whose name its groove picker is opened by. */
-private const val BACKING_OPENING_GROOVE = "Boom-chuck"
+/** The built-in style the Backing screen opens with, whose name its style picker is opened by. */
+private const val BACKING_OPENING_STYLE = "Boom-chuck"
 
-/** The built-in groove the Backing screen's shot shows. */
-private const val BACKING_GROOVE = "Pop"
+/** The built-in style the Backing screen's shot shows. */
+private const val BACKING_STYLE = "Pop"
 
 private const val AMAZING_GRACE = "john_newton-amazing_grace.cho"
 

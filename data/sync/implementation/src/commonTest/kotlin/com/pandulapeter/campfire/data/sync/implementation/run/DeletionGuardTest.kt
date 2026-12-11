@@ -93,7 +93,7 @@ class DeletionGuardTest {
 
     @Test
     fun `most of one collection beside a larger one asks on either side`() {
-        val index = mapOf(LibraryCollections.SONGS to 10, LibraryCollections.GROOVES to 12)
+        val index = mapOf(LibraryCollections.SONGS to 10, LibraryCollections.STYLES to 12)
 
         assertEquals(question(10, 22, SyncDeletionDirection.LOCAL), check(local = mapOf(LibraryCollections.SONGS to 10), index = index))
         assertEquals(question(10, 22, SyncDeletionDirection.REMOTE), check(remote = mapOf(LibraryCollections.SONGS to 10), index = index))
@@ -101,18 +101,18 @@ class DeletionGuardTest {
 
     @Test
     fun `all of a collection of fewer than five goes ahead`() {
-        val index = mapOf(LibraryCollections.SONGS to 20, LibraryCollections.GROOVES to 4)
+        val index = mapOf(LibraryCollections.SONGS to 20, LibraryCollections.STYLES to 4)
 
-        assertNull(check(local = mapOf(LibraryCollections.GROOVES to 4), index = index))
-        assertNull(check(remote = mapOf(LibraryCollections.GROOVES to 4), index = index))
+        assertNull(check(local = mapOf(LibraryCollections.STYLES to 4), index = index))
+        assertNull(check(remote = mapOf(LibraryCollections.STYLES to 4), index = index))
     }
 
     @Test
-    fun `six of ten grooves beside many songs ask`() {
-        val index = mapOf(LibraryCollections.SONGS to 30, LibraryCollections.GROOVES to 10)
+    fun `six of ten styles beside many songs ask`() {
+        val index = mapOf(LibraryCollections.SONGS to 30, LibraryCollections.STYLES to 10)
 
-        assertEquals(question(6, 40, SyncDeletionDirection.LOCAL), check(local = mapOf(LibraryCollections.GROOVES to 6), index = index))
-        assertNull(check(local = mapOf(LibraryCollections.GROOVES to 5), index = index))
+        assertEquals(question(6, 40, SyncDeletionDirection.LOCAL), check(local = mapOf(LibraryCollections.STYLES to 6), index = index))
+        assertNull(check(local = mapOf(LibraryCollections.STYLES to 5), index = index))
     }
 
     @Test

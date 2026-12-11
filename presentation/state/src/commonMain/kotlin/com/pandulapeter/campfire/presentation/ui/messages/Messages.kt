@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.resources.export_failed
 import com.pandulapeter.campfire.presentation.resources.export_library_saved
 import com.pandulapeter.campfire.presentation.resources.export_library_too_large
 import com.pandulapeter.campfire.presentation.resources.export_log_saved
-import com.pandulapeter.campfire.presentation.resources.backing_groove_saved
+import com.pandulapeter.campfire.presentation.resources.backing_style_saved
 import com.pandulapeter.campfire.presentation.resources.backing_nothing_to_play
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
 import com.pandulapeter.campfire.presentation.resources.export_setlist_saved
@@ -57,7 +57,7 @@ import com.pandulapeter.campfire.presentation.resources.import_result_setlists_a
 import com.pandulapeter.campfire.presentation.resources.import_result_files_restored
 import com.pandulapeter.campfire.presentation.resources.import_result_songs_already_there
 import com.pandulapeter.campfire.presentation.resources.import_result_nothing
-import com.pandulapeter.campfire.presentation.resources.import_result_grooves
+import com.pandulapeter.campfire.presentation.resources.import_result_styles
 import com.pandulapeter.campfire.presentation.resources.import_result_setlists
 import com.pandulapeter.campfire.presentation.resources.import_result_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_attachments_left_out
@@ -184,7 +184,7 @@ private fun messageText(current: Message?): String? =
         Message.AlreadyInLibrary -> stringResource(Res.string.import_preview_already_there)
         Message.ExportFailed -> stringResource(Res.string.export_failed)
         Message.PdfSaved -> stringResource(Res.string.export_pdf_saved)
-        Message.GrooveSaved -> stringResource(Res.string.backing_groove_saved)
+        Message.StyleSaved -> stringResource(Res.string.backing_style_saved)
         Message.BackingNothingToPlay -> stringResource(Res.string.backing_nothing_to_play)
         Message.SongExported -> stringResource(Res.string.export_song_saved)
         Message.SongsExported -> stringResource(Res.string.export_songs_saved)
@@ -296,10 +296,10 @@ private const val MAXIMUM_NAMED_FILES = 3
 private fun importCounts(result: ImportResult) = listOf(
     Res.plurals.import_result_songs to result.importedSongFileNames.size,
     Res.plurals.import_result_setlists to result.importedSetlistFileNames.size,
-    Res.plurals.import_result_grooves to result.importedGrooveFileNames.size,
+    Res.plurals.import_result_styles to result.importedStyleFileNames.size,
     // One list holds both, and a bare count beside "1 setlist imported" would read as that many setlists.
     Res.plurals.import_result_files_restored to result.restoredFileCount,
-    Res.plurals.import_result_songs_already_there to result.duplicateFileNames.count { !LibraryFiles.isSetlistFileName(it) && !LibraryFiles.isGrooveFileName(it) },
+    Res.plurals.import_result_songs_already_there to result.duplicateFileNames.count { !LibraryFiles.isSetlistFileName(it) && !LibraryFiles.isStyleFileName(it) },
     Res.plurals.import_result_setlists_already_there to result.duplicateFileNames.count(LibraryFiles::isSetlistFileName),
     Res.plurals.import_result_skipped to result.skippedFileNames.size,
     Res.plurals.import_review_images_left_out to result.songsWithFilesLeftOut.sumOf { it.pictureCount },

@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProField.TypingRequest
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberTypingRequest
 
 /**
- * One of the Text view's two fields, the groove's or the chart's ([area], `BackingDraftAreas`): its text, what
+ * One of the Text view's two fields, the style's or the chart's ([area], `BackingDraftAreas`): its text, what
  * brings the keyboard up over it, and how far it is scrolled, kept while it is folded away for the keyboard.
  */
 @Stable

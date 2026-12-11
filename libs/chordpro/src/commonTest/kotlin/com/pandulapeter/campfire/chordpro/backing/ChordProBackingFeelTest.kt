@@ -30,7 +30,7 @@ class ChordProBackingFeelTest {
 
     @Test
     fun `an upstroke and a muted stroke are read and written as u and m`() {
-        val text = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n{x_campfire_track: guitar: x . x u . u x m}"
+        val text = "{x_campfire_start_of_style: label=\"A\" time=\"4/4\"}\n{x_campfire_track: guitar: x . x u . u x m}"
         val style = styleOf(text)
         assertEquals(steps(listOf(Hit(false), Rest, Hit(false), Upstroke, Rest, Upstroke, Hit(false), MutedStroke)), style.tracks.single().pattern)
         assertEquals(text, ChordProBacking.withStyle(text, style))
@@ -40,7 +40,7 @@ class ChordProBackingFeelTest {
 
     @Test
     fun `only the lowercase stroke tokens are strokes and the capitals stay a later version’s`() {
-        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: guitar: U M u m}"
+        val text = "{x_campfire_start_of_style: label=\"A\"}\n{x_campfire_track: guitar: U M u m}"
         assertEquals(steps(listOf(Unknown("U"), Unknown("M"), Upstroke, MutedStroke)), styleOf(text).tracks.single().pattern)
     }
 
@@ -56,7 +56,7 @@ class ChordProBackingFeelTest {
 
     @Test
     fun `a fill is a line of its own naming the header of the track it fills in for`() {
-        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_fill: kick: x x x x}\n" +
+        val text = "{x_campfire_start_of_style: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_fill: kick: x x x x}\n" +
             "{x_campfire_fill: rhythm guitar: x u x u}\n{x_campfire_track: rhythm guitar: x . . .}"
         val (kick, kickFill, guitarFill, guitar) = styleOf(text).tracks
         assertFalse(kick.isFill)
@@ -82,7 +82,7 @@ class ChordProBackingFeelTest {
 
     @Test
     fun `a track whose header ends in fill is an ordinary track of an instrument Campfire does not play`() {
-        val text = "{x_campfire_start_of_groove: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_track: kick fill: x x}\n{x_campfire_end_of_groove}"
+        val text = "{x_campfire_start_of_style: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_track: kick fill: x x}\n{x_campfire_end_of_style}"
         val (kick, fill) = styleOf(text).tracks
         assertEquals("kick", fill.name)
         assertEquals("fill", fill.instrument)
@@ -92,24 +92,24 @@ class ChordProBackingFeelTest {
     }
 
     @Test
-    fun `fill lines keep their places among the track lines and their column when the groove is reordered`() {
+    fun `fill lines keep their places among the track lines and their column when the style is reordered`() {
         val text = listOf(
-            "{x_campfire_start_of_groove: label=\"A\"}",
+            "{x_campfire_start_of_style: label=\"A\"}",
             "{x_campfire_track: kick:  x . x .}",
             "{x_campfire_fill: kick:   x x x x}",
             "{x_campfire_track: snare: . x . x}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
         ).joinToString("\n")
         val style = styleOf(text)
         val reordered = style.copy(tracks = listOf(style.tracks[2], style.tracks[0], style.tracks[1]))
         val written = ChordProBacking.withStyle(text, reordered)
         assertEquals(
             listOf(
-                "{x_campfire_start_of_groove: label=\"A\"}",
+                "{x_campfire_start_of_style: label=\"A\"}",
                 "{x_campfire_track: snare: . x . x}",
                 "{x_campfire_track: kick:  x . x .}",
                 "{x_campfire_fill: kick:   x x x x}",
-                "{x_campfire_end_of_groove}",
+                "{x_campfire_end_of_style}",
             ).joinToString("\n"),
             written,
         )
@@ -120,26 +120,26 @@ class ChordProBackingFeelTest {
 
     @Test
     fun `a fill keeps its header and steps through a meter change`() {
-        val text = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\"}\n{x_campfire_fill: snare: x x x x x x x x}"
+        val text = "{x_campfire_start_of_style: label=\"A\" time=\"4/4\"}\n{x_campfire_fill: snare: x x x x x x x x}"
         assertEquals(
-            "{x_campfire_start_of_groove: label=\"A\" time=\"3/4\"}\n{x_campfire_fill: snare: x x x x x x}",
+            "{x_campfire_start_of_style: label=\"A\" time=\"3/4\"}\n{x_campfire_fill: snare: x x x x x x}",
             ChordProBacking.withStyle(text, styleOf(text).refitted(beats = 3, unit = 4)),
         )
     }
 
     @Test
     fun `swing is read as hundredths of its share and written as the share after the meter`() {
-        val text = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\" swing=\"0.6\" feel=loose}\n{x_campfire_track: hat: x x x x}"
+        val text = "{x_campfire_start_of_style: label=\"A\" time=\"4/4\" swing=\"0.6\" feel=loose}\n{x_campfire_track: hat: x x x x}"
         assertEquals(60, styleOf(text).swing)
         assertEquals(text, ChordProBacking.withStyle(text, styleOf(text)))
         val values = listOf(5 to "0.05", 35 to "0.35", 50 to "0.5", 100 to "1")
         values.forEach { (swing, written) ->
             val swung = ChordProBacking.withStyle(text, styleOf(text).copy(swing = swing))
-            assertEquals("{x_campfire_start_of_groove: label=\"A\" time=\"4/4\" swing=\"$written\" feel=loose}\n{x_campfire_track: hat: x x x x}", swung)
+            assertEquals("{x_campfire_start_of_style: label=\"A\" time=\"4/4\" swing=\"$written\" feel=loose}\n{x_campfire_track: hat: x x x x}", swung)
             assertEquals(swing, styleOf(swung).swing)
         }
         assertEquals(
-            "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\" feel=loose}\n{x_campfire_track: hat: x x x x}",
+            "{x_campfire_start_of_style: label=\"A\" time=\"4/4\" feel=loose}\n{x_campfire_track: hat: x x x x}",
             ChordProBacking.withStyle(text, styleOf(text).copy(swing = BackingStyle.STRAIGHT)),
         )
     }
@@ -147,18 +147,18 @@ class ChordProBackingFeelTest {
     @Test
     fun `a swing that is no share from 0 to 1 is straight and a swing written is kept within one`() {
         listOf("1.5", "-0.2", "lots", "").forEach { value ->
-            assertEquals(BackingStyle.STRAIGHT, styleOf("{x_campfire_start_of_groove: label=\"A\" swing=\"$value\"}\n{x_campfire_track: hat: x}").swing)
+            assertEquals(BackingStyle.STRAIGHT, styleOf("{x_campfire_start_of_style: label=\"A\" swing=\"$value\"}\n{x_campfire_track: hat: x}").swing)
         }
-        assertEquals(67, styleOf("{x_campfire_start_of_groove: label=\"A\" swing=0.666}\n{x_campfire_track: hat: x}").swing)
+        assertEquals(67, styleOf("{x_campfire_start_of_style: label=\"A\" swing=0.666}\n{x_campfire_track: hat: x}").swing)
         assertEquals(BackingStyle.MAX_SWING, BackingStyle("A", emptyList(), swing = 140).normalized().swing)
     }
 
     @Test
     fun `a reader before swing keeps the attribute as written through a meter change`() {
         // A first release kept every attribute but name and time as written, so a swung style refitted there still swings.
-        val text = "{x_campfire_start_of_groove: label=\"A\" time=\"4/4\" swing=\"0.6\"}\n{x_campfire_track: hat: x x x x}"
+        val text = "{x_campfire_start_of_style: label=\"A\" time=\"4/4\" swing=\"0.6\"}\n{x_campfire_track: hat: x x x x}"
         val refitted = ChordProBacking.withStyle(text, styleOf(text).refitted(beats = 3, unit = 4))
-        assertEquals("{x_campfire_start_of_groove: label=\"A\" time=\"3/4\" swing=\"0.6\"}\n{x_campfire_track: hat: x x x}", refitted)
+        assertEquals("{x_campfire_start_of_style: label=\"A\" time=\"3/4\" swing=\"0.6\"}\n{x_campfire_track: hat: x x x}", refitted)
         assertEquals(60, styleOf(refitted).swing)
     }
 }

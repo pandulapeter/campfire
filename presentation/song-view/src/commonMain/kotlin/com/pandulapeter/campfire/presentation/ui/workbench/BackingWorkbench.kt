@@ -33,13 +33,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
@@ -55,30 +55,30 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. Pinned at
- * the top of the Backing screen, the choice of Visual, one page of two parts, the groove (its step grid) over the chart
+ * the top of the Backing screen, the choice of Visual, one page of two parts, the style (its step grid) over the chart
  * (the tempo, the key, and the sections), or Text, the whole text typed into ([BackingViewToggle]), then a floating pill of Undo, Redo, the
  * click, and the [menu] on the search pill's spot (handed the Text side's editing while Text is shown, for its Find,
  * Find and replace, and Shortcuts entries), and play and stop (on the New button's spot, as the Metronome's). The
- * style and the time signature head the groove ([BackingGroovePart]), scrolling with the page; Text has no need of them,
+ * style and the time signature head the style ([BackingStylePart]), scrolling with the page; Text has no need of them,
  * being the whole text, `{time}` and the style included. Every edit is written into the session's ChordPro text
  * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
  *
  * The tempo is the [tempoPart]'s, given the reading of the text (the Backing screen's alone). On a song ([isSong]) the
- * page is Visual alone, headed by its grooves (its key, capo, tempo, and time signature being the About the song sheet's,
+ * page is Visual alone, headed by its styles (its key, capo, tempo, and time signature being the About the song sheet's,
  * which the song editor's title opens, so that the page edits none of them a second time), with nothing pinned over it
  * and no [menu] given, its play and stop the editor's floating button at the song's bottom end ([BackingPlayFab]): the editor's bar
- * has its text's history and Save, and the groove's own Save as new… is the groove sheet's and the side panel's. The chart has no key (the editor's
+ * has its text's history and Save, and the style's own Save as new… is the style sheet's and the side panel's. The chart has no key (the editor's
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
- * only) the page is the chart alone, the song edited as it is drawn: no groove or tempo, and nothing of the chart's backing.
+ * only) the page is the chart alone, the song edited as it is drawn: no style or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section); the Backing screen has none.
- * A song's grooves are edited in their groove sheet ([SongGroovePart]), or in a wide window's side
- * panel ([SongGroovePanel]).
+ * A song's styles are edited in their style sheet ([SongStylePart]), or in a wide window's side
+ * panel ([SongStylePanel]).
  */
 @Composable
 fun BackingWorkbench(
     modifier: Modifier = Modifier,
     session: BackingSession,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     controller: MetronomeController,
     userPreferences: StateFlow<UserPreferences?>,
     scrollState: ScrollState,
@@ -109,8 +109,8 @@ fun BackingWorkbench(
     val settled = settledText ?: draft
     // After any edit the draft already holds this text's reading, so drawing it parses nothing.
     val reading = remember(session, settled) { session.draft.readingOf(settled) }
-    val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
-    val style = reading.grooveNamed(editedGroove)
+    val editedStyleName by session.editedStyleName.collectAsStateWithLifecycle()
+    val style = reading.styleNamed(editedStyleName)
     val grid = remember(style) { style?.let(::stepGridOf) }
     val textEditing = if (isTextShown) rememberBackingTextEditing(draft) else null
     // From a song… is the groovebox's: a song's chart is the song itself.
@@ -134,7 +134,7 @@ fun BackingWorkbench(
             scrollState = scrollState,
             sectionDragScroll = sectionDragScroll,
             session = session,
-            grooves = grooves,
+            styles = styles,
             style = style,
             grid = grid,
             reading = reading,
@@ -160,11 +160,11 @@ fun BackingWorkbench(
                 contentPadding = contentPadding,
                 // Without the backing there is no panel, and the page has no head.
                 head = { padding, isPanel ->
-                    if (isPanel) SongGroovePanel(session, grooves, reading, edits, padding) else if (isBackingShown) SongGroovePart(reading, grooves, session, padding)
+                    if (isPanel) SongStylePanel(session, styles, reading, edits, padding) else if (isBackingShown) SongStylePart(reading, styles, session, padding)
                 },
                 page = visualPage,
-                // The editor's play and stop is over every pane; the note beside it is about the panel's groove alone.
-                playNote = { padding -> GrooveLoopNote(modifier = Modifier.align(Alignment.BottomEnd), session = session, reading = reading, contentPadding = padding) },
+                // The editor's play and stop is over every pane; the note beside it is about the panel's style alone.
+                playNote = { padding -> StyleLoopNote(modifier = Modifier.align(Alignment.BottomEnd), session = session, reading = reading, contentPadding = padding) },
             )
         }
     } else {
@@ -189,7 +189,7 @@ fun BackingWorkbench(
             }
         }
     }
-    if (isChartSongPickerShown) ChartSongPickerHost(grooves, style, reading, preferences) { isChartSongPickerShown = false }
+    if (isChartSongPickerShown) ChartSongPickerHost(styles, style, reading, preferences) { isChartSongPickerShown = false }
 }
 
 /** The Text side: the whole draft typed into ([BackingTextPane]), its problems and the loop's playhead marked in it. */
@@ -221,29 +221,29 @@ private fun BackingTextSide(
 /** [ChartSongPickerSheet] over the library's songs holding a chart, a pick taken into the groovebox's draft. */
 @Composable
 private fun ChartSongPickerHost(
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     style: BackingStyle?,
     reading: BackingDraftReading,
     preferences: UserPreferences?,
     onDismiss: () -> Unit,
 ) {
-    val songs by grooves.chartSongs.collectAsStateWithLifecycle()
+    val songs by styles.chartSongs.collectAsStateWithLifecycle()
     ChartSongPickerSheet(
         songs = songs,
-        // In the groove's meter, else the draft's.
+        // In the style's meter, else the draft's.
         timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: reading.timeSignature,
         notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
-        normalizeForSearch = grooves.normalizeForSearch,
-        onPicked = grooves::takeChart,
+        normalizeForSearch = styles.normalizeForSearch,
+        onPicked = styles::takeChart,
         onDismiss = onDismiss,
     )
 }
 
 /**
- * The Visual side, one page: the groove (the [style] edited, the song's or a section's, and where it came from), the
+ * The Visual side, one page: the style (the [style] edited, the song's or a section's, and where it came from), the
  * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
  * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by its
- * [songHead] ([SongPageHead], or nothing where a wide window's panel holds it, [SongVisualLayout]) in place of the groove
+ * [songHead] ([SongPageHead], or nothing where a wide window's panel holds it, [SongVisualLayout]) in place of the style
  * part and the tempo.
  */
 @Composable
@@ -251,7 +251,7 @@ private fun BackingVisualPage(
     scrollState: ScrollState,
     sectionDragScroll: SectionDragScroll,
     session: BackingSession,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     style: BackingStyle?,
     grid: StepGrid?,
     reading: BackingDraftReading,
@@ -276,9 +276,9 @@ private fun BackingVisualPage(
     if (songHead != null) {
         songHead()
     } else if (isBackingShown) {
-        BackingGrooveAndTempo(
+        BackingStyleAndTempo(
             session = session,
-            grooves = grooves,
+            styles = styles,
             style = style,
             grid = grid,
             reading = reading,
@@ -294,7 +294,7 @@ private fun BackingVisualPage(
         edits = edits,
         isSong = isSong,
         isBackingShown = isBackingShown,
-        grooves = grooves,
+        styles = styles,
         session = session,
         userPreferences = userPreferences,
         contentPadding = contentPadding.only(start = true, end = true),
@@ -303,11 +303,11 @@ private fun BackingVisualPage(
     )
 }
 
-/** The Backing screen's first two parts, the groove (its step grid) and the tempo, shown only with the backing. */
+/** The Backing screen's first two parts, the style (its step grid) and the tempo, shown only with the backing. */
 @Composable
-private fun BackingGrooveAndTempo(
+private fun BackingStyleAndTempo(
     session: BackingSession,
-    grooves: BackingGrooves,
+    styles: BackingStyles,
     style: BackingStyle?,
     grid: StepGrid?,
     reading: BackingDraftReading,
@@ -315,27 +315,27 @@ private fun BackingGrooveAndTempo(
     tempoPart: (@Composable (reading: BackingDraftReading, contentPadding: PaddingValues) -> Unit)?,
     contentPadding: PaddingValues,
 ) {
-    BackingEditedGroove(
+    BackingEditedStyle(
         session = session,
-        grooves = grooves,
+        styles = styles,
         reading = reading,
         style = style,
         grid = grid,
         edits = edits,
         isSongs = false,
-        title = stringResource(Res.string.backing_groove),
+        title = stringResource(Res.string.backing_style),
         styleControls = { modifier, origin ->
             BackingStyleControls(
                 modifier = modifier,
                 style = style,
                 reading = reading,
                 origin = origin,
-                grooves = grooves,
+                styles = styles,
                 session = session,
                 edits = edits,
             )
         },
-        onNewGroove = null,
+        onNewStyle = null,
         contentPadding = contentPadding.only(start = true, end = true),
     )
     tempoPart?.invoke(reading, contentPadding.only(start = true, end = true))

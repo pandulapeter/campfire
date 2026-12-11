@@ -32,8 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 /**
  * What a lyric section's sheet on the editor's Visual pane says of its backing: **Sung over** (No backing first, then
  * the grids it can be sung over, those its chords match first and saying so), and while it is sung over one, its
- * **Times** (Automatic first, naming the passes its chords take, then the counts a grid section offers; its groove is
- * picked from the groove chip on its head); then, where it has chords and plays nothing ([canAddBacking]), **Add
+ * **Times** (Automatic first, naming the passes its chords take, then the counts a grid section offers; its style is
+ * picked from the style chip on its head); then, where it has chords and plays nothing ([canAddBacking]), **Add
  * backing**, the head's chip's action. Every pick is written at once and heard from the next beat.
  *
  * @param grid The environment of the grid it is sung over, or null for none.

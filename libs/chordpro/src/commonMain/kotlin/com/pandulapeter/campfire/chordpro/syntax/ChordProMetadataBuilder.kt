@@ -11,9 +11,9 @@ package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_FILL
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CUSTOM_PREFIX
@@ -151,26 +151,26 @@ internal class MetadataBuilder {
                     ChordProMetaItems.isAttachmentMeta(directive) -> ChordProMetaItems.attachment(directive)?.let {
                         if (attachments.none { attachment -> attachment.source == it.source }) attachments += it
                     }
-                    // Only the directive names the groove a song plays, where the parser has told it from a section's.
-                    name.equals(GROOVE, ignoreCase = true) -> Unit
+                    // Only the directive names the style a song plays, where the parser has told it from a section's.
+                    name.equals(STYLE, ignoreCase = true) -> Unit
                     name.isNotEmpty() -> custom.getOrPut(name) { mutableListOf() } += value.substringAfter(' ', missingDelimiterValue = "").trim()
                 }
             }
 
             // A backing style's lines are read from the text by ChordProBacking, never from the model, so they stay out of
             // the custom metadata, where a song's dozens of them would ride along in every summary of a library scan; the grid a
-            // section is sung over is the section's (`SungOver`), and a grid's hiding is the grid's. A groove line is the song's only where no section holds it,
-            // which only the parser's walk over the sections knows ([addSongGroove]).
-            GROOVE, GROOVE_START, GROOVE_END, BACKING_TRACK, BACKING_FILL, OVER, HIDDEN -> Unit
+            // section is sung over is the section's (`SungOver`), and a grid's hiding is the grid's. A style line is the song's only where no section holds it,
+            // which only the parser's walk over the sections knows ([addSongStyle]).
+            STYLE, STYLE_START, STYLE_END, BACKING_TRACK, BACKING_FILL, OVER, HIDDEN -> Unit
             else -> if (directive.name.startsWith(CUSTOM_PREFIX) && directive.name.length > CUSTOM_PREFIX.length) {
                 custom.getOrPut(directive.name) { mutableListOf() } += value
             }
         }
     }
 
-    /** A `{x_campfire_groove}` naming [value] (as written) that is the song's own, as the custom item of its name. */
-    fun addSongGroove(value: String?) {
-        custom.getOrPut(GROOVE) { mutableListOf() } += value?.trim().orEmpty()
+    /** A `{x_campfire_style}` naming [value] (as written) that is the song's own, as the custom item of its name. */
+    fun addSongStyle(value: String?) {
+        custom.getOrPut(STYLE) { mutableListOf() } += value?.trim().orEmpty()
     }
 
     /**

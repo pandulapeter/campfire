@@ -80,7 +80,7 @@ import kotlinx.coroutines.withContext
  *
  * @param scrollState Where the preview is scrolled to, hoisted so that it survives the pane being composed again.
  * @param backing The editor's backing, where the Backing tracks are on: the preview then plays the song from each section's
- *   heading as song details does ([rememberEditorGridBacking]), its grooves picked on the Visual pane alone, the song's
+ *   heading as song details does ([rememberEditorGridBacking]), its styles picked on the Visual pane alone, the song's
  *   last lines kept clear of the editor's play and stop at its bottom end ([EditorPlayFab]).
  */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)

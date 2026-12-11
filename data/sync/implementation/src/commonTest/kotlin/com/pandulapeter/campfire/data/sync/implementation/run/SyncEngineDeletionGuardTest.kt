@@ -270,18 +270,18 @@ class SyncEngineDeletionGuardTest {
     }
 
     @Test
-    fun `an emptied songs folder beside many grooves stops and asks`() = runTest {
+    fun `an emptied songs folder beside many styles stops and asks`() = runTest {
         val songs = librarySongs(10)
-        val grooves = (1..12).associate { SyncKey(kind = LibraryCollections.GROOVES, name = "groove_$it.groove") to "Groove $it".encodeToByteArray() }
-        val provider = FakeSyncProvider(files = songs + grooves)
+        val styles = (1..12).associate { SyncKey(kind = LibraryCollections.STYLES, name = "style_$it.style") to "Style $it".encodeToByteArray() }
+        val provider = FakeSyncProvider(files = songs + styles)
 
-        val result = synchronize(FakeLibraryFileLocalSource(files = grooves), provider, syncedIndexOf(songs + grooves))
+        val result = synchronize(FakeLibraryFileLocalSource(files = styles), provider, syncedIndexOf(songs + styles))
 
         assertEquals(
             SyncEngine.Result.DeletionsNeedConfirmation(count = 10, total = 22, direction = SyncDeletionDirection.REMOTE),
             result,
         )
-        assertEquals((songs + grooves).keys, provider.files.keys)
+        assertEquals((songs + styles).keys, provider.files.keys)
     }
 
     /** The rule's cost, on purpose: a tidy-up of a small collection elsewhere is asked about on the device that follows. */

@@ -9,16 +9,16 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
-import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.data.source.local.implementation.model.BackingDraftOriginDocument
 
-internal fun BackingDraftOriginDocument.toModel(): GrooveOrigin? = when {
-    grooveFileName != null && grooveText != null -> GrooveOrigin.Library(fileName = grooveFileName, text = grooveText)
-    builtInId != null -> GrooveOrigin.BuiltIn(id = builtInId)
+internal fun BackingDraftOriginDocument.toModel(): StyleOrigin? = when {
+    styleFileName != null && styleText != null -> StyleOrigin.Library(fileName = styleFileName, text = styleText)
+    builtInId != null -> StyleOrigin.BuiltIn(id = builtInId)
     else -> null
 }
 
-internal fun GrooveOrigin.toDocument() = when (this) {
-    is GrooveOrigin.BuiltIn -> BackingDraftOriginDocument(builtInId = id)
-    is GrooveOrigin.Library -> BackingDraftOriginDocument(grooveFileName = fileName, grooveText = text)
+internal fun StyleOrigin.toDocument() = when (this) {
+    is StyleOrigin.BuiltIn -> BackingDraftOriginDocument(builtInId = id)
+    is StyleOrigin.Library -> BackingDraftOriginDocument(styleFileName = fileName, styleText = text)
 }

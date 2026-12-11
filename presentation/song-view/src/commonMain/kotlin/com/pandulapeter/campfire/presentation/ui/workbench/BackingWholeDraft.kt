@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.writeKeepingSel
 /**
  * The Text view's draft whole, as the song editor's Shortcuts rows read and write a song: an unshown [state] holding the
  * two fields joined ([BackingDraftAreas.join]) with the caret of the field that last held it, so that a header line, a
- * groove, or a groove's name is read from and written where the whole draft has it. Whatever the rows write into it is
+ * style, or a style's name is read from and written where the whole draft has it. Whatever the rows write into it is
  * split back into the fields, the caret going to the field that then holds it ([mirrorWholeDraft]); its [typingRequest]
  * focuses that field, read from the text just written, since the rows ask for it before the split has run. Find and Find
  * and replace search it too ([search]), so that both fields are one draft to them: a match selected or replaced is a
@@ -67,22 +67,22 @@ internal class BackingWholeDraft(
     fun selectionArea(fallback: BackingDraftAreas.Area) = areaHolding(areas.value, state.selection.end) { fallback }
 }
 
-/** The whole draft of the fields [groove] and [chart], [activeArea] naming the one that last held the caret. */
+/** The whole draft of the fields [style] and [chart], [activeArea] naming the one that last held the caret. */
 @Composable
 internal fun rememberBackingWholeDraft(
-    groove: BackingTextArea,
+    style: BackingTextArea,
     chart: BackingTextArea,
     activeArea: MutableState<BackingDraftAreas.Area>,
 ): BackingWholeDraft {
-    val state = remember(groove, chart) {
-        TextFieldState(BackingDraftAreas.join(groove.textFieldState.text.toString(), chart.textFieldState.text.toString()))
+    val state = remember(style, chart) {
+        TextFieldState(BackingDraftAreas.join(style.textFieldState.text.toString(), chart.textFieldState.text.toString()))
     }
     val keyboardController = LocalSoftwareKeyboardController.current
     val typingRequest = remember(state, keyboardController) {
         TypingRequest(
             fieldFocusRequester = {
                 val text = state.text.toString()
-                areaHolding(BackingDraftAreas.split(text), state.selection.end) { activeArea.value }.let { if (it == BackingDraftAreas.Area.GROOVE) groove else chart }.fieldFocus
+                areaHolding(BackingDraftAreas.split(text), state.selection.end) { activeArea.value }.let { if (it == BackingDraftAreas.Area.STYLE) style else chart }.fieldFocus
             },
             keyboardController = keyboardController,
         )
@@ -90,13 +90,13 @@ internal fun rememberBackingWholeDraft(
     val text = remember(state) { derivedStateOf { state.text.toString() } }
     val areas = remember(text) { derivedStateOf { BackingDraftAreas.split(text.value) } }
     val search = rememberEditorSearch(textFieldState = state, text = text)
-    LaunchedEffect(state) { mirrorWholeDraft(state, groove, chart, activeArea) }
+    LaunchedEffect(state) { mirrorWholeDraft(state, style, chart, activeArea) }
     return remember(state, typingRequest, search) { BackingWholeDraft(state = state, typingRequest = typingRequest, search = search, areas = areas) }
 }
 
 /** What the whole draft and the fields were seen holding at once. */
 private data class SeenDrafts(
-    val groove: String,
+    val style: String,
     val chart: String,
     val activeArea: BackingDraftAreas.Area,
     val activeSelection: TextRange,
@@ -113,15 +113,15 @@ private data class SeenDrafts(
  */
 private suspend fun mirrorWholeDraft(
     state: TextFieldState,
-    groove: BackingTextArea,
+    style: BackingTextArea,
     chart: BackingTextArea,
     activeArea: MutableState<BackingDraftAreas.Area>,
 ) {
-    fun fieldOf(area: BackingDraftAreas.Area) = if (area == BackingDraftAreas.Area.GROOVE) groove else chart
+    fun fieldOf(area: BackingDraftAreas.Area) = if (area == BackingDraftAreas.Area.STYLE) style else chart
     var mirrored: Pair<String, TextRange>? = null
     snapshotFlow {
         SeenDrafts(
-            groove = groove.textFieldState.text.toString(),
+            style = style.textFieldState.text.toString(),
             chart = chart.textFieldState.text.toString(),
             activeArea = activeArea.value,
             activeSelection = fieldOf(activeArea.value).textFieldState.selection,
@@ -137,7 +137,7 @@ private suspend fun mirrorWholeDraft(
             val mappedEnd = areas.rangeIn(area, end until end)?.first ?: 0
             val mappedStart = seen.wholeSelection.start.let { start -> areas.rangeIn(area, start until start)?.first } ?: mappedEnd
             Snapshot.withMutableSnapshot {
-                listOf(groove to areas.groove, chart to areas.chart).forEach { (field, text) ->
+                listOf(style to areas.style, chart to areas.chart).forEach { (field, text) ->
                     when {
                         field.area == area -> field.textFieldState.writeChanged(text, TextRange(mappedStart, mappedEnd))
                         field.textFieldState.text.toString() != text -> field.textFieldState.writeKeepingSelection(text)
@@ -149,7 +149,7 @@ private suspend fun mirrorWholeDraft(
             mirrored = whole
             return@collect
         }
-        val joined = BackingDraftAreas.join(seen.groove, seen.chart)
+        val joined = BackingDraftAreas.join(seen.style, seen.chart)
         val areas = BackingDraftAreas.split(joined)
         val selection = TextRange(
             areas.offsetInDraft(seen.activeArea, seen.activeSelection.start),

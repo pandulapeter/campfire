@@ -72,10 +72,10 @@ class ChordProSungSectionsTest {
     @Test
     fun `a directive is written as an environment’s first line or heading a paragraph`() {
         val text = "$intro\n\n{start_of_verse}\n[C]One\n{end_of_verse}\n\n[C]Two"
-        val verse = ChordProSungSections.withSungOver(text, section = 1, name = "Intro", groove = null, times = null)
+        val verse = ChordProSungSections.withSungOver(text, section = 1, name = "Intro", styleName = null, times = null)
         assertEquals("$intro\n\n{start_of_verse}\n{x_campfire_over: Intro}\n[C]One\n{end_of_verse}\n\n[C]Two", verse)
-        val paragraph = ChordProSungSections.withSungOver(verse, section = 2, name = "Intro", groove = "Folk", times = null)
-        assertEquals("$intro\n\n{start_of_verse}\n{x_campfire_over: Intro}\n[C]One\n{end_of_verse}\n\n{x_campfire_over: Intro}\n{x_campfire_groove: Folk}\n[C]Two", paragraph)
+        val paragraph = ChordProSungSections.withSungOver(verse, section = 2, name = "Intro", styleName = "Folk", times = null)
+        assertEquals("$intro\n\n{start_of_verse}\n{x_campfire_over: Intro}\n[C]One\n{end_of_verse}\n\n{x_campfire_over: Intro}\n{x_campfire_style: Folk}\n[C]Two", paragraph)
         assertEquals(listOf(0, 1), ChordProSungSections.sectionsOf(paragraph).map { it.sungOver?.ordinal })
     }
 
@@ -84,30 +84,30 @@ class ChordProSungSectionsTest {
         val text = "{start_of_verse}\n[C]One\n{x_campfire_over: label=\"A\" part=\"x\"}\n{x_campfire_over: B}\n{end_of_verse}"
         assertEquals(
             "{start_of_verse}\n[C]One\n{x_campfire_over: label=\"C\" part=\"x\"}\n{end_of_verse}",
-            ChordProSungSections.withSungOver(text, section = 0, name = "C", groove = null, times = null),
+            ChordProSungSections.withSungOver(text, section = 0, name = "C", styleName = null, times = null),
         )
-        assertEquals("{start_of_verse}\n[C]One\n{end_of_verse}", ChordProSungSections.withSungOver(text, section = 0, name = null, groove = null, times = null))
-        assertEquals("[C]One", ChordProSungSections.withSungOver("{x_campfire_over: A}\n[C]One", section = 0, name = " ", groove = null, times = null))
+        assertEquals("{start_of_verse}\n[C]One\n{end_of_verse}", ChordProSungSections.withSungOver(text, section = 0, name = null, styleName = null, times = null))
+        assertEquals("[C]One", ChordProSungSections.withSungOver("{x_campfire_over: A}\n[C]One", section = 0, name = " ", styleName = null, times = null))
     }
 
     @Test
-    fun `a sung section’s groove is written as the line after its directive - found by its ordinal`() {
+    fun `a sung section’s style is written as the line after its directive - found by its ordinal`() {
         val text = "$intro\n\n{x_campfire_over: Intro}\n[C]One\n\n{x_campfire_over: Intro}\n[C]Two"
-        val grooved = ChordProSungSections.withSungGroove(text, ordinal = 1, groove = "folk")
-        assertEquals("$intro\n\n{x_campfire_over: Intro}\n[C]One\n\n{x_campfire_over: Intro}\n{x_campfire_groove: folk}\n[C]Two", grooved)
-        assertEquals(text, ChordProSungSections.withSungGroove(grooved, ordinal = 1, groove = null))
-        assertEquals(text, ChordProSungSections.withSungGroove(text, ordinal = 5, groove = "folk"))
-        assertEquals(listOf("folk"), ChordProSungSections.groovesOf(grooved))
+        val styled = ChordProSungSections.withSungStyle(text, ordinal = 1, styleName = "folk")
+        assertEquals("$intro\n\n{x_campfire_over: Intro}\n[C]One\n\n{x_campfire_over: Intro}\n{x_campfire_style: folk}\n[C]Two", styled)
+        assertEquals(text, ChordProSungSections.withSungStyle(styled, ordinal = 1, styleName = null))
+        assertEquals(text, ChordProSungSections.withSungStyle(text, ordinal = 5, styleName = "folk"))
+        assertEquals(listOf("folk"), ChordProSungSections.stylesOf(styled))
     }
 
     @Test
     fun `renaming a grid renames the directives that name it`() {
         val text = "{start_of_intro}\n{start_of_grid}\n| C |\n{end_of_grid}\n{end_of_intro}\n\n{x_campfire_over: intro}\n[C]One\n\n" +
-            "{x_campfire_over: label=\"Intro\"}\n{x_campfire_groove: folk}\n[C]Two\n\n{x_campfire_over: Other}\n[C]Three"
+            "{x_campfire_over: label=\"Intro\"}\n{x_campfire_style: folk}\n[C]Two\n\n{x_campfire_over: Other}\n[C]Three"
         val renamed = ChordProGridSections.withLabel(text, environment = 0, label = "Opening")
         assertEquals(
             "{start_of_intro}\n{start_of_grid: Opening}\n| C |\n{end_of_grid}\n{end_of_intro}\n\n{x_campfire_over: Opening}\n[C]One\n\n" +
-                "{x_campfire_over: Opening}\n{x_campfire_groove: folk}\n[C]Two\n\n{x_campfire_over: Other}\n[C]Three",
+                "{x_campfire_over: Opening}\n{x_campfire_style: folk}\n[C]Two\n\n{x_campfire_over: Other}\n[C]Three",
             renamed,
         )
         assertEquals(renamed.replace("Opening", "intro").replace("{start_of_grid: intro}", "{start_of_grid}"), ChordProGridSections.withLabel(renamed, 0, null))
@@ -120,12 +120,12 @@ class ChordProSungSectionsTest {
     }
 
     @Test
-    fun `a groove renamed or removed reaches the directives naming it`() {
+    fun `a style renamed or removed reaches the directives naming it`() {
         val style = ChordProBacking.linesOf(BackingStyle(name = "Mine", tracks = emptyList())).joinToString("\n")
-        val text = "$style\n$intro\n\n{x_campfire_over: Intro}\n{x_campfire_groove: Mine}\n[C]One"
+        val text = "$style\n$intro\n\n{x_campfire_over: Intro}\n{x_campfire_style: Mine}\n[C]One"
         val renamed = ChordProBacking.withStyleRenamed(text, "Mine", "Yours")
-        assertEquals(listOf("Yours"), ChordProSungSections.groovesOf(renamed))
-        assertEquals(emptyList(), ChordProSungSections.groovesOf(ChordProBacking.withoutStyle(text, "Mine")))
+        assertEquals(listOf("Yours"), ChordProSungSections.stylesOf(renamed))
+        assertEquals(emptyList(), ChordProSungSections.stylesOf(ChordProBacking.withoutStyle(text, "Mine")))
         assertEquals("$intro\n\n{x_campfire_over: Intro}\n[C]One", ChordProBacking.withoutStyle(text, "Mine"))
     }
 
@@ -135,18 +135,18 @@ class ChordProSungSectionsTest {
         assertEquals("{start_of_grid: Intro}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}", hidden)
         assertEquals(listOf(true), ChordProGridSections.sectionsOf(hidden).map { it.isHidden })
         assertEquals(hidden, ChordProGridSections.withHidden(hidden, 0, isHidden = true))
-        val grooved = ChordProGridSections.withGroove(ChordProGridSections.withLabel(hidden, 0, "Verse"), 0, "folk")
-        assertEquals(listOf(true), ChordProGridSections.sectionsOf(grooved).map { it.isHidden })
-        assertEquals("{start_of_grid: Verse}\n{x_campfire_groove: folk}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}", grooved)
+        val styled = ChordProGridSections.withSectionStyle(ChordProGridSections.withLabel(hidden, 0, "Verse"), 0, "folk")
+        assertEquals(listOf(true), ChordProGridSections.sectionsOf(styled).map { it.isHidden })
+        assertEquals("{start_of_grid: Verse}\n{x_campfire_style: folk}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}", styled)
         assertEquals(
-            "{start_of_grid: Verse}\n{x_campfire_groove: folk}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}",
-            ChordProGridSections.withHidden(ChordProGridSections.withGroove(intro.replace("Intro", "Verse"), 0, "folk"), 0, isHidden = true),
+            "{start_of_grid: Verse}\n{x_campfire_style: folk}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}",
+            ChordProGridSections.withHidden(ChordProGridSections.withSectionStyle(intro.replace("Intro", "Verse"), 0, "folk"), 0, isHidden = true),
         )
-        assertEquals(listOf(true, true), ChordProGridSections.sectionsOf(ChordProGridSections.withSectionDuplicated(grooved, 0)).map { it.isHidden })
+        assertEquals(listOf(true, true), ChordProGridSections.sectionsOf(ChordProGridSections.withSectionDuplicated(styled, 0)).map { it.isHidden })
         assertEquals(intro, ChordProGridSections.withHidden(hidden, 0, isHidden = false))
-        val repeated = ChordProGridSections.withBarAppended(ChordProGridSections.withPasses(grooved, 0, 3), 0, listOf(listOf("D")))
-        assertEquals(listOf("{start_of_grid: Verse}", "{x_campfire_groove: folk}", "{x_campfire_hidden}"), repeated.lines().take(3))
-        assertEquals(listOf(true to "folk"), ChordProGridSections.sectionsOf(repeated).map { it.isHidden to it.groove })
+        val repeated = ChordProGridSections.withBarAppended(ChordProGridSections.withPasses(styled, 0, 3), 0, listOf(listOf("D")))
+        assertEquals(listOf("{start_of_grid: Verse}", "{x_campfire_style: folk}", "{x_campfire_hidden}"), repeated.lines().take(3))
+        assertEquals(listOf(true to "folk"), ChordProGridSections.sectionsOf(repeated).map { it.isHidden to it.styleName })
     }
 
     @Test
@@ -174,12 +174,12 @@ class ChordProSungSectionsTest {
         assertEquals(text, ChordProSungSections.withSungTimes(four, ordinal = 0, times = null))
         assertEquals("$intro\n\n{x_campfire_over: label=\"Intro\" times=\"1\"}\n[C]One", ChordProSungSections.withSungTimes(four, ordinal = 0, times = 1))
         assertEquals(four, ChordProSungSections.withSungTimes(four, ordinal = 3, times = 2))
-        val grooved = ChordProSungSections.withSungGroove(four, ordinal = 0, groove = "folk")
-        assertEquals("$intro\n\n{x_campfire_over: label=\"Intro\" times=\"4\"}\n{x_campfire_groove: folk}\n[C]One", grooved)
-        assertEquals(grooved.replace("Intro", "Opening"), ChordProGridSections.withLabel(grooved, environment = 0, label = "Opening"))
+        val styled = ChordProSungSections.withSungStyle(four, ordinal = 0, styleName = "folk")
+        assertEquals("$intro\n\n{x_campfire_over: label=\"Intro\" times=\"4\"}\n{x_campfire_style: folk}\n[C]One", styled)
+        assertEquals(styled.replace("Intro", "Opening"), ChordProGridSections.withLabel(styled, environment = 0, label = "Opening"))
         assertEquals(
             "$intro\n\n{x_campfire_over: label=\"Intro\" times=\"16\"}\n[C]One",
-            ChordProSungSections.withSungOver(text, section = 1, name = "Intro", groove = null, times = 40),
+            ChordProSungSections.withSungOver(text, section = 1, name = "Intro", styleName = null, times = 40),
         )
     }
 

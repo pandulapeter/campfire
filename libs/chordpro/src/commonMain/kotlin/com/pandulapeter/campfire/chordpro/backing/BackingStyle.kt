@@ -10,9 +10,9 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 /**
- * A backing style: the [tracks] that play along with a grid, as one groove block writes them (an
- * `{x_campfire_start_of_groove}` line, the `{x_campfire_track}` and `{x_campfire_fill}` lines after it, and an
- * `{x_campfire_end_of_groove}` line), named by its `label` attribute and written for a bar of [beats] beats
+ * A backing style: the [tracks] that play along with a grid, as one style block writes them (an
+ * `{x_campfire_start_of_style}` line, the `{x_campfire_track}` and `{x_campfire_fill}` lines after it, and an
+ * `{x_campfire_end_of_style}` line), named by its `label` attribute and written for a bar of [beats] beats
  * of a [unit] note (its `time` attribute, as `{time}` writes one; 4/4 where it has none). See [ChordProBacking].
  *
  * @param swing How far the off-beat steps are moved later, in hundredths of the way to where a triplet would put them
@@ -114,7 +114,7 @@ public data class BackingStyle(
 
         /**
          * The features of a `requires` attribute this version knows: none, the attribute being the first release's way
-         * for a later one to mark a groove that a reader not knowing a feature must not play or edit. A stored value.
+         * for a later one to mark a style that a reader not knowing a feature must not play or edit. A stored value.
          */
         public val KNOWN_FEATURES: Set<String> = emptySet()
 

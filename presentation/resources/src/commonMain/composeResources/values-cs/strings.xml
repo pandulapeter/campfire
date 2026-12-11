@@ -129,7 +129,7 @@
         <item quantity="few">%1$d setlisty importovány</item>
         <item quantity="other">%1$d setlistů importováno</item>
     </plurals>
-    <plurals name="import_result_grooves">
+    <plurals name="import_result_styles">
         <item quantity="one">%1$d styl importován</item>
         <item quantity="few">%1$d styly importovány</item>
         <item quantity="other">%1$d stylů importováno</item>
@@ -255,7 +255,7 @@
         <item quantity="few">%1$d setlisty</item>
         <item quantity="other">%1$d setlistů</item>
     </plurals>
-    <plurals name="import_review_grooves">
+    <plurals name="import_review_styles">
         <item quantity="one">%1$d styl</item>
         <item quantity="few">%1$d styly</item>
         <item quantity="other">%1$d stylů</item>
@@ -512,7 +512,7 @@
     <string name="settings">Nastavení</string>
     <string name="settings_library">Knihovna</string>
     <string name="settings_library_summary">Písně: %1$d · Setlisty: %2$d</string>
-    <string name="settings_library_summary_with_grooves">Písně: %1$d · Setlisty: %2$d · Styly: %3$d</string>
+    <string name="settings_library_summary_with_styles">Písně: %1$d · Setlisty: %2$d · Styly: %3$d</string>
     <string name="settings_library_size">%1$s na disku</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s kB</string>
@@ -521,7 +521,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Písně %1$s</string>
     <string name="settings_library_size_setlists">Setlisty %1$s</string>
-    <string name="settings_library_size_grooves">Styly %1$s</string>
+    <string name="settings_library_size_styles">Styly %1$s</string>
     <string name="settings_library_size_pictures">Obrázky %1$s</string>
     <string name="settings_library_size_attachments">Přílohy %1$s</string>
     <string name="settings_library_cover_art_cache">Mezipaměť obalů</string>
@@ -812,7 +812,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Drnkací nástroje</string>
     <string name="backing">Doprovod</string>
-    <string name="backing_groove_none_for_meter">Žádný vestavěný styl není napsaný v taktu %1$s.</string>
+    <string name="backing_style_none_for_meter">Žádný vestavěný styl není napsaný v taktu %1$s.</string>
     <string name="backing_kick">Kopák</string>
     <string name="backing_snare">Malý buben</string>
     <string name="backing_open_hat">Otevřený hi-hat</string>
@@ -829,9 +829,9 @@
     <string name="backing_click_silence">Ztlumit metronom</string>
     <string name="backing_hold">drženo</string>
     <string name="backing_track_locked">zde nelze upravit</string>
-    <string name="backing_groove">Styl</string>
-    <string name="backing_groove_for_part">Styl pro %1$s</string>
-    <string name="backing_grooves">Styly</string>
+    <string name="backing_style">Styl doprovodu</string>
+    <string name="backing_style_for_part">Styl doprovodu pro %1$s</string>
+    <string name="backing_styles">Styly</string>
     <string name="backing_chart">Akordy</string>
     <string name="backing_view_visual">Vizuálně</string>
     <string name="backing_view_text">Text</string>
@@ -895,14 +895,14 @@
     <string name="backing_bar_typed">Napište akord</string>
     <string name="backing_bar_typed_error">Toto není akord</string>
     <!-- A song's chart (the editor's Visual pane): a lyric section's row says what plays under it ("Sung over Intro", the name a
-         grid's); its sheet picks the grid, the times, and the groove, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
+         grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Hraje se na takty části %1$s</string>
     <string name="backing_no_backing">Bez doprovodu</string>
     <string name="backing_sung_over_title">Hraje se na</string>
     <string name="backing_sung_matching">Má akordy této části</string>
-    <string name="backing_grids_groove">Styl mřížky</string>
-    <string name="backing_bars_groove">Styl jejích taktů</string>
+    <string name="backing_grids_style">Styl mřížky</string>
+    <string name="backing_bars_style">Styl jejích taktů</string>
     <string name="backing_add">Přidat doprovod</string>
     <string name="backing_add_to">Přidat doprovod: %1$s</string>
     <string name="backing_add_everywhere">Přidat doprovod ke každé části</string>
@@ -911,9 +911,9 @@
     <string name="backing_hidden_unsung">Zatím se na ně nehraje žádná část</string>
     <string name="backing_played_under">Zní pod částmi: %1$s</string>
     <string name="backing_go_to_part">Přejít na: %1$s</string>
-    <string name="groove_plays_in">Zní v částech: %1$s</string>
-    <string name="groove_songs_plays_in">Styl písně · zní v částech: %1$s</string>
-    <string name="groove_plays_nowhere">Žádná část ho nehraje</string>
+    <string name="style_plays_in">Zní v částech: %1$s</string>
+    <string name="style_songs_plays_in">Styl doprovodu písně · zní v částech: %1$s</string>
+    <string name="style_plays_nowhere">Žádná část ho nehraje</string>
     <string name="backing_show_in_song">Zobrazit v písni</string>
     <string name="backing_show_in_song_off">Když je vypnuto, tyto takty jsou skryté a zní jen pod částmi, které se na ně hrají.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
@@ -1333,7 +1333,7 @@
     <string name="field_problem_meter_not_filled">Takty žádné stopy neodpovídají tomuto taktovému označení.</string>
     <string name="field_problem_unreadable_meter">Toto není taktové označení, a tak styl zazní tak, jak je zapsán pro 4/4.</string>
     <string name="field_problem_unreadable_track">Tento řádek před dvojtečkou neuvádí žádný nástroj, a tak z něj nic nezazní.</string>
-    <string name="field_problem_line_outside_groove">Tento řádek stojí mimo styl, a tak z něj nic nezazní.</string>
+    <string name="field_problem_line_outside_style">Tento řádek stojí mimo styl, a tak z něj nic nezazní.</string>
     <string name="field_problem_unreadable_cell">Toto není akord ani úder, a tak tu zazní ticho.</string>
     <string name="field_problem_repeat_left_open">Toto |: nikde neuzavírá :|, a tak takty po něm zazní jednou.</string>
     <string name="field_problem_repeat_without_start">Před tímto :| není žádné |:, a tak opakuje od začátku mřížky nebo od předchozího opakování.</string>
@@ -1344,11 +1344,11 @@
     <string name="field_problem_uneven_bar">Buňky tohoto taktu nedělí jeho doby rovnoměrně, na rozdíl od zbytku mřížky, a tak jeho akordy padají mimo dobu.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy této části nejsou akordy taktů, na které se hraje, a tak se žádný z nich během hraní nerozsvítí.</string>
     <string name="field_problem_reserved_grid_label">„none“ znamená bez doprovodu, a tak se na takto pojmenovanou mřížku nikdy nehraje žádná část. Přejmenujte ji.</string>
-    <string name="field_problem_reserved_groove_label">„none“ znamená bez stylu, a tak se žádný styl pod tímto názvem nikdy nehraje. Přejmenujte ho.</string>
+    <string name="field_problem_reserved_style_label">„none“ znamená bez stylu, a tak se žádný styl pod tímto názvem nikdy nehraje. Přejmenujte ho.</string>
     <string name="field_problem_unknown_grid">Žádná mřížka nemá tento název, a tak doprovod tuto část přeskočí.</string>
     <string name="field_problem_shadowed_grid">Na tento název už odpovídá mřížka výše, a tak pod částmi, které se na něj hrají, zní ta. Jednu z nich přejmenujte.</string>
-    <string name="field_problem_unknown_groove">Žádný styl nemá tento název, a tak místo něj hraje automatický.</string>
-    <string name="field_problem_shadowed_groove">Tento název už má styl výše, a tak tento nikdy nehraje. Přejmenujte ho.</string>
+    <string name="field_problem_unknown_style">Žádný styl nemá tento název, a tak místo něj hraje automatický.</string>
+    <string name="field_problem_shadowed_style">Tento název už má styl výše, a tak tento nikdy nehraje. Přejmenujte ho.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Předchozí píseň</string>
@@ -1941,16 +1941,16 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s a %2$s</string>
     <string name="list_with_last">%1$s a %2$s</string>
-    <!-- Backing grooves: the picker and saving -->
-    <string name="backing_groove_built_in">Vestavěné</string>
-    <string name="backing_groove_yours">Vaše</string>
-    <string name="backing_groove_from_songs">Z písní</string>
-    <string name="backing_groove_yours_empty">Zatím nemáte uložený žádný styl. Styly uložené na obrazovce Doprovod najdete tady.</string>
-    <string name="backing_groove_yours_none_for_meter">Žádný z vašich stylů není napsaný v taktu %1$s.</string>
-    <string name="backing_groove_songs_empty">Žádná píseň v knihovně nemá vlastní styl.</string>
-    <string name="backing_groove_songs_none_for_meter">Žádný styl písně není napsaný v taktu %1$s.</string>
-    <string name="backing_groove_search">Najít styl</string>
-    <string name="backing_groove_no_search_results">Tomuto hledání neodpovídá žádný styl.</string>
+    <!-- Backing styles: the picker and saving -->
+    <string name="backing_style_built_in">Vestavěné</string>
+    <string name="backing_style_yours">Vaše</string>
+    <string name="backing_style_from_songs">Z písní</string>
+    <string name="backing_style_yours_empty">Zatím nemáte uložený žádný styl. Styly uložené na obrazovce Doprovod najdete tady.</string>
+    <string name="backing_style_yours_none_for_meter">Žádný z vašich stylů není napsaný v taktu %1$s.</string>
+    <string name="backing_style_songs_empty">Žádná píseň v knihovně nemá vlastní styl.</string>
+    <string name="backing_style_songs_none_for_meter">Žádný styl písně není napsaný v taktu %1$s.</string>
+    <string name="backing_style_search">Najít styl</string>
+    <string name="backing_style_no_search_results">Tomuto hledání neodpovídá žádný styl.</string>
     <string name="backing_chart_from_song">Z písně…</string>
     <string name="backing_chart_from_song_title">Akordy z písně</string>
     <string name="backing_chart_songs_empty">Žádná píseň v knihovně nemá akordovou mřížku.</string>
@@ -1961,43 +1961,43 @@
     <string name="backing_save_as_new">Uložit styl jako nový…</string>
     <string name="backing_save_as_song">Uložit jako píseň…</string>
     <string name="backing_start_over">Začít znovu</string>
-    <string name="backing_new_groove">Nový styl</string>
+    <string name="backing_new_style">Nový styl</string>
     <string name="backing_save_as_new_title">Uložit jako nový styl</string>
     <string name="backing_save_as_song_title">Uložit jako píseň</string>
-    <string name="backing_groove_name">Název</string>
-    <string name="backing_groove_name_taken_title">„%1$s“ už existuje</string>
-    <string name="backing_groove_name_taken">Vaše knihovna už má styl s tímto názvem. Nahraďte ho, nebo zvolte jiný název.</string>
-    <string name="backing_groove_another_name">Jiný název</string>
-    <string name="backing_groove_changed_title">Styl se změnil</string>
-    <string name="backing_groove_changed">„%1$s“ se od vašeho výběru změnil synchronizací z jiného zařízení. Uložte přes něj, nebo si nechte oba a uložte ten svůj jako nový.</string>
-    <string name="backing_groove_save_over">Uložit přes něj</string>
-    <string name="backing_groove_saved">Styl uložen</string>
-    <string name="edit_groove">Upravit styl</string>
-    <string name="groove_starting_point">Výchozí bod</string>
-    <string name="groove_reset">Obnovit</string>
-    <string name="groove_from_scratch">Od nuly</string>
-    <string name="groove_of_section">Styl – %1$s</string>
-    <string name="rename_groove">Přejmenovat styl</string>
-    <string name="delete_groove">Smazat styl</string>
-    <string name="delete_groove_confirmation">Smazat „%1$s“? Odstraní se z knihovny; písně, které ho hrají, si ponechají vlastní kopii.</string>
+    <string name="backing_style_name">Název</string>
+    <string name="backing_style_name_taken_title">„%1$s“ už existuje</string>
+    <string name="backing_style_name_taken">Vaše knihovna už má styl s tímto názvem. Nahraďte ho, nebo zvolte jiný název.</string>
+    <string name="backing_style_another_name">Jiný název</string>
+    <string name="backing_style_changed_title">Styl se změnil</string>
+    <string name="backing_style_changed">„%1$s“ se od vašeho výběru změnil synchronizací z jiného zařízení. Uložte přes něj, nebo si nechte oba a uložte ten svůj jako nový.</string>
+    <string name="backing_style_save_over">Uložit přes něj</string>
+    <string name="backing_style_saved">Styl uložen</string>
+    <string name="edit_style">Upravit styl</string>
+    <string name="style_starting_point">Výchozí bod</string>
+    <string name="style_reset">Obnovit</string>
+    <string name="style_from_scratch">Od nuly</string>
+    <string name="style_of_section">Styl – %1$s</string>
+    <string name="rename_style">Přejmenovat styl</string>
+    <string name="delete_style">Smazat styl</string>
+    <string name="delete_style_confirmation">Smazat „%1$s“? Odstraní se z knihovny; písně, které ho hrají, si ponechají vlastní kopii.</string>
     <string name="backing_nothing_to_play">Zatím není co přehrát. Nejdřív přidej takt s akordem.</string>
-    <string name="backing_groove_name_edited">%1$s *</string>
-    <string name="backing_songs_groove">Styl písně</string>
-    <string name="backing_groove_automatic">Automatický</string>
-    <string name="backing_songs_groove_automatic">Styl písně · Automatický</string>
-    <string name="backing_songs_groove_choose">Vybrat</string>
-    <string name="backing_songs_groove_choose_label">Vybrat styl pro píseň</string>
-    <string name="backing_songs_groove_automatic_note">Pro celou píseň není nastaven žádný styl, takže části bez vlastního stylu hrají jednoduchý doprovod. Vyber styl pro píseň, nebo začni nový.</string>
+    <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_songs_style">Styl doprovodu písně</string>
+    <string name="backing_style_automatic">Automatický</string>
+    <string name="backing_songs_style_automatic">Styl doprovodu písně · Automatický</string>
+    <string name="backing_songs_style_choose">Vybrat</string>
+    <string name="backing_songs_style_choose_label">Vybrat styl doprovodu pro píseň</string>
+    <string name="backing_songs_style_automatic_note">Pro celou píseň není nastaven žádný styl doprovodu, takže části bez vlastního stylu hrají jednoduchý doprovod. Vyber styl doprovodu pro píseň, nebo začni nový.</string>
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>
     <string name="song_details_backing_heard_part">Hraje: %1$s</string>
-    <string name="song_details_backing_groove">Styl: %1$s</string>
-    <string name="song_details_backing_groove_choose">Vybrat styl této části</string>
-    <string name="backing_groove_heard">Hraje</string>
-    <!-- The side panel's switch limiting the backing to the groove it shows, the note beside the play button while it is on, and that note's button ending it. -->
-    <string name="groove_loop_only">Opakovat jen tento styl</string>
-    <string name="groove_loop_status">Hraje jen „%1$s“</string>
-    <string name="groove_loop_end">Hrát celou píseň</string>
+    <string name="song_details_backing_style">Styl doprovodu: %1$s</string>
+    <string name="song_details_backing_style_choose">Vybrat styl doprovodu této části</string>
+    <string name="backing_style_heard">Hraje</string>
+    <!-- The side panel's switch limiting the backing to the style it shows, the note beside the play button while it is on, and that note's button ending it. -->
+    <string name="style_loop_only">Opakovat jen tento styl</string>
+    <string name="style_loop_status">Hraje jen „%1$s“</string>
+    <string name="style_loop_end">Hrát celou píseň</string>
     <string name="shortcut_backing_save">Uložit styl</string>
     <string name="shortcut_backing_save_as_new">Uložit styl jako nový</string>
     <string name="backing_actions">Akce stylu</string>

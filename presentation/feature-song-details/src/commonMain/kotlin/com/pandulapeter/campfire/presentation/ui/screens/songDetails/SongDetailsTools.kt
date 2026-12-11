@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 /**
  * Which of the tools song details has: its click in the dock ([isMetronomeEnabled]), the tuner at all ([isTunerEnabled]:
  * the Playing sheet's, the U key's, and the instrument card's or the menu's), the tuner in the dock's instrument card
- * wherever the card is shown ([isTunerInCard]), and a song's backing ([isBackingEnabled]): its grids' play and groove chips.
+ * wherever the card is shown ([isTunerInCard]), and a song's backing ([isBackingEnabled]): its grids' play and style chips.
  */
 internal data class SongDetailsTools(
     val isMetronomeEnabled: Boolean,

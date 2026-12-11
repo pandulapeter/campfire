@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 
 class ChordProOwnGridsTest {
 
-    private val song = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}\n\n{x_campfire_over: label=\"Gone\"}\n{x_campfire_groove: folk}\n" +
+    private val song = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}\n\n{x_campfire_over: label=\"Gone\"}\n{x_campfire_style: folk}\n" +
         "[G]Three\n[C]four\n\n{start_of_chorus}\n[D]Five\n{end_of_chorus}"
 
     private fun verseBars(label: String = "Verse") = NewGridSection(label = label, bars = listOf(listOf(listOf("G")), listOf(listOf("C"))))
@@ -38,7 +38,7 @@ class ChordProOwnGridsTest {
         assertTrue(grid.isHidden, written)
         val sections = ChordProSungSections.sectionsOf(written)
         assertEquals(listOf("Verse", "Verse", null), sections.map { it.sungOver?.name })
-        assertEquals(listOf(null, "folk", null), sections.map { it.sungOver?.groove })
+        assertEquals(listOf(null, "folk", null), sections.map { it.sungOver?.styleName })
         assertEquals(listOf(0, 0, null), sections.map { it.grid })
         assertEquals(listOf(1, 1, 1), sections.map { it.gridsBefore })
         val lines = written.lines()

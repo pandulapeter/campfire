@@ -45,10 +45,10 @@ data class SongPageBacking(
 
 /**
  * The backing [page]'s grids show ([GridBacking]) for what the song as built plays ([plays], which song details builds
- * with the song's model, away from the main thread, so a page opens with only its grooves' names to resolve), or null
+ * with the song's model, away from the main thread, so a page opens with only its styles' names to resolve), or null
  * where the screen plays none or no grid of the song has a chord. A playing backing of this song hears every new text or
  * playback from the next beat. Where [isPlayedElsewhere] says the player plays this song from elsewhere (the song editor's
- * Visual and Text panes playing its draft, a groove maybe looped alone), the page is lit by it too, at the song's bars.
+ * Visual and Text panes playing its draft, a style maybe looped alone), the page is lit by it too, at the song's bars.
  */
 @Composable
 fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlayedElsewhere: () -> Boolean = { false }): GridBacking? {
@@ -90,7 +90,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlay
         onDispose { if (controls.heardParts[page.fileName] === heardPart) controls.heardParts.remove(page.fileName) }
     }
     return remember(controls, grids, page.fileName) {
-        // A loop of one groove alone counts its own bars, which the song's are worked out from.
+        // A loop of one style alone counts its own bars, which the song's are worked out from.
         fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value?.takeIf { isThisSong() }?.let { beat ->
             beat.copy(accompanimentBar = beat.accompanimentBar?.let { loop.value?.songBarOf(it) ?: it })
         }
@@ -140,7 +140,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlay
             heardBeat = ::heardBeatOfThisSong,
             heardSung = ::heardSung,
             progressOf = ::progressOf,
-            grooveOf = grids::grooveAt,
+            styleOf = grids::styleAt,
             isPressedBySpace = ::isPressedBySpace,
             onPlayStop = { place ->
                 val current = currentPage
@@ -150,8 +150,8 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?, isPlay
                     section != null -> controls.playback.play(current.fileName, current.text, current.playback, section)
                 }
             },
-            // Song details and the Preview only play the song's grooves: the Visual pane picks them.
-            onGrooveSelected = null,
+            // Song details and the Preview only play the song's styles: the Visual pane picks them.
+            onStyleSelected = null,
         )
     }
 }

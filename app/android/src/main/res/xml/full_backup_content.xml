@@ -21,7 +21,7 @@
         path="library/setlists/" />
     <include
         domain="file"
-        path="library/grooves/" />
+        path="library/styles/" />
     <include
         domain="file"
         path="preferences/preferences.json" />

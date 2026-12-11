@@ -14,13 +14,13 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 /**
  * A text read as written ([com.pandulapeter.campfire.chordpro.ChordProParser.readAsWritten]): its [song], its sections as
  * the file writes each once ([SectionGroup], empty where the parse recorded none), and the index of every
- * `{x_campfire_groove}` line that is the song's own rather than a section's ([SectionBuilder.readGroove]), and for each
+ * `{x_campfire_style}` line that is the song's own rather than a section's ([SectionBuilder.readStyle]), and for each
  * `{chorus}` that repeats one the block index of the first section of the chorus it repeats
  * ([ChordProChorusRecalls.Recalled.recalledFrom]), both indexes of [song]'s blocks.
  */
 internal data class SongReading(
     val song: ChordProSong,
     val groups: List<SectionGroup>,
-    val songGrooveLines: List<Int>,
+    val songStyleLines: List<Int>,
     val recalledFrom: Map<Int, Int>,
 )

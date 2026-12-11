@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) so that a beat recomposes only the section
  * it lights and the one it leaves, and the lyric section sung over a grid, read here ([readLitSung], derived by the
  * host, so only a new section sung recomposes this). Without the backing ([isBackingShown] false) the song alone is
- * edited: no suggestions, no Add bars, no head names a groove, a timing, or what is sung over what, and only the parts
+ * edited: no suggestions, no Add bars, no head names a style, a timing, or what is sung over what, and only the parts
  * at [shownBlocks] are drawn, a grid hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it
  * ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
  */
@@ -54,7 +54,7 @@ internal fun VisualSong(
     song: ChordProSong,
     parts: SongChartParts,
     lane: ChordLane?,
-    songGroove: String?,
+    songStyle: String?,
     sectionDragScroll: SectionDragScroll,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
@@ -113,7 +113,7 @@ internal fun VisualSong(
                         lane = lane,
                         index = section,
                         songParts = parts,
-                        songGroove = songGroove,
+                        songStyle = songStyle,
                         isBackingShown = isBackingShown,
                         readLitBar = readLitBar,
                         readLitPass = readLitPass,

@@ -289,7 +289,7 @@ fun Modifier.fadingHorizontalEdges(
  * scrolled from it ([scrolledFromStart]) and at its end as far as it still can be scrolled towards it
  * ([scrolledFromEnd]), both read while it is drawn, so a row that fits is drawn whole. The start is the right in a right
  * to left layout. Masked rather than painted for a row whose backdrop is not one known color: the step grid and the
- * song's grooves are drawn on the Backing screen, in a sheet, and in the editor's side panel alike. Its layer is only
+ * song's styles are drawn on the Backing screen, in a sheet, and in the editor's side panel alike. Its layer is only
  * the row's size, taken while there is something past either end.
  */
 fun Modifier.fadingHorizontalEdges(

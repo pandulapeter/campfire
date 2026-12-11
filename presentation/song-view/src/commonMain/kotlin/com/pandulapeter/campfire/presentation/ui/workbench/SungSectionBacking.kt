@@ -25,8 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungChoicesOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
 
 /**
- * What plays under the lyric section [lyric] on its Visual sheet ([SungSectionContent]), its groove picked from the
- * groove chip on its head. Every pick is written into the draft's text as
+ * What plays under the lyric section [lyric] on its Visual sheet ([SungSectionContent]), its style picked from the
+ * style chip on its head. Every pick is written into the draft's text as
  * it is when the edit runs ([changeText]), the section found again by its index there. Add backing, where it plays
  * nothing, is the head's chip's ([addBacking], answering how many parts it wrote before the section, which then stands
  * that much further on, so the sheet is moved along with it, [onMoved]).
@@ -68,10 +68,10 @@ internal fun SungSectionBacking(
  * [text] with [lyric] sung over [choice], or over nothing where that is null ([ChordProSungSections.withoutBacking], which
  * writes `none` where a hidden grid's label would bind it otherwise); a grid its chords match written with no `times`, so
  * it plays as many passes as the match needs, any other with the `times` its directive wrote ([times], none where null),
- * the groove its directive named kept.
+ * the style its directive named kept.
  */
 private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?, times: Int?) = if (choice == null) {
     ChordProSungSections.withoutBacking(text, lyric.section)
 } else {
-    ChordProSungSections.withSungOver(text, lyric.section, choice.name, lyric.sungOver?.groove, if (choice.matchingTimes != null) null else times)
+    ChordProSungSections.withSungOver(text, lyric.section, choice.name, lyric.sungOver?.styleName, if (choice.matchingTimes != null) null else times)
 }

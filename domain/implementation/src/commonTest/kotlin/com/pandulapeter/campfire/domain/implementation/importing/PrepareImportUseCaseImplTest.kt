@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.data.formats.zip.WrappedArchiveException
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
-import com.pandulapeter.campfire.domain.implementation.FakeGrooveRepository
+import com.pandulapeter.campfire.domain.implementation.FakeStyleRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
 import com.pandulapeter.campfire.domain.implementation.FakeStaging
 import com.pandulapeter.campfire.domain.implementation.wrappedArchiveException
@@ -61,13 +61,13 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `a groove beside a song is planned as a groove and never as a song`() = runTest {
-        val groove = "{x_campfire_start_of_groove: label=\"Folk strum\" time=\"4/4\"}\n{x_campfire_track: kick: x . . . x . x .}\n"
+    fun `a style beside a song is planned as a style and never as a song`() = runTest {
+        val style = "{x_campfire_start_of_style: label=\"Folk strum\" time=\"4/4\"}\n{x_campfire_track: kick: x . . . x . x .}\n"
 
-        val plan = prepare()(listOf(song("song.cho"), ImportedFile("grooves/folk_strum.groove", groove.encodeToByteArray())))
+        val plan = prepare()(listOf(song("song.cho"), ImportedFile("styles/folk_strum.style", style.encodeToByteArray())))
 
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
-        assertEquals(listOf("grooves/folk_strum.groove"), plan.grooves.map { it.sourceFileName })
+        assertEquals(listOf("styles/folk_strum.style"), plan.styles.map { it.sourceFileName })
         assertEquals(emptyList(), plan.skippedFileNames)
     }
 
@@ -426,7 +426,7 @@ class PrepareImportUseCaseImplTest {
             override suspend fun loadSetlistsIfNeeded() = emptyList<Setlist>()
             override suspend fun parseSetlist(document: String) = parseSetlist.invoke(document)
         },
-        grooveRepository = FakeGrooveRepository(),
+        styleRepository = FakeStyleRepository(),
         documentRepository = object : DocumentRepository {
             override suspend fun extract(file: ImportedFile): ChordSheet? = null
         },

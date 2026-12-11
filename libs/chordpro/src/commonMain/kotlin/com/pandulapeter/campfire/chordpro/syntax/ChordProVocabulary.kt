@@ -45,15 +45,15 @@ public object ChordProVocabulary {
     internal const val ABC = "abc"
 
     /**
-     * The directive naming the groove to play (`{x_campfire_groove: boom-chuck}`: the song's among the lines it opens
-     * with, a section's inside its block), the ones opening and closing a groove block of the song's own
-     * (`{x_campfire_start_of_groove: label="…"}` … `{x_campfire_end_of_groove}`), and the ones writing each of its tracks
+     * The directive naming the style to play (`{x_campfire_style: boom-chuck}`: the song's among the lines it opens
+     * with, a section's inside its block), the ones opening and closing a style block of the song's own
+     * (`{x_campfire_start_of_style: label="…"}` … `{x_campfire_end_of_style}`), and the ones writing each of its tracks
      * (`{x_campfire_track: kick: x . x .}`) and fills (`{x_campfire_fill: kick: x x X X}`), see
      * [com.pandulapeter.campfire.chordpro.backing.ChordProBacking] and `documentation/BACKING_FORMAT.md`.
      */
-    internal const val GROOVE = "x_campfire_groove"
-    internal const val GROOVE_START = "x_campfire_start_of_groove"
-    internal const val GROOVE_END = "x_campfire_end_of_groove"
+    internal const val STYLE = "x_campfire_style"
+    internal const val STYLE_START = "x_campfire_start_of_style"
+    internal const val STYLE_END = "x_campfire_end_of_style"
     internal const val BACKING_TRACK = "x_campfire_track"
     internal const val BACKING_FILL = "x_campfire_fill"
 

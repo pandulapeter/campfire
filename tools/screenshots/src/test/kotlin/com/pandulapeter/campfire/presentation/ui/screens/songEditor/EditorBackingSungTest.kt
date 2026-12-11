@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_bars_groove
+import com.pandulapeter.campfire.presentation.resources.backing_bars_style
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
@@ -176,8 +176,8 @@ internal class EditorBackingSungTest {
     }
 
     @Test
-    fun `a part’s sheet offers its times but no groove, its head’s groove chip being the way in`() = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.replace("{artist: Campfire Tests}\n", "{artist: Campfire Tests}\n$PAD_GROOVE").encodeToByteArray()),
+    fun `a part’s sheet offers its times but no style, its head’s style chip being the way in`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.replace("{artist: Campfire Tests}\n", "{artist: Campfire Tests}\n$PAD_STYLE").encodeToByteArray()),
     ) {
         openSong()
         openEditBacking()
@@ -188,7 +188,7 @@ internal class EditorBackingSungTest {
         onAllNodes(sungOverIntro).onLast().performTouchInput { click() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_section_times)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
-        assertTrue(onAllNodes(hasText(string(Res.string.backing_bars_groove)) and inSheet).fetchSemanticsNodes().isEmpty(), "The part's sheet offered a groove.")
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_bars_style)) and inSheet).fetchSemanticsNodes().isEmpty(), "The part's sheet offered a style.")
     }
 
     /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */
@@ -235,7 +235,7 @@ internal class EditorBackingSungTest {
         const val INTRO = "Intro"
         const val OPENING = "Opening"
         const val PAD = "Pad"
-        const val PAD_GROOVE = "{x_campfire_start_of_groove: label=\"$PAD\"}\n{x_campfire_track: pad: ~}\n{x_campfire_end_of_groove}\n"
+        const val PAD_STYLE = "{x_campfire_start_of_style: label=\"$PAD\"}\n{x_campfire_track: pad: ~}\n{x_campfire_end_of_style}\n"
         const val VERSES = 3
         val SONG = """
             {title: $TITLE}

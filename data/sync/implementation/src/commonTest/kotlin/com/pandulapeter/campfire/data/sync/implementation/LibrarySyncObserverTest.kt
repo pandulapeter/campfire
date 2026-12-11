@@ -21,9 +21,9 @@ class LibrarySyncObserverTest {
 
     private val songRepository = RecordingSongRepository()
     private val setlistRepository = RecordingSetlistRepository()
-    private val grooveRepository = RecordingGrooveRepository()
+    private val styleRepository = RecordingStyleRepository()
     private val imageRepository = RecordingImageRepository()
-    private val observer = LibrarySyncObserver(songRepository, setlistRepository, grooveRepository, imageRepository)
+    private val observer = LibrarySyncObserver(songRepository, setlistRepository, styleRepository, imageRepository)
 
     @Test
     fun `a refresh hands each repository the names of its own files`() = runTest {
@@ -31,13 +31,13 @@ class LibrarySyncObserverTest {
             setOf(
                 SyncKey(kind = LibraryCollections.SONGS, name = "a.cho"),
                 SyncKey(kind = LibraryCollections.SETLISTS, name = "b.setlist.json"),
-                SyncKey(kind = LibraryCollections.GROOVES, name = "c.groove"),
+                SyncKey(kind = LibraryCollections.STYLES, name = "c.style"),
             ),
         )
 
         assertEquals(listOf("a.cho"), songRepository.refreshed)
         assertEquals(listOf("b.setlist.json"), setlistRepository.refreshed)
-        assertEquals(listOf("c.groove"), grooveRepository.refreshed)
+        assertEquals(listOf("c.style"), styleRepository.refreshed)
         assertEquals(0, imageRepository.changeCount)
     }
 
@@ -55,7 +55,7 @@ class LibrarySyncObserverTest {
 
         assertEquals(1, songRepository.rescanCount)
         assertEquals(1, setlistRepository.rescanCount)
-        assertEquals(1, grooveRepository.rescanCount)
+        assertEquals(1, styleRepository.rescanCount)
         assertEquals(1, imageRepository.changeCount)
     }
 
@@ -63,7 +63,7 @@ class LibrarySyncObserverTest {
     fun `the first read is waited for only while the songs are still loading`() = runTest {
         var loads = 0
         val loading = MutableStateFlow<DataState<List<Song>>>(DataState.Loading(emptyList()))
-        LibrarySyncObserver(RecordingSongRepository(songs = loading, onLoadIfNeeded = { loads++ }), setlistRepository, grooveRepository, imageRepository)
+        LibrarySyncObserver(RecordingSongRepository(songs = loading, onLoadIfNeeded = { loads++ }), setlistRepository, styleRepository, imageRepository)
             .awaitFirstRead()
         observer.awaitFirstRead()
 

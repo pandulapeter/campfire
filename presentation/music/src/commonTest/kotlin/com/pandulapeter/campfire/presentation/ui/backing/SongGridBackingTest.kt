@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
-import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import kotlin.test.Test
@@ -41,32 +41,32 @@ class SongGridBackingTest {
     }
 
     @Test
-    fun `each grid plays its own groove - else the song’s - else the automatic one`() {
+    fun `each grid plays its own style - else the song’s - else the automatic one`() {
         val song = text(
-            "{title: Song}", "{x_campfire_groove: folk}", "",
+            "{title: Song}", "{x_campfire_style: folk}", "",
             "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
-            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: folk}", "| C . . . |", "{end_of_grid}",
+            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_style: folk}", "| C . . . |", "{end_of_grid}",
         )
-        val grooves = backingOf(song)!!.grooves
-        assertEquals(SongGridGroove(name = "Folk", isOwn = false, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), grooves[0])
-        assertEquals(SongGridGroove(name = "Folk", isOwn = true, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), grooves[1])
+        val styles = backingOf(song)!!.styles
+        assertEquals(SongGridStyle(name = "Folk", isOwn = false, style = folk.normalized(), origin = StyleOrigin.BuiltIn("folk")), styles[0])
+        assertEquals(SongGridStyle(name = "Folk", isOwn = true, style = folk.normalized(), origin = StyleOrigin.BuiltIn("folk")), styles[1])
         val plain = backingOf(text("{title: Song}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}"))!!
-        assertEquals(SongGridGroove(name = null, isOwn = false, style = null, origin = null), plain.grooves[0])
+        assertEquals(SongGridStyle(name = null, isOwn = false, style = null, origin = null), plain.styles[0])
     }
 
     @Test
     fun `a built in is named by its id until the built ins are read`() {
-        val song = text("{title: Song}", "", "{start_of_grid}", "{x_campfire_groove: folk}", "| G . . . |", "{end_of_grid}")
-        assertEquals("folk", backingOf(song, builtIns = null)!!.grooves[0]?.name)
+        val song = text("{title: Song}", "", "{start_of_grid}", "{x_campfire_style: folk}", "| G . . . |", "{end_of_grid}")
+        assertEquals("folk", backingOf(song, builtIns = null)!!.styles[0]?.name)
     }
 
     @Test
-    fun `what a song plays is built once and resolves its grooves anew as the built ins are read`() {
+    fun `what a song plays is built once and resolves its styles anew as the built ins are read`() {
         val text = text(
-            "{title: Song}", "{x_campfire_groove: folk}", "",
-            "{x_campfire_start_of_groove: label=\"Own\"}", "{x_campfire_track: kick: x}", "{x_campfire_end_of_groove}", "",
+            "{title: Song}", "{x_campfire_style: folk}", "",
+            "{x_campfire_start_of_style: label=\"Own\"}", "{x_campfire_track: kick: x}", "{x_campfire_end_of_style}", "",
             "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
-            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_groove: Own}", "| C . . . |", "{end_of_grid}", "",
+            "{start_of_grid: label=\"Chorus\"}", "{x_campfire_style: Own}", "| C . . . |", "{end_of_grid}", "",
             "{start_of_verse}", "{x_campfire_over: Verse}", "[G]Words", "{end_of_verse}",
         )
         val plays = songBackingPlaysOf(ChordProParser.parse(text), text)!!
@@ -74,8 +74,8 @@ class SongGridBackingTest {
             val backing = songGridBackingOf(plays, read)
             assertEquals(backingOf(text, read)?.copy(sungLines = backing.sungLines), backing, read.toString())
         }
-        assertEquals("Own", songGridBackingOf(plays, builtIns).grooves[1]?.name)
-        assertEquals("folk", songGridBackingOf(plays, builtIns = null).grooves[0]?.name)
+        assertEquals("Own", songGridBackingOf(plays, builtIns).styles[1]?.name)
+        assertEquals("folk", songGridBackingOf(plays, builtIns = null).styles[0]?.name)
     }
 
     @Test
@@ -108,11 +108,11 @@ class SongGridBackingTest {
     @Test
     fun `a sung section plays its grid at its place and lights only there`() {
         val song = text(
-            "{title: Song}", "{x_campfire_groove: folk}", "",
+            "{title: Song}", "{x_campfire_style: folk}", "",
             "{start_of_grid: label=\"Intro\"}", "{x_campfire_hidden}", "| G . . . | D . . . |", "{end_of_grid}", "",
             "{start_of_grid: Outro}", "| C . . . |", "{end_of_grid}", "",
             "{x_campfire_over: Intro}", "[G]One", "",
-            "{x_campfire_over: label=\"Intro\"}", "{x_campfire_groove: folk}", "[G]Two",
+            "{x_campfire_over: label=\"Intro\"}", "{x_campfire_style: folk}", "[G]Two",
         )
         val backing = backingOf(song)!!
         assertEquals(SongHeardBar(environment = 1, line = 0, bar = 0), backing.heardAt(0))
@@ -123,8 +123,8 @@ class SongGridBackingTest {
         assertEquals(1, backing.firstBarOfSung(0))
         assertEquals(3, backing.firstBarOfSung(1))
         assertEquals(null, backing.firstBarOfSung(2))
-        assertEquals(SongGridGroove(name = "Folk", isOwn = false, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), backing.grooveOfSung(0))
-        assertEquals(SongGridGroove(name = "Folk", isOwn = true, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), backing.grooveOfSung(1))
+        assertEquals(SongGridStyle(name = "Folk", isOwn = false, style = folk.normalized(), origin = StyleOrigin.BuiltIn("folk")), backing.styleOfSung(0))
+        assertEquals(SongGridStyle(name = "Folk", isOwn = true, style = folk.normalized(), origin = StyleOrigin.BuiltIn("folk")), backing.styleOfSung(1))
     }
 
     @Test

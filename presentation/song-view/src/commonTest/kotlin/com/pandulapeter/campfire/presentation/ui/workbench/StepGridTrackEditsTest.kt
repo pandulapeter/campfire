@@ -183,9 +183,9 @@ class StepGridTrackEditsTest {
     /** A style of [tracks] in [time], each a track's value, or a fill's after `fill `. */
     private fun styleOf(vararg tracks: String, time: String = "4/4") = ChordProBacking.stylesIn(
         (
-            listOf("{x_campfire_start_of_groove: label=\"Test\" time=\"$time\"}") +
+            listOf("{x_campfire_start_of_style: label=\"Test\" time=\"$time\"}") +
                 tracks.map { if (it.startsWith("fill ")) "{x_campfire_fill: ${it.removePrefix("fill ")}}" else "{x_campfire_track: $it}" } +
-                "{x_campfire_end_of_groove}"
+                "{x_campfire_end_of_style}"
             ).joinToString("\n"),
     ).single()
 

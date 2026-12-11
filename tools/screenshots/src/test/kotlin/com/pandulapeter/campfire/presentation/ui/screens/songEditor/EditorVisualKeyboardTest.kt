@@ -48,7 +48,7 @@ internal class EditorVisualKeyboardTest {
     ) {
         openVisual()
         val keyboardTop = TestWindow.PHONE.height.value - KEYBOARD_HEIGHT.value
-        // The groove and tempo over the song can reach past the window on a phone: the song's end is brought up to its bottom.
+        // The style and tempo over the song can reach past the window on a phone: the song's end is brought up to its bottom.
         onAllNodes(hasContentDescription(lineOf(LINES))).onFirst().performScrollTo()
         waitForIdle()
         // The lowest line drawn whole in the window, under where the keyboard will reach.

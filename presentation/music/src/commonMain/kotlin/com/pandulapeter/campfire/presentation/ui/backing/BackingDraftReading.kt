@@ -41,11 +41,11 @@ class BackingDraftReading(val text: String) {
     /** The style [text] defines and names, normalized as it is read; null where it plays a built-in by id or none. */
     val style: BackingStyle? by lazy { ChordProBacking.styleNameOf(song)?.let { ChordProBacking.styleIn(text, it) } }
 
-    /** The groove each grid section names in its groove line, by its environment; null for one playing the song's. */
-    val sectionGrooves: List<String?> by lazy { ChordProGridSections.groovesOf(text) }
+    /** The style each grid section names in its style line, by its environment; null for one playing the song's. */
+    val sectionStyles: List<String?> by lazy { ChordProGridSections.stylesOf(text) }
 
-    /** The groove each lyric section sung over a grid names in its own groove line, each once. */
-    val sungGrooves: List<String> by lazy { ChordProSungSections.groovesOf(text) }
+    /** The style each lyric section sung over a grid names in its own style line, each once. */
+    val sungStyles: List<String> by lazy { ChordProSungSections.stylesOf(text) }
 
     /** The lyric sections of [text] in the order they are sung, each with the grid it is sung over ([ChordProSungSections.sectionsOf]). */
     val lyricSections: List<LyricSection> by lazy { ChordProSungSections.sectionsOf(text) }
@@ -56,35 +56,35 @@ class BackingDraftReading(val text: String) {
     /** The grids some lyric sections with no backing match first ([ChordProSungSuggestions.suggestionsOf]). */
     val sungSuggestions: List<SungSuggestion> by lazy { ChordProSungSuggestions.suggestionsOf(text) }
 
-    /** Every groove a section names, a grid's or a sung one's: the grooves the sections play besides the song's. */
-    val playedSectionGrooves: Set<String> by lazy { sectionGrooves.filterNotNull().toSet() + sungGrooves }
+    /** Every style a section names, a grid's or a sung one's: the styles the sections play besides the song's. */
+    val playedSectionStyles: Set<String> by lazy { sectionStyles.filterNotNull().toSet() + sungStyles }
 
     /**
-     * Every groove the text references anywhere ([ChordProBacking.grooveReferencesIn]): the song's, the sections', and a
-     * later version's directives'. A groove none of them names is one nothing plays, which may be taken out.
+     * Every style the text references anywhere ([ChordProBacking.styleReferencesIn]): the song's, the sections', and a
+     * later version's directives'. A style none of them names is one nothing plays, which may be taken out.
      */
-    val referencedGrooves: Set<String> by lazy { ChordProBacking.grooveReferencesIn(text) }
+    val referencedStyles: Set<String> by lazy { ChordProBacking.styleReferencesIn(text) }
 
     /**
-     * Every groove of the chart a step grid can edit, each a style [text] defines, by name: the song's ([style]) first,
+     * Every style of the chart a step grid can edit, each a style [text] defines, by name: the song's ([style]) first,
      * then the sections' own in the order the chart first names them. A section naming a built-in by its id alone, or
      * nothing [text] defines, has none here, and plays as `backingLoopOf` resolves it.
      */
-    val grooves: List<BackingStyle> by lazy {
-        val own = playedSectionGrooves.mapNotNull { ChordProBacking.styleIn(text, it)?.normalized() }
+    val styles: List<BackingStyle> by lazy {
+        val own = playedSectionStyles.mapNotNull { ChordProBacking.styleIn(text, it)?.normalized() }
         (listOfNotNull(style) + own).distinctBy { it.name }
     }
 
     /**
-     * Every groove [text] defines, played or not: [grooves], then the blocks nothing plays, which a song's file keeps until
+     * Every style [text] defines, played or not: [styles], then the blocks nothing plays, which a song's file keeps until
      * one is removed, in the order they are written.
      */
-    val heldGrooves: List<BackingStyle> by lazy {
-        (grooves + ChordProBacking.stylesIn(text).map { it.normalized() }).distinctBy { it.name }
+    val heldStyles: List<BackingStyle> by lazy {
+        (styles + ChordProBacking.stylesIn(text).map { it.normalized() }).distinctBy { it.name }
     }
 
-    /** The groove named [name] ([heldGrooves]), or the song's where [name] is null or names none of them. */
-    fun grooveNamed(name: String?): BackingStyle? = name?.let { heldGrooves.firstOrNull { groove -> groove.name == it } } ?: style
+    /** The style named [name] ([heldStyles]), or the song's where [name] is null or names none of them. */
+    fun styleNamed(name: String?): BackingStyle? = name?.let { heldStyles.firstOrNull { held -> held.name == it } } ?: style
 
     /**
      * The tempo the grid plays at, as `backingLoopOf` reads it, the header's in a song with no grid yet (what a grid

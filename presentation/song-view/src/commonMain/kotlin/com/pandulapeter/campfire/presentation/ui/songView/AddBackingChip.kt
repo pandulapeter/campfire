@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * Add backing, on the head of a part of the song editor's Visual pane that holds chords and plays nothing, where the
- * play and groove chips of a part played over bars stand: a plus and its words in the groove chip's outlined round chip,
+ * play and style chips of a part played over bars stand: a plus and its words in the style chip's outlined round chip,
  * no taller than the line, read as "Add backing to Verse 1" ([title], the part's).
  */
 @Composable
@@ -36,7 +36,7 @@ internal fun AddBackingChip(
     title: String,
     style: TextStyle,
     onClick: () -> Unit,
-) = GrooveChipSurface(
+) = StyleChipSurface(
     modifier = modifier,
     description = textResource(Res.string.backing_add_to, title),
     clickLabel = null,

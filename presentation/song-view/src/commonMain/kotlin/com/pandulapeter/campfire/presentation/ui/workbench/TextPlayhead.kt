@@ -33,20 +33,20 @@ internal class TextPlayhead(
     private val ranges: State<TextHeardRanges?>,
     private val heardStep: State<HeardStep?>,
     private val loop: State<BackingLoop?>,
-    private val songGroove: String?,
+    private val songStyle: String?,
 ) {
 
     /**
      * What to light over the field of the Text view's [area] showing [shown]: nothing while nothing is heard, and nothing
      * while the field holds text other than its area of the draft the ranges were read from (typing not yet rested, or its
      * ranges still being read), rather than a wrong place. A track's step is lit only while the loop plays the song's own
-     * style, whose lines the steps are, never in a bar playing a section's groove.
+     * style, whose lines the steps are, never in a bar playing a section's style.
      */
     fun highlightsIn(area: BackingDraftAreas.Area, shown: CharSequence): HeardHighlights? {
         val step = heardStep.value ?: return null
         val read = ranges.value?.takeIf { it.areas.textOf(area).contentEquals(shown) } ?: return null
-        val heard = loop.value?.grooveAt(step.loopBar)
-        val lightsTracks = heard?.kind == BackingStyleKind.CUSTOM && heard.name == songGroove
+        val heard = loop.value?.styleAt(step.loopBar)
+        val lightsTracks = heard?.kind == BackingStyleKind.CUSTOM && heard.name == songStyle
         return heardHighlightsIn(read.areas, area, heardHighlightsOf(read, step, lightsTracks = lightsTracks))
     }
 }
@@ -66,6 +66,6 @@ internal fun rememberTextPlayhead(settled: BackingDraftReading, player: BackingP
     val ranges = produceState<TextHeardRanges?>(initialValue = null, settled, steps) {
         value = withContext(Dispatchers.Default) { TextHeardRanges.of(settled.text, settled.song, steps, settled.style) }
     }
-    val songGroove = settled.style?.name
-    return remember(ranges, heardStep, loop, songGroove) { TextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop, songGroove = songGroove) }
+    val songStyle = settled.style?.name
+    return remember(ranges, heardStep, loop, songStyle) { TextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop, songStyle = songStyle) }
 }

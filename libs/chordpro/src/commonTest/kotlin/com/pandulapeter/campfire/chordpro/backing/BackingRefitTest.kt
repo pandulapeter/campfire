@@ -60,7 +60,7 @@ class BackingRefitTest {
     @Test
     fun `a refitted style written reads back in its new meter`() {
         val refitted = style(track("kick", listOf(hit, Rest, hit, Rest))).refitted(beats = 3, unit = 4)
-        val text = ChordProBacking.withStyle("{x_campfire_groove: A}\n", refitted)
+        val text = ChordProBacking.withStyle("{x_campfire_style: A}\n", refitted)
         assertEquals(refitted.normalized(), ChordProBacking.styleIn(text, "A"))
     }
 }

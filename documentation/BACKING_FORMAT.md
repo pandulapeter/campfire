@@ -15,60 +15,60 @@ the first released. Its files are frozen as test fixtures (`libs/chordpro/src/co
 later version must read and write back unchanged.
 
 ```
-{x_campfire_groove: Driving rock}
-{x_campfire_start_of_groove: label="Driving rock" time="4/4" swing="0.6"}
+{x_campfire_style: Driving rock}
+{x_campfire_start_of_style: label="Driving rock" time="4/4" swing="0.6"}
 {x_campfire_track: kick:          x . . . x . x .}
 {x_campfire_track: bass:          R . . R 5 . R . ; octave="-1"}
 {x_campfire_track: rhythm guitar: . . X . . . X . | . . X . X - X .}
 {x_campfire_fill: kick:           x x X X x x X X}
 {x_campfire_track: pad:           ~}
-{x_campfire_end_of_groove}
+{x_campfire_end_of_style}
 
 {start_of_grid: Chorus}
-{x_campfire_groove: funk}
+{x_campfire_style: funk}
 {x_campfire_hidden}
 | G . . . | C . . . |
 {end_of_grid}
 
 {start_of_verse}
 {x_campfire_over: label="Chorus" times="2"}
-{x_campfire_groove: folk}
+{x_campfire_style: folk}
 [G]Words
 {end_of_verse}
 ```
 
 ## Directives
 
-Directive and attribute names are read in any case (`{X_Campfire_Groove: folk}`, `LABEL="Intro"`), and, as ChordPro
-allows, a directive's value may follow its name after whitespace instead of a colon (`{x_campfire_groove folk}`).
+Directive and attribute names are read in any case (`{X_Campfire_Style: folk}`, `LABEL="Intro"`), and, as ChordPro
+allows, a directive's value may follow its name after whitespace instead of a colon (`{x_campfire_style folk}`).
 Writers write them in lower case, with the colon.
 
-### `{x_campfire_groove: <name>}`
+### `{x_campfire_style: <name>}`
 
-Names a groove to play: a groove of the file's own by its name, or a built-in by its id
-(`{x_campfire_groove: boom-chuck}`). Whose groove it names depends on where the line stands:
+Names a style to play: a style of the file's own by its name, or a built-in by its id
+(`{x_campfire_style: boom-chuck}`). Whose style it names depends on where the line stands:
 
 - **A section's**, inside the section's block: a grid's (`{start_of_grid}` … `{end_of_grid}`) or a lyric section's
   (`{start_of_verse}` … `{end_of_verse}`, or a paragraph's lines), on any line of it, between bars too. A section with
-  no block of its own (a paragraph) carries its groove line after the `{x_campfire_over}` heading it, any lines between
-  them, or among its lines: while an over line heads the next section, a groove line read before that section opens is
+  no block of its own (a paragraph) carries its style line after the `{x_campfire_over}` heading it, any lines between
+  them, or among its lines: while an over line heads the next section, a style line read before that section opens is
   that section's too. One after an over line that heads no section names nothing.
-  The section plays it instead of the song's groove (a grid's), or of its grid's (a lyric section's).
-- **The song's** anywhere else: in the header, or between sections. A section with no groove line plays the song's
-  groove.
+  The section plays it instead of the song's style (a grid's), or of its grid's (a lyric section's).
+- **The song's** anywhere else: in the header, or between sections. A section with no style line plays the song's
+  style.
 
 The first line naming something counts, for the song and for each section; a line naming nothing is passed over. A
-groove line is never drawn and never cuts a section, and it is no bar of a grid. A lyric section's groove line is no
-directive for binding by label: a section writing only a groove line is still sung over the hidden grid its label
+style line is never drawn and never cuts a section, and it is no bar of a grid. A lyric section's style line is no
+directive for binding by label: a section writing only a style line is still sung over the hidden grid its label
 names. A line inside an environment Campfire plays nothing of (`{start_of_abc}`, `{start_of_tab}`) is a later version's:
-it names that groove as in use (see "Where custom data goes"). There is no `{meta: …}` form.
+it names that style as in use (see "Where custom data goes"). There is no `{meta: …}` form.
 
-### `{x_campfire_start_of_groove: <attributes>}` … `{x_campfire_end_of_groove}`
+### `{x_campfire_start_of_style: <attributes>}` … `{x_campfire_end_of_style}`
 
-A groove block: every `{x_campfire_track}` and `{x_campfire_fill}` line between its start line and its end line,
+A style block: every `{x_campfire_track}` and `{x_campfire_fill}` line between its start line and its end line,
 wherever it stands, is one of its tracks or fills. Every other directive line between them whose name starts with
 `x_campfire_` (in any case, a selector suffix included: `{x_campfire_accent-guitar: …}`), but a
-`{x_campfire_groove}`, `{x_campfire_over}`, or `{x_campfire_hidden}` line, which are read by where they stand, and
+`{x_campfire_style}`, `{x_campfire_over}`, or `{x_campfire_hidden}` line, which are read by where they stand, and
 every `#` line belong to the block too, unless they stand inside an environment handed to another program
 (`{start_of_abc}`, `{start_of_ly}`, `{start_of_svg}`, `{start_of_textblock}`), whose text they are. They are a
 later version's, kept as written (a line continued by a backslash whole) and carried with the block wherever it is
@@ -80,17 +80,17 @@ its track and fill lines alone; an end line with no block open means nothing. Wr
 
 | Attribute | Value | Default |
 |---|---|---|
-| `label` | The groove's name, which a `{x_campfire_groove}` line names it by. | none |
+| `label` | The style's name, which a `{x_campfire_style}` line names it by. | none |
 | `time` | The meter the tracks are written for, as `{time}` writes one: `time="6/8"`. | `4/4` |
 | `swing` | How far the off-beats are moved later (see **Swing** below), as a share of a triplet's delay: a decimal from 0 to 1, read to hundredths (`swing="0.35"`); written only where it is not 0. | `0` |
-| `requires` | The features a reader must know to play the groove, comma-separated (`requires="tuplets"`). | none |
+| `requires` | The features a reader must know to play the style, comma-separated (`requires="tuplets"`). | none |
 
 A value is quoted (either quote) or bare up to the next whitespace. A writer quotes every value it writes itself, and
 keeps an attribute it did not write as it was written (a bare `requires=tuplets` stays bare). A value that is neither
-all quoted attributes nor holds a `label` is the name itself: `{x_campfire_start_of_groove: Driving rock}`. A value that is no
+all quoted attributes nor holds a `label` is the name itself: `{x_campfire_start_of_style: Driving rock}`. A value that is no
 meter is 4/4, and a `swing` that is no such decimal is 0.
 
-**The groove's step** is the finest cell its tracks are drawn on. A beat here is one of the notes the `time`
+**The style's step** is the finest cell its tracks are drawn on. A beat here is one of the notes the `time`
 counts (a quarter in 4/4, an eighth in 6/8). The candidates are the bars cut into quarter notes (only where the
 `time`'s note is a quarter or longer, and only where some counted track has a bar of exactly that many steps), eighth
 notes, eighth-note triplets, and sixteenth notes, each only where it gives a bar a whole number of steps (in 6/8:
@@ -102,16 +102,16 @@ coarser where several tie.
 **Swing** moves the off-beats of the subdivision swung later: counted from the bar's start, the first of every two
 such subdivisions is lengthened by `swing` of a third of one and the second shortened by as much, every sound's start
 and end inside them moving in proportion (`swing="1"` puts the off-beat where a triplet's last note falls; an
-on-beat never moves). Where a beat holds an odd number of the groove's steps (triplets) nothing swings. Otherwise the
-subdivision swung starts as the groove's step and is doubled while a beat still holds an even number of the doubled
+on-beat never moves). Where a beat holds an odd number of the style's steps (triplets) nothing swings. Otherwise the
+subdivision swung starts as the style's step and is doubled while a beat still holds an even number of the doubled
 one and no step struck (any step that sounds: a hit, a note, a chord, a stroke, a held chord's start) by the
-groove's own tracks of an instrument the reader plays falls exactly on an off-beat of the current one; so it is never
+style's own tracks of an instrument the reader plays falls exactly on an off-beat of the current one; so it is never
 longer than half a beat, and sixteenths with every note on an eighth swing their eighths. Fills, and tracks of an
 instrument the reader does not play, never decide it, and are swung by it as every other track.
 
 ### `{x_campfire_track: [<name words> ]<instrument>: <steps>[ ; <attributes>]}`
 
-One track of the groove: a header ending in a colon, then its steps, then, after a `;`, the track's own attributes.
+One track of the style: a header ending in a colon, then its steps, then, after a `;`, the track's own attributes.
 
 - **The instrument** is the header's last word, one word, any case: `kick`, `snare`, `hat`, `openhat`, `rim`, `clap`,
   `lowtom`, `midtom`, `hightom`, `crash`, `ride`, `shaker`, `tambourine`, `cowbell` (drums), `bass`, `guitar`, `ukulele`,
@@ -122,8 +122,8 @@ One track of the groove: a header ending in a colon, then its steps, then, after
   count is its subdivision: eight steps in 4/4 are eighths. A `|` inside a group's parentheses does not split bars. The
   word `strum` alone, in any case, is the grid's own strum row.
 - **The attributes** after the `;` are the track's own settings in `key="value"` form (`; octave="-1" volume="0.8"`).
-  Version 1 reads none of them and keeps them verbatim, through a step edit too; they are never steps. A groove holding
-  one is never written as the id of a built-in groove equal to it, which would drop them.
+  Version 1 reads none of them and keeps them verbatim, through a step edit too; they are never steps. A style holding
+  one is never written as the id of a built-in style equal to it, which would drop them.
 - A value opening with `#` is a track put aside, and one with no colon, or with no header before its colon (`: x .`),
   is none.
 - A header ending in the word `fill` is no fill: `{x_campfire_track: kick fill: …}` is a track named `kick` of the
@@ -149,7 +149,7 @@ the one heard just before: the pattern's previous bar, the last bar of the secti
 first bar, and the last bar heard at the first, the backing playing round; the first time through, and wherever
 playing starts, nothing sounded before, so such holds are silent there over the same chord. Nothing is carried,
 and the opening `-` are rests, after a bar ending on a rest, from or into a bar the track does not play (a fill
-plays instead of it, or the section plays another groove; a fill carries nothing in or out either), between two
+plays instead of it, or the section plays another style; a fill carries nothing in or out either), between two
 bars of another meter or tempo, and on a drum, whose hit lasts its own sound. A run of opening `-` through a
 whole bar carries the sound on into the next bar the same way. Lengths are the ones swing gives the steps (see
 **Swing**), and a bar played shorter than its pattern (the first beats of a bar, cut) ends where it is cut. A
@@ -172,7 +172,7 @@ reader chooses the octave the root is played in for each instrument. A step play
   sixth on a chord with a minor third and no major third, else the major sixth. So on C `2` `4` `6` play D, F, and A;
   on Am B, D, and F; on G7 A, C, and E; on Bdim C, E, and G; on Csus4 D, F, and A; on C9 its ninth, D.
 
-A step never consults the song's key: a groove plays the same notes on the same chord in every song. A bass's first
+A step never consults the song's key: a style plays the same notes on the same chord in every song. A bass's first
 note on a chord change is that chord's root, whatever its step names.
 
 A step token is one of these heads, optionally followed by **modifiers**, each opening with one of `'` `^` `!` `?` `@`
@@ -180,12 +180,12 @@ A step token is one of these heads, optionally followed by **modifiers**, each o
 one step whatever stands inside it (room for a tuplet): version 1 plays it as a rest and keeps it. Any other token is a
 step version 1 cannot read: it plays as a rest and is kept as written. Campfire's step grid cannot edit a track holding
 a modifier, a group, or an unknown token, the strum row, a track of an instrument it does not play, one whose bars do
-not divide into the grid's steps, or any track of a groove that `requires` a feature it does not know; such a track is
+not divide into the grid's steps, or any track of a style that `requires` a feature it does not know; such a track is
 played and written back as it is. A track's attributes do not keep it from being edited.
 
 ### `{x_campfire_fill: [<name words> ]<instrument>: <steps>[ ; <attributes>]}`
 
-A fill of the groove, written as a track is: its header is the header of the track it fills in for
+A fill of the style, written as a track is: its header is the header of the track it fills in for
 (`{x_campfire_fill: kick: x x X X}`, `{x_campfire_fill: rhythm guitar: . . X X}`), then its steps and attributes. Its
 first bar plays in place of that track's bar in a section's last bar; a fill of a header no track has plays alone there.
 
@@ -213,7 +213,7 @@ it at the section's place.
 
 A value that is not attributes is the label: `{x_campfire_over: Intro}`, which is how a writer writes one that holds only
 a plain label. A value of attributes holding no `label` names nothing. A section's first readable one counts, and one in
-a section holding grid lines is passed over. The groove the section plays is its own `{x_campfire_groove}` line, which
+a section holding grid lines is passed over. The style the section plays is its own `{x_campfire_style}` line, which
 writers write directly after this one.
 
 **`none`** as the label (any case, trimmed: `{x_campfire_over: none}`, `label="none"`) sings the section over nothing: it
@@ -238,19 +238,19 @@ sides: they light while heard, and play nothing. Two leniencies keep a part writ
   the play heard before the section, where that play's last changes, all in its last bar, are their names in order;
   otherwise nowhere.
 
-## How a groove name resolves
+## How a style name resolves
 
-A play's groove is named, in this order, by a lyric section's own groove line, the groove line of the grid it is sung
-over (or of the grid at its own place), and the song's (see `{x_campfire_groove}`). A name is compared trimmed,
+A play's style is named, in this order, by a lyric section's own style line, the style line of the grid it is sung
+over (or of the grid at its own place), and the song's (see `{x_campfire_style}`). A name is compared trimmed,
 without `[` `]`, and, where it holds both quote kinds, without its double quotes. It names:
 
-1. `none` (any case, spaces, hyphens, and underscores ignored): no groove; the play's bars pass in silence; else
-2. the file's own groove of that name, the first one where several share it; else
-3. a built-in groove of that id.
+1. `none` (any case, spaces, hyphens, and underscores ignored): no style; the play's bars pass in silence; else
+2. the file's own style of that name, the first one where several share it; else
+3. a built-in style of that id.
 
-A name that finds none of these, or a groove written for another meter than the play's grid, or one that `requires`
+A name that finds none of these, or a style written for another meter than the play's grid, or one that `requires`
 a feature the reader does not know, is passed over for the next name in that order; where none is left, the
-automatic groove of the meter plays. A built-in groove never changes once released: an improved one ships under a
+automatic style of the meter plays. A built-in style never changes once released: an improved one ships under a
 new id, and none is ever called `none`.
 
 ## Reserved characters and words
@@ -259,43 +259,43 @@ new id, and none is ever called `none`.
   `!` `?` `@` `>` open a modifier. None of them is ever a step's head.
 - `#` at the start of a track's value puts the track aside. `{` and `}` belong to the directive, never to a value.
 - An instrument is one word.
-- A selector (`{x_campfire_track-guitar: …}`, `{x_campfire_groove-piano: …}`) is inert: such a line is not part of the
+- A selector (`{x_campfire_track-guitar: …}`, `{x_campfire_style-piano: …}`) is inert: such a line is not part of the
   format, and neither is a `#` comment line holding a directive.
-- `none` (any case, spaces, hyphens, and underscores ignored) is never a grid's name nor a groove's:
-  `{x_campfire_over: none}` means no grid, `{x_campfire_groove: none}` no groove. Writers never label a grid, a
-  section, or a groove so.
+- `none` (any case, spaces, hyphens, and underscores ignored) is never a grid's name nor a style's:
+  `{x_campfire_over: none}` means no grid, `{x_campfire_style: none}` no style. Writers never label a grid, a
+  section, or a style so.
 
 ## Where custom data goes
 
 Always in an `x_campfire_*` directive of its own inside the block it belongs to, never as an attribute on a standard
 directive's line: ChordPro drops a section's label where its start line holds an attribute it does not know, and a
-standard line is left as its author wrote it. A writer never rewrites a `{start_of_…}` line for a groove or for hiding.
+standard line is left as its author wrote it. A writer never rewrites a `{start_of_…}` line for a style or for hiding.
 
-Every `{x_campfire_groove}` line, wherever it stands (inside an `abc` or a `tab` block too), names its groove as in use,
-and nothing else does: renaming the groove rewrites every such line, and removing it removes them.
+Every `{x_campfire_style}` line, wherever it stands (inside an `abc` or a `tab` block too), names its style as in use,
+and nothing else does: renaming the style rewrites every such line, and removing it removes them.
 
 ## Files
 
-- A song (`*.cho`) may hold any number of grooves, wherever they stand; its groove lines name the ones it plays. In a
-  file of several songs (`{new_song}`) a writer keeps each groove in the song whose lines name it, so that splitting the
-  file keeps every song's grooves with it.
-- A groove of the library (`library/grooves/*.groove`) holds exactly one groove block: its start line, its track and
+- A song (`*.cho`) may hold any number of styles, wherever they stand; its style lines name the ones it plays. In a
+  file of several songs (`{new_song}`) a writer keeps each style in the song whose lines name it, so that splitting the
+  file keeps every song's styles with it.
+- A style of the library (`library/styles/*.style`) holds exactly one style block: its start line, its track and
   fill lines, any other line a later version writes inside it, and its end line.
 
 ## Rules for writers
 
 - **Never drop or reorder what you cannot read.** An unknown attribute, step token, instrument, track attribute, or
-  directive is kept as written, through every edit, copy, meter change, and rename. A directive inside a groove block
+  directive is kept as written, through every edit, copy, meter change, and rename. A directive inside a style block
   travels with the block. Only the lines an edit changes are rewritten.
-- **A change must degrade to "plays less".** A reader that does not know a new feature plays the groove with fewer
+- **A change must degrade to "plays less".** A reader that does not know a new feature plays the style with fewer
   sounds, never wrong ones. A change that cannot degrade so names a `requires` feature, which makes an older reader keep
-  the groove exactly as written, read only, and pass its name over as one that finds nothing (see "How a groove name
+  the style exactly as written, read only, and pass its name over as one that finds nothing (see "How a style name
   resolves"); or it takes a new directive name,
   which an older reader ignores.
-- **Write a groove line where its readers look for it**: the song's in the header, before any `{x_campfire_over}`
+- **Write a style line where its readers look for it**: the song's in the header, before any `{x_campfire_over}`
   there; a grid's as the first line after its start line; a lyric section's directly after its `{x_campfire_over}`,
   else as the first line inside its block;
-  `{x_campfire_hidden}` after the start line and the groove line. Write one groove line per section, and take it out
+  `{x_campfire_hidden}` after the start line and the style line. Write one style line per section, and take it out
   rather than leave one naming nothing.
 - **Write `{x_campfire_hidden}` with no value**, and take the line out to show the grid: any value hides it, `false`
   too.

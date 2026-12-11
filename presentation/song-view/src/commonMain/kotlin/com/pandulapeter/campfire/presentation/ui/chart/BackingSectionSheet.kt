@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePill
+import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,14 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.presentation.resources.backing_groove_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song_off
-import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
+import com.pandulapeter.campfire.presentation.resources.backing_songs_style
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
@@ -49,22 +49,22 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * What a section's head opens: its name (a kind, or Other, its own), whether the song shows it where that can be chosen,
- * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), the groove it plays (a pill naming
- * its [groove], or the song's, that opens the caller's groove picker, offering the grooves of its meter, which is why it
+ * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), the style it plays (a pill naming
+ * its [styleName], or the song's, that opens the caller's style picker, offering the styles of its meter, which is why it
  * comes after the time signature), how many times it plays (where its repeats are not written in its
  * bars, which it then says), Duplicate, Move up and Move down where the section can move, with
  * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
  * next beat, so the close button only closes it.
  *
- * @param groove The name of the groove it plays, or null where it plays the song's.
- * @param isSongGrooveHeard Whether the song's groove is what a section naming none plays: not where it is of another meter
+ * @param style The name of the style it plays, or null where it plays the song's.
+ * @param isSongStyleHeard Whether the song's style is what a section naming none plays: not where it is of another meter
  *   than the section's, which then plays the automatic one, as the pill says.
  * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
  * @param isShown Whether the song draws and plays it by itself (not [com.pandulapeter.campfire.chordpro.grid.GridSection.isHidden]),
  *   or null where that is not offered: the Backing screen's own draft, which is no song.
  * @param timing Its tempo and time signature, and which of them are its own, or null where they are not offered: a song's
  *   grid with the Backing tracks switched off.
- * @param onGrooveClicked Opens its groove picker, or null where no groove is offered (the Backing tracks switched off).
+ * @param onStyleClicked Opens its style picker, or null where no style is offered (the Backing tracks switched off).
  * @param onTempoChanged Sets its tempo, or takes its own away where that is null.
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
@@ -72,8 +72,8 @@ import org.jetbrains.compose.resources.painterResource
 fun BackingSectionSheet(
     title: String,
     label: String?,
-    groove: String?,
-    isSongGrooveHeard: Boolean,
+    styleName: String?,
+    isSongStyleHeard: Boolean,
     passes: Int?,
     isShown: Boolean?,
     timing: SectionTiming?,
@@ -81,7 +81,7 @@ fun BackingSectionSheet(
     canMoveDown: Boolean,
     canRemove: Boolean,
     onLabelChanged: (String?) -> Unit,
-    onGrooveClicked: (() -> Unit)?,
+    onStyleClicked: (() -> Unit)?,
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
     onTempoChanged: (bpm: Int?) -> Unit,
@@ -126,14 +126,14 @@ fun BackingSectionSheet(
         if (timing != null) {
             SectionTimingControls(timing = timing, onTempoChanged = onTempoChanged, onTimeSignatureChanged = onTimeSignatureChanged)
         }
-        if (onGrooveClicked != null) {
-            val grooveTitle = stringResource(Res.string.backing_groove)
-            SettingsSectionTitle(text = grooveTitle)
-            GroovePill(
+        if (onStyleClicked != null) {
+            val styleTitle = stringResource(Res.string.backing_style)
+            SettingsSectionTitle(text = styleTitle)
+            StylePill(
                 modifier = Modifier.padding(horizontal = 16.dp),
-                text = groove ?: stringResource(if (isSongGrooveHeard) Res.string.backing_songs_groove else Res.string.backing_groove_automatic),
-                onClickLabel = grooveTitle,
-                onClick = onGrooveClicked,
+                text = styleName ?: stringResource(if (isSongStyleHeard) Res.string.backing_songs_style else Res.string.backing_style_automatic),
+                onClickLabel = styleTitle,
+                onClick = onStyleClicked,
             )
         }
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_times))

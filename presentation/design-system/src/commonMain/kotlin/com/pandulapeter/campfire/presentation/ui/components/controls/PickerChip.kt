@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
  * steppers and the instrument pill, [PICKER_CHIP_HEIGHT] tall, its [text] in [style] and no chevron, as the instrument
  * pill has none: the filled pill naming a value is what says it is a choice. The text crossfades as it changes and the pill resizes with it, and a text too long for the row is cut short
  * rather than wrapped. [onClickLabel] is what a screen reader says a tap does. An [icon] before the text says what kind
- * of thing is chosen where the value alone would not (a groove's name), and is not spoken.
+ * of thing is chosen where the value alone would not (a style's name), and is not spoken.
  */
 @Composable
 fun PickerChip(

@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.backing.BackingEdit
-import com.pandulapeter.campfire.chordpro.backing.GrooveLines
+import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
  */
 internal object GridSectionHiding {
 
-    /** The line hiding a grid, written after its start line and its groove line. */
+    /** The line hiding a grid, written after its start line and its style line. */
     const val LINE = "{${ChordProVocabulary.HIDDEN}}"
 
     /** Whether [span] holds a line hiding it. */
@@ -32,7 +32,7 @@ internal object GridSectionHiding {
     fun hiddenStartsIn(text: String): Set<Int> = GridEnvironmentSpan.spansOf(text).filter(::isHidden).map { it.start }.toSet()
 
     /**
-     * [text] with the grid [span] hidden, a line written after its start line and the groove line directly following it,
+     * [text] with the grid [span] hidden, a line written after its start line and the style line directly following it,
      * or shown, every line hiding it taken out; unchanged where it already is.
      */
     fun withHidden(text: String, span: GridEnvironmentSpan, isHidden: Boolean): String {
@@ -40,8 +40,8 @@ internal object GridSectionHiding {
         val edit = BackingEdit()
         if (isHidden) {
             val afterStart = span.start + span.startLineCount
-            val groove = span.directives.firstOrNull { it.index == afterStart && GrooveLines.isGrooveLine(it) }
-            edit.insert(groove?.let { it.index + it.writtenLines.size } ?: afterStart, listOf(LINE))
+            val styleLine = span.directives.firstOrNull { it.index == afterStart && StyleLines.isStyleLine(it) }
+            edit.insert(styleLine?.let { it.index + it.writtenLines.size } ?: afterStart, listOf(LINE))
         } else {
             span.directives.filter(::isHidingLine).forEach { edit.replace(it, newLine = null) }
         }

@@ -32,8 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 
 /**
  * What a part's head plays and with what, as song details' headings show it ([GridBackingControls]): song details' play
- * button and the chip naming the groove the part plays, which opens the song's grooves for it. A hidden grid has the
- * play button alone ([isHidden]): it plays no groove at a place of its own, the parts played over it naming theirs. A
+ * button and the chip naming the style the part plays, which opens the song's styles for it. A hidden grid has the
+ * play button alone ([isHidden]): it plays no style at a place of its own, the parts played over it naming theirs. A
  * part that plays nothing ([place] null) and can be given backing has Add backing in their place ([onBackingAdded],
  * read with its [title]), which turns into them as the backing it writes lands.
  * Level with the pencil on the head's top line ([isOnOwnLine] false), or on a line of its own under the pill, starting

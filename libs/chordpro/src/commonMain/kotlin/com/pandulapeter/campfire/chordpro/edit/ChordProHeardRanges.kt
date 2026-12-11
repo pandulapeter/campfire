@@ -19,8 +19,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_FILL
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_END
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GROOVE_START
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
 
 /**
  * Where a text writes what a backing plays, for an editor to light what is heard behind its letters, every range one of
@@ -81,11 +81,11 @@ public class ChordProHeardRanges private constructor(
             for (line in ChordProLineScanner.read(text)) {
                 val directive = line.directive ?: continue
                 when (directive.name) {
-                    GROOVE_START -> {
+                    STYLE_START -> {
                         if (isInStyle) break
                         isInStyle = BackingNormalization.name(BackingStyleLines.read(directive.value).name) == name
                     }
-                    GROOVE_END -> if (isInStyle) break
+                    STYLE_END -> if (isInStyle) break
                     BACKING_TRACK, BACKING_FILL -> if (isInStyle) {
                         // The player numbers only the lines that read as a track, as the reader drops the rest.
                         if (BackingTrackLayout.of(directive.value.orEmpty()) != null) tracks += stepRangesOf(line, lineStarts)

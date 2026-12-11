@@ -35,19 +35,19 @@ class BackingDraftTextTest {
     private val pad = BackingStyle(name = "Pad", tracks = listOf(BackingTrack(name = null, instrument = "pad", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Sustain))))))
 
     @Test
-    fun `a groove only a later version’s groove line names is still in use`() {
+    fun `a style only a later version’s style line names is still in use`() {
         val text = listOf(
-            "{x_campfire_start_of_groove: label=\"Tune\"}",
+            "{x_campfire_start_of_style: label=\"Tune\"}",
             "{x_campfire_track: kick: x}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             "{start_of_abc}",
-            "{x_campfire_groove: Tune}",
+            "{x_campfire_style: Tune}",
             "X:1",
             "{end_of_abc}",
         ).joinToString("\n")
-        assertEquals(text, BackingDraftText.withoutUnusedGroove(text, "Tune"))
-        val withoutLine = text.replace("{x_campfire_groove: Tune}\n", "")
-        assertEquals("{start_of_abc}\nX:1\n{end_of_abc}", BackingDraftText.withoutUnusedGroove(withoutLine, "Tune"))
+        assertEquals(text, BackingDraftText.withoutUnusedStyle(text, "Tune"))
+        val withoutLine = text.replace("{x_campfire_style: Tune}\n", "")
+        assertEquals("{start_of_abc}\nX:1\n{end_of_abc}", BackingDraftText.withoutUnusedStyle(withoutLine, "Tune"))
     }
 
     @Test
@@ -97,19 +97,19 @@ class BackingDraftTextTest {
     }
 
     @Test
-    fun `a new groove is a style of no track in the grid’s meter and keeps the chart the tempo and the key`() = runTest {
+    fun `a new style is a style of no track in the grid’s meter and keeps the chart the tempo and the key`() = runTest {
         val grid = "| Am . . . | F . . . |"
         val waltz = BackingDraftText.withTimeSignature(BackingDraftText.of(bpm = 88, style = folk), TimeSignature(3, 4))
             .replace(BackingDraftText.STARTING_GRID, grid)
-        val text = BackingDraftText.withNewGroove(waltz, "New groove")
+        val text = BackingDraftText.withNewStyle(waltz, "New style")
         val style = BackingDraftText.styleOf(text)
-        assertEquals(BackingStyle(name = "New groove", tracks = emptyList(), beats = 3, unit = 4), style)
+        assertEquals(BackingStyle(name = "New style", tracks = emptyList(), beats = 3, unit = 4), style)
         assertEquals(listOf(style), ChordProBacking.stylesIn(text))
         assertEquals(88, BackingDraftText.tempoOf(text))
         assertEquals(TimeSignature(3, 4), BackingDraftText.timeSignatureOf(text))
         assertEquals(BackingDraftText.keyOf(waltz), BackingDraftText.keyOf(text))
         assertTrue(text.contains(grid))
-        assertEquals(text, BackingDraftText.withNewGroove(text, "New groove"))
+        assertEquals(text, BackingDraftText.withNewStyle(text, "New style"))
         // Silence, as written: a style of the grid's meter is never swapped for the automatic one, tracks or none.
         val loop = backingLoopOf(BackingSource(text), storedShapes = emptyMap(), referencePitch = 440)
         assertEquals(BackingStyleKind.CUSTOM, loop?.styleKind)
@@ -118,31 +118,31 @@ class BackingDraftTextTest {
     }
 
     @Test
-    fun `a new groove in place of a section’s groove is in that groove’s meter`() {
+    fun `a new style in place of a section’s style is in that style’s meter`() {
         val text = listOf(
             "{time: 4/4}",
-            "{x_campfire_start_of_groove: label=\"Three\" time=\"3/4\"}",
+            "{x_campfire_start_of_style: label=\"Three\" time=\"3/4\"}",
             "{x_campfire_track: pad: ~}",
-            "{x_campfire_end_of_groove}",
+            "{x_campfire_end_of_style}",
             "{start_of_grid}",
             "| C . . . |",
             "{end_of_grid}",
             "{time: 3/4}",
-            "{start_of_grid: label=\"Waltz\"}", "{x_campfire_groove: Three}",
+            "{start_of_grid: label=\"Waltz\"}", "{x_campfire_style: Three}",
             "| F . . |",
             "{end_of_grid}",
         ).joinToString("\n")
-        val written = BackingDraftText.withNewGroove(text, "New groove", groove = "Three")
-        assertEquals(listOf(BackingStyle(name = "New groove", tracks = emptyList(), beats = 3, unit = 4)), ChordProBacking.stylesIn(written))
+        val written = BackingDraftText.withNewStyle(text, "New style", styleName = "Three")
+        assertEquals(listOf(BackingStyle(name = "New style", tracks = emptyList(), beats = 3, unit = 4)), ChordProBacking.stylesIn(written))
     }
 
     @Test
-    fun `a track added to a new groove is the groove’s only track`() {
-        val text = BackingDraftText.withNewGroove(BackingDraftText.of(bpm = 120, style = folk), "New groove")
+    fun `a track added to a new style is the style’s only track`() {
+        val text = BackingDraftText.withNewStyle(BackingDraftText.of(bpm = 120, style = folk), "New style")
         val kick = folk.tracks.first()
         val added = BackingDraftText.withEditedStyle(text, BackingDraftText.styleOf(text)!!.copy(tracks = listOf(kick)))
         assertEquals(listOf("kick"), BackingDraftText.styleOf(added)?.tracks?.map { it.instrument })
-        assertEquals(listOf("New groove"), ChordProBacking.stylesIn(added).map { it.name })
+        assertEquals(listOf("New style"), ChordProBacking.stylesIn(added).map { it.name })
     }
 
     @Test
@@ -209,7 +209,7 @@ class BackingDraftTextTest {
         assertEquals(TimeSignature.COMMON_TIME, gridless.timeSignature)
         assertNull(gridless.style)
         assertNull(gridless.key)
-        val builtIn = BackingDraftReading("{x_campfire_groove: rock}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")
+        val builtIn = BackingDraftReading("{x_campfire_style: rock}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")
         assertNull(builtIn.style)
         assertEquals("G", builtIn.key)
         listOf(starting, unnamed, gridless, builtIn).forEach { reading ->
@@ -286,13 +286,13 @@ class BackingDraftTextTest {
     }
 
     @Test
-    fun `a lyric section’s groove is a copy written for it alone and taken away with it`() {
+    fun `a lyric section’s style is a copy written for it alone and taken away with it`() {
         val text = "{start_of_grid: Intro}\n| G |\n{end_of_grid}\n\n{x_campfire_over: Intro}\n[G]One"
-        val picked = BackingDraftText.withSungSectionGroove(text, ordinal = 0, style = pad)
-        assertEquals("Pad", BackingDraftReading(picked).lyricSections.single().sungOver?.groove)
+        val picked = BackingDraftText.withSungSectionStyle(text, ordinal = 0, style = pad)
+        assertEquals("Pad", BackingDraftReading(picked).lyricSections.single().sungOver?.styleName)
         assertTrue(ChordProBacking.styleIn(picked, "Pad") != null)
-        val cleared = BackingDraftText.withSungSectionGroove(picked, ordinal = 0, style = null)
-        assertNull(BackingDraftReading(cleared).lyricSections.single().sungOver?.groove)
+        val cleared = BackingDraftText.withSungSectionStyle(picked, ordinal = 0, style = null)
+        assertNull(BackingDraftReading(cleared).lyricSections.single().sungOver?.styleName)
         assertNull(ChordProBacking.styleIn(cleared, "Pad"))
     }
 }

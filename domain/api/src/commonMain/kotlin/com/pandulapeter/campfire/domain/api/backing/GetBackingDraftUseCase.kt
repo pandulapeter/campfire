@@ -9,12 +9,12 @@
  */
 package com.pandulapeter.campfire.domain.api.backing
 
-import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 
 interface GetBackingDraftUseCase {
 
     /**
-     * The Backing screen's draft and where its groove came from, as a previous run left them, or null when there is no
+     * The Backing screen's draft and where its style came from, as a previous run left them, or null when there is no
      * draft or it cannot be read.
      */
     suspend operator fun invoke(): StoredBackingDraft?

@@ -215,16 +215,16 @@ data class ChordLane(
     } ?: text
 
     /**
-     * The text with the section at [section] played in [timeSignature], every other section as it was. A groove the
+     * The text with the section at [section] played in [timeSignature], every other section as it was. A style the
      * section names that is not of the new meter (the text's own style of that name, else the built-in [builtInOf] reads
-     * by that id) is taken away with it, so the section plays the song's groove or the automatic one, as its head then
-     * says, rather than a groove its head names but the loop cannot play. A name that resolves to nothing is kept.
+     * by that id) is taken away with it, so the section plays the song's style or the automatic one, as its head then
+     * says, rather than a style its head names but the loop cannot play. A name that resolves to nothing is kept.
      */
     fun withTimeSignature(text: String, section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?) =
         sections.getOrNull(section)?.let {
             val timed = ChordProSectionTimings.withTime(text, it.environment, timeSignature.toString(), songTime = TimeSignature.COMMON_TIME.toString())
-            val groove = it.groove?.let { name -> ChordProBacking.styleIn(text, name) ?: builtInOf(name) }
-            if (groove == null || groove.fits(timeSignature)) timed else ChordProGridSections.withGroove(timed, it.environment, null)
+            val style = it.styleName?.let { name -> ChordProBacking.styleIn(text, name) ?: builtInOf(name) }
+            if (style == null || style.fits(timeSignature)) timed else ChordProGridSections.withSectionStyle(timed, it.environment, null)
         } ?: text
 
     /** The text without the section at [section]; the writer keeps the last one. */

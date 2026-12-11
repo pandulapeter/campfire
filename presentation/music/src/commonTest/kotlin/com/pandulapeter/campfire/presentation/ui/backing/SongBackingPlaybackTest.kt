@@ -38,10 +38,10 @@ class SongBackingPlaybackTest {
     )
     private val text = listOf(
         "{title: Invented}",
-        "{x_campfire_groove: Test}",
-        "{x_campfire_start_of_groove: label=\"Test\" time=\"4/4\"}",
+        "{x_campfire_style: Test}",
+        "{x_campfire_start_of_style: label=\"Test\" time=\"4/4\"}",
         "{x_campfire_track: bass: R . 5 .}",
-        "{x_campfire_end_of_groove}",
+        "{x_campfire_end_of_style}",
         "{start_of_grid: Verse}",
         "| C . . . | G . . . |",
         "{end_of_grid}",
@@ -130,7 +130,7 @@ class SongBackingPlaybackTest {
     }
 
     @Test
-    fun `a song’s backing plays every track whatever the groovebox muted in its groove`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a song’s backing plays every track whatever the groovebox muted in its style`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.updateTrackMix { with("Test") { withTrack(0) { copy(isMuted = true) } } }
         songBacking(player).play("song.cho", text, playback, chorus)

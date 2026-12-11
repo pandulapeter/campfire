@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The groove's swing ([BackingStyle.swing]) beside its time signature: "Swing 60%", stepped by [SWING_STEP] and reset to
+ * The style's swing ([BackingStyle.swing]) beside its time signature: "Swing 60%", stepped by [SWING_STEP] and reset to
  * straight, each step written into the style; how far the off-beats are moved towards a triplet's long-short. Nothing
  * can be pressed while it is not [isEnabled].
  */
