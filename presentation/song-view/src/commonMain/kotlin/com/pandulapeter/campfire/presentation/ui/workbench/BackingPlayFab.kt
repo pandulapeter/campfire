@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -37,8 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
  * pane, at the bottom end of the song's own column (never over the Visual pane's side panel), [contentPadding]'s end and
  * bottom insets (the navigation bar, the keyboard) clear of it: an obvious stop wherever the backing was started, its
  * mark showing the wait for the first beat and the count-in ([BackingPlayMark]). The song under it gets
- * [BACKING_PLAY_FAB_ROOM] more room at its bottom, so its last part can be scrolled out from under it. Filled in the
- * primary color as the other play buttons are, its shadow drawn by [FloatingControlVisibility], there from the pane's
+ * [BACKING_PLAY_FAB_ROOM] more room at its bottom, so its last part can be scrolled out from under it. Round and filled in
+ * the primary color as the other play buttons are, its shadow drawn by [FloatingControlVisibility], there from the pane's
  * first frame.
  */
 @Composable
@@ -55,13 +56,14 @@ fun BackingPlayFab(
     ),
     isVisible = true,
     isFirstShownAtOnce = true,
-    shape = FloatingActionButtonDefaults.shape,
+    shape = CircleShape,
 ) {
     val shownState = playState.withStopPreviewed()
     val label = stringResource(if (shownState.isStoppable) Res.string.metronome_stop else Res.string.metronome_start)
     CampfireTooltip(label = label, shortcut = shortcut) {
         FloatingActionButton(
             modifier = Modifier.semantics { contentDescription = label },
+            shape = CircleShape,
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             // The shadow is drawn around the button by FloatingControlVisibility.
