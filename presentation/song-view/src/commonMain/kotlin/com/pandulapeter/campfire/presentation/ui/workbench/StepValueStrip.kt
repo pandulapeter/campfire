@@ -14,18 +14,13 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -53,27 +48,16 @@ internal fun StepValueStripHost(
         exit = fadeOut() + shrinkVertically(),
     ) {
         shown.track?.let { track ->
-            Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                val label = textResource(Res.string.backing_step_strip, trackNameOf(track))
-                Text(
-                    // The strip itself is named so to a screen reader, which would hear the line twice.
-                    modifier = Modifier.padding(bottom = 4.dp).clearAndSetSemantics {},
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                StepValueStrip(
-                    track = track,
-                    label = label,
-                    stamp = stamps.stampOf(track),
-                    onPicked = { stamp ->
-                        println("Backing step value picked")
-                        stamps.pick(track, stamp)
-                    },
-                )
-            }
+            StepValueStrip(
+                modifier = Modifier.padding(bottom = 8.dp),
+                track = track,
+                label = textResource(Res.string.backing_step_strip, trackNameOf(track)),
+                stamp = stamps.stampOf(track),
+                onPicked = { stamp ->
+                    println("Backing step value picked")
+                    stamps.pick(track, stamp)
+                },
+            )
         }
     }
 }

@@ -94,7 +94,8 @@ going to the field holding it, so a header line or a groove lands where it belon
   version cannot read. Pattern bars leaves such a track as written.
 - **A tap writes the track's current value**, and a tap on a cell already holding it rests it (`stampedStep`), so a run
   of steps is a tap each. The value strip (`StepValueStrip`, a `SegmentedChoice` over the rows, segments at most 48 dp
-  and padded 1 dp, each naming itself in words on hover and to a screen reader, under a line naming its track) shows the
+  and padded 1 dp, each naming itself in words on hover and to a screen reader, the strip named for its track to a screen reader alone,
+  the track head's highlight naming it on screen) shows the
   tokens of the selected track and sets each track's current value (`StepStamps`: per track by its key, so a fill
   inserted shifts nothing, and per groove; never written, the defaults a hit, a bass's root, and the whole chord). A
   long press, right click, or Shift + F10 opens the dropdown on every track (`stepChoicesOf`, an `OverflowMenu`, the
