@@ -11,11 +11,11 @@
 
 # :presentation — ui/songView/firstSection
 
-What sets the values of how a song is played, which song details' app bar, dock, and sheets use. No page draws them as
-a section of the song (the editor's are its About the song sheet's, from its title): song details' app bar's key chip (`screens/songDetails`)
-names the key and capo, its Playing sheet (`dialogs/playing`) holding the transposition and capo steppers
-(`TranspositionControls`, `instrument/CapoControls`), and its dock (`screens/songDetails/dock`) the tempo on its tempo chip, whose
-Tempo sheet holds the tempo stepper (`metronome/TempoStepper`); the values and what steps them are
+What sets the values of how a song is played, which song details' app bar, dock, and sheets use. No page draws them as a
+section of the song (the editor's are its About the song sheet's, from its title): song details' app bar's key chip
+(`screens/songDetails`) names the key and capo, its Playing sheet (`dialogs/playing`) holding the transposition and capo
+steppers (`TranspositionControls`, `instrument/CapoControls`), and its dock (`screens/songDetails/dock`) the tempo on
+its tempo chip, whose Tempo sheet holds the tempo stepper (`metronome/TempoStepper`); the values and what steps them are
 `rememberSongPlayingControls`'s (`SongPlayingControls`).
 
 - The transposition reads the key of the page's chords where the song names one (semitones only said aloud), else the

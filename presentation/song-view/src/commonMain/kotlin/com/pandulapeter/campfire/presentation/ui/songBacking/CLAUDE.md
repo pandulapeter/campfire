@@ -12,12 +12,12 @@
 A song's backing played from its page (`SongBackingControls`, `rememberGridBacking`: song details and the song editor's
 Preview, which only play it) and the sheets its grooves are picked and edited in (`SongGrooveSheets`), which only the
 song editor's Visual pane opens (`LocalSongGrooveOpener`, from a part's groove chip, its Grooves row, and a part's
-sheet), writing into the editor's field, one undo step each (`SongGrooveWrites`, `EditorGrooveWrites`); only Save
-writes the file. Nothing is named under the sheets' titles: the editor is about one song, named in its bar.
+sheet), writing into the editor's field, one undo step each (`SongGrooveWrites`, `EditorGrooveWrites`); only Save writes
+the file. Nothing is named under the sheets' titles: the editor is about one song, named in its bar.
 
-The song's file is where its grooves live, and the sheets say so by what they offer, not by a line of text. **In a song's
-context a groove is the song's own and what the picker's tabs list are starting points**: no sheet here calls one a
-style or a groove of the library.
+The song's file is where its grooves live, and the sheets say so by what they offer, not by a line of text. **In a
+song's context a groove is the song's own and what the picker's tabs list are starting points**: no sheet here calls one
+a style or a groove of the library.
 
 ## The song's grooves
 
@@ -33,11 +33,11 @@ style or a groove of the library.
   New groove, always last, the Starting point picker (`SongGrooveStartHost`, `GrooveStartSheet`: From scratch first on
   every tab, then the starting points, none marked, browsed with no caret in the search); a start picked opens the
   groove sheet on a copy that is the song's own (below). Both are disabled, not left out, until the built-ins are read.
-- **Opening the groove sheet stops whatever plays** (`SongBackingControls.openGrooveSheet`: the Visual pane's
-  transport, a click), whose controls it covers. In a wide window the Visual pane edits the groove in its side panel
-  instead, which plays on (`SongBackingControls.inPlace`, `ui/workbench`'s `SongGroovePanel`). Breadcrumbs: `Song
-  grooves sheet opened` (grid or lyric section), `Song groove sheet opened` (`… on a new groove`), `Song groove edited
-  in place` / `made in place`.
+- **Opening the groove sheet stops whatever plays** (`SongBackingControls.openGrooveSheet`: the Visual pane's transport,
+  a click), whose controls it covers. In a wide window the Visual pane edits the groove in its side panel instead, which
+  plays on (`SongBackingControls.inPlace`, `ui/workbench`'s `SongGroovePanel`). Breadcrumbs: `Song grooves sheet opened`
+  (grid or lyric section), `Song groove sheet opened` (`… on a new groove`), `Song groove edited in place` /
+  `made in place`.
 
 ## The groove sheet
 
@@ -68,5 +68,5 @@ style or a groove of the library.
   from the next beat, and every edit is heard from the next beat. Space plays and stops the sheet's loop.
 - **Nothing is written while it is open.** However it closes (its close button, a swipe, Escape, back, the screen
   leaving) its loop stops and, only where the grooves changed, they are written once, as Save would write them
-  (`SongGrooveWrites.writeEdited`, `songGrooveWriteOf`); where the song no longer holds the text the sheet opened on in a
-  line it changed, nothing is written.
+  (`SongGrooveWrites.writeEdited`, `songGrooveWriteOf`); where the song no longer holds the text the sheet opened on in
+  a line it changed, nothing is written.
