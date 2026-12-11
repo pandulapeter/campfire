@@ -76,14 +76,14 @@
 - **Saving** (`BackingStyles`, `StyleSavingHost`): Save writes over the library style the draft came from, only where
   its file still holds the text it was taken with (else it asks: Save over it, Save as new…, or Cancel); a built-in's, a
   song's style's, or one whose file sync deleted or renamed is Save as new… instead. Save as new… asks a name
-  (`StyleNameSheet`), and on a name a style has (`LibraryFiles.isSameLibraryName`) Replace, Another name, or Cancel;
+  (`StyleNameSheet`; the style's own offered, numbered apart from the library's: "Folk 2"), and on a name a style has (`LibraryFiles.isSameLibraryName`) Replace, Another name, or Cancel;
   the draft's style takes the name, one undo step. Save as song… asks a title and opens the song written
   (`BackingDraftText.asSong`); the draft stays. A snackbar says a style was saved. Breadcrumbs: each save by its kind,
   each question asked, New style, and Start over.
 - **New style** (`rememberNewStyle`, `BackingSession.newStyle`), in the menu and in the style picker's header (an
   icon across from its close button, there on every tab and taking no pinned height): a style of no track in the grid's
-  meter, named "New style" in the app's language, in place of the draft's; the chart, the tempo, the key, and the time
-  signature kept. No origin, so Save asks a name (a built-in's or a library style's name is fine, asked about as any).
+  meter, named "My style" in the app's language (numbered apart from the library's, `freeLibraryStyleName`), in place
+  of the draft's; the chart, the tempo, the key, and the time signature kept. No origin, so Save asks a name.
   One undo step, never confirmed, the mix cleared. It plays silence (a style of the meter is never the automatic one),
   and the step grid shows only its footer, Add track first. Start over, unlike it, puts back the whole starting draft.
 - **A style per section** (`ui/backing`'s "The draft"): the style part edits the style of the section whose sheet was

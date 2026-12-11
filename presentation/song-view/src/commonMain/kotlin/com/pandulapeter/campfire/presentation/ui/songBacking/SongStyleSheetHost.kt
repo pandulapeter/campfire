@@ -18,9 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
-import com.pandulapeter.campfire.presentation.localization.plainTextResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.style_of_section
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleEditing
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleTarget
@@ -45,7 +42,7 @@ fun SongStyleSheetHost(
     val opening = controls?.styleSheet ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val sectionStyleName = sectionLabelOf(opening.pick)?.let { plainTextResource(Res.string.style_of_section, it) }
+    val names = newStyleNamesOf(sectionLabelOf(opening.pick))
     val editing = remember(opening, builtIns != null) {
         val text = writes.textOf(opening.pick.fileName)
         val read = builtIns
@@ -62,7 +59,7 @@ fun SongStyleSheetHost(
                 styleName = opening.styleName,
                 target = songStyleTargetOf(opening.pick),
                 startingPoint = opening.start,
-                sectionStyleName = sectionStyleName,
+                names = names,
             )
         }
     }

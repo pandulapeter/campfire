@@ -1981,6 +1981,9 @@
     <string name="style_reset">איפוס</string>
     <string name="style_from_scratch">מאפס</string>
     <string name="style_of_section">סגנון – %1$s</string>
+    <string name="style_main_name">סגנון ראשי</string>
+    <string name="style_extra_name">סגנון נוסף</string>
+    <string name="style_own_name">הסגנון שלי</string>
     <string name="rename_style">שינוי שם הסגנון</string>
     <string name="delete_style">מחיקת הסגנון</string>
     <string name="delete_style_confirmation">למחוק את “%1$s”? הוא יוסר מהספרייה שלך; שירים שמנגנים אותו שומרים עותק משלהם.</string>

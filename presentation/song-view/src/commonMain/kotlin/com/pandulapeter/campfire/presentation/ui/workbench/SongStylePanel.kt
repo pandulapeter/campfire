@@ -52,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.rename_style
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.NewStyleNames
 import com.pandulapeter.campfire.presentation.ui.backing.StyleStart
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleTarget
 import com.pandulapeter.campfire.presentation.ui.backing.createSongStyle
@@ -66,9 +67,8 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.songStyleTargetOf
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.presentation.localization.plainTextResource
-import com.pandulapeter.campfire.presentation.resources.style_of_section
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpening
+import com.pandulapeter.campfire.presentation.ui.songBacking.newStyleNamesOf
 import com.pandulapeter.campfire.presentation.ui.songBacking.sectionLabelOf
 
 /**
@@ -105,9 +105,9 @@ internal fun SongStylePanel(
     var started by remember { mutableStateOf<SongStyleOpening?>(null) }
     val currentReading by rememberUpdatedState(reading)
     fun songsOrNull(name: String?) = name.takeUnless { it == currentReading.style?.name }
-    fun create(start: StyleStart, target: SongStyleTarget, sectionStyleName: String?) {
+    fun create(start: StyleStart, target: SongStyleTarget, names: NewStyleNames) {
         val step = Any()
-        session.createSongStyle(start, target, sectionStyleName, merge = step)?.let { naming = StyleNaming(it, step) }
+        session.createSongStyle(start, target, names, merge = step)?.let { naming = StyleNaming(it, step) }
     }
     val opener = LocalSongStyleOpener.current
     DisposableEffect(opener, session) {
@@ -118,10 +118,10 @@ internal fun SongStylePanel(
         onDispose { opener?.editStylesInPlace(null) }
     }
     started?.let { opening ->
-        val sectionStyleName = sectionLabelOf(opening.pick)?.let { plainTextResource(Res.string.style_of_section, it) }
+        val sectionNames = newStyleNamesOf(sectionLabelOf(opening.pick))
         LaunchedEffect(opening) {
             started = null
-            opening.start?.let { create(it, songStyleTargetOf(opening.pick), sectionStyleName) }
+            opening.start?.let { create(it, songStyleTargetOf(opening.pick), sectionNames) }
         }
     }
     FollowHeardStyle(session = session, isPinned = { isPinned }, onUnpinned = { isPinned = false }, songsOrNull = ::songsOrNull)
@@ -135,12 +135,13 @@ internal fun SongStylePanel(
         )
     }
     if (isNewStylePicked) {
+        val names = newStyleNamesOf(sectionLabel = null)
         StyleStartSheet(
             styles = styles,
             timeSignature = reading.timeSignature,
             subtitle = subtitle,
-            onPicked = { choice, tab -> create(StyleStart.StartingPoint(choice, tab), songTargetOf(reading), sectionStyleName = null) },
-            onBlank = { name -> create(StyleStart.Blank(name), songTargetOf(reading), sectionStyleName = null) },
+            onPicked = { choice, tab -> create(StyleStart.StartingPoint(choice, tab), songTargetOf(reading), names) },
+            onBlank = { create(StyleStart.Blank, songTargetOf(reading), names) },
             onDismiss = { isNewStylePicked = false },
         )
     }

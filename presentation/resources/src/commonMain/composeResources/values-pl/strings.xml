@@ -1971,6 +1971,9 @@
     <string name="style_reset">Resetuj</string>
     <string name="style_from_scratch">Od zera</string>
     <string name="style_of_section">Styl – %1$s</string>
+    <string name="style_main_name">Styl główny</string>
+    <string name="style_extra_name">Dodatkowy styl</string>
+    <string name="style_own_name">Mój styl</string>
     <string name="rename_style">Zmień nazwę stylu</string>
     <string name="delete_style">Usuń styl</string>
     <string name="delete_style_confirmation">Usunąć „%1$s”? Zostanie usunięty z twojej biblioteki; piosenki, które go grają, zachowują własną kopię.</string>

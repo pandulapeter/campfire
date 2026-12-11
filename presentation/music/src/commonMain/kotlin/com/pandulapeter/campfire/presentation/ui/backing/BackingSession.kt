@@ -221,18 +221,15 @@ class BackingSession(
     /**
      * A starting point ([start]) poured into the style edited, a song's way of starting a style over: its tracks and
      * swing, keeping the style's name and its place wherever it plays; From scratch ([StyleStart.Blank]) empties it. A
-     * song on the automatic style, which has no style to keep the name of, takes the starting point's, numbered apart
-     * from every name of the song ([numberedStyleName]). One undo step. Breadcrumb: the tab poured from, or blank.
+     * song on the automatic style, which has no style to keep the name of, is given its own, [mainName] ("Main style",
+     * [NewStyleNames.main]), numbered apart from every name of the song ([numberedStyleName]). One undo step. Breadcrumb:
+     * the tab poured from, or blank.
      */
-    fun pour(start: StyleStart) {
+    fun pour(start: StyleStart, mainName: String) {
         val text = draft.current ?: return
         val reading = draft.readingOf(text)
-        val startName = when (start) {
-            is StyleStart.Blank -> start.name
-            is StyleStart.StartingPoint -> start.choice.style.name
-        }
         println("Backing starting point poured: ${(start as? StyleStart.StartingPoint)?.tab?.name?.lowercase() ?: "blank"}")
-        val name = editedStyle()?.name ?: numberedStyleName(startName, reading.styles.map { it.name } + reading.referencedStyles)
+        val name = editedStyle()?.name ?: numberedStyleName(mainName, reading.styles.map { it.name } + reading.referencedStyles)
         when (start) {
             is StyleStart.Blank -> newStyle(name)
             is StyleStart.StartingPoint -> pick(start.choice.copy(style = start.choice.style.normalized().copy(name = name)), start.tab)

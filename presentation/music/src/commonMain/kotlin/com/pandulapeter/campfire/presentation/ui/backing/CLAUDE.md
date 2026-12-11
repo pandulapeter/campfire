@@ -97,7 +97,8 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 - A style created in the sheet (`create`, from a `StyleStart`) is a copy named apart (`numberedStyleName`, tested),
   given the section it was opened for (`SongStyleTarget`), or the song where it plays the automatic style, or, made for
   a song that has one, held by it and played nowhere (`BackingSession.pickHeld`); a starting point poured in
-  (`BackingSession.pour`, shared with the song editor's style pill; From scratch a blank one) keeps the style's name. A
+  (`BackingSession.pour`, shared with the song editor's style pill; From scratch a blank one) keeps the style's name
+  ("Main style" where the song played the automatic style). A
   rename (`rename`, `BackingSession.rename`, `BackingDraft.renamed`) is one undo step naming the style anew wherever
   the song names it (`withStyleRenamed`, refused where `isStyleNameFree` says no, also to a built-in's title a row is
   shown under, tested), its origin, session mix, and loop limit moved with it.

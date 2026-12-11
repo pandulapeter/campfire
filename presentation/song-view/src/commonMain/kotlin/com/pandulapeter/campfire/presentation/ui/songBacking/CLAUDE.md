@@ -53,9 +53,9 @@ a style or a style of the library.
   it holds (`ui/backing`). No meter, tempo, key, chart, or saves to the library.
 - **A new style is made in the sheet's draft** (`SongStyleEditing.create`, tested), as its history's first step: a
   copy of the start, made the style of the section it was started for, or the song's where the song plays the automatic
-  style and the section with it, and named for the section as the song labels it ("Chorus style", `style_of_section`;
-  a section with no label, and a style that becomes the song's, take the starting point's name, "New style" from
-  scratch), apart from the song's styles (`numberedStyleName`: "Chorus style 2"). The name sheet then opens over the
+  style and the section with it, and named (`NewStyleNames`, tested): one that becomes the song's "Main style"; else for
+  the section as the song labels it ("Chorus style", `style_of_section`); else the starting point's name, "Extra style"
+  from scratch; apart from the song's styles (`numberedStyleName`: "Chorus style 2"). The name sheet then opens over the
   style sheet (`naming`, `named`), that name offered selected so a key typed replaces it, Done or a dismissal keeping
   it; the creation and that first name are one undo step. A pour names nothing.
 - **The title renames the style** (`CampfireBottomSheet`'s `titleEdit`; none for the automatic style): Rename style

@@ -1981,6 +1981,9 @@
     <string name="style_reset">Obnoviť</string>
     <string name="style_from_scratch">Od nuly</string>
     <string name="style_of_section">Štýl – %1$s</string>
+    <string name="style_main_name">Hlavný štýl</string>
+    <string name="style_extra_name">Ďalší štýl</string>
+    <string name="style_own_name">Môj štýl</string>
     <string name="rename_style">Premenovať štýl</string>
     <string name="delete_style">Odstrániť štýl</string>
     <string name="delete_style_confirmation">Odstrániť „%1$s“? Odstráni sa z knižnice; piesne, ktoré ho hrajú, si ponechajú vlastnú kópiu.</string>

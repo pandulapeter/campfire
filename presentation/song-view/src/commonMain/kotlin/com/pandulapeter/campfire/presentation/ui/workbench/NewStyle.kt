@@ -13,16 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_new_style
+import com.pandulapeter.campfire.presentation.resources.style_own_name
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
+import com.pandulapeter.campfire.presentation.ui.backing.freeLibraryStyleName
 
 /**
  * New style ([BackingSession.newStyle]) as the menu and the style picker offer it, into [session]'s draft, the style
- * named "New style" in the app's language: a name a built-in or a library style may have too, which Save then asks
- * about as for any other.
+ * named "My style" in the app's language, numbered apart from the styles of the library ([BackingStyles.styles]) as it is
+ * pressed, so that Save offers a name no library style takes.
  */
 @Composable
-fun rememberNewStyle(session: BackingSession): () -> Unit {
-    val name = stringResource(Res.string.backing_new_style)
-    return remember(session, name) { { session.newStyle(name) } }
+fun rememberNewStyle(session: BackingSession, styles: BackingStyles): () -> Unit {
+    val name = stringResource(Res.string.style_own_name)
+    return remember(session, styles, name) { { session.newStyle(freeLibraryStyleName(name, styles.styles.value)) } }
 }

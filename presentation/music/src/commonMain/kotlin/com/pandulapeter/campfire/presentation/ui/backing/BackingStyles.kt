@@ -121,14 +121,15 @@ class BackingStyles(
     }
 
     /**
-     * Save as new…: asks the style edited a name, its own offered. [from] is the groovebox's session, or the editor's Backing
-     * pane's on a song (the song's style kept as a library style for other songs), whose style is saved as it is, its name in the
-     * song and its origin untouched; one playing no style of its own has nothing to save.
+     * Save as new…: asks the style edited a name, its own offered, numbered apart from the library's
+     * ([freeLibraryStyleName]). [from] is the groovebox's session, or the editor's Backing pane's on a song (the song's
+     * style kept as a library style for other songs), whose style is saved as it is, its name in the song and its origin
+     * untouched; one playing no style of its own has nothing to save.
      */
     fun saveAsNew(from: BackingSession = session) {
         val style = from.editedStyle() ?: return
         askedFor = from
-        _saving.value = StyleSaving.Naming(isSong = false, name = style.name)
+        _saving.value = StyleSaving.Naming(isSong = false, name = freeLibraryStyleName(style.name, styles.value))
     }
 
     /** Save as song…: asks the song a title. */

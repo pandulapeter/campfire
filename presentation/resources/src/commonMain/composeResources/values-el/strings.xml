@@ -1920,6 +1920,9 @@
     <string name="style_reset">Επαναφορά</string>
     <string name="style_from_scratch">Από το μηδέν</string>
     <string name="style_of_section">Στιλ – %1$s</string>
+    <string name="style_main_name">Κύριο στιλ</string>
+    <string name="style_extra_name">Επιπλέον στιλ</string>
+    <string name="style_own_name">Το στιλ μου</string>
     <string name="rename_style">Μετονομασία στιλ</string>
     <string name="delete_style">Διαγραφή στιλ</string>
     <string name="delete_style_confirmation">Να διαγραφεί το στιλ «%1$s»; Αφαιρείται από τη βιβλιοθήκη σου· τα τραγούδια που το παίζουν κρατούν το δικό τους αντίγραφο.</string>

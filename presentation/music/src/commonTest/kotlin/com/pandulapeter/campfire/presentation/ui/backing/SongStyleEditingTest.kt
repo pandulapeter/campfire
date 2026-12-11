@@ -93,21 +93,21 @@ class SongStyleEditingTest {
     @Test
     fun `a new style of a song playing the automatic style becomes the song’s`() = runTest(UnconfinedTestDispatcher()) {
         val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
-        val editing = editing(styleName = null, text = plain, start = StyleStart.Blank("New style"), isAutomatic = true)
+        val editing = editing(styleName = null, text = plain, start = StyleStart.Blank, isAutomatic = true)
         val reading = BackingDraftReading(editing.session.draft.current!!)
-        assertEquals("New style", reading.style?.name)
+        assertEquals("Main style", reading.style?.name)
         assertEquals(listOf(null), ChordProGridSections.stylesOf(reading.text))
     }
 
     @Test
-    fun `a new style made for a song that has one is held by it and played nowhere`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a new blank style made for a song that has one is an extra style held by it and played nowhere`() = runTest(UnconfinedTestDispatcher()) {
         val song = SongStyleTarget(environments = emptyList(), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = false)
-        val editing = editing(styleName = null, start = StyleStart.Blank("New style"), target = song)
+        val editing = editing(styleName = null, start = StyleStart.Blank, target = song)
         val reading = BackingDraftReading(editing.session.draft.current!!)
-        assertEquals(setOf("Kick", "Pad", "New style"), reading.heldStyles.map { it.name }.toSet())
+        assertEquals(setOf("Kick", "Pad", "Extra style"), reading.heldStyles.map { it.name }.toSet())
         assertEquals("Kick", reading.style?.name)
         assertEquals(listOf(null, "Pad"), ChordProGridSections.stylesOf(reading.text))
-        assertEquals("New style", editing.session.editedStyleName.value)
+        assertEquals("Extra style", editing.session.editedStyleName.value)
         assertEquals(true, editing.session.undo())
         assertEquals(text, editing.session.draft.current)
     }
@@ -116,7 +116,7 @@ class SongStyleEditingTest {
     fun `a starting point poured into the style edited keeps its name`() = runTest(UnconfinedTestDispatcher()) {
         val editing = editing(styleName = "Pad")
         val kick = ChordProBacking.styleIn(text, "Kick")!!
-        editing.session.pour(StyleStart.StartingPoint(StyleChoice(kick, origin = null, description = null), StylePickerTab.BUILT_IN))
+        editing.session.pour(StyleStart.StartingPoint(StyleChoice(kick, origin = null, description = null), StylePickerTab.BUILT_IN), mainName = "Main style")
         val reading = BackingDraftReading(editing.session.draft.current!!)
         assertEquals(listOf(null, "Pad"), ChordProGridSections.stylesOf(reading.text))
         assertEquals(kick.tracks, reading.styleNamed("Pad")?.tracks)
@@ -125,7 +125,7 @@ class SongStyleEditingTest {
     @Test
     fun `From scratch poured into the style edited empties it and keeps its name`() = runTest(UnconfinedTestDispatcher()) {
         val editing = editing(styleName = "Pad")
-        editing.session.pour(StyleStart.Blank("New style"))
+        editing.session.pour(StyleStart.Blank, mainName = "Main style")
         val reading = BackingDraftReading(editing.session.draft.current!!)
         assertEquals(listOf(null, "Pad"), ChordProGridSections.stylesOf(reading.text))
         assertEquals(emptyList(), reading.styleNamed("Pad")?.tracks)
@@ -186,12 +186,14 @@ class SongStyleEditingTest {
     }
 
     @Test
-    fun `a starting point poured into a song on the automatic style becomes the song’s style`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a starting point poured into a song on the automatic style becomes the song’s main style`() = runTest(UnconfinedTestDispatcher()) {
         val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
         val pad = ChordProBacking.styleIn(text, "Pad")!!
         val editing = editing(styleName = null, text = plain)
-        editing.session.pour(StyleStart.StartingPoint(StyleChoice(pad, origin = null, description = null), StylePickerTab.BUILT_IN))
-        assertEquals("Pad", BackingDraftReading(editing.session.draft.current!!).style?.name)
+        editing.session.pour(StyleStart.StartingPoint(StyleChoice(pad, origin = null, description = null), StylePickerTab.BUILT_IN), mainName = "Main style")
+        val reading = BackingDraftReading(editing.session.draft.current!!)
+        assertEquals("Main style", reading.style?.name)
+        assertEquals(pad.tracks, reading.style?.tracks)
     }
 
     @Test
@@ -218,7 +220,7 @@ class SongStyleEditingTest {
 
     @Test
     fun `a new style is named for its section and its first name is one undo step with it`() = runTest(UnconfinedTestDispatcher()) {
-        val editing = editing(styleName = null, start = StyleStart.Blank("New style"), sectionStyleName = "Chorus style")
+        val editing = editing(styleName = null, start = StyleStart.Blank, sectionStyleName = "Chorus style")
         assertEquals("Chorus style", editing.naming.value)
         assertEquals(listOf(null, "Chorus style"), ChordProGridSections.stylesOf(editing.session.draft.current!!))
         editing.named("Big chorus")
@@ -230,14 +232,22 @@ class SongStyleEditingTest {
     }
 
     @Test
-    fun `a new style kept under its offered name and one that becomes the song’s take the starting point’s name`() = runTest(UnconfinedTestDispatcher()) {
-        val kept = editing(styleName = null, start = StyleStart.Blank("New style"), sectionStyleName = "Chorus style")
+    fun `a new style kept under its offered name keeps it and one that becomes the song’s is its main style`() = runTest(UnconfinedTestDispatcher()) {
+        val kept = editing(styleName = null, start = StyleStart.Blank, sectionStyleName = "Chorus style")
         kept.named(null)
         assertEquals(listOf(null, "Chorus style"), ChordProGridSections.stylesOf(kept.session.draft.current!!))
         val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
-        val songs = editing(styleName = null, text = plain, start = StyleStart.Blank("New style"), isAutomatic = true, sectionStyleName = "Verse style")
-        assertEquals("New style", BackingDraftReading(songs.session.draft.current!!).style?.name)
-        assertEquals("New style", songs.naming.value)
+        val songs = editing(styleName = null, text = plain, start = StyleStart.Blank, isAutomatic = true, sectionStyleName = "Verse style")
+        assertEquals("Main style", BackingDraftReading(songs.session.draft.current!!).style?.name)
+        assertEquals("Main style", songs.naming.value)
+    }
+
+    @Test
+    fun `a starting point that becomes the song’s style is named its main style`() = runTest(UnconfinedTestDispatcher()) {
+        val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
+        val pad = ChordProBacking.styleIn(text, "Pad")!!
+        val editing = editing(styleName = null, text = plain, start = StyleStart.StartingPoint(StyleChoice(pad, origin = null, description = null), StylePickerTab.FROM_SONGS), isAutomatic = true)
+        assertEquals("Main style", BackingDraftReading(editing.session.draft.current!!).style?.name)
     }
 
     private fun TestScope.editing(styleName: String?, text: String = this@SongStyleEditingTest.text, start: StyleStart? = null, isAutomatic: Boolean = false, target: SongStyleTarget? = null, player: BackingPlayer? = null, sectionStyleName: String? = null) = SongStyleEditing(
@@ -250,7 +260,7 @@ class SongStyleEditingTest {
         styleName = styleName,
         target = target ?: SongStyleTarget(environments = listOf(1), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = isAutomatic),
         startingPoint = start,
-        sectionStyleName = sectionStyleName,
+        names = NewStyleNames(main = "Main style", section = sectionStyleName, extra = "Extra style"),
     ).also {
         writer.scope = backgroundScope
         it.start()

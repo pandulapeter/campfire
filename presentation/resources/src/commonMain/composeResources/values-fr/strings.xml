@@ -1926,6 +1926,9 @@
     <string name="style_reset">Réinitialiser</string>
     <string name="style_from_scratch">À partir de zéro</string>
     <string name="style_of_section">Style – %1$s</string>
+    <string name="style_main_name">Style principal</string>
+    <string name="style_extra_name">Style supplémentaire</string>
+    <string name="style_own_name">Mon style</string>
     <string name="rename_style">Renommer le style</string>
     <string name="delete_style">Supprimer le style</string>
     <string name="delete_style_confirmation">Supprimer « %1$s » ? Il sera retiré de la bibliothèque ; les chansons qui le jouent gardent leur propre copie.</string>

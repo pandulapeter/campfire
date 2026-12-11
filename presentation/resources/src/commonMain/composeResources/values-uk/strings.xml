@@ -1984,6 +1984,9 @@
     <string name="style_reset">Скинути</string>
     <string name="style_from_scratch">З нуля</string>
     <string name="style_of_section">Стиль – %1$s</string>
+    <string name="style_main_name">Основний стиль</string>
+    <string name="style_extra_name">Додатковий стиль</string>
+    <string name="style_own_name">Мій стиль</string>
     <string name="rename_style">Перейменувати стиль</string>
     <string name="delete_style">Видалити стиль</string>
     <string name="delete_style_confirmation">Видалити «%1$s»? Його буде видалено з бібліотеки; пісні, що його грають, зберігають власну копію.</string>

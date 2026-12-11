@@ -1921,6 +1921,9 @@
     <string name="style_reset">Redefinir</string>
     <string name="style_from_scratch">Do zero</string>
     <string name="style_of_section">Estilo de %1$s</string>
+    <string name="style_main_name">Estilo principal</string>
+    <string name="style_extra_name">Estilo adicional</string>
+    <string name="style_own_name">Meu estilo</string>
     <string name="rename_style">Renomear estilo</string>
     <string name="delete_style">Excluir estilo</string>
     <string name="delete_style_confirmation">Excluir “%1$s”? Ele será removido da sua biblioteca; as músicas que o tocam mantêm sua própria cópia.</string>

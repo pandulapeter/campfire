@@ -1984,6 +1984,9 @@
     <string name="style_reset">Resetează</string>
     <string name="style_from_scratch">De la zero</string>
     <string name="style_of_section">Stil – %1$s</string>
+    <string name="style_main_name">Stil principal</string>
+    <string name="style_extra_name">Stil suplimentar</string>
+    <string name="style_own_name">Stilul meu</string>
     <string name="rename_style">Redenumește stilul</string>
     <string name="delete_style">Șterge stilul</string>
     <string name="delete_style_confirmation">Ștergi „%1$s”? Este eliminat din biblioteca ta; cântecele care îl cântă își păstrează propria copie.</string>

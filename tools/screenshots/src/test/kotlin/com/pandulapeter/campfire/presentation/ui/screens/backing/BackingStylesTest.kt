@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_name_taken
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
+import com.pandulapeter.campfire.presentation.resources.style_own_name
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
@@ -206,10 +207,10 @@ internal class BackingStylesTest {
         val bassStep = step(string(Res.string.instrument_bass), 1)
         onNode(bassStep).assertExists("The built-in has no bass row.")
         openMenuEntry(string(Res.string.backing_new_style))
-        assertNamed(string(Res.string.backing_new_style), isEdited = false)
+        assertNamed(string(Res.string.style_own_name), isEdited = false)
         onNode(bassStep).assertDoesNotExist()
         onNode(hasText(string(Res.string.backing_add_track)) and hasClickAction()).assertExists("A blank style offers no Add track.")
-        waitForLibrary { storedBackingDraft()?.contains("label=\"${string(Res.string.backing_new_style)}\"") == true }
+        waitForLibrary { storedBackingDraft()?.contains("label=\"${string(Res.string.style_own_name)}\"") == true }
         assertTrue(storedBackingDraft()!!.contains(BackingDraftText.STARTING_GRID), "A new style changed the chart.")
         assertTrue(storedBackingDraft()!!.contains("{tempo: 120}"), "A new style changed the tempo.")
 
@@ -220,10 +221,10 @@ internal class BackingStylesTest {
 
         // With no origin, Save's key asks the new style a name, its own offered, as Save as new does.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } } }
-        assertNamed(string(Res.string.backing_new_style), isEdited = false)
+        assertNamed(string(Res.string.style_own_name), isEdited = false)
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(hasSetTextAction() and inSheet and hasText(string(Res.string.backing_new_style))).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasSetTextAction() and inSheet and hasText(string(Res.string.style_own_name))).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -238,7 +239,7 @@ internal class BackingStylesTest {
         }
         tap(newStyle)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        assertNamed(string(Res.string.backing_new_style), isEdited = false)
+        assertNamed(string(Res.string.style_own_name), isEdited = false)
     }
 
     @Test

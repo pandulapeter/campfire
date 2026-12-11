@@ -1920,6 +1920,9 @@
     <string name="style_reset">Herstellen</string>
     <string name="style_from_scratch">Vanaf nul</string>
     <string name="style_of_section">Stijl – %1$s</string>
+    <string name="style_main_name">Hoofdstijl</string>
+    <string name="style_extra_name">Extra stijl</string>
+    <string name="style_own_name">Mijn stijl</string>
     <string name="rename_style">Stijl hernoemen</string>
     <string name="delete_style">Stijl verwijderen</string>
     <string name="delete_style_confirmation">‘%1$s’ verwijderen? Hij wordt uit je bibliotheek verwijderd; nummers die hem spelen houden hun eigen kopie.</string>

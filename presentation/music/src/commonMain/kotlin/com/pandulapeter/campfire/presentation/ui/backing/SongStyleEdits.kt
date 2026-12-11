@@ -15,23 +15,18 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
  * New style for a song's session: a copy of [start] (a starting point picked, or a blank style), the song's own, made
  * the style of [target], or the song's style where the song has none and the section plays the automatic style; made for
  * the song where it has a style (the editor's side panel, [SongStyleTarget.isSong]), a style it holds that nothing plays
- * yet. The style edited becomes the new one, one undo step ([merge] the step's). It is named for its section
- * ([sectionStyleName], "Chorus style"), or where the section has no label or the style becomes the song's, as its
- * starting point (a blank one "New style"), apart from every style the song holds ([numberedStyleName]). Its name,
- * which the caller asks to be changed next; null where the draft is not read yet.
+ * yet. The style edited becomes the new one, one undo step ([merge] the step's). It is named by [names]
+ * ([NewStyleNames.of]), apart from every style the song holds ([numberedStyleName]). Its name, which the caller asks to be
+ * changed next; null where the draft is not read yet.
  */
-fun BackingSession.createSongStyle(start: StyleStart, target: SongStyleTarget, sectionStyleName: String?, merge: Any): String? {
+fun BackingSession.createSongStyle(start: StyleStart, target: SongStyleTarget, names: NewStyleNames, merge: Any): String? {
     val text = draft.current ?: return null
     val reading = draft.readingOf(text)
     val taken = reading.heldStyles.map { it.name } + reading.referencedStyles
     val tab = (start as? StyleStart.StartingPoint)?.tab
     println("Song style created: ${tab?.name?.lowercase() ?: "blank"}")
     val isSongs = reading.style == null && target.isAutomatic && reading.timeSignature == target.timeSignature
-    val startName = when (start) {
-        is StyleStart.Blank -> start.name
-        is StyleStart.StartingPoint -> start.choice.style.normalized().name
-    }
-    val name = numberedStyleName(sectionStyleName?.takeUnless { isSongs } ?: startName, taken)
+    val name = numberedStyleName(names.of(start, isSongs), taken)
     val style = when (start) {
         is StyleStart.Blank -> BackingStyle(name = name, tracks = emptyList(), beats = target.timeSignature.beats, unit = target.timeSignature.unit)
         is StyleStart.StartingPoint -> start.choice.style.normalized().copy(name = name)

@@ -204,7 +204,7 @@ private fun BottomSheetContentScope.SongStyleSheetContent(
             timeSignature = editing.target.timeSignature,
             subtitle = "",
             onPicked = { choice, tab -> editing.create(StyleStart.StartingPoint(choice, tab)) },
-            onBlank = { name -> editing.create(StyleStart.Blank(name)) },
+            onBlank = { editing.create(StyleStart.Blank) },
             onDismiss = { isNewStylePicked = false },
         )
     }

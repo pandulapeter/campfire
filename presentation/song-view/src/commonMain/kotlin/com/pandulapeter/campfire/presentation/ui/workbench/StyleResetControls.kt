@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.style_main_name
 import com.pandulapeter.campfire.presentation.resources.style_reset
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
@@ -52,12 +53,13 @@ internal fun StyleResetControls(
 ) {
     var isPickerOpen by remember { mutableStateOf(false) }
     if (isPickerOpen) {
+        val mainName = stringResource(Res.string.style_main_name)
         StyleStartSheet(
             styles = styles,
             timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: timeSignature,
             subtitle = subtitle,
-            onPicked = { choice, tab -> session.pour(StyleStart.StartingPoint(choice, tab)) },
-            onBlank = { name -> session.pour(StyleStart.Blank(name)) },
+            onPicked = { choice, tab -> session.pour(StyleStart.StartingPoint(choice, tab), mainName) },
+            onBlank = { session.pour(StyleStart.Blank, mainName) },
             onDismiss = { isPickerOpen = false },
         )
     }

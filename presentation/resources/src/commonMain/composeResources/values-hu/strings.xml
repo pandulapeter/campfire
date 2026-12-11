@@ -1919,6 +1919,9 @@
     <string name="style_reset">Visszaállítás</string>
     <string name="style_from_scratch">Nulláról</string>
     <string name="style_of_section">%1$s stílusa</string>
+    <string name="style_main_name">Fő stílus</string>
+    <string name="style_extra_name">További stílus</string>
+    <string name="style_own_name">Saját stílus</string>
     <string name="rename_style">Stílus átnevezése</string>
     <string name="delete_style">Stílus törlése</string>
     <string name="delete_style_confirmation">Törlöd a(z) „%1$s” stílust? Kikerül a könyvtáradból; az ezt játszó dalok megtartják a saját másolatukat.</string>

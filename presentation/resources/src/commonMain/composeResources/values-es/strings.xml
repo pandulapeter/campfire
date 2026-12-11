@@ -1920,6 +1920,9 @@
     <string name="style_reset">Restablecer</string>
     <string name="style_from_scratch">Desde cero</string>
     <string name="style_of_section">Estilo de %1$s</string>
+    <string name="style_main_name">Estilo principal</string>
+    <string name="style_extra_name">Estilo adicional</string>
+    <string name="style_own_name">Mi estilo</string>
     <string name="rename_style">Renombrar estilo</string>
     <string name="delete_style">Eliminar estilo</string>
     <string name="delete_style_confirmation">¿Eliminar «%1$s»? Se quitará de tu biblioteca; las canciones que lo tocan conservan su propia copia.</string>

@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.style_main_name
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -52,8 +53,9 @@ internal class EditorStyleSheetsTest {
     fun `a new style started from a part’s chip becomes the song’s where the song has none`() = runStyleSheetsTest(SONG) {
         onAllNodes(styleChip(string(Res.string.backing_style_automatic)))[0].performScrollTo().performClick()
         startStyleFrom(FOLK)
-        // A style made from a starting point is the song's own, written in full rather than by the built-in's id.
-        assertText { "{x_campfire_style: $FOLK}" in it && ChordProBacking.styleIn(it, FOLK) != null && ChordProGridSections.stylesOf(it) == listOf(null) }
+        // A style made from a starting point is the song's own, its main style, written in full rather than by the built-in's id.
+        val main = string(Res.string.style_main_name)
+        assertText { "{x_campfire_style: $main}" in it && ChordProBacking.styleIn(it, main) != null && ChordProGridSections.stylesOf(it) == listOf(null) }
     }
 
     @Test

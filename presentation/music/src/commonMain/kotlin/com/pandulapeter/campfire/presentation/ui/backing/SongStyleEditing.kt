@@ -42,7 +42,7 @@ class SongStyleEditing(
     private val styleName: String?,
     val target: SongStyleTarget,
     private val startingPoint: StyleStart?,
-    private val sectionStyleName: String?,
+    private val names: NewStyleNames,
 ) {
     private val copies = SongBackingText.builtInCopiesOf(fileText, builtIns)
     private val openedText = SongBackingText.openedTextOf(fileText, builtIns)
@@ -91,14 +91,12 @@ class SongStyleEditing(
     /**
      * New style, one undo step with the name it is given next ([named]): a copy of [start] (a starting point picked, or a blank
      * style), the song's own, made the style of [target], or the song's style where the song has none and the section
-     * plays the automatic style; the style edited becomes the new one. It is named for its section ([sectionStyleName],
-     * "Chorus style"), or where the section has no label or the style becomes the song's, as its starting point (a blank
-     * one "New style"), apart from every style the song holds ([numberedStyleName]); the sheet then asks for its name,
-     * that one offered ([naming]).
+     * plays the automatic style; the style edited becomes the new one. It is named by [names] ([NewStyleNames.of]), apart
+     * from every style the song holds ([numberedStyleName]); the sheet then asks for its name, that one offered ([naming]).
      */
     fun create(start: StyleStart) {
         val step = Any()
-        val name = session.createSongStyle(start, target, sectionStyleName, merge = step) ?: return
+        val name = session.createSongStyle(start, target, names, merge = step) ?: return
         namingStep = step
         _naming.value = name
     }
@@ -151,10 +149,10 @@ data class SongStyleTarget(val environments: List<Int>, val sung: Int?, val time
     val over get() = StyleOver(environments = environments, sung = sung)
 }
 
-/** What a new style of a song starts from: a blank one named [Blank.name], or a copy of a starting point picked. */
+/** What a new style of a song starts from: a blank one, or a copy of a starting point picked. */
 sealed interface StyleStart {
 
-    data class Blank(val name: String) : StyleStart
+    data object Blank : StyleStart
 
     data class StartingPoint(val choice: StyleChoice, val tab: StylePickerTab) : StyleStart
 }

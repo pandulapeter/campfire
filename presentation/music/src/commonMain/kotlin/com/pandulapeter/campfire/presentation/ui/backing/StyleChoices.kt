@@ -145,3 +145,10 @@ fun styleSaveEnabledOf(
 
 /** The library style of a name the same file would take as [name] (`LibraryFiles.isSameLibraryName`), if any. */
 fun libraryStyleNamed(name: String, styles: List<LibraryStyle>?) = styles?.firstOrNull { LibraryFiles.isSameLibraryName(it.name, name.trim()) }
+
+/**
+ * [name], or where a library style takes it already ([libraryStyleNamed]), the first of "[name] 2", "[name] 3", … that
+ * none takes, so that a name offered for a new library style is never one Save would ask about.
+ */
+fun freeLibraryStyleName(name: String, styles: List<LibraryStyle>?) =
+    (sequenceOf(name) + generateSequence(2) { it + 1 }.map { "$name $it" }).first { libraryStyleNamed(it, styles) == null }

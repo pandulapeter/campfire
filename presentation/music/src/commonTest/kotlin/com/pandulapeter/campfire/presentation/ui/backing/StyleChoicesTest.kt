@@ -133,6 +133,14 @@ class StyleChoicesTest {
         assertNull(libraryStyleNamed("Folk", null))
     }
 
+    @Test
+    fun `a name offered for a new library style is numbered apart from the library’s`() {
+        val saved = listOf(libraryStyle("Folk.cho", folk), libraryStyle("Folk 2.cho", folk.copy(name = "folk 2")))
+        assertEquals("Folk", freeLibraryStyleName("Folk", null))
+        assertEquals("Rock", freeLibraryStyleName("Rock", saved))
+        assertEquals("Folk 3", freeLibraryStyleName("Folk", saved))
+    }
+
     private fun style(name: String, vararg steps: BackingStep) = BackingStyle(
         name = name,
         tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(listOf(steps.toList())))),

@@ -89,7 +89,7 @@ fun BackingScreen(
                 isSaveEnabled = isSaveEnabled == true,
                 onSaveAsNew = if (isReadOnly) null else ({ styles.saveAsNew() }),
                 onSaveAsSong = if (isReadOnly) null else styles::saveAsSong,
-                onNewStyle = rememberNewStyle(session),
+                onNewStyle = rememberNewStyle(session, styles),
                 onStartOver = styles::startOver,
                 onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
                 textEditing = textEditing,

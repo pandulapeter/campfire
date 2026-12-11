@@ -51,7 +51,7 @@ internal fun BackingStyleControls(
         normalizeForSearch = styles.normalizeForSearch,
         libraryStyles = styles,
         onStylePicked = { choice, tab -> session.pick(choice, tab) },
-        onNewStyle = rememberNewStyle(session),
+        onNewStyle = rememberNewStyle(session, styles),
         onTimeSignatureChanged = { picked, opening -> edits.changeTimeSignature(timeSignature, picked, opening) },
         onSwingChanged = edits::changeSwing,
     )

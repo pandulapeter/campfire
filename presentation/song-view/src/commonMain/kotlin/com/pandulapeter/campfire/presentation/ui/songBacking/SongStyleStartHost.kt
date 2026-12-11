@@ -27,7 +27,7 @@ fun SongStyleStartHost(controls: SongBackingControls?, styles: BackingStyles) {
         timeSignature = pick.timeSignature,
         subtitle = "",
         onPicked = { choice, tab -> controls.openStyleSheet(SongStyleOpening(pick, styleName = null, start = StyleStart.StartingPoint(choice, tab))) },
-        onBlank = { name -> controls.openStyleSheet(SongStyleOpening(pick, styleName = null, start = StyleStart.Blank(name))) },
+        onBlank = { controls.openStyleSheet(SongStyleOpening(pick, styleName = null, start = StyleStart.Blank)) },
         onDismiss = { controls.startFrom = null },
     )
 }
