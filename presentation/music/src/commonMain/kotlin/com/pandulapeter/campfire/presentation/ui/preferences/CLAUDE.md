@@ -10,10 +10,11 @@
 
 # :presentation — ui/preferences
 
-How the app looks and a song is read, played, clicked, and backed: five pages, each drawn identically as a Settings tab of its
-own name and as a page of the Preferences sheet (`dialogs/songDisplay/PreferencesSheet.kt`, `PreferencesContent`). **Never a second UI for the
-same setting**: a page is one component wherever it appears (the Metronome page is `ui/metronome`'s
-`MetronomePlaybackSection`, also the Metronome screen's second section, and the Backing page `ui/backing`'s `BackingSection`).
+How the app looks and a song is read, played, clicked, and backed: five pages, each drawn identically as a Settings tab
+of its own name and as a page of the Preferences sheet (`dialogs/songDisplay/PreferencesSheet.kt`,
+`PreferencesContent`). **Never a second UI for the same setting**: a page is one component wherever it appears (the
+Metronome page is `ui/metronome`'s `MetronomePlaybackSection`, also the Metronome screen's second section, and the
+Backing page `ui/backing`'s `BackingSection`).
 
 ## Layout
 
@@ -23,30 +24,32 @@ same setting**: a page is one component wherever it appears (the Metronome page 
   picked page leaving hands the pick to the first.
 - **The sheet's buttons are pinned at its bottom** (`PreferencesFrame`, over `ui/dialogs/sheet`'s `SheetFooterFrame`):
   the page scrolls above them and fades out at its bottom edge, so another page is picked from anywhere down this one,
-  within the thumb's reach. The sheet takes each page's height, its top edge moving; the buttons stay on its bottom edge meanwhile (`SheetFooterFrame` places them
-  itself, in the pass the page changes the lag in), and the page snaps to its size so the sheet's own height animation
-  is the only one. Settings has no buttons: its own tab row picks the page, as nested navigation (tabs over buttons) read
-  as two.
+  within the thumb's reach. The sheet takes each page's height, its top edge moving; the buttons stay on its bottom edge
+  meanwhile (`SheetFooterFrame` places them itself, in the pass the page changes the lag in), and the page snaps to its
+  size so the sheet's own height animation is the only one. Settings has no buttons: its own tab row picks the page, as
+  nested navigation (tabs over buttons) read as two.
 - Pages: **General** (read only mode, `PerformanceSection`, only while the songs are on; Appearance, ending with the
-  Tooltips switch; Language), **Song** (layout and, under pages, turn by, under one column, the lead-in; the Chords switch, i.e. lyrics only, section numbers; then Setlists, with the setlists
-  feature (Confirm the next song, Keep scrolling through the setlist); then Dock (song details' dock): diagrams, scale suggestions, and the dock's own Metronome and Tuner, every switch that adds to
-  song details' dock in one section), **Chords** (Diagrams: the instrument and tuning, degrees; Names: notation,
-  accidentals, chord names with a capo, capo keeps the key), **Metronome** (Click: sound, volume, subdivision, tempo
-  change, visual beat, vibrate; it stays with the metronome off while the backing tracks are on, since a backing's click
-  and count-in play in it), **Backing** (Backing tracks: the count-in, the reference pitch, and the mixer, `BackingSection`,
-  with that feature on; the Backing screen's name and icon). Same order everywhere.
+  Tooltips switch; Language), **Song** (layout and, under pages, turn by, under one column, the lead-in; the Chords
+  switch, i.e. lyrics only, section numbers; then Setlists, with the setlists feature (Confirm the next song, Keep
+  scrolling through the setlist); then Dock (song details' dock): diagrams, scale suggestions, and the dock's own
+  Metronome and Tuner, every switch that adds to song details' dock in one section), **Chords** (Diagrams: the
+  instrument and tuning, degrees; Names: notation, accidentals, chord names with a capo, capo keeps the key),
+  **Metronome** (Click: sound, volume, subdivision, tempo change, visual beat, vibrate; it stays with the metronome off
+  while the backing tracks are on, since a backing's click and count-in play in it), **Backing** (Backing tracks: the
+  count-in, the reference pitch, and the mixer, `BackingSection`, with that feature on; the Backing screen's name and
+  icon). Same order everywhere.
 - Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
   scrolls it to the top.
 - Nothing is typed into the Preferences, so the pinned buttons never meet the keyboard.
 
 ## Contexts (`PreferencesContext`, `preferencesPages`, tested)
 
-- A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has
-  every page (Backing for its grids' backing, read only mode too), the Chords and Scales tabs General and Chords, the Backing screen
-  General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page whose
-  feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's toolbar
-  metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with the
-  metronome off too; Backing with the backing tracks); General and Chords always stay.
+- A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has every
+  page (Backing for its grids' backing, read only mode too), the Chords and Scales tabs General and Chords, the Backing
+  screen General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page
+  whose feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's
+  toolbar metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with
+  the metronome off too; Backing with the backing tracks); General and Chords always stay.
 - The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' menu, General
   from the read only mark, Backing from the Backing screen's top row (`ui/screens/backing`), as its count-in and mix
   are nowhere on that screen, Chords from the Chords
@@ -75,11 +78,10 @@ same setting**: a page is one component wherever it appears (the Metronome page 
 
 ## What each song preference takes
 
-Song preferences (the Preferences' Song and Chords pages, `ui/preferences`), each disabled rather than hidden while
+Song preferences (the Song and Chords pages), each disabled rather than hidden while
 another preference takes what it adds:
 
-- **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo; the chord spelling rows are disabled
-  only once neither songs nor the Chords and Scales tabs name a chord (hidden once none of those Features is on).
+- **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo.
 - **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): disabled
   while chords are off; takes a song's diagrams (the dock's, the preview's and the PDF's Chords section), the dock's
   instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen
@@ -88,11 +90,10 @@ another preference takes what it adds:
   notation gone wrong; disabled while no diagram it labels is drawn (a song's in no numbering, or a scale sheet's,
   which needs the Scales and Chords tabs); takes the degree over each diagram's name, in the PDF too, and the scale
   sheet's numerals.
-- **Scale suggestions** (`areScaleSuggestionsEnabled`): hidden with the Scales feature off, disabled with the chords off
-  (read off them);
-  takes the dock's scale chips (the preview's Scales section) and the chord sheets' scales.
+- **Scale suggestions** (`areScaleSuggestionsEnabled`): disabled with the chords off (read off them); takes the dock's
+  scale chips (the preview's Scales section) and the chord sheets' scales.
 - **Chord names with a capo** (`chordNames`, after the accidentals): shapes fingered above the capo (default) or what
-  sounds (`ui/playing`); hidden with the songs off, disabled with their chords off and on the keyboard, which always reads what sounds, as its
+  sounds (`ui/playing`); disabled with their chords off and on the keyboard, which always reads what sounds, as its
   description says. Asked once, over the first song a capo matters on, never with the layout question.
 - **Capo keeps the key** (`capoKeepsKey`, after it): a capo put on changes only the shapes, the file's `{capo}` alone
   being pitch. Enabled on the keyboard too, which then shows no capo; the question's third answer.
