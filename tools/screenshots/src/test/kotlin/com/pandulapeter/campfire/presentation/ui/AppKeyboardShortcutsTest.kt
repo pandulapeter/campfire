@@ -36,7 +36,10 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.shortcut_edit
 import com.pandulapeter.campfire.presentation.resources.shortcut_move_line
+import com.pandulapeter.campfire.presentation.resources.shortcut_new
+import com.pandulapeter.campfire.presentation.resources.shortcut_zoom
 import com.pandulapeter.campfire.presentation.resources.shortcut_new_section_here
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -49,6 +52,7 @@ import com.pandulapeter.campfire.screenshots.openTempoSheet
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -77,6 +81,22 @@ internal class AppKeyboardShortcutsTest {
             onNode(hasScrollToNodeAction() and hasAnyAncestor(isDialog())).performScrollToNode(row)
             onNode(row).assertExists()
         }
+    }
+
+    @Test
+    fun `in read only mode the keyboard shortcuts sheet lists no way to add songs`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        extraPreferences = mapOf("isPerformanceModeEnabled" to JsonPrimitive(true)),
+    ) {
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Slash) } }
+        waitUntil { onAllNodes(hasText(string(Res.string.keyboard_shortcuts))).fetchSemanticsNodes().isNotEmpty() }
+        // A song's zoom stays beside where its Edit would be listed.
+        val zoom = hasText(string(Res.string.shortcut_zoom)) and hasAnyAncestor(isDialog())
+        onNode(hasScrollToNodeAction() and hasAnyAncestor(isDialog())).performScrollToNode(zoom)
+        onNode(zoom).assertExists()
+        onNode(hasText(string(Res.string.shortcut_edit)) and hasAnyAncestor(isDialog())).assertDoesNotExist()
+        onNode(hasText(string(Res.string.shortcut_new)) and hasAnyAncestor(isDialog())).assertDoesNotExist()
     }
 
     @Test
