@@ -25,8 +25,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.song_editor_shortcuts
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -39,10 +41,23 @@ import org.jetbrains.compose.resources.StringResource
 /**
  * The editor's pane choice at the smallest phone's width: on every pane, in English and in Hebrew, it stands on the
  * stepper's line, its last segment ends at least as far from the window's edge as the toggle's end inset, and every
- * name it shows in place of an icon is drawn whole at its full size.
+ * name it shows in place of an icon is drawn whole at its full size; and the row follows the window it is in after a
+ * resize, rather than the one the editor was opened in.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorControlRowFitTest {
+
+    @Test
+    fun `an editor opened on a phone names its shortcuts toggle once its window is made as wide as a desktop’s`() = runAppTest {
+        tap(hasText(RISING_SUN_TITLE) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitForIdle()
+        onNode(hasText(string(Res.string.song_editor_shortcuts))).assertDoesNotExist()
+        resizeWindow(TestWindow.DESKTOP.width, TestWindow.DESKTOP.height)
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText(string(Res.string.song_editor_shortcuts))).fetchSemanticsNodes().isNotEmpty() }
+    }
 
     @Test
     fun `the pane choice stands on the stepper’s line clear of the window’s edge with its names whole on every pane`() = listOf(AppLanguage.ENGLISH, AppLanguage.HEBREW).forEach { language ->
