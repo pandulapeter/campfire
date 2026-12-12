@@ -12,9 +12,15 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
+- Fix website issues on mobile
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
   reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
   and lyrics, directives, comments, tabs, and pictures).
+- The Create a song dialog should start with the keyboard up. Review all input fields for similar behavior
+- The visual editor's Pase options should all use the trained model to remove junk lines
+- Pasting a song from clipboard should have a loading state
+- The iOS overscroll effect causes  items to disappear
+- The iOS overscroll effect looks weird with the sticky headers
 - Add a shortcut to the Visual editor that halves or doubles chord durations inside a grid
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
