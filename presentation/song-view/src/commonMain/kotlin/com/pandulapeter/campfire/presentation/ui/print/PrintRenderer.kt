@@ -49,7 +49,9 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songView.formattingSpans
 import com.pandulapeter.campfire.presentation.ui.theme.ScriptFace
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 import kotlin.math.ceil
 
@@ -260,9 +262,12 @@ class PrintRenderer(
      * The PDF file of [document], each page drawn as an image with matching invisible, selectable text, written into
      * [sink] page by page.
      *
+     * @param drawingContext Where each page is drawn and its text read: the main thread in the app, since Compose lays
+     * every text out through a cache the whole process shares, which on iOS is a map nothing locks. Only the pixels are
+     * packed and the file written in the caller's context.
      * @param onPage Called with the number of pages done after each page is added to the file.
      */
-    suspend fun pdf(document: PrintDocument, title: String, sink: ExportSink, onPage: (done: Int) -> Unit = {}) {
+    suspend fun pdf(document: PrintDocument, title: String, sink: ExportSink, drawingContext: CoroutineContext, onPage: (done: Int) -> Unit = {}) {
         val writer = PrintPdfWriter(document.width, document.height, title, sink)
         val scale = 3f // 216 dpi: text remains sharp at its physical print size.
         val width = ceil(document.width * scale).toInt()
@@ -282,8 +287,11 @@ class PrintRenderer(
             val isGray = page.images.isNotEmpty()
             val decoded = if (isGray) pictures?.decodedFor(page, scale).orEmpty() else null
             val pagePacked = if (isGray) packedGray ?: ByteArray(width * height).also { packedGray = it } else packed
-            drawScope.draw(Density(1f), LayoutDirection.Ltr, canvas, Size(width.toFloat(), height.toFloat())) {
-                draw(this, page, scale, decoded)
+            val text = withContext(drawingContext) {
+                drawScope.draw(Density(1f), LayoutDirection.Ltr, canvas, Size(width.toFloat(), height.toFloat())) {
+                    draw(this, page, scale, decoded)
+                }
+                selectableText(page)
             }
             for (top in 0 until height step PDF_BAND_ROWS) {
                 coroutineContext.ensureActive()
@@ -292,7 +300,7 @@ class PrintRenderer(
                 bitmap.readPixels(pixels, startY = top, width = width, height = rows)
                 if (isGray) packGrayRows(pixels, width, rows, pagePacked, firstRow = top) else packPrintRows(pixels, width, rows, packed, firstRow = top)
             }
-            writer.addPage(width, height, pagePacked, selectableText(page), bitsPerComponent = if (isGray) 8 else 4)
+            writer.addPage(width, height, pagePacked, text, bitsPerComponent = if (isGray) 8 else 4)
             onPage(index + 1)
             yield()
         }

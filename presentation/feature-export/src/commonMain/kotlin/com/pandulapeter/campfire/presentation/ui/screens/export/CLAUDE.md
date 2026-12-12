@@ -91,7 +91,8 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 - The previous document stays up while the next is laid out (debounced). **Save only takes a document laid out from
   what is on screen**: an earlier tap (a FAB has no disabled look) is kept and carried out once it is.
 - Options are saved after settling, and whatever is pending is saved however the screen closes.
-- The PDF is drawn off the main thread; the save button is Cancel, with a progress ring, until the picker is up, and
+- The PDF is laid out, and each page drawn, on the main thread (`ui/print`), its pixels packed and its file written off
+  it; the save button is Cancel, with a progress ring, until the picker is up, and
   leaves while there are no pages. Failures, `OutOfMemoryError` included (not catchable on the web), report a failed
   export.
 - A saved file closes the screen from the view model, even if not composed (an Activity recreated under the picker); a

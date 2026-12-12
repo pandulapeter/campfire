@@ -24,16 +24,14 @@ import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.print.layoutPrintDocument
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 /**
  * The document [source] lays out to with [settings], for the PDF only. The last document stays on screen while the next
  * one is laid out, so that a step of an option fades from one page to the next instead of blanking the preview to a
  * spinner each time. Retry is keyed too ([ExportState.attempt]): the source it reads again equals the one that failed
  * to lay out, so without it nothing would. [renderer] is a key alone, the layout measuring with one of [newRenderer]'s
- * of its own off the main thread. The ABC tunes are engraved for the columns ([abcRenderer]) right before each layout,
+ * of its own on the main thread. The ABC tunes are engraved for the columns ([abcRenderer]) right before each layout,
  * which waits for them, so the preview and the file never show a tune as text that would print as a staff; they are
  * kept per width for the source and renderer, so a step that keeps the column's width engraves nothing.
  */
@@ -64,18 +62,18 @@ internal fun produceLaidOutDocument(
         if (value != null) delay(LAYOUT_DEBOUNCE)
         try {
             val notations = abcRenderer?.let { printNotationsOf(input, inputSettings, it, engravings) }.orEmpty()
-            val document = withContext(Dispatchers.Default) {
-                val measurements = newRenderer()
-                layoutPrintDocument(
-                    source = input,
-                    settings = inputSettings,
-                    labels = labels,
-                    measureText = measurements::width,
-                    notations = notations,
-                    measureLyric = measurements::lyricLayout,
-                    imageSizes = measurements.imageSizesOf(input),
-                )
-            }
+            // On the main thread, which the layout yields often enough to keep drawing: Compose lays every text out through a
+            // cache the whole process shares, which on iOS is a map nothing locks, so text measured on another thread crashes.
+            val measurements = newRenderer()
+            val document = layoutPrintDocument(
+                source = input,
+                settings = inputSettings,
+                labels = labels,
+                measureText = measurements::width,
+                notations = notations,
+                measureLyric = measurements::lyricLayout,
+                imageSizes = measurements.imageSizesOf(input),
+            )
             value = LaidOutDocument(
                 document = document,
                 source = input,

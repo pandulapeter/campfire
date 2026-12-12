@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.data.model.library.ExportSink
+import kotlin.coroutines.EmptyCoroutineContext
 
 /** Collects what a PDF is written into, so a test can read the file back. */
 internal class MemoryExportSink : ExportSink {
@@ -32,4 +33,4 @@ internal suspend fun PrintPdfWriter.finishedBytes(sink: MemoryExportSink): ByteA
 }
 
 /** The PDF of [document], read back whole. */
-suspend fun PrintRenderer.pdfBytes(document: PrintDocument, title: String) = MemoryExportSink().also { pdf(document, title, it) }.bytes()
+suspend fun PrintRenderer.pdfBytes(document: PrintDocument, title: String) = MemoryExportSink().also { pdf(document, title, it, drawingContext = EmptyCoroutineContext) }.bytes()

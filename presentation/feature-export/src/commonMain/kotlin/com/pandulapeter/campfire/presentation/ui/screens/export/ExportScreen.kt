@@ -85,6 +85,7 @@ import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabNoticeLabels
 import com.pandulapeter.campfire.presentation.ui.theme.scriptFontFamilies
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -257,7 +258,7 @@ internal fun ExportScreen(
                     pageCount = snapshot.pages.size,
                     isShare = request == ExportRequest.SHARE,
                 ) { sink, onPage ->
-                    newRenderer().pdf(snapshot, state.source!!.title, sink = sink, onPage = onPage)
+                    newRenderer().pdf(snapshot, state.source!!.title, sink = sink, drawingContext = Dispatchers.Main, onPage = onPage)
                 }
             }
         }
