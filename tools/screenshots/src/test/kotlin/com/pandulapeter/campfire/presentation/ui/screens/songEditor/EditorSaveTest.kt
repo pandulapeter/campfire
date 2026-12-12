@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
@@ -24,22 +26,27 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.demoSongText
 import com.pandulapeter.campfire.screenshots.runAppTest
 import java.io.File
@@ -58,6 +65,30 @@ internal class EditorSaveTest {
         waitForLibrary { TYPED_LINE in houseSong() }
         assertSavedWithTypedLine()
         assertEquals(before, otherSongs())
+    }
+
+    @Test
+    fun `a chord typed with a flat sign is saved as the file spells it and the field follows`() = runAppTest {
+        openEditor()
+        onNode(hasSetTextAction()).performTextInput(FLAT_LINE)
+        waitForIdle()
+        onNodeWithContentDescription(string(Res.string.save)).performClick()
+        waitForLibrary { WRITTEN_FLAT_LINE in houseSong() }
+        waitUntil { WRITTEN_FLAT_LINE in onNode(hasSetTextAction()).fetchSemanticsNode().config[SemanticsProperties.EditableText].text }
+    }
+
+    @Test
+    fun `a file picked with the Attach button is named in the song by Save and kept in the library`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        pickedFiles = listOf(ImportedFile(ATTACHMENT_NAME, ATTACHMENT_BYTES)),
+    ) {
+        openEditor()
+        onNode(hasText(string(Res.string.song_editor_insert_attachment)) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { ATTACHMENT_NAME in fieldText() }
+        onNodeWithContentDescription(string(Res.string.save)).performClick()
+        waitForLibrary { ATTACHMENT_NAME in houseSong() }
+        waitForLibrary { File(library, "files").walk().any { it.isFile && it.readBytes().contentEquals(ATTACHMENT_BYTES) } }
     }
 
     @Test
@@ -120,4 +151,8 @@ internal class EditorSaveTest {
 
 private const val RISING_SUN_TITLE = "House of the Rising Sun"
 private const val TYPED_LINE = "\nA line typed by a test"
+private const val FLAT_LINE = "\n[B♭]A flat typed by a test"
+private const val WRITTEN_FLAT_LINE = "[Bb]A flat typed by a test"
+private const val ATTACHMENT_NAME = "Chart for the band.pdf"
+private val ATTACHMENT_BYTES = "%PDF-1.4 a chart attached by a test".encodeToByteArray()
 private const val NEW_SONG_TITLE = "Song from an Editor Test"
