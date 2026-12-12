@@ -15,6 +15,7 @@ What's planned for Campfire, grouped by area.
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
   reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
   and lyrics, directives, comments, tabs, and pictures).
+- Add a shortcut to the Visual editor that halves or doubles chord durations inside a grid
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
   section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)
