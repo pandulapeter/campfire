@@ -12,10 +12,6 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- **Page model retrained with Indian songs, and with more pages in every app language** (about 100 song pages each,
-  Hungarian 150): both models gated over two seeds each (about 3 days on the GPU), shipped only if Ultimate Guitar and
-  every language hold up and the Indian pages crop well.
-  Plan: [page-model-indian-retrain.md](plans/page-model-indian-retrain.md)
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
   reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
   and lyrics, directives, comments, tabs, and pictures).
@@ -29,6 +25,10 @@ What's planned for Campfire, grouped by area.
 ## Short-term
 
 - Add ability to make notes / markups on music
+- **Page corpus labels fitted to their pages again**: pages collected again after their labelling runs kept the old
+  answers on new lines (TITLE on "♪", the song span on a site's toolbar, on acordesweb.com, accordiespartiti.it,
+  azchords.com, and classic-country-song-lyrics.com among others). Find the pages whose text changed since their runs,
+  label them again (`teacher.py`), and have `merge` refuse answers older than their page, before the next retrain.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 
