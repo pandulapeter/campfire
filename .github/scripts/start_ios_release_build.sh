@@ -46,17 +46,10 @@ fi
 REPORTS="$HOME/Library/Logs/DiagnosticReports"
 MARKER=$(mktemp)
 
+# Booted by simctl alone, without a window: Xcode 27 has no Simulator.app, and its Device Hub neither takes a device
+# named at its launch nor shows one simctl booted. The app still draws headless, though a slow runner's first frame can
+# be late (below).
 xcrun simctl bootstatus "$DEVICE" -b > /dev/null || exit 1
-# A simulator booted by simctl alone has no display, so nothing drives the app's frames: Compose never composes, and the
-# links, which a composed effect collects, may never be taken. Simulator.app gives the device one, as a phone has, where
-# the runner's Xcode has it (inside Xcode, where Launch Services does not find it by its name); one without it goes on
-# headless, saying so.
-SIMULATOR_APP=$(xcode-select -p)/Applications/Simulator.app
-if [ -d "$SIMULATOR_APP" ]; then
-  open -a "$SIMULATOR_APP" --args -CurrentDeviceUDID "$DEVICE" || exit 1
-else
-  echo "::warning::No Simulator.app at $SIMULATOR_APP: the simulator runs without a display."
-fi
 SCREENSHOTS="${RUNNER_TEMP:-$(mktemp -d)}/ios-start-screenshots"
 mkdir -p "$SCREENSHOTS"
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1 || true
@@ -148,9 +141,10 @@ open_link() {
   check "campfire://$1"
 }
 
-# A slow runner's freshly booted simulator can take the launch and never start the process: nothing of it in the
-# system's log, not a line in the app's. Such a launch is tried once more; a process that started (its "started" line)
-# and then ended, or that left a crash behind, is not. An absence is believed only when asked again a few seconds later.
+# A slow runner's freshly booted simulator can take the launch and never start the process, or start one that never
+# draws: nothing of it in the system's log, not a line in the app's, whose "started" line comes with the first
+# composition, a blank screen. Such a launch is ended and tried once more; a process that started and then ended, or
+# that left a crash behind, is not. An absence is believed only when asked again a few seconds later.
 for ATTEMPT in 1 2; do
   xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES > /dev/null || exit 1
   for _ in $(seq 60); do
@@ -162,8 +156,9 @@ for ATTEMPT in 1 2; do
     fi
     sleep 1
   done
-  [ "$ATTEMPT" = 1 ] && [ "$(log_count " started$")" -eq 0 ] && [ -z "$(pid)" ] &&
+  [ "$ATTEMPT" = 1 ] && [ "$(log_count " started$")" -eq 0 ] &&
     [ -z "$(find "$REPORTS" -name 'Campfire*' -newer "$MARKER" 2> /dev/null)" ] || break
+  [ -z "$(pid)" ] || terminate "the first launch, which never drew"
   echo "::warning::The first launch never started the app; launched again."
 done
 ls "$DATA/Documents/library/songs/"*.cho > /dev/null 2>&1 ||
