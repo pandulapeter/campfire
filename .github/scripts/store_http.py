@@ -31,8 +31,12 @@ def fail(message):
 
 
 def should_retry(method, error, attempt, attempts):
-    """Whether a failed request is asked again: only a GET, only a failure the service or the network may not repeat."""
-    if method != "GET" or attempt >= attempts:
+    """
+    Whether a failed request is asked again: only one that repeating cannot change (a GET, a PUT, a DELETE; never a POST
+    or a PATCH, which a request that reached the service and failed only on its way back would apply twice), only a
+    failure the service or the network may not repeat. Play answers a 503 now and then mid-edit.
+    """
+    if method not in ("GET", "PUT", "DELETE") or attempt >= attempts:
         return False
     if isinstance(error, urllib.error.HTTPError):
         return error.code == 429 or error.code >= 500
@@ -42,7 +46,7 @@ def should_retry(method, error, attempt, attempts):
 def request_json(method, url, token, body=None, error_details=lambda error: error.read().decode(errors="replace"),
                  answers=None, label=None):
     """
-    One call of a store's API, its JSON body in and out. A GET is asked again where the service or the network failed
+    One call of a store's API, its JSON body in and out. A GET, a PUT, or a DELETE is asked again where the service or the network failed
     it, since one bad answer among the polls that follow an upload or a commit would otherwise fail a job that cannot
     simply be run again. token is a function returning the bearer token. answers maps an HTTP status to the value to
     return instead of failing, e.g. {404: None}; an answered status other than 404 is still named on stderr. label is

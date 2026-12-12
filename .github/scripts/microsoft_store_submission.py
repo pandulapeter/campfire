@@ -147,7 +147,7 @@ def token():
 
 def request(method, url, body=None):
     """
-    One call of the API. A GET is asked again where the service or the network failed it, since one bad answer among
+    One call of the API. A GET, a PUT, or a DELETE is asked again where the service or the network failed it, since one bad answer among
     the polls that follow the commit would otherwise fail a job whose submission has already gone in.
     """
     url = url if url.startswith("https://") else API + url

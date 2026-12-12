@@ -51,14 +51,15 @@ class Response:
 
 class ShouldRetryTest(ClosesErrors):
 
-    def test_should_retry_a_get_the_service_or_the_network_failed(self):
+    def test_should_retry_a_get_put_or_delete_the_service_or_the_network_failed(self):
         for error in [
             http_error(503), http_error(502), http_error(429),
             urllib.error.URLError("reset"), TimeoutError(), ConnectionResetError(),
             http.client.RemoteDisconnected("Remote end closed connection without response"),
         ]:
-            self.assertTrue(should_retry("GET", error, 1, 4))
-            self.assertFalse(should_retry("GET", error, 4, 4))
+            for method in ["GET", "PUT", "DELETE"]:
+                self.assertTrue(should_retry(method, error, 1, 4))
+                self.assertFalse(should_retry(method, error, 4, 4))
 
     def test_should_not_retry_an_answer_or_a_change(self):
         for code in [404, 401, 409]:
@@ -84,6 +85,12 @@ class RequestJsonTest(ClosesErrors):
         self.assertEqual(result, {"data": 1})
         self.assertEqual(token.call_count, 3)
         self.assertIn("GET https://example.com/builds failed (503), asking again in 10 s.", output)
+
+    def test_a_delete_the_service_failed_is_asked_again(self, _):
+        urlopen = mock.Mock(side_effect=[http_error(503), Response(b"")])
+        result, _token, _output = self.call(urlopen, "DELETE", "https://example.com/listings/de-DE/tenInchScreenshots")
+        self.assertIsNone(result)
+        self.assertEqual(urlopen.call_count, 2)
 
     def test_a_post_the_service_failed_is_not_asked_again(self, _):
         urlopen = mock.Mock(side_effect=[http_error(503, b"busy")])

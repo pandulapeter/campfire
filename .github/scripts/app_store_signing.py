@@ -99,7 +99,7 @@ def error_details(error):
 
 def request(method, path, body=None, missing_ok=False, conflict_ok=False):
     """
-    One call of the API. A GET is asked again where the service or the network failed it, since one bad answer among
+    One call of the API. A GET, a PUT, or a DELETE is asked again where the service or the network failed it, since one bad answer among
     the polls that follow an upload would otherwise fail a job that cannot simply be run again: App Store Connect
     refuses the build number it has already seen. missing_ok answers a 404 with None, conflict_ok a 409.
     """
