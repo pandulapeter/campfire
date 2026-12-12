@@ -68,6 +68,21 @@ internal class EditorFindTest {
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
+        assertKeysOpenOnSelection(Key.R)
+        onNode(hasText(string(Res.string.song_editor_replace_all)) and hasAnyAncestor(isDialog())).assertExists()
+    }
+
+    @Test
+    fun `on a desktop the Find keys open it on the word selected in the field, with nothing to replace`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        assertKeysOpenOnSelection(Key.F)
+        onNode(hasText(string(Res.string.song_editor_replace_all)) and hasAnyAncestor(isDialog())).assertDoesNotExist()
+    }
+
+    /** Presses Ctrl and [key] in the field with [SELECTED] selected, and checks the search opens on it. */
+    private fun AppTestScope.assertKeysOpenOnSelection(key: Key) {
         openEditor()
         val field = onNode(hasSetTextAction() and !hasAnyAncestor(isDialog()))
         field.performTouchInput { click() }
@@ -75,11 +90,10 @@ internal class EditorFindTest {
         val start = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.indexOf(SELECTED)
         field.performTextInputSelection(TextRange(start, start + SELECTED.length))
         waitForIdle()
-        field.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.R) } }
+        field.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(key) } }
         val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(query).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(SELECTED, onNode(query).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
-        onNode(hasText(string(Res.string.song_editor_replace_all)) and hasAnyAncestor(isDialog())).assertExists()
     }
 
     private fun AppTestScope.assertMenuEntryOpensOnSelection(entry: StringResource) {
