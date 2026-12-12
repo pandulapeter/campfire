@@ -52,6 +52,8 @@ dependencies {
     implementation(libs.kotlin.coroutines.swing)
     implementation(libs.kotlin.serialization.json)
     testImplementation(kotlin("test"))
+    testImplementation(project(":data:formats"))
+    testImplementation(project(":libs:chord-sheet"))
     testImplementation(project(":data:source:local:api"))
     testImplementation(libs.androidx.navigation3.ui)
     testImplementation(libs.compose.ui.test)
