@@ -53,8 +53,30 @@ internal class EditorTitleTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
     }
 
-    private fun AppTestScope.openEditor() {
-        tap(hasText(TITLE) and hasClickAction())
+    @Test
+    fun `the editor’s title shows the cover its song names before the title`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray(), COVERED_SONG_PATH to COVERED_SONG.encodeToByteArray()),
+        isCoverArtEnabled = true,
+    ) {
+        openEditor()
+        val start = titleStart(TITLE)
+        pressBack()
+        waitForIdle()
+        pressBack()
+        waitForIdle()
+        openEditor(COVERED_TITLE)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { titleStart(COVERED_TITLE) > start }
+    }
+
+    /** Where the editor's title of the song called [title] starts, after the cover the bar may show before it. */
+    private fun AppTestScope.titleStart(title: String): Float {
+        val node = hasText(title) and hasAnyAncestor(hasClickLabel(string(Res.string.song_details_song_info)))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(node, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        return onAllNodes(node, useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot.left
+    }
+
+    private fun AppTestScope.openEditor(title: String = TITLE) {
+        tap(hasText(title) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
@@ -65,6 +87,9 @@ internal class EditorTitleTest {
         const val TITLE = "Campfire editor title test"
         const val TEMPO = "96"
         const val SONG_PATH = "songs/campfire_tests-editor_title.cho"
+        const val COVERED_TITLE = "Campfire editor cover test"
+        const val COVERED_SONG_PATH = "songs/campfire_tests-editor_cover.cho"
+        val COVERED_SONG = "{title: $COVERED_TITLE}\n{artist: Campfire Tests}\n{meta: cover https://example.com/cover.jpg}\n\n[G]Down by the [C]water\n"
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
