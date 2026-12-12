@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_go_to_part
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -55,7 +56,7 @@ internal class EditorVisualPartLinksTest {
     }
 
     @Test
-    fun `a rename of a part undone on the Visual pane gives the grid’s link back its longer name`() = runAppTest(
+    fun `a rename of a part undone on the Visual pane gives the grid’s link back its longer name and redone takes it again`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openVisualPane()
@@ -67,6 +68,8 @@ internal class EditorVisualPartLinksTest {
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(PART)).fetchSemanticsNodes().isNotEmpty() }
         onNode(linkTo(SHORTER_PART)).assertDoesNotExist()
+        tap(hasContentDescription(string(Res.string.song_editor_redo)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(SHORTER_PART)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.linkTo(part: String) = hasContentDescription(text(Res.string.backing_go_to_part, part)) and hasClickAction()
