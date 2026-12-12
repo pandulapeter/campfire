@@ -21,6 +21,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -39,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
+import com.pandulapeter.campfire.presentation.resources.song_editor_prettify
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -52,6 +54,7 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 @OptIn(ExperimentalTestApi::class)
 internal class EditorSaveTest {
@@ -89,6 +92,19 @@ internal class EditorSaveTest {
         onNodeWithContentDescription(string(Res.string.save)).performClick()
         waitForLibrary { ATTACHMENT_NAME in houseSong() }
         waitForLibrary { File(library, "files").walk().any { it.isFile && it.readBytes().contentEquals(ATTACHMENT_BYTES) } }
+    }
+
+    @Test
+    fun `Prettify picked from the menu closes the gaps of blank lines, which Save writes`() = runAppTest {
+        openEditor()
+        onNode(hasSetTextAction()).performTextInput(GAPPED_LINE)
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)) and hasClickAction() and !hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.song_editor_prettify)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        waitUntil { "\n\n\n" !in fieldText() }
+        onNodeWithContentDescription(string(Res.string.save)).performClick()
+        waitForLibrary { GAPPED_LINE.trim() in houseSong() }
+        assertFalse("\n\n\n" in houseSong(), houseSong())
     }
 
     @Test
@@ -155,4 +171,5 @@ private const val FLAT_LINE = "\n[B♭]A flat typed by a test"
 private const val WRITTEN_FLAT_LINE = "[Bb]A flat typed by a test"
 private const val ATTACHMENT_NAME = "Chart for the band.pdf"
 private val ATTACHMENT_BYTES = "%PDF-1.4 a chart attached by a test".encodeToByteArray()
+private const val GAPPED_LINE = "\n\n\n\n\nA line typed after a gap"
 private const val NEW_SONG_TITLE = "Song from an Editor Test"

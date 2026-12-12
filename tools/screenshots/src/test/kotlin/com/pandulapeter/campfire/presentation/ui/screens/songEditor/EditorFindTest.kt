@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -50,8 +51,11 @@ import kotlin.test.assertEquals
 internal class EditorFindTest {
 
     @Test
-    fun `Find picked from the menu opens on the word selected in the field`() = runAppTest {
+    fun `Find picked from the menu opens on the word selected in the field and Back closes it`() = runAppTest {
         assertMenuEntryOpensOnSelection(Res.string.song_editor_find)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
+        onNode(hasSetTextAction()).assertIsFocused()
     }
 
     @Test

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_chord_lines_above
+import com.pandulapeter.campfire.presentation.resources.song_editor_keep_chord_lines
 import com.pandulapeter.campfire.presentation.resources.song_editor_move_chords_into_lyrics
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.openEditor
@@ -63,6 +65,21 @@ internal class EditorPasteTest {
         waitForLibrary { "Down by the" in song.readText() }
         val text = song.readText()
         assertTrue(MERGED in text, text)
+    }
+
+    @Test
+    fun `chords over a lyric kept from the editor’s banner close it and are saved as written`() = runAppTest {
+        openEditor()
+        val field = onNode(hasSetTextAction())
+        field.performTextInputSelection(TextRange(field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length))
+        field.performTextInput(CHORDS_ABOVE)
+        tap(hasContentDescription(string(Res.string.song_editor_keep_chord_lines)) and hasClickAction())
+        waitUntil { onAllNodesWithText(string(Res.string.song_editor_chord_lines_above)).fetchSemanticsNodes().isEmpty() }
+        onNodeWithContentDescription(string(Res.string.save)).performClick()
+        val song = File(songsFolder, HOUSE_OF_THE_RISING_SUN)
+        waitForLibrary { "Down by the" in song.readText() }
+        val text = song.readText()
+        assertTrue(MERGED !in text && "\nDown by the river\n" in text, text)
     }
 }
 
