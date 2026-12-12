@@ -363,10 +363,11 @@ internal val shots = listOf(
     ),
     // The ChordPro editor on the public domain Home on the Range: its Text pane with the Shortcuts always unfolded, the text
     // scrolled past the directives the file starts with, so that the page shows the song being written. The foldables draw
-    // the text largest, so theirs goes furthest.
+    // the text largest, so theirs goes furthest. The editor opens on Visual until a player picks Text, so this one has.
     Shot(
         id = "05-editor",
         uiMode = UserPreferences.UiMode.DARK,
+        preferences = { mapOf("isEditorVisualShown" to JsonPrimitive(false)) },
         drive = {
             viewModel.editorSession.openEditor(HOME_ON_THE_RANGE)
             settle()
