@@ -63,6 +63,7 @@ class LiveVersionsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.1", "macos": "5.8.1"}), \
                 mock.patch.object(live_versions, "ask_play", return_value="5.8.1"), \
+                mock.patch.object(live_versions, "is_publishing_to_play", return_value=False), \
                 mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.1"), \
                 mock.patch.object(live_versions, "request_json", return_value={"tag_name": "5.8.2", "assets": []}), \
                 mock.patch.dict(os.environ, {"GITHUB_TOKEN": "token"}), \
@@ -129,6 +130,7 @@ class LiveVersionsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.1", "macos": "5.8.1"}), \
                 mock.patch.object(live_versions, "ask_play", side_effect=fail), \
+                mock.patch.object(live_versions, "is_publishing_to_play", return_value=False), \
                 mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.1"), \
                 mock.patch.object(live_versions, "ask_github", return_value={"linux": None, "web": None}), \
                 mock.patch("builtins.print"):
@@ -160,6 +162,7 @@ class LiveVersionsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.2", "macos": "5.8.2"}), \
                 mock.patch.object(live_versions, "ask_play", return_value="5.8.2"), \
+                mock.patch.object(live_versions, "is_publishing_to_play", return_value=False), \
                 mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.2"), \
                 mock.patch.object(live_versions, "ask_github", return_value={"linux": "5.8.2", "web": "5.8.2"}), \
                 mock.patch("builtins.print"):
@@ -171,6 +174,29 @@ class LiveVersionsTest(unittest.TestCase):
             self.assertEqual(0, status)
             self.assertEqual({platform: "5.8.2" for platform in live_versions.ASKED}, json.loads(answers.read_text()))
             live_versions.ask_microsoft_store.assert_called_once()
+
+
+    def test_play_is_not_asked_while_a_release_is_published_to_it(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.2", "macos": "5.8.2"}), \
+                mock.patch.object(live_versions, "ask_play") as play, \
+                mock.patch.object(live_versions, "is_publishing_to_play", return_value=True), \
+                mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.2"), \
+                mock.patch.object(live_versions, "ask_github", return_value={"linux": "5.8.2", "web": "5.8.2"}), \
+                mock.patch("builtins.print"):
+            answers = Path(folder) / "answers.json"
+            status = live_versions.main(["ask", str(answers), str(Path(folder) / "versions.json"), "bundle", "package", "identity", "owner/repository"])
+            self.assertEqual(0, status)
+            self.assertNotIn("android", json.loads(answers.read_text()))
+            play.assert_not_called()
+
+    def test_only_the_android_publish_job_running_holds_a_play_edit(self):
+        def job(name, status="in_progress"):
+            return {"name": name, "status": status}
+        self.assertTrue(live_versions.holds_play_edit("publish-all.yml", [job("Android / Build and Publish")]))
+        self.assertTrue(live_versions.holds_play_edit("publish-android.yml", [job("Build and Publish")]))
+        self.assertFalse(live_versions.holds_play_edit("publish-all.yml", [job("Web / Build and Publish")]))
+        self.assertFalse(live_versions.holds_play_edit("publish-all.yml", [job("Android / Build and Publish", "completed")]))
 
 
 if __name__ == "__main__":

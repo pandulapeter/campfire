@@ -212,7 +212,8 @@ the notes), and `screenshots` (below).
   only their own `<platform>/<versionName>.json`, once a UTC day, so the stats dashboard counts daily active devices
   from those paths alone (the web's from `app/daily/build.json`). Each entry is what its channel serves now
   (`live_versions.py`): App Store Connect's `READY_FOR_SALE` version per platform, Play production's `completed`
-  release (a staged rollout counts once completed; the edit is deleted, never committed), the Microsoft Store's last
+  release (a staged rollout counts once completed; the edit is deleted, never committed; not read while a job publishes
+  to Play, which keeps one edit of an app open), the Microsoft Store's last
   published package (5.8.1.0 written 5.8.1; in the `microsoft-store` environment, whose lack of protection rules lets a
   scheduled run use it), and GitHub's latest release for the web and, once the `.deb` of both architectures is
   attached (no error before), Linux. A channel that cannot be read keeps its entry and the run ends red after writing the rest. While

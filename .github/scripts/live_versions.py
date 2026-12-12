@@ -30,7 +30,8 @@ content stays the same.
   environment). Not the public iTunes lookup, which answers one version for both.
 - Android: the `completed` release of Play's production track, in an edit deleted afterwards and never committed
   (play_store_release.py's service account). A staged rollout's `inProgress` release is not yet every user's, so it
-  counts only once it is completed.
+  counts only once it is completed. Not asked while a job publishing to Play runs (GitHub's API, GITHUB_TOKEN): Play
+  keeps one edit of an app open, so opening this one deletes the release's, which then fails mid-upload.
 - Windows: the package of the Microsoft Store's last published submission (microsoft_store_submission.py's OIDC
   sign-in, hence the microsoft-store environment), its 4-part version written as the app's versionName (5.8.1.0 is
   5.8.1).
@@ -49,6 +50,9 @@ from store_http import request_json
 PLATFORMS = ["android", "ios", "macos", "windows", "linux", "web"]
 # The channels `ask` reads: all of them.
 ASKED = PLATFORMS
+# The job of each workflow that holds a Play edit open: publish-android.yml's, alone or called by publish-all.yml (whose
+# web job has the same name of its own).
+PLAY_PUBLISHING_JOBS = {"publish-android.yml": "Build and Publish", "publish-all.yml": "Android / Build and Publish"}
 # The .deb of each architecture publish-linux.yml attaches, which the one Linux entry tells every installation of.
 LINUX_PACKAGES = ("-linux-amd64.deb", "-linux-arm64.deb")
 # The platforms whose apps request an answer file; the web app checks its own build.json instead.
@@ -198,6 +202,28 @@ def ask_play(package_name):
             print(f"::warning::Could not delete Play edit {edit}; it expires by itself.", file=sys.stderr)
 
 
+def holds_play_edit(workflow, jobs):
+    """Whether one of a run's jobs (the API's) is publishing to Play now, its edit open."""
+    return any(job["name"] == PLAY_PUBLISHING_JOBS[workflow] and job["status"] == "in_progress" for job in jobs)
+
+
+def is_publishing_to_play(repository):
+    token = os.environ["GITHUB_TOKEN"]
+    api = f"https://api.github.com/repos/{repository}/actions"
+    for workflow in PLAY_PUBLISHING_JOBS:
+        runs = request_json("GET", f"{api}/workflows/{workflow}/runs?status=in_progress&per_page=100", lambda: token)
+        for run in runs["workflow_runs"]:
+            page = 1
+            while True:
+                jobs = request_json("GET", f"{api}/runs/{run['id']}/jobs?per_page=100&page={page}", lambda: token)["jobs"]
+                if holds_play_edit(workflow, jobs):
+                    return True
+                if len(jobs) < 100:
+                    break
+                page += 1
+    return False
+
+
 def ask_microsoft_store(identity_name):
     import microsoft_store_submission
     app = microsoft_store_submission.find_app(identity_name)
@@ -232,7 +258,7 @@ def ask(previous, bundle_identifier, package_name, identity_name, repository):
         # The web app is published with every GitHub release, as the Linux packages are.
         (["linux", "web"], lambda: ask_github(repository)),
         (["ios", "macos"], lambda: ask_app_store(bundle_identifier)),
-        (["android"], lambda: {"android": ask_play(package_name)}),
+        (["android"], lambda: {} if is_publishing_to_play(repository) else {"android": ask_play(package_name)}),
         (["windows"], lambda: {"windows": ask_microsoft_store(identity_name)}),
     ]
     answers = {}
@@ -248,7 +274,8 @@ def ask(previous, bundle_identifier, package_name, identity_name, repository):
             return {platform: answers["web"] for platform in ASKED}
     for platform in ASKED:
         if platform not in answers:
-            print(f"{platform}: waiting for its packages; its previous entry is kept.")
+            reason = "a release is being published to Play" if platform == "android" else "waiting for its packages"
+            print(f"{platform}: {reason}; its previous entry is kept.")
         elif answers[platform] is None:
             print(f"::error::No live version of {platform}; its previous entry is kept.", file=sys.stderr)
         else:
