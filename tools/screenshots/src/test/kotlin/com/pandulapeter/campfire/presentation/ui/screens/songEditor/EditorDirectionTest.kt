@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextLayoutResult
@@ -87,6 +88,14 @@ internal class EditorDirectionTest {
         assertEquals(0f, layout.getLineLeft(0))
     }
 
+    @Test
+    fun `a Hebrew song retyped in English turns its lines to the left once the typing pauses`() = runAppTest(songs = listOf(SONG_FILE)) {
+        openHebrewEditor()
+        onNode(hasSetTextAction()).performTextReplacement(ENGLISH_SONG)
+        waitUntil { fieldLayout().second.getParagraphDirection(0) == ResolvedTextDirection.Ltr }
+        assertEquals(0f, fieldLayout().second.getLineLeft(0))
+    }
+
     private fun AppTestScope.openHebrewEditor() {
         tap(hasText(SONG_TITLE) and hasClickAction())
         tap(hasContentDescription(string(Res.string.songs_actions)))
@@ -113,3 +122,4 @@ internal class EditorDirectionTest {
 
 private const val SONG_FILE = "campfire_tests-shir_laderech.cho"
 private const val SONG_TITLE = "Shir Laderech"
+private const val ENGLISH_SONG = "{title: Shir Laderech}\n\n[G]Hey, the road is long and the [C]night is young\n"
