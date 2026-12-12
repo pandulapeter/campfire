@@ -173,7 +173,10 @@ data class NotationPainting(
     val textStyle: TextStyle,
     val fallbackFontGeneration: Int = 0,
 ) {
-    /** A painter of its own, for one job on any thread: a painter keeps caches that are not thread safe. */
+    /**
+     * A painter of its own, for one job, on the main thread only: Compose lays every text out through a cache shared by
+     * the whole process, which on iOS is a map nothing locks, so words measured on another thread race the screen's own.
+     */
     fun newPainter() = NotationPainter(
         textMeasurer = TextMeasurer(fontResolver, localeList, density, LayoutDirection.Ltr, cacheSize = 0),
         density = density,
@@ -288,8 +291,6 @@ internal fun rememberSongNotations(
         // Nowhere placed yet, the text is laid out first, and tells where in a frame or two: engraving for the narrowest
         // column meanwhile would show that staff first, then the column's, a step too many. A folded tune never tells.
         if (isPlacementUnknown && !isCached) repeat(PLACEMENT_FRAMES) { withFrameNanos { } }
-        // One painter per run, never one shared across runs: a cancelled run's painting goes on until its next suspension,
-        // so two runs can overlap and would race on the painter's caches.
         val painter = request.painting.newPainter()
         val renderings = request.tunes.mapNotNull { tune ->
             ensureActive() // a cancelled run (a newer request) stops between tunes rather than painting the rest
@@ -345,14 +346,9 @@ private suspend fun render(renderer: AbcRenderer, painter: NotationPainter, tune
         chords = request.chords.movedBy(tune.offset),
         songTitle = request.songTitle,
     ) ?: return null
-    return withContext(Dispatchers.Default) {
-        NotationRendering(
-            drawing = drawing,
-            unitSize = request.unitSize,
-            systems = painter.paint(drawing, request.unitSize),
-            reading = notationReadingOf(text, request.songTitle, drawing.chordNames),
-        )
-    }
+    val reading = withContext(Dispatchers.Default) { notationReadingOf(text, request.songTitle, drawing.chordNames) }
+    // Painted on the effect's main thread, a tune at a time between suspensions (see [NotationPainting.newPainter]).
+    return NotationRendering(drawing = drawing, unitSize = request.unitSize, systems = painter.paint(drawing, request.unitSize), reading = reading)
 }
 
 /**

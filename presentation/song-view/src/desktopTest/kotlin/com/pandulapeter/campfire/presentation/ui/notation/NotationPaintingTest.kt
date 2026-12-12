@@ -19,9 +19,6 @@ import com.pandulapeter.campfire.presentation.ui.notation.NotationFixtures.HEADE
 import com.pandulapeter.campfire.presentation.ui.notation.NotationFixtures.SYSTEM
 import com.pandulapeter.campfire.presentation.ui.notation.NotationFixtures.TAB_HEADER
 import com.pandulapeter.campfire.presentation.ui.notation.NotationFixtures.TAB_SYSTEM
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -37,9 +34,9 @@ internal class NotationPaintingTest {
     }
 
     @Test
-    fun `a tune is painted off the main thread with a measurer of its own`() = runBlocking {
+    fun `a tune is painted with a measurer of its own`() {
         val drawing = assertNotNull(parseNotationDrawing(listOf(HEADER, SYSTEM)))
-        val systems = withContext(Dispatchers.Default) { painting().newPainter().paint(drawing, unitSize = 1f) }
+        val systems = painting().newPainter().paint(drawing, unitSize = 1f)
         val texts = systems.single().texts
         assertTrue(texts.isNotEmpty())
         assertTrue(texts.all { it.layout.size.width > 0 })
