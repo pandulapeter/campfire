@@ -24,12 +24,14 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import java.text.Normalizer
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
  * A song with sheet music saved as a PDF from the export screen, the whole way: laid out for the preview, every page drawn
- * on the main thread and written off it, and the file read back as the import reads any PDF.
+ * on the main thread and written off it, and the file read back as the import reads any PDF, an accent written as a
+ * combining mark kept with its letter.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class PdfExportFlowTest {
@@ -51,6 +53,8 @@ internal class PdfExportFlowTest {
         val lines = PdfTextExtractor.extract(bytes).pages.flatMap { page -> page.lines.map { line -> line.spans.joinToString(separator = "") { it.text } } }
         assertTrue(lines.any { A_TUNE_TITLE in it }, "No title in $lines")
         assertTrue(lines.any { A_TUNE_LYRIC in it }, "No lyrics in $lines")
+        // A letter and its combining accent share one box, which the file maps as one piece of text.
+        assertTrue(lines.any { A_TUNE_ACCENTED in Normalizer.normalize(it, Normalizer.Form.NFD) }, "No accented lyric in $lines")
     }
 
     private fun AppTestScope.awaitNode(matcher: SemanticsMatcher) =
@@ -60,4 +64,5 @@ internal class PdfExportFlowTest {
 private const val A_TUNE = "campfire_tests-a_tune.cho"
 private const val A_TUNE_TITLE = "A Tune"
 private const val A_TUNE_LYRIC = "The first verse stands above the tune"
+private const val A_TUNE_ACCENTED = "A cafe\u0301 by the fire"
 private const val TIMEOUT_MILLIS = 30_000L
