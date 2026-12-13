@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -21,10 +22,11 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
- * The editor's transposition stepper names the key a song's chords are in where the song names none, in the reader's notation,
- * and moves the field's chords.
+ * The editor's transposition stepper names the key a song's chords are in where the song names none, in the reader's
+ * notation, and moves the field's chords, a step back giving the text it started from.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorStepperKeyTest {
@@ -41,6 +43,25 @@ internal class EditorStepperKeyTest {
         repeat(2) { tap(up) }
         waitUntil(timeoutMillis = 10_000L) { "[E]Paper boat [A]on the [B]river [E]home" in fieldText() }
         waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("E")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `the stepper moves the field’s chords and a step back gives the text it started from`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000L) { fieldText().isNotEmpty() }
+        val original = fieldText()
+        // Two semitones, so that no step lands on a key spelled with a sharp or a flat.
+        repeat(2) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()) }
+        waitUntil(timeoutMillis = 10_000L) { "[E]Paper boat [A]on the [B]river" in fieldText() }
+        onNode(hasText("E")).assertExists("The stepper does not name the key the chords moved to.")
+        repeat(2) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_down)) and hasClickAction()) }
+        waitUntil(timeoutMillis = 10_000L) { "[D]Paper boat" in fieldText() }
+        assertEquals(original, fieldText())
     }
 
     @Test

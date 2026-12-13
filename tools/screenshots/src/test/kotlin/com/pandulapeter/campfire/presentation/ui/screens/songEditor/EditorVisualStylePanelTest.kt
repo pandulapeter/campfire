@@ -42,8 +42,11 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.edit_style
 import com.pandulapeter.campfire.presentation.resources.style_play
 import com.pandulapeter.campfire.presentation.resources.style_plays_in
-import com.pandulapeter.campfire.presentation.resources.style_replace_title
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
+import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.style_from_scratch
+import com.pandulapeter.campfire.presentation.resources.style_replace_title
+import com.pandulapeter.campfire.presentation.resources.style_reset
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
@@ -62,7 +65,8 @@ import kotlin.test.assertTrue
  * In a desktop's window the editor's Visual pane edits the song's styles in its side panel, never in a style sheet: a
  * part's style chip shows its style there (and opens its styles' sheet), a row's pencil shows the one it names and
  * closes the sheet, the panel says which parts play the style, and a step edited there is written into the song's text.
- * On a phone the page's head lists the song's styles instead, each opening its style sheet.
+ * On a phone the page's head lists the song's styles instead, each opening its style sheet. New style, there and in the
+ * panel, starts one from scratch.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualStylePanelTest {
@@ -140,7 +144,35 @@ internal class EditorVisualStylePanelTest {
     }
 
     @Test
-    fun `on a phone the page’s head lists the song’s styles, each opening its style sheet, and offers a new one`() = runAppTest(
+    fun `a song on the automatic style is given a new style of its own from scratch in the side panel`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openVisualPane()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(string(Res.string.backing_songs_style_automatic_note))).fetchSemanticsNodes().isNotEmpty()
+        }
+        tap(hasText(string(Res.string.backing_new_style)) and hasClickAction() and !hasAnyAncestor(isDialog()))
+        val fromScratch = hasText(string(Res.string.style_from_scratch)) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(fromScratch).fetchSemanticsNodes().isNotEmpty() }
+        tap(fromScratch)
+        // The new style asks for its name at once, the one offered kept by Done, and the panel edits it.
+        val done = hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
+        tap(done)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.style_reset))).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        // The song holds a second style, named as the song's own beside the two parts' Walking Bass.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            val lines = fieldText().lines()
+            lines.count { it.startsWith("{x_campfire_start_of_style") } == 2 &&
+                lines.count { it.startsWith("{x_campfire_style:") && it != "{x_campfire_style: $BASS_STYLE}" } == 1
+        }
+    }
+
+    @Test
+    fun `on a phone the page’s head lists the song’s styles, each opening its style sheet, and starts a new one`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.PHONE,
         platform = ImpersonatedPlatform.ANDROID,
@@ -159,6 +191,25 @@ internal class EditorVisualStylePanelTest {
             onAllNodes(hasText(string(Res.string.backing_chart_replace)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
         onNode(hasText(BASS_STYLE) and isSelected() and hasAnyAncestor(isDialog())).assertExists("The style sheet is not on the pill's style.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+
+        // New style starts one from scratch, named at once, and its sheet opens on it.
+        onNode(hasScrollToNodeAction() and hasAnyDescendant(pill(BASS_STYLE))).performScrollToNode(newStyle)
+        tap(newStyle)
+        val fromScratch = hasText(string(Res.string.style_from_scratch)) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(fromScratch).fetchSemanticsNodes().isNotEmpty() }
+        tap(fromScratch)
+        val done = hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
+        tap(done)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(string(Res.string.style_reset)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().count { it.startsWith("{x_campfire_start_of_style") } == 2 }
     }
 
     @Test
