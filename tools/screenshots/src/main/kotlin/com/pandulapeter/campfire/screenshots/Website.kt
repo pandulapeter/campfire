@@ -54,7 +54,13 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
             Shot(
                 id = "tablet-export",
                 uiMode = UserPreferences.UiMode.DARK,
-                preferences = { mapOf("printSettings" to printSettings(isLandscape = false)) },
+                // In red, the accent of the website tour's chapter that shows it, so that the page around it is in its colors.
+                preferences = {
+                    mapOf(
+                        "printSettings" to printSettings(isLandscape = false),
+                        "themeColor" to JsonPrimitive(UserPreferences.ThemeColor.RED.id),
+                    )
+                },
                 drive = { viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE))) },
             ),
         ),
