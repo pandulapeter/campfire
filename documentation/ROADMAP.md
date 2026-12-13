@@ -13,15 +13,19 @@ What's planned for Campfire, grouped by area.
 
 ## In progress
 - Fix website issues: mobile support, the PDF export screenshot should use the proper color scheme. Sync should not be combined with the Visual editor
-- The demo apps should make proper use of the backing feature
+- The demo songs should make proper use of the backing feature
 - "Song's backing style" -> "Reset" sounds off when setting one up for the first time
 - Backing: Swing should be hidden when it's not applicable
-- House of the Rising Sun: the Visual editor should recommend the Organ Solo's bars for the Verse sections, insteaf of the Intro
+- House of the Rising Sun: the Visual editor should recommend the Organ Solo's bars for the Verse sections, instead of the Intro
 - We should properly highlight the text when the beginning of a section's first line is sung over the last chord from the previous section 
 - Update the screenshots
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
   reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
   and lyrics, directives, comments, tabs, and pictures).
+- Editor enhancement: typing an opening bracket should automatically add the closing one after the cursor
+- [Page break on time change](https://github.com/pandulapeter/campfire/issues/26)
+- [Conditional directives](https://github.com/pandulapeter/campfire/issues/25)
+- [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 - The Create a song dialog should start with the keyboard up. Review all input fields for similar behavior
 - The visual editor's Pase options should all use the trained model to remove junk lines
 - Pasting a song from clipboard should have a loading state
