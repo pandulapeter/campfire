@@ -12,6 +12,11 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress 
+- **Top priority: a tab's selector read as ChordPro reads it**
+  ([issue 25](https://github.com/pandulapeter/campfire/issues/25)): a tab or sheet music written for one instrument
+  (`{start_of_tab-ukulele}`) left out for everybody else, as a section already is, instead of moved to the reader's
+  instrument; a tab written for nobody in particular is still moved.
+  Plan: [tab-selectors-as-conditions.md](plans/tab-selectors-as-conditions.md)
 - Update the screenshots
 - Address the points raised [here](https://github.com/pandulapeter/campfire/issues/27)
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
