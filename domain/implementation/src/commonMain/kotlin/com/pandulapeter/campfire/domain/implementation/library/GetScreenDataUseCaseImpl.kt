@@ -73,8 +73,18 @@ internal class GetScreenDataUseCaseImpl(
      */
     override operator fun invoke(songFilter: Flow<SongFilter>): Flow<DataState<ScreenData>> {
         val preferences = userPreferencesRepository.userPreferences
-        val songPart = combine(
+        // Each song as the player's instrument reads it, put together apart from the list, so that a change of the
+        // filters is handed the same songs and sorts nothing.
+        val songs = combine(
             songRepository.songs,
+            preferences.map { state -> state.data?.instrument ?: DEFAULT_INSTRUMENT }.distinctUntilChanged(),
+        ) { songsDataState, instrument ->
+            songsDataState.mapData { songs ->
+                if (songs.none { it.instrumentReadings.isNotEmpty() }) songs else songs.map { it.readBy(instrument) }
+            }
+        }
+        val songPart = combine(
+            songs,
             // Only the preferences the list is built from: a preference that changes on every step of a transposition
             // (or on every frame of a pinch, once the debounce lets it through) must not have the whole library
             // filtered and sorted again for it.
@@ -245,6 +255,7 @@ internal class GetScreenDataUseCaseImpl(
             tagMatchMode = MatchMode.ANY,
             languageMatchMode = MatchMode.ANY,
         )
+        val DEFAULT_INSTRUMENT = UserPreferences.Instrument.GUITAR
         val DEFAULT_SETLIST_SORTING_MODE = SetlistSortingMode.BY_DATE
         val EMPTY_SONG_PART = SongPart(
             songs = emptyList(),

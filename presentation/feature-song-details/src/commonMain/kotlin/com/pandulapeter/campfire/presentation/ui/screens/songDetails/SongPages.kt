@@ -67,6 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.shapeNamesOf
 import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.playing.tabCapoFor
+import com.pandulapeter.campfire.presentation.ui.tabs.rememberReaderText
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
 
@@ -157,7 +158,7 @@ internal fun SongPages(
                 )
             }
         }
-        val text = importPreview?.texts?.get(song.fileName) ?: songTexts[song.fileName]
+        val text = rememberReaderText(text = importPreview?.texts?.get(song.fileName) ?: songTexts[song.fileName], tabs = tabs)
         // The first swap of a page from loading to its lyrics lays the whole song out in one frame, so a page
         // that is neither on screen nor being swiped to is held back from it until the pager has come to rest,
         // or it would land in the middle of the settle animation. A page shows its lyrics once and keeps them,

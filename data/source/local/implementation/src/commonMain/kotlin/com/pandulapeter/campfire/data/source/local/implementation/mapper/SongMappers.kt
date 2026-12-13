@@ -17,6 +17,9 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProChartCopy
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.normalizedTags
 import com.pandulapeter.campfire.data.source.local.implementation.isNamed
@@ -30,6 +33,37 @@ import com.pandulapeter.campfire.data.source.local.implementation.withoutExtensi
  * which is the one thing every file in the library is guaranteed to have.
  */
 internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song {
+    val song = toSongAsWritten(summary, text)
+    return if (ChordProConditionals.mayHold(text)) song.copy(instrumentReadings = instrumentReadingsOf(song, text)) else song
+}
+
+/**
+ * [song] as each instrument's players read [text], for the instruments that read it another way, see
+ * `Song.instrumentReadings`. Only what a song is played with is taken from the reading: the pictures and attachments a
+ * directive for another instrument names are still the file's to keep.
+ */
+private fun StoredFileInfo.instrumentReadingsOf(song: Song, text: String): Map<UserPreferences.Instrument, Song> {
+    val readings = mutableMapOf<String, Song>()
+    return UserPreferences.Instrument.entries.mapNotNull { instrument ->
+        val resolved = ChordProConditionals.resolved(text, instrument.selectors)
+        val reading = readings.getOrPut(resolved) {
+            val read = toSongAsWritten(ChordProParser.summarize(resolved), resolved)
+            song.copy(
+                key = read.key,
+                transpose = read.transpose,
+                duration = read.duration,
+                tempo = read.tempo,
+                time = read.time,
+                capo = read.capo,
+                capoChartKey = read.capoChartKey,
+                backingChart = read.backingChart,
+            )
+        }
+        (instrument to reading).takeIf { reading != song }
+    }.toMap()
+}
+
+private fun StoredFileInfo.toSongAsWritten(summary: ChordProSummary, text: String): Song {
     val key = summary.metadata.key?.takeIf { it.isNotBlank() }
     val title = summary.metadata.displayTitle(fallback = name.withoutExtension())
     val filedArtist = summary.metadata.artists.firstOrNull().orEmpty()

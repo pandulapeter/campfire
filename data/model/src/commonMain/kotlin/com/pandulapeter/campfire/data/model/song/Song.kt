@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.model.song
 
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlin.time.Duration
 
 /**
@@ -121,7 +122,18 @@ data class Song(
      * file stays one walk.
      */
     val backingChart: String? = null,
+    /**
+     * The song as the players of an instrument read it, for each instrument its conditional directives
+     * (`{capo-guitar: 5}`, `:libs:chordpro`'s `ChordProConditionals`) make it another song: what it is played with (its
+     * key, capo, tempo, time, and chart), every other field the file's own. Empty for nearly every song. The song
+     * itself is the file as nobody in particular reads it, which is what names, keeps, and syncs it; a screen shows
+     * [readBy] its player.
+     */
+    val instrumentReadings: Map<UserPreferences.Instrument, Song> = emptyMap(),
 ) {
+
+    /** The song as the player of [instrument] reads it, see [instrumentReadings]. */
+    fun readBy(instrument: UserPreferences.Instrument): Song = instrumentReadings[instrument] ?: this
 
     /** Every library file the song keeps, its pictures and its attachments: what the pruning and sync keep for it. */
     val libraryFileNames: Set<String> get() = imageNames + attachmentNames

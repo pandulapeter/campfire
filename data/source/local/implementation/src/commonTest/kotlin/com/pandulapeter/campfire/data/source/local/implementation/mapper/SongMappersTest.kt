@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StoredFileInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -97,6 +98,24 @@ internal class SongMappersTest {
 
         assertEquals("{key: G}\n\n{start_of_grid: Intro}\n| G . . . |\n{end_of_grid}\n", song(fileName = "a.cho", text = text).backingChart)
         assertNull(song(fileName = "a.cho", text = "{title: A}\n[G]La").backingChart)
+    }
+
+    @Test
+    fun `a capo written for an instrument is the capo of the song its players read`() {
+        val song = song(fileName = "a.cho", text = "{title: A}\n{capo-guitar: 5}\n{capo-ukulele: 0}\n{image-ukulele: uke.png}\n[C]La")
+
+        assertNull(song.capo)
+        assertEquals(5, song.readBy(UserPreferences.Instrument.GUITAR).capo)
+        assertEquals(5, song.readBy(UserPreferences.Instrument.GUITAR_TWELVE_STRING).capo)
+        assertEquals(0, song.readBy(UserPreferences.Instrument.UKULELE).capo)
+        assertNull(song.readBy(UserPreferences.Instrument.VIOLIN).capo)
+        assertEquals(setOf("uke.png"), song.readBy(UserPreferences.Instrument.GUITAR).imageNames)
+    }
+
+    @Test
+    fun `a song whose conditions change nothing it is played with is one song to every instrument`() {
+        assertTrue(song(fileName = "a.cho", text = "{title: A}\n{comment-guitar: Fingerpicked}\n[C]La").instrumentReadings.isEmpty())
+        assertTrue(song(fileName = "a.cho", text = "{title: A-B}\n{capo: 2}").instrumentReadings.isEmpty())
     }
 
     private fun song(fileName: String, text: String) = StoredFileInfo(name = fileName, size = 0, lastModified = 0)

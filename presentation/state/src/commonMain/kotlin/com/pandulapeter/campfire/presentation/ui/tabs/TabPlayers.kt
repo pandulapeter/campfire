@@ -13,7 +13,9 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.model.TabTuning
+import com.pandulapeter.campfire.data.model.preferences.PIANO_SELECTOR
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.presentation.ui.instrument.model.isTwelveString
 import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.tuner.model.noteName
@@ -57,7 +59,7 @@ private fun newTabPlayer(
     tuning: InstrumentTuning?,
     notation: ChordNotation,
 ) = TabPlayer(
-    selectors = selectorsOf(instrument),
+    selectors = instrument.selectors,
     tuning = tuning?.takeIf { instrument.hasFrets }?.let { TabTuning(instrument = instrument.tabInstrument, strings = it.strings) },
     hidesTabs = !instrument.hasFrets && instrument != UserPreferences.Instrument.OTHER,
     assumedTuning = { notes, selector ->
@@ -103,20 +105,6 @@ val tabInstruments get() = UserPreferences.Instrument.entries.filter { it.hasFre
  */
 val sheetMusicInstruments get() = UserPreferences.Instrument.entries - UserPreferences.Instrument.OTHER
 
-/**
- * The names a tab's selector may call [instrument] by, the best match first: its own, then the instrument it is a
- * kind of, whose tab a guitar with more strings or a bass with five plays all the same (moved to its strings).
- */
-private fun selectorsOf(instrument: UserPreferences.Instrument) = when (instrument) {
-    UserPreferences.Instrument.GUITAR_SEVEN_STRING,
-    UserPreferences.Instrument.GUITAR_EIGHT_STRING,
-    UserPreferences.Instrument.GUITAR_TWELVE_STRING -> listOf(instrument.id, UserPreferences.Instrument.GUITAR.id)
-    UserPreferences.Instrument.BASS_FIVE_STRING -> listOf(instrument.id, UserPreferences.Instrument.BASS.id)
-    UserPreferences.Instrument.KEYBOARD -> listOf(instrument.id, PIANO_SELECTOR)
-    UserPreferences.Instrument.OTHER -> emptyList()
-    else -> listOf(instrument.id)
-}
-
 /** The instrument a tab's selector names: one of the instruments' own ids, or `piano`, which ChordPro's examples use. */
 fun instrumentOfSelector(selector: String) = if (selector == PIANO_SELECTOR) UserPreferences.Instrument.KEYBOARD else UserPreferences.Instrument.fromId(selector)
 
@@ -149,5 +137,4 @@ private val likelyInstruments = mapOf(
     8 to UserPreferences.Instrument.GUITAR_EIGHT_STRING,
 )
 
-private const val PIANO_SELECTOR = "piano"
 private const val SEMITONES_IN_OCTAVE = 12

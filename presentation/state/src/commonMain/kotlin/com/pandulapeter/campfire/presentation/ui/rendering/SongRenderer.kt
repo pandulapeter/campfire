@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.domain.api.text.NormalizeTextUseCase
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
+import com.pandulapeter.campfire.presentation.ui.tabs.readerTextOf
 import org.koin.core.annotation.Single
 
 /**
@@ -67,7 +68,8 @@ class SongRenderer(
      * notation, which is what its chords are read from for their diagrams — in a numbering the page names a chord by a
      * step of the key, which says nothing about the notes without the stretch of the song it stands in.
      *
-     * @param tabs Who the tabs are shown to: of the ones written for several instruments only theirs are kept, and so is
+     * @param tabs Who the song is shown to: the directives and sections written for another instrument are left out
+     *   (`readerTextOf`), of the tabs written for several instruments only theirs are kept, and so is
      *   the notation written for theirs (`{start_of_abc-piano}`), every tab is moved to their strings along with the
      *   transposition, and what was decided for them is written above it (see `ChordProTabs`). Null leaves every tab and
      *   tune as written and the transposition alone moves them, which is all a reader of the chords alone needs.
@@ -85,7 +87,7 @@ class SongRenderer(
         readsKeyOfChords: Boolean = true,
         capo: Int = 0,
     ): ChordProSong {
-        val parsed = ChordProParser.parse(text).let { if (readsKeyOfChords) SongKeys.withKeyOfChords(it) else it }
+        val parsed = ChordProParser.parse(tabs?.readerTextOf(text) ?: text).let { if (readsKeyOfChords) SongKeys.withKeyOfChords(it) else it }
         val selected = tabs?.let { ChordProTabs.select(parsed, it.player.selectors) } ?: parsed
         // The file's own {transpose} (the one it opens with), the reader's, and the modulations further down: all
         // three are the transposition's to apply, and it leaves a song none of them and no capo move exactly as it is.

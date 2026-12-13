@@ -116,6 +116,11 @@ reads.
   (`ChordProAttachments.referencedSources`, `ChordProSummary.attachmentSources`); a source is a bare file name, never an
   address or a path. **`libraryFilesNamedBy`** (and `ChordProSummary.librarySources`) is the one set of files a song
   keeps: every caller deciding what to keep, export, or guard asks it, never the pictures alone.
+- **Conditional directives** (`syntax/ChordProConditionals`): the parser knows no reader, so a song is read for an
+  instrument by parsing `resolved(text, selectors)`, which keeps the file's lines where they are (a line left out is a
+  bare `#`). Read as written, a directive with a selector is dropped, a negated one holds, and a section's start is
+  the section. A tab's, a delegated environment's, and a definition's selectors are not conditions: `tabs/` and
+  `voicings/` answer them. A selector naming a metadata item or the user, which ChordPro also matches, is never one.
 - `ChordProSplitter` splits at `{new_song}` outside delegated environments. `comparable` (what an import compares
   against the file on disk) also folds line endings, notation, and directive spellings, which Prettify must not do.
   Both drop a BOM anywhere, or a `{title}` behind it would read as lyrics.

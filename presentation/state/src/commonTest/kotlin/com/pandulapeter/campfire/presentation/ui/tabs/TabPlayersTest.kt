@@ -129,6 +129,16 @@ class TabPlayersTest {
         instruments = emptyMap(),
     )
 
+    @Test
+    fun `a song is read with what is written for the reader’s instrument and without what is written for another`() {
+        val text = "{capo-guitar: 5}\n{comment-ukulele: uke}\n{start_of_verse-guitar}\n[C]La\n{end_of_verse}"
+        val reading = { instrument: Instrument -> TabReading(tabPlayerOf(instrument, null, ChordNotation.STANDARD), noticeLabels).readerTextOf(text) }
+
+        assertEquals("{capo: 5}\n#\n{start_of_verse}\n[C]La\n{end_of_verse}", reading(Instrument.GUITAR_TWELVE_STRING))
+        assertEquals("#\n{comment: uke}\n#\n#\n#", reading(Instrument.UKULELE))
+        assertEquals("#\n#\n#\n#\n#", reading(Instrument.OTHER))
+    }
+
     private fun unnamed(strings: Int) = List<Int?>(strings) { null }
 
     private fun pitchClasses(tuning: InstrumentTuning) = tuning.strings.map { it.mod(12) }

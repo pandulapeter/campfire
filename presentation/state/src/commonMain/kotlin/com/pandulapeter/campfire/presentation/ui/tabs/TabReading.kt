@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.tabs
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -34,6 +35,17 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuni
  * earlier open is found again by its inputs.
  */
 data class TabReading(val player: TabPlayer, val labels: TabNoticeLabels)
+
+/**
+ * [text] as the reader reads it: the directives and sections written for their instrument kept, the ones for another
+ * left out (`ChordProConditionals.resolved`), every line where the file has it. It is what a screen showing the song to
+ * the reader hands every reader of its text, so that what is drawn, played, and stepped through is one song.
+ */
+fun TabReading.readerTextOf(text: String) = ChordProConditionals.resolved(text, player.selectors)
+
+/** [text] as the reader of [tabs] reads it ([readerTextOf]), as written until the reader is known. */
+@Composable
+fun rememberReaderText(text: String?, tabs: TabReading?) = remember(text, tabs) { text?.let { tabs?.readerTextOf(it) ?: it } }
 
 /**
  * The [TabReading] of the reader [preferences] describe, null until they are read. The same one is given back for as

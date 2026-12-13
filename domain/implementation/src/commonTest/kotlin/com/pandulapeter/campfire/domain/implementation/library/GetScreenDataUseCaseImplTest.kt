@@ -113,6 +113,18 @@ class GetScreenDataUseCaseImplTest {
     }
 
     @Test
+    fun `a song is listed as the player’s instrument reads it`() = runTest {
+        val written = song("Yesterday")
+        songs.value = DataState.Idle(listOf(written.copy(instrumentReadings = mapOf(UserPreferences.Instrument.UKULELE to written.copy(capo = 3)))))
+        val latest = collectScreenData()
+        assertEquals(listOf<Int?>(null), latest.idle().songs.map { it.capo })
+
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(instrument = UserPreferences.Instrument.UKULELE))
+
+        assertEquals(listOf<Int?>(3), latest.first { it?.data?.songs?.firstOrNull()?.capo != null }?.data?.songs?.map { it.capo })
+    }
+
+    @Test
     fun `a song preference rebuilds the song list`() = runTest {
         val latest = collectScreenData()
         val first = latest.idle()

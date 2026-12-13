@@ -165,6 +165,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   pedal alone; it starts at its first line, its chords, scales, and tempo in the dock; scrolling by itself, it holds
   still from its top until the lines above the reading line are played, and plays on through a setlist but never moves
   on by itself: `ui/screens/songDetails` (`dock`, `stepping`, `autoScroll`), `ui/songView`.
+- A directive or section written for an instrument (`{capo-guitar: 5}`, `{start_of_verse-ukulele}`) is read by its
+  players alone, on the song's page, in its PDF, and in the lists; the file and its editor keep every one: `chordpro`.
 - Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.
 - A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
 - One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,
