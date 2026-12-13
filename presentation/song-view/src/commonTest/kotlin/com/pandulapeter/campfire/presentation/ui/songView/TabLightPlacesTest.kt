@@ -85,4 +85,19 @@ A|-------------|-------------|-3-----------|
 E|-3-----------|-3-----------|-------------|
 {end_of_tab}"""
     }
+
+    @Test
+    fun `the moment lit is the one sounding by the beat heard and the tempo - never the next beat’s before it is heard`() {
+        // Amazing Grace’s picking: six eighths of 3·4 at 80, a beat of 750 ms.
+        val tab = TabHeard(0, 0, 0, 0, List(6) { it / 6f })
+        fun lit(beatIndex: Int, millis: Long) = tab.momentHeardAt(beatIndex, beats = 3, millisSinceBeat = millis, bpm = 80)
+        assertEquals(0, lit(0, 0))
+        assertEquals(0, lit(0, 370))
+        assertEquals(1, lit(0, 375))
+        assertEquals(2, lit(1, 0))
+        assertEquals(3, lit(1, 745))
+        assertEquals(3, lit(1, 2_000))
+        assertEquals(4, lit(2, 0))
+        assertEquals(5, lit(2, 2_000))
+    }
 }

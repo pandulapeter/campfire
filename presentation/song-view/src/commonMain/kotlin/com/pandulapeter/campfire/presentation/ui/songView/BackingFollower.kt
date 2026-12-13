@@ -125,8 +125,9 @@ internal class BackingFollower(private val backing: GridBacking) {
             snapshotFlow { backing.heardTab()?.let { tab -> backing.heardBeat()?.let { tab to it } } }.collectLatest { heard ->
                 val (tab, beat) = heard ?: return@collectLatest
                 val followed = tabLight(tab.environment)
+                val beatEnd = beatEndOf(beat.beatIndex, beat.timeSignature.beats)
                 glideThrough(beat) { fraction ->
-                    followed.moment.moveTo(scope, tab.momentAt(fraction)?.let { TabLitMoment(TabLitBar(tab.system, tab.bar), tab.index, it, tab.moments.size) })
+                    followed.moment.moveTo(scope, tab.momentAt(fraction, beatEnd)?.let { TabLitMoment(TabLitBar(tab.system, tab.bar), tab.index, it, tab.moments.size) })
                 }
             }
         }

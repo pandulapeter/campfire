@@ -30,10 +30,23 @@ data class TabHeard(
 
     /**
      * The moment heard [fraction] of the way through the bar, from 0 to 1: the last one started by then, worked out from
-     * the beat heard and the tempo rather than reported per note; null before the first.
+     * the beat heard and the tempo rather than reported per note; null before the first. Only one before [beatEnd], the
+     * end of the beat heard as a fraction of the bar, lights: a beat's glide holds at its end until the next beat is
+     * heard, which would otherwise light the note on that next beat a whole frame or a late beat early.
      */
-    fun momentAt(fraction: Float): Int? = moments.indexOfLast { it <= fraction + MOMENT_TOLERANCE }.takeIf { it >= 0 }
+    fun momentAt(fraction: Float, beatEnd: Float = 1f): Int? =
+        moments.indexOfLast { it <= fraction + MOMENT_TOLERANCE && it < beatEnd - MOMENT_TOLERANCE }.takeIf { it >= 0 }
+
+    /**
+     * The moment sounding [millisSinceBeat] after the beat [beatIndex] of a bar of [beats] was heard at [bpm], as the page
+     * lights it ([barFractionOf], [momentAt]).
+     */
+    fun momentHeardAt(beatIndex: Int, beats: Int, millisSinceBeat: Long, bpm: Int): Int? =
+        momentAt(barFractionOf(beatIndex, beats, millisSinceBeat, bpm), beatEndOf(beatIndex, beats))
 }
+
+/** Where the beat [beatIndex] of a bar of [beats] ends, as a fraction of the bar. */
+internal fun beatEndOf(beatIndex: Int, beats: Int): Float = (beatIndex.coerceIn(0, beats.coerceAtLeast(1) - 1) + 1f) / beats.coerceAtLeast(1)
 
 /**
  * [bar], a tab's, as the page lights it with the moments of [tab], or null where it is no tab's, [tab] holds none of it,
