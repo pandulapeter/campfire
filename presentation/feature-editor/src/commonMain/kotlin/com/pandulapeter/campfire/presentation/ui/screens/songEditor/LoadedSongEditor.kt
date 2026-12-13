@@ -147,12 +147,11 @@ internal fun LoadedSongEditor(
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val onTransposed = rememberTextTransposition(textFieldState, songRenderer, chordSpelling.accidentals, notation)
     val keyboard = rememberEditorKeyboard()
-    val isSmallScreen = keyboard.isSmallScreen
     val isKeyboardVisible by keyboard.isKeyboardVisibleState
     val isTypingInShortWindow by keyboard.isTypingInShortWindowState
     val isControlRowHidden by keyboard.isControlRowHiddenState
     CompactKeyboardEffect(isEnabled = isTypingInShortWindow && LocalWindowInfo.current.containerDpSize.height < SHORT_WINDOW_HEIGHT)
-    var isToolbarExpanded by rememberSaveable { mutableStateOf(!isSmallScreen) }
+    var isToolbarExpanded by rememberSaveable { mutableStateOf(!keyboard.isSmallScreen) }
     // Nothing on the Visual pane takes an insertion, so the insertions leave with the field they write into.
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
@@ -285,6 +284,7 @@ internal fun LoadedSongEditor(
             userPreferences = userPreferencesFlow,
             contentPadding = contentPadding,
             isBackingShown = isBackingShown,
+            writingFor = writingFor,
             onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },
         )
     }

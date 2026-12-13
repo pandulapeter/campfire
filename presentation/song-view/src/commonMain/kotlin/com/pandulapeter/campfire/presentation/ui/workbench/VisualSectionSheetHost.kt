@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
+import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.visual.LyricSectionActions
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionNames
@@ -57,6 +58,7 @@ internal fun VisualSectionSheetHost(
     // The part gone and the parts it was among, so that its title, a place's name, is the one it had.
     var gone by remember { mutableStateOf<Pair<SongChartParts, SongPart.Lyrics>?>(null) }
     var typedAfterClose by remember { mutableStateOf<PendingLine?>(null) }
+    val writingFor = LocalWritingFor.current
     val shownParts = gone?.first ?: parts
     val part = gone?.second ?: opened?.let(parts.parts::getOrNull) as? SongPart.Lyrics ?: return
     val isGone = gone != null
@@ -115,7 +117,7 @@ internal fun VisualSectionSheetHost(
             @Composable { close ->
                 LyricSectionActions(
                     onSectionAdded = { environment, label ->
-                        typedAfterClose = edits.sectionInserted(part.block, environment, label, "Visual section inserted")?.let { PendingLine(it, 0) }
+                        typedAfterClose = edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { PendingLine(it, 0) }
                         close()
                     },
                     onChorusRepeated = if (parts.parts.take(part.block + 1).any { it.songBlock.isChorus() }) {

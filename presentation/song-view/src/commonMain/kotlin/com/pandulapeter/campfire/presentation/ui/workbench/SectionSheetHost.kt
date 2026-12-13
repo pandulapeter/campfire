@@ -19,17 +19,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridLengths
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.fits
+import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
  * sheet follow it) as far as [canMove] lets it, and its
  * style picker: on the Backing screen the library's ([SectionStylePicker]), on a song the song's own styles, their sheets
- * ([LocalSongStyleOpener]); its timing, style, and Show in the song only with the backing
+ * ([LocalSongStyleOpener]), and on a song who the grid is for ([VisualPartPlayers], written at once on its start line);
+ * its timing, style, and Show in the song only with the backing
  * ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
  * as the section's head is ([sectionTitleOf] with [gridTitles]).
@@ -138,6 +142,18 @@ internal fun SectionSheetHost(
         onDismiss = {
             removed = null
             onDismiss()
+        },
+        players = if (isSong) {
+            {
+                VisualPartPlayers(written = section.selector) { selector ->
+                    if (!isRemoved) {
+                        println("Backing section players set: ${selector ?: "any instrument"}")
+                        edit { current -> ChordProGridSections.startLineOf(current, section.environment)?.let { ChordProConditionals.withSelectorOnLine(current, it, selector) } ?: current }
+                    }
+                }
+            }
+        } else {
+            null
         },
     )
 }

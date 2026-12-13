@@ -29,4 +29,6 @@ public data class GridSection(
     val styleName: String? = null,
     /** Whether an `{x_campfire_hidden}` line hides it ([ChordProGridSections.withHidden]): lent to lyric sections, never drawn or played by itself. */
     val isHidden: Boolean = false,
+    /** The selector its start line is written with (`guitar` for `{start_of_grid-guitar}`, see `ChordProConditionals.selectorOn`), or null for none. */
+    val selector: String? = null,
 )

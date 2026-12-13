@@ -132,7 +132,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   ChordPro reads it back as the label alone (`GridShapes.isPlainLabel`), else as `label="…"`. A start line holding
   attributes keeps them, the label among them, and a bare value's shape is made a `shape` attribute (`{start_of_grid: 2
   Chorus}` relabelled `shape="2" label="Verse"`), so no relabelling or removed label drops a shape. Its style and
-  hiding are lines after it.
+  hiding are lines after it; it carries its start line's selector (`GridSection.selector`, `{start_of_grid-guitar}`).
 - **Passes are the grid's own signs**: `|:` on its first bar, `:|` on its last, `x3` after it past two (a one-line grid
   counted without signs reads the same). A grid writing a repeat inside it, a volta, a count on another line, or other
   text after its last bar keeps its repeats as written: no number of passes says them, and a count followed by text is

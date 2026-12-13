@@ -20,12 +20,15 @@ workbench's `VisualSongHost`.
   2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or text block what it
   is. With grids it also says what it is sung over, its times, and its style. A part whose start line names an
   instrument (`{start_of_verse-guitar}`) is named for it ("Verse 1 · Guitar", `ui/players`' `instrumentWrittenFor`),
-  and so is a comment written for one, above its words; a negated or unknown selector names nothing.
+  and so are a grid (`ui/chart`'s `sectionTitleOf`) and a comment written for one, above its words; a negated or
+  unknown selector names nothing.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
-  change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
+  change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start, a written one's Who
+  it’s for under the field, written at once); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit in Text**
   (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line. A tab written for one
-  instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows.
+  instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows. A tab's or
+  tune's selector names the instrument its music is written for, so it is changed on Text, never picked on its row.
 - **Tabs, `abc` tunes, and `{image}` pictures are drawn under their row** (`VisualDrawnContent`), by song details' own
   song view (`SongLyrics`, one column, no heading: the row names it), as wide as the row, read only: each run's lines as
   a small song of their own (an `abc` block's start and end around them, the song's `{title}` above for a tune named
@@ -93,6 +96,9 @@ workbench's `VisualSongHost`.
   part removed or merged is drawn as it was, title too, inert, until the sheet has slid out.
 - **Add section** stands at the song's end (`AddPartButtons`): the kinds, Other…, and Repeat chorus where a chorus is
   written out (`LyricSectionKindMenu`), an empty section typed into at once; with the backing, **Add bars** adds a grid.
+  In the editor the Shortcuts' **Who it’s for** button ends the row (`LocalWritingFor`): a section, grid, or note the
+  pane adds (here, a sheet's Add section below, a line's Note) is written for its instrument where its start takes a
+  selector (`ChordProConditionals.withSelectorOnAdded`); a split, a recall, and Add backing are not.
 - **Lines are drawn as the song view draws them** (`SongLineWithChords`), the chord heard lit; a chordless line keeps a
   chord row's room; a chord row's marks are typed on Text.
 - **A line's words selected are typed into in place** (`VisualLineEditing`, one line at a time): the line becomes
@@ -149,5 +155,5 @@ workbench's `VisualSongHost`.
   `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`,
   `Visual line edited` (once per line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual line moved` /
   `not moved: nowhere to go`, `Visual section split`, `Visual lines joined`, `Visual lyrics pasted` (`: converted`,
-  `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note edited` / `removed` / `added`,
+  `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note edited` / `removed` / `added` / `players set: <instrument>`,
   `Visual edit on Text: <kind>`, `Visual part's backing played` / `stopped`.

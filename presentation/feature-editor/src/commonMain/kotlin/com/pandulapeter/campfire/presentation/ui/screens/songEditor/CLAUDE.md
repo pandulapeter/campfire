@@ -85,7 +85,9 @@ key leaves numbers nothing to count from.
   change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead of scrolling.
 - Ctrl / Cmd + S is heard by the whole editor, which takes focus on open and whenever panes change, except that a field
   being typed in keeps focus across a change that still shows it (rotation).
-- Insertion rows leave whenever the field is not shown (Visual).
+- Insertion rows leave whenever the field is not shown (Visual). Who it’s for, the editor's writing mode
+  (`ui/players`' `WritingFor`, held here for both panes, Any each time an editor opens), then ends the Visual pane's
+  Add section row (`ui/chordProToolbar`, `ui/visual`).
 - An editor opened on a selection (a shared song's filled-in title) focuses the field, asks for the keyboard, and
   scrolls to the selection once the keyboard has settled, so the first key typed replaces it.
 - **Bold, Italic, and Underline toggle** (tested): tags around or at the ends of the selection that set the style in any

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
@@ -44,13 +45,15 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFiel
  * A note of the song (a comment among its lines) on the Visual pane: one field holding its [words], the caret at their
  * end, Save in the header, disabled while they are blank, and Remove beside it where the note is written already
  * ([onRemove]). The words are written as one line of a directive ([ChordProDirectiveValues.typed]); its style stays the
- * comment's own. Saved, the words are handed over at once ([onSaved]); closed otherwise, nothing is written.
+ * comment's own. Saved, the words are handed over at once ([onSaved]); closed otherwise, nothing is written. Who the
+ * note is for ([players], a written one's) stands under the field, written at once as a part sheet's is.
  */
 @Composable
 internal fun VisualNoteSheet(
     words: String,
     onSaved: (String) -> Unit,
     onRemove: (() -> Unit)?,
+    players: (@Composable () -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(text = words, selection = TextRange(words.length))) }
@@ -68,16 +71,19 @@ internal fun VisualNoteSheet(
         title = stringResource(Res.string.visual_note),
         text = { contentPadding ->
             val sheet = this
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth().padding(contentPadding).focusRequester(focusRequester),
-                value = value,
-                onValueChange = { changed -> value = changed.copy(text = ChordProDirectiveValues.typed(changed.text)) },
-                trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
-                singleLine = true,
-                textStyle = LocalTextStyle.current.forSingleLineField(),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { save(sheet::close) }),
-            )
+            Column(modifier = Modifier.padding(contentPadding)) {
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                    value = value,
+                    onValueChange = { changed -> value = changed.copy(text = ChordProDirectiveValues.typed(changed.text)) },
+                    trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),
+                    singleLine = true,
+                    textStyle = LocalTextStyle.current.forSingleLineField(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { save(sheet::close) }),
+                )
+                players?.invoke()
+            }
         },
         confirmButton = { close ->
             BottomSheetConfirmButton(enabled = isWritten, onClick = { save(close) }) { Text(stringResource(Res.string.save)) }

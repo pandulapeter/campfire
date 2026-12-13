@@ -34,6 +34,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
+import com.pandulapeter.campfire.presentation.ui.players.WritingFor
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
 import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualContentDrawing
@@ -55,7 +57,8 @@ import kotlinx.coroutines.flow.first
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. An editor opened
  * on the line song details was reading opens the page on the part holding it ([EditorBacking.takeStartPart]). What the song holds that
  * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's), its tabs,
- * tunes, and pictures drawn for the reader ([LocalVisualContentDrawing]).
+ * tunes, and pictures drawn for the reader ([LocalVisualContentDrawing]). What it adds is written for whom the editor writes
+ * for ([writingFor], the Text pane's too, shown and set at the song's end).
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no style,
  * nothing of the chart's backing, no Add backing offered, and no keys handed to the controller, so
@@ -69,6 +72,7 @@ internal fun EditorBackingPage(
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
+    writingFor: WritingFor,
     onEditOnText: (line: Int) -> Unit,
 ) {
     val styles = backing.styles
@@ -87,6 +91,7 @@ internal fun EditorBackingPage(
         LocalEditOnText provides editOnText,
         LocalVisualContentDrawing provides rememberVisualContentDrawing(backing.field.songRenderer, preferences),
         LocalSongStyleOpener provides backing.takeIf { isBackingShown },
+        LocalWritingFor provides writingFor,
     ) {
         BackingWorkbench(
             modifier = modifier,

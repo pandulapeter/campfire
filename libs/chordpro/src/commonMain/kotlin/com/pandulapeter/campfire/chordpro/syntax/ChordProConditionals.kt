@@ -138,6 +138,24 @@ public object ChordProConditionals {
     }
 
     /**
+     * [after], an edit of [before] that added lines (a section, a grid, a comment), with [selector] written on the first
+     * line it added that [canTakeSelector], so that what an editor adds is for the players it writes for; [after] itself
+     * for a null [selector] or where no added line takes one. The added lines are those between the lines both texts
+     * begin and end with.
+     */
+    public fun withSelectorOnAdded(before: String, after: String, selector: String?): String {
+        if (selector == null || before == after) return after
+        val old = ChordProLines.splitLines(before)
+        val new = ChordProLines.splitLines(after)
+        var start = 0
+        while (start < old.size && start < new.size && old[start] == new[start]) start++
+        var end = 0
+        while (end < old.size - start && end < new.size - start && old[old.size - 1 - end] == new[new.size - 1 - end]) end++
+        val line = (start until new.size - end).firstOrNull { canTakeSelector(new[it]) } ?: return after
+        return withSelectorOnLine(after, line, selector)
+    }
+
+    /**
      * The directive a lowercase directive [name] is for some readers, without its selector (`comment` for
      * `comment-guitar` and `comment-guitar!`, `start_of_verse` for `start_of_verse-guitar`), or null for a name that
      * is no condition [resolved] answers (one without a selector, a tab's, a delegated environment's, a definition's):

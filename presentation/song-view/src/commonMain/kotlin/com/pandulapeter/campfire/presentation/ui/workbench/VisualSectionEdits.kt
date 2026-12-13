@@ -17,11 +17,17 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 
-/** An empty lyric section of [environment] labelled [label] after the block [after] (null: before the first), where it stands. */
-internal fun LaneEdits.sectionInserted(after: Int?, environment: String, label: String?, breadcrumb: String): Int? =
-    blocksAdded(breadcrumb) { current -> ChordProBlockSections.withSectionInserted(current, after, environment, label) }
+/**
+ * An empty lyric section of [environment] labelled [label] after the block [after] (null: before the first), where it
+ * stands, for the players [selector] names where its start takes one (`ChordProConditionals.withSelectorOnAdded`).
+ */
+internal fun LaneEdits.sectionInserted(after: Int?, environment: String, label: String?, selector: String?, breadcrumb: String): Int? =
+    blocksAdded(breadcrumb) { current ->
+        ChordProBlockSections.withSectionInserted(current, after, environment, label)?.let { it.copy(text = ChordProConditionals.withSelectorOnAdded(current, it.text, selector)) }
+    }
 
 /** A `{chorus}` after the block [after]. */
 internal fun LaneEdits.chorusRepeated(after: Int) {
@@ -115,10 +121,18 @@ internal fun LaneEdits.noteRemoved(comment: SongBlockContent.Comment) {
     changeText { current -> ChordProBlockComments.withCommentRemoved(current, comment) ?: current }
 }
 
-/** A comment saying [words] after the line at [after], one undo step. */
-internal fun LaneEdits.noteAdded(after: PendingLine, words: String) {
+/** A comment saying [words] after the line at [after], for the players [selector] names, one undo step. */
+internal fun LaneEdits.noteAdded(after: PendingLine, words: String, selector: String?) {
     println("Visual note added")
-    changeText { current -> ChordProBlockComments.withCommentAdded(current, after.block, after.at, words)?.text ?: current }
+    changeText { current ->
+        ChordProBlockComments.withCommentAdded(current, after.block, after.at, words)?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
+    }
+}
+
+/** The comment [comment] written for the players [selector] names (null: any instrument), one undo step. */
+internal fun LaneEdits.notePlayersSet(comment: SongBlockContent.Comment, selector: String?) {
+    println("Visual note players set: ${selector ?: "any instrument"}")
+    changeText { current -> ChordProConditionals.withSelectorOnLine(current, comment.line, selector) }
 }
 
 /** The chord [bracket] of the line [line] taken out, as a screen reader's action on the line asks. */

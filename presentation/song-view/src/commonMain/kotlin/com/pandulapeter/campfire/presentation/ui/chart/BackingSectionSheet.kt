@@ -49,7 +49,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What a section's head opens: its name (a kind, or Other, its own), whether the song shows it where that can be chosen,
+ * What a section's head opens: its name (a kind, or Other, its own), who it is for ([players], a song's grid's), whether
+ * the song shows it where that can be chosen,
  * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), the style it plays (a pill naming
  * its [styleName], or the song's, that opens the caller's style picker, offering the styles of its meter, which is why it
  * comes after the time signature), its chords made half or twice as long ([SectionLengthControls]), how many times it plays (where its repeats are not written in its
@@ -96,6 +97,7 @@ fun BackingSectionSheet(
     onMoved: ((offset: Int) -> Unit)?,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
+    players: (@Composable () -> Unit)?,
 ) = CampfireBottomSheet(
     title = title,
     actions = if (canRemove) {
@@ -120,6 +122,7 @@ fun BackingSectionSheet(
     ) {
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_name))
         SectionNames(label = label, onLabelChanged = onLabelChanged)
+        players?.invoke()
         if (isShown != null) {
             SwitchListItem(
                 modifier = Modifier.padding(top = 8.dp),

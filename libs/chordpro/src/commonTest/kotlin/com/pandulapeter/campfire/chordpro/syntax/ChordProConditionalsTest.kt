@@ -135,6 +135,31 @@ class ChordProConditionalsTest {
     }
 
     @Test
+    fun `what an edit adds is written for the players asked on its first line that takes a selector`() {
+        val before = "{title: Song}\n\n{start_of_verse}\nWords\n{end_of_verse}\n"
+        val verse = "{title: Song}\n\n{start_of_verse}\nWords\n{end_of_verse}\n\n{start_of_verse}\n{end_of_verse}\n"
+        assertEquals(
+            "{title: Song}\n\n{start_of_verse}\nWords\n{end_of_verse}\n\n{start_of_verse-ukulele}\n{end_of_verse}\n",
+            ChordProConditionals.withSelectorOnAdded(before, verse, "ukulele"),
+        )
+        val comment = before.replace("Words\n", "Words\n{comment: Softly}\n")
+        assertEquals(before.replace("Words\n", "Words\n{comment-guitar: Softly}\n"), ChordProConditionals.withSelectorOnAdded(before, comment, "guitar"))
+        val grid = "{title: Song}\n\n{start_of_chorus}\n{end_of_chorus}\n\n{start_of_grid: Intro}\n| C |\n{end_of_grid}\n"
+        assertEquals(grid.replace("{start_of_grid:", "{start_of_grid-bass:"), ChordProConditionals.withSelectorOnAdded("{title: Song}\n\n{start_of_chorus}\n", grid, "bass"))
+    }
+
+    @Test
+    fun `nothing is written for any instrument or where nothing added takes a selector`() {
+        val before = "{start_of_verse}\nWords\n{end_of_verse}"
+        val after = "{start_of_verse}\nWords\nMore words\n{end_of_verse}"
+        assertSame(after, ChordProConditionals.withSelectorOnAdded(before, after, "guitar"))
+        val solo = "$before\n\n{start_of_solo}\n{end_of_solo}"
+        assertSame(solo, ChordProConditionals.withSelectorOnAdded(before, solo, "guitar"))
+        val verse = "$before\n\n{start_of_verse}\n{end_of_verse}"
+        assertSame(verse, ChordProConditionals.withSelectorOnAdded(before, verse, null))
+    }
+
+    @Test
     fun `a selector is read and written on one line of a text keeping its line endings`() {
         val text = "{title: Song}\r\n{comment-guitar!: Hi}\r\n"
         assertEquals("guitar!", ChordProConditionals.selectorOnLine(text, 1))

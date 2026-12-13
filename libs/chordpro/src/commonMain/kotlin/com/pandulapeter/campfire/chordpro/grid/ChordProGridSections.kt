@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
@@ -44,8 +45,12 @@ public object ChordProGridSections {
             passes = GridSectionPasses.passesOf(edit.written),
             styleName = GridSectionStyles.styleOf(span),
             isHidden = GridSectionHiding.isHidden(span),
+            selector = ChordProConditionals.selectorOn("{${span.directiveName}}"),
         )
     }
+
+    /** The index of the line of [text] the grid [environment] starts on, its `{start_of_grid}`; null for no such grid. */
+    public fun startLineOf(text: String, environment: Int): Int? = spanOf(text, environment)?.start
 
     /**
      * The style each grid of [text] holding a line names ([GridSection.style]), by its environment, read without its

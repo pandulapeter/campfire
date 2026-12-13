@@ -28,7 +28,9 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   words, and Other, the shared picker (`SectionPickerSheet`, which refuses the reserved `none`) on a name of the
   player's own; Rename under them opens it on the label as it reads, and every part keeps playing what it did
   (`:libs:chordpro`'s `withPlaysKept`). **A grid has no kind**: its label is the name where one is typed, else the kind's, and a kind is read
-  back from a label that is a kind's name, localized or English (`sectionKindOf`); Show in the song (a song only); its
+  back from a label that is a kind's name, localized or English (`sectionKindOf`); Who it’s for (a song only:
+  `ui/visual`'s `VisualPartPlayers` on its start line, at once, `Backing section players set`, and the head named for
+  the instrument, `sectionTitleOf`); Show in the song (a song only); its
   **Tempo and time signature** (`SectionTimingControls`: the song's `TempoStepper`, highlighted while the tempo is its
   own, its reset going back to the one in force before it, and a pill opening the shared `TimeSignaturePicker`, a pick
   of the one before it taking its own away; the opening section's are the song's, plain, with no reset, a meter picked

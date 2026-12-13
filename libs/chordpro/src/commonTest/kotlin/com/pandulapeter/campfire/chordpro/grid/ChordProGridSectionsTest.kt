@@ -466,6 +466,15 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a section carries the selector of its start line and says where it starts`() {
+        val text = text("{title: Song}", "{start_of_grid: A}", "| G |", "{end_of_grid}", "", "{start_of_grid-ukulele: B}", "| C |", "{end_of_grid}")
+        assertEquals(listOf(null, "ukulele"), ChordProGridSections.sectionsOf(text).map { it.selector })
+        assertEquals(listOf("A", "B"), ChordProGridSections.sectionsOf(text).map { it.label })
+        assertEquals(5, ChordProGridSections.startLineOf(text, 1))
+        assertNull(ChordProGridSections.startLineOf(text, 2))
+    }
+
+    @Test
     fun `sections are numbered as the song view numbers its grids whatever stands around them`() {
         val text = text("{sov}", "{sog: A}", "| Am |", "{eog}", "{eov}", "{start_of_grid}", "{end_of_grid}", "{start_of_grid: label=\"B\"}", "| C |")
         assertEquals(listOf(0 to "A", 1 to "B"), ChordProGridSections.sectionsOf(text).map { it.environment to it.label })
