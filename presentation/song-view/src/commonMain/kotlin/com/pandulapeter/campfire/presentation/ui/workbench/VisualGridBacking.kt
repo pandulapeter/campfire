@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
@@ -22,6 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpener
 import com.pandulapeter.campfire.presentation.ui.songBacking.styleAt
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.tabHeardOf
 
 /**
  * The backing the Visual pane's song is drawn under, read as song details reads its own (`rememberGridBacking`) from the
@@ -33,7 +36,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
  * showing stop on the part heard. The grid lines' own light is the chord
  * lane's, which draws the pane's grids. Each part's style ([GridBacking.styleOf]) is named on a chip beside its play
  * button that opens the song's styles for it ([opener]): the one place a song's styles are picked, song details only
- * playing them.
+ * playing them. A tab's head plays the song from it where the song plays it at its place, else loops it alone
+ * ([BackingSession.playTab]), its bar and moment heard lit as on song details ([GridBacking.heardTab]); its tabs are read
+ * for [tabs], the reader the pane's loop is handed, and [tabAlone] names the tab looping alone (`BackingLoop.onlyTab`).
  */
 internal fun visualGridBackingOf(
     reading: BackingDraftReading,
@@ -41,44 +46,46 @@ internal fun visualGridBackingOf(
     play: VisualSectionPlay?,
     opener: SongStyleOpener?,
     builtIns: List<Pair<String, BackingStyle>>?,
+    tabs: TabPlayer?,
+    tabAlone: () -> Int?,
 ): GridBacking? {
-    val grids = songGridBackingOf(reading.song, reading.text, builtIns) ?: return null
-    fun heardBar() = beat()?.accompanimentBar?.let(grids::heardAt)
-    fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()?.asHeardBy(place, grids)) ?: BackingPlayState.Stopped
+    val grids = songGridBackingOf(reading.song, reading.text, builtIns, tabs) ?: return null
+    fun heardBar() = beat()?.accompanimentBar?.let { grids.heardAt(it, tabAlone()) }
+    fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()?.asHeardBy(place, grids), tabAlone()) ?: BackingPlayState.Stopped
     return GridBacking(
         playStateOf = ::playStateOf,
         heardBars = grids.heard,
         litBar = { null },
         heardBeat = beat,
-        // The pane's loop plays no tab: a tab's head names its style alone, and nothing of it is lit.
-        heardTab = { null },
+        heardTab = { heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment]) } },
         heardSung = {
             beat()?.let { heard ->
-                heard.accompanimentBar?.let(grids::heardAt)?.let { bar ->
+                heardBar()?.let { bar ->
                     grids.sungLines.heardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats))
                 }
             }
         },
         progressOf = { place, barFraction ->
             songSectionProgressOf(
-                heard = grids.heard,
+                heard = tabAlone()?.let(grids::heardOfTab) ?: grids.heard,
                 loopBar = beat()?.accompanimentBar,
                 environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
                 sung = (place as? BackingPlace.Sung)?.ordinal,
                 barFraction = barFraction,
+                tab = (place as? BackingPlace.Tab)?.environment,
             )
         },
         styleOf = grids::styleAt,
         isPressedBySpace = { false },
-        isPlayable = { place -> place !is BackingPlace.Tab },
+        isPlayable = { true },
         onPlayStop = { place ->
             play?.toggle(
                 place = place,
                 firstBar = when (place) {
                     // A hidden grid plays at no place of its own: from the first bar it is heard under a part played over it.
-                    is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.heard.indexOfFirst { it.environment in place.environments }.takeIf { it >= 0 }
+                    is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.heard.indexOfFirst { !it.isTab && it.environment in place.environments }.takeIf { it >= 0 }
                     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
-                    is BackingPlace.Tab -> null
+                    is BackingPlace.Tab -> grids.firstBarOfTab(place.environment)
                 },
                 state = playStateOf(place),
             )
@@ -92,4 +99,4 @@ internal fun visualGridBackingOf(
  * parts played over it, so its button shows stop while they play its bars as a grid's shows stop at its own place.
  */
 private fun SongHeardBar.asHeardBy(place: BackingPlace, grids: SongGridBacking) =
-    if (place is BackingPlace.Grids && environment in place.environments && grids.firstBarOf(place.environments) == null) copy(sung = null) else this
+    if (place is BackingPlace.Grids && !isTab && environment in place.environments && grids.firstBarOf(place.environments) == null) copy(sung = null) else this

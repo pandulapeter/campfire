@@ -35,7 +35,7 @@ class SongPlayOrderTest {
         "{chorus}",
     ).joinToString("\n")
     private val song = ChordProParser.parse(text)
-    private val heard = songGridBackingOf(song, text, builtIns = null)!!.heard
+    private val heard = songGridBackingOf(song, text, builtIns = null, tabs = null)!!.heard
     private val order = SongPlayOrder(prepareSongLyrics(song, shouldShowChords = true, labels = labels).sections, heard)
     private val intro = GridLineKey(heard.first().environment, heard.first().line)
     private val chorusStart = heard.indexOfFirst { it.sung == 0 && it.occurrence == 0 }
@@ -94,7 +94,7 @@ class SongPlayOrderTest {
             "{start_of_grid: label=\"Intro\"}", "| C | G | C |", "{end_of_grid}",
         ).joinToString("\n")
         val leadingSong = ChordProParser.parse(leadingText)
-        val leadingHeard = songGridBackingOf(leadingSong, leadingText, builtIns = null)!!.heard
+        val leadingHeard = songGridBackingOf(leadingSong, leadingText, builtIns = null, tabs = null)!!.heard
         val leading = SongPlayOrder(prepareSongLyrics(leadingSong, shouldShowChords = true, labels = labels).sections, leadingHeard)
         assertTrue(leading.isSectionPlayed(section = 0, at = 0, sung = null))
         assertFalse(leading.isSectionPlayed(section = 1, at = 0, sung = null))

@@ -34,7 +34,7 @@ fun songSectionProgressOf(
     val at = loopBar.mod(heard.size)
     val current = heard[at]
     fun isOfPlay(bar: SongHeardBar) = when {
-        tab != null -> bar.isTab && bar.environment == tab
+        tab != null -> bar.isTab && bar.sung == null && bar.environment == tab
         sung == null -> bar.isGridAtPlace && bar.environment in environments
         else -> bar.sung == sung && bar.occurrence == current.occurrence
     }

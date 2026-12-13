@@ -110,6 +110,8 @@ enum class BackingStyleKind {
  *   empty where every play is kept, each bar being the song's own.
  * @param tabTrack The accompaniment's track playing the tabs' notes ([arrangeTabs]), after every style's, mixed on
  *   [BackingMixKind.TAB] (its entry of [instruments] null), or null where the loop plays no tab.
+ * @param onlyTab The tab the loop plays alone ([BackingSource.onlyTab]), whose bars are its own and none of the song's
+ *   order: what lights the song by the loop's bar lights nothing then but that tab.
  */
 data class BackingLoop(
     val accompaniment: Accompaniment,
@@ -121,6 +123,7 @@ data class BackingLoop(
     val fillBars: List<Boolean> = emptyList(),
     val songBars: List<Int> = emptyList(),
     val tabTrack: Int? = null,
+    val onlyTab: Int? = null,
 ) {
 
     /** The bar of the whole song's loop that the loop's bar [loopBar] (round the loop) plays ([songBars]). */
@@ -266,6 +269,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         fillBars = fillBarsOf(sectionOfBarOf(sections, accompaniment.bars)),
         songBars = if (kept.size == allPlays.size) emptyList() else songBarsOf(allPlays, kept, accompaniment.bars),
         tabTrack = tabTrack,
+        onlyTab = source.onlyTab,
     )
 }
 

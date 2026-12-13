@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
@@ -40,7 +41,9 @@ import kotlinx.coroutines.flow.StateFlow
  * again from it, which the player takes from the next beat, the loop keeping its place. The bar lit is the one the last
  * beat heard was in, so it moves a beat at a time, never per frame. Chords are drawn in the reader's notation and picked
  * among the keys spelled as they asked, as the Chords tab lists them. A song ([isSong]) is drawn with its words instead
- * ([VisualSongHost]), without its backing where [isBackingShown] is false.
+ * ([VisualSongHost]), without its backing where [isBackingShown] is false. The lane hears the draft's tabs for the
+ * session's reader, as its loop does, and lights nothing while a tab loops alone (`BackingLoop.onlyTab`), whose bars
+ * are none of its own.
  */
 @Composable
 internal fun BackingChordLaneHost(
@@ -61,10 +64,10 @@ internal fun BackingChordLaneHost(
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
-    val lane = rememberLaneOf(reading)
+    val lane = rememberLaneOf(reading, session.tabs)
     val currentReading by rememberUpdatedState(reading)
     val beat = rememberSongBeat(heardBeat.collectAsStateWithLifecycle(), loop)
-    val isLooping = loop != null
+    val isLooping = loop != null && loop.onlyTab == null
     // Derived, and read only by the lane, so a beat recomposes nothing here (nor an open sheet) and the lane only when the
     // lit bar or pass changes. The lane and whether a loop plays are keys rather than updated states, so a new draft's lit
     // bar is worked out from the new lane in the same frame; the loop itself, new on every edit, is not, so that an edit
@@ -82,7 +85,7 @@ internal fun BackingChordLaneHost(
             reading = reading,
             lane = lane,
             sectionDragScroll = sectionDragScroll,
-            beat = { beat.value?.takeIf { isLooping } },
+            beat = { beat.value?.takeIf { loop != null } },
             readLitBar = { litBar.value },
             readLitPass = { litPass.value },
             readLitSung = { litSung.value },
@@ -165,12 +168,12 @@ internal fun BackingChordLaneHost(
 }
 
 /**
- * The lane of [reading]. An edit reads the draft again, so the lane is a new instance even where the chart did not change:
+ * The lane of [reading], its tabs heard as [tabs] reads them. An edit reads the draft again, so the lane is a new instance even where the chart did not change:
  * the one before is kept while it is equal, so that each section compares it by identity rather than walking the whole
  * lane. A plain holder rather than a state, as it is written while composing.
  */
 @Composable
-private fun rememberLaneOf(reading: BackingDraftReading): ChordLane? {
+private fun rememberLaneOf(reading: BackingDraftReading, tabs: TabPlayer?): ChordLane? {
     val lastLane = remember { arrayOfNulls<ChordLane>(1) }
-    return remember(reading) { chordLaneOf(reading).let { new -> if (new == lastLane[0]) lastLane[0] else new.also { lastLane[0] = it } } }
+    return remember(reading, tabs) { chordLaneOf(reading, tabs).let { new -> if (new == lastLane[0]) lastLane[0] else new.also { lastLane[0] = it } } }
 }

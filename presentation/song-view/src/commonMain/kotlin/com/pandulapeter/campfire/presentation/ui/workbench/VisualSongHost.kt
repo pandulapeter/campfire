@@ -151,7 +151,7 @@ internal fun VisualSongHost(
         onTopMoved = { sheets.chordSheetTop = it },
     )
     VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onDismiss = { sheets.note = null })
-    val gridBacking = rememberGridBacking(reading, beat, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
+    val gridBacking = rememberGridBacking(reading, beat, session, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
     if (follower != null) LaunchedEffect(follower) { follower.follow() }
@@ -191,7 +191,7 @@ internal fun VisualSongHost(
             sectionDragScroll = sectionDragScroll,
             readLitBar = readLitBar,
             readLitPass = readLitPass,
-            readBeat = beat,
+            readBeat = { beat()?.takeIf { session.player.loop.value?.onlyTab == null } },
             readLitSung = readLitSung,
             notation = notation,
             isBackingShown = isBackingShown,
@@ -346,15 +346,23 @@ private fun GridSheetHosts(
  * The backing the lines are lit by and the parts' heads played from ([visualGridBackingOf]), reading the beat through
  * the latest [beat], which names the loop playing now: the first would light nothing for good where the pane was opened
  * while stopped. Its style chips open the song's styles ([LocalSongStyleOpener]), a built-in a
- * song names by its id named as [styles] name it.
+ * song names by its id named as [styles] name it. Its tabs are read for the [session]'s reader, and a tab
+ * looping alone (`BackingLoop.onlyTab`) is lit alone, the lane's bars, which are the song's, not at all.
  */
 @Composable
-private fun rememberGridBacking(reading: BackingDraftReading, beat: () -> MetronomeBeat?, play: VisualSectionPlay?, styles: BackingStyles): GridBacking? {
+private fun rememberGridBacking(
+    reading: BackingDraftReading,
+    beat: () -> MetronomeBeat?,
+    session: BackingSession,
+    play: VisualSectionPlay?,
+    styles: BackingStyles,
+): GridBacking? {
     val currentBeat by rememberUpdatedState(beat)
+    val tabs = session.tabs
     val opener = LocalSongStyleOpener.current
     val builtIns by styles.builtIns.collectAsStateWithLifecycle()
-    return remember(reading, play, opener, builtIns) {
-        visualGridBackingOf(reading, beat = { currentBeat() }, play = play, opener = opener, builtIns = builtIns)
+    return remember(reading, tabs, play, opener, builtIns) {
+        visualGridBackingOf(reading, beat = { currentBeat() }, play = play, opener = opener, builtIns = builtIns, tabs = tabs, tabAlone = { session.player.loop.value?.onlyTab })
     }
 }
 

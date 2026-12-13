@@ -35,7 +35,7 @@ class TextHeardRangesTest {
         "{end_of_grid}",
     ).joinToString("\n")
 
-    private val ranges = TextHeardRanges.of(text, ChordProParser.parse(text), gridSteps = 8, style = null)
+    private val ranges = TextHeardRanges.of(text, ChordProParser.parse(text), gridSteps = 8, style = null, tabs = null)
 
     private fun lit(loopBar: Int, barIntoSection: Int, step: Int, lightsTracks: Boolean = true) =
         heardHighlightsOf(ranges, HeardStep(loopBar = loopBar, barIntoSection = barIntoSection, step = step), lightsTracks).let { highlights ->
@@ -65,7 +65,7 @@ class TextHeardRangesTest {
     @Test
     fun `a text with no grid lights no bar`() {
         val style = text.lines().take(4).joinToString("\n")
-        assertNull(heardHighlightsOf(TextHeardRanges.of(style, ChordProParser.parse(style), gridSteps = 8, style = null), HeardStep(0, 0, 0), lightsTracks = true).bar)
+        assertNull(heardHighlightsOf(TextHeardRanges.of(style, ChordProParser.parse(style), gridSteps = 8, style = null, tabs = null), HeardStep(0, 0, 0), lightsTracks = true).bar)
     }
 
     @Test
@@ -104,7 +104,7 @@ class TextHeardRangesTest {
             "{end_of_grid}",
         ).joinToString("\n")
         val song = ChordProParser.parse(filled)
-        val fillRanges = TextHeardRanges.of(filled, song, gridSteps = 8, style = ChordProBacking.stylesIn(filled).single())
+        val fillRanges = TextHeardRanges.of(filled, song, gridSteps = 8, style = ChordProBacking.stylesIn(filled).single(), tabs = null)
         fun steps(isFillBar: Boolean) =
             heardHighlightsOf(fillRanges, HeardStep(loopBar = 1, barIntoSection = 1, step = 0, isFillBar = isFillBar), lightsTracks = true).steps.map { filled.substring(it) }
         assertEquals(listOf("x", "X"), steps(isFillBar = true))

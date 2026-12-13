@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.asStateFlow
  *   every style it holds when a section is given another, only [remove] taking one out; the groovebox drops a style
  *   nothing plays any more.
  * @param isClickHeard Whether a click may sound under its backing (`BackingPlayer.start`): never in the song editor.
+ * @param tabsOf The reader a text heard as it is has its tabs read for ([BackingSource.tabs]): the song editor's,
+ *   `TabReading.player`, read as each loop starts; null for none (the groovebox).
  */
 class BackingSession(
     val draft: BackingDraft,
@@ -33,7 +36,14 @@ class BackingSession(
     private val sourceOf: ((text: String, editedStyleName: String?) -> BackingSource)? = null,
     private val keepsStyles: Boolean = false,
     private val isClickHeard: Boolean = true,
+    private val tabsOf: () -> TabPlayer? = { null },
 ) {
+
+    /**
+     * The reader the draft's tabs are heard for ([tabsOf]): whatever names the loop's bars by the plays (the chord lane,
+     * the page's backing) reads them for it too. Read in composition, it follows the reader as it changes.
+     */
+    val tabs: TabPlayer? get() = tabsOf()
 
     private val _editedStyleName = MutableStateFlow<String?>(null)
 
@@ -175,7 +185,7 @@ class BackingSession(
     }
 
     /** What the player hears of [text]: as it is, or only the plays of the style edited ([sourceOf], [isEditedLooped]). */
-    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedStyleName.value) ?: BackingSource(text = text, onlyStyle = loopedOf(text))
+    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedStyleName.value) ?: BackingSource(text = text, onlyStyle = loopedOf(text), tabs = tabsOf())
 
     /** The style edited, by the name the loop knows it by, where the backing plays it alone ([isEditedLooped]). */
     private fun loopedOf(text: String) = OnlyStyle(draft.readingOf(text).styleNamed(_editedStyleName.value)?.name).takeIf { _isEditedLooped.value }
@@ -192,12 +202,28 @@ class BackingSession(
 
     /**
      * Plays the draft as it is settled from the loop's bar [startBar] (a song's section, its play button on the editor's
-     * Visual pane), or moves the backing playing there from its next bar line.
+     * Visual pane), or moves the backing playing there from its next bar line; a tab looping alone ([playTab]), whose bars
+     * are none of the song's, gives way to the song started there.
      */
     fun playFrom(startBar: Int) {
+        if (player.isPlaying.value && player.loop.value?.onlyTab != null) player.stop()
         if (player.isPlaying.value) return player.moveTo(startBar)
         val text = draft.settled.value ?: return
         player.start(sourceOf(text), startBar = startBar, isClickHeard = isClickHeard)
+    }
+
+    /**
+     * Loops the tab [environment] of the draft as it is settled alone, round and round in its own style or none, from its
+     * first bar after the count-in (a tab's chip on the editor's Visual pane where the song does not play it at its place),
+     * in place of whatever plays; an edit keeps it looping ([BackingPlayer.update]) until the song is played again.
+     */
+    fun playTab(environment: Int) {
+        val text = draft.settled.value ?: return
+        val tabs = tabsOf() ?: return
+        if (player.isPlaying.value) player.stop()
+        _isEditedLooped.value = false
+        println("Backing played a tab alone")
+        player.start(sourceOf(text).copy(onlyTab = environment, tabs = tabs), isClickHeard = isClickHeard)
     }
 
     /**

@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 /**
  * The text each tab, tune, and picture of the draft is drawn from on the Visual pane ([VisualDrawnContent]), by the written
  * line its run starts at; a run with none stays a quiet row. A tab drawn is named by its environment too
- * ([tabEnvironments]), which its row's backing chips stand for.
+ * ([tabEnvironments]), which its row's backing chips stand for and its drawing lights the backing heard in.
  */
 internal class VisualDrawnContents(private val texts: Map<Int, String>, private val tabEnvironments: Map<Int, Int> = emptyMap()) {
 
@@ -63,11 +63,17 @@ internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title:
         }
     }
     val tabEnvironments = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>()
-        .filter { it.kind == SongBlockContent.Kind.TAB && it.line in texts }
+        .filter { it.kind == SongBlockContent.Kind.TAB && it.line in texts && lines.getOrNull(it.line)?.isTabStart() == true }
         .mapNotNull { content -> ChordProTabBacking.environmentAt(text, content.line)?.let { content.line to it } }
         .toMap()
     return VisualDrawnContents(texts, tabEnvironments)
 }
+
+/**
+ * Whether this line starts a tab (`{start_of_tab}`, `{sot}`): a run drawn from it is its tab's whole first run, so its
+ * drawn systems are the tab's own from the first, as the backing counts them, and its light lines up.
+ */
+private fun String.isTabStart() = trimStart().lowercase().let { it.startsWith("{start_of_tab") || it.startsWith("{sot") }
 
 /** The written lines of [content], wrapped in the start and end lines of [block] where it is the inside of its environment. */
 private fun drawnTextOf(lines: List<String>, block: SongBlock, content: SongBlockContent.Other): String? {

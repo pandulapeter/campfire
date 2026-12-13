@@ -11,7 +11,10 @@ package com.pandulapeter.campfire.presentation.ui.chart
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.model.TabTuning
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -274,5 +277,27 @@ class ChordLaneTest {
         assertEquals("waltz", chordLaneOf(lane.withTimeSignature(text, 1, TimeSignature(3, 4)) { builtIn.takeIf { _ -> it == "waltz" } })!!.sections[1].styleName)
         assertEquals("waltz", chordLaneOf(lane.withTimeSignature(text, 1, TimeSignature(6, 8)) { null })!!.sections[1].styleName)
         assertNull(chordLaneOf(lane.withTimeSignature(text, 1, TimeSignature(6, 8)) { builtIn })!!.sections[1].styleName)
+    }
+
+    @Test
+    fun `a tab played between two grids is heard in their order and lights none of the lane’s bars`() {
+        val tab = "{start_of_tab: Riff}\n{x_campfire_tab: play=\"true\"}\n" +
+            (listOf("e|-0-0-|") + listOf("B", "G", "D", "A", "E").map { "$it|-----|" }).joinToString("\n") + "\n{end_of_tab}\n"
+        val text = chartOf("Verse" to "| C . |") + tab + chartOf("Chorus" to "| F . |")
+        val lane = chordLaneOf(BackingDraftReading(text), tabs = GUITAR)!!
+        assertEquals(listOf(0, null, 1), (0..2).map(lane::litBarOf))
+        // Without the reader the loop plays no tab, and the lane hears the grids alone.
+        assertEquals(listOf(0, 1), (0..1).map(chordLaneOf(text)!!::litBarOf))
+    }
+
+    private companion object {
+        val GUITAR = TabPlayer(
+            selectors = listOf("guitar"),
+            tuning = null,
+            hidesTabs = false,
+            assumedTuning = { notes, _ -> TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)).takeIf { it.strings.size == notes.size } },
+            stringName = { it.toString() },
+            notation = ChordNotation.STANDARD,
+        )
     }
 }

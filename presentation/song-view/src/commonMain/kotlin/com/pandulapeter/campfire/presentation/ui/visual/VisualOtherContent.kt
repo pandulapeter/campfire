@@ -55,7 +55,7 @@ internal fun VisualOtherContent(
 ) = Column(modifier = modifier.fillMaxWidth()) {
     OtherContentRow(icon = icon, name = name, line = line, breadcrumb = breadcrumb, backingPlace = backingPlace)
     val drawing = LocalVisualContentDrawing.current
-    if (drawn != null && drawing != null) VisualDrawnContent(drawing = drawing, text = drawn)
+    if (drawn != null && drawing != null) VisualDrawnContent(drawing = drawing, text = drawn, tab = (backingPlace as? BackingPlace.Tab)?.environment)
 }
 
 /** The row's own line: its icon, its name, and Edit on Text. */

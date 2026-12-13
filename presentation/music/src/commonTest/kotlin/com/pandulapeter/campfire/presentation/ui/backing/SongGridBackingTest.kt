@@ -32,7 +32,7 @@ class SongGridBackingTest {
     private fun text(vararg lines: String) = lines.joinToString("\n", postfix = "\n")
 
     private fun backingOf(text: String, builtIns: List<Pair<String, BackingStyle>>? = this.builtIns) =
-        songGridBackingOf(ChordProParser.parse(text), text, builtIns)
+        songGridBackingOf(ChordProParser.parse(text), text, builtIns, tabs = null)
 
     @Test
     fun `a song whose grids sound no chord has no backing`() {

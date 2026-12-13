@@ -48,7 +48,7 @@ internal fun EditorTextPane(
     backing: EditorBacking?,
     tabPlayer: TabPlayer?,
 ) {
-    val playhead = backing?.let { rememberSongTextPlayhead(text, it.controller.backingPlayer, it.field::standardTextOf) }
+    val playhead = backing?.let { rememberSongTextPlayhead(text, it.controller.backingPlayer, it.field::standardTextOf, tabPlayer) }
     ChordProTextField(
         modifier = modifier,
         // Room after the last line, inside the field's scrolling, so that it scrolls out from under the play and stop.

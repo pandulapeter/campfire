@@ -261,6 +261,7 @@ class SongStyleEditingTest {
         target = target ?: SongStyleTarget(environments = listOf(1), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = isAutomatic),
         startingPoint = start,
         names = NewStyleNames(main = "Main style", section = sectionStyleName, extra = "Extra style"),
+        tabs = null,
     ).also {
         writer.scope = backgroundScope
         it.start()

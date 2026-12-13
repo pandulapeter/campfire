@@ -24,7 +24,7 @@ class SongSungLinesTest {
         "{chorus}",
     ).joinToString("\n")
 
-    private val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList())!!
+    private val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList(), tabs = null)!!
 
     /** What is heard at [beat] of the loop's bar [loopBar], in 4/4, the words sung aside (`SungWordsTest`). */
     private fun heardAt(loopBar: Int, beat: Int) = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))?.copy(words = null)
@@ -62,7 +62,7 @@ class SongSungLinesTest {
             "{start_of_grid: Riff}", "| G . . . | . . D . G . D . |", "{end_of_grid}", "",
             "{start_of_verse}", "{x_campfire_over: Riff}", "She [D]was a [G]fast [D]machine [G]now", "{end_of_verse}",
         ).joinToString("\n")
-        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList())!!
+        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList(), tabs = null)!!
         fun heardAt(loopBar: Int, beat: Int) = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))
         assertNull(heardAt(loopBar = 1, beat = 2), "the riff’s own chords before the pickup light nothing sung")
         val pickup = heardAt(loopBar = 1, beat = 3)
@@ -73,7 +73,7 @@ class SongSungLinesTest {
 
     /** What is heard at [beat] of the loop's bar [loopBar] of [text], in 4/4, and what its words light of [line], the line they start on. */
     private fun heardOf(text: String, line: String, loopBar: Int, beat: Int): Pair<SungHeard?, String?> {
-        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList())!!
+        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList(), tabs = null)!!
         val heard = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))
         return heard?.copy(words = null) to heard?.words?.let { words -> words.rangeOn(words.from.line, line.length)?.let(line::substring) }
     }

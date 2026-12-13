@@ -31,7 +31,7 @@ internal class SectionTimeSignatureOpening(private val opened: String) {
      */
     fun picked(section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?): String {
         val reading = BackingDraftReading(opened)
-        val lane = chordLaneOf(reading) ?: return opened
+        val lane = chordLaneOf(reading, tabs = null) ?: return opened
         val environment = lane.sections.getOrNull(section)?.environment ?: return opened
         if (reading.sectionTimings.getOrNull(environment)?.isOpening != false) {
             return BackingDraftText.withTimeSignature(opened, timeSignature, reading.styles.filter { it.fits(reading.timeSignature) })

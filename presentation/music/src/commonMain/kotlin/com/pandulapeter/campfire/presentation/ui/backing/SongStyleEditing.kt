@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
@@ -28,7 +29,7 @@ import kotlinx.coroutines.launch
  * (the player's is put back as it closes, so that what the sheet mutes never reaches the Backing screen's or the editor's
  * styles of the same name). It opens editing [styleName], a style of the song by its name, the song's where null, or,
  * where [startingPoint] is given (New style), a new style made from it for [target], the section it was opened for
- * ([create]), as the first step of its history.
+ * ([create]), as the first step of its history. Its tabs are heard as [tabs] reads them, the editor's reader.
  *
  * Built in composition and started from an effect ([start]): building it does nothing.
  */
@@ -43,6 +44,7 @@ class SongStyleEditing(
     val target: SongStyleTarget,
     private val startingPoint: StyleStart?,
     private val names: NewStyleNames,
+    private val tabs: TabPlayer?,
 ) {
     private val copies = SongBackingText.builtInCopiesOf(fileText, builtIns)
     private val openedText = SongBackingText.openedTextOf(fileText, builtIns)
@@ -67,7 +69,7 @@ class SongStyleEditing(
         sourceOf = { text, edited ->
             // The edited style by the name the loop knows it by: the song's own where none is named, the automatic style
             // where the song has none.
-            SongBackingPlayback.sourceOf(text, playback, tabs = null).copy(onlyStyle = OnlyStyle(draft.readingOf(text).styleNamed(edited)?.name, over = target.over))
+            SongBackingPlayback.sourceOf(text, playback, tabs).copy(onlyStyle = OnlyStyle(draft.readingOf(text).styleNamed(edited)?.name, over = target.over))
         },
         keepsStyles = true,
         isClickHeard = false,

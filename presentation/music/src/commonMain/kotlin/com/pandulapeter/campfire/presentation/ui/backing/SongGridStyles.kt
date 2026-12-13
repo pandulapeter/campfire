@@ -13,6 +13,7 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -48,6 +49,10 @@ data class SongGridBacking(
     /** The bar heard at the loop's bar [loopBar], or null where the loop holds none. */
     fun heardAt(loopBar: Int): SongHeardBar? = heard.takeIf { it.isNotEmpty() }?.let { it[loopBar.mod(it.size)] }
 
+    /** The bar heard at the loop's bar [loopBar]: of the song's loop, or of the tab [tabAlone] looping alone ([heardOfTab]). */
+    fun heardAt(loopBar: Int, tabAlone: Int?): SongHeardBar? =
+        if (tabAlone == null) heardAt(loopBar) else heardOfTab(tabAlone).takeIf { it.isNotEmpty() }?.let { it[loopBar.mod(it.size)] }
+
     /**
      * The loop's bar the first of the grids [environments] starts at where it is written (not where a section is sung over
      * it), or null where none of them has a bar heard there.
@@ -71,7 +76,7 @@ data class SongGridBacking(
     fun timeSignatureOfTab(environment: Int): TimeSignature = timeSignatureOf(tabs[environment]?.time) ?: TimeSignature.COMMON_TIME
 
     /** The loop's bar the tab [environment] starts at where the song plays it at its place, or null where it does not. */
-    fun firstBarOfTab(environment: Int): Int? = heard.indexOfFirst { it.isTab && it.environment == environment }.takeIf { it >= 0 }
+    fun firstBarOfTab(environment: Int): Int? = heard.indexOfFirst { it.isTab && it.sung == null && it.environment == environment }.takeIf { it >= 0 }
 
     /** The bars of the tab [environment] looping alone (`SongBackingPlayback.playTab`), named as the song's are. */
     fun heardOfTab(environment: Int): List<SongHeardBar> = heardOfTabs[environment].orEmpty()
@@ -132,10 +137,11 @@ data class SongGridStyle(
 /**
  * The backing of [song] (the parsed [text], its grids as written), or null where no chord sounds in any of its grids,
  * which then has nothing to play. [builtIns] (`BackingStyles.builtIns`) name a built-in by its style's name; until they
- * are read, such a style is named by its id. No tab plays in it: the song editor's, whose loop reads none.
+ * are read, such a style is named by its id. Its tabs are read for [tabs], the reader its loop is handed
+ * (`BackingSource.tabs`), so that the loop's bar names the same bar here; null hears none.
  */
-fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<String, BackingStyle>>?): SongGridBacking? =
-    songBackingPlaysOf(song, text, tabs = null)?.let { songGridBackingOf(it, builtIns) }
+fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<String, BackingStyle>>?, tabs: TabPlayer?): SongGridBacking? =
+    songBackingPlaysOf(song, text, tabs)?.let { songGridBackingOf(it, builtIns) }
 
 /** The backing [plays] make with [builtIns] (`BackingStyles.builtIns`), see [songGridBackingOf]: only the styles' names resolved. */
 fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, BackingStyle>>?): SongGridBacking {

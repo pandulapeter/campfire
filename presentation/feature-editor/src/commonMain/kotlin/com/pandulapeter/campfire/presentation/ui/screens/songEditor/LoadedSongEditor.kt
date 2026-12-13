@@ -255,8 +255,8 @@ internal fun LoadedSongEditor(
             },
         )
         EditorBanners(editorSession.wholePage, text, textFieldState, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown)
         val tabPlayer = rememberTabReading(userPreferences)?.player
+        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown, tabPlayer)
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
             EditorTextPane(
                 modifier = paneModifier,

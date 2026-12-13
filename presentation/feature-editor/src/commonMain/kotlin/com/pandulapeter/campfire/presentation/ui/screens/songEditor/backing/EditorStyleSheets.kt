@@ -26,6 +26,7 @@ internal fun EditorStyleSheets(backing: EditorBacking) {
         styles = backing.styles,
         writes = backing.styleWrites,
         controller = backing.controller,
+        tabs = backing.session.tabs,
     )
     StyleSavingHost(styles = backing.styles)
 }

@@ -27,7 +27,7 @@ class SungWordsTest {
 
     /** The words heard at [beat] of the loop's bar [loopBar] of [text], in 4/4. */
     private fun wordsAt(loopBar: Int, beat: Int, text: String = this.text): SungWords? {
-        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList())!!
+        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList(), tabs = null)!!
         return backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))?.words
     }
 

@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
+import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 
@@ -43,20 +44,28 @@ internal class VisualSectionPlay(
     /** The part pressed last, until the loop's bar it plays from is heard, or the backing stops. */
     var pending by mutableStateOf<SongBackingSection?>(null)
 
-    /** What the play button of [place] shows, the [beat] heard last naming the count-in, and [heard] the bar it is in. */
-    fun stateOf(place: BackingPlace, beat: MetronomeBeat?, heard: SongHeardBar?): BackingPlayState = songSectionPlayStateOf(
-        environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
-        isThisSong = true,
-        isPlaying = isPlaying.value,
-        heardBeat = beat,
-        heard = heard,
-        pending = pending,
-        sung = (place as? BackingPlace.Sung)?.ordinal,
-    )
+    /**
+     * What the play button of [place] shows, the [beat] heard last naming the count-in, and [heard] the bar it is in; a
+     * tab looping alone ([tabAlone]) counts in and plays with no part pending, its button showing the wait, then stop.
+     */
+    fun stateOf(place: BackingPlace, beat: MetronomeBeat?, heard: SongHeardBar?, tabAlone: Int?): BackingPlayState {
+        if (place is BackingPlace.Tab && tabAlone == place.environment) return backingPlayStateOf(isPlaying = isPlaying.value, heardBeat = beat)
+        return songSectionPlayStateOf(
+            environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
+            isThisSong = true,
+            isPlaying = isPlaying.value,
+            heardBeat = beat,
+            heard = heard,
+            pending = pending,
+            sung = (place as? BackingPlace.Sung)?.ordinal,
+            tab = (place as? BackingPlace.Tab)?.environment,
+        )
+    }
 
     /**
-     * Plays the song from [place], from the loop's bar [firstBar] (nothing where it plays nothing), or stops it where the
-     * button shows stop ([state]).
+     * Plays the song from [place], from the loop's bar [firstBar], or stops it where the button shows stop ([state]); a
+     * tab the song does not play at its place (no [firstBar]) loops alone ([BackingSession.playTab]), anything else with
+     * none plays nothing.
      */
     fun toggle(place: BackingPlace, firstBar: Int?, state: BackingPlayState) {
         if (state.isStoppable) {
@@ -64,7 +73,14 @@ internal class VisualSectionPlay(
             session.player.stop()
             return
         }
-        if (firstBar == null) return
+        if (firstBar == null) {
+            if (place is BackingPlace.Tab) {
+                println("Visual tab's backing played alone")
+                pending = null
+                session.playTab(place.environment)
+            }
+            return
+        }
         // A part plays the song from its place: the loop of one style ends, which its switch and its pill show by leaving.
         if (session.isEditedLooped.value) {
             session.loopEdited(false)
@@ -75,6 +91,7 @@ internal class VisualSectionPlay(
             environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
             firstBar = firstBar,
             sung = (place as? BackingPlace.Sung)?.ordinal,
+            tab = (place as? BackingPlace.Tab)?.environment,
         )
         session.playFrom(firstBar)
     }

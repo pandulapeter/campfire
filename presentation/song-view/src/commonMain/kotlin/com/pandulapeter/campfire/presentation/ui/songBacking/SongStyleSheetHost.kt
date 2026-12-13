@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleEditing
@@ -33,7 +34,8 @@ import com.pandulapeter.campfire.presentation.ui.workbench.SongStyleSheet
  * was opened for ([songStyleTargetOf]): a [SongStyleEditing] over the text the song holds as it opens ([SongStyleWrites.textOf]), built
  * here and started by an effect, gone with the sheet. However the sheet goes (its close button, a swipe, Escape, back, or
  * the screen leaving with it), its loop stops and the styles edited are written once ([SongStyleEditing.close]), as they
- * are when the app is paused meanwhile, through [writes]; the screen then draws the song as after a style picked.
+ * are when the app is paused meanwhile, through [writes]; the screen then draws the song as after a style picked. Its
+ * loop hears the song's tabs as [tabs] reads them.
  */
 @Composable
 fun SongStyleSheetHost(
@@ -41,6 +43,7 @@ fun SongStyleSheetHost(
     styles: BackingStyles,
     writes: SongStyleWrites,
     controller: MetronomeController,
+    tabs: TabPlayer?,
 ) {
     val opening = controls?.styleSheet ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
@@ -63,6 +66,7 @@ fun SongStyleSheetHost(
                 target = songStyleTargetOf(opening.pick),
                 startingPoint = opening.start,
                 names = names,
+                tabs = tabs,
             )
         }
     }

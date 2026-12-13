@@ -19,7 +19,9 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.GridLaneBar
 import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
+import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -57,6 +59,7 @@ data class ChordLane(
      * the sections sung over it, it shows them being played through its bars.
      */
     private val heardLaneBars: List<Int?> = heard.map { played ->
+        if (played.isTab) return@map null
         val section = sections.indexOfFirst { it.environment == played.environment }.takeIf { it >= 0 } ?: return@map null
         if (played.sung != null && !sections[section].isHidden) return@map null
         val index = sections[section].bars.indexOfFirst { it.line == played.line && it.bar == played.bar }.takeIf { it >= 0 } ?: return@map null
@@ -122,10 +125,10 @@ data class ChordLane(
         val at = loopBar.mod(heard.size)
         val environment = heard[at].environment
         val sung = heard[at].sung
-        if (sung != null) return null
+        if (sung != null || heard[at].isTab) return null
         val section = sections.firstOrNull { it.environment == environment }?.takeIf { (it.passes ?: 1) > 1 } ?: return null
         var start = at
-        while (start > 0 && heard[start - 1].environment == environment && heard[start - 1].sung == null) start--
+        while (start > 0 && heard[start - 1].environment == environment && heard[start - 1].sung == null && !heard[start - 1].isTab) start--
         return (at - start) / section.bars.size.coerceAtLeast(1) + 1
     }
 
@@ -241,19 +244,24 @@ data class ChordLane(
 /**
  * A bar as it is heard, named by its grid, its line, and its index there, as the written bars name theirs, and the
  * ordinal of the lyric section's directive where it is heard sung over the grid (`SongPlay.sung`), else null, with the
- * pass of the grid it is heard in there (0 for the first, of the directive's `times`).
+ * pass of the grid it is heard in there (0 for the first, of the directive's `times`). A tab's bar ([isTab]) counts its
+ * [environment] among the tabs, apart from the grids, so that tab 0 never lights grid 0's bars: the lane draws no tab.
  */
 @Immutable
-data class HeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val pass: Int = 0)
+data class HeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val pass: Int = 0, val isTab: Boolean = false)
 
 /** A lyric section heard sung over a grid ([ChordLane.litSungOf]): its directive's [ordinal], and the [pass] heard. */
 @Immutable
 data class LitSung(val ordinal: Int, val pass: Int)
 
-/** The bars of [song] in the order the loop plays them: every play's, as `backingLoopOf` reads them. */
-fun heardBarsOf(song: ChordProSong): List<HeardBar> = ChordProPlays.playsOf(song, player = null).flatMap { play ->
+/**
+ * The bars of [song] in the order the loop plays them: every play's, as `backingLoopOf` reads them, its tabs read for
+ * [tabs], the reader the loop is handed (`BackingSource.tabs`), or the two part at the first tab played.
+ */
+fun heardBarsOf(song: ChordProSong, tabs: TabPlayer?): List<HeardBar> = ChordProPlays.playsOf(song, tabs).flatMap { play ->
     val perPass = (play.bars.size / play.times.coerceAtLeast(1)).coerceAtLeast(1)
-    play.bars.mapIndexed { index, bar -> HeardBar(play.source.environment, bar.line, bar.bar, play.sung, pass = index / perPass) }
+    val isTab = play.source is PlayedTab
+    play.bars.mapIndexed { index, bar -> HeardBar(play.source.environment, bar.line, bar.bar, play.sung, pass = index / perPass, isTab = isTab) }
 }
 
 /** How many bars a section added on the lane starts with: a row of a chart. */
@@ -263,10 +271,13 @@ private const val NEW_SECTION_BARS = ChordProGridSections.ROW_BARS
  * The chord lane of [text]'s grids, or null where it has none. A grid where no chord sounds is a section of the lane like
  * any other, played with its drums and lit as it plays.
  */
-fun chordLaneOf(text: String): ChordLane? = chordLaneOf(BackingDraftReading(text))
+fun chordLaneOf(text: String): ChordLane? = chordLaneOf(BackingDraftReading(text), tabs = null)
 
-/** [chordLaneOf] the text [reading] has read, its grids taken from the reading's one parse. */
-fun chordLaneOf(reading: BackingDraftReading): ChordLane? {
+/**
+ * [chordLaneOf] the text [reading] has read, its grids taken from the reading's one parse, heard with its tabs read for
+ * [tabs] ([heardBarsOf]): the reader the loop lit by it plays them for, null where no tab is heard or none is lit.
+ */
+fun chordLaneOf(reading: BackingDraftReading, tabs: TabPlayer?): ChordLane? {
     val sections = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
-    return ChordLane(sections = sections, heard = heardBarsOf(reading.song), timings = reading.sectionTimings)
+    return ChordLane(sections = sections, heard = heardBarsOf(reading.song, tabs), timings = reading.sectionTimings)
 }

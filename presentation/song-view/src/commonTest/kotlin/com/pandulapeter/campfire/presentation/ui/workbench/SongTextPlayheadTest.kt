@@ -37,7 +37,7 @@ class SongTextPlayheadTest {
     private fun lit(notation: ChordNotation, songBar: Int): Pair<String, String?> {
         val shown = ChordProNotation.convertText(file, ChordNotation.STANDARD, notation)
         val highlights = songTextHighlightsOf(
-            ranges = SongTextRanges.of(shown = shown, standard = file),
+            ranges = SongTextRanges.of(shown = shown, standard = file, tabs = null),
             step = HeardStep(loopBar = songBar, barIntoSection = 0, step = 0),
             songBar = songBar,
             fraction = 0.0,

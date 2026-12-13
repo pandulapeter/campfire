@@ -185,10 +185,6 @@ private fun backingSectionOf(grids: SongGridBacking, place: BackingPlace): SongB
     is BackingPlace.Tab -> grids.firstBarOfTab(place.environment)?.let { SongBackingSection(emptyList(), it, tab = place.environment) }
 }
 
-/** The bar heard at the loop's bar [loopBar]: of the song's loop, or of the tab [tabAlone] looping alone. */
-private fun SongGridBacking.heardAt(loopBar: Int, tabAlone: Int?): SongHeardBar? =
-    if (tabAlone == null) heardAt(loopBar) else heardOfTab(tabAlone).takeIf { it.isNotEmpty() }?.let { it[loopBar.mod(it.size)] }
-
 /**
  * The label of the part [heardBar] is in, of the song [text]: the lyric section played over a grid, else the grid's
  * section. Read on every beat, so the label is worked out (the text parsed) only when the part or the text changes.

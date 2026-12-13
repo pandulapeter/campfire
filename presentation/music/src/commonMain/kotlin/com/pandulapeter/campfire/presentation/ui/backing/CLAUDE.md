@@ -51,8 +51,8 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`StyleResolver.none`), never the song's. `songBackingPlaysOf` reads the tabs from the parsed file, as the loop does,
   not from the page's song, whose tabs are moved to the reader's strings: the two must be handed the same reader. A tab
   alone loops (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`, `.tab`; its bars `SongGridBacking.heardOfTab`).
-  The song editor plays no tab yet (null reader), but reads its tabs' bars and styles for their chips with no tuning
-  known (`SongBackingPlays.tabs`, `areTabsHeard`). Breadcrumbs: a tab started, alone or in the song, with its readable
+  The song editor hears them for its own reader (`BackingSession.tabs`, handed to its loop, lane, text playhead, and
+  style sheet alike; `BackingSession.playTab`, `BackingLoop.onlyTab` lighting nothing of the song). Breadcrumbs: a tab started, alone or in the song, with its readable
   and unreadable bar counts, never its content.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on

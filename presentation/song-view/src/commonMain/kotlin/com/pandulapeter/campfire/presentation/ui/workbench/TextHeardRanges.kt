@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProHeardRanges
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
 import com.pandulapeter.campfire.presentation.ui.chart.HeardBar
 import com.pandulapeter.campfire.presentation.ui.chart.heardBarsOf
@@ -41,12 +42,12 @@ internal class TextHeardRanges(
     companion object {
 
         /**
-         * The ranges of [text], read into [song], whose [style]'s steps are counted [gridSteps] to a bar. Reads the whole
-         * text.
+         * The ranges of [text], read into [song], whose [style]'s steps are counted [gridSteps] to a bar, its tabs heard as
+         * [tabs] reads them (the loop's reader, `BackingSource.tabs`). Reads the whole text.
          */
-        fun of(text: String, song: ChordProSong, gridSteps: Int, style: BackingStyle?) = TextHeardRanges(
+        fun of(text: String, song: ChordProSong, gridSteps: Int, style: BackingStyle?, tabs: TabPlayer?) = TextHeardRanges(
             text = text,
-            heard = heardBarsOf(song),
+            heard = heardBarsOf(song, tabs),
             ranges = ChordProHeardRanges.of(text, ChordProBacking.styleNameOf(song)),
             gridSteps = gridSteps,
             areas = BackingDraftAreas.split(text),
@@ -65,7 +66,7 @@ internal class TextHeardRanges(
  */
 internal fun heardHighlightsOf(ranges: TextHeardRanges, heardStep: HeardStep, lightsTracks: Boolean): HeardHighlights {
     val bar = ranges.heard.takeIf { it.isNotEmpty() }?.let { heard ->
-        heard[heardStep.loopBar.mod(heard.size)].takeIf { it.sung == null }?.let { ranges.ranges.barRange(it.environment, it.line, it.bar) }
+        heard[heardStep.loopBar.mod(heard.size)].takeIf { it.sung == null && !it.isTab }?.let { ranges.ranges.barRange(it.environment, it.line, it.bar) }
     }
     val steps = if (!lightsTracks) emptyList() else ranges.ranges.tracks.mapIndexedNotNull { track, bars ->
         // A fill plays its first bar in a bar that plays the fills, and only there, in place of the track it fills.

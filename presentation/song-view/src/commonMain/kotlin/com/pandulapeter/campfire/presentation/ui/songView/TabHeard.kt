@@ -35,9 +35,12 @@ data class TabHeard(
     fun momentAt(fraction: Float): Int? = moments.indexOfLast { it <= fraction + MOMENT_TOLERANCE }.takeIf { it >= 0 }
 }
 
-/** [bar], a tab's, as the page lights it with the moments of [tab], or null where it is no tab's or [tab] holds none of it. */
+/**
+ * [bar], a tab's, as the page lights it with the moments of [tab], or null where it is no tab's, [tab] holds none of it,
+ * or a lyric section is sung over it: as a grid's, a tab lights only where it is heard at its own place.
+ */
 fun tabHeardOf(bar: SongHeardBar?, tab: PlayableTab?): TabHeard? {
-    if (bar == null || !bar.isTab || tab == null || tab.environment != bar.environment) return null
+    if (bar == null || !bar.isTab || bar.sung != null || tab == null || tab.environment != bar.environment) return null
     val played = tab.bars.getOrNull(bar.index) ?: return null
     return TabHeard(
         environment = bar.environment,

@@ -36,7 +36,7 @@ internal class LaneEdits(
     fun changeMerged(merge: Any?, edit: ChordLane.(String) -> String) {
         if (isInert()) return
         onDraftChanged(merge) { current ->
-            val changed = chordLaneOf(readingOf(current))?.edit(current) ?: current
+            val changed = chordLaneOf(readingOf(current), tabs = null)?.edit(current) ?: current
             if (changed == current || keepsStyles) changed else BackingDraftText.withoutStylesLeft(current, changed)
         }
     }
