@@ -110,9 +110,9 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
         fun heardSung(): SungHeard? {
             val beat = heardBeatOfThisSong() ?: return null
             val bar = heardBar() ?: return null
-            return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, beat.timeSignature.beats))
+            return grids.sungHeardAt(bar, fraction = beatFractionOf(beat.beatIndex, beat.timeSignature.beats), tabAlone = tabAlone.value)
         }
-        fun heardTab() = heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment]) }
+        fun heardTab() = heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment], isAlone = tabAlone.value != null) }
         fun progressOf(place: BackingPlace, barFraction: Float): Float? = songSectionProgressOf(
             heard = tabAlone.value?.let(grids::heardOfTab) ?: grids.heard,
             loopBar = heardBeatOfThisSong()?.takeIf { isPlaying.value }?.accompanimentBar,

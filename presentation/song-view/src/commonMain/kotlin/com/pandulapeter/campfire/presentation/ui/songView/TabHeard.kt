@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
  * A tab's bar a backing plays, as the page lights it ([TabMomentLight]): the tab [environment], the [bar]th bar of its
  * [system]th system holding a staff (as `TabPlayedBar` names it), its [index] among the tab's heard bars (a repeat
  * heard again is another), and where in the bar each of its notes starts ([moments], fractions of the bar, ascending;
- * none for a bar its columns do not read).
+ * none for a bar its columns do not read). [isAlone] where the tab loops alone, its bars none of the song's order.
  */
 @Immutable
 data class TabHeard(
@@ -26,6 +26,7 @@ data class TabHeard(
     val bar: Int,
     val index: Int,
     val moments: List<Float>,
+    val isAlone: Boolean = false,
 ) {
 
     /**
@@ -52,7 +53,7 @@ internal fun beatEndOf(beatIndex: Int, beats: Int): Float = (beatIndex.coerceIn(
  * [bar], a tab's, as the page lights it with the moments of [tab], or null where it is no tab's, [tab] holds none of it,
  * or a lyric section is sung over it: as a grid's, a tab lights only where it is heard at its own place.
  */
-fun tabHeardOf(bar: SongHeardBar?, tab: PlayableTab?): TabHeard? {
+fun tabHeardOf(bar: SongHeardBar?, tab: PlayableTab?, isAlone: Boolean): TabHeard? {
     if (bar == null || !bar.isTab || bar.sung != null || tab == null || tab.environment != bar.environment) return null
     val played = tab.bars.getOrNull(bar.index) ?: return null
     return TabHeard(
@@ -61,6 +62,7 @@ fun tabHeardOf(bar: SongHeardBar?, tab: PlayableTab?): TabHeard? {
         bar = played.bar,
         index = bar.index,
         moments = played.moments.map { it.step.toFloat() / played.steps.coerceAtLeast(1) },
+        isAlone = isAlone,
     )
 }
 

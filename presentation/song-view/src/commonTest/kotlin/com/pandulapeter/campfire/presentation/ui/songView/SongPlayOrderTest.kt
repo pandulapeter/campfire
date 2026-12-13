@@ -105,4 +105,12 @@ class SongPlayOrderTest {
         assertEquals(0, order.indexOf(heard.size))
         assertEquals(null, order.indexOf(null))
     }
+
+    @Test
+    fun `a tab looping alone dims nothing whatever bar its loop is at - a tab in the song dims as heard`() {
+        val alone = TabHeard(environment = 0, system = 0, bar = 0, index = 0, moments = emptyList(), isAlone = true)
+        assertEquals(null, order.playedTo(3, alone))
+        assertEquals(order.indexOf(3), order.playedTo(3, alone.copy(isAlone = false)))
+        assertEquals(order.indexOf(3), order.playedTo(3, heardTab = null))
+    }
 }

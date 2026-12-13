@@ -108,6 +108,8 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
   written one (`TabDrawnBars`, `TabRunLight`; `tabRunPlacesOf` counts a tab's systems over its runs); a moment the move
   to the reader's strings dropped is not lit. Followed as one more play (`BackingHeardLine.Tab`, `SongRows.tabSystems`).
   A section sung over a tab lights its own chords, as over a grid, and never the tab (`tabHeardOf`).
+  A tab looping alone dims nothing and lights no section's words (`TabHeard.isAlone`, `SongPlayOrder.playedTo`,
+  `SongGridBacking.sungHeardAt`): its loop counts bars of its own.
 - **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the PDF), and a section of
   nothing else goes with its heading; the backing reads it from the song as built.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is

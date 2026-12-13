@@ -53,6 +53,13 @@ internal class SongPlayOrder(
         }
     }
 
+    /**
+     * Where the page has played to while the loop's bar [accompanimentBar] is heard ([indexOf]), or null while the tab
+     * [heardTab] loops alone ([TabHeard.isAlone]): its loop counts bars of its own, none of the song's order, so nothing
+     * is dimmed by them.
+     */
+    fun playedTo(accompanimentBar: Int?, heardTab: TabHeard?): Int? = if (heardTab?.isAlone == true) null else indexOf(accompanimentBar)
+
     /** The loop's bar [accompanimentBar] (`MetronomeBeat.accompanimentBar`) as an index of the bars heard, or null for none. */
     fun indexOf(accompanimentBar: Int?): Int? = accompanimentBar?.takeIf { loopLength > 0 }?.mod(loopLength)
 

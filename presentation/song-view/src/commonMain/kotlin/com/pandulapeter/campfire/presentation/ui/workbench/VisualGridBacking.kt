@@ -57,11 +57,11 @@ internal fun visualGridBackingOf(
         heardBars = grids.heard,
         litBar = { null },
         heardBeat = beat,
-        heardTab = { heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment]) } },
+        heardTab = { heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment], isAlone = tabAlone() != null) } },
         heardSung = {
             beat()?.let { heard ->
                 heardBar()?.let { bar ->
-                    grids.sungLines.heardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats))
+                    grids.sungHeardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats), tabAlone = tabAlone())
                 }
             }
         },

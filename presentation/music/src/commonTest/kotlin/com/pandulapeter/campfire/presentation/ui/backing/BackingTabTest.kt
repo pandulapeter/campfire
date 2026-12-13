@@ -167,6 +167,15 @@ class BackingTabTest {
         assertEquals(listOf(0, 1, 2, 3), plays.heard.map { plays.sungLines.heardAt(it, 0.5)?.chord })
     }
 
+    @Test
+    fun `a tab looping alone lights none of the words a section sung after its place opens with`() {
+        val text = played(RIFF_SONG.replace("[E5]Down the road", "Oh, [E5]down the road"))
+        val grids = songGridBackingOf(ChordProParser.parse(text), text, builtIns = null, tabs = player(listOf("guitar")))!!
+        val lastBar = grids.heardOfTab(0).last()
+        assertEquals(0, grids.sungHeardAt(lastBar, fraction = 0.9, tabAlone = null)?.sung, "The lead-in is not heard over the tab’s end in the song.")
+        assertNull(grids.sungHeardAt(lastBar, fraction = 0.9, tabAlone = 0))
+    }
+
     private fun tabOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), player(listOf("guitar"))).single()
 
     /** [tab] played at its place in the song. */

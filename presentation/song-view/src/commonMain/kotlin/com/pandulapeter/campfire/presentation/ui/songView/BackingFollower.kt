@@ -77,7 +77,7 @@ internal class BackingFollower(private val backing: GridBacking) {
      * the page's [order] says from then on.
      */
     fun dimmingOf(part: PlayedPart, order: SongPlayOrder) = dimmings.getOrPut(part) {
-        val isDimmed = Snapshot.withoutReadObservation { part.isDimmedAt(order, order.indexOf(backing.heardBeat()?.accompanimentBar)) }
+        val isDimmed = Snapshot.withoutReadObservation { part.isDimmedAt(order, order.playedTo(backing.heardBeat()?.accompanimentBar, backing.heardTab())) }
         Followed(PlayedDimming(isDimmed), isDimmed) { dimming, values -> values.collectLatest { dimming.dimTo(it) } }
     }.state
 
@@ -149,7 +149,7 @@ internal class BackingFollower(private val backing: GridBacking) {
                 glideThrough(beat) { sectionFill = BarFill(bar, it) }
             }
         }
-        snapshotFlow { order?.let { it to it.indexOf(backing.heardBeat()?.accompanimentBar) } to backing.heardSung() }.collect { (position, sung) ->
+        snapshotFlow { order?.let { it to it.playedTo(backing.heardBeat()?.accompanimentBar, backing.heardTab()) } to backing.heardSung() }.collect { (position, sung) ->
             dimmings.forEach { (part, followed) -> followed.moveTo(scope, position?.let { (order, at) -> part.isDimmedAt(order, at, sung) } == true) }
         }
     }
