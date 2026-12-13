@@ -54,7 +54,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 ## Sung over a grid, and hidden grids
 
 - **`ChordProPlays.playsOf` is the one heard order** (the loop, the song's screen, the chord lane): each grid not hidden
-  at its first line, each section's `SungOver` grid again at the section's first piece, a recall of a sung chorus once
+  (and each tab played, `tabs/`) at its first line, each section's `SungOver` grid again at the section's first piece, a recall of a sung chorus once
   more. A play is named by its grid's `environment` and `sung` (the directive's ordinal, null at the grid's own place);
   its `bars` (at its place the grid as written; sung, `times` of its passes, `PlayableGrid.pass`, at most 4,096) are
   what every consumer reads, never `grid.bars`. A pass is one round of `GridSectionPasses.passesOf`, a grid whose

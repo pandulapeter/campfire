@@ -52,7 +52,7 @@ data class SongBackingPlays(
  * where no chord sounds in any of its grids, which then has nothing to play.
  */
 fun songBackingPlaysOf(song: ChordProSong, text: String): SongBackingPlays? {
-    val plays = ChordProPlays.playsOf(song)
+    val plays = ChordProPlays.playsOf(song, player = null)
     if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
     val grids = ChordProGrids.gridsOf(song)
     val sectionStyles = ChordProGridSections.stylesOf(text)
@@ -60,14 +60,14 @@ fun songBackingPlaysOf(song: ChordProSong, text: String): SongBackingPlays? {
         heard = plays.flatMapIndexed { playIndex, play ->
             val occurrence = plays.subList(0, playIndex).count { it.sung != null && it.sung == play.sung }
             play.bars.mapIndexed { index, bar ->
-                SongHeardBar(play.grid.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence)
+                SongHeardBar(play.source.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence)
             }
         }.take(MAX_LOOP_BARS),
         timeSignatures = grids.associate { grid -> grid.environment to (timeSignatureOf(grid.time) ?: TimeSignature.COMMON_TIME) },
         sungLines = SongSungLines.of(song, plays),
         gridStyles = grids.associate { grid -> grid.environment to sectionStyles.getOrNull(grid.environment) },
         songStyle = ChordProBacking.styleNameOf(song),
-        sungStyles = plays.mapNotNull { play -> play.sung?.let { SongBackingPlays.SungStyle(it, play.grid.environment, play.styleName) } },
+        sungStyles = plays.mapNotNull { play -> play.sung?.let { SongBackingPlays.SungStyle(it, play.source.environment, play.styleName) } },
         styles = ChordProBacking.stylesByNameIn(text),
     )
 }

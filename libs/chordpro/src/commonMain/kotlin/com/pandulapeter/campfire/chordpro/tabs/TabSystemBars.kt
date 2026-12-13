@@ -99,7 +99,7 @@ internal object TabSystemBars {
                     columns = span.first..span.last,
                     steps = steps,
                     moments = moments,
-                    chords = GridPlayedBar(chords = chords, cells = steps, strokes = null, line = staffLines.first, bar = bar),
+                    chords = GridPlayedBar(chords = chords, cells = steps, strokes = null, line = staffLines.first, bar = bar, isTab = true),
                     tuning = system.tuning,
                     isReadable = lattice != null || isEmptyAndUnplaced,
                 ),

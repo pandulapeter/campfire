@@ -18,10 +18,10 @@ import kotlin.test.assertTrue
 
 class ChordProPlaysTest {
 
-    private fun plays(vararg lines: String) = ChordProPlays.playsOf(ChordProParser.parse(lines.joinToString("\n")))
+    private fun plays(vararg lines: String) = ChordProPlays.playsOf(ChordProParser.parse(lines.joinToString("\n")), player = null)
 
     /** Each play as its grid's environment, and its directive's ordinal where it is sung. */
-    private fun List<SongPlay>.named() = map { it.grid.environment to it.sung }
+    private fun List<SongPlay>.named() = map { it.source.environment to it.sung }
 
     @Test
     fun `a song of grids alone plays them in order`() {
@@ -42,9 +42,9 @@ class ChordProPlaysTest {
 
     @Test
     fun `an unlabelled grid is named by the section it stands in`() {
-        val plays = ChordProPlays.playsOf(ChordProParser.parse(OhioSong.text))
+        val plays = ChordProPlays.playsOf(ChordProParser.parse(OhioSong.text), player = null)
         assertEquals(listOf(0 to null, 0 to 0, 0 to 1), plays.named())
-        assertEquals(16, plays.last().grid.bars.size)
+        assertEquals(16, plays.last().grid!!.bars.size)
     }
 
     @Test
@@ -70,7 +70,7 @@ class ChordProPlaysTest {
             "", "{x_campfire_over: Verse}", "[C]One", "", "{x_campfire_over: Verse}", "[C]Two",
         )
         assertEquals(listOf(0 to 0, 0 to 1), plays.named())
-        assertTrue(plays.all { it.grid.isHidden })
+        assertTrue(plays.all { it.grid!!.isHidden })
         assertTrue(plays("{start_of_grid}", "{x_campfire_hidden}", "| C |", "{end_of_grid}").isEmpty())
     }
 
@@ -95,7 +95,7 @@ class ChordProPlaysTest {
 
     @Test
     fun `a section sung over a grid some times holds its bars that many times and a hidden grid adds no play of its own`() {
-        val plays = ChordProPlays.playsOf(ChordProParser.parse(BadMoonSong.text))
+        val plays = ChordProPlays.playsOf(ChordProParser.parse(BadMoonSong.text), player = null)
         assertEquals(listOf(0 to null, 0 to 0, 1 to 1), plays.named())
         assertEquals(listOf(4, 16, 8), plays.map { it.bars.size })
         assertEquals(List(4) { plays.first().bars }.flatten(), plays[1].bars)
@@ -141,7 +141,7 @@ class ChordProPlaysTest {
     @Test
     fun `a song of parts written once plays each where it is sung and lights its verses from their pickups`() {
         val song = ChordProParser.parse(ShookSong.text)
-        val plays = ChordProPlays.playsOf(song)
+        val plays = ChordProPlays.playsOf(song, player = null)
         val sections = song.blocks.filterIsInstance<ChordProBlock.Section>().filter { it.sungOver != null }
         assertEquals(listOf(0 to null, 1 to null, 1 to 0, 1 to 1, 1 to 2, 2 to 3, 3 to 4), plays.named())
         assertEquals(listOf(8, 8, 4, 4, 4, 4, 8), plays.map { it.bars.size })

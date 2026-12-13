@@ -98,14 +98,14 @@ class SongSungLines(
                 val (sectionLines, sungBars) = matched[sung]?.takeIf { it.second.pickups.isNotEmpty() } ?: return@mapNotNull null
                 val before = plays[index - 1]
                 val chords = ChordProSungBars.pickupsHeard(sungBars.pickups, before.bars) ?: return@mapNotNull null
-                SungPlayKey(before.grid.environment, before.sung, occurrences[index - 1]) to
+                SungPlayKey(before.source.environment, before.sung, occurrences[index - 1]) to
                     SungPickupsHeard(sung = sung, occurrence = occurrences[index], chords = chords, words = pickupWordsOf(sectionLines, sungBars))
             }.toMap()
             val leadIns = plays.indices.drop(1).mapNotNull { index ->
                 val sung = plays[index].sung ?: return@mapNotNull null
                 val words = matched[sung]?.let { (sectionLines, sungBars) -> leadInWordsOf(sectionLines, sungBars) } ?: return@mapNotNull null
                 val before = plays[index - 1]
-                SungPlayKey(before.grid.environment, before.sung, occurrences[index - 1]) to
+                SungPlayKey(before.source.environment, before.sung, occurrences[index - 1]) to
                     SungLeadInHeard(sung = sung, occurrence = occurrences[index], from = leadInFrom(before.bars) ?: return@mapNotNull null, words = words)
             }.toMap()
             return SongSungLines(

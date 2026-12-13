@@ -160,12 +160,12 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
     val context = currentCoroutineContext()
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), source.pitch.shapeTransposition)
-    val allPlays = ChordProPlays.playsOf(song)
+    val allPlays = ChordProPlays.playsOf(song, player = null)
     if (allPlays.none(SongPlay::soundsChord)) return null
     context.ensureActive()
     val allTimings = allPlays.map { play ->
         BackingSectionTiming(
-            timeSignature = timeSignatureOf(play.grid.time) ?: TimeSignature.COMMON_TIME,
+            timeSignature = timeSignatureOf(play.source.time) ?: TimeSignature.COMMON_TIME,
             bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(play.tempo) ?: MetronomePattern.DEFAULT_BPM),
         )
     }
@@ -176,7 +176,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val heardStyles = allPlays.mapIndexed { index, play ->
         val meter = allTimings[index].timeSignature
         val resolved = play.styleName?.let { resolver.resolve(it, meter) }
-            ?: resolver.resolve(sectionStyles.getOrNull(play.grid.environment), meter)
+            ?: resolver.resolve(play.grid?.let { sectionStyles.getOrNull(it.environment) }, meter)
             ?: resolver.resolve(songStyleName, meter)
         LoopStyle(resolved = resolved, meter = meter)
     }
@@ -187,7 +187,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     } else {
         heardStyles.mapIndexed { index, heard ->
             val play = allPlays[index]
-            if (over.holds(play.grid.environment, play.sung)) LoopStyle(resolver.resolve(onlyStyle.name, heard.meter) ?: heard.resolved, heard.meter) else heard
+            if (play.grid?.let { over.holds(it.environment, play.sung) } == true) LoopStyle(resolver.resolve(onlyStyle.name, heard.meter) ?: heard.resolved, heard.meter) else heard
         }
     }
     val kept = playsKeptFor(
@@ -268,7 +268,7 @@ private fun spansOf(plays: List<SongPlay>, styleOfSection: List<Int>, loopBars: 
         val bars = minOf(plays[index].bars.size, loopBars - firstBar)
         if (bars <= 0) return@mapNotNull null
         BackingLoopSpan(
-            environment = plays[index].grid.environment,
+            environment = plays[index].source.environment,
             firstBar = firstBar,
             bars = bars,
             styleIndex = styleOfSection[index],

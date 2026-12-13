@@ -40,3 +40,7 @@
   tab holding no line, says nothing. Without `play`, a tab is a demonstration, played only from its chip.
 - A bar and a moment are named by the source columns as written and the staff lines' indices among the environment's
   lines (blank ones not counted), which the drawing's moves and wraps keep in order.
+- **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, of a selector group only the one
+  `select` shows the reader, read only when a `TabPlayer` is given; every caller whose plays are matched to another's
+  passes the same one (all pass none until the backing plays tabs). Its bars are its chords, `GridPlayedBar.isTab`, which
+  the backing never shortens; a play's environment counts its own kind, so a play is named by kind and number.

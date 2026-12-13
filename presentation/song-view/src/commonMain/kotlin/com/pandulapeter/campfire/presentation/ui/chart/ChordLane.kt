@@ -251,9 +251,9 @@ data class HeardBar(val environment: Int, val line: Int, val bar: Int, val sung:
 data class LitSung(val ordinal: Int, val pass: Int)
 
 /** The bars of [song] in the order the loop plays them: every play's, as `backingLoopOf` reads them. */
-fun heardBarsOf(song: ChordProSong): List<HeardBar> = ChordProPlays.playsOf(song).flatMap { play ->
+fun heardBarsOf(song: ChordProSong): List<HeardBar> = ChordProPlays.playsOf(song, player = null).flatMap { play ->
     val perPass = (play.bars.size / play.times.coerceAtLeast(1)).coerceAtLeast(1)
-    play.bars.mapIndexed { index, bar -> HeardBar(play.grid.environment, bar.line, bar.bar, play.sung, pass = index / perPass) }
+    play.bars.mapIndexed { index, bar -> HeardBar(play.source.environment, bar.line, bar.bar, play.sung, pass = index / perPass) }
 }
 
 /** How many bars a section added on the lane starts with: a row of a chart. */

@@ -230,7 +230,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 - **A short bar** (`shortBarsOf`): where most of a song's bars hold as many cells as their meter has beats (a chart
   counted a cell to the beat), a bar of fewer cells holding a beat on (`| G . |` in 4/4) lasts that many beats, the
   pattern laid over a whole bar and cut at its end, and the engine's bar line comes with it (`Accompaniment.shortBars`);
-  `| C G |` and `| G |` stay whole bars. Each bar is counted against its own section's meter.
+  `| C G |` and `| G |` stay whole bars. Each bar is counted against its own section's meter; a tab's never counts.
 - **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`,
   from the bar before too) and a held chord (`~`, over rests to the next sounding step) end at each change they reach,
   the new chord struck on the change. A bass's first note on or after a chord change, inside a bar or at its bar line

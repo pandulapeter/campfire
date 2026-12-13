@@ -81,7 +81,7 @@ class ChordProSungBarsTest {
     private fun sungBarsOfPlays(text: String): List<SungBars?> {
         val song = ChordProParser.parse(text)
         val sections = song.blocks.filterIsInstance<ChordProBlock.Section>().filter { it.sungOver != null }
-        return ChordProPlays.playsOf(song).filter { it.sung != null }.map { play ->
+        return ChordProPlays.playsOf(song, player = null).filter { it.sung != null }.map { play ->
             ChordProSungBars.of(sections.first { it.sungOver?.ordinal == play.sung }.lines, play.bars)
         }
     }

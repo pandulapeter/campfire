@@ -21,7 +21,7 @@ class SungOverNoneTest {
     private val hiddenChorus = "{start_of_grid: label=\"Chorus\"}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n"
     private val chorus = "{start_of_chorus}\n[G]One [C]two\n{end_of_chorus}"
 
-    private fun sungPlaysOf(text: String) = ChordProPlays.playsOf(ChordProParser.parse(text)).mapNotNull { it.sung }
+    private fun sungPlaysOf(text: String) = ChordProPlays.playsOf(ChordProParser.parse(text), player = null).mapNotNull { it.sung }
 
     @Test
     fun `a section sung over none plays nothing and is not bound by its label`() {
@@ -90,7 +90,7 @@ class SungOverNoneTest {
     fun `a grid labelled none plays at its own place and is never found or bound by that name`() {
         val text = "{start_of_grid: None}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: label=\"none\" times=\"2\"}\n[G]One [C]two\n\n" +
             "{start_of_grid: label=\"N-one\"}\n{x_campfire_hidden}\n| D |\n{end_of_grid}\n\n{start_of_verse: None}\n[D]Three\n{end_of_verse}"
-        assertEquals(listOf(0 to null), ChordProPlays.playsOf(ChordProParser.parse(text)).map { it.grid.environment to it.sung })
+        assertEquals(listOf(0 to null), ChordProPlays.playsOf(ChordProParser.parse(text), player = null).map { it.source.environment to it.sung })
         assertEquals(emptyMap(), ChordProSungSections.gridNamesOf(text))
         assertEquals(listOf(null, null), ChordProSungSections.sectionsOf(text).map { it.grid })
     }

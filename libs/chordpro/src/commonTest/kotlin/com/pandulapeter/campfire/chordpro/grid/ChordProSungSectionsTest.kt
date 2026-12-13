@@ -188,10 +188,10 @@ class ChordProSungSectionsTest {
         val riff = "{start_of_grid: Riff}\n|: G | C :|\n{end_of_grid}"
         val text = "$riff\n\n{x_campfire_over: Riff}\n[G]One [C]two [G]three [C]four\n\n{x_campfire_over: label=\"Riff\" times=\"3\"}\n[G]Five [C]six"
         assertEquals(listOf(2, 3), ChordProSungSections.sectionsOf(text).map { it.times })
-        assertEquals(listOf(4, 4, 6), ChordProPlays.playsOf(ChordProParser.parse(text)).map { it.bars.size })
+        assertEquals(listOf(4, 4, 6), ChordProPlays.playsOf(ChordProParser.parse(text), player = null).map { it.bars.size })
         val unmatched = "$riff\n\n{x_campfire_over: Riff}\n[D]Seven"
         assertEquals(listOf(1), ChordProSungSections.sectionsOf(unmatched).map { it.times })
-        assertEquals(listOf(4, 2), ChordProPlays.playsOf(ChordProParser.parse(unmatched)).map { it.bars.size })
+        assertEquals(listOf(4, 2), ChordProPlays.playsOf(ChordProParser.parse(unmatched), player = null).map { it.bars.size })
     }
 
     @Test

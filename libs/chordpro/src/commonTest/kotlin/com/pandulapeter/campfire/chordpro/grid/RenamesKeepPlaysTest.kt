@@ -20,7 +20,7 @@ class RenamesKeepPlaysTest {
 
     /** The grid every lyric section plays, in the order sung, and every grid the backing plays, in the order heard. */
     private fun playsOf(text: String) =
-        ChordProSungSections.sectionsOf(text).map { it.grid } to ChordProPlays.playsOf(ChordProParser.parse(text)).map { it.grid.environment }
+        ChordProSungSections.sectionsOf(text).map { it.grid } to ChordProPlays.playsOf(ChordProParser.parse(text), player = null).map { it.source.environment }
 
     private fun blockOf(text: String, environment: String) = ChordProSongBlocks.blocksOf(text).indexOfFirst { it.environment == environment }
 

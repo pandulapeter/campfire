@@ -30,6 +30,11 @@ public data class GridPlayedBar(
      */
     val line: Int,
     val bar: Int,
+    /**
+     * Whether it is a tab's ([com.pandulapeter.campfire.chordpro.tabs.TabPlayedBar.chords]): its cells are the steps its
+     * columns are read in, never a count of beats, so it always lasts a whole bar.
+     */
+    val isTab: Boolean = false,
 ) {
 
     /** Where each of [chords] starts and how long it lasts, as fractions of the bar, in the same order. */

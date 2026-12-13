@@ -20,7 +20,7 @@ class ChordProGridFoldsTest {
     private val bridge = "{start_of_bridge}\n[A]One [Bm]two [D]three [A]four\n[A]Five [Bm]six [D]seven [A]eight\n{end_of_bridge}"
     private val song = "{start_of_grid: Intro}\n$riff\n$riff\n{end_of_grid}\n\n$verse\n\n$bridge"
 
-    private fun barsOf(text: String) = ChordProPlays.playsOf(ChordProParser.parse(text)).map { it.bars.size }
+    private fun barsOf(text: String) = ChordProPlays.playsOf(ChordProParser.parse(text), player = null).map { it.bars.size }
 
     @Test
     fun `a part playing a written-out run once matches the grid folded and one playing all of it matches it as written`() {
