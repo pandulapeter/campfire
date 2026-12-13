@@ -50,9 +50,8 @@ internal data class BracketEdit(val start: Int, val end: Int, val replacement: S
  * taken off first, and never past the caret: a `]` typed before a `]` differs from the old text at either of the two, and
  * only the caret tells which one was typed.
  *
- * - An opening bracket typed at a caret gets its closer after it, the caret between the two, only where nothing but a
- *   space, a line's end, or a closer follows: typed before a lyric's word or inside it, where a chord goes, the closer
- *   would end up in the wrong place once the chord was typed out, and typing it then is as quick.
+ * - An opening bracket typed at a caret gets its closer after it, the caret between the two, whatever follows: a chord
+ *   put inside a word is then done once its name is typed, the rest of the word being there already.
  * - An opening bracket typed over a selection on one line wraps it, the selection kept inside.
  * - A closer typed right before the same closer steps over it instead, so typing a whole `[Am]` writes it once.
  * - A backspace between an empty pair takes the closer away with the opener.
@@ -79,7 +78,7 @@ internal fun pairedBracketEdit(
         val character = typed[0]
         val closer = CLOSERS[character]
         when {
-            closer != null && removed.isEmpty() && !wasSelection && (next == null || next.isWhitespace() || next in CLOSERS.values) ->
+            closer != null && removed.isEmpty() && !wasSelection ->
                 return BracketEdit(start = at + 1, end = at + 1, replacement = closer.toString(), selection = TextRange(at + 1))
             closer != null && removed.isNotEmpty() && wasSelection && removed.none { it == '\n' || it == '\r' } ->
                 return BracketEdit(

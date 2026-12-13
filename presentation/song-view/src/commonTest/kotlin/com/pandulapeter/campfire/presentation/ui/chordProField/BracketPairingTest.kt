@@ -45,22 +45,26 @@ class BracketPairingTest {
     }
 
     @Test
-    fun `an opening bracket typed before a space or a line end gets its closer`() {
+    fun `an opening bracket gets its closer whatever follows`() {
         assertEquals("Hello [|] world", typed("Hello | world", "["))
         assertEquals("{|}\n", typed("|\n", "{"))
         assertEquals("[|]", typed("|", "["))
     }
 
     @Test
-    fun `an opening bracket typed before a word or a bracket of its own is left alone`() {
-        assertEquals("[|Hello", typed("|Hello", "["))
-        assertEquals("Hel[|lo", typed("Hel|lo", "["))
-        assertEquals("[|[Am]", typed("|[Am]", "["))
+    fun `an opening bracket typed before a word or a bracket gets its closer`() {
+        assertEquals("[|]Hello", typed("|Hello", "["))
+        assertEquals("Wo[|]rd", typed("Wo|rd", "["))
+        assertEquals("[|][Am]", typed("|[Am]", "["))
+        assertEquals("{x: [|]}", typed("{x: |}", "["))
     }
 
     @Test
-    fun `an opening bracket typed before a closer gets its closer`() {
-        assertEquals("{x: [|]}", typed("{x: |}", "["))
+    fun `a chord put inside a word is done once its name is typed`() {
+        var text = "Wo|rd"
+        "[C".forEach { text = typed(text, it.toString()) }
+        assertEquals("Wo[C|]rd", text)
+        assertEquals("Wo[C]|rd", typed(text, "]"))
     }
 
     @Test
@@ -95,6 +99,7 @@ class BracketPairingTest {
     fun `an edit reported as the whole text replaced pairs at the caret`() {
         assertEquals("Hello [|]\n", typed("Hello |\n", "[", isWholeText = true))
         assertEquals("x[[|]]", typed("x[|]", "[", isWholeText = true))
+        assertEquals("Wo[|]rd", typed("Wo|rd", "[", isWholeText = true))
         assertEquals("[Am]|", typed("[Am|]", "]", isWholeText = true))
     }
 
