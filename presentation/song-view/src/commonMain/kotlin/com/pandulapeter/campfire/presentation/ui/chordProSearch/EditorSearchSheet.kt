@@ -72,6 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.requestFocusWhenOpened
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import org.jetbrains.compose.resources.painterResource
@@ -115,7 +116,7 @@ fun EditorSearchSheet(
         // A sheet opened to replace what was selected in the text has its query already, so there the caret goes to
         // what it is replaced with; everywhere else it goes to the query, since that is what is typed first.
         LaunchedEffect(isReplacing) {
-            (if (isReplacing && search.query.text.isNotEmpty()) replacementFocusRequester else queryFocusRequester).requestFocus()
+            (if (isReplacing && search.query.text.isNotEmpty()) replacementFocusRequester else queryFocusRequester).requestFocusWhenOpened()
         }
         Column(
             modifier = Modifier

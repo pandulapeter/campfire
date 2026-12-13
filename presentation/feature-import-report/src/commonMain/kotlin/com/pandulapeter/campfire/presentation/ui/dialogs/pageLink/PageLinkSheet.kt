@@ -45,6 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.requestFocusWhenOpened
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosing
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
@@ -81,7 +82,7 @@ fun PageLinkSheet(
     // Keys travel only along the focus path, so the shortcut is heard only once the focus is inside this column. Taken
     // at once, ahead of the sheet's own focus target, which then finds the focus inside it and leaves it there.
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    LaunchedEffect(Unit) { focusRequester.requestFocusWhenOpened() }
     Column(
         modifier = Modifier
             .weight(1f, fill = false)

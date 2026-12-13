@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.requestFocusWhenOpened
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -97,6 +99,9 @@ fun SongLinksDialog(
     var rows by rememberSaveable(dialog.song.fileName, stateSaver = songLinkRowsSaver) {
         mutableStateOf(dialog.links.ifEmpty { listOf(ChordProLink(url = "")) }.toRows())
     }
+    // The row opened to be typed into, until it has the caret: the empty one a song with no links opens on, and each one
+    // Add link makes. Cleared then, so that a row scrolled out of the list and back does not take the caret again.
+    var typedRowId by rememberSaveable(dialog.song.fileName) { mutableStateOf(if (dialog.links.isEmpty()) rows.firstOrNull()?.id else null) }
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     fun move(id: Int, offset: Int) {
@@ -112,6 +117,7 @@ fun SongLinksDialog(
         val row = SongLinkRow(id = (rows.maxOfOrNull { it.id } ?: -1) + 1, link = ChordProLink(url = ""))
         val size = listState.layoutInfo.visibleItemsInfo.lastOrNull { it.key is Int }?.size ?: 0
         rows = rows + row
+        typedRowId = row.id
         coroutineScope.launch { listState.reveal(key = row.id, index = rows.lastIndex + ROWS_START_INDEX, size = size) }
     }
     TextFieldBottomSheet(
@@ -146,6 +152,8 @@ fun SongLinksDialog(
                         modifier = Modifier.animateItem(),
                         link = row.link,
                         isDuplicate = urls[index] != null && urls.count { it == urls[index] } > 1,
+                        isOpenedToType = row.id == typedRowId,
+                        onTypingOpened = { typedRowId = null },
                         onChange = { updated -> rows = rows.map { if (it.id == row.id) it.copy(link = updated) else it } },
                         onMoveUp = if (index > 0) ({ move(row.id, -1) }) else null,
                         onMoveDown = if (index < currentRows.lastIndex) ({ move(row.id, 1) }) else null,
@@ -197,12 +205,15 @@ private const val ROWS_START_INDEX = 1
  * @param onMoveUp Null for the first row, whose button is then shown disabled rather than left out, so that the
  *   buttons of every row stay where they are and the field beside them keeps its width.
  * @param onMoveDown The same for the last row.
+ * @param isOpenedToType Whether the row takes the caret in its first field as it appears, which [onTypingOpened] reports.
  */
 @Composable
 private fun SongLinkFields(
     modifier: Modifier = Modifier,
     link: ChordProLink,
     isDuplicate: Boolean,
+    isOpenedToType: Boolean,
+    onTypingOpened: () -> Unit,
     onChange: (ChordProLink) -> Unit,
     onMoveUp: (() -> Unit)?,
     onMoveDown: (() -> Unit)?,
@@ -215,6 +226,12 @@ private fun SongLinkFields(
     val keyboardController = LocalSoftwareKeyboardController.current
     val nameFocusRequester = remember { FocusRequester() }
     val addressFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(isOpenedToType) {
+        if (isOpenedToType) {
+            nameFocusRequester.requestFocusWhenOpened()
+            onTypingOpened()
+        }
+    }
     Row(
         modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
