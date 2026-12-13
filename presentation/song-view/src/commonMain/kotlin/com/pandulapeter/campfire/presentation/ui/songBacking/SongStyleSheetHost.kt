@@ -16,7 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleEditing
@@ -100,4 +103,8 @@ internal fun sectionLabelOf(pick: SongStylePick): String? = sectionLabelOf(pick.
 internal fun sectionLabelOf(text: String, place: BackingPlace): String? = when (place) {
     is BackingPlace.Grids -> ChordProGridSections.sectionsOf(text).firstOrNull { it.environment == place.environments.firstOrNull() }?.label
     is BackingPlace.Sung -> ChordProSungSections.sectionsOf(text).firstOrNull { it.sungOver?.ordinal == place.ordinal }?.let { it.sungOver?.name ?: it.label }
+    is BackingPlace.Tab -> ChordProParser.parse(text).blocks.asSequence()
+        .filterIsInstance<ChordProBlock.Section>()
+        .flatMap { it.lines }
+        .firstNotNullOfOrNull { line -> (line as? ChordProLine.Tab)?.takeIf { it.environment == place.environment }?.label }
 }?.takeIf { it.isNotBlank() }

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
@@ -19,11 +20,15 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 
 /**
  * The text each tab, tune, and picture of the draft is drawn from on the Visual pane ([VisualDrawnContent]), by the written
- * line its run starts at; a run with none stays a quiet row.
+ * line its run starts at; a run with none stays a quiet row. A tab drawn is named by its environment too
+ * ([tabEnvironments]), which its row's backing chips stand for.
  */
-internal class VisualDrawnContents(private val texts: Map<Int, String>) {
+internal class VisualDrawnContents(private val texts: Map<Int, String>, private val tabEnvironments: Map<Int, Int> = emptyMap()) {
 
     fun textOf(content: SongBlockContent.Other): String? = texts[content.line]
+
+    /** The tab environment (`ChordProLine.Tab.environment`) [content] is drawn from, or null for no tab drawn. */
+    fun tabEnvironmentOf(content: SongBlockContent.Other): Int? = tabEnvironments[content.line]
 }
 
 /** The draft's [VisualDrawnContents], provided by `VisualSongHost` where the editor draws them ([LocalVisualContentDrawing]). */
@@ -57,7 +62,11 @@ internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title:
             }
         }
     }
-    return VisualDrawnContents(texts)
+    val tabEnvironments = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>()
+        .filter { it.kind == SongBlockContent.Kind.TAB && it.line in texts }
+        .mapNotNull { content -> ChordProTabBacking.environmentAt(text, content.line)?.let { content.line to it } }
+        .toMap()
+    return VisualDrawnContents(texts, tabEnvironments)
 }
 
 /** The written lines of [content], wrapped in the start and end lines of [block] where it is the inside of its environment. */

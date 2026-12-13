@@ -2016,6 +2016,10 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Štýl sprievodu piesne</string>
     <string name="backing_style_automatic">Automatický</string>
+    <string name="backing_style_none">Bez štýlu</string>
+    <string name="backing_tab_played">Hrať v piesni</string>
+    <string name="backing_tab_not_played">Nehrá sa v piesni</string>
+    <string name="backing_tab_played_choose">Vyber, či pieseň túto tabulatúru hrá</string>
     <string name="backing_songs_style_automatic">Štýl sprievodu piesne · Automatický</string>
     <string name="backing_songs_style_choose">Vybrať</string>
     <string name="backing_songs_style_choose_label">Vybrať štýl sprievodu pre pieseň</string>

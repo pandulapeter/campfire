@@ -1954,6 +1954,10 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Estilo de acompañamiento de la canción</string>
     <string name="backing_style_automatic">Automático</string>
+    <string name="backing_style_none">Sin estilo</string>
+    <string name="backing_tab_played">Tocar en la canción</string>
+    <string name="backing_tab_not_played">No se toca en la canción</string>
+    <string name="backing_tab_played_choose">Elige si la canción toca esta tablatura</string>
     <string name="backing_songs_style_automatic">Estilo de acompañamiento de la canción · Automático</string>
     <string name="backing_songs_style_choose">Elegir</string>
     <string name="backing_songs_style_choose_label">Elegir un estilo de acompañamiento para la canción</string>

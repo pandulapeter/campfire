@@ -1,0 +1,76 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.text.drawText
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBar
+import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBars
+
+/**
+ * What one drawn run of a tab lights of its backing: the tab's [light], the index of the run's first system among the
+ * tab's ([firstSystem]), and the run's bars as drawn ([bars]), the heard bar *k* of a system being the drawn bar *k*.
+ */
+internal class TabRunLight(val light: TabMomentLight, private val firstSystem: Int, private val bars: List<TabDrawnBar>) {
+
+    /** The drawn bar [lit] names, or null where it is another run's. */
+    fun barOf(lit: TabLitBar): TabDrawnBar? = bars.firstOrNull { it.system == lit.system - firstSystem && it.bar == lit.bar }
+}
+
+/**
+ * The [TabRunLight] of [run], drawn as [lines], where the page follows a backing ([LocalBackingFollower]); null elsewhere,
+ * and until the page has placed its tabs.
+ */
+@Composable
+internal fun rememberTabRunLight(run: List<ChordProLine>, lines: List<String>): TabRunLight? {
+    val follower = LocalBackingFollower.current ?: return null
+    val environment = (run.firstOrNull() as? ChordProLine.Tab)?.environment ?: return null
+    val firstSystem = follower.tabPlaces?.firstSystems?.get(run) ?: return null
+    return remember(follower, environment, firstSystem, lines) { TabRunLight(follower.tabLightOf(environment), firstSystem, TabDrawnBars.of(lines)) }
+}
+
+/** The bar [light] lights in [row], drawn from [top], from bar line to bar line behind its strings. */
+internal fun DrawScope.drawLitBar(row: TabRow, top: Float, columnWidth: Float, light: TabRunLight, color: Color) {
+    if (row.source.isEmpty()) return
+    light.light.bar.forEachLit { lit, alpha ->
+        val box = light.barOf(lit)?.let { tabLitBoxOf(row.source, it) } ?: return@forEachLit
+        val tops = row.lines.runningFold(top) { lineTop, line -> lineTop + line.height }
+        drawRoundRect(
+            color = color,
+            topLeft = Offset((box.fromColumn - HALF_COLUMN) * columnWidth, tops[box.fromLine]),
+            size = Size((box.toColumn - box.fromColumn + 2 * HALF_COLUMN) * columnWidth, tops[box.toLine + 1] - tops[box.fromLine]),
+            cornerRadius = CornerRadius(columnWidth * CORNER_PER_COLUMN),
+            alpha = alpha,
+        )
+    }
+}
+
+/** The frets of the moment [light] lights in [row], drawn from [top] over their own text in [color]. */
+internal fun DrawScope.drawLitFrets(row: TabRow, top: Float, light: TabRunLight, color: Color) {
+    if (row.source.isEmpty()) return
+    light.light.moment.forEachLit { lit, alpha ->
+        val bar = light.barOf(lit.bar)?.takeIf { it.moments.size == lit.count } ?: return@forEachLit
+        val tops = row.lines.runningFold(top) { lineTop, line -> lineTop + line.height }
+        tabLitFretsOf(row.source, bar, lit.moment).forEach { fret ->
+            val text = row.lines[fret.line].texts.firstOrNull { it.column == fret.column } ?: return@forEach
+            drawText(textLayoutResult = text.layout, color = color, topLeft = Offset(text.x, tops[fret.line] + text.y), alpha = alpha)
+        }
+    }
+}
+
+private const val HALF_COLUMN = 0.5f
+private const val CORNER_PER_COLUMN = 0.6f

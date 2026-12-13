@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Constraints
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.presentation.ui.songLayout.runSlotCount
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
@@ -52,6 +53,9 @@ import kotlin.math.roundToInt
  * a layout with no children answers every intrinsic measurement by running its measure block, so the height it
  * reports for a candidate width already counts the rows the tab would wrap into at that width.
  *
+ * Where the song's backing plays the tab ([light]), its bar heard is lit behind the staff and the frets of its moment
+ * heard are drawn in the chords' colour ([TabMomentLight]).
+ *
  * In a right-to-left song ([isAtEnd]) the rows are drawn moved to the line's end by the run's widest row, every slot by
  * the same amount, so that the slots of one run stay lined up wherever the page puts them ([runShiftAtLineEnd]).
  */
@@ -63,8 +67,10 @@ internal fun SongTabBlock(
     slot: Int,
     isLastSlot: Boolean,
     isAtEnd: Boolean,
+    light: TabRunLight? = null,
 ) {
     val color = MaterialTheme.colorScheme.onSurface
+    val litColor = MaterialTheme.colorScheme.secondaryContainer
     val chordColor = LocalSecondAccentColor.current
     val staffColor = MaterialTheme.colorScheme.onSurfaceVariant
     // The rows of the slot at a width, and whether the run goes on after them, which is what leaves the gap that keeps
@@ -84,11 +90,14 @@ internal fun SongTabBlock(
                 translate(left = runShiftAtLineEnd(isAtEnd, size.width, if (isAtEnd) rows.extentAt(width) else 0f)) {
                     var y = 0f
                     slotRows(width).first.forEach { row ->
+                        light?.let { drawLitBar(row = row, top = y, columnWidth = rows.columnWidth, light = it, color = litColor) }
                         drawStaff(row = row, top = y, columnWidth = rows.columnWidth, stringOffset = rows.stringOffset, color = staffColor)
+                        val top = y
                         row.lines.forEach { line ->
                             line.texts.forEach { text -> drawText(textLayoutResult = text.layout, color = if (text.isChord) chordColor else color, topLeft = Offset(text.x, y + text.y)) }
                             y += line.height
                         }
+                        light?.let { drawLitFrets(row = row, top = top, light = it, color = chordColor) }
                         y += rows.rowGap
                     }
                 }
@@ -133,8 +142,11 @@ private fun DrawScope.drawStaff(row: TabRow, top: Float, columnWidth: Float, str
     }
 }
 
-/** One row of a run as it is drawn: its lines laid out in order, and the strokes of its staff under them. */
-internal class TabRow(val lines: List<TabLine>, val staff: TabStaffGeometry)
+/**
+ * One row of a run as it is drawn: its lines laid out in order, and the strokes of its staff under them; for tablature,
+ * where in the run each line was cut from ([source]), by which a bar and a moment heard are lit ([TabRunLight]).
+ */
+internal class TabRow(val lines: List<TabLine>, val staff: TabStaffGeometry, val source: List<TabRowLine> = emptyList())
 
 /**
  * The laid out rows of one run of tablature, per width, or of verbatim notation where [isPreformatted]: that is
@@ -200,7 +212,7 @@ internal class TabRows(
         return rowsByColumns.getOrPut(maxColumns) {
             if (staffLines != null) {
                 ChordProTabWrapper.wrapLines(lines, maxColumns).map { row ->
-                    TabRow(lines = row.map(staffLines::line), staff = tabStaffGeometryOf(row))
+                    TabRow(lines = row.map(staffLines::line), staff = tabStaffGeometryOf(row), source = row)
                 }
             } else {
                 ChordProTabWrapper.wrapPreformatted(lines, maxColumns, notation).map { row ->

@@ -83,7 +83,7 @@ internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMe
         val texts = WORD.findAllInOnePass(text).map { word ->
             val layout = (if (word.range.first < nameEnd) names else frets)[word.value]
             val centre = (word.range.first + word.range.last + 1) / 2f * columnWidth
-            PlacedTabText(layout = layout, x = centre - layout.size.width / 2f, y = stringOffset - layout.firstBaseline + figureHeight / 2f)
+            PlacedTabText(layout = layout, x = centre - layout.size.width / 2f, y = stringOffset - layout.firstBaseline + figureHeight / 2f, column = word.range.first)
         }.toList()
         return TabLine(height = stringSpacing, texts = texts, width = maxOf(text.length * columnWidth, texts.maxOfOrNull { it.x + it.layout.size.width } ?: 0f))
     }
@@ -124,8 +124,11 @@ internal class TabLine(val height: Int, val texts: List<PlacedTabText>, val widt
     }
 }
 
-/** A text of a [TabLine] and where it is drawn, in the chords' colour where it [isChord]. */
-internal class PlacedTabText(val layout: TextLayoutResult, val x: Float, val y: Float, val isChord: Boolean = false)
+/**
+ * A text of a [TabLine] and where it is drawn, in the chords' colour where it [isChord]; on a staff line, the [column] of
+ * its row it starts at, by which a moment heard lights it ([tabLitFretsOf]), else -1.
+ */
+internal class PlacedTabText(val layout: TextLayoutResult, val x: Float, val y: Float, val isChord: Boolean = false, val column: Int = -1)
 
 private val WORD = Regex("\\S+")
 private const val FIGURE_SAMPLE = "0"

@@ -18,9 +18,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
- * The styles sheet of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, or a lyric
- * section sung over a grid), which plays [styleName] in [timeSignature], the song's [text] being played as [playback] (what
- * its style sheet plays it at).
+ * The styles sheet of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, a lyric section
+ * sung over a grid, or a tab), which plays [styleName] in [timeSignature], the song's [text] being played as [playback] (what
+ * its style sheet plays it at); a tab's whether the song plays it at its place ([isTabPlayed]).
  */
 @Immutable
 data class SongStylePick(
@@ -31,6 +31,7 @@ data class SongStylePick(
     val timeSignature: TimeSignature,
     val playback: SongPlayback,
     val gridStyle: SongGridStyle?,
+    val isTabPlayed: Boolean = false,
 )
 
 /**
@@ -44,12 +45,14 @@ data class SongStyleOpening(val pick: SongStylePick, val styleName: String?, val
 fun SongGridBacking.styleAt(place: BackingPlace): SongGridStyle? = when (place) {
     is BackingPlace.Grids -> place.environments.firstOrNull()?.let(styles::get)
     is BackingPlace.Sung -> styleOfSung(place.ordinal)
+    is BackingPlace.Tab -> styleOfTab(place.environment)
 }
 
 /** The meter the section at [place] plays in, which its styles are offered in. */
 private fun SongGridBacking.timeSignatureAt(place: BackingPlace): TimeSignature = when (place) {
     is BackingPlace.Grids -> timeSignatureOf(place.environments.firstOrNull())
     is BackingPlace.Sung -> timeSignatureOfSung(place.ordinal)
+    is BackingPlace.Tab -> timeSignatureOfTab(place.environment)
 }
 
 /**
@@ -59,5 +62,6 @@ private fun SongGridBacking.timeSignatureAt(place: BackingPlace): TimeSignature 
 fun SongGridBacking.pickOf(fileName: String, text: String, place: BackingPlace, playback: SongPlayback): SongStylePick? {
     val style = styleAt(place) ?: return null
     val gridStyle = (place as? BackingPlace.Sung)?.let { gridStyleOfSung(it.ordinal) }
-    return SongStylePick(fileName, text, place, style, timeSignatureAt(place), playback, gridStyle)
+    val isTabPlayed = (place as? BackingPlace.Tab)?.let { tabs[it.environment]?.isPlayed } == true
+    return SongStylePick(fileName, text, place, style, timeSignatureAt(place), playback, gridStyle, isTabPlayed)
 }

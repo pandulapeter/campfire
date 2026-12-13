@@ -40,10 +40,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * @param heardBeat The beat of this song heard, null while none is: how far into the lit bar the backing is
  *   ([GridBarProgress]).
  * @param heardSung The line and the chord heard in a lyric section sung over a grid, null while none is.
+ * @param heardTab The tab's bar heard, in the song or looping alone, null while none is: lit with its moment
+ *   ([TabMomentLight]).
  * @param progressOf How far the section a heading stands for has played, from 0 to 1, the bar heard counted as far as
  *   it is handed (`songSectionProgressOf`), null while it is not the one heard: drawn on its pill ([sectionProgress]).
  * @param styleOf The style a place plays (a grid's, the first of several), or null for one that plays nothing.
  * @param isPressedBySpace Whether Space presses the play chip of a place (`KeyShortcut.PLAY`), which its tooltip then names.
+ * @param isPlayable Whether a place's heading has a play chip: everywhere on song details, and on the song editor's
+ *   Visual pane everywhere but a tab's, whose loop plays no tab.
  * @param onPlayStop Plays the song from the first bar of the place it is handed, or stops it where its chip shows stop.
  * @param onStyleSelected Opens the song's styles for the place a head stands for, which a chip naming its style does
  *   beside the play chip: the editor's Visual pane's alone, song details only playing the styles (null, no chip).
@@ -55,9 +59,11 @@ class GridBacking(
     val litBar: () -> SongHeardBar?,
     val heardBeat: () -> MetronomeBeat?,
     val heardSung: () -> SungHeard?,
+    val heardTab: () -> TabHeard?,
     val progressOf: (place: BackingPlace, barFraction: Float) -> Float?,
     val styleOf: (place: BackingPlace) -> SongGridStyle?,
     val isPressedBySpace: (place: BackingPlace) -> Boolean,
+    val isPlayable: (place: BackingPlace) -> Boolean,
     val onPlayStop: (place: BackingPlace) -> Unit,
     val onStyleSelected: ((place: BackingPlace) -> Unit)?,
 )
@@ -76,17 +82,31 @@ internal fun List<ChordProLine>.backedGridEnvironment(): Int? {
 }
 
 /**
+ * The tab environment these lines start in, where the song drawn has a backing that plays it or names its style
+ * ([LocalGridBacking]); null for lines of no tab, and wherever no backing is drawn.
+ */
+@Composable
+internal fun List<ChordProLine>.backedTabEnvironment(): Int? {
+    val environment = (firstOrNull() as? ChordProLine.Tab)?.environment ?: return null
+    return environment.takeIf { LocalGridBacking.current?.styleOf(BackingPlace.Tab(it)) != null }
+}
+
+/**
  * What a section's heading plays (and on the Visual pane picks the style of), where the song drawn has a backing that plays it: the
  * section's own grids where it is nothing but grids (several each headed by a row of their own besides, [headedGrids]), else every lone unnamed row among its lyrics ([SectionItem.RunSlot.isFoldable]
  * false), which has no heading of its own and would otherwise have no play button, else the grid the section is sung
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over
  * each of its lines plays and styles as one verse. A run of a grid with a heading of its own is not the section's: its
- * heading plays it.
+ * heading plays it. A paragraph of one tab alone, headed "Tab", plays that tab.
  */
 @Composable
 internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
     val backing = LocalGridBacking.current ?: return null
     return remember(this, backing) {
+        if (wholeFoldableKind == FoldableKind.TAB) {
+            val tab = lines.firstNotNullOfOrNull { (it as? ChordProLine.Tab)?.environment }
+            return@remember tab?.let(BackingPlace::Tab)?.takeIf { backing.styleOf(it) != null }
+        }
         val environments = when (wholeFoldableKind) {
             FoldableKind.GRID -> lines.mapNotNull { (it as? ChordProLine.Grid)?.environment }.distinct()
             null -> sectionItems.asSequence()

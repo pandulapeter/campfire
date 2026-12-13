@@ -42,7 +42,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * [pieces] are every chunk of the song wherever it is placed, in every way it is read, which is what tells the lines on
  * the screen apart from the rest (see `stepping.piecesOnScreen`). [gridLines] say which of the song's sections and items
  * draws each grid line ([gridLinePlacesOf]), by which the line a backing plays is found among them ([pieceOfGridLine]), and
- * [sungLines] each line of a lyric section sung over a grid ([sungLinePlacesOf], [pieceOfSungLine]). [sections] are the
+ * [sungLines] each line of a lyric section sung over a grid ([sungLinePlacesOf], [pieceOfSungLine]), and [tabSystems] each
+ * system of a tab ([tabRunPlacesOf], [pieceOfTabSystem]). [sections] are the
  * sections laid out, which a piece's [SongPiece.section] counts, and which name the song's text each was read from.
  */
 data class SongRows(
@@ -61,6 +62,7 @@ data class SongRows(
     val pieces: List<SongPiece> = emptyList(),
     val gridLines: Map<GridLineKey, GridLinePlace> = emptyMap(),
     val sungLines: Map<SungLine, List<GridLinePlace>> = emptyMap(),
+    val tabSystems: Map<TabSystemKey, GridLinePlace> = emptyMap(),
     val sections: List<RenderSection> = emptyList(),
 ) {
     /**
@@ -102,6 +104,9 @@ data class SongRows(
         val places = (line.line downTo 0).firstNotNullOfOrNull { sungLines[SungLine(line.ordinal, it)] } ?: return null
         return pieceAt(places.getOrNull(occurrence) ?: places.first())
     }
+
+    /** The piece drawing the system [key] of a tab, or its section's first where no piece holds it; null where none draws it. */
+    fun pieceOfTabSystem(key: TabSystemKey): SongPiece? = tabSystems[key]?.let(::pieceAt)
 
     /** The piece drawing the item of [place], or its section's first where no piece holds the item (a folded run). */
     private fun pieceAt(place: GridLinePlace) =

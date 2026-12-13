@@ -23,6 +23,9 @@ interface SongStyleWrites : SongStyleWriter {
     /** Names [styleName] (null for the song's, or a lyric section's grid's) as the style of the section [pick] names. */
     fun pick(pick: SongStylePick, styleName: String?)
 
+    /** Plays the tab [environment] of the song [fileName] at its place in the song, or not ([isPlayed]). */
+    fun playTab(fileName: String, environment: Int, isPlayed: Boolean)
+
     /** Makes [styleName], one the song [fileName] holds, the song's own style: a song on the automatic style given one. */
     fun pickSongs(fileName: String, styleName: String)
 }

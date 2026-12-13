@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 
 /**
  * What a page draws of its song's [backing] as it plays, followed once for the whole page ([follow]) rather than by each
- * line: the bar lit and filled on a grid line ([gridBarOf]), the chord lit on a line sung over a grid and the words sung to
+ * line: the bar lit and filled on a grid line ([gridBarOf]), the bar and moment lit on a tab ([tabLightOf]), the chord lit on a line sung over a grid and the words sung to
  * it ([sungChordOf], [sungWordsOf]), how far the section heard has played ([sectionFillOf]), and how dimmed a part already
  * played is ([dimmingOf]). A line takes its own state here and reads it only in its drawing, so a page with a backing does
  * no work per frame while it plays nothing, and while it plays, a bar heard redraws only the lines the light moves
@@ -44,16 +44,23 @@ internal class BackingFollower(private val backing: GridBacking) {
     /** The order the page dims what it has played by ([SongPlayOrder]), written by the page as its sections change. */
     var order by mutableStateOf<SongPlayOrder?>(null)
 
+    /** Where the page's tabs are drawn ([tabRunPlacesOf]), written by the page as its sections change. */
+    var tabPlaces by mutableStateOf<TabRunPlaces?>(null)
+
     private val gridBars = HashMap<GridLineKey, Followed<Int?, GridBarProgress>>()
     private val sungChords = HashMap<SungLine, Followed<Int?, GridBarLight<Int>>>()
     private val sungWords = HashMap<SungWordsKey, Followed<SungWords?, GridBarLight<SungWords>>>()
     private val dimmings = HashMap<PlayedPart, Followed<Boolean, PlayedDimming>>()
+    private val tabLights = HashMap<Int, FollowedTab>()
 
     /** How far the bar heard has played, which the heading of the section heard draws ([sectionFillOf]). */
     private var sectionFill by mutableStateOf(BarFill(bar = null, fraction = 0f))
 
     /** The bar lit on the grid line [key] and how far it is filled ([GridBarProgress]). */
     fun gridBarOf(key: GridLineKey) = gridBar(key).state
+
+    /** The bar and the moment lit on the tab [environment] ([TabMomentLight]). */
+    fun tabLightOf(environment: Int) = tabLight(environment).light
 
     /** The chord lit on the line [sung] of a section sung over a grid ([rememberSungChordLight]). */
     fun sungChordOf(sung: SungLine) = sungChord(sung).state
@@ -106,6 +113,24 @@ internal class BackingFollower(private val backing: GridBacking) {
             }
         }
         launch {
+            var litTab: Int? = null
+            snapshotFlow { backing.heardTab() }.collect { heard ->
+                litTab?.takeIf { it != heard?.environment }?.let { tabLight(it).moveTo(scope, bar = null, moment = null) }
+                if (heard != null) tabLight(heard.environment).bar.moveTo(scope, TabLitBar(heard.system, heard.bar))
+                litTab = heard?.environment
+            }
+        }
+        launch {
+            // The moment heard is worked out from the beat and the tempo, as the bar's fill is, never reported per note.
+            snapshotFlow { backing.heardTab()?.let { tab -> backing.heardBeat()?.let { tab to it } } }.collectLatest { heard ->
+                val (tab, beat) = heard ?: return@collectLatest
+                val followed = tabLight(tab.environment)
+                glideThrough(beat) { fraction ->
+                    followed.moment.moveTo(scope, tab.momentAt(fraction)?.let { TabLitMoment(TabLitBar(tab.system, tab.bar), tab.index, it, tab.moments.size) })
+                }
+            }
+        }
+        launch {
             var sungLine: SungLine? = null
             snapshotFlow { backing.heardSung() }.collect { heard ->
                 val line = heard?.let { SungLine(it.sung, it.line) }
@@ -130,6 +155,8 @@ internal class BackingFollower(private val backing: GridBacking) {
 
     private fun gridBar(key: GridLineKey) = gridBars.getOrPut(key) { Followed(GridBarProgress(), null) { progress, bars -> bars.collect { progress.moveTo(it) } } }
 
+    private fun tabLight(environment: Int) = tabLights.getOrPut(environment) { FollowedTab(TabMomentLight()) }
+
     private fun sungChord(line: SungLine) = sungChords.getOrPut(line) { Followed(GridBarLight(), null) { light, chords -> chords.collect { light.moveTo(it) } } }
 
     private fun PlayedPart.isDimmedAt(order: SongPlayOrder, at: Int?, sung: SungHeard? = backing.heardSung()) = at != null && isDimmed(order, at, sung)
@@ -149,6 +176,17 @@ private data class SungWordsKey(val line: SungLine, val length: Int)
 
 /** How much ([fraction], 0 to 1) of the loop's bar [bar] has been heard. */
 private class BarFill(val bar: Int?, val fraction: Float)
+
+/** A tab's [light], its bar and its moment each moved as a line's state is ([Followed]). */
+private class FollowedTab(val light: TabMomentLight) {
+    val bar = Followed<TabLitBar?, GridBarLight<TabLitBar>>(light.bar, null) { lit, bars -> bars.collect { lit.moveTo(it) } }
+    val moment = Followed<TabLitMoment?, GridBarLight<TabLitMoment>>(light.moment, null) { lit, moments -> moments.collect { lit.moveTo(it) } }
+
+    fun moveTo(scope: CoroutineScope, bar: TabLitBar?, moment: TabLitMoment?) {
+        this.bar.moveTo(scope, bar)
+        this.moment.moveTo(scope, moment)
+    }
+}
 
 /**
  * The [state] of one line, moved by [move] to each value the page hands it ([moveTo]) the way a collector of the line's

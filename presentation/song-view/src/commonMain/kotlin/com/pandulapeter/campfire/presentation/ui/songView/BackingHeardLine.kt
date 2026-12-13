@@ -20,6 +20,10 @@ sealed interface BackingHeardLine {
     @Immutable
     data class Grid(val key: GridLineKey) : BackingHeardLine
 
+    /** A system of a tab, in the song or looping alone. */
+    @Immutable
+    data class Tab(val key: TabSystemKey) : BackingHeardLine
+
     /** A line of a lyric section sung over a grid, in the [occurrence]-th play of the section (`SungHeard`). */
     @Immutable
     data class Sung(val line: SungLine, val occurrence: Int) : BackingHeardLine
@@ -27,10 +31,15 @@ sealed interface BackingHeardLine {
 
 /** The line this backing plays now, or null while none is: read from its state, so a reader of it follows the beats. */
 fun GridBacking.heardLine(): BackingHeardLine? = litBar()?.let { BackingHeardLine.Grid(GridLineKey(it.environment, it.line)) }
+    ?: heardTab()?.let { BackingHeardLine.Tab(TabSystemKey(it.environment, it.system)) }
     ?: heardSung()?.let { BackingHeardLine.Sung(SungLine(it.sung, it.line), it.occurrence) }
 
-/** The piece drawing [line] ([SongRows.pieceOfGridLine], [SongRows.pieceOfSungLine]), or null where none does. */
+/**
+ * The piece drawing [line] ([SongRows.pieceOfGridLine], [SongRows.pieceOfTabSystem], [SongRows.pieceOfSungLine]), or null
+ * where none does.
+ */
 fun SongRows.pieceOf(line: BackingHeardLine): SongPiece? = when (line) {
     is BackingHeardLine.Grid -> pieceOfGridLine(line.key.environment, line.key.line)
+    is BackingHeardLine.Tab -> pieceOfTabSystem(line.key)
     is BackingHeardLine.Sung -> pieceOfSungLine(line.line, line.occurrence)
 }

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
 import androidx.compose.foundation.text.input.TextFieldState
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
@@ -54,8 +55,14 @@ internal class EditorStyleWrites(
             when (val place = pick.place) {
                 is BackingPlace.Grids -> place.environments.fold(text) { written, environment -> SongBackingText.withSectionStyle(written, environment, styleName) }
                 is BackingPlace.Sung -> SongBackingText.withSungStyle(text, place.ordinal, styleName)
+                is BackingPlace.Tab -> ChordProTabBacking.withTabStyle(text, place.environment, styleName)
             }
         }
+    }
+
+    override fun playTab(fileName: String, environment: Int, isPlayed: Boolean) {
+        println(if (isPlayed) "Editor tab played in the song" else "Editor tab no longer played in the song")
+        write { text -> ChordProTabBacking.withTabPlayed(text, environment, isPlayed) }
     }
 
     override fun pickSongs(fileName: String, styleName: String) {

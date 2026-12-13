@@ -321,8 +321,12 @@ private fun SectionRun(
     notation: ChordNotation,
 ) {
     val (run, kind, _, slotCount, runFoldKey, tune) = item
-    val gridEnvironment = run.backedGridEnvironment().takeIf { kind == FoldableKind.GRID && hasToggle }
-    val runModifier = if (!hasToggle || (foldedRuns == null && gridEnvironment == null)) {
+    val runPlace = when (kind) {
+        FoldableKind.GRID -> run.backedGridEnvironment()?.let { BackingPlace.Grids(listOf(it)) }
+        FoldableKind.TAB -> run.backedTabEnvironment()?.let(BackingPlace::Tab)
+        else -> null
+    }?.takeIf { hasToggle }
+    val runModifier = if (!hasToggle || (foldedRuns == null && runPlace == null)) {
         Modifier
     } else {
         val runLabel = run.first().environmentLabel ?: defaultLabels.labelOf(kind, run)
@@ -330,7 +334,7 @@ private fun SectionRun(
             picker = notations.partPickerOf(tune),
             style = headerStyle,
             headingOverhang = FOLD_TOGGLE_HORIZONTAL_PADDING,
-            backingPlace = gridEnvironment?.let { BackingPlace.Grids(listOf(it)) },
+            backingPlace = runPlace,
         ) {
             FoldToggleRow(
                 kind = kind,
@@ -338,7 +342,7 @@ private fun SectionRun(
                 toggle = foldedRuns?.let { FoldToggle(isExpanded = it.isShownExpanded(runFoldKey), onToggled = { it.toggle(runFoldKey) }) },
                 style = headerStyle,
                 chevronSize = chevronSize,
-                backingPlace = gridEnvironment?.let { BackingPlace.Grids(listOf(it)) },
+                backingPlace = runPlace,
             )
         }
         when {
@@ -382,6 +386,7 @@ private fun SectionRun(
                 val rows = remember(lines, runStyles, textMeasurements, kind, notation) {
                     textMeasurements.tabRows(lines, runStyles, notation, isPreformatted = kind == FoldableKind.VERBATIM)
                 }
+                val tabLight = if (kind == FoldableKind.TAB) rememberTabRunLight(run, lines) else null
                 shownSlots.forEach { slot ->
                     SongTabBlock(
                         // A tune's text tells where it was placed, which its first engraving is then made for.
@@ -393,6 +398,7 @@ private fun SectionRun(
                         slot = slot,
                         isLastSlot = slot == slotCount - 1,
                         isAtEnd = isAtEnd,
+                        light = tabLight,
                     )
                 }
             }

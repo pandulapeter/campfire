@@ -50,7 +50,10 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`tabVoiceOf`). The band plays the chords named over its staff in its own style where that fits, else none
   (`StyleResolver.none`), never the song's. `songBackingPlaysOf` reads the tabs from the parsed file, as the loop does,
   not from the page's song, whose tabs are moved to the reader's strings: the two must be handed the same reader. A tab
-  alone loops (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`). The song editor plays no tab yet (null reader).
+  alone loops (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`, `.tab`; its bars `SongGridBacking.heardOfTab`).
+  The song editor plays no tab yet (null reader), but reads its tabs' bars and styles for their chips with no tuning
+  known (`SongBackingPlays.tabs`, `areTabsHeard`). Breadcrumbs: a tab started, alone or in the song, with its readable
+  and unreadable bar counts, never its content.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
   `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing

@@ -13,15 +13,19 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 
 /**
  * What a song's backing is as its page plays it: the style each of its grids plays ([styles], by the grid's environment) and
  * each lyric section sung over a grid ([sungStyles], by its directive's ordinal), the bars in the order the loop hears
  * them ([heard], by which the loop's bar is found among the drawn ones), the meter each grid plays in, which its styles
- * are offered in ([timeSignatures], by the grid's environment, a section sung over a grid being in its grid's), and how
- * the chords of each section sung over a grid are heard ([sungLines]).
+ * are offered in ([timeSignatures], by the grid's environment, a section sung over a grid being in its grid's), how
+ * the chords of each section sung over a grid are heard ([sungLines]), and each tab, played at its place or not ([tabs],
+ * by its environment), with the style it plays ([tabStyles]: its own, else none, [SongGridStyle.name] null), offered a
+ * play only where [areTabsHeard] and one of its bars sounds ([PlayableTab.hasReadableBar]).
  */
 @Immutable
 data class SongGridBacking(
@@ -30,6 +34,9 @@ data class SongGridBacking(
     val timeSignatures: Map<Int, TimeSignature>,
     val sungStyles: Map<Int, SongGridStyle> = emptyMap(),
     val sungLines: SongSungLines = SongSungLines(emptyMap()),
+    val tabs: Map<Int, PlayableTab> = emptyMap(),
+    val tabStyles: Map<Int, SongGridStyle> = emptyMap(),
+    val areTabsHeard: Boolean = false,
 ) {
 
     /** The meter the grid [environment] plays in, 4/4 where the song names none. */
@@ -52,6 +59,29 @@ data class SongGridBacking(
 
     /** The style the section whose directive is [sung] plays, or null where it plays nothing. */
     fun styleOfSung(sung: Int): SongGridStyle? = sungStyles[sung]
+
+    /**
+     * The style the tab [environment] plays, or null where it has none to name: no such tab, or, where its notes are heard,
+     * none of its bars sounds, so that it is offered no play.
+     */
+    fun styleOfTab(environment: Int): SongGridStyle? =
+        tabStyles[environment]?.takeIf { !areTabsHeard || tabs[environment]?.hasReadableBar == true }
+
+    /** The meter the tab [environment] plays in: the `{time}` in force at its first line, 4/4 where none is. */
+    fun timeSignatureOfTab(environment: Int): TimeSignature = timeSignatureOf(tabs[environment]?.time) ?: TimeSignature.COMMON_TIME
+
+    /** The loop's bar the tab [environment] starts at where the song plays it at its place, or null where it does not. */
+    fun firstBarOfTab(environment: Int): Int? = heard.indexOfFirst { it.isTab && it.environment == environment }.takeIf { it >= 0 }
+
+    /** The bars of the tab [environment] looping alone (`SongBackingPlayback.playTab`), named as the song's are. */
+    fun heardOfTab(environment: Int): List<SongHeardBar> = heardOfTabs[environment].orEmpty()
+
+    /** Read on every beat a tab loops alone, so built once. */
+    private val heardOfTabs by lazy {
+        tabs.mapValues { (environment, tab) ->
+            tab.bars.mapIndexed { index, bar -> SongHeardBar(environment = environment, line = bar.lines.first, bar = bar.bar, index = index, isTab = true) }
+        }
+    }
 
     /** The style of the grid the section whose directive is [sung] is sung over, which it plays unless it names its own. */
     fun gridStyleOfSung(sung: Int): SongGridStyle? = heard.firstOrNull { it.sung == sung }?.environment?.let(styles::get)
@@ -138,5 +168,11 @@ fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, Backi
             sung.sung to (resolved(sung.styleName, meter) ?: gridStyles[sung.environment]?.copy(isOwn = false) ?: songsIn(meter))
         },
         sungLines = plays.sungLines,
+        tabs = plays.tabs.associateBy { it.environment },
+        // A tab plays its own style, else none: never the song's, which would double its picking or its riff.
+        tabStyles = plays.tabs.associate { tab ->
+            tab.environment to (resolved(tab.style, timeSignatureOf(tab.time) ?: TimeSignature.COMMON_TIME) ?: SongGridStyle(name = null, isOwn = false, style = null, origin = null))
+        },
+        areTabsHeard = plays.areTabsHeard,
     )
 }

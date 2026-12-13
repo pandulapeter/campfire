@@ -235,13 +235,17 @@ private fun PartContent(content: SongBlockContent, notation: ChordNotation, acti
     when (content) {
         is SongBlockContent.Line -> Unit
         is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onNoteClicked(content) })
-        is SongBlockContent.Other -> VisualOtherContent(
-            icon = otherContentIconOf(content.kind),
-            name = otherContentNameOf(content),
-            line = content.line,
-            breadcrumb = content.kind.name.lowercase(),
-            drawn = LocalVisualDrawnContents.current?.textOf(content),
-        )
+        is SongBlockContent.Other -> {
+            val drawnContents = LocalVisualDrawnContents.current
+            VisualOtherContent(
+                icon = otherContentIconOf(content.kind),
+                name = otherContentNameOf(content),
+                line = content.line,
+                breadcrumb = content.kind.name.lowercase(),
+                drawn = drawnContents?.textOf(content),
+                backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab),
+            )
+        }
     }
 }
 

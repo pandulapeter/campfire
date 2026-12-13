@@ -32,13 +32,15 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
+import com.pandulapeter.campfire.presentation.resources.backing_style_none
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style_choose
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
 
 /**
- * What stands after a grid's heading, or a lyric section's sung over a grid ([LocalGridBacking]): play of the song's
- * backing from the heading's section, or stop where that section is the one heard, its mark also the wait for the first
+ * What stands after a grid's heading, a lyric section's sung over a grid, or a tab's ([LocalGridBacking]): play of the
+ * song's backing from the heading's section (a tab the song does not play loops alone), or stop where that section is
+ * the one heard (none where the backing cannot play it, [GridBacking.isPlayable]), its mark also the wait for the first
  * bar (the count-in's beat), and on the editor's Visual pane the style the section plays, which opens the song's styles
  * for it ([GridBacking.onStyleSelected]; song details only plays). Both are chips no taller than the heading they stand
  * beside, so the section is as tall with them as without them and the song takes no page more; they come and go
@@ -73,7 +75,7 @@ internal fun GridBackingControls(
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BackingPlayChip(backing = shownBacking, place = shownPlace, style = style)
+            if (shownBacking.isPlayable(shownPlace)) BackingPlayChip(backing = shownBacking, place = shownPlace, style = style)
             val onStyleSelected = shownBacking.onStyleSelected
             AnimatedVisibility(
                 visible = onStyleSelected != null && place != null,
@@ -82,6 +84,7 @@ internal fun GridBackingControls(
             ) {
                 StyleChip(
                     gridStyle = shownStyle,
+                    isTab = shownPlace is BackingPlace.Tab,
                     style = style,
                     onClick = { onStyleSelected?.invoke(shownPlace) },
                 )
@@ -92,15 +95,17 @@ internal fun GridBackingControls(
 
 /**
  * The style a grid's section plays, by name ("Automatic" where neither it nor the song names one that plays), drawn
- * alike whether the section names it or plays the song's.
+ * alike whether the section names it or plays the song's; a tab's ([isTab]) "No style" where it names none, since the
+ * song's never plays under it.
  */
 @Composable
 private fun StyleChip(
     gridStyle: SongGridStyle,
+    isTab: Boolean,
     style: TextStyle,
     onClick: () -> Unit,
 ) {
-    val name = gridStyle.name ?: stringResource(Res.string.backing_style_automatic)
+    val name = gridStyle.name ?: stringResource(if (isTab) Res.string.backing_style_none else Res.string.backing_style_automatic)
     StyleNameChip(
         name = name,
         style = style,

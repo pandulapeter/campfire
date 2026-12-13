@@ -17,7 +17,8 @@ package com.pandulapeter.campfire.presentation.ui.backing
  * fill it moves through the section as evenly as that fill moves through the bar.
  * Null while the section is not the one heard (another section, the count-in, nothing playing: [loopBar] null).
  *
- * A grid section's bars are those of its grids at their own places (a section of lone rows counts them all as one). A sung
+ * A tab's bars are its own ([tab]), heard in the song or alone. A grid section's bars are those of its grids at their own
+ * places (a section of lone rows counts them all as one). A sung
  * section's are those of the play heard ([SongHeardBar.occurrence]), so a recalled chorus sung over a grid starts again
  * from its first bar rather than going on from the chorus before it.
  */
@@ -27,12 +28,14 @@ fun songSectionProgressOf(
     environments: List<Int>,
     sung: Int?,
     barFraction: Float = 1f,
+    tab: Int? = null,
 ): Float? {
     if (loopBar == null || heard.isEmpty()) return null
     val at = loopBar.mod(heard.size)
     val current = heard[at]
-    fun isOfPlay(bar: SongHeardBar) = when (sung) {
-        null -> bar.isGridAtPlace && bar.environment in environments
+    fun isOfPlay(bar: SongHeardBar) = when {
+        tab != null -> bar.isTab && bar.environment == tab
+        sung == null -> bar.isGridAtPlace && bar.environment in environments
         else -> bar.sung == sung && bar.occurrence == current.occurrence
     }
     if (!isOfPlay(current)) return null

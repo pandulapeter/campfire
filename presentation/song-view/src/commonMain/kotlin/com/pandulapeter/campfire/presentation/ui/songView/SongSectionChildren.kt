@@ -74,8 +74,12 @@ internal fun SongSectionChildren(
     val backing = LocalGridBacking.current
     val playOrder = remember(sections, backing) { backing?.heardBars?.takeIf { it.isNotEmpty() }?.let { SongPlayOrder(sections, it) } }
     val follower = remember(backing) { backing?.let(::BackingFollower) }
+    val tabPlaces = remember(sections, follower) { follower?.let { tabRunPlacesOf(sections) } }
     if (follower != null) {
-        SideEffect { follower.order = playOrder }
+        SideEffect {
+            follower.order = playOrder
+            follower.tabPlaces = tabPlaces
+        }
         LaunchedEffect(follower) { follower.follow() }
     }
     units.itemRanges.forEachIndexed { unit, items ->

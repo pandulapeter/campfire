@@ -50,6 +50,8 @@ internal fun visualGridBackingOf(
         heardBars = grids.heard,
         litBar = { null },
         heardBeat = beat,
+        // The pane's loop plays no tab: a tab's head names its style alone, and nothing of it is lit.
+        heardTab = { null },
         heardSung = {
             beat()?.let { heard ->
                 heard.accompanimentBar?.let(grids::heardAt)?.let { bar ->
@@ -68,6 +70,7 @@ internal fun visualGridBackingOf(
         },
         styleOf = grids::styleAt,
         isPressedBySpace = { false },
+        isPlayable = { place -> place !is BackingPlace.Tab },
         onPlayStop = { place ->
             play?.toggle(
                 place = place,
@@ -75,6 +78,7 @@ internal fun visualGridBackingOf(
                     // A hidden grid plays at no place of its own: from the first bar it is heard under a part played over it.
                     is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.heard.indexOfFirst { it.environment in place.environments }.takeIf { it >= 0 }
                     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
+                    is BackingPlace.Tab -> null
                 },
                 state = playStateOf(place),
             )

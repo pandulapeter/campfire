@@ -36,6 +36,7 @@ workbench's `VisualSongHost`.
   thread. As on song details, for the reader's instrument (`LocalVisualContentDrawing`, the editor's): tabs moved to
   it, and of tabs and tunes written for several, one after the other, only the ones song details keeps
   (`ChordProTabs.shownOfGroup`); the others stay rows, named as ever. Nothing is transposed, as nothing on the pane is.
+  A tab's row has its style chip (`GridBackingControls`, no play: the pane's loop plays no tab yet).
   LilyPond, SVG, and grids among the words stay rows (the song view shows their source); so does all of it on the
   Backing screen, which provides no drawing.
 - **Every part moves whole** (handle, long press on its name, or its sheet), the `{tempo}` and `{time}` before it too.

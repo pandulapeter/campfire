@@ -1954,6 +1954,10 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Begeleidingsstijl van het liedje</string>
     <string name="backing_style_automatic">Automatisch</string>
+    <string name="backing_style_none">Geen stijl</string>
+    <string name="backing_tab_played">Spelen in het liedje</string>
+    <string name="backing_tab_not_played">Niet gespeeld in het liedje</string>
+    <string name="backing_tab_played_choose">Kies of het liedje deze tab speelt</string>
     <string name="backing_songs_style_automatic">Begeleidingsstijl van het liedje · Automatisch</string>
     <string name="backing_songs_style_choose">Kiezen</string>
     <string name="backing_songs_style_choose_label">Begeleidingsstijl voor het liedje kiezen</string>

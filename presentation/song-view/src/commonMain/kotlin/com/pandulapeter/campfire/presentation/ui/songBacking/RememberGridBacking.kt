@@ -33,7 +33,9 @@ import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
+import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
+import com.pandulapeter.campfire.presentation.ui.songView.tabHeardOf
 import kotlinx.coroutines.flow.drop
 
 /**
@@ -69,10 +71,16 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     val heardBeat = controls.player.heardBeat.collectAsStateWithLifecycle()
     val pending = controls.playback.pending.collectAsStateWithLifecycle()
     val loop = controls.player.loop.collectAsStateWithLifecycle()
+    val tabAlone = controls.playback.tab.collectAsStateWithLifecycle()
     val isThisSong = remember(controls, page.fileName) { { playingSong.value == page.fileName } }
     val startFromTop: (() -> Unit)? = remember(controls, grids, page.fileName) {
         val first = grids.heard.firstOrNull() ?: return@remember null
-        val section = SongBackingSection(environments = if (first.isGridAtPlace) listOf(first.environment) else emptyList(), firstBar = 0, sung = first.sung)
+        val section = SongBackingSection(
+            environments = if (first.isGridAtPlace) listOf(first.environment) else emptyList(),
+            firstBar = 0,
+            sung = first.sung,
+            tab = first.environment.takeIf { first.isTab },
+        )
         val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, it.tabs, section) } }
         start
     }
@@ -82,7 +90,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     }
     val heardPart = remember(controls, grids, page.fileName) {
         HeardPartName(
-            heardBar = { heardBeat.value?.takeIf { isThisSong() }?.accompanimentBar?.let { loop.value?.songBarOf(it) ?: it }?.let(grids::heardAt) },
+            heardBar = { heardBeat.value?.takeIf { isThisSong() }?.accompanimentBar?.let { loop.value?.songBarOf(it) ?: it }?.let { grids.heardAt(it, tabAlone.value) } },
             text = { currentPage.text },
         )
     }
@@ -95,23 +103,29 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
         fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value?.takeIf { isThisSong() }?.let { beat ->
             beat.copy(accompanimentBar = beat.accompanimentBar?.let { loop.value?.songBarOf(it) ?: it })
         }
-        fun heardBar() = heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt)
+        fun heardBar() = heardBeatOfThisSong()?.accompanimentBar?.let { grids.heardAt(it, tabAlone.value) }
 
         // A grid lights only where it is heard at its own place, never while a lyric section is sung over it.
         fun litBar() = heardBar()?.takeIf { it.isGridAtPlace }
         fun heardSung(): SungHeard? {
             val beat = heardBeatOfThisSong() ?: return null
-            val bar = beat.accompanimentBar?.let(grids::heardAt) ?: return null
+            val bar = heardBar() ?: return null
             return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, beat.timeSignature.beats))
         }
+        fun heardTab() = heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment]) }
         fun progressOf(place: BackingPlace, barFraction: Float): Float? = songSectionProgressOf(
-            heard = grids.heard,
+            heard = tabAlone.value?.let(grids::heardOfTab) ?: grids.heard,
             loopBar = heardBeatOfThisSong()?.takeIf { isPlaying.value }?.accompanimentBar,
             environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
             sung = (place as? BackingPlace.Sung)?.ordinal,
             barFraction = barFraction,
+            tab = (place as? BackingPlace.Tab)?.environment,
         )
         fun playStateOf(place: BackingPlace): BackingPlayState {
+            // A tab looping alone counts in and plays with no section pending: its chip shows the wait, then stop.
+            if (place is BackingPlace.Tab && isThisSong() && tabAlone.value == place.environment) {
+                return backingPlayStateOf(isPlaying = isPlaying.value, heardBeat = heardBeat.value)
+            }
             val section = backingSectionOf(grids, place)
             return songSectionPlayStateOf(
                 environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
@@ -123,6 +137,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 // first bar (Space) waits on the chip of the section holding it, as a press of that chip would.
                 pending = pending.value?.takeIf { it.firstBar == section?.firstBar }?.let { section },
                 sung = (place as? BackingPlace.Sung)?.ordinal,
+                tab = (place as? BackingPlace.Tab)?.environment,
             )
         }
 
@@ -140,15 +155,21 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             litBar = ::litBar,
             heardBeat = ::heardBeatOfThisSong,
             heardSung = ::heardSung,
+            heardTab = ::heardTab,
             progressOf = ::progressOf,
             styleOf = grids::styleAt,
             isPressedBySpace = ::isPressedBySpace,
+            isPlayable = { true },
             onPlayStop = { place ->
                 val current = currentPage
                 val section = backingSectionOf(grids, place)
+                val tab = (place as? BackingPlace.Tab)?.environment?.let(grids.tabs::get)
+                val reader = current.tabs
                 when {
                     playStateOf(place).isStoppable -> if (playingSong.value == current.fileName) controls.playback.stop(current.fileName) else controls.player.stop()
-                    section != null -> controls.playback.play(current.fileName, current.text, current.playback, current.tabs, section)
+                    section != null -> controls.playback.play(current.fileName, current.text, current.playback, reader, section, tab)
+                    // A tab the song does not play at its place loops alone: a learner's loop of its pattern or riff.
+                    tab != null && reader != null -> controls.playback.playTab(current.fileName, current.text, current.playback, reader, tab)
                 }
             },
             // Song details only plays the song's styles: the editor's Visual pane picks them.
@@ -161,7 +182,12 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
 private fun backingSectionOf(grids: SongGridBacking, place: BackingPlace): SongBackingSection? = when (place) {
     is BackingPlace.Grids -> grids.firstBarOf(place.environments)?.let { SongBackingSection(place.environments, it) }
     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)?.let { SongBackingSection(emptyList(), it, sung = place.ordinal) }
+    is BackingPlace.Tab -> grids.firstBarOfTab(place.environment)?.let { SongBackingSection(emptyList(), it, tab = place.environment) }
 }
+
+/** The bar heard at the loop's bar [loopBar]: of the song's loop, or of the tab [tabAlone] looping alone. */
+private fun SongGridBacking.heardAt(loopBar: Int, tabAlone: Int?): SongHeardBar? =
+    if (tabAlone == null) heardAt(loopBar) else heardOfTab(tabAlone).takeIf { it.isNotEmpty() }?.let { it[loopBar.mod(it.size)] }
 
 /**
  * The label of the part [heardBar] is in, of the song [text]: the lyric section played over a grid, else the grid's
@@ -172,7 +198,7 @@ private class HeardPartName(private val heardBar: () -> SongHeardBar?, private v
 
     override fun invoke(): String? {
         val bar = heardBar() ?: return null
-        val place = bar.sung?.let(BackingPlace::Sung) ?: BackingPlace.Grids(listOf(bar.environment))
+        val place = bar.sung?.let(BackingPlace::Sung) ?: if (bar.isTab) BackingPlace.Tab(bar.environment) else BackingPlace.Grids(listOf(bar.environment))
         val text = text()
         named?.takeIf { it.first == place && it.second === text }?.let { return it.third }
         return sectionLabelOf(text, place).also { named = Triple(place, text, it) }

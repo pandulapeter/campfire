@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,10 +56,12 @@ class SongBackingPlayback(
     /**
      * Plays the backing of the song [fileName] from [section]'s first bar, the song's text and playback being [text] and
      * [playback]: from silence where it does not play (another song's stopped first), else by moving the playing loop.
+     * [tab] is the tab the section is, which the breadcrumbs count the bars of.
      */
-    fun play(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, section: SongBackingSection) {
+    fun play(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, section: SongBackingSection, tab: PlayableTab? = null) {
         if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
             println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
+            tab?.let { println("Song backing moved to a tab in the song: ${it.barCounts()}") }
             _pending.value = section
             player.moveTo(section.firstBar)
             return
@@ -66,6 +69,7 @@ class SongBackingPlayback(
         // Another song's would otherwise be updated to this one's text rather than started over.
         if (player.isPlaying.value) player.stop()
         println("Song backing played from ${section.named()}, bar ${section.firstBar}")
+        tab?.let { println("Song backing started with a tab in the song: ${it.barCounts()}") }
         _song.value = fileName
         _pending.value = section
         _tab.value = null
@@ -73,17 +77,17 @@ class SongBackingPlayback(
     }
 
     /**
-     * Loops the tab [environment] of the song [fileName] alone, from its first bar, in its own style (none where it names
+     * Loops the tab [tab] of the song [fileName] alone, from its first bar, in its own style (none where it names
      * none) after the count-in, round and round until stopped: a learner's loop of a picking pattern or a riff the song
      * does not play at its place. Whatever played is stopped first.
      */
-    fun playTab(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer, environment: Int) {
+    fun playTab(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer, tab: PlayableTab) {
         if (player.isPlaying.value) player.stop()
-        println("Song backing played a tab alone")
+        println("Song backing played a tab alone: ${tab.barCounts()}")
         _song.value = fileName
         _pending.value = null
-        _tab.value = environment
-        player.start(sourceOf(text, playback, tabs).copy(onlyTab = environment), isTrackMixed = false)
+        _tab.value = tab.environment
+        player.start(sourceOf(text, playback, tabs).copy(onlyTab = tab.environment), isTrackMixed = false)
     }
 
     /** Stops the backing of the song [fileName]; nothing where another plays. */
@@ -107,7 +111,14 @@ class SongBackingPlayback(
         }
     }
 
-    private fun SongBackingSection.named() = if (sung != null) "sung section $sung" else "grid ${environments.firstOrNull()}"
+    private fun SongBackingSection.named() = when {
+        tab != null -> "tab $tab"
+        sung != null -> "sung section $sung"
+        else -> "grid ${environments.firstOrNull()}"
+    }
+
+    /** How many of a tab's bars as written its columns read and how many they do not: never what it plays. */
+    private fun PlayableTab.barCounts() = writtenBars.count { it.isReadable }.let { readable -> "$readable readable bars, ${writtenBars.size - readable} unreadable" }
 
     private fun stop() {
         _song.value = null

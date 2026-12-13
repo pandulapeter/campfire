@@ -1964,6 +1964,10 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Song’s backing style</string>
     <string name="backing_style_automatic">Automatic</string>
+    <string name="backing_style_none">No style</string>
+    <string name="backing_tab_played">Play in the song</string>
+    <string name="backing_tab_not_played">Not played in the song</string>
+    <string name="backing_tab_played_choose">Choose whether the song plays this tab</string>
     <string name="backing_songs_style_automatic">Song’s backing style · Automatic</string>
     <string name="backing_songs_style_choose">Choose</string>
     <string name="backing_songs_style_choose_label">Choose a backing style for the song</string>

@@ -13,12 +13,17 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
+import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 
@@ -33,6 +38,9 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  * @param sungStyles The style each lyric section sung over a grid names, with the grid it is sung over, in the order of
  *   their plays.
  * @param styles The song's own styles by their names (`ChordProBacking.stylesByNameIn`), read once for every lookup.
+ * @param tabs Every tab of the song as written ([ChordProTabPlayback.tabsOf]), played at its place or not: what its chip
+ *   plays and names the style of, and its light finds the moments of. Read for the reader where [areTabsHeard], else
+ *   with no tuning known (the song editor's, whose loop plays no tab): their bars and styles, never a note.
  */
 @Immutable
 data class SongBackingPlays(
@@ -43,6 +51,8 @@ data class SongBackingPlays(
     val songStyle: String?,
     val sungStyles: List<SungStyle>,
     val styles: Map<String, BackingStyle>,
+    val tabs: List<PlayableTab> = emptyList(),
+    val areTabsHeard: Boolean = false,
 ) {
 
     /** The style [styleName] a lyric section sung over a grid names (null for none), its directive being [sung], and its grid's [environment]. */
@@ -57,8 +67,9 @@ data class SongBackingPlays(
  */
 fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?): SongBackingPlays? {
     // A page's song has its tabs moved to the reader's strings, which may widen a column and so read a bar's moments
-    // otherwise: a tab is read as its file writes it, as the loop reads it, the text parsed again only where one may play.
-    val read = if (tabs != null && TAB_PLAY_DIRECTIVE in text) ChordProParser.parse(text) else song
+    // otherwise: a tab is read as its file writes it, as the loop reads it, the text parsed again only where it holds one.
+    val hasTab = song.blocks.any { block -> block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Tab } }
+    val read = if (tabs != null && hasTab) ChordProParser.parse(text) else song
     val plays = ChordProPlays.playsOf(read, tabs)
     if (plays.none { it.isHeard() }) return null
     val grids = ChordProGrids.gridsOf(read)
@@ -76,8 +87,20 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?): Song
         songStyle = ChordProBacking.styleNameOf(read),
         sungStyles = plays.mapNotNull { play -> play.sung?.let { SongBackingPlays.SungStyle(it, play.source.environment, play.styleName) } },
         styles = ChordProBacking.stylesByNameIn(text),
+        tabs = if (hasTab) ChordProTabPlayback.tabsOf(read, tabs ?: UNTUNED_READER) else emptyList(),
+        areTabsHeard = tabs != null,
     )
 }
 
-/** The directive a tab is played at its place by (`{x_campfire_tab: play="true"}`): no tab plays in a text without it. */
-private const val TAB_PLAY_DIRECTIVE = "x_campfire_tab"
+/**
+ * A reader no tuning is known of, for a song read where no tab is heard (the song editor's): its tabs' bars and styles
+ * are read all the same, their notes none, as for a staff nothing settles.
+ */
+private val UNTUNED_READER = TabPlayer(
+    selectors = emptyList(),
+    tuning = null,
+    hidesTabs = false,
+    assumedTuning = { _, _ -> null },
+    stringName = { "" },
+    notation = ChordNotation.STANDARD,
+)
