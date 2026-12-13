@@ -229,8 +229,8 @@ Each as recommended:
 
 - `:libs:chordpro`: the parser numbers abc environments as it numbers grids (an ordinal on `ChordProLine.Verbatim`, or
   the section's); `ChordProPlays.playsOf(song, tuneBars)` takes the caller's bars per tune (a function, so the library
-  stays engine-free) and puts each tune's play at its place, a `PlayedTune` source naming it (the sealed source the tab
-  plan makes, whichever lands first), its `bars` the tune's (so spans, `shortBarsOf`, and the matching read it
+  stays engine-free) and puts each tune's play at its place, a `PlayedTune` source naming it (beside `PlayedGrid` and
+  `PlayedTab` in the sealed `PlaySource`), its `bars` the tune's (so spans, `shortBarsOf`, and the matching read it
   unchanged). The tune's name for the directive is read natively (`label`, else the first `T:`, through
   `AbcFieldValues`), grids answering first. Writers: `withSectionStyle` on `{start_of_abc}`.
 - `backingLoopOf` asks the performer (an app-wide LRU cache of performances, keyed by tune, offset, and transposition,
