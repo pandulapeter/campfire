@@ -126,6 +126,14 @@ public object ChordProConditionals {
         return line.replaceRange(name.start, name.end, (longBase ?: writtenBase) + selector?.let { SEPARATOR + it }.orEmpty())
     }
 
+    /**
+     * The directive a lowercase directive [name] is for some readers, without its selector (`comment` for
+     * `comment-guitar` and `comment-guitar!`, `start_of_verse` for `start_of_verse-guitar`), or null for a name that
+     * is no condition [resolved] answers (one without a selector, a tab's, a delegated environment's, a definition's):
+     * what an editor shows the line as, since every reader the condition names reads it so.
+     */
+    internal fun conditionalBaseOf(name: String): String? = conditionOf(name)?.takeIf { it.section != null || it.isLine }?.base
+
     /** The name of the directive [line] opens with, lowercase, and where it is written; null where it opens with none. */
     private fun nameOn(line: String): Name? {
         var index = 0

@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNashville
 import com.pandulapeter.campfire.chordpro.chords.ChordProSargam
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
@@ -221,7 +222,11 @@ public object ChordProHighlighter {
         val gridMargins = if (gridStart != null) GridShapes.marginsOf(gridStart.value) else before.gridMargins.takeIf { scanned.environmentAfter == GRID }
         val index = scanned.index
         val line = scanned.raw
-        val directive = scanned.directive
+        // A directive written for some players is shown as those players read it, its selector a part of its name:
+        // read as written it is dropped, but marking it would call a whole song's capos and comments for one
+        // instrument mistakes. It says no field once, since nobody in particular reads it.
+        val conditionalBase = scanned.directive?.let { ChordProConditionals.conditionalBaseOf(it.name) }
+        val directive = scanned.directive?.let { written -> conditionalBase?.let { written.copy(name = it) } ?: written }
         when {
             scanned.isSourceComment -> tokens += Token(TokenType.COMMENT, lineStart, lineStart + line.length)
 
@@ -231,7 +236,7 @@ public object ChordProHighlighter {
                 val isInDelegate = scanned.isDelegatedAfter
                 val isUnreadable = !isInDelegate && directive.isUnreadable()
                 // A key that names none is still the song's key to the parser, so it is said once like any other.
-                val onceOnlyKind = if (isInDelegate) null else directive.onceOnlyKind()?.takeIf { !isUnreadable || it == KEY }
+                val onceOnlyKind = if (isInDelegate || conditionalBase != null) null else directive.onceOnlyKind()?.takeIf { !isUnreadable || it == KEY }
                 val isReadPast = onceOnlyKind != null &&
                     (onceOnlyKind in saidOnce || (onceOnlyKind == KEY && index >= bodyStart && hasHeaderKey))
                 if (onceOnlyKind == KEY && index < bodyStart) hasHeaderKey = true

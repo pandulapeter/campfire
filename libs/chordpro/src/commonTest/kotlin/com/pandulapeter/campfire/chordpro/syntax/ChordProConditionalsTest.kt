@@ -133,4 +133,15 @@ class ChordProConditionalsTest {
         assertFalse(ChordProConditionals.canTakeSelector("[C]Words"))
         assertEquals("{end_of_verse}", ChordProConditionals.withSelector("{end_of_verse}", "guitar"))
     }
+
+    @Test
+    fun `a condition is read as the directive it is written on`() {
+        assertEquals("comment", ChordProConditionals.conditionalBaseOf("comment-guitar"))
+        assertEquals("comment", ChordProConditionals.conditionalBaseOf("comment-guitar!"))
+        assertEquals("start_of_verse", ChordProConditionals.conditionalBaseOf("start_of_verse-guitar"))
+        assertNull(ChordProConditionals.conditionalBaseOf("comment"))
+        assertNull(ChordProConditionals.conditionalBaseOf("start_of_tab-guitar"))
+        assertNull(ChordProConditionals.conditionalBaseOf("define-guitar"))
+        assertNull(ChordProConditionals.conditionalBaseOf("start_of_pre-chorus"))
+    }
 }

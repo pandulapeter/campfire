@@ -564,7 +564,7 @@ class ChordProHighlighterTest {
             "{image: photo.jpg}",
             "{image: src=a.png id=logo}",
             "{image: id=logo scale=50%}",
-            "{image-piano: center}",
+            "{image-piano: photo.jpg}",
         ).forEach { line ->
             assertEquals(false, spans(line).any { it.first == TokenType.INVALID }, line)
         }
@@ -684,6 +684,41 @@ class ChordProHighlighterTest {
             assertNull(metadata.coverArt, line)
             assertEquals(emptyList(), metadata.links, line)
         }
+    }
+
+    @Test
+    fun `a directive for some players is highlighted as the directive it is written on`() {
+        mapOf(
+            "{comment-guitar: Intro [G] softly}" to "{comment: Intro [G] softly}",
+            "{comment-guitar!: Intro [G] softly}" to "{comment: Intro [G] softly}",
+            "{capo-ukulele: 2}" to "{capo: 2}",
+            "{capo-ukulele: second}" to "{capo: second}",
+            "{key-guitar: xyz}" to "{key: xyz}",
+            "{chordcolor-guitar: red}" to "{chordcolour: red}",
+            "{image-piano: center}" to "{image: center}",
+            "{start_of_verse-guitar: [Am] Intro}" to "{start_of_verse: [Am] Intro}",
+        ).forEach { (conditional, plain) ->
+            assertEquals(spans(plain).map { it.first }, spans(conditional).map { it.first }, conditional)
+        }
+        assertEquals(listOf(TokenType.INVALID to "{key-guitar: xyz}"), spans("{key-guitar: xyz}"))
+    }
+
+    @Test
+    fun `a directive for some players neither says a field once nor is read past`() {
+        assertEquals(
+            listOf(TokenType.DIRECTIVE_NAME, TokenType.DIRECTIVE_VALUE, TokenType.DIRECTIVE_NAME),
+            spans("{title: Song}\n{title-guitar: Other}").drop(3).map { it.first },
+        )
+        assertEquals(
+            listOf(TokenType.DIRECTIVE_NAME, TokenType.DIRECTIVE_VALUE, TokenType.DIRECTIVE_NAME),
+            spans("{title-guitar: Other}\n{title: Song}").drop(3).map { it.first },
+        )
+    }
+
+    @Test
+    fun `a directive for some players is highlighted incrementally as a whole reading finds it`() {
+        assertIncremental("{title: Song}\n{comment: [G] x}\n", "{title: Song}\n{comment-guitar: [G] x}\n")
+        assertIncremental("{title: Song}\n{comment-guitar: [G] x}\n", "{title: Song}\n{comment-guitar!: [G] x}\n")
     }
 
     /** Highlights [old], then [new] from it, and checks that the result is what a reading of [new] alone finds. */

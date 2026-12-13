@@ -33,6 +33,13 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `a directive or a section written for some players is no problem`() {
+        val text = "{title: Song}\n{capo-guitar: 5}\n{comment-ukulele: uke}\n{comment-guitar!: not guitar}\n" +
+            "{start_of_verse-guitar: Intro}\n[G]La\n{end_of_verse}\n" + grid("| G . . . |").replace("{start_of_grid}", "{start_of_grid-guitar}")
+        assertEquals(emptyList(), problems(text))
+    }
+
+    @Test
     fun `a track of an instrument Campfire does not play and a step it cannot read are marked where written`() {
         assertEquals(
             listOf(Kind.UNKNOWN_INSTRUMENT to "theremin", Kind.UNREADABLE_STEP to "q", Kind.UNREADABLE_STEP to "xx"),
