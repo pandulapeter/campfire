@@ -36,14 +36,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
-import com.pandulapeter.campfire.chordpro.model.displayTitle
-import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
-import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.chordProField.FoldToolbarWithKeyboard
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
@@ -75,6 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
+import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
 
@@ -130,9 +128,7 @@ internal fun LoadedSongEditor(
     val hasUnsavedChanges by editorSession.hasUnsavedEditorChanges.collectAsStateWithLifecycle()
     RevertOnRequest(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
     EditOnRequest(editorSession = editorSession, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
-    // A song with no file yet has no name to fall back on either.
-    val untitledTitle = if (destination.isNewSong) stringResource(Res.string.songs_new_song) else destination.fileName.removeSuffix(LibraryFiles.SONG_EXTENSION)
-    val editorSong = summary.toEditorSong(fileName = destination.fileName, untitledTitle = untitledTitle)
+    val editorSong = editorSongOf(summary, destination)
     val latestEditorSong by rememberUpdatedState(editorSong)
     val onOpenSongInfo = remember(dialogHost) { { dialogHost.showDialog(DialogType.SongInfo(song = latestEditorSong, target = SongEditTarget.EditorDraft(latestEditorSong.fileName))) } }
     FollowFileWhileUntouched(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
@@ -188,7 +184,7 @@ internal fun LoadedSongEditor(
             },
             title = {
                 EditorTitle(
-                    title = summary.metadata.displayTitle(untitledTitle),
+                    title = editorSong.title,
                     artist = summary.metadata.artist.orEmpty(),
                     coverArtUrl = summary.metadata.coverArt.takeIf { userPreferences?.isCoverArtEnabled == true },
                     isCompact = isTypingInShortWindow,
@@ -261,6 +257,7 @@ internal fun LoadedSongEditor(
         )
         EditorBanners(editorSession.wholePage, text, textFieldState, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
         val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown)
+        val tabPlayer = rememberTabReading(userPreferences)?.player
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
             EditorTextPane(
                 modifier = paneModifier,
@@ -274,6 +271,7 @@ internal fun LoadedSongEditor(
                 search = search,
                 focus = focus,
                 backing = backing?.takeIf { isBackingShown },
+                tabPlayer = tabPlayer,
             )
         }
         // The panes take what the bar and the toggle above them leave, not the whole window: a Column measures a child that

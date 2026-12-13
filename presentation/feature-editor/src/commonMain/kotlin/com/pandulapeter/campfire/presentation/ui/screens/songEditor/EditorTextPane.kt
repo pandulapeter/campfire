@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.keepsSelectionForSearch
@@ -45,6 +46,7 @@ internal fun EditorTextPane(
     search: EditorSearch,
     focus: EditorFocus,
     backing: EditorBacking?,
+    tabPlayer: TabPlayer?,
 ) {
     val playhead = backing?.let { rememberSongTextPlayhead(text, it.controller.backingPlayer, it.field::standardTextOf) }
     ChordProTextField(
@@ -61,7 +63,7 @@ internal fun EditorTextPane(
         horizontalScrollState = horizontalScrollState,
         contentPadding = contentPadding,
         searchHighlights = remember(search) { { search.highlights } },
-        problems = rememberFieldProblems(text),
+        problems = rememberFieldProblems(text, tabPlayer),
         searchSheetTop = remember(search) { { search.sheetTop } },
         selectionReveals = focus.selectionReveals,
         heard = remember(playhead, textFieldState) { { playhead?.highlightsIn(textFieldState.text) } },

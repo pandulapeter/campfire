@@ -1324,6 +1324,9 @@
     <string name="field_problem_shadowed_grid">Une grille plus haut porte déjà ce nom, les parties jouées dessus prennent donc celle-là. Renommez l’une des deux.</string>
     <string name="field_problem_unknown_style">Aucun style ne porte ce nom, c’est donc le style automatique qui joue à sa place.</string>
     <string name="field_problem_shadowed_style">Un style plus haut porte déjà ce nom, celui-ci ne joue donc jamais. Renommez-le.</string>
+    <string name="field_problem_unreadable_tab_bar">Les notes de cette mesure ne tombent sur aucune division régulière de la mesure, seuls ses accords sont donc joués.</string>
+    <string name="field_problem_unsettled_tab_tuning">Aucun instrument n’a autant de cordes, rien n’indique donc comment sonnent ces notes, qui restent muettes.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire ne lit pas cette reprise dans une tablature, elle est donc jouée comme une simple barre de mesure.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Chanson précédente</string>

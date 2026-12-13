@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 /**
- * Something of a ChordPro text that a reader of backing styles or grids passes over or plays otherwise than written, or
+ * Something of a ChordPro text that a reader of backing styles, grids, or tabs passes over or plays otherwise than written, or
  * that ChordPro rejects and Campfire reads as the writer meant it,
  * found by [ChordProProblems]: its [kind] and the [range] of the whole text it stands on (inclusive at both ends, as an
  * [IntRange] is), never empty.
@@ -137,5 +137,23 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          * style by: the style is never played by that name.
          */
         RESERVED_STYLE_LABEL,
+
+        /**
+         * A bar of a tab (its columns, on every staff line) whose notes fall on no even division of the bar
+         * (`tabs/`'s `TabBarLattice`): it plays no notes, only its length and its chords.
+         */
+        UNREADABLE_TAB_BAR,
+
+        /**
+         * A system of a tab (its first staff line) whose strings no instrument has as many of, so that nothing settles what
+         * its notes sound: none of them plays.
+         */
+        UNSETTLED_TAB_TUNING,
+
+        /**
+         * A repeat sign of a tab that is played as a plain bar line (the sign, on every staff line; a volta's number where
+         * it is written): a `|:` or `:|` without its pair in its system, or a volta, whose endings are all played in turn.
+         */
+        PLAIN_TAB_REPEAT,
     }
 }

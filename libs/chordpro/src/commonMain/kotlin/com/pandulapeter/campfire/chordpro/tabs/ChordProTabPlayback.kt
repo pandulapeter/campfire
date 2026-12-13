@@ -102,11 +102,13 @@ public object ChordProTabPlayback {
             var held: String? = null
             val written = mutableListOf<TabPlayedBar>()
             val heard = mutableListOf<TabPlayedBar>()
+            val plainRepeats = mutableListOf<TabPlace>()
             systems.forEachIndexed { index, system ->
                 val reading = TabSystemBars.read(lines, system, index, tabLines, resolutions, held)
                 held = reading.heldChord
                 written += reading.bars.map { it.bar }
-                val once = heardOnce(reading.bars)
+                plainRepeats += reading.voltas
+                val once = heardOnce(reading.bars, plainRepeats)
                 repeat(reading.count) { heard += once }
             }
             if (written.isEmpty()) return null
@@ -121,26 +123,35 @@ public object ChordProTabPlayback {
                 time = time,
                 writtenBars = written,
                 bars = heard.take(ChordProGridPlayback.MAX_BARS),
+                plainRepeats = plainRepeats.sortedWith(compareBy({ it.lines.first }, { it.columns.first })),
             )
         }
     }
 
     /**
      * A system's [bars] in the order heard once: a `:|` goes back to the last `|:` before it and repeats once; a sign
-     * without its pair is a bar line.
+     * without its pair is a bar line, added to [plainRepeats].
      */
-    private fun heardOnce(bars: List<TabSystemBars.Written>): List<TabPlayedBar> {
+    private fun heardOnce(bars: List<TabSystemBars.Written>, plainRepeats: MutableList<TabPlace>): List<TabPlayedBar> {
         val heard = mutableListOf<TabPlayedBar>()
         var repeatStart: Int? = null
         bars.forEachIndexed { index, written ->
-            if (written.opensRepeat) repeatStart = index
+            if (written.opensRepeat) {
+                repeatStart?.let { plainRepeats += bars[it].repeatOpening!! }
+                repeatStart = index
+            }
             heard += written.bar
             val start = repeatStart
-            if (written.closesRepeat && start != null) {
-                bars.subList(start, index + 1).forEach { heard += it.bar }
-                repeatStart = null
+            written.repeatClosing?.let { closing ->
+                if (start == null) {
+                    plainRepeats += closing
+                } else {
+                    bars.subList(start, index + 1).forEach { heard += it.bar }
+                    repeatStart = null
+                }
             }
         }
+        repeatStart?.let { plainRepeats += bars[it].repeatOpening!! }
         return heard
     }
 

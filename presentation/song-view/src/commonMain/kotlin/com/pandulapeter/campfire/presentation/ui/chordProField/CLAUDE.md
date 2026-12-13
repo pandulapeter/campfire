@@ -29,8 +29,8 @@ here so that every screen typing ChordPro shares it.
 
 - Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems` handed
   in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing lines
-  and grids only, never chords over lyrics; a style named is the text's own or a built-in's id), each a range and its
-  reason. Both are read after typing rests, off the main thread (`FieldProblems.readChordPro`,
+  and grids only, never chords over lyrics; a style named is the text's own or a built-in's id; tabs only in the
+  song editor, read for the reader's `TabPlayer`, never in the Backing draft), each a range and its reason. Both are read after typing rests, off the main thread (`FieldProblems.readChordPro`,
   `rememberChordProProblems`), and carried over to newer text by `problemsIn`.
 - **A style's name is underlined** (`STYLE_NAME`), in the value's colour: a style and a grid may share a name, and
   `{x_campfire_style: Riff}` names the first where `{x_campfire_over: Riff}` names the second.

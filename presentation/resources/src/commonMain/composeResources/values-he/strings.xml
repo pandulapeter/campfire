@@ -1367,6 +1367,9 @@
     <string name="field_problem_shadowed_grid">לרשת שמופיעה מעל כבר יש השם הזה, ולכן חלקים שמנוגנים עליה מקבלים אותה. שנו את שמה של אחת מהן.</string>
     <string name="field_problem_unknown_style">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
     <string name="field_problem_shadowed_style">לסגנון שמופיע מעל כבר יש את השם הזה, ולכן הסגנון הזה לעולם לא מתנגן. שנו את שמו.</string>
+    <string name="field_problem_unreadable_tab_bar">התווים של התיבה הזאת לא נופלים על חלוקה שווה של התיבה, ולכן מתנגנים רק האקורדים שלה.</string>
+    <string name="field_problem_unsettled_tab_tuning">לאף כלי אין כל כך הרבה מיתרים, ולכן שום דבר לא אומר איך התווים האלה נשמעים, והם נשארים שקטים.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire לא קורא את החזרה הזאת בטאב, ולכן היא מתנגנת כקו תיבה רגיל.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">השיר הקודם</string>

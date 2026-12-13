@@ -38,6 +38,9 @@
 - `{x_campfire_tab: play="true"}` and a style line inside a tab are read into every line of it
   (`ChordProLine.Tab.isPlayed`, `style`) wherever they stand in it, never into the metadata; one outside a tab, or in a
   tab holding no line, says nothing. Without `play`, a tab is a demonstration, played only from its chip.
+- `PlayableTab.plainRepeats` says where a repeat sign is read as a plain bar line (an unpaired `|:` or `:|`, a volta's
+  number such as `1.` over the staff), for the editor's problems; `TabEnvironmentSpan` finds a tab's lines in the text
+  by the parser's count, for its writers and problems.
 - A bar and a moment are named by the source columns as written and the staff lines' indices among the environment's
   lines (blank ones not counted), which the drawing's moves and wraps keep in order.
 - **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, of a selector group only the one

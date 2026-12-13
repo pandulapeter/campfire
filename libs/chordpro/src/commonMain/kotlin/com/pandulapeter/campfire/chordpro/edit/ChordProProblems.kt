@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.SungProblems
 import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
@@ -27,6 +29,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TIME
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
@@ -40,7 +43,7 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
  * Both readers are total and stay so; this only says where they gave in. It reads the text in one walk, linear in its
  * length, so a caller may run it per version of a text being typed (off the main thread, as it reads the whole text);
  * a text naming `{x_campfire_over}` or hiding a grid is parsed once more, for the sections whose chords match nothing
- * and the grids their names find. Names that find nothing, and names given twice, are problems wherever a line names a
+ * and the grids their names find, and so is one holding a tab, for the bars its reader cannot play ([TabProblems]). Names that find nothing, and names given twice, are problems wherever a line names a
  * grid to sing over or a style to play ([StyleReferenceProblems]).
  * Lines are read as written, so a backing line continued with a backslash over several lines is not checked.
  */
@@ -49,9 +52,10 @@ public object ChordProProblems {
     /**
      * The problems of [text], in the order of their ranges' starts. [knownStyles] are the styles a line may name that
      * the text does not define, as a `{x_campfire_style}` line stores them (the app's built-in ids): naming any other
-     * is a problem.
+     * is a problem. [tabPlayer] is who reads the tabs ([ChordProTabPlayback.tabsOf], for the standard tuning of an unnamed
+     * staff); its tabs are not checked where it is null ([TabProblems]).
      */
-    public fun of(text: String, knownStyles: Set<String> = emptySet()): List<ChordProProblem> {
+    public fun of(text: String, knownStyles: Set<String> = emptySet(), tabPlayer: TabPlayer? = null): List<ChordProProblem> {
         val problems = mutableListOf<ChordProProblem>()
         val directives = mutableListOf<Triple<String, String, Int>>()
         var grids = 0
@@ -104,6 +108,9 @@ public object ChordProProblems {
         grid?.end()
         backing.end()
         StyleReferenceProblems.addTo(problems, directives, knownStyles)
+        if (tabPlayer != null && (ChordProVocabulary.mayHold(text, TAB) || ChordProVocabulary.mayHold(text, SHORT_TAB_START))) {
+            TabProblems.addTo(problems, text, lineStarts, tabPlayer)
+        }
         return problems.sortedBy { it.range.first }
     }
 
@@ -175,5 +182,6 @@ public object ChordProProblems {
     }
 
     private const val CHORUS = "chorus"
+    private const val SHORT_TAB_START = "sot"
     private const val DEFAULT_BEATS = 4
 }

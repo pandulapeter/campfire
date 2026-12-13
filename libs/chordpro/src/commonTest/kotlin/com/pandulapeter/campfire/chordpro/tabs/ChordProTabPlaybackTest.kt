@@ -175,7 +175,7 @@ class ChordProTabPlaybackTest {
 
     private fun tabsOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), PLAYER)
 
-    private companion object {
+    internal companion object {
         val GUITAR = TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64))
         val BASS = TabTuning("bass", listOf(28, 33, 38, 43))
         val UKULELE = TabTuning("ukulele", listOf(67, 60, 64, 69))

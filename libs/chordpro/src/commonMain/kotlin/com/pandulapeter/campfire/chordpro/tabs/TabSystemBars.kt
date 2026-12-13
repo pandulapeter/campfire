@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.tabs
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridPlayback
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
+import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 
 /**
  * The bars of one system of a tab as written, for [ChordProTabPlayback]: the spans between the columns every staff line
@@ -20,11 +21,16 @@ import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
  */
 internal object TabSystemBars {
 
-    /** A bar as written, and whether a `|:` opens it or a `:|` closes it. */
-    class Written(val bar: TabPlayedBar, val opensRepeat: Boolean, val closesRepeat: Boolean)
+    /** A bar as written, and where a `|:` opening it or a `:|` closing it stands, null where none does. */
+    class Written(val bar: TabPlayedBar, val repeatOpening: TabPlace?, val repeatClosing: TabPlace?) {
+        val opensRepeat get() = repeatOpening != null
+    }
 
-    /** A system's bars, the times a trailing count (`x3`) plays it, and the chord held after its last bar. */
-    class Reading(val bars: List<Written>, val count: Int, val heldChord: String?)
+    /**
+     * A system's bars, the times a trailing count (`x3`) plays it, the chord held after its last bar, and the volta
+     * marks written over its staff (`1.`, `[2.`), which are not played.
+     */
+    class Reading(val bars: List<Written>, val count: Int, val heldChord: String?, val voltas: List<TabPlace>)
 
     /**
      * The bars of [system], the [index]th of the tab, of [lines] (the tab's lines gathered, a system break between runs an
@@ -103,11 +109,23 @@ internal object TabSystemBars {
                     tuning = system.tuning,
                     isReadable = lattice != null || isEmptyAndUnplaced,
                 ),
-                opensRepeat = span.opens,
-                closesRepeat = span.closes,
+                repeatOpening = if (span.opens) TabPlace(staffLines, span.first - 2..span.first - 1) else null,
+                repeatClosing = if (span.closes) TabPlace(staffLines, span.last + 1..span.last + 2) else null,
             )
         }
-        return Reading(written, count, held)
+        return Reading(written, count, held, voltasOf(lines, system, tabLines))
+    }
+
+    /** The volta marks on the lines over the staff of [system], where they stand: a word such as `1.`, `1.2.`, `[2.`, `|1.`. */
+    private fun voltasOf(lines: List<String>, system: ChordProTabRetuner.StaffSystem, tabLines: List<Int>) =
+        system.range.filter { it < system.staff.first() }.flatMap { index ->
+            ChordProTokens.words(lines[index]).filter { isVolta(it.value) }.map { TabPlace(tabLines[index]..tabLines[index], it.range) }
+        }
+
+    /** Whether [word] is an ending's number: digits each followed by a dot or comma, the last by a dot, perhaps opened. */
+    private fun isVolta(word: String): Boolean {
+        val body = word.removePrefix("|").removePrefix("[").removeSuffix("]").trimEnd('_', '-')
+        return body.length >= 2 && body.last() == '.' && body.chunked(2).all { it.length == 2 && it[0] in '1'..'9' && (it[1] == '.' || it[1] == ',') }
     }
 
     /**

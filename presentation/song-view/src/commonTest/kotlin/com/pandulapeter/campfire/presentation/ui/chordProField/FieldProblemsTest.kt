@@ -37,7 +37,7 @@ class FieldProblemsTest {
     @Test
     fun `a grid read for problems names each by its kind and merges with the notation’s in the order of the text`() = runTest {
         val text = "{start_of_grid}\n|: G . :|\n| Q . |\n{end_of_grid}\n" + SONG
-        val chordPro = FieldProblems.readChordPro(text)
+        val chordPro = FieldProblems.readChordPro(text, tabPlayer = null)
         val notation = problemsOf(text, AbcMessage("Bad", line = 2, column = 11))
         val merged = (notation + chordPro).problemsIn(text).map { text.substring(it.range) to it.reason }
         assertEquals(

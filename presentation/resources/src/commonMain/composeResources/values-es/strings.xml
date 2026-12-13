@@ -1320,6 +1320,9 @@
     <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya tiene este nombre, así que las partes que se tocan sobre él usan esa. Cámbiale el nombre a una de las dos.</string>
     <string name="field_problem_unknown_style">Ningún estilo tiene este nombre, así que en su lugar suena el automático.</string>
     <string name="field_problem_shadowed_style">Un estilo de más arriba ya tiene este nombre, así que este nunca suena. Cámbiale el nombre.</string>
+    <string name="field_problem_unreadable_tab_bar">Las notas de este compás no caen en ninguna división regular del compás, así que solo suenan sus acordes.</string>
+    <string name="field_problem_unsettled_tab_tuning">Ningún instrumento tiene tantas cuerdas, así que nada indica cómo suenan estas notas y quedan en silencio.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire no lee esta repetición en una tablatura, así que suena como una simple barra de compás.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canción anterior</string>

@@ -1321,6 +1321,9 @@
     <string name="field_problem_shadowed_grid">Uma grade mais acima já tem este nome, por isso as partes tocadas sobre ele usam essa. Renomeie uma delas.</string>
     <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>
     <string name="field_problem_shadowed_style">Um estilo mais acima já tem este nome, por isso este nunca toca. Mude-lhe o nome.</string>
+    <string name="field_problem_unreadable_tab_bar">As notas deste compasso não caem em nenhuma divisão regular do compasso, por isso só soam os seus acordes.</string>
+    <string name="field_problem_unsettled_tab_tuning">Nenhum instrumento tem tantas cordas, por isso nada diz como soam estas notas, e elas ficam em silêncio.</string>
+    <string name="field_problem_plain_tab_repeat">O Campfire não lê esta repetição numa tablatura, por isso ela soa como uma simples barra de compasso.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Música anterior</string>

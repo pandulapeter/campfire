@@ -26,6 +26,6 @@ import androidx.compose.runtime.setValue
 @Composable
 fun rememberChordProProblems(settledText: String): () -> FieldProblems? {
     var problems by remember { mutableStateOf<FieldProblems?>(null) }
-    LaunchedEffect(settledText) { problems = FieldProblems.readChordPro(settledText) }
+    LaunchedEffect(settledText) { problems = FieldProblems.readChordPro(settledText, tabPlayer = null) }
     return remember { { problems } }
 }

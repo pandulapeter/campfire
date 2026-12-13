@@ -29,6 +29,8 @@ import com.pandulapeter.campfire.chordpro.model.TabTuning
  * @property writtenBars Every bar once, in the order written: what the editor marks an unreadable bar by.
  * @property bars The bars in the order they are heard: a system followed by `x3` three times, a `|:` … `:|` pair inside
  *   a system twice, at most a grid's most heard bars. Never empty.
+ * @property plainRepeats The repeat signs read as plain bar lines, where they stand: a `|:` or `:|` without its pair in
+ *   its system, and a volta's number over a staff (`1.`, `2.`), whose endings are all played in turn.
  */
 public data class PlayableTab(
     val environment: Int,
@@ -41,6 +43,7 @@ public data class PlayableTab(
     val time: String?,
     val writtenBars: List<TabPlayedBar>,
     val bars: List<TabPlayedBar>,
+    val plainRepeats: List<TabPlace> = emptyList(),
 ) {
 
     /**

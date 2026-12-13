@@ -1319,6 +1319,9 @@
     <string name="field_problem_shadowed_grid">Egy fentebbi rácsnak már ez a neve, ezért a rajta játszott részek azt kapják. Nevezd át az egyiket.</string>
     <string name="field_problem_unknown_style">Nincs ilyen nevű stílus, ezért helyette az automatikus szól.</string>
     <string name="field_problem_shadowed_style">Egy fentebbi stílusnak már ez a neve, ezért ez soha nem szól. Nevezd át.</string>
+    <string name="field_problem_unreadable_tab_bar">Ennek az ütemnek a hangjai nem esnek az ütem egyenletes felosztására, ezért csak az akkordjai szólnak.</string>
+    <string name="field_problem_unsettled_tab_tuning">Egyik hangszernek sincs ennyi húrja, így semmi sem mondja meg, hogyan szólnak ezek a hangok, ezért némák maradnak.</string>
+    <string name="field_problem_plain_tab_repeat">A Campfire nem olvassa ezt az ismétlést a tabban, ezért sima ütemvonalként szól.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Előző dal</string>

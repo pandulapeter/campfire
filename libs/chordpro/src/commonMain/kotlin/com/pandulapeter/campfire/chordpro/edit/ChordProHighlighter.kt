@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.KEY
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEXT_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TRANSPOSE
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
@@ -234,7 +235,8 @@ public object ChordProHighlighter {
                 // A directive that opens or closes an environment is read by the environment it leaves open, which
                 // is how a `{start_of_abc: …}` line is left alone like the notation after it.
                 val isInDelegate = scanned.isDelegatedAfter
-                val isUnreadable = !isInDelegate && directive.isUnreadable()
+                // A tab's play line says something only inside a tab, where the parser reads it into the tab's lines.
+                val isUnreadable = !isInDelegate && (directive.isUnreadable() || (directive.name == TAB_PLAY && scanned.environment != TAB))
                 // A key that names none is still the song's key to the parser, so it is said once like any other.
                 val onceOnlyKind = if (isInDelegate || conditionalBase != null) null else directive.onceOnlyKind()?.takeIf { !isUnreadable || it == KEY }
                 val isReadPast = onceOnlyKind != null &&

@@ -1360,6 +1360,9 @@
     <string name="field_problem_shadowed_grid">Siatka powyżej ma już tę nazwę, więc części grane na niej dostają tamtą. Zmień nazwę jednej z nich.</string>
     <string name="field_problem_unknown_style">Żaden styl nie ma tej nazwy, więc zamiast niego gra automatyczny.</string>
     <string name="field_problem_shadowed_style">Styl powyżej ma już tę nazwę, więc ten nigdy nie gra. Zmień jego nazwę.</string>
+    <string name="field_problem_unreadable_tab_bar">Nuty tego taktu nie wypadają na żaden równy podział taktu, więc brzmią tylko jego akordy.</string>
+    <string name="field_problem_unsettled_tab_tuning">Żaden instrument nie ma tylu strun, więc nic nie mówi, jak brzmią te nuty, i pozostają ciche.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire nie odczytuje tego powtórzenia w tabulaturze, więc gra je jak zwykłą kreskę taktową.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Poprzednia piosenka</string>

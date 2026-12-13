@@ -351,6 +351,17 @@ class ChordProHighlighterTest {
     }
 
     @Test
+    fun `a tab’s play line is a directive inside a tab and marked anywhere else`() {
+        val line = "{x_campfire_tab: play=\"true\"}"
+        assertEquals(
+            listOf(TokenType.DIRECTIVE_NAME to "{x_campfire_tab:", TokenType.DIRECTIVE_VALUE to " play=\"true\"", TokenType.DIRECTIVE_NAME to "}"),
+            spans("{start_of_tab}\n$line\ne|-0-|\n{end_of_tab}").drop(1).take(3),
+        )
+        assertEquals(listOf(TokenType.INVALID to line), spans(line))
+        assertEquals(listOf(TokenType.INVALID to line), spans("{start_of_verse}\n$line\n{end_of_verse}").filter { it.first == TokenType.INVALID })
+    }
+
+    @Test
     fun `the name of a section or a grid is never a style’s`() {
         listOf(
             "{x_campfire_over: Riff}",

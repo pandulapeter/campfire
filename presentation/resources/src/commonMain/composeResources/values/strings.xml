@@ -1329,6 +1329,9 @@
     <string name="field_problem_shadowed_grid">A grid above already has this name, so parts played over it get that one. Rename one of them.</string>
     <string name="field_problem_unknown_style">No style has this name, so the automatic one plays in its place.</string>
     <string name="field_problem_shadowed_style">A style above already has this name, so this one never plays. Rename it.</string>
+    <string name="field_problem_unreadable_tab_bar">The notes of this bar fall on no even division of the bar, so it plays only its chords.</string>
+    <string name="field_problem_unsettled_tab_tuning">No instrument has this many strings, so nothing says what these notes sound, and they stay silent.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire doesn’t read this repeat in a tab, so it plays as a plain bar line.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Previous song</string>

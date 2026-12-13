@@ -34,7 +34,7 @@ internal class TabEnvironmentReading {
 
     /** An `{x_campfire_tab}` saying [value] inside the open environment. */
     fun readPlay(value: String?) {
-        if (value != null && ChordProKeyValues.read(value, TAB_PLAY_KEY)[TAB_PLAY_KEY].equals(TRUE, ignoreCase = true)) isOpenPlayed = true
+        if (isPlay(value)) isOpenPlayed = true
     }
 
     /** An `{x_campfire_style}` naming [name] (as written) inside the open environment: the first naming something counts. */
@@ -60,7 +60,12 @@ internal class TabEnvironmentReading {
         )
     }
 
-    private companion object {
+    companion object {
+
+        /** The value of `play` that plays a tab at its place, written by every writer. */
         const val TRUE = "true"
+
+        /** Whether an `{x_campfire_tab}` saying [value] plays its tab at its place: its `play`, or its whole value, is [TRUE]. */
+        fun isPlay(value: String?) = value != null && ChordProKeyValues.read(value, TAB_PLAY_KEY)[TAB_PLAY_KEY].equals(TRUE, ignoreCase = true)
     }
 }

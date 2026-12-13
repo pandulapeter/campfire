@@ -1366,6 +1366,9 @@
     <string name="field_problem_shadowed_grid">Tento názov už má mriežka vyššie, a tak časti, ktoré sa na neho hrajú, dostanú tú. Jednu z nich premenujte.</string>
     <string name="field_problem_unknown_style">Žiadny štýl nemá tento názov, a tak namiesto neho hrá automatický.</string>
     <string name="field_problem_shadowed_style">Tento názov už má štýl vyššie, a tak tento nikdy nehrá. Premenujte ho.</string>
+    <string name="field_problem_unreadable_tab_bar">Noty tohto taktu nepadajú na žiadne rovnomerné delenie taktu, takže znejú len jeho akordy.</string>
+    <string name="field_problem_unsettled_tab_tuning">Žiadny nástroj nemá toľko strún, takže nič nehovorí, ako tieto noty znejú, a zostávajú tiché.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire toto opakovanie v tabulatúre nečíta, takže sa hrá ako obyčajná taktová čiara.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Predchádzajúca pieseň</string>

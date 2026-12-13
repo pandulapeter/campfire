@@ -1320,6 +1320,9 @@
     <string name="field_problem_shadowed_grid">Een raster hierboven heeft al deze naam, dus delen die erover gespeeld worden krijgen dat raster. Geef een van beide een andere naam.</string>
     <string name="field_problem_unknown_style">Geen enkele stijl heeft deze naam, dus in plaats daarvan speelt de automatische.</string>
     <string name="field_problem_shadowed_style">Een stijl hierboven heeft deze naam al, dus deze stijl speelt nooit. Geef hem een andere naam.</string>
+    <string name="field_problem_unreadable_tab_bar">De noten van deze maat vallen op geen gelijkmatige verdeling van de maat, dus klinken alleen de akkoorden.</string>
+    <string name="field_problem_unsettled_tab_tuning">Geen instrument heeft zoveel snaren, dus niets zegt hoe deze noten klinken, en ze blijven stil.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire leest deze herhaling in een tabulatuur niet, dus klinkt ze als een gewone maatstreep.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorig nummer</string>

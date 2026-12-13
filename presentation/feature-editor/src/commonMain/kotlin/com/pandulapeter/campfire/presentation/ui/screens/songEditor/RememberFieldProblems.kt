@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.abc.api.AbcMessage
 import com.pandulapeter.campfire.abc.api.AbcRenderer
 import com.pandulapeter.campfire.abc.api.AbcRendering
 import com.pandulapeter.campfire.chordpro.edit.ChordProAbcTunes
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblems
 import com.pandulapeter.campfire.presentation.ui.notation.LocalAbcRenderer
 import kotlinx.coroutines.delay
@@ -38,14 +39,14 @@ import kotlinx.coroutines.flow.collectLatest
  * not in a pane, which is composed afresh whenever Text and Visual change places.
  */
 @Composable
-internal fun rememberFieldProblems(text: State<String>): () -> FieldProblems? {
+internal fun rememberFieldProblems(text: State<String>, tabPlayer: TabPlayer?): () -> FieldProblems? {
     val renderer = LocalAbcRenderer.current
     var problems by remember { mutableStateOf<FieldProblems?>(null) }
-    LaunchedEffect(renderer, text) {
+    LaunchedEffect(renderer, text, tabPlayer) {
         val messagesByTune = LinkedHashMap<String, List<AbcMessage>>()
         snapshotFlow { text.value }.collectLatest { current ->
             delay(CHECK_DELAY_MILLIS)
-            val chordPro = FieldProblems.readChordPro(current)
+            val chordPro = FieldProblems.readChordPro(current, tabPlayer)
             if (renderer == null) {
                 problems = chordPro
                 return@collectLatest

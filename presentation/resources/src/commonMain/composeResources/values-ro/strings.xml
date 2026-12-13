@@ -1369,6 +1369,9 @@
     <string name="field_problem_shadowed_grid">O grilă de mai sus are deja acest nume, așa că părțile acompaniate de el primesc aceea. Redenumește una dintre ele.</string>
     <string name="field_problem_unknown_style">Niciun stil nu are acest nume, așa că în locul lui cântă cel automat.</string>
     <string name="field_problem_shadowed_style">Un stil de mai sus are deja acest nume, așa că acesta nu se cântă niciodată. Redenumește-l.</string>
+    <string name="field_problem_unreadable_tab_bar">Notele acestei măsuri nu cad pe nicio împărțire egală a măsurii, așa că se cântă doar acordurile ei.</string>
+    <string name="field_problem_unsettled_tab_tuning">Niciun instrument nu are atâtea corzi, așa că nimic nu spune cum sună aceste note, iar ele rămân mute.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire nu citește această repetiție într-o tabulatură, așa că se cântă ca o simplă bară de măsură.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Cântecul anterior</string>

@@ -1320,6 +1320,9 @@
     <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω έχει ήδη αυτό το όνομα, οπότε τα μέρη που παίζονται πάνω του παίρνουν εκείνο. Μετονομάστε ένα από τα δύο.</string>
     <string name="field_problem_unknown_style">Κανένα στιλ δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει το αυτόματο.</string>
     <string name="field_problem_shadowed_style">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονομάστε το.</string>
+    <string name="field_problem_unreadable_tab_bar">Οι νότες αυτού του μέτρου δεν πέφτουν σε καμία ισόποση διαίρεση του μέτρου, οπότε ακούγονται μόνο οι συγχορδίες του.</string>
+    <string name="field_problem_unsettled_tab_tuning">Κανένα όργανο δεν έχει τόσες χορδές, οπότε τίποτα δεν λέει πώς ακούγονται αυτές οι νότες, και μένουν σιωπηλές.</string>
+    <string name="field_problem_plain_tab_repeat">Το Campfire δεν διαβάζει αυτή την επανάληψη σε ταμπλατούρα, οπότε παίζεται σαν απλή διαστολή.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>

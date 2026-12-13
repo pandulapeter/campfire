@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_line_outsi
 import com.pandulapeter.campfire.presentation.resources.field_problem_meter_not_filled
 import com.pandulapeter.campfire.presentation.resources.field_problem_needs_newer_version
 import com.pandulapeter.campfire.presentation.resources.field_problem_notation
+import com.pandulapeter.campfire.presentation.resources.field_problem_plain_tab_repeat
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_left_open
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_without_start
 import com.pandulapeter.campfire.presentation.resources.field_problem_reserved_grid_label
@@ -37,7 +38,9 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_in
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_cell
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_meter
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_step
+import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_tab_bar
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_track
+import com.pandulapeter.campfire.presentation.resources.field_problem_unsettled_tab_tuning
 
 /** Why a stretch of the field is drawn in the error colour, worded for a musician; the notation engine's in its own words. */
 @Composable
@@ -68,6 +71,9 @@ internal fun FieldProblem.Reason.text() = when (this) {
             ChordProProblem.Kind.SHADOWED_GRID -> Res.string.field_problem_shadowed_grid
             ChordProProblem.Kind.UNKNOWN_STYLE -> Res.string.field_problem_unknown_style
             ChordProProblem.Kind.SHADOWED_STYLE -> Res.string.field_problem_shadowed_style
+            ChordProProblem.Kind.UNREADABLE_TAB_BAR -> Res.string.field_problem_unreadable_tab_bar
+            ChordProProblem.Kind.UNSETTLED_TAB_TUNING -> Res.string.field_problem_unsettled_tab_tuning
+            ChordProProblem.Kind.PLAIN_TAB_REPEAT -> Res.string.field_problem_plain_tab_repeat
         },
     )
 }

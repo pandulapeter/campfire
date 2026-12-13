@@ -1320,6 +1320,9 @@
     <string name="field_problem_shadowed_grid">Ein Raster weiter oben hat bereits diesen Namen, daher bekommen Teile, die darüber gespielt werden, jenes. Benenne eines der beiden um.</string>
     <string name="field_problem_unknown_style">Kein Stil hat diesen Namen, daher spielt an seiner Stelle der automatische.</string>
     <string name="field_problem_shadowed_style">Ein Stil weiter oben hat bereits diesen Namen, daher spielt dieser nie. Benenne ihn um.</string>
+    <string name="field_problem_unreadable_tab_bar">Die Noten dieses Takts fallen auf keine gleichmäßige Teilung des Takts, daher erklingen nur seine Akkorde.</string>
+    <string name="field_problem_unsettled_tab_tuning">Kein Instrument hat so viele Saiten, also sagt nichts, wie diese Noten klingen, und sie bleiben stumm.</string>
+    <string name="field_problem_plain_tab_repeat">Campfire liest diese Wiederholung in einer Tabulatur nicht, daher wird sie wie ein einfacher Taktstrich gespielt.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorheriger Song</string>
