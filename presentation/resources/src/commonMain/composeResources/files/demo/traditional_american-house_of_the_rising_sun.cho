@@ -11,22 +11,23 @@
 {meta: link https://www.youtube.com/results?search_query=house+of+the+rising+sun YouTube}
 {meta: link https://en.wikipedia.org/wiki/The_House_of_the_Rising_Sun Wikipedia}
 {x_campfire_style: Rising Sun}
-
 # The backing band's styles: the intro is picked alone, the verses play Rising Sun, the song's own, and the solo brings in the organ and the drums.
+
 {x_campfire_start_of_style: label="Rising Sun intro" time="6/8"}
-{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_track: guitar: R 3 5 8 5 3}
 {x_campfire_end_of_style}
 
 {x_campfire_start_of_style: label="Rising Sun" time="6/8"}
-{x_campfire_track: guitar: R 5 8 3 8 5}
-{x_campfire_track: bass:   R - - 5 - -}
-{x_campfire_track: kick:   x . . . . .}
+{x_campfire_track: guitar: R 3 5 8 5 3}
+{x_campfire_track: bass:   R - - - - 3}
+{x_campfire_track: kick:   x . . . . x}
 {x_campfire_track: rim:    . . . x . .}
+{x_campfire_track: pad:    x - - - - .}
 {x_campfire_end_of_style}
 
 {x_campfire_start_of_style: label="Rising Sun organ" time="6/8"}
 {x_campfire_track: organ:  ~}
-{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_track: guitar: R 3 5 8 5 3}
 {x_campfire_track: bass:   R - - 5 - 3}
 {x_campfire_track: kick:   x . . . . x}
 {x_campfire_track: snare:  . . . X . .}

@@ -15,15 +15,16 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
 
 /**
- * This plan with the upload of every document the app planted and nobody has touched since, which the index ([knownKeys])
- * has never seen, turned into its deletion here, where the folder already holds a document: a library in use has its own
- * say about the demo (its owner may have deleted it long ago), and uploading it would undo that on every device. Into an
- * empty folder it goes up like any other file, and one edited here is the user's and goes up anywhere, taking the untouched
- * ones with it. One a document of the user's own here names ([namedByUnplanted]: Campfire's setlist naming a demo song) goes
- * up as well, or that document would name a file that exists nowhere; null from it, a document it could not read, keeps
- * them all. The deletion is decided again under the lock against the planted bytes
- * ([SyncOperation.DeleteLocal.plantedHash]), so an edit made meanwhile goes up instead, and the deletion guard does not
- * count it, since nothing anybody wrote goes with it.
+ * This plan with the upload of every document the app planted and nobody has touched since turned into its deletion here,
+ * on a device joining a folder that already holds a document: a library in use has its own say about the demo (its owner
+ * may have deleted it long ago), and uploading it would undo that on every device. A device joining is one whose index
+ * ([knownKeys]) is still empty; on one that has synced with the folder, a demo file the index does not know is one the
+ * user asked back after deleting it, and goes up like any file they add. Into an empty folder it goes up like any other
+ * file, and one edited here is the user's and goes up anywhere, taking the untouched ones with it. One a document of the
+ * user's own here names ([namedByUnplanted]: Campfire's setlist naming a demo song) goes up as well, or that document
+ * would name a file that exists nowhere; null from it, a document it could not read, keeps them all. The deletion is
+ * decided again under the lock against the planted bytes ([SyncOperation.DeleteLocal.plantedHash]), so an edit made
+ * meanwhile goes up instead, and the deletion guard does not count it, since nothing anybody wrote goes with it.
  */
 internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
     local: List<LocalFileState>,
@@ -32,10 +33,10 @@ internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
     plantedContentHash: suspend (SyncKey) -> String?,
     namedByUnplanted: suspend (planted: Set<SyncKey>) -> Set<SyncKey>?,
 ): List<SyncOperation> {
-    if (remote.none { it.key.kind.isDocument }) return this
+    if (knownKeys.isNotEmpty() || remote.none { it.key.kind.isDocument }) return this
     val localHashes = local.associate { it.key to it.hash }
     val planted = filter { operation ->
-        operation is SyncOperation.Upload && operation.expectedRevision == null && operation.key.kind.isDocument && operation.key !in knownKeys
+        operation is SyncOperation.Upload && operation.expectedRevision == null && operation.key.kind.isDocument
     }.mapNotNull { operation -> plantedContentHash(operation.key)?.let { operation.key to it } }.toMap()
     // The planted documents name each other (Campfire's demo setlist its songs): one edited here goes up, so they all do,
     // or it would name documents that exist nowhere.
