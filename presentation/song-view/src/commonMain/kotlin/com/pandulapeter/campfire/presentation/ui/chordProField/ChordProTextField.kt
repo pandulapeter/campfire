@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -216,7 +217,7 @@ fun ChordProTextField(
             // Autocorrect and automatic capitalization fight with a format whose words are "[Am]" and "{start_of_verse}".
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             lineLimits = TextFieldLineLimits.MultiLine(),
-            inputTransformation = PastedTextFormatting,
+            inputTransformation = FieldInput,
             outputTransformation = outputTransformation,
             onTextLayout = { getResult -> textLayout.getResult = getResult },
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -238,6 +239,9 @@ fun ChordProTextField(
         )
     }
 }
+
+/** What the user puts into the field: a typed bracket paired, a pasted chord sheet formatted. */
+private val FieldInput = BracketPairing.then(PastedTextFormatting)
 
 /**
  * The field's letters: the theme's body text in the monospaced font, the song's direction for every line. The landscape

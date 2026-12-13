@@ -44,6 +44,13 @@ here so that every screen typing ChordPro shares it.
   every step. It is read only while drawing, so a step redraws the field alone; no colour of the letters changes and a
   screen reader hears nothing of it.
 
+## Typing brackets
+
+- **A typed `[` or `{` gets its closer** after the caret (`BracketPairing`, tested), one undo step with it, only where a
+  space, a line's end, or a closer follows: before or inside a word, where a chord goes, the closer would land wrong.
+  Typed over a one-line selection it wraps it; a closer typed before the same closer steps over it; a backspace between
+  an empty pair takes both. Narrowed at the caret, since the web reports a typed character as the whole text replaced.
+
 ## Pasting a chord sheet
 
 - An edit bringing two non-blank lines or more (a one-line paste looks like a keyboard's committed word) has its chords
