@@ -17,6 +17,22 @@
 {meta: language en}
 {meta: link https://en.wikipedia.org/wiki/Home_on_the_Range Wikipedia}
 {meta: link https://www.youtube.com/results?search_query=home+on+the+range YouTube}
+{x_campfire_style: Prairie waltz}
+
+# The backing band's styles: the verses play Prairie waltz, the song's own, and the chorus the fuller Prairie singalong.
+{x_campfire_start_of_style: label="Prairie waltz" time="3/4"}
+{x_campfire_track: guitar: X . x u x u}
+{x_campfire_track: bass:   R - - - - - | 5 - - - - -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Prairie singalong" time="3/4"}
+{x_campfire_track: organ:  ~}
+{x_campfire_track: guitar: X . x u x u}
+{x_campfire_track: bass:   R - - - - - | 5 - - - 3 -}
+{x_campfire_track: kick:   x . . . . .}
+{x_campfire_track: shaker: x x x x x x}
+{x_campfire_fill: kick:    x . . . x x}
+{x_campfire_end_of_style}
 
 {comment_italic: Written as a poem in Kansas and set to music soon after, it was sung around cattle drive campfires long before anyone knew who wrote it.}
 
@@ -36,7 +52,26 @@ w:Home, home on the range, _ where the deer and the an-te-lope play, _ Where
 w:sel-dom is heard a dis-cour-ag-ing word, and the skies are not cloud-y all day. _
 {end_of_abc}
 
+# The chords the backing plays under the verses and the chorus, hidden from the song: each verse names its grid, the chorus finds its own by its name.
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| G   | G7 | C  | Cm |
+| G/B | Em | A7 | D7 |
+| G   | G7 | C  | Cm |
+| G   | D7 | G  | G  |
+{end_of_grid}
+
+{start_of_grid: Chorus}
+{x_campfire_style: Prairie singalong}
+{x_campfire_hidden}
+| D7  | G  | C  | C  |
+| G/B | Em | A7 | D7 |
+| G   | G7 | C  | Cm |
+| G   | D7 | G  | G  |
+{end_of_grid}
+
 {start_of_verse: Verse 1}
+{x_campfire_over: Verse}
 Oh, [G]give me a [G7]home where the [C]buffalo [Cm]roam
 Where the [G/B]deer and the [Em]antelope [A7]play [D7]
 Where [G]seldom is [G7]heard a dis[C]couraging [Cm]word
@@ -51,6 +86,7 @@ And the [G]skies are not [D7]cloudy all [G]day
 {end_of_chorus}
 
 {start_of_verse: Verse 2}
+{x_campfire_over: Verse}
 How [G]often at [G7]night when the [C]heavens are [Cm]bright
 With the [G/B]light from the [Em]glittering [A7]stars [D7]
 Have I [G]stood here a[G7]mazed and [C]asked as I [Cm]gazed
@@ -60,6 +96,7 @@ If their [G]glory ex[D7]ceeds that of [G]ours
 {chorus}
 
 {start_of_verse: Verse 3}
+{x_campfire_over: Verse}
 Where the [G]air is so [G7]pure and the [C]zephyrs so [Cm]free
 And the [G/B]breezes so [Em]balmy and [A7]light [D7]
 That I [G]would not ex[G7]change my [C]home on the [Cm]range
