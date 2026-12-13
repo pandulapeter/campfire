@@ -32,6 +32,10 @@ import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
+import com.pandulapeter.campfire.presentation.resources.print_as_played
+import com.pandulapeter.campfire.presentation.resources.print_as_written
+import com.pandulapeter.campfire.presentation.resources.print_as_written_description
+import com.pandulapeter.campfire.presentation.resources.print_format_chordpro
 import com.pandulapeter.campfire.presentation.resources.print_format_pdf
 import com.pandulapeter.campfire.presentation.resources.print_new_page
 import com.pandulapeter.campfire.presentation.resources.print_overview
@@ -42,22 +46,30 @@ import com.pandulapeter.campfire.presentation.resources.print_song_sheets_includ
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.share_or_export
+import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openPlayingSheet
+import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import org.jetbrains.compose.resources.StringResource
+import com.pandulapeter.campfire.screenshots.tapScrolledTo
+import java.io.File
 import java.text.Normalizer
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.assertTrue
 
 /**
  * A song with sheet music saved as a PDF from the export screen, the whole way: laid out for the preview, every page drawn
  * on the main thread and written off it, and the file read back as the import reads any PDF, an accent written as a
- * combining mark kept with its letter.
+ * combining mark kept with its letter; a song played transposed here saved as ChordPro as it is played.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class PdfExportFlowTest {
@@ -177,6 +189,48 @@ internal class PdfExportFlowTest {
 
     private suspend fun pdfLines(bytes: ByteArray) =
         PdfTextExtractor.extract(bytes).pages.flatMap { page -> page.lines.map { line -> line.spans.joinToString(separator = "") { it.text } } }
+
+    }
+
+    @Test
+    fun `a song transposed here is saved as ChordPro as it is played when asked`() = runAppTest {
+        openSong()
+        openPlayingSheet()
+        repeat(2) { tapScrolledTo(hasContentDescription(string(Res.string.song_details_transpose_up))) }
+        pressBack()
+        // Played as here unless asked otherwise, as the PDF prints it, saying what it changes.
+        openChordProExport()
+        onNode(hasText(string(Res.string.print_as_written_description))).assertDoesNotExist()
+        val played = save()
+        val stored = File(library, "songs").listFiles().orEmpty().single { RISING_SUN_TITLE in it.readText() }.readText()
+        assertNotEquals(stored, played)
+        // Two semitones up: A minor is played as B minor.
+        assertTrue("[Bm]" in played && "[Am]" !in played, played)
+
+        // As written, the file is the library's own.
+        openChordProExport()
+        tapScrolledTo(hasText(string(Res.string.print_as_written)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_as_written_description)))
+        assertEquals(stored, save())
+    }
+
+    private fun AppTestScope.openChordProExport() {
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_format_chordpro)) and hasClickAction())
+        tap(hasText(string(Res.string.print_format_chordpro)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_as_played)))
+    }
+
+    /** Saves the export's ChordPro file, returning its text once the test's picker holds a new one. */
+    private fun AppTestScope.save(): String {
+        val before = savedFiles.values.toList()
+        tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.values.toList() != before }
+        val (name, bytes) = savedFiles.entries.single()
+        assertTrue(name.endsWith(".cho"), "Saved as $name")
+        return bytes.decodeToString()
+    }
 
     private fun AppTestScope.awaitNode(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
