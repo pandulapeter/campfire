@@ -33,8 +33,9 @@ internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (si
 /**
  * Fails unless [read] takes less than [times] as long over [input] as over [baseline], by the fastest run of each: a pause
  * of the runner or the collector lands on single runs. The baseline is timed five times, or for a second, which no pause
- * outweighs, and the input until a run is within the bound, five times at most: a further run could only lower its fastest,
- * so the one that passes settles it, and a large input, which takes nearly all of the time, is read once.
+ * outweighs, and the input until a run is within the bound, giving up only after five runs and a second as well: a further
+ * run could only lower its fastest, so the one that passes settles it, a large input, which takes nearly all of the time,
+ * is read once, and a quick one is not judged by five runs that a busy runner's other workers slowed together.
  */
 internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, read: (input: T) -> Unit) {
     var fastestBaseline = Duration.INFINITE
@@ -44,9 +45,12 @@ internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, r
         if (started.elapsedNow() > 1.seconds) break
     }
     var fastestInput = Duration.INFINITE
-    repeat(5) {
+    val inputStarted = TimeSource.Monotonic.markNow()
+    var runs = 0
+    while (runs < 5 || inputStarted.elapsedNow() < 1.seconds) {
         fastestInput = minOf(fastestInput, timeOfOneRun { read(input) })
         if (fastestInput < fastestBaseline * times) return
+        runs++
     }
     fail("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
 }
