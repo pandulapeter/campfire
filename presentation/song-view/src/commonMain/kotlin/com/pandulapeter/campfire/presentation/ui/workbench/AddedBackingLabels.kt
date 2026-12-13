@@ -26,7 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
 fun addedBackingLabelsOf(reading: BackingDraftReading): List<String> {
     val names = rememberDefaultSectionLabels()
     val parts = remember(reading, names) {
-        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane = null, reading.lyricSections, reading.song, names, suggestions = emptyList())
+        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane = null, reading.lyricSections, reading.song, names, suggestions = emptyList(), gridNames = emptyMap())
     }
     return reading.lyricSections.filterNot { it.isRecall }.map { sungPartLabelOf(parts, it.section) }
 }

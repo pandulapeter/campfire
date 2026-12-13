@@ -55,7 +55,7 @@ class StylePlayersTest {
 
     private fun playersOf(text: String, styleName: String?): List<StylePlayer> {
         val reading = BackingDraftReading(text)
-        val parts = songChartPartsOf(ChordProSongBlocks.blocksOf(text), chordLaneOf(text), reading.lyricSections, reading.song, LABELS, emptyList())
+        val parts = songChartPartsOf(ChordProSongBlocks.blocksOf(text), chordLaneOf(text), reading.lyricSections, reading.song, LABELS, emptyList(), emptyMap())
         return stylePlayersOf(reading, styleName = styleName, builtIns = emptyList(), parts = parts)
     }
 

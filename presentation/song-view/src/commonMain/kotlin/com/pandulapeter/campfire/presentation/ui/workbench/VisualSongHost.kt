@@ -100,7 +100,7 @@ internal fun VisualSongHost(
 ) {
     val labels = rememberDefaultSectionLabels()
     val parts = remember(reading, lane, labels) {
-        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions)
+        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions, reading.gridNames)
     }
     val shownBlocks = remember(parts, lane, isBackingShown) { shownBlocksOf(parts.parts, lane, isBackingShown) }
     var openedBar by remember { mutableStateOf<Int?>(null) }
@@ -261,9 +261,9 @@ private fun rememberVisualSongActions(
                 println("Backing suggestion taken: ${currentParts.suggestions.firstOrNull { it.environment == environment }?.sections?.size} parts")
                 edits.changeText { current -> ChordProSungSuggestions.withSuggestionTaken(current, environment) }
             },
-            onBackingAdded = { block, section, label, similar ->
-                if (similar != null) {
-                    edits.similarBarsTaken(section, similar)
+            onBackingAdded = { block, section, label, bars ->
+                if (bars != null) {
+                    edits.barsTaken(section, bars)
                 } else {
                     // A grid written for it lands above it: the part keeps its place on the screen as the grid comes in.
                     val top = jumps.topOf(PartJump.Lyrics(block))

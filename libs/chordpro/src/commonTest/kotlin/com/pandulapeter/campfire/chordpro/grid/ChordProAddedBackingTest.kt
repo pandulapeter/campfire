@@ -127,7 +127,7 @@ class ChordProAddedBackingTest {
             "{end_of_verse}",
         )
         val verse = ChordProSungSections.sectionsOf(text).single()
-        val added = written(ChordProAddedBacking.withSimilarBars(text, verse.section, verse.similarGrids.single().environment))
+        val added = written(ChordProAddedBacking.withBarsOf(text, verse.section, verse.similarGrids.single().environment))
         assertEquals(0, added.newGrids)
         assertEquals(listOf("Verse"), sungOver(added.text))
         assertEquals(1, ChordProGridSections.sectionsOf(added.text).size)
@@ -135,7 +135,29 @@ class ChordProAddedBackingTest {
 
     @Test
     fun `similar bars are refused where the grid no longer comes close`() {
-        val refused = ChordProAddedBacking.withSimilarBars(song, section = 0, environment = 0)
-        assertEquals(BackingAddition.Refused(BackingAddition.Reason.NOT_SIMILAR), refused)
+        val refused = ChordProAddedBacking.withBarsOf(song, section = 0, environment = 0)
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.NOT_OFFERED), refused)
+    }
+
+    @Test
+    fun `a section is played over a matching grid it picks with no times written`() {
+        val text = text(
+            "{start_of_grid: Intro}",
+            "| G | C |",
+            "{end_of_grid}",
+            "",
+            "{start_of_grid: Solo}",
+            "|: G | C | D | G :|",
+            "{end_of_grid}",
+            "",
+            "{start_of_verse: Verse}",
+            "[G]One [C]two [D]three [G]four",
+            "{end_of_verse}",
+        )
+        val verse = ChordProSungSections.sectionsOf(text).single()
+        val added = written(ChordProAddedBacking.withBarsOf(text, verse.section, environment = 1))
+        assertEquals(0, added.newGrids)
+        assertEquals(listOf("Solo"), sungOver(added.text))
+        assertEquals(1, added.text.lines().count { it == "{x_campfire_over: Solo}" })
     }
 }

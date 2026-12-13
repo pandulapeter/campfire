@@ -148,7 +148,7 @@ internal fun SongStylePanel(
     val labels = rememberDefaultSectionLabels()
     // The page's parts, so that the note names them as the page heads them and links to them.
     val parts = remember(reading, labels) {
-        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), chordLaneOf(reading), reading.lyricSections, reading.song, labels, emptyList())
+        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), chordLaneOf(reading), reading.lyricSections, reading.song, labels, emptyList(), emptyMap())
     }
     val layoutDirection = LocalLayoutDirection.current
     // Any press in the panel keeps the style it shows, rather than the next one heard taking its place under the finger.

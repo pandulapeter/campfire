@@ -30,8 +30,9 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   is heard: false where it is sung over no grid.
  * @param matchingGrids The song's grids (hidden ones included) whose chord changes, some passes of it in a row
  *   ([PlayableGrid.pass]), are
- *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, in the order the
- *   file writes them, each with the fewest passes it must play.
+ *   [lines]' chords one to one ([ChordProSungBars]): the grids it can be sung over with its chords lit, each with the fewest passes it
+ *   must play, those playing fewer first (one going through the section once is its part, one going round is a fragment of
+ *   it), then in the order the file writes them.
  * @param similarGrids The song's grids a name finds that come close to [lines]' chords without matching them ([SimilarGrids]), the
  *   closest first: what Add backing offers beside new bars, so that a part a chord or two off plays bars the song has.
  * @param gridsBefore How many of the song's grids are written before it, which places it among them in the song's order.

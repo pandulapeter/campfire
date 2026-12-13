@@ -25,6 +25,6 @@ public sealed interface BackingAddition {
         ALREADY_BACKED("already backed"),
         NO_FREE_NAME("no free name"),
         NOTHING_TO_BACK("nothing to back"),
-        NOT_SIMILAR("bars no longer similar"),
+        NOT_OFFERED("bars no longer offered"),
     }
 }

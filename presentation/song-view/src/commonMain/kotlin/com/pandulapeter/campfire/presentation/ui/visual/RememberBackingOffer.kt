@@ -14,12 +14,12 @@ import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.presentation.ui.chart.BackingOffer
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
-import com.pandulapeter.campfire.presentation.ui.chart.SimilarBars
-import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
+import com.pandulapeter.campfire.presentation.ui.chart.OfferedBars
+import com.pandulapeter.campfire.presentation.ui.chart.sungChoicesOf
 
 /**
- * Add backing for the part at [block], the lyric section [lyric] headed [title]: new bars labelled by that title, or the
- * bars on [lane] its chords come close to, each titled as its head is ([gridTitles]).
+ * Add backing for the part at [block], the lyric section [lyric] headed [title]: the bars on [lane] it could be played
+ * over ([offeredBarsOf], found by [names], titled by [gridTitles]), or new bars labelled by that title.
  */
 @Composable
 internal fun rememberBackingOffer(
@@ -28,17 +28,28 @@ internal fun rememberBackingOffer(
     lyric: LyricSection,
     title: String,
     lane: ChordLane?,
+    names: Map<Int, String>,
     gridTitles: Map<Int, String>,
 ): BackingOffer {
-    val similar = lyric.similarGrids.mapNotNull { grid ->
-        val index = lane?.sections?.indexOfFirst { it.environment == grid.environment }?.takeIf { it >= 0 } ?: return@mapNotNull null
-        SimilarBars(grid.environment, sectionTitleOf(lane.sections[index], index, gridTitles), grid.differences)
-    }
-    return remember(actions, block, lyric.section, title, similar) {
+    val bars = remember(lyric, lane, names, gridTitles) { lane?.let { offeredBarsOf(lyric, it, names, gridTitles) }.orEmpty() }
+    return remember(actions, block, lyric.section, title, bars) {
         BackingOffer(
-            similar = similar,
+            bars = bars,
             onNewBars = { actions.onBackingAdded(block, lyric.section, title, null) },
-            onSimilarBars = { environment -> actions.onBackingAdded(block, lyric.section, title, environment) },
+            onBarsTaken = { environment -> actions.onBackingAdded(block, lyric.section, title, environment) },
         )
     }
 }
+
+/**
+ * The bars on [lane] Add backing offers [lyric] as the part's sheet lists them ([sungChoicesOf]): those its chords match,
+ * fewest passes first, then those they come close to, closest first; never the rest, which would play other chords.
+ */
+internal fun offeredBarsOf(lyric: LyricSection, lane: ChordLane, names: Map<Int, String>, gridTitles: Map<Int, String>) =
+    sungChoicesOf(lyric, lane, names, gridTitles).mapNotNull { choice ->
+        when {
+            choice.matchingTimes != null -> OfferedBars(choice.environment, choice.title, differences = null)
+            choice.differences != null -> OfferedBars(choice.environment, choice.title, choice.differences)
+            else -> null
+        }
+    }

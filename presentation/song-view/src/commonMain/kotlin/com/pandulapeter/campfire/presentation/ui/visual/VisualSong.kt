@@ -152,7 +152,7 @@ internal fun VisualSong(
                     isPasteOffered = part.block == pasteTarget,
                     typedLines = typedLines,
                     playOrder = playOrder,
-                    backingOffer = lyric?.let { rememberBackingOffer(actions, part.block, it, title, lane, parts.gridTitles) },
+                    backingOffer = lyric?.let { rememberBackingOffer(actions, part.block, it, title, lane, parts.gridNames, parts.gridTitles) },
                 )
             }
         }

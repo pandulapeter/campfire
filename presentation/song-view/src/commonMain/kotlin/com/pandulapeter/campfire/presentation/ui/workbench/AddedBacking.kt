@@ -42,14 +42,14 @@ internal fun LaneEdits.backingAdded(section: Int, label: String): Int {
 }
 
 /**
- * The draft with the lyric section [section] played over the bars of the grid at [environment], which its chords come
- * close to (`ChordProAddedBacking.withSimilarBars`), one undo step of the editor's field; nothing is written before it,
+ * The draft with the lyric section [section] played over the bars of the grid at [environment], which its chords match or
+ * come close to (`ChordProAddedBacking.withBarsOf`), one undo step of the editor's field; nothing is written before it,
  * so the part stays where it stands.
  */
-internal fun LaneEdits.similarBarsTaken(section: Int, environment: Int) {
+internal fun LaneEdits.barsTaken(section: Int, environment: Int) {
     changeText { current ->
-        when (val addition = ChordProAddedBacking.withSimilarBars(current, section, environment)) {
-            is BackingAddition.Written -> addition.text.also { println("Visual backing added: similar bars") }
+        when (val addition = ChordProAddedBacking.withBarsOf(current, section, environment)) {
+            is BackingAddition.Written -> addition.text.also { println("Visual backing added: bars the song holds") }
             is BackingAddition.Refused -> current.also { println("Visual backing not added: ${addition.reason.breadcrumb}") }
         }
     }

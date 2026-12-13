@@ -72,7 +72,9 @@ public object ChordProSungSections {
             val played = sungOver?.let(finder::of)
             val grid = played?.environment
             val matchingGrids = if (withMatchingGrids) {
+                // Fewest passes first: a grid playing the section through once is its own part, one going round is a fragment of it.
                 finder.grids.mapNotNull { grid -> ChordProPlays.matchingTimesOf(grid, lines)?.let { MatchingGrid(grid.environment, it) } }
+                    .sortedBy { it.times }
             } else {
                 emptyList()
             }

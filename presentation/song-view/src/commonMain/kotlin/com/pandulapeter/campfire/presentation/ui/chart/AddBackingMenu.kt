@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_bars
 import com.pandulapeter.campfire.presentation.resources.backing_play_over
+import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
 import com.pandulapeter.campfire.presentation.resources.backing_sung_similar
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
@@ -30,10 +31,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.AddBackingChip
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Add backing on a part's head ([AddBackingChip]): where the song holds bars its chords come close to
- * ([BackingOffer.similar]), a dropdown offering each first ("Play over the bars of Verse", how many chords differ under
- * it), so that a part a chord or two off plays bars the song has rather than a copy of them, then new bars; else new
- * bars at once, as where none is close the choice would be no choice.
+ * Add backing on a part's head ([AddBackingChip]): where the song holds bars it could be played over
+ * ([BackingOffer.bars]), a dropdown offering each first ("Play over the bars of Organ solo", saying under it that it has
+ * the part's chords, else how many differ), then new bars where none match; a single choice is taken at once, as a
+ * dropdown of one would be no choice.
  */
 @Composable
 internal fun AddBackingMenu(
@@ -43,26 +44,40 @@ internal fun AddBackingMenu(
     style: TextStyle,
 ) = OverflowMenu(
     modifier = modifier,
-    button = { open -> AddBackingChip(title = title, style = style, onClick = if (offer.similar.isEmpty()) offer.onNewBars else open) },
+    button = { open ->
+        val only = offer.bars.singleOrNull()?.takeUnless { offer.isNewBarsOffered }
+        AddBackingChip(
+            title = title,
+            style = style,
+            onClick = when {
+                offer.bars.isEmpty() -> offer.onNewBars
+                only != null -> { { offer.onBarsTaken(only.environment) } }
+                else -> open
+            },
+        )
+    },
 ) { select ->
-    offer.similar.forEach { bars ->
+    val matching = stringResource(Res.string.backing_sung_matching)
+    offer.bars.forEach { bars ->
         CampfireMenuItem(
             text = {
                 Column {
                     Text(text = textResource(Res.string.backing_play_over, bars.title))
                     Text(
-                        text = pluralTextResource(Res.plurals.backing_sung_similar, bars.differences, bars.differences.toString()),
+                        text = bars.differences?.let { pluralTextResource(Res.plurals.backing_sung_similar, it, it.toString()) } ?: matching,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },
-            onClick = { select { offer.onSimilarBars(bars.environment) } },
+            onClick = { select { offer.onBarsTaken(bars.environment) } },
         )
     }
-    CampfireMenuItem(
-        text = { Text(text = stringResource(Res.string.backing_new_bars)) },
-        leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) },
-        onClick = { select(offer.onNewBars) },
-    )
+    if (offer.isNewBarsOffered) {
+        CampfireMenuItem(
+            text = { Text(text = stringResource(Res.string.backing_new_bars)) },
+            leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) },
+            onClick = { select(offer.onNewBars) },
+        )
+    }
 }

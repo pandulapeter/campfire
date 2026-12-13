@@ -103,7 +103,9 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   every lookup by name is a map's).
 - `ChordProOwnGrids` writes hidden grids, each uniquely named, before its first section's `SectionGroup.firstLine`:
   directives first, then grids bottom up, as a grid inserted is a section and shifts the indices after it.
-  `ChordProSungSuggestions` offers each section with no backing (never a recall) the first grid it matches.
+  `ChordProSungSuggestions` offers each section with no backing (never a recall) the first grid it matches:
+  `matchingGrids` puts the fewest passes first, since a grid played through once is the section's own part and one
+  going round is a fragment of it.
 
 ## Writing: the chord lane
 
@@ -214,8 +216,8 @@ section saying `none` (`LyricSection.isNone`) keeps it, unless it is the one ask
 label is numbered further until no other section that played nothing binds to it by its label (`SungOver.isImplicit`). A
 recall plays its chorus's, so it is never asked for nor written for. `withBackingAddedEverywhere` does it to every such
 section in the order sung. `LyricSection.similarGrids` are the named grids its chords come close to without matching
-(`SimilarGrids`: at most a quarter of them added, dropped, or changed, over the closest passes), which the caller offers
-and `withSimilarBars` plays it over, that section alone.
+(`SimilarGrids`: at most a quarter of them added, dropped, or changed, over the closest passes; ties to fewer passes),
+which the caller offers after the matching ones, and `withBarsOf` plays it over either kind, that section alone.
 
 ## Copying a chart
 

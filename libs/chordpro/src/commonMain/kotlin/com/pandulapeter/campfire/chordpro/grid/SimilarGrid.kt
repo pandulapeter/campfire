@@ -29,7 +29,8 @@ internal object SimilarGrids {
 
     /**
      * The grids of [grids] that come close to the chords [lines] ([LyricSection.lines]) without matching them
-     * ([matching], by environment, left out), the closest first, then in the order the file writes them.
+     * ([matching], by environment, left out), the closest first, then those playing fewer passes, then in the order the file
+     * writes them.
      */
     fun of(grids: List<PlayableGrid>, lines: List<List<String>>, matching: Set<Int>): List<SimilarGrid> {
         val sung = merged(lines.flatten().map { it.trim() })
@@ -43,7 +44,7 @@ internal object SimilarGrids {
                 .minByOrNull { it.second }
                 ?.takeIf { (_, differences) -> differences in 1..allowed }
                 ?.let { (times, differences) -> SimilarGrid(grid.environment, times, differences) }
-        }.sortedBy { it.differences }
+        }.sortedWith(compareBy({ it.differences }, { it.times }))
     }
 
     private fun namesOf(bars: List<GridPlayedBar>) = bars.flatMap { bar -> bar.chords.map { it.name?.trim() ?: NO_CHORD } }

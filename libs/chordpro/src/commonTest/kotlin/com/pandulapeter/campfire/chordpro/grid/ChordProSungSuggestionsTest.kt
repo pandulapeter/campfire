@@ -40,4 +40,15 @@ class ChordProSungSuggestionsTest {
         val unnamed = "{start_of_grid}\n| G | C |\n{end_of_grid}\n\n[G]One [C]two"
         assertEquals(emptyList(), ChordProSungSuggestions.suggestionsOf(unnamed))
     }
+
+    @Test
+    fun `a grid playing the section through once is offered before one going round`() {
+        val text = "$intro\n\n{start_of_grid: Solo}\n| G | C | D | C |\n{end_of_grid}\n\n[G]One [C]two [D]three [C]four\n\n[G]Five [C]six"
+        val sections = ChordProSungSections.sectionsOf(text)
+        assertEquals(listOf(MatchingGrid(environment = 1, times = 1)), sections[0].matchingGrids)
+        assertEquals(listOf(MatchingGrid(environment = 0, times = 1)), sections[1].matchingGrids)
+        val long = "$intro\n\n{start_of_grid: Solo}\n| G | C | G | C |\n{end_of_grid}\n\n[G]One [C]two [G]three [C]four"
+        assertEquals(listOf(1, 0), ChordProSungSections.sectionsOf(long).single().matchingGrids.map { it.environment })
+        assertEquals("Solo", ChordProSungSuggestions.suggestionsOf(long).single().name)
+    }
 }

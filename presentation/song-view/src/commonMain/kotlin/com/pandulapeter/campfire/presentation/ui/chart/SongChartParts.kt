@@ -24,8 +24,9 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
  * The editor's Visual pane's song: its [parts] in order ([songPartsOf]), what names each lyric section ([titles], by
  * [LyricSection.section]), what names each unlabelled grid where the song section holding it is named ([gridTitles], by
  * environment, [gridTitlesOf]), the lyric sections sung over each grid ([sungOver], their [LyricSection.section]s in the
- * song's order, by the grid's environment), which a hidden grid's head names, and the one-press [suggestions] above the
- * parts.
+ * song's order, by the grid's environment), which a hidden grid's head names, the one-press [suggestions] above the
+ * parts, and the name a directive finds each grid by ([gridNames], `ChordProSungSections.gridNamesOf`), which the bars a
+ * part's Add backing offers are written by.
  */
 @Immutable
 data class SongChartParts(
@@ -34,6 +35,7 @@ data class SongChartParts(
     val gridTitles: Map<Int, String>,
     val sungOver: Map<Int, List<Int>>,
     val suggestions: List<SungSuggestion>,
+    val gridNames: Map<Int, String>,
 ) {
 
     /** The place of the lyric section [section] among [parts], counted from 1, which names one the song names nothing. */
@@ -43,7 +45,10 @@ data class SongChartParts(
     fun blockOf(section: Int) = parts.firstOrNull { it is SongPart.Lyrics && it.lyric?.section == section && !it.lyric.isRecall }?.block
 }
 
-/** The parts of a song of [blocks] and [lyrics] on [lane], named as [song]'s sections are named with [labels]. */
+/**
+ * The parts of a song of [blocks] and [lyrics] on [lane], named as [song]'s sections are named with [labels]; [suggestions]
+ * and [gridNames] are empty where nothing is offered.
+ */
 fun songChartPartsOf(
     blocks: List<SongBlock>,
     lane: ChordLane?,
@@ -51,12 +56,14 @@ fun songChartPartsOf(
     song: ChordProSong,
     labels: DefaultSectionLabels,
     suggestions: List<SungSuggestion>,
+    gridNames: Map<Int, String>,
 ) = SongChartParts(
     parts = songPartsOf(blocks, lane, lyrics),
     titles = sungPartTitlesOf(song, lyrics, labels),
     gridTitles = gridTitlesOf(song, labels),
     sungOver = lyrics.filter { it.grid != null }.groupBy({ it.grid!! }, { it.section }).mapValues { (_, sections) -> sections.distinct() },
     suggestions = suggestions,
+    gridNames = gridNames,
 )
 
 /** What the row of the lyric section [section] is called: its name, else its first words, else its place. */

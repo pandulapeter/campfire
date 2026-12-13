@@ -41,17 +41,21 @@ public object ChordProAddedBacking {
     }
 
     /**
-     * [text] with the lyric section [section] given the bars of a grid its chords come close to
-     * ([LyricSection.similarGrids], by [environment]) rather than new ones: played over it as many passes as come closest
-     * (none written where one), or why not. Only that section: the others of its chords are its own to decide.
+     * [text] with the lyric section [section] given the bars of the grid at [environment] rather than new ones, picked
+     * among those its chords match ([LyricSection.matchingGrids]: no `times` written, the chords implying it) or come
+     * close to ([LyricSection.similarGrids]: as many passes as come closest, none written where one), or why not. Only
+     * that section: the others of its chords are its own to decide.
      */
-    public fun withSimilarBars(text: String, section: Int, environment: Int): BackingAddition {
+    public fun withBarsOf(text: String, section: Int, environment: Int): BackingAddition {
         val lyric = ChordProSungSections.sectionsOf(text).firstOrNull { it.section == section && !it.isRecall }
             ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_A_LYRIC_SECTION)
         if (lyric.grid != null) return BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED)
-        val similar = lyric.similarGrids.firstOrNull { it.environment == environment }
-        val name = similar?.let { ChordProSungSections.gridNamesOf(text)[it.environment] } ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_SIMILAR)
-        return sungOver(text, section, name, times = similar.times.takeIf { it > 1 })
+        val times = when {
+            lyric.matchingGrids.any { it.environment == environment } -> null
+            else -> lyric.similarGrids.firstOrNull { it.environment == environment }?.times ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_OFFERED)
+        }
+        val name = ChordProSungSections.gridNamesOf(text)[environment] ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_OFFERED)
+        return sungOver(text, section, name, times = times?.takeIf { it > 1 })
     }
 
     /** [text] with [section] played over the grid [name] finds, [times] passes, the style it names kept: one part, no grid. */
