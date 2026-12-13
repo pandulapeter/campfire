@@ -42,17 +42,21 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_connection
 import com.pandulapeter.campfire.presentation.resources.share_copy
 import com.pandulapeter.campfire.presentation.resources.share_create
 import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
+import com.pandulapeter.campfire.presentation.resources.share_qr_code_saved
+import com.pandulapeter.campfire.presentation.resources.share_save_qr_code
 import com.pandulapeter.campfire.presentation.resources.share_try_again
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
+import javax.imageio.ImageIO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The export screen's Link without an account: its Connect waits for the consent page, and Cancel gives up on it; a build
  * offering both services offers each in the preview instead, and again under why a connection failed. With an account,
- * Create link that fails offers Try again, which makes the link and offers to copy it.
+ * Create link that fails offers Try again, which makes the link and offers to copy it or to save its QR code.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class LinkExportFlowTest {
@@ -121,6 +125,17 @@ internal class LinkExportFlowTest {
             waitUntilShown(tryAgain)
             tap(tryAgain)
             waitUntilShown(hasContentDescription(string(Res.string.share_copy)) and hasClickAction())
+
+            // The link's QR code is saved as a picture, the screen left open on the link.
+            val saveQrCode = hasText(string(Res.string.share_save_qr_code)) and hasClickAction()
+            waitUntilShown(saveQrCode)
+            onNode(saveQrCode).performScrollTo()
+            tap(saveQrCode)
+            waitUntil(timeoutMillis = 10_000) { savedFiles.keys.any { it.endsWith(".png") } }
+            waitUntilShown(hasText(string(Res.string.share_qr_code_saved)))
+            val png = savedFiles.entries.single { it.key.endsWith(".png") }.value
+            assertTrue(ImageIO.read(png.inputStream()).width > 0)
+            onNode(hasContentDescription(string(Res.string.share_copy)) and hasClickAction()).assertExists()
         }
     }
 
