@@ -1277,6 +1277,7 @@
     <string name="song_editor_section_tab">Tabulatúra</string>
     <string name="song_editor_tab_any_instrument">Ľubovoľný nástroj</string>
     <string name="song_editor_players">Pre koho</string>
+    <string name="song_editor_players_for">Pre koho: %1$s</string>
     <string name="song_editor_section_grid">Mriežka</string>
     <string name="song_editor_section_strum_pattern">Rytmus úderov</string>
     <string name="song_editor_insert_bar_line">Taktová čiara</string>

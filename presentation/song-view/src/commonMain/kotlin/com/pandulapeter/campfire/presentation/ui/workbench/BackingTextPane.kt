@@ -116,6 +116,7 @@ internal fun BackingTextPane(
                 sheetMusicHeader = sheetMusicHeader,
                 imagePick = null,
                 typingRequest = editing.whole.typingRequest,
+                writingFor = null,
             )
         }
         listOf(editing.style, editing.chart).forEach { area ->

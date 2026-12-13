@@ -69,6 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
+import com.pandulapeter.campfire.presentation.ui.players.rememberWritingFor
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.rememberEditorBacking
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
@@ -133,10 +134,7 @@ internal fun LoadedSongEditor(
     val onOpenSongInfo = remember(dialogHost) { { dialogHost.showDialog(DialogType.SongInfo(song = latestEditorSong, target = SongEditTarget.EditorDraft(latestEditorSong.fileName))) } }
     FollowFileWhileUntouched(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
     // The one way the file is ever written, reached from the app bar's button and from Ctrl / Cmd + S alike.
-    val onSaveRequested = {
-        if (hasUnsavedChanges) editorSession.saveSongContent(destination.fileName, textFieldState.text.toString())
-        Unit
-    }
+    val onSaveRequested = { if (hasUnsavedChanges) editorSession.saveSongContent(destination.fileName, textFieldState.text.toString()) }
     // The editor opens on whichever of Text and Visual was last picked, or on Visual where the style picker's Edit backing
     // or the Tempo sheet's offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
     var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.addsBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
@@ -159,6 +157,7 @@ internal fun LoadedSongEditor(
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
     val focus = rememberEditorFocus(panes, editorField)
+    val writingFor = rememberWritingFor()
     val layoutDirection = LocalLayoutDirection.current
     Column(
         modifier = Modifier
@@ -251,6 +250,7 @@ internal fun LoadedSongEditor(
                         sheetMusicHeader = rememberSheetMusicHeader(summary.metadata.key, summary.metadata.time),
                         imagePick = imagePick,
                         typingRequest = focus.typingRequest,
+                        writingFor = writingFor,
                     )
                 }
             },

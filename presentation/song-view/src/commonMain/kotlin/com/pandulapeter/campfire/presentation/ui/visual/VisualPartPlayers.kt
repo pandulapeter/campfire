@@ -57,6 +57,6 @@ internal fun VisualPartPlayers(
             )
         },
     ) { select ->
-        PlayerChoiceItems(written = written, isEnabled = true, isFocusable = true, select = select, onPicked = onPicked)
+        PlayerChoiceItems(written = written, isFocusable = true, select = select, onPicked = onPicked)
     }
 }

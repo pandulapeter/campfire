@@ -25,8 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.tabs.sheetMusicInstruments
 internal class PlayerChoice(val selector: String?, val label: String)
 
 /**
- * The answers the Shortcuts' Who it’s for menu and a part's sheet on the Visual pane offer, in the Sheet music button's
- * order and words: any instrument, then every instrument but Other ([sheetMusicInstruments]).
+ * The answers the editor's Who it’s for menu and a part's sheet on the Visual pane offer: any instrument, then every
+ * instrument but Other ([sheetMusicInstruments]), the readers of notation among them.
  */
 @Composable
 internal fun playerChoices(): List<PlayerChoice> = listOf(PlayerChoice(selector = null, label = stringResource(Res.string.song_editor_tab_any_instrument))) +

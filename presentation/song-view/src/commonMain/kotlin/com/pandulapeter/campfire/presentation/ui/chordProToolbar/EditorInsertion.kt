@@ -9,10 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
-import androidx.compose.foundation.text.input.TextFieldState
 import com.pandulapeter.campfire.chordpro.edit.ChordProSectionStarts
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.players.WritingFor
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -40,7 +41,10 @@ import org.jetbrains.compose.resources.DrawableResource
  *   into a directive of its own, since ChordPro reads a directive from one line only.
  * @param isSongSection True for a part of the song (a verse, a chorus), which never goes inside another: with nothing
  *   selected it is written after the section the caret is in.
- * @param players The field the Who it’s for menu (`EditorPlayersButton`) rewrites a line of; null for every other button.
+ * @param writingFor Who the editor writes for, which the Who it’s for menu (`EditorPlayersButton`) sets; null for every
+ *   other button.
+ * @param tabStaff The empty staff a Tab button writes for an instrument (null: the player's own), standard tuning, so
+ *   that [writtenFor] can write the tab for the instrument the editor writes for; null for every other button.
  */
 internal data class EditorInsertion(
     val label: String,
@@ -58,7 +62,8 @@ internal data class EditorInsertion(
     val action: (() -> Unit)? = null,
     val wrapsEachLine: Boolean = false,
     val isSongSection: Boolean = false,
-    val players: TextFieldState? = null,
+    val writingFor: WritingFor? = null,
+    val tabStaff: ((UserPreferences.Instrument?) -> List<String>)? = null,
 ) {
 
     companion object {
@@ -91,13 +96,13 @@ internal data class EditorInsertion(
             imagePick = imagePick,
         )
 
-        /** The Who it’s for menu, writing who the line at the caret of [textFieldState] is for. */
-        fun players(label: String, textFieldState: TextFieldState) = EditorInsertion(
+        /** The Who it’s for menu, setting who the editor writes for ([writingFor]). */
+        fun players(label: String, writingFor: WritingFor) = EditorInsertion(
             label = label,
             prefix = "",
             suffix = "",
             isOwnLine = true,
-            players = textFieldState,
+            writingFor = writingFor,
         )
 
         /** A button that writes nothing itself and does [action] instead. */
@@ -117,6 +122,13 @@ internal data class EditorInsertion(
             isOwnLine = true,
             choices = choices,
         )
+
+        /**
+         * A `{start_of_tab}` … `{end_of_tab}` environment for any instrument around what is selected, or around an empty
+         * staff with the caret after the name of its top string where nothing is: the player's own instrument's
+         * ([staffFor] given null). [writtenFor] writes it for one instrument.
+         */
+        fun tab(label: String, staffFor: (UserPreferences.Instrument?) -> List<String>) = tab(label, selector = null, staff = staffFor(null)).copy(tabStaff = staffFor)
 
         /**
          * A `{start_of_tab}` … `{end_of_tab}` environment around what is selected, or around an empty [staff] with the
@@ -141,15 +153,11 @@ internal data class EditorInsertion(
         /**
          * An `abc` block around what is selected, most likely a pasted tune carrying its own `X:`, or around the
          * [header] a tune needs to be drawn (`sheetMusicHeader`) with the caret on an empty line below it where nothing
-         * is.
-         *
-         * @param selector The instrument the tune is for, written as a tab's is (`{start_of_abc-violin}`), or null for
-         *   one for every instrument.
+         * is, for any instrument ([writtenFor] writes it for one).
          */
-        fun sheetMusic(label: String, selector: String?, header: List<String>): EditorInsertion {
+        fun sheetMusic(label: String, header: List<String>): EditorInsertion {
             val section = section(label, name = ABC)
-            val prefix = if (selector == null) section.prefix else "{start_of_$ABC-$selector}\n"
-            return section.copy(prefix = prefix, emptyPrefix = prefix + header.joinToString("\n") + "\n")
+            return section.copy(emptyPrefix = section.prefix + header.joinToString("\n") + "\n")
         }
 
         /** A `{start_of_x}` … `{end_of_x}` environment around what is selected, which becomes its first lines. */

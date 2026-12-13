@@ -1280,6 +1280,7 @@
     <string name="song_editor_section_tab">Tabulatură</string>
     <string name="song_editor_tab_any_instrument">Orice instrument</string>
     <string name="song_editor_players">Pentru cine</string>
+    <string name="song_editor_players_for">Pentru cine: %1$s</string>
     <string name="song_editor_section_grid">Grilă</string>
     <string name="song_editor_section_strum_pattern">Model de ritm</string>
     <string name="song_editor_insert_bar_line">Bară de măsură</string>

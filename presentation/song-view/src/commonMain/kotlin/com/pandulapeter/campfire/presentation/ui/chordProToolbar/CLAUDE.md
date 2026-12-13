@@ -58,17 +58,17 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
 - A verse, chorus, or other part never goes inside another: with nothing selected it is written after the section the
   caret is in. Around a selection it goes where the selection is.
 - Chord and Annotation pressed inside brackets select what they hold, never nest.
-- Tab asks what the tab is for (Any, or a fretted instrument → `{start_of_tab-<id>}`, closed by plain `{end_of_tab}`)
-  and writes one empty bar in that instrument's standard tuning (Any: the player's instrument's, a guitar's for a
-  fretless one), whatever the player's tuning. With a selection it only wraps it.
-- Sheet music sits beside Tab and asks the same (Any, or any instrument but Other → `{start_of_abc-<id>}`). With nothing
-  selected it writes `X:1`, the song's meter, `L:1/8`, and its key as root, minor, or mode in standard letters (abc2svg
-  draws nothing without `X:`, fails on `K:H`, and reads `K:A-moll` as A major); with a selection it only wraps it.
-- **Who it’s for** ends the first row (`EditorPlayersButton`, an icon): Any instrument or any instrument but Other
-  (`ui/players`, the Visual pane's part sheet offering the same), written as ChordPro's conditional selector on the
-  directive at the caret, else on the start of the section or grid it stands in (`ChordProConditionals.selectableLineAt`,
-  never a tab's or a tune's start, which Tab and Sheet music ask for); a pick replaces any selector there, a negated one
-  too. The caret is read only while the menu is open; with nothing to take a selector its entries are disabled.
+- Tab writes one empty bar in standard tuning (the player's instrument's, a guitar's for a fretless one), whatever the
+  player's tuning; Sheet music sits beside it and, with nothing selected, writes `X:1`, the song's meter, `L:1/8`, and
+  its key as root, minor, or mode in standard letters (abc2svg draws nothing without `X:`, fails on `K:H`, and reads
+  `K:A-moll` as A major). With a selection either only wraps it.
+- **Who it’s for** ends the first row (`EditorPlayersButton`, `ui/players`' `WritingFor`): the editor's writing mode,
+  Any instrument or any instrument but Other, held by the editor for both panes (never stored, Any each time it opens),
+  the Visual pane showing the same button. Set, the button shows the instrument's name beside its icon (no colour of its
+  own), its tooltip "Who it’s for: Ukulele". It rewrites nothing: what the rows start afterwards is written for it
+  (`writtenFor`, tested): a section, grid, or comment with the selector on its start line where that takes one, a tune
+  `{start_of_abc-<id>}`, a tab `{start_of_tab-<id>}` with that instrument's staff where tabs are written for it (else
+  as for any). Header directives, markup, a key change, and colours never follow it.
 - Chord color and Text color offer nine ChordPro colour names, the pure ones (`yellow`, `cyan`) too: the reader moves
   each to a shade that reads on the theme. Each writes `{chordcolour: <name>}` (or `{textcolour: <name>}`) before the
   selection (else an empty line) and a bare one after it, so the colour ends where the selection did.

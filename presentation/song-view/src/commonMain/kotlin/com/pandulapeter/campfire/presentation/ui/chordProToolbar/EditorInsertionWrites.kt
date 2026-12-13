@@ -92,7 +92,7 @@ internal fun rememberEditorChordShapes(userPreferences: UserPreferences?, notati
 }
 
 /**
- * The empty staff the Tab button writes for the instrument picked from its menu (see `EditorToolbar`'s `tabStaff`), in
+ * The empty staff the Tab button writes for the instrument the editor writes for (see `EditorToolbar`'s `tabStaff`), in
  * standard tuning, the player's own instrument's (from [userPreferences]) for none, its strings named in [notation].
  */
 @Composable

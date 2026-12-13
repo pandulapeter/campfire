@@ -9,30 +9,39 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
-import androidx.compose.foundation.text.input.TextFieldState
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
-
-/** The line the Who it’s for menu acts on ([line], counted from 0) and the selector written on it now, null for none. */
-internal data class PlayersLine(val line: Int, val selector: String?)
+import com.pandulapeter.campfire.presentation.ui.tabs.instrumentOfSelector
+import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
 
 /**
- * What the Who it’s for menu acts on for a caret at [caret] of [text]: the directive on the caret's line, else the start
- * of the section or grid it stands in ([ChordProConditionals.selectableLineAt]); null where nothing can take a selector.
+ * This insertion as the editor writes it for the players [selector] names (an instrument's id, null for any instrument,
+ * which changes nothing): a tab for that instrument with its empty staff where tabs are written for it
+ * ([tabInstruments]), for any instrument where they are not; and a section, a grid, a tune, or a comment with the
+ * selector on its start line where that line can take one (`{start_of_verse-ukulele}`, never `{start_of_solo}`).
+ * What goes into the header, markup, and everything else stays as it is: a key change or a colour is no part written
+ * for some players.
  */
-internal fun playersLineAt(text: String, caret: Int): PlayersLine? =
-    ChordProConditionals.selectableLineAt(text, caret)?.let { PlayersLine(it, ChordProConditionals.selectorOnLine(text, it)) }
-
-/** [text] with [selector] (an instrument's id, null for any instrument) written where [playersLineAt] says; null where nothing takes it. */
-internal fun playersWritten(text: String, caret: Int, selector: String?): String? =
-    ChordProConditionals.selectableLineAt(text, caret)?.let { ChordProConditionals.withSelectorOnLine(text, it, selector) }
-
-/** Writes [selector] as [playersWritten] does into the field's text as it is now, one undo step, the caret kept on its line. */
-internal fun TextFieldState.writePlayers(selector: String?) {
-    val written = playersWritten(text.toString(), selection.min, selector)
-    if (written == null) {
-        println("Editor: players not set: nothing at the caret takes them")
-        return
+internal fun EditorInsertion.writtenFor(selector: String?): EditorInsertion {
+    if (selector == null || metadataName != null || formatting != null) return this
+    tabStaff?.let { staffFor ->
+        val instrument = instrumentOfSelector(selector)?.takeIf { it in tabInstruments } ?: return this
+        return EditorInsertion.tab(label, selector = instrument.id, staff = staffFor(instrument))
     }
-    writeKeepingSelection(written)
-    println("Editor: players set: ${selector ?: "any instrument"}")
+    if (!isSongSection && !wrapsEachLine && !prefix.startsWith(SECTION_START)) return this
+    return copy(prefix = prefix.withSelector(suffix, selector), emptyPrefix = emptyPrefix.withSelector(emptySuffix, selector))
 }
+
+/**
+ * This opening half of an insertion with [selector] on the directive its first line starts, read whole with [closing]
+ * where the opening ends on that line (`{comment: ` and `}`); unchanged where that directive takes none.
+ */
+private fun String.withSelector(closing: String, selector: String): String {
+    val lineEnd = indexOf('\n')
+    val firstLine = if (lineEnd < 0) this else substring(0, lineEnd)
+    val directive = if (lineEnd < 0) firstLine + closing.substringBefore('\n') else firstLine
+    val written = ChordProConditionals.withSelector(directive, selector)
+    // A selector is written inside the directive's name, which stands within the first line's own characters.
+    return written.dropLast(directive.length - firstLine.length) + substring(firstLine.length)
+}
+
+private const val SECTION_START = "{start_of_"

@@ -23,18 +23,17 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The entries of a menu asking who a line is for ([playerChoices]), the one [written] names checked ([isWrittenFor]),
- * each picked through the menu's [select] with its selector. Disabled where [isEnabled] is false: nothing at the caret
- * can take a selector. Entries take focus only where [isFocusable], the Shortcuts' menus keeping the caret in the field.
+ * each picked through the menu's [select] with its selector. Entries take focus only where [isFocusable], the Shortcuts'
+ * menus keeping the caret in the field.
  */
 @Composable
 internal fun PlayerChoiceItems(
     written: String?,
-    isEnabled: Boolean,
     isFocusable: Boolean,
     select: (action: () -> Unit) -> Unit,
     onPicked: (selector: String?) -> Unit,
 ) = playerChoices().forEach { choice ->
-    val isCurrent = isEnabled && isWrittenFor(written, choice.selector)
+    val isCurrent = isWrittenFor(written, choice.selector)
     CampfireMenuItem(
         modifier = Modifier.focusProperties { canFocus = isFocusable }.semantics { selected = isCurrent },
         text = { Text(choice.label) },
@@ -43,7 +42,6 @@ internal fun PlayerChoiceItems(
         } else {
             null
         },
-        enabled = isEnabled,
         onClick = { select { onPicked(choice.selector) } },
     )
 }

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -40,6 +41,7 @@ import org.jetbrains.compose.resources.painterResource
  *   after its label says.
  * @param icon Drawn in place of the [label], which then names the button for screen readers and its tooltip. It is as
  *   tall as a line of the label, so that a row of buttons keeps one height.
+ * @param text Written after the [icon], where the button shows a setting at a glance (Who it’s for's instrument).
  */
 @Composable
 internal fun EditorToolbarButton(
@@ -47,6 +49,7 @@ internal fun EditorToolbarButton(
     label: String,
     hasMenu: Boolean = false,
     icon: Painter? = null,
+    text: String? = null,
     shortcut: KeyShortcut? = null,
     onClick: () -> Unit,
 ) = CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
@@ -84,6 +87,15 @@ internal fun EditorToolbarButton(
                         painter = icon,
                         contentDescription = label,
                     )
+                    if (text != null) {
+                        Text(
+                            // The icon's description names the setting already.
+                            modifier = Modifier.padding(start = BUTTON_ICON_TEXT_GAP).clearAndSetSemantics {},
+                            text = text,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                        )
+                    }
                 }
                 if (hasMenu) {
                     Icon(
@@ -102,4 +114,5 @@ private val BUTTON_MENU_END_PADDING = 8.dp
 private val BUTTON_ICON_HORIZONTAL_PADDING = 8.dp
 private val BUTTON_VERTICAL_PADDING = 8.dp
 private val BUTTON_ICON_GAP = 2.dp
+private val BUTTON_ICON_TEXT_GAP = 4.dp
 private val BUTTON_ICON_SIZE = 18.dp

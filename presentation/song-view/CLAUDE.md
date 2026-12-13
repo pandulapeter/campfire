@@ -11,8 +11,8 @@
 
 A song drawn, on screen and on paper: the song view and its grid, pages, and strip (`ui/songView`), its layout
 (`ui/songLayout`), staff notation (`ui/notation`), the PDF (`ui/print`), the ChordPro text field and its highlighting
-(`ui/chordProField`), the Shortcuts rows over it (`ui/chordProToolbar`, who a line is for asked as `ui/players` asks
-it on the Visual pane too) and its find and replace (`ui/chordProSearch`), a chord chart's controls (`ui/chart`, the
+(`ui/chordProField`), the Shortcuts rows over it (`ui/chordProToolbar`, who the editor writes for being `ui/players`'
+`WritingFor`, which the Visual pane shares) and its find and replace (`ui/chordProSearch`), a chord chart's controls (`ui/chart`, the
 chord lane and its sheets), the song editor's Visual pane's song drawn and edited in place (`ui/visual`), the
 workbench the Backing screen, the Visual pane, and a song's style sheet share (`ui/workbench`: the step grid, the
 tempo, and the chart part), the style picker and the pill every style is changed by (`ui/stylePicker`), a song's

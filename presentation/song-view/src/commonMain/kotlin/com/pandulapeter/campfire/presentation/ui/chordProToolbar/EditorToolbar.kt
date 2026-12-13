@@ -59,12 +59,9 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_grid
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_strum_pattern
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
-import com.pandulapeter.campfire.presentation.resources.song_editor_tab_any_instrument
 import com.pandulapeter.campfire.presentation.ui.chords.chordShapeInstruments
-import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 import com.pandulapeter.campfire.presentation.ui.chordProField.TypingRequest
-import com.pandulapeter.campfire.presentation.ui.tabs.sheetMusicInstruments
-import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
+import com.pandulapeter.campfire.presentation.ui.players.WritingFor
 
 /**
  * The insertion rows of the editor's app bar: a button for every directive the parser understands, so that a format
@@ -100,6 +97,9 @@ import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
  *   up for it even where the user had put it away. Never for the formatting buttons: markup is toggled around what is
  *   there, and with nothing selected its empty pair waits for words as much as a section does.
  *   A section written only scrolls into view, since it may be further down than what the field shows.
+ * @param writingFor Who the editor writes for (Who it’s for, the button ending the first row): every section, grid,
+ *   tab, tune, and comment the rows start is written for those players ([writtenFor]). Null where the rows offer no such
+ *   setting (a backing draft), which writes for any instrument.
  */
 @Composable
 fun EditorToolbar(
@@ -112,6 +112,7 @@ fun EditorToolbar(
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
     typingRequest: TypingRequest,
+    writingFor: WritingFor?,
 ) {
     val isBackingShown = userPreferences?.areBackingTracksEnabled != false
     val caretContext by rememberCaretContext(textFieldState, isBackingShown, notation.toChordNotation())
@@ -123,11 +124,12 @@ fun EditorToolbar(
     val caretActions = rememberCaretActions(textFieldState, typingRequest)
     var isNamingSection by rememberSaveable { mutableStateOf(false) }
     val contentScrollState = rememberScrollState()
-    val onInsert = onInsert@{ insertion: EditorInsertion ->
-        insertion.action?.let { action ->
+    val onInsert = onInsert@{ picked: EditorInsertion ->
+        picked.action?.let { action ->
             action()
             return@onInsert
         }
+        val insertion = picked.writtenFor(writingFor?.selector)
         val textBefore = textFieldState.text.toString()
         val selectionBefore = textFieldState.selection
         val instrument = insertion.chordShapeInstrument
@@ -146,7 +148,7 @@ fun EditorToolbar(
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
     ) {
         EditorToolbarRow(
-            groups = metadataInsertions(imagePick?.onAttach, shortcuts) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick, textFieldState, shortcuts),
+            groups = metadataInsertions(imagePick?.onAttach, shortcuts) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick, writingFor, shortcuts),
             contentPadding = contentPadding,
             onInsert = onInsert,
         )
@@ -244,8 +246,8 @@ private fun metadataInsertions(onAttach: (() -> Unit)?, shortcuts: EditorShortcu
 /**
  * The other ways of writing lines down, which a song holds a few of at most and so belong to the first row: grids, then
  * tablature and sheet music (an `abc` block, labelled as the reader's section is, for what it holds rather than for the
- * notation it is written in) side by side, as the two that ask whom they are for, and the three kinds of comment as one
- * menu, a plain comment being the one usually wanted.
+ * notation it is written in) side by side, and the three kinds of comment as one menu, a plain comment being the one
+ * usually wanted.
  *
  * Grids, tablature, and sheet music are a group of their own rather than more sections, because that is what they
  * are: a `{start_of_tab}` says how the next few lines are written and can open inside a solo or a verse without
@@ -256,17 +258,14 @@ private fun metadataInsertions(onAttach: (() -> Unit)?, shortcuts: EditorShortcu
  * see [GridMenuActions]. The Backing menu after it ([backingMenu], null while the Backing tracks switch is off) starts
  * each part of a backing, whose values the second row then offers ([BackingMenuActions]).
  *
- * The Tab button first asks what the tab is for: any instrument, which writes a plain `{start_of_tab}`, or one of the
- * instruments with frets ([tabInstruments]), whose id becomes its selector (`{start_of_tab-ukulele}`), so that of the
- * tabs written one after the other for several instruments each player is shown theirs. A tab with nothing selected
- * starts as an empty staff of one bar ([tabStaff]) — the picked instrument's strings in standard tuning, the player's
- * own instrument's for any — named, so that the file says what it is written in for whoever reads it in another
- * tuning or on another instrument; with something selected, which is most likely a tab pasted in, it only puts the
- * environment around it. Sheet music likewise asks whom the tune is for, any instrument or one of
- * [sheetMusicInstruments], the readers of notation among them, starts an empty block with the header a tune needs to be
- * drawn (`sheetMusicHeader`), and only wraps a selection. A picture ([imagePick]) is a line of its own too, after them.
- * The row ends in Who it’s for ([EditorPlayersButton]), after the comments it mostly marks: who the directive or the
- * section at the caret of [textFieldState] is for.
+ * A tab with nothing selected starts as an empty staff of one bar ([tabStaff]) — the strings, in standard tuning, of the
+ * instrument the editor writes for, else of the player's own instrument — named, so that the file says what it is
+ * written in for whoever reads it in another tuning or on another instrument; with something selected, which is most
+ * likely a tab pasted in, it only puts the environment around it. Sheet music starts an empty block with the header a
+ * tune needs to be drawn (`sheetMusicHeader`), and only wraps a selection. Both are written for the instrument
+ * [writingFor] names ([writtenFor]), so that of the tabs written one after the other for several instruments each
+ * player is shown theirs. A picture ([imagePick]) is a line of its own too, after them. The row ends in Who it’s for
+ * ([EditorPlayersButton]), after the comments it mostly marks, setting who what the rows start is for.
  * A backing draft's [shortcuts] keep the Grid and Backing menus alone: nothing on the Backing screen plays or shows the rest.
  */
 @Composable
@@ -276,22 +275,14 @@ private fun lineKindInsertions(
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
-    textFieldState: TextFieldState,
+    writingFor: WritingFor?,
     shortcuts: EditorShortcuts,
 ): List<List<EditorInsertion>> = listOf(
     if (shortcuts == EditorShortcuts.BACKING) listOfNotNull(gridInsertion(gridMenu), backingMenu?.let { backingMenuInsertion(it) }) else listOfNotNull(
         gridInsertion(gridMenu),
         backingMenu?.let { backingMenuInsertion(it) },
-        EditorInsertion.menu(
-            label = stringResource(Res.string.song_editor_section_tab),
-            choices = listOf(EditorInsertion.tab(stringResource(Res.string.song_editor_tab_any_instrument), selector = null, staff = tabStaff(null))) +
-                tabInstruments.map { instrument -> EditorInsertion.tab(instrumentLabel(instrument), selector = instrument.id, staff = tabStaff(instrument)) },
-        ),
-        EditorInsertion.menu(
-            label = stringResource(Res.string.song_editor_section_abc),
-            choices = listOf(EditorInsertion.sheetMusic(stringResource(Res.string.song_editor_tab_any_instrument), selector = null, header = sheetMusicHeader)) +
-                sheetMusicInstruments.map { instrument -> EditorInsertion.sheetMusic(instrumentLabel(instrument), selector = instrument.id, header = sheetMusicHeader) },
-        ),
+        EditorInsertion.tab(stringResource(Res.string.song_editor_section_tab), staffFor = tabStaff),
+        EditorInsertion.sheetMusic(stringResource(Res.string.song_editor_section_abc), header = sheetMusicHeader),
         imagePick?.let { EditorInsertion.image(stringResource(Res.string.song_editor_insert_image), imagePick = it) },
         EditorInsertion.menu(
             label = stringResource(Res.string.song_editor_insert_comment),
@@ -301,7 +292,7 @@ private fun lineKindInsertions(
                 EditorInsertion.comment(stringResource(Res.string.song_editor_insert_comment_box), name = "comment_box"),
             ),
         ),
-        EditorInsertion.players(stringResource(Res.string.song_editor_players), textFieldState),
+        writingFor?.let { EditorInsertion.players(stringResource(Res.string.song_editor_players), it) },
     ),
 )
 
