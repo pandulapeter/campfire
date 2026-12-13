@@ -224,7 +224,8 @@ private fun rememberVisualSongActions(
     val currentOnBarOpened by rememberUpdatedState(onBarOpened)
     val currentOnSectionOpened by rememberUpdatedState(onSectionOpened)
     val scope = rememberCoroutineScope()
-    return remember(edits, session, sheets, jumps) {
+    val cropPasted = LocalPastedLyricsCrop.current
+    return remember(edits, session, sheets, jumps, cropPasted) {
         VisualSongActions(
             onPartClicked = { block ->
                 sheets.part = block
@@ -249,7 +250,8 @@ private fun rememberVisualSongActions(
                     onLineDeleted = edits::lineDeleted,
                     onLineMoved = edits::lineMoved,
                 ),
-                onLyricsPasted = edits::lyricsPasted,
+                // The page model runs off the main thread, so the paste lands a moment later, in the part it was made in.
+                onLyricsPasted = { place, text -> scope.launch { edits.lyricsPasted(place, cropPasted?.invoke(text) ?: text) } },
             ),
             onBarClicked = { currentOnBarOpened(it) },
             onBarAdded = edits::barAdded,

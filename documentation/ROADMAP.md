@@ -19,9 +19,6 @@ What's planned for Campfire, grouped by area.
 - [Page break on time change](https://github.com/pandulapeter/campfire/issues/26)
 - [Conditional directives](https://github.com/pandulapeter/campfire/issues/25)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
-- The Create a song dialog should start with the keyboard up. Review all input fields for similar behavior
-- The visual editor's Pase options should all use the trained model to remove junk lines
-- Pasting a song from clipboard should have a loading state
 - The iOS overscroll effect causes  items to disappear
 - The iOS overscroll effect looks weird with the sticky headers
 - Add a shortcut to the Visual editor that halves or doubles chord durations inside a grid

@@ -70,6 +70,16 @@ internal class EditorVisualPasteTest {
     }
 
     @Test
+    fun `a page pasted around its lyrics leaves only the lyrics`() = runPasteTest {
+        tap(emptyRow())
+        typedLine().performTextInput(PAGE)
+        assertDrawn(hasContentDescription("Amazing grace, how sweet the sound"))
+        save()
+        val blocks = ChordProSongBlocks.blocksOf(songFile().readText())
+        assertEquals(PAGE_STANZAS, blocks.map { block -> block.lines.map { it.lyrics?.text } })
+    }
+
+    @Test
     fun `chordpro pasted keeps its chords and its chorus`() = runPasteTest {
         tap(emptyRow())
         typedLine().performTextInput("{start_of_chorus}\n[G]Sing it [C]loud\n[D]Sing it clear\n{end_of_chorus}\n")
@@ -120,6 +130,16 @@ internal class EditorVisualPasteTest {
         const val TIMEOUT_MILLIS = 10_000L
         const val TITLE = "Campfire paste test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_paste.cho"
+
+        val PAGE_STANZAS = listOf(
+            listOf("Amazing grace, how sweet the sound", "That saved a wretch like me", "I once was lost, but now am found", "Was blind, but now I see"),
+            listOf("’Twas grace that taught my heart to fear", "And grace my fears relieved", "How precious did that grace appear", "The hour I first believed"),
+        )
+
+        /** A lyrics page as it is copied whole: its menu over the song, its calls to action under it. */
+        val PAGE = "Sign in\nSearch lyrics\nSubscribe to our newsletter\n\n" +
+            PAGE_STANZAS.joinToString("\n\n") { it.joinToString("\n") } +
+            "\n\nShare on Facebook\nSubmit corrections\nPrivacy policy\n© 2024 All rights reserved\n"
 
         /** As the app writes a new song. */
         val NEW_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{key: }\n{capo: 0}\n{tempo: 120}\n{time: 4/4}\n\n{start_of_verse}\n\n{end_of_verse}\n"

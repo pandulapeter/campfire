@@ -75,6 +75,8 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import com.pandulapeter.campfire.abc.api.AbcRenderer
 import com.pandulapeter.campfire.presentation.ui.notation.LocalAbcRenderer
+import com.pandulapeter.campfire.domain.api.importing.CropPastedLyricsUseCase
+import com.pandulapeter.campfire.presentation.ui.workbench.LocalPastedLyricsCrop
 import com.pandulapeter.campfire.presentation.ui.notation.LocalNotationCache
 import com.pandulapeter.campfire.presentation.ui.notation.LocalNotationInstrument
 import com.pandulapeter.campfire.presentation.ui.notation.NotationCache
@@ -152,6 +154,7 @@ fun CampfireApp(
         LocalAreTooltipsEnabled provides rootPreferences.areTooltipsEnabled,
         LocalShowsShortcutHints provides rememberHasHardwareKeyboard(),
         LocalAbcRenderer provides koinInject<AbcRenderer>(),
+        LocalPastedLyricsCrop provides koinInject<CropPastedLyricsUseCase>(),
         LocalNotationCache provides remember { NotationCache() },
         LocalNotationInstrument provides rootPreferences.instrument,
         LocalSongImageLoader provides viewModel.songImages,

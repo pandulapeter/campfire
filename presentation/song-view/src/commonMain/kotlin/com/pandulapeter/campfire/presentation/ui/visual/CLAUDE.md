@@ -122,7 +122,10 @@ workbench's `VisualSongHost`.
 - **Lines pasted** into a line (two with words or more) are read as Text reads a paste, one undo step, typing ending
   (`workbench/PastedLyrics.kt`; ChordPro kept as written): sections or directives of its own go after the part, a part
   holding nothing (no comment or tab either) going; else the first stanza after the line, each further one a verse after
-  the part. A song with no line offers **Paste lyrics** under its first empty part (`pasteTargetOf`).
+  the part. A song with no line offers **Paste lyrics** under its first empty part (`pasteTargetOf`). Either paste is
+  first cropped to its song by the page model (`CropPastedLyricsUseCase` through `LocalPastedLyricsCrop`: a page's
+  clutter and the lines heading the song with its title and artist left out, ChordPro and a paste with no song found
+  kept whole), so it lands a moment after it is made.
 - **A line's gestures are one detector** (`lyricLineGestures`): a tap and a drag never both take a press, and a press
   moved more up or down than sideways is the page's scroll; places are read from the drawing (`LyricLinePlacement`).
   - **A chord selected** opens its sheet (`LyricChordSheet`: `ui/chart`'s `ChordPicker`, Remove), a pick written at
