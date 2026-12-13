@@ -58,6 +58,9 @@ internal data class DockContent(
      */
     val hasScaleSuggestions get() = scaleSuggestions?.let { model.scaleGroups.isNotEmpty() }
 
-    /** Whether the page plays the song's backing, where it was asked to: no grid of a song without chords plays one. */
-    val hasBacking get() = model.backingPlays != null
+    /**
+     * Whether the page plays the song's backing, where it was asked to: no grid of a song without chords plays one, nor a
+     * song whose only tab is left out of its order, which its chip loops alone.
+     */
+    val hasBacking get() = model.backingPlays?.heard?.isNotEmpty() == true
 }

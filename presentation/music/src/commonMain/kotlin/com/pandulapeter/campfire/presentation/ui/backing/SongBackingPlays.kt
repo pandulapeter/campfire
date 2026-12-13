@@ -65,8 +65,10 @@ data class SongBackingPlays(
 
 /**
  * The part of the backing of [song] (the parsed [text], its grids as written) the built-in styles have no say in, or null
- * where nothing but drums sounds in any of its plays, which then has nothing to play. Its tabs are read for [tabs], the
- * reader the loop is handed (`BackingSource.tabs`), so that its bars are the loop's; null plays no tab.
+ * where nothing but drums sounds in any of its plays and no tab of it sounds alone, which then has nothing to play. A
+ * song whose only tab its file leaves out of the order still has one, [SongBackingPlays.heard] empty, so that its chip
+ * loops the tab alone. Its tabs are read for [tabs], the reader the loop is handed (`BackingSource.tabs`), so that its
+ * bars are the loop's; null plays no tab.
  */
 fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?): SongBackingPlays? {
     // A page's song has its tabs moved to the reader's strings, which may widen a column and so read a bar's moments
@@ -74,7 +76,8 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?): Song
     val hasTab = song.blocks.any { block -> block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Tab } }
     val read = if (tabs != null && hasTab) ChordProParser.parse(text) else song
     val plays = ChordProPlays.playsOf(read, tabs)
-    if (plays.none { it.isHeard() }) return null
+    val songTabs = if (hasTab) ChordProTabPlayback.tabsOf(read, tabs ?: UNTUNED_READER) else emptyList()
+    if (plays.none { it.isHeard() } && (tabs == null || songTabs.none { it.hasReadableBar })) return null
     val grids = ChordProGrids.gridsOf(read)
     val sectionStyles = ChordProGridSections.stylesOf(text)
     return SongBackingPlays(
@@ -90,7 +93,7 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?): Song
         songStyle = ChordProBacking.styleNameOf(read),
         sungStyles = plays.mapNotNull { play -> play.sung?.let { SongBackingPlays.SungStyle(it, play.source.environment, play.styleName, play.source is PlayedTab) } },
         styles = ChordProBacking.stylesByNameIn(text),
-        tabs = if (hasTab) ChordProTabPlayback.tabsOf(read, tabs ?: UNTUNED_READER) else emptyList(),
+        tabs = songTabs,
         areTabsHeard = tabs != null,
     )
 }

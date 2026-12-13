@@ -97,7 +97,7 @@ internal fun List<ChordProLine>.backedTabEnvironment(): Int? {
  * false), which has no heading of its own and would otherwise have no play button, else the grid the section is sung
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over
  * each of its lines plays and styles as one verse. A run of a grid with a heading of its own is not the section's: its
- * heading plays it. A paragraph of one tab alone, headed "Tab", plays that tab.
+ * heading plays it. A section of one tab alone (a paragraph headed "Tab", an intro holding a riff) plays that tab.
  */
 @Composable
 internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {

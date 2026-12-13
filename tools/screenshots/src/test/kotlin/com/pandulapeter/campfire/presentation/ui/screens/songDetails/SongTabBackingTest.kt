@@ -96,16 +96,38 @@ internal class SongTabBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
-    private fun AppTestScope.openSong() {
-        tap(hasText(TITLE) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size >= 2 }
+    @Test
+    fun `a tab inside an intro plays from the intro’s heading once and the backing goes on into the verse`() = runAppTest(
+        libraryFiles = mapOf(NESTED_PATH to NESTED_SONG.encodeToByteArray()),
+    ) {
+        openSong(NESTED_TITLE, chips = 1)
+        val chip = chipBeside(NESTED_INTRO_LABEL)
+        chip.performScrollTo()
+        waitForIdle()
+        chip.performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        val accompaniment = (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!
+        assertEquals(0 to NESTED_TAB_BARS + NESTED_VERSE_BARS, accompaniment.startBar to accompaniment.bars, "The chip did not play the tab once before the verse.")
+        metronome.beat(beatIndex = 0, accompanimentBar = NESTED_TAB_BARS)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { heardPart() == text(Res.string.song_details_backing_heard_part, NESTED_VERSE_LABEL) }
+        onAllNodes(stopButton()).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    private fun AppTestScope.openSong(title: String = TITLE, chips: Int = 2) {
+        tap(hasText(title) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size >= chips }
     }
 
     /** The play chip on the tab's heading: the one level with its label. */
-    private fun AppTestScope.tabChip(): SemanticsNodeInteraction {
-        val label = onNode(hasText(TAB_LABEL)).fetchSemanticsNode().boundsInRoot
+    private fun AppTestScope.tabChip() = chipBeside(TAB_LABEL)
+
+    /** The play chip level with the heading [label]. */
+    private fun AppTestScope.chipBeside(label: String): SemanticsNodeInteraction {
+        val heading = onNode(hasText(label)).fetchSemanticsNode().boundsInRoot
         val chips = onAllNodes(playButton())
-        val index = chips.fetchSemanticsNodes().indices.minBy { abs(chips[it].fetchSemanticsNode().boundsInRoot.center.y - label.center.y) }
+        val index = chips.fetchSemanticsNodes().indices.minBy { abs(chips[it].fetchSemanticsNode().boundsInRoot.center.y - heading.center.y) }
         return chips[index]
     }
 
@@ -135,6 +157,52 @@ internal class SongTabBackingTest {
         const val INTRO_LABEL = "Intro"
         const val INTRO_BARS = 16
         const val TAB_BARS = 6
+        const val NESTED_TITLE = "Campfire nested tab test"
+        const val NESTED_PATH = "songs/campfire_tests-nested_tab.cho"
+        const val NESTED_INTRO_LABEL = "Intro"
+        const val NESTED_VERSE_LABEL = "Verse"
+        const val NESTED_TAB_BARS = 5
+        const val NESTED_VERSE_BARS = 2
+
+        /**
+         * A song of the shape a rock song's intro is written in: an unlabelled guitar tab inside an unlabelled intro, its
+         * systems apart, chords over the staff, a hammer-on, and its last bar too short to say when, in no `{time}`, then
+         * a verse sung over a hidden grid.
+         */
+        val NESTED_SONG = """
+            {title: $NESTED_TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_intro}
+            {start_of_tab-guitar}
+              E5                                  C5
+            e|-----------------|-----------------|-----------------|
+            B|-----------------|-----------------|-----------------|
+            G|-----------------|---------4---2---|-----------------|
+            D|---------2---2---|-2h4-----------0-|---------5---3---|
+            A|-2-2-5-2---------|-----------------|-3-3-5-3---------|
+            E|-0---------------|-----------------|-----------------|
+
+              G5
+            e|-----------------|-----|
+            B|-----------------|-----|
+            G|-----------------|--4--|
+            D|-----------------|--5--|
+            A|---------5---3---|--5--|
+            E|-3-3-5-3---------|--3--|
+            {end_of_tab}
+            {end_of_intro}
+
+            {start_of_grid: $NESTED_VERSE_LABEL}
+            {x_campfire_hidden}
+            | E5 | G5 |
+            {end_of_grid}
+
+            {start_of_verse}
+            {x_campfire_over: $NESTED_VERSE_LABEL}
+            [E5]Down the road I [G5]go
+            {end_of_verse}
+        """.trimIndent() + "\n"
 
         /**
          * The screenshot library's Amazing Grace, its picking pattern played in the song or left out ([isPlayed]), and its first

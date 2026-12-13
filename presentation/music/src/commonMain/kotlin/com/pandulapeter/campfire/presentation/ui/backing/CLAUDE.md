@@ -52,7 +52,8 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   file, as the loop does, never the page's moved ones: both are handed the same reader, the song editor's too
   (`BackingSession.tabs`, for its loop, lane, text playhead, and style sheet). A tab alone loops
   (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`, `BackingSession.playTab`; its bars `heardOfTab`), lighting
-  nothing of the song. Breadcrumbs: a tab started, alone or in the song, with its readable and unreadable bar counts.
+  nothing of the song; a song with nothing else to play keeps a backing of no heard bars for it, which the dock offers
+  no play for. Breadcrumbs: a tab started, alone or in the song, with its readable and unreadable bar counts.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
   `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing

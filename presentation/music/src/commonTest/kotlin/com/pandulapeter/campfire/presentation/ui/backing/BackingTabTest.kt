@@ -199,6 +199,29 @@ class BackingTabTest {
         assertTrue(loop.styleAt(2)!!.trackCount > 0)
     }
 
+    @Test
+    fun `a riff inside an intro of a song with no grid plays at its place - its last bar silent`() = runTest {
+        val song = ChordProParser.parse(NESTED_RIFF)
+        val plays = songBackingPlaysOf(song, NESTED_RIFF, player(listOf("guitar")))!!
+        assertEquals(List(9) { true to 0 }, plays.heard.map { it.isTab to it.environment })
+        val tab = plays.tabs.single()
+        assertEquals(listOf(true, true, true, true, true, true, true, true, false), tab.bars.map { it.isReadable })
+        val loop = loopOf(NESTED_RIFF)
+        assertEquals(9, loop.accompaniment.bars)
+        assertTrue(loop.tabHits().none { it.tick >= 8 * 1_920 })
+    }
+
+    @Test
+    fun `a song whose only tab is left out still has a backing - its chip looping the tab alone`() {
+        val text = leftOut(NESTED_RIFF)
+        val plays = songBackingPlaysOf(ChordProParser.parse(text), text, player(listOf("guitar")))!!
+        assertTrue(plays.heard.isEmpty())
+        val grids = songGridBackingOf(plays, builtIns = null)
+        assertTrue(grids.styleOfTab(0) != null)
+        assertEquals(9, grids.heardOfTab(0).size)
+        assertNull(songBackingPlaysOf(ChordProParser.parse(text), text, tabs = null))
+    }
+
     private fun tabOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), player(listOf("guitar"))).single()
 
     /** [tab] left out of the song's order. */
@@ -285,6 +308,45 @@ class BackingTabTest {
             {start_of_verse}
             {x_campfire_over: Verse}
             They [Am]call the Rising [C]Sun
+            {end_of_verse}
+        """.trimIndent()
+
+        /**
+         * A riff of the shape a rock song's intro is written in: an unlabelled guitar tab inside an intro, three systems
+         * with chords over the staff and hammer-ons, its last bar a chord too short for its columns to say when, and verses
+         * with chords over their words but no grid.
+         */
+        val NESTED_RIFF = """
+            {start_of_intro}
+            {start_of_tab-guitar}
+              E5 E5                               E5 E5
+            e|-----------------|-----------------|-----------------|-----------------|
+            B|-----------------|-----------------|-----------------|-----------------|
+            G|-----------------|---------4---2---|-----------------|---------4---2---|
+            D|---------2---2---|-2h4-----------0-|---------2---2---|-2h4-----------0-|
+            A|-2-2-5-2---------|-----------------|-2-2-5-2---------|-----------------|
+            E|-0---------------|-----------------|-0---------------|-----------------|
+
+              C5                G5
+            e|-----------------|-----------------|
+            B|-----------------|-----------------|
+            G|-----------------|-----------------|
+            D|---------5---3---|-----------------|
+            A|-3-3-5-3---------|---------5---3---|
+            E|-----------------|-3-3-5-3---------|
+
+              C5                A5
+            e|-----------------|-----------------|-----|
+            B|-----------------|-----------------|-----|
+            G|-----------------|-----------------|--2--|
+            D|---------5---3---|-----------------|--2--|
+            A|-3-3-5-3---------|-2-2-4-2---------|--0--|
+            E|-----------------|-----------------|-----|
+            {end_of_tab}
+            {end_of_intro}
+
+            {start_of_verse}
+            [E5]Down the [C5]road I [G5]go
             {end_of_verse}
         """.trimIndent()
 
