@@ -21,7 +21,6 @@ What's planned for Campfire, grouped by area.
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 - The iOS overscroll effect causes  items to disappear
 - The iOS overscroll effect looks weird with the sticky headers
-- Add a shortcut to the Visual editor that halves or doubles chord durations inside a grid
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
   section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)

@@ -140,6 +140,10 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   a plain one once the repeat is taken off.
 - **A chart grows as a chart is written**: a bar appended ends the last row until it holds four bars (or the first
   row's number, where more), then starts a row inside the section's repeat.
+- **Chords half or twice as long** (`ChordProGridLengths`) rewrite each line alone, every bar line that is no plain `|`
+  kept, so repeats, voltas, and counts play the same bars; half as long pairs a line's bars and keeps a pair of cells
+  it cannot fold as finer cells rather than refusing. Either way and back is the text as written, a `%%` twice as long
+  (written out) aside. A strum row is refused: its strokes have no other length.
 - A section moves by swapping with its neighbour, what stands between them staying put, one left open getting its
   `{end_of_grid}`; a section removed takes one blank line with it; the last one is never removed.
 - **A section's tempo and meter are the standard `{tempo}` and `{time}` lines directly before its start line**

@@ -34,8 +34,9 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   of the one before it taking its own away; the opening section's are the song's, plain, with no reset, a meter picked
   there refitting styles as the song's meter pill does), written as the `{tempo}` and `{time}` lines before its grid
   (`ChordProSectionTimings`, which keeps every other section in its own), before the Style, since the meter decides the
-  styles offered; its Style, a pill naming it or the song's (Automatic where the song's is of another meter), opening
-  the caller's picker (the styles of its meter); the times it plays, 1 to 4 (its own where more), written as repeat
+  styles offered; its chords Half as long and Twice as long (`SectionLengthControls`, the tempo untouched; a refusal
+  disables its pill and says why under them); its Style, a pill naming it or the song's (Automatic where the song's is
+  of another meter), opening the caller's picker (the styles of its meter); the times it plays, 1 to 4 (its own where more), written as repeat
   signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and Remove while another
   section is left (on the Visual pane a grid moves with the part of the song holding it). The sheet follows a moved
   section.

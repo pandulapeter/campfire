@@ -846,6 +846,12 @@
     <string name="backing_section_times">Nombre de fois jouée</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Les reprises de cette section sont écrites dans ses mesures et restent telles quelles.</string>
+    <string name="backing_chord_lengths">Durée des accords</string>
+    <string name="backing_chords_shorter">Deux fois plus courts</string>
+    <string name="backing_chords_longer">Deux fois plus longs</string>
+    <string name="backing_lengths_strum_row">Une rythmique joue sous ces mesures, leurs accords gardent donc leur durée.</string>
+    <string name="backing_lengths_unpaired">Deux fois plus courts demande un nombre pair de mesures sur chaque ligne, sans signe de reprise ni fin alternative entre deux mesures qu’il réunit.</string>
+    <string name="backing_lengths_split_cell">Ici, une partie de mesure est partagée entre trois accords, ce qui ne s’écrit dans aucune autre durée.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Répéter la mesure</string>

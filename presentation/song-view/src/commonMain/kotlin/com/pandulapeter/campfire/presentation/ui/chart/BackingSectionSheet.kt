@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.chart
 
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridLengths.Refusal
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,7 +52,7 @@ import org.jetbrains.compose.resources.painterResource
  * What a section's head opens: its name (a kind, or Other, its own), whether the song shows it where that can be chosen,
  * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), the style it plays (a pill naming
  * its [styleName], or the song's, that opens the caller's style picker, offering the styles of its meter, which is why it
- * comes after the time signature), how many times it plays (where its repeats are not written in its
+ * comes after the time signature), its chords made half or twice as long ([SectionLengthControls]), how many times it plays (where its repeats are not written in its
  * bars, which it then says), Duplicate, Move up and Move down where the section can move, with
  * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
  * next beat, so the close button only closes it.
@@ -66,6 +67,7 @@ import org.jetbrains.compose.resources.painterResource
  *   grid with the Backing tracks switched off.
  * @param onStyleClicked Opens its style picker, or null where no style is offered (the Backing tracks switched off).
  * @param onTempoChanged Sets its tempo, or takes its own away where that is null.
+ * @param shorterRefusal Why its chords cannot be made half as long, or null where they can; [longerRefusal] likewise.
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
 @Composable
@@ -80,12 +82,16 @@ fun BackingSectionSheet(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     canRemove: Boolean,
+    shorterRefusal: Refusal?,
+    longerRefusal: Refusal?,
     onLabelChanged: (String?) -> Unit,
     onStyleClicked: (() -> Unit)?,
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
     onTempoChanged: (bpm: Int?) -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, sheet: Any) -> Unit,
+    onShorter: () -> Unit,
+    onLonger: () -> Unit,
     onDuplicate: () -> Unit,
     onMoved: ((offset: Int) -> Unit)?,
     onRemove: () -> Unit,
@@ -126,6 +132,7 @@ fun BackingSectionSheet(
         if (timing != null) {
             SectionTimingControls(timing = timing, onTempoChanged = onTempoChanged, onTimeSignatureChanged = onTimeSignatureChanged)
         }
+        SectionLengthControls(shorterRefusal = shorterRefusal, longerRefusal = longerRefusal, onShorter = onShorter, onLonger = onLonger)
         if (onStyleClicked != null) {
             val styleTitle = stringResource(Res.string.backing_style)
             SettingsSectionTitle(text = styleTitle)

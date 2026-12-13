@@ -884,6 +884,12 @@
     <string name="backing_section_times">Koľkokrát zaznie</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Opakovania tejto časti sú zapísané v jej taktoch a zostávajú, ako sú.</string>
+    <string name="backing_chord_lengths">Dĺžka akordov</string>
+    <string name="backing_chords_shorter">Polovičná dĺžka</string>
+    <string name="backing_chords_longer">Dvojnásobná dĺžka</string>
+    <string name="backing_lengths_strum_row">Pod týmito taktmi hrá rytmus úderov, takže ich akordy si dĺžku ponechajú.</string>
+    <string name="backing_lengths_unpaired">Polovičná dĺžka potrebuje na každom riadku párny počet taktov, bez repetície alebo volty medzi dvoma taktmi, ktoré spája.</string>
+    <string name="backing_lengths_split_cell">Tu si časť taktu delia tri akordy, čo sa nedá zapísať v inej dĺžke.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Opakovať takt</string>

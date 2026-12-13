@@ -843,6 +843,12 @@
     <string name="backing_section_times">Aantal keer gespeeld</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">De herhalingen van deze sectie staan in haar maten en blijven zoals ze zijn.</string>
+    <string name="backing_chord_lengths">Akkoordlengtes</string>
+    <string name="backing_chords_shorter">Half zo lang</string>
+    <string name="backing_chords_longer">Twee keer zo lang</string>
+    <string name="backing_lengths_strum_row">Onder deze maten speelt een slagpatroon, dus hun akkoorden houden hun lengte.</string>
+    <string name="backing_lengths_unpaired">Half zo lang vraagt op elke regel een even aantal maten, zonder herhaalteken of volta tussen twee maten die het samenvoegt.</string>
+    <string name="backing_lengths_split_cell">Hier is een deel van een maat over drie akkoorden verdeeld, wat in geen andere lengte te schrijven is.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Maat herhalen</string>

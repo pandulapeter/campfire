@@ -843,6 +843,12 @@
     <string name="backing_section_times">Φορές που παίζεται</string>
     <string name="backing_section_times_automatic">Αυτόμ. (%1$d)</string>
     <string name="backing_section_repeats_written">Οι επαναλήψεις αυτής της ενότητας είναι γραμμένες στα μέτρα της και μένουν όπως είναι.</string>
+    <string name="backing_chord_lengths">Διάρκεια συγχορδιών</string>
+    <string name="backing_chords_shorter">Στο μισό</string>
+    <string name="backing_chords_longer">Στο διπλάσιο</string>
+    <string name="backing_lengths_strum_row">Κάτω από αυτά τα μέτρα παίζει μοτίβο χτυπήματος, οπότε οι συγχορδίες τους κρατούν τη διάρκειά τους.</string>
+    <string name="backing_lengths_unpaired">Το Στο μισό χρειάζεται ζυγό αριθμό μέτρων σε κάθε γραμμή, χωρίς σημάδι επανάληψης ή βόλτα ανάμεσα σε δύο μέτρα που ενώνει.</string>
+    <string name="backing_lengths_split_cell">Εδώ ένα μέρος του μέτρου μοιράζεται σε τρεις συγχορδίες, κάτι που δεν γράφεται σε άλλη διάρκεια.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Επανάληψη μέτρου</string>

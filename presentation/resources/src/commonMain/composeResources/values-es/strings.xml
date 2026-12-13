@@ -843,6 +843,12 @@
     <string name="backing_section_times">Veces que suena</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Las repeticiones de esta sección están escritas en sus compases y se quedan como están.</string>
+    <string name="backing_chord_lengths">Duración de los acordes</string>
+    <string name="backing_chords_shorter">La mitad de largos</string>
+    <string name="backing_chords_longer">El doble de largos</string>
+    <string name="backing_lengths_strum_row">Bajo estos compases suena un patrón de rasgueo, así que sus acordes conservan su duración.</string>
+    <string name="backing_lengths_unpaired">La mitad de largos necesita un número par de compases en cada línea, sin signo de repetición ni casilla entre dos compases que une.</string>
+    <string name="backing_lengths_split_cell">Aquí una parte del compás se reparte entre tres acordes, lo que no se puede escribir con otra duración.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Repetir compás</string>

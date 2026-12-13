@@ -886,6 +886,12 @@
     <string name="backing_section_times">מספר הפעמים שמתנגן</string>
     <string name="backing_section_times_automatic">אוטו׳ (%1$d)</string>
     <string name="backing_section_repeats_written">החזרות של הקטע הזה כתובות בתיבות שלו ונשארות כפי שהן.</string>
+    <string name="backing_chord_lengths">אורכי האקורדים</string>
+    <string name="backing_chords_shorter">חצי מהאורך</string>
+    <string name="backing_chords_longer">פי שניים מהאורך</string>
+    <string name="backing_lengths_strum_row">תבנית פריטה מתנגנת מתחת לתיבות האלה, ולכן האקורדים שלהן שומרים על אורכם.</string>
+    <string name="backing_lengths_unpaired">חצי מהאורך דורש מספר זוגי של תיבות בכל שורה, בלי סימן חזרה או סיום חלופי בין שתי תיבות שהוא מחבר.</string>
+    <string name="backing_lengths_split_cell">כאן חלק של תיבה מחולק בין שלושה אקורדים, ואת זה אי אפשר לכתוב באורך אחר.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">חזרה על התיבה</string>

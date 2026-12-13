@@ -843,6 +843,12 @@
     <string name="backing_section_times">Wie oft gespielt</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Die Wiederholungen dieses Abschnitts stehen in seinen Takten und bleiben, wie sie sind.</string>
+    <string name="backing_chord_lengths">Akkordlängen</string>
+    <string name="backing_chords_shorter">Halb so lang</string>
+    <string name="backing_chords_longer">Doppelt so lang</string>
+    <string name="backing_lengths_strum_row">Unter diesen Takten spielt ein Schlagmuster, daher behalten ihre Akkorde ihre Länge.</string>
+    <string name="backing_lengths_unpaired">Halb so lang braucht in jeder Zeile eine gerade Anzahl Takte, ohne Wiederholungszeichen oder Volta zwischen zwei Takten, die es verbindet.</string>
+    <string name="backing_lengths_split_cell">Ein Taktteil ist hier unter drei Akkorde aufgeteilt, was sich in keiner anderen Länge schreiben lässt.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Takt wiederholen</string>

@@ -887,6 +887,12 @@
     <string name="backing_section_times">De câte ori se cântă</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Repetările acestei secțiuni sunt scrise în măsurile ei și rămân așa.</string>
+    <string name="backing_chord_lengths">Durata acordurilor</string>
+    <string name="backing_chords_shorter">De două ori mai scurte</string>
+    <string name="backing_chords_longer">De două ori mai lungi</string>
+    <string name="backing_lengths_strum_row">Sub aceste măsuri cântă un model de ritm, așa că acordurile lor își păstrează durata.</string>
+    <string name="backing_lengths_unpaired">De două ori mai scurte cere un număr par de măsuri pe fiecare rând, fără semn de repetiție sau volta între două măsuri pe care le unește.</string>
+    <string name="backing_lengths_split_cell">Aici o parte a măsurii este împărțită între trei acorduri, ceea ce nu se poate scrie la altă durată.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Repetă măsura</string>

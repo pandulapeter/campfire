@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridLengths
 import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
@@ -65,6 +66,9 @@ internal fun SectionSheetHost(
     }
     val editMerged = { merge: Any?, action: ChordLane.(String) -> String -> if (!isRemoved) change(merge, action) }
     val edit = { action: ChordLane.(String) -> String -> editMerged(null, action) }
+    val refusals = remember(reading.text, section.environment) {
+        ChordProGridLengths.shorterRefusalOf(reading.text, section.environment) to ChordProGridLengths.longerRefusalOf(reading.text, section.environment)
+    }
     BackingSectionSheet(
         title = sectionTitleOf(section, index, gridTitles),
         label = section.label,
@@ -76,6 +80,8 @@ internal fun SectionSheetHost(
         canMoveUp = canMove(index, -1),
         canMoveDown = canMove(index, 1),
         canRemove = isRemoved || lane.sections.size > 1,
+        shorterRefusal = refusals.first,
+        longerRefusal = refusals.second,
         onLabelChanged = { label ->
             println("Backing section renamed")
             edit { current -> withLabel(current, index, label) }
@@ -105,6 +111,14 @@ internal fun SectionSheetHost(
             editMerged(opening) { _ ->
                 opening.picked(index, timeSignature) { id -> styles.builtIns.value?.firstOrNull { it.first == id }?.second }
             }
+        },
+        onShorter = {
+            println("Backing section chords made half as long")
+            edit { current -> ChordProGridLengths.withChordsShorter(current, section.environment) }
+        },
+        onLonger = {
+            println("Backing section chords made twice as long")
+            edit { current -> ChordProGridLengths.withChordsLonger(current, section.environment) }
         },
         onDuplicate = {
             println("Backing section duplicated")

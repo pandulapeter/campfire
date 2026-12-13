@@ -847,6 +847,12 @@
     <string name="backing_section_times">Times played</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">This section’s repeats are written in its bars, and stay as they are.</string>
+    <string name="backing_chord_lengths">Chord lengths</string>
+    <string name="backing_chords_shorter">Half as long</string>
+    <string name="backing_chords_longer">Twice as long</string>
+    <string name="backing_lengths_strum_row">A strum pattern plays under these bars, so their chords keep their lengths.</string>
+    <string name="backing_lengths_unpaired">Half as long needs an even number of bars on every line, with no repeat sign or ending between two bars it joins.</string>
+    <string name="backing_lengths_split_cell">A part of a bar here is split among three chords, which can’t be written at another length.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Repeat bar</string>

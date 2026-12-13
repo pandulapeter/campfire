@@ -883,6 +883,12 @@
     <string name="backing_section_times">Kolikrát zazní</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Opakování této části jsou zapsána v jejích taktech a zůstávají, jak jsou.</string>
+    <string name="backing_chord_lengths">Délka akordů</string>
+    <string name="backing_chords_shorter">Poloviční délka</string>
+    <string name="backing_chords_longer">Dvojnásobná délka</string>
+    <string name="backing_lengths_strum_row">Pod těmito takty hraje rytmus úderů, takže jejich akordy si délku ponechají.</string>
+    <string name="backing_lengths_unpaired">Poloviční délka potřebuje na každém řádku sudý počet taktů, bez repetice nebo volty mezi dvěma takty, které spojuje.</string>
+    <string name="backing_lengths_split_cell">Tady si část taktu dělí tři akordy, což nelze zapsat v jiné délce.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Opakovat takt</string>
