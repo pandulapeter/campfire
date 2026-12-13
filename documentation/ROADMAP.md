@@ -12,10 +12,10 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress 
-- **Top priority: a tab's selector read as ChordPro reads it**
+- **Top priority: one rule for every instrument selector, ChordPro's**
   ([issue 25](https://github.com/pandulapeter/campfire/issues/25)): a tab or sheet music written for one instrument
-  (`{start_of_tab-ukulele}`) left out for everybody else, as a section already is, instead of moved to the reader's
-  instrument; a tab written for nobody in particular is still moved.
+  (`{start_of_tab-ukulele}`) left out for everybody else by the rule every other directive follows, with no rule of
+  its own moving it to the reader's instrument; a tab written for nobody in particular is still moved.
   Plan: [tab-selectors-as-conditions.md](plans/tab-selectors-as-conditions.md)
 - Update the screenshots
 - Address the points raised [here](https://github.com/pandulapeter/campfire/issues/27)
