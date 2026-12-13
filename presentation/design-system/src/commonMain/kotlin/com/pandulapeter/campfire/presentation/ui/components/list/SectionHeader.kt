@@ -122,10 +122,7 @@ fun SectionHeader(
 ) = Box(
     modifier = modifier
         .extendIntoEndPadding(endPadding)
-        .graphicsLayer {
-            alpha = opacity()
-            clip = false
-        }
+        .placedLayer(read = { opacity() }) { alpha = it }
         .fillMaxWidth()
         .background(backgroundColor)
         .defaultMinSize(minHeight = SECTION_HEADER_ROW_HEIGHT),
@@ -144,12 +141,9 @@ fun SectionHeader(
             val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
         }
-        .graphicsLayer {
-            alpha = contentOpacity()
-            // Coming into the pinned place the pill settles onto the buttons' center line, which is below a row stuck at
-            // the top and above one resting at the start of its section.
-            val state = state()
-            translationY = state.pinnedFraction * ((LIST_APP_BAR_HEIGHT - SECTION_HEADER_ROW_HEIGHT) / 2).toPx() - state.belowPinnedPlacePx
+        .placedLayer(read = { contentOpacity() to pillSettling(state()) }) { (opacity, settling) ->
+            alpha = opacity
+            translationY = settling
         }
     val pillContent: @Composable () -> Unit = {
         Row(
@@ -269,6 +263,13 @@ private fun Density.sectionHeaderEndInsets(
         pinned = pinnedEndInset.roundToInt(),
     )
 }
+
+/**
+ * How far down the pill is drawn from where its row is laid out: coming into the pinned place it settles onto the
+ * buttons' center line, which is below a row stuck at the top and above one resting at the start of its section.
+ */
+private fun Density.pillSettling(state: SectionHeaderState) =
+    state.pinnedFraction * ((LIST_APP_BAR_HEIGHT - SECTION_HEADER_ROW_HEIGHT) / 2).toPx() - state.belowPinnedPlacePx
 
 /**
  * `Modifier.padding(end = …)` with the padding read while laying out, since it follows the fast scroller's column on

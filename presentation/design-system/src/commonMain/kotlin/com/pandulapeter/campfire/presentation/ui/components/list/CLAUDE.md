@@ -60,3 +60,7 @@
 - **Every sticky item animates with `pinnedItemAnimation`**: fades only, never a placement animation, which Foundation
   applies to a pinned header as if it were at its slot, so a filter or sort moving the slot can leave it stuck
   elsewhere.
+- **A layer fed by a derived state is a `placedLayer`**, never a `graphicsLayer` block reading it (the header's
+  opacity and settling, the pushed copy's fade): a derived state calculated inside a block lets other layers' blocks
+  run on Compose's one shared layer scope, and the header keeps a sliding card's translation, drawn in another
+  section's place for good.

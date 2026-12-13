@@ -14,7 +14,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
@@ -24,22 +23,24 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_
  * list, under the status bar, and is gone by the time its name reaches the window's top
  * ([leavingSectionHeaderOpacity]), so that it never stands over the clock. The list itself stays below the status bar
  * (its cards are faded out under the header's row anyway); only the header leaving it uses that room. Its place in the
- * window is written as it is placed and read as it is drawn, so that a push recomposes nothing.
+ * window is written as it is placed and read as it is placed again ([placedLayer]), so that a push recomposes nothing.
  */
 @Composable
 fun Modifier.fadingUpUnderStatusBar(pushed: State<PushedSectionHeader?>): Modifier {
     val rowTop = remember { mutableFloatStateOf(0f) }
     return this
         .onPlaced { rowTop.floatValue = it.positionInWindow().y }
-        .graphicsLayer {
-            val header = pushed.value
-            alpha = if (header == null) 0f else leavingSectionHeaderOpacity(
-                rowTop = rowTop.floatValue,
-                pushedDistance = header.pushedDistance.toFloat(),
-                height = header.height.toFloat(),
-                nameCenter = LIST_APP_BAR_HEIGHT.toPx() / 2,
-            )
-        }
+        .placedLayer(
+            read = {
+                val header = pushed.value
+                if (header == null) 0f else leavingSectionHeaderOpacity(
+                    rowTop = rowTop.floatValue,
+                    pushedDistance = header.pushedDistance.toFloat(),
+                    height = header.height.toFloat(),
+                    nameCenter = LIST_APP_BAR_HEIGHT.toPx() / 2,
+                )
+            },
+        ) { alpha = it }
 }
 
 /**
