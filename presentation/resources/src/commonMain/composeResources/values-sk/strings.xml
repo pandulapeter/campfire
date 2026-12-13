@@ -194,6 +194,7 @@
     <string name="import_loading_title">Čítanie súborov</string>
     <string name="import_progress_downloading">Sťahovanie súboru</string>
     <string name="import_progress_reading_page">Načítava sa stránka…</string>
+    <string name="import_progress_reading_text">Načítava sa text…</string>
     <string name="import_progress_downloading_pictures">Sťahovanie obrázkov, na ktoré piesne odkazujú</string>
     <string name="import_failed_unreachable">Zdroj %1$s nie je dostupný. Skontroluj pripojenie na internet a skús to znova.</string>
     <string name="import_failed_not_found">Na tejto adrese nie je nič na stiahnutie. Platnosť odkazu možno vypršala alebo bol odstránený.</string>

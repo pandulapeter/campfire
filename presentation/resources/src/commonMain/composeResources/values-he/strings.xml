@@ -195,6 +195,7 @@
     <string name="import_loading_title">קוראים את הקבצים</string>
     <string name="import_progress_downloading">מורידים את הקובץ</string>
     <string name="import_progress_reading_page">קוראים את הדף…</string>
+    <string name="import_progress_reading_text">קוראים את הטקסט…</string>
     <string name="import_progress_downloading_pictures">מורידים את התמונות שהשירים מקשרים אליהן</string>
     <string name="import_failed_unreachable">אין גישה אל %1$s. בדקו את החיבור לאינטרנט ונסו שוב.</string>
     <string name="import_failed_not_found">אין מה להוריד בכתובת הזו. ייתכן שהקישור פג או הוסר.</string>

@@ -173,6 +173,7 @@
     <string name="import_loading_title">Leyendo los archivos</string>
     <string name="import_progress_downloading">Descargando el archivo</string>
     <string name="import_progress_reading_page">Leyendo la página…</string>
+    <string name="import_progress_reading_text">Leyendo el texto…</string>
     <string name="import_progress_downloading_pictures">Descargando las imágenes que enlazan las canciones</string>
     <string name="import_failed_unreachable">No se pudo conectar con %1$s. Comprueba la conexión a internet y vuelve a intentarlo.</string>
     <string name="import_failed_not_found">No hay nada que descargar en esa dirección. Puede que el enlace haya caducado o se haya eliminado.</string>

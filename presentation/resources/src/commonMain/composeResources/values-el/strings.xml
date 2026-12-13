@@ -173,6 +173,7 @@
     <string name="import_loading_title">Ανάγνωση των αρχείων</string>
     <string name="import_progress_downloading">Λήψη του αρχείου</string>
     <string name="import_progress_reading_page">Ανάγνωση της σελίδας…</string>
+    <string name="import_progress_reading_text">Ανάγνωση του κειμένου…</string>
     <string name="import_progress_downloading_pictures">Λήψη των εικόνων από τους συνδέσμους των τραγουδιών</string>
     <string name="import_failed_unreachable">Δεν ήταν δυνατή η σύνδεση με: %1$s. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
     <string name="import_failed_not_found">Δεν υπάρχει τίποτα για λήψη σε αυτή τη διεύθυνση. Ο σύνδεσμος ίσως έχει λήξει ή έχει καταργηθεί.</string>

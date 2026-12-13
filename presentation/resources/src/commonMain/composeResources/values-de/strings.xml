@@ -173,6 +173,7 @@
     <string name="import_loading_title">Dateien werden gelesen</string>
     <string name="import_progress_downloading">Datei wird heruntergeladen</string>
     <string name="import_progress_reading_page">Seite wird gelesen…</string>
+    <string name="import_progress_reading_text">Text wird gelesen…</string>
     <string name="import_progress_downloading_pictures">Die verlinkten Bilder der Songs werden heruntergeladen</string>
     <string name="import_failed_unreachable">%1$s ist nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut.</string>
     <string name="import_failed_not_found">Unter dieser Adresse gibt es nichts herunterzuladen. Der Link ist vielleicht abgelaufen oder wurde entfernt.</string>

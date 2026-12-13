@@ -55,6 +55,12 @@ class ImportRequest(
     val stagedFiles = mutableSetOf<StagedFile>()
 
     /**
+     * Whether the import screen went up for a text's editor to take its place, set as the batch is first read: a text read
+     * with the songs switched off, which the screen is up for, still ends in its review should the switch come on meanwhile.
+     */
+    var isReadForEditor = false
+
+    /**
      * What of [source] was staged, kept once [source] is emptied after a successful preparation: an Import that finds a
      * staged file gone fails before writing anything, and Try again reads this again.
      */

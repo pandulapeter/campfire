@@ -196,6 +196,7 @@
     <string name="import_loading_title">Se citesc fișierele</string>
     <string name="import_progress_downloading">Se descarcă fișierul</string>
     <string name="import_progress_reading_page">Se citește pagina…</string>
+    <string name="import_progress_reading_text">Se citește textul…</string>
     <string name="import_progress_downloading_pictures">Se descarcă imaginile la care trimit cântecele</string>
     <string name="import_failed_unreachable">%1$s nu a putut fi accesat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="import_failed_not_found">Nu există nimic de descărcat la această adresă. Linkul poate să fi expirat sau să fi fost eliminat.</string>

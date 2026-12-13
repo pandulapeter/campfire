@@ -196,6 +196,7 @@
     <string name="import_loading_title">Читання файлів</string>
     <string name="import_progress_downloading">Завантаження файлу</string>
     <string name="import_progress_reading_page">Читання сторінки…</string>
+    <string name="import_progress_reading_text">Читання тексту…</string>
     <string name="import_progress_downloading_pictures">Завантаження зображень, на які посилаються пісні</string>
     <string name="import_failed_unreachable">Не вдалося з’єднатися з %1$s. Перевір з’єднання з інтернетом і спробуй ще раз.</string>
     <string name="import_failed_not_found">За цією адресою нічого завантажити. Можливо, посилання застаріло або його видалено.</string>

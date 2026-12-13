@@ -33,7 +33,8 @@ How files, texts, links, and pages become an import.
   (`ImportedFile.isPageText`) where it is one text, so its page clutter is cropped on the device before it is converted
   (`PageCropperImpl`: each model read once on its first need, off the main thread; a marked page falls back on the plain
   model, its marks left out, where the marked one cannot be read; any failure, unreadable weights included, keeps the
-  whole text). Several shared texts are not cropped. One song the library does not hold (a taken name included) opens
+  whole text). Several shared texts are not cropped. One text is read with the import screen's loading stage up ("Reading
+  the text…", naming no file, with Cancel; `isReportedWhileRead`), since the crop takes seconds on a phone. One song the library does not hold (a taken name included) opens
   the editor on it, unwritten (`EditorSession.openNewSongEditor`), read only mode too when shared, with a snackbar
   saying how the text was read (chords over lyrics, ChordPro, lyrics only, or an ABC tune's or block's notation kept),
   and **Use the whole page** where the crop left lines out; one the library holds is opened; anything else (several ABC

@@ -48,6 +48,13 @@ class ImportOutcomeTest {
     }
 
     @Test
+    fun `a text pasted as a new song is shown on the import screen while it is read - untitled by its file name`() {
+        val request = requestOf("Song.txt", shouldOpenSong = false, isNewSongFromText = true)
+        assertTrue(request.isReportedWhileRead(areSongsEnabled = true))
+        assertEquals(ImportReport.Loading(sourceName = null, isText = true), request.loadingReport)
+    }
+
+    @Test
     fun `an import that asks for no review is not shown while it is read`() {
         assertFalse(requestOf("library.zip", shouldOpenSong = false, shouldReview = false).isReportedWhileRead(areSongsEnabled = true))
     }
@@ -144,10 +151,16 @@ class ImportOutcomeTest {
         sourceFileName = "gig.setlist.json",
     )
 
-    private fun requestOf(vararg names: String, shouldOpenSong: Boolean, shouldReview: Boolean = true) = ImportRequest(
+    private fun requestOf(
+        vararg names: String,
+        shouldOpenSong: Boolean,
+        shouldReview: Boolean = true,
+        isNewSongFromText: Boolean = false,
+    ) = ImportRequest(
         source = ImportSource.Files(names.map { ImportedFile(name = it, bytes = ByteArray(0)) }),
         shouldAnnounceResult = true,
         shouldOpenSong = shouldOpenSong,
         shouldReview = shouldReview,
+        isNewSongFromText = isNewSongFromText,
     )
 }

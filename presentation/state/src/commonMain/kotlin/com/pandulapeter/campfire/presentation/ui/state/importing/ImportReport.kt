@@ -24,8 +24,9 @@ sealed interface ImportReport {
     /**
      * The files being read and compared, or the address being downloaded; [sourceName] names what is read, if anything,
      * and [sourceCount] says how many files were picked, which the subtitle counts once there is more than one.
+     * [isText] where it is a text pasted, dropped, or shared as a new song, which the title names as one.
      */
-    data class Loading(val sourceName: String?, val sourceCount: Int = 1) : ImportReport
+    data class Loading(val sourceName: String?, val sourceCount: Int = 1, val isText: Boolean = false) : ImportReport
 
     /**
      * Why nothing could be read, which `ImportController.retryImport` asks again about; the source as [Loading] has it,

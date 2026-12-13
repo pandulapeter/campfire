@@ -173,6 +173,7 @@
     <string name="import_loading_title">De bestanden lezen</string>
     <string name="import_progress_downloading">Het bestand downloaden</string>
     <string name="import_progress_reading_page">De pagina lezen…</string>
+    <string name="import_progress_reading_text">De tekst lezen…</string>
     <string name="import_progress_downloading_pictures">De afbeeldingen downloaden waar de nummers naar linken</string>
     <string name="import_failed_unreachable">%1$s is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.</string>
     <string name="import_failed_not_found">Er valt niets te downloaden op dat adres. De link is misschien verlopen of verwijderd.</string>

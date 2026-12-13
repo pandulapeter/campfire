@@ -192,6 +192,7 @@
     <string name="import_loading_title">Odczytywanie plików</string>
     <string name="import_progress_downloading">Pobieranie pliku</string>
     <string name="import_progress_reading_page">Odczytywanie strony…</string>
+    <string name="import_progress_reading_text">Odczytywanie tekstu…</string>
     <string name="import_progress_downloading_pictures">Pobieranie obrazów, do których linkują piosenki</string>
     <string name="import_failed_unreachable">Nie udało się połączyć z %1$s. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="import_failed_not_found">Pod tym adresem nie ma nic do pobrania. Link mógł wygasnąć lub zostać usunięty.</string>

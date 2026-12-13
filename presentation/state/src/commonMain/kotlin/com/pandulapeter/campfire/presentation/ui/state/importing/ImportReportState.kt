@@ -217,7 +217,7 @@ class ImportReportState(
     }
 
     /**
-     * Takes the loading stage down for what the batch came to instead (a page's song, which opens in the editor): let go
+     * Takes the loading stage down for what the batch came to instead (a text's or a page's song, which opens in the editor): let go
      * of first, so that the screen leaving cancels nothing.
      */
     fun closeLoading() {

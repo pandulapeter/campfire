@@ -318,10 +318,11 @@ class ImportController(
         // holds by construction; it is kept so that a second caller could not start an import over a running one.
         if (request.source.isEmpty || _isImporting.value || activeRequest != null) return null
         val isReviewed = request.isReportedWhileRead(areSongsEnabled = areSongsEnabled())
+        request.isReadForEditor = request.isNewSongFromText && areSongsEnabled()
         if (isReviewed) {
             activeRequest = request
             // Set at once, which is what keeps the queue and What's new waiting, and pushed once nothing is in the way.
-            reportState.show(ImportReport.Loading(sourceName = request.source.name, sourceCount = request.source.fileCount))
+            reportState.show(request.loadingReport)
         }
         return prepare(request = request, isReviewed = isReviewed)
     }
@@ -381,11 +382,10 @@ class ImportController(
                 // preview on a screen the switch removes, and sends the batch to the review.
                 val areSongsEnabled = areSongsEnabled()
                 val sharedLink = (request.source as? ImportSource.SharedLink)?.link
-                // A page's address is read with the import screen up (isReportedWhileRead), which its editor replaces.
-                val isPage = request.source is ImportSource.Page
                 request.forgetSource()
                 val plan = outcome.plan.withImageFilesSkipped()
-                val newSong = if ((!isReviewed || isPage) && areSongsEnabled) (if (request.isNewSongFromText) plan.newSongOf() else outcome.plan.pictureSong()) else null
+                // A text is read with the import screen up (isReportedWhileRead), which its editor replaces.
+                val newSong = if ((!isReviewed || request.isReadForEditor) && areSongsEnabled) (if (request.isNewSongFromText) plan.newSongOf() else outcome.plan.pictureSong()) else null
                 val isPreviewed = request.shouldReview && areSongsEnabled && !request.isNewSongFromText && plan.isPreviewed
                 if (newSong != null) {
                     // The editor is not an import, and leaving it unsaved writes nothing: no progress bar runs under it,
@@ -461,7 +461,7 @@ class ImportController(
     fun retryImport() {
         val request = activeRequest ?: return
         if ((reportState.report as? ImportReport.Failed)?.canRetry != true) return
-        reportState.report = ImportReport.Loading(sourceName = request.source.name, sourceCount = request.source.fileCount)
+        reportState.report = request.loadingReport
         _isImporting.update { true }
         scope.launch {
             prepare(request = request, isReviewed = true)
@@ -736,7 +736,7 @@ class ImportController(
             takeBatch(pending.request) { batches ->
                 if (pending.isReviewed && !work.isPreparationCancelled) {
                     activeRequest = pending.request
-                    reportState.show(ImportReport.Loading(sourceName = pending.request.source.name, sourceCount = pending.request.source.fileCount))
+                    reportState.show(pending.request.loadingReport)
                 }
                 finishPreparation(pending)?.let { song -> showNewSongEditor(song, pending.request) }
                 awaitImportSettled(joined = batches, held = work.held)
