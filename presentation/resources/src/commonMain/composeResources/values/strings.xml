@@ -1239,6 +1239,7 @@
     <string name="song_editor_insert_named_section">Named section</string>
     <string name="song_editor_section_tab">Tab</string>
     <string name="song_editor_tab_any_instrument">Any instrument</string>
+    <string name="song_editor_players">Who it’s for</string>
     <string name="song_editor_section_grid">Grid</string>
     <string name="song_editor_section_strum_pattern">Strum pattern</string>
     <string name="song_editor_insert_bar_line">Bar line</string>

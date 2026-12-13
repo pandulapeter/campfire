@@ -1230,6 +1230,7 @@
     <string name="song_editor_insert_named_section">Sezione con nome</string>
     <string name="song_editor_section_tab">Tab</string>
     <string name="song_editor_tab_any_instrument">Qualsiasi strumento</string>
+    <string name="song_editor_players">Per chi</string>
     <string name="song_editor_section_grid">Griglia</string>
     <string name="song_editor_section_strum_pattern">Pennata ritmica</string>
     <string name="song_editor_insert_bar_line">Stanghetta</string>

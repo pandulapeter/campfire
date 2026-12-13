@@ -127,6 +127,50 @@ public object ChordProConditionals {
     }
 
     /**
+     * The index of the line of [text] an editor writes a selector on ([withSelectorOnLine]) for a caret at [offset]: the
+     * caret's line where it is a directive that [canTakeSelector], else the start of the grid or of the section that line
+     * stands in, where that can take one; null where none can. A tab's or a delegated environment's start is never one,
+     * since its selector names what the music is written for, which its own editor asks: a line inside one is the
+     * section's.
+     */
+    public fun selectableLineAt(text: String, offset: Int): Int? {
+        val lineStarts = ChordProLines.lineStartOffsets(text)
+        var lineIndex = 0
+        while (lineIndex < lineStarts.lastIndex && lineStarts[lineIndex + 1] <= offset) lineIndex++
+        var sectionStart: Int? = null
+        var gridStart: Int? = null
+        for (line in ChordProLineScanner.scan(text)) {
+            val directive = line.directive?.takeUnless { line.isDelegated }
+            val started = directive?.let { ChordProEnvironments.startOfEnvironment(it.name)?.lowercase() }
+            val isOwnStart = started != null && (started == ChordProVocabulary.TAB || started in ChordProEnvironments.delegateEnvironments)
+            if (line.index == lineIndex) {
+                if (directive != null && !isOwnStart && canTakeSelector(line.raw)) return lineIndex
+                return gridStart.takeIf { line.environment == ChordProVocabulary.GRID } ?: sectionStart
+            }
+            when {
+                started == ChordProVocabulary.GRID -> gridStart = line.index
+                started != null && !isOwnStart -> sectionStart = line.index.takeIf { canTakeSelector(line.raw) }
+                directive == null -> Unit
+                ChordProEnvironments.endOfEnvironment(directive.name)?.lowercase() == ChordProVocabulary.GRID -> gridStart = null
+                ChordProEnvironments.endOfEnvironment(directive.name)?.lowercase().let { it != null && it != ChordProVocabulary.TAB && it !in ChordProEnvironments.delegateEnvironments } ->
+                    sectionStart = null
+            }
+        }
+        return null
+    }
+
+    /** The selector written on the line [lineIndex] of [text] ([selectorOn]), null past its last line. */
+    public fun selectorOnLine(text: String, lineIndex: Int): String? = ChordProLines.splitLines(text).getOrNull(lineIndex)?.let(::selectorOn)
+
+    /** [text] with its line [lineIndex] written with [selector] ([withSelector]), every other character kept. */
+    public fun withSelectorOnLine(text: String, lineIndex: Int, selector: String?): String {
+        val lines = ChordProLines.splitLines(text)
+        val line = lines.getOrNull(lineIndex) ?: return text
+        val written = withSelector(line, selector)
+        return if (written == line) text else ChordProLines.joinLines(lines.toMutableList().also { it[lineIndex] = written }, text)
+    }
+
+    /**
      * The directive a lowercase directive [name] is for some readers, without its selector (`comment` for
      * `comment-guitar` and `comment-guitar!`, `start_of_verse` for `start_of_verse-guitar`), or null for a name that
      * is no condition [resolved] answers (one without a selector, a tab's, a delegated environment's, a definition's):

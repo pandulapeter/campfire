@@ -135,6 +135,43 @@ class ChordProConditionalsTest {
     }
 
     @Test
+    fun `an editor writes a selector on the directive at the caret or on the start of its section`() {
+        val text = listOf(
+            "{title: Song}", // 0
+            "{capo: 2}", // 1
+            "{start_of_verse}", // 2
+            "[C]Words", // 3
+            "{start_of_tab}", // 4
+            "e|---|", // 5
+            "{end_of_tab}", // 6
+            "More words", // 7
+            "{end_of_verse}", // 8
+            "Loose words", // 9
+            "{start_of_grid}", // 10
+            "| C . . . |", // 11
+            "{end_of_grid}", // 12
+            "{start_of_solo}", // 13
+            "[G]Solo", // 14
+            "{end_of_solo}", // 15
+        ).joinToString("\n")
+        val expected = listOf(0, 1, 2, 2, 2, 2, 2, 2, 2, null, 10, 10, 10, null, null, null)
+        val lineStarts = text.split("\n").runningFold(0) { start, line -> start + line.length + 1 }
+        assertEquals(expected, expected.indices.map { ChordProConditionals.selectableLineAt(text, lineStarts[it]) })
+        assertEquals(expected, expected.indices.map { ChordProConditionals.selectableLineAt(text, lineStarts[it + 1] - 1) })
+    }
+
+    @Test
+    fun `a selector is read and written on one line of a text keeping its line endings`() {
+        val text = "{title: Song}\r\n{comment-guitar!: Hi}\r\n"
+        assertEquals("guitar!", ChordProConditionals.selectorOnLine(text, 1))
+        assertNull(ChordProConditionals.selectorOnLine(text, 0))
+        assertNull(ChordProConditionals.selectorOnLine(text, 9))
+        assertEquals("{title: Song}\r\n{comment-ukulele: Hi}\r\n", ChordProConditionals.withSelectorOnLine(text, 1, "ukulele"))
+        assertEquals("{title: Song}\r\n{comment: Hi}\r\n", ChordProConditionals.withSelectorOnLine(text, 1, null))
+        assertSame(text, ChordProConditionals.withSelectorOnLine(text, 9, "ukulele"))
+    }
+
+    @Test
     fun `a condition is read as the directive it is written on`() {
         assertEquals("comment", ChordProConditionals.conditionalBaseOf("comment-guitar"))
         assertEquals("comment", ChordProConditionals.conditionalBaseOf("comment-guitar!"))

@@ -1230,6 +1230,7 @@
     <string name="song_editor_insert_named_section">Ενότητα με όνομα</string>
     <string name="song_editor_section_tab">Ταμπλατούρα</string>
     <string name="song_editor_tab_any_instrument">Οποιοδήποτε όργανο</string>
+    <string name="song_editor_players">Για ποιον</string>
     <string name="song_editor_section_grid">Πλέγμα</string>
     <string name="song_editor_section_strum_pattern">Μοτίβο χτυπήματος</string>
     <string name="song_editor_insert_bar_line">Διαστολή</string>

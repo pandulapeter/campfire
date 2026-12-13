@@ -1279,6 +1279,7 @@
     <string name="song_editor_insert_named_section">Частина з назвою</string>
     <string name="song_editor_section_tab">Табулатура</string>
     <string name="song_editor_tab_any_instrument">Будь-який інструмент</string>
+    <string name="song_editor_players">Для кого</string>
     <string name="song_editor_section_grid">Сітка</string>
     <string name="song_editor_section_strum_pattern">Ритм бою</string>
     <string name="song_editor_insert_bar_line">Тактова риска</string>

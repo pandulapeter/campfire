@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
+import androidx.compose.foundation.text.input.TextFieldState
 import com.pandulapeter.campfire.chordpro.edit.ChordProSectionStarts
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
@@ -39,6 +40,7 @@ import org.jetbrains.compose.resources.DrawableResource
  *   into a directive of its own, since ChordPro reads a directive from one line only.
  * @param isSongSection True for a part of the song (a verse, a chorus), which never goes inside another: with nothing
  *   selected it is written after the section the caret is in.
+ * @param players The field the Who it’s for menu (`EditorPlayersButton`) rewrites a line of; null for every other button.
  */
 internal data class EditorInsertion(
     val label: String,
@@ -56,6 +58,7 @@ internal data class EditorInsertion(
     val action: (() -> Unit)? = null,
     val wrapsEachLine: Boolean = false,
     val isSongSection: Boolean = false,
+    val players: TextFieldState? = null,
 ) {
 
     companion object {
@@ -86,6 +89,15 @@ internal data class EditorInsertion(
             suffix = "",
             isOwnLine = true,
             imagePick = imagePick,
+        )
+
+        /** The Who it’s for menu, writing who the line at the caret of [textFieldState] is for. */
+        fun players(label: String, textFieldState: TextFieldState) = EditorInsertion(
+            label = label,
+            prefix = "",
+            suffix = "",
+            isOwnLine = true,
+            players = textFieldState,
         )
 
         /** A button that writes nothing itself and does [action] instead. */

@@ -1230,6 +1230,7 @@
     <string name="song_editor_insert_named_section">Sectie met naam</string>
     <string name="song_editor_section_tab">Tab</string>
     <string name="song_editor_tab_any_instrument">Elk instrument</string>
+    <string name="song_editor_players">Voor wie</string>
     <string name="song_editor_section_grid">Raster</string>
     <string name="song_editor_section_strum_pattern">Slagpatroon</string>
     <string name="song_editor_insert_bar_line">Maatstreep</string>

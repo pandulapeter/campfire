@@ -1231,6 +1231,7 @@
     <string name="song_editor_insert_named_section">Parte com nome</string>
     <string name="song_editor_section_tab">Tablatura</string>
     <string name="song_editor_tab_any_instrument">Qualquer instrumento</string>
+    <string name="song_editor_players">Para quem</string>
     <string name="song_editor_section_grid">Grade</string>
     <string name="song_editor_section_strum_pattern">Batida</string>
     <string name="song_editor_insert_bar_line">Barra de compasso</string>

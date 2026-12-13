@@ -54,6 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_time
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_title
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_year
+import com.pandulapeter.campfire.presentation.resources.song_editor_players
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_grid
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_strum_pattern
@@ -145,7 +146,7 @@ fun EditorToolbar(
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
     ) {
         EditorToolbarRow(
-            groups = metadataInsertions(imagePick?.onAttach, shortcuts) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick, shortcuts),
+            groups = metadataInsertions(imagePick?.onAttach, shortcuts) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick, textFieldState, shortcuts),
             contentPadding = contentPadding,
             onInsert = onInsert,
         )
@@ -264,6 +265,8 @@ private fun metadataInsertions(onAttach: (() -> Unit)?, shortcuts: EditorShortcu
  * environment around it. Sheet music likewise asks whom the tune is for, any instrument or one of
  * [sheetMusicInstruments], the readers of notation among them, starts an empty block with the header a tune needs to be
  * drawn (`sheetMusicHeader`), and only wraps a selection. A picture ([imagePick]) is a line of its own too, after them.
+ * The row ends in Who it’s for ([EditorPlayersButton]), after the comments it mostly marks: who the directive or the
+ * section at the caret of [textFieldState] is for.
  * A backing draft's [shortcuts] keep the Grid and Backing menus alone: nothing on the Backing screen plays or shows the rest.
  */
 @Composable
@@ -273,6 +276,7 @@ private fun lineKindInsertions(
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
+    textFieldState: TextFieldState,
     shortcuts: EditorShortcuts,
 ): List<List<EditorInsertion>> = listOf(
     if (shortcuts == EditorShortcuts.BACKING) listOfNotNull(gridInsertion(gridMenu), backingMenu?.let { backingMenuInsertion(it) }) else listOfNotNull(
@@ -297,6 +301,7 @@ private fun lineKindInsertions(
                 EditorInsertion.comment(stringResource(Res.string.song_editor_insert_comment_box), name = "comment_box"),
             ),
         ),
+        EditorInsertion.players(stringResource(Res.string.song_editor_players), textFieldState),
     ),
 )
 

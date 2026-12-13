@@ -71,8 +71,11 @@ internal fun EditorToolbarRow(
             group.forEach { insertion ->
                 val imagePick = insertion.imagePick
                 val action = insertion.action
+                val players = insertion.players
                 if (imagePick != null) {
                     EditorImageButton(label = insertion.label, imagePick = imagePick)
+                } else if (players != null) {
+                    EditorPlayersButton(label = insertion.label, textFieldState = players)
                 } else if (action != null) {
                     EditorToolbarButton(label = insertion.label, onClick = action)
                 } else if (insertion.choices.isEmpty()) {

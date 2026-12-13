@@ -64,6 +64,11 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
 - Sheet music sits beside Tab and asks the same (Any, or any instrument but Other → `{start_of_abc-<id>}`). With nothing
   selected it writes `X:1`, the song's meter, `L:1/8`, and its key as root, minor, or mode in standard letters (abc2svg
   draws nothing without `X:`, fails on `K:H`, and reads `K:A-moll` as A major); with a selection it only wraps it.
+- **Who it’s for** ends the first row (`EditorPlayersButton`, an icon): Any instrument or any instrument but Other
+  (`ui/players`, the Visual pane's part sheet offering the same), written as ChordPro's conditional selector on the
+  directive at the caret, else on the start of the section or grid it stands in (`ChordProConditionals.selectableLineAt`,
+  never a tab's or a tune's start, which Tab and Sheet music ask for); a pick replaces any selector there, a negated one
+  too. The caret is read only while the menu is open; with nothing to take a selector its entries are disabled.
 - Chord color and Text color offer nine ChordPro colour names, the pure ones (`yellow`, `cyan`) too: the reader moves
   each to a shade that reads on the theme. Each writes `{chordcolour: <name>}` (or `{textcolour: <name>}`) before the
   selection (else an empty line) and a bare one after it, so the colour ends where the selection did.
