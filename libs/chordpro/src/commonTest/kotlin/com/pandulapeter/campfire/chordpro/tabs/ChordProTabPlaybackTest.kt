@@ -38,7 +38,7 @@ class ChordProTabPlaybackTest {
         assertEquals("80" to "3/4", tab.tempo to tab.time)
         assertEquals("guitar", tab.tuning?.instrument)
         assertEquals(listOf(1..6, 1..6, 1..6, 8..13, 8..13, 8..13), tab.bars.map { it.lines })
-        assertFalse(tab.isPlayed)
+        assertTrue(tab.isPlayed)
     }
 
     @Test
@@ -154,11 +154,11 @@ class ChordProTabPlaybackTest {
 
     @Test
     fun `a selector group gives every version - its play and style lines - and a tab with no staff gives nothing`() {
-        val text = "{start_of_tab-guitar: Riff}\n{x_campfire_tab: play=\"true\"}\n{x_campfire_style: folk}\ne|-0-0-0-0-|\n{end_of_tab}\n\n" +
+        val text = "{start_of_tab-guitar: Riff}\n{x_campfire_tab: play=\"false\"}\n{x_campfire_style: folk}\ne|-0-0-0-0-|\n{end_of_tab}\n\n" +
             "{start_of_tab-bass: Riff}\nG|-0-0-0-0-|\nD|---------|\nA|---------|\nE|---------|\n{end_of_tab}\n\n{sot}\nAm  C\nsome words\n{eot}"
         val tabs = tabsOf(text)
         assertEquals(listOf(0 to "guitar", 1 to "bass"), tabs.map { it.environment to it.selector })
-        assertEquals(listOf(true to "folk", false to null), tabs.map { it.isPlayed to it.style })
+        assertEquals(listOf(false to "folk", true to null), tabs.map { it.isPlayed to it.style })
         assertEquals(listOf("Riff", "Riff"), tabs.map { it.label })
         assertEquals(43, tabs.last().bars.single().moments.first().notes.single().pitch)
     }

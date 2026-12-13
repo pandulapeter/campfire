@@ -28,8 +28,8 @@ sealed interface BackingPlace {
 
     /**
      * The tab [environment] (`PlayableTab.environment`, counted apart from the grids): its label's fold row, or the "Tab"
-     * heading of a paragraph of it alone. Played at its place in the song, its chip plays the song from there; else it
-     * loops the tab alone.
+     * heading of a paragraph of it alone. Played at its place in the song (by default), its chip plays the song from
+     * there; else it loops the tab alone.
      */
     @Immutable
     data class Tab(val environment: Int) : BackingPlace

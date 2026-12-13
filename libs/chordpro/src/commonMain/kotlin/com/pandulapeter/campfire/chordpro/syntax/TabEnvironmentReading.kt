@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY_KEY
 internal class TabEnvironmentReading {
 
     private var count = 0
-    private var isOpenPlayed = false
+    private var isOpenLeftOut = false
     private var openStyle: String? = null
     private val backings = mutableMapOf<Int, Backing>()
 
@@ -32,9 +32,9 @@ internal class TabEnvironmentReading {
     /** The number of the environment whose line is being read, [continues] telling whether one of its lines came before. */
     fun environmentOf(continues: Boolean) = if (continues) count - 1 else count++
 
-    /** An `{x_campfire_tab}` saying [value] inside the open environment. */
+    /** An `{x_campfire_tab}` saying [value] inside the open environment: one leaving it out of the song's order counts. */
     fun readPlay(value: String?) {
-        if (isPlay(value)) isOpenPlayed = true
+        if (isLeftOut(value)) isOpenLeftOut = true
     }
 
     /** An `{x_campfire_style}` naming [name] (as written) inside the open environment: the first naming something counts. */
@@ -44,8 +44,8 @@ internal class TabEnvironmentReading {
 
     /** The open environment ends, [hasLine] telling whether it held a line and so took the last number. */
     fun close(hasLine: Boolean) {
-        if (hasLine && (isOpenPlayed || openStyle != null)) backings[count - 1] = Backing(isOpenPlayed, openStyle)
-        isOpenPlayed = false
+        if (hasLine && (isOpenLeftOut || openStyle != null)) backings[count - 1] = Backing(isPlayed = !isOpenLeftOut, openStyle)
+        isOpenLeftOut = false
         openStyle = null
     }
 
@@ -62,10 +62,13 @@ internal class TabEnvironmentReading {
 
     companion object {
 
-        /** The value of `play` that plays a tab at its place, written by every writer. */
-        const val TRUE = "true"
+        /**
+         * The value of `play` that leaves a tab out of the song's order, written by every writer: a tab plays at its place
+         * without it, so `true`, still read, says what saying nothing says.
+         */
+        const val FALSE = "false"
 
-        /** Whether an `{x_campfire_tab}` saying [value] plays its tab at its place: its `play`, or its whole value, is [TRUE]. */
-        fun isPlay(value: String?) = value != null && ChordProKeyValues.read(value, TAB_PLAY_KEY)[TAB_PLAY_KEY].equals(TRUE, ignoreCase = true)
+        /** Whether an `{x_campfire_tab}` saying [value] leaves its tab out of the song's order: its `play`, or its whole value, is [FALSE]. */
+        fun isLeftOut(value: String?) = value != null && ChordProKeyValues.read(value, TAB_PLAY_KEY)[TAB_PLAY_KEY].equals(FALSE, ignoreCase = true)
     }
 }

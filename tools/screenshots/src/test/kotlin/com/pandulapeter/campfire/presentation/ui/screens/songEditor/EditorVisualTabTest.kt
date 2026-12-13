@@ -45,36 +45,47 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A tab on the song editor's Visual pane: its row's play chip loops the tab alone, its style chip opens the song's styles
- * for it, and a style picked there and Play in the song are written into the file's lines under its start.
+ * A tab on the song editor's Visual pane: its row's play chip plays the song from the tab, its style chip opens the song's
+ * styles for it, and a style picked there and Not played in the song are written into the file's lines under its start,
+ * the chip then looping the tab alone.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualTabTest {
 
     @Test
-    fun `a tab plays from its chip on the Visual pane and its style and Play in the song are written under its start`() = runAppTest(
+    fun `a tab plays from its chip on the Visual pane and its style and Not played in the song are written under its start`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openVisualPane()
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         tabPlayChip().performScrollTo().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
-        assertEquals(TAB_BARS, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.bars, "The chip did not loop the tab alone.")
-        onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()).onLast().performClick()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        val song = (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!
+        assertEquals(VERSE_BARS to VERSE_BARS + TAB_BARS, song.startBar to song.bars, "The chip did not play the song from the tab.")
+        stop(metronome)
 
         val styleChip = hasContentDescription(text(Res.string.song_details_backing_style, string(Res.string.backing_style_none))) and hasClickAction()
         tap(styleChip)
         tap(hasText(PAD) and hasAnyAncestor(isDialog()))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(text(Res.string.song_details_backing_style, PAD))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(text(Res.string.song_details_backing_style, PAD)) and hasClickAction())
-        tap(hasText(string(Res.string.backing_tab_not_played)) and hasClickAction() and hasAnyAncestor(isDialog()))
-        tap(hasText(string(Res.string.backing_tab_played)) and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.backing_tab_played)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        tap(hasText(string(Res.string.backing_tab_not_played)) and hasAnyAncestor(isPopup()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        tabPlayChip().performScrollTo().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        assertEquals(TAB_BARS, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.bars, "The chip did not loop the tab alone.")
+        stop(metronome)
         tap(hasContentDescription(string(Res.string.save)) and hasClickAction())
         waitForLibrary {
-            File(library, SONG_PATH).readText().contains("{start_of_tab: $TAB_LABEL}\n{x_campfire_tab: play=\"true\"}\n{x_campfire_style: $PAD}\n") ||
-                File(library, SONG_PATH).readText().contains("{start_of_tab: $TAB_LABEL}\n{x_campfire_style: $PAD}\n{x_campfire_tab: play=\"true\"}\n")
+            File(library, SONG_PATH).readText().contains("{start_of_tab: $TAB_LABEL}\n{x_campfire_tab: play=\"false\"}\n{x_campfire_style: $PAD}\n") ||
+                File(library, SONG_PATH).readText().contains("{start_of_tab: $TAB_LABEL}\n{x_campfire_style: $PAD}\n{x_campfire_tab: play=\"false\"}\n")
         }
+    }
+
+    private fun AppTestScope.stop(metronome: SilentMetronome) {
+        onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
     private fun AppTestScope.openVisualPane() {
@@ -101,6 +112,7 @@ internal class EditorVisualTabTest {
         const val PAD = "Arpeggio Pad"
         const val TAB_LABEL = "Picking pattern"
         const val TAB_BARS = 3
+        const val VERSE_BARS = 2
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}

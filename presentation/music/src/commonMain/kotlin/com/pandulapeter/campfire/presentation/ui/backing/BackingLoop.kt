@@ -174,7 +174,7 @@ data class BackingLoop(
  * for a shape is slow, so this is called off the main thread. A source limited to one style ([BackingSource.onlyStyle])
  * plays only the plays heard in it, in the song's order, then round ([playsKeptFor]).
  *
- * A tab its file plays, read for [BackingSource.tabs], is a play like a grid's, its own meter and tempo a span of the map,
+ * A tab played at its place (`ChordProPlays.playsOf`), read for [BackingSource.tabs], is a play like a grid's, its own meter and tempo a span of the map,
  * its notes one track after the styles' ([arrangeTabs], [BackingLoop.tabTrack]), the band under it the chords named over
  * its staff in the style its own style line names where that fits its meter, else none at all
  * ([StyleResolver.none]): never the song's, which would double a riff or a picking pattern. A source of one tab alone

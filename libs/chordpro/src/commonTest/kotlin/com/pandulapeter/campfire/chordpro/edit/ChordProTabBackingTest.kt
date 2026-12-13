@@ -29,27 +29,38 @@ class ChordProTabBackingTest {
     private fun tabsOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), ChordProTabPlaybackTest.PLAYER)
 
     @Test
-    fun `a tab played is written its play line as its first line and making it again changes nothing`() {
-        val played = ChordProTabBacking.withTabPlayed(riff, environment = 0, isPlayed = true)
-        assertEquals(riff.replace("{start_of_tab: Riff}\r\n", "{start_of_tab: Riff}\r\n{x_campfire_tab: play=\"true\"}\r\n"), played)
-        assertEquals(played, ChordProTabBacking.withTabPlayed(played, environment = 0, isPlayed = true))
-        assertTrue(tabsOf(played).single().isPlayed)
-        assertEquals(riff, ChordProTabBacking.withTabPlayed(played, environment = 0, isPlayed = false))
-        assertEquals(riff, ChordProTabBacking.withTabPlayed(riff, environment = 0, isPlayed = false))
+    fun `a tab left out is written its play line as its first line and making it again changes nothing`() {
+        val leftOut = ChordProTabBacking.withTabPlayed(riff, environment = 0, isPlayed = false)
+        assertEquals(riff.replace("{start_of_tab: Riff}\r\n", "{start_of_tab: Riff}\r\n{x_campfire_tab: play=\"false\"}\r\n"), leftOut)
+        assertEquals(leftOut, ChordProTabBacking.withTabPlayed(leftOut, environment = 0, isPlayed = false))
+        assertFalse(tabsOf(leftOut).single().isPlayed)
+        assertEquals(riff, ChordProTabBacking.withTabPlayed(leftOut, environment = 0, isPlayed = true))
+        assertEquals(riff, ChordProTabBacking.withTabPlayed(riff, environment = 0, isPlayed = true))
+        assertTrue(tabsOf(riff).single().isPlayed)
+    }
+
+    @Test
+    fun `a tab played takes out a play line saying true which says what nothing says`() {
+        val text = riff.replace("{start_of_tab: Riff}\r\n", "{start_of_tab: Riff}\r\n{x_campfire_tab: play=\"true\"}\r\n")
+        assertEquals(riff, ChordProTabBacking.withTabPlayed(text, environment = 0, isPlayed = true))
+        assertEquals(
+            riff.replace("{start_of_tab: Riff}\r\n", "{start_of_tab: Riff}\r\n{x_campfire_tab: play=\"false\"}\r\n"),
+            ChordProTabBacking.withTabPlayed(text, environment = 0, isPlayed = false),
+        )
     }
 
     @Test
     fun `a style goes after the play line and none takes it out`() {
-        val styled = ChordProTabBacking.withTabStyle(ChordProTabBacking.withTabPlayed(riff, 0, isPlayed = true), 0, " Folk ")
+        val styled = ChordProTabBacking.withTabStyle(ChordProTabBacking.withTabPlayed(riff, 0, isPlayed = false), 0, " Folk ")
         assertEquals(
-            riff.replace("{start_of_tab: Riff}\r\n", "{start_of_tab: Riff}\r\n{x_campfire_tab: play=\"true\"}\r\n{x_campfire_style: Folk}\r\n"),
+            riff.replace("{start_of_tab: Riff}\r\n", "{start_of_tab: Riff}\r\n{x_campfire_tab: play=\"false\"}\r\n{x_campfire_style: Folk}\r\n"),
             styled,
         )
         assertEquals(styled, ChordProTabBacking.withTabStyle(styled, 0, "Folk"))
         assertEquals("Folk", tabsOf(styled).single().style)
         val unstyled = ChordProTabBacking.withTabStyle(styled, 0, null)
         assertNull(tabsOf(unstyled).single().style)
-        assertEquals(riff, ChordProTabBacking.withTabPlayed(unstyled, 0, isPlayed = false))
+        assertEquals(riff, ChordProTabBacking.withTabPlayed(unstyled, 0, isPlayed = true))
         assertEquals(
             riff.replace("{start_of_tab: Riff}\r\n", "{start_of_tab: Riff}\r\n{x_campfire_style: Folk}\r\n"),
             ChordProTabBacking.withTabStyle(riff, 0, "Folk"),
@@ -65,26 +76,26 @@ class ChordProTabBackingTest {
 
     @Test
     fun `the play line keeps what else it writes and a second one goes`() {
-        val text = "{start_of_tab}\n{x_campfire_tab: later=\"yes\"}\ne|-0-|\n{x_campfire_tab: play=\"true\"}\n{end_of_tab}"
-        assertEquals(text, ChordProTabBacking.withTabPlayed(text, 0, isPlayed = true))
-        val unplayed = "{start_of_tab}\n{x_campfire_tab: later=\"yes\"}\ne|-0-|\n{end_of_tab}"
+        val text = "{start_of_tab}\n{x_campfire_tab: later=\"yes\"}\ne|-0-|\n{x_campfire_tab: play=\"false\"}\n{end_of_tab}"
+        assertEquals(text, ChordProTabBacking.withTabPlayed(text, 0, isPlayed = false))
+        val played = "{start_of_tab}\n{x_campfire_tab: later=\"yes\"}\ne|-0-|\n{end_of_tab}"
         assertEquals(
-            "{start_of_tab}\n{x_campfire_tab: play=\"true\" later=\"yes\"}\ne|-0-|\n{end_of_tab}",
-            ChordProTabBacking.withTabPlayed(unplayed, 0, isPlayed = true),
+            "{start_of_tab}\n{x_campfire_tab: play=\"false\" later=\"yes\"}\ne|-0-|\n{end_of_tab}",
+            ChordProTabBacking.withTabPlayed(played, 0, isPlayed = false),
         )
-        assertEquals("{start_of_tab}\n{x_campfire_tab: later=\"yes\"}\ne|-0-|\n{end_of_tab}", ChordProTabBacking.withTabPlayed(text, 0, isPlayed = false))
+        assertEquals(played, ChordProTabBacking.withTabPlayed(text, 0, isPlayed = true))
     }
 
     @Test
     fun `a tab inside a verse is written inside the tab and the verse plays as it did`() {
         val text = "{start_of_verse: Verse}\n[G]La la\n{start_of_tab}\ne|-0-2-|\n{end_of_tab}\n[C]Lo lo\n{end_of_verse}"
-        val written = ChordProTabBacking.withTabStyle(ChordProTabBacking.withTabPlayed(text, 0, isPlayed = true), 0, "Folk")
+        val written = ChordProTabBacking.withTabStyle(ChordProTabBacking.withTabPlayed(text, 0, isPlayed = false), 0, "Folk")
         assertEquals(
-            "{start_of_verse: Verse}\n[G]La la\n{start_of_tab}\n{x_campfire_tab: play=\"true\"}\n{x_campfire_style: Folk}\ne|-0-2-|\n{end_of_tab}\n[C]Lo lo\n{end_of_verse}",
+            "{start_of_verse: Verse}\n[G]La la\n{start_of_tab}\n{x_campfire_tab: play=\"false\"}\n{x_campfire_style: Folk}\ne|-0-2-|\n{end_of_tab}\n[C]Lo lo\n{end_of_verse}",
             written,
         )
         val tab = tabsOf(written).single()
-        assertTrue(tab.isPlayed)
+        assertFalse(tab.isPlayed)
         assertEquals("Folk", tab.style)
         assertEquals(emptyList(), ChordProSungSections.stylesOf(written))
         val verse = ChordProParser.parse(written).blocks.filterIsInstance<ChordProBlock.Section>()
@@ -94,10 +105,10 @@ class ChordProTabBackingTest {
     @Test
     fun `a tab is named by the parser’s count that leaves out a tab of no line`() {
         val text = "{start_of_tab}\n{end_of_tab}\n{start_of_tab-bass}\nG|-0-|\n{eot}\n{start_of_tab}\ne|-0-|\n{end_of_tab}"
-        val written = ChordProTabBacking.withTabPlayed(text, environment = 1, isPlayed = true)
-        assertEquals(text.replace("{start_of_tab}\ne|", "{start_of_tab}\n{x_campfire_tab: play=\"true\"}\ne|"), written)
-        assertEquals(listOf(false, true), tabsOf(written).map { it.isPlayed })
-        assertEquals(text, ChordProTabBacking.withTabPlayed(text, environment = 2, isPlayed = true))
+        val written = ChordProTabBacking.withTabPlayed(text, environment = 1, isPlayed = false)
+        assertEquals(text.replace("{start_of_tab}\ne|", "{start_of_tab}\n{x_campfire_tab: play=\"false\"}\ne|"), written)
+        assertEquals(listOf(true, false), tabsOf(written).map { it.isPlayed })
+        assertEquals(text, ChordProTabBacking.withTabPlayed(text, environment = 2, isPlayed = false))
     }
 
     @Test

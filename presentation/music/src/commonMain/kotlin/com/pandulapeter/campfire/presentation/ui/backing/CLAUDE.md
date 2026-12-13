@@ -42,7 +42,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`BackingLoop.songBars`, `songBarOf`, tested), which a page of the whole song lights. The song editor's Visual pane
   limits its own session only on request (`BackingSession.loopEdited`, `isEditedLooped`, tested: never written, ended by
   Remove), the loop following the style edited.
-- **A tab its file plays** (`BackingSource.tabs`, the page's `TabReading.player`; null plays none), or a section sung
+- **A tab played at its place** (every one that sounds, unless its file says `play="false"`; `BackingSource.tabs`, the page's `TabReading.player`; null plays none), or a section sung
   over, is a play like a grid's, its meter and tempo a span (`BackingLoopSpan.isTab`, `SongHeardBar.isTab`: a tab's
   environment counts apart from the grids', so every key names the kind; `isGridAtPlace` lights a grid). Its notes are
   one track after the styles' (`arrangeTabs`, round its bars when sung over, `BackingLoop.tabTrack`, the mixer's Tabs

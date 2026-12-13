@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.chordpro.model.TabTuning
  * @property tuning The strings its first system is written for, as the tab is heard (its own instrument, never the
  *   reader's): [TabTuning.instrument] names the voice it is played on. Null where nothing settles them; each bar carries
  *   its own system's ([TabPlayedBar.tuning]).
- * @property isPlayed Whether `{x_campfire_tab: play="true"}` plays it at its place in the song; without it, it is a
- *   demonstration, played only alone.
+ * @property isPlayed Whether it plays at its place in the song where it can
+ *   ([com.pandulapeter.campfire.chordpro.grid.ChordProPlays.playsOf]): true unless `{x_campfire_tab: play="false"}` leaves it out, a demonstration then, played only alone.
  * @property style The style its own style line names (as a writer writes a name), or null: the band under it is then none.
  * @property tempo The `{tempo}` and [time] in force at its first line, as the file writes them, null where the song names
  *   none: it plays in one of each, as a grid does.

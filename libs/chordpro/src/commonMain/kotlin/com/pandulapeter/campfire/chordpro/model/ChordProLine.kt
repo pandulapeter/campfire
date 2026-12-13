@@ -101,10 +101,10 @@ public sealed interface ChordProLine {
          */
         val environment: Int = 0,
         /**
-         * Whether an `{x_campfire_tab: play="true"}` line inside its block plays it at its place in the song, on every line
-         * of it.
+         * Whether the tab plays at its place in the song, on every line of it: true unless an `{x_campfire_tab:
+         * play="false"}` line inside its block leaves it out.
          */
-        val isPlayed: Boolean = false,
+        val isPlayed: Boolean = true,
         /**
          * The style the first `{x_campfire_style}` line inside its block naming one names, as a writer writes a name, on
          * every line of it, or null: what the band under the tab plays.

@@ -101,8 +101,8 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
   sung line is drawn (`sungLines`, every play's place), so the page follows the line heard (`BackingHeardLine`,
   `SongRows.pieceOf`).
 - **A tab's backing** (`BackingPlace.Tab`): its label's fold row, or the "Tab" heading of a paragraph of it alone, has
-  a grid's chips (`GridBackingControls`) where one of its bars sounds; its chip plays the song from it where its file
-  plays it at its place, else loops it alone (`SongBackingPlayback.playTab`). The bar heard is lit from bar line to bar
+  a grid's chips (`GridBackingControls`) where one of its bars sounds; its chip plays the song from it unless its file
+  leaves it out (`play="false"`), else loops it alone (`SongBackingPlayback.playTab`). The bar heard is lit from bar line to bar
   line, and the frets of the moment heard drawn in the chord colour (`TabMomentLight`, the moment worked out from the
   beat and the tempo, `TabHeard.momentAt`, never one past the beat heard, which waits for the next beat), found in the drawn rows by reading the drawn run as the playback reads the
   written one (`TabDrawnBars`, `TabRunLight`; `tabRunPlacesOf` counts a tab's systems over its runs); a moment the move

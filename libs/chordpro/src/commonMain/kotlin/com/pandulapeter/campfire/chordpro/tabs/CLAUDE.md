@@ -35,9 +35,10 @@
   instrument, in its system's tuning (`ChordProTabRetuner.systemsOf`, the one reading the retuning uses). Its rules are
   the object's KDoc; **a bar the columns do not settle (`TabBarLattice`) plays no notes** but keeps its length and chords,
   so a sloppy tab is silent rather than wrong.
-- `{x_campfire_tab: play="true"}` and a style line inside a tab are read into every line of it
+- `{x_campfire_tab: play="false"}` and a style line inside a tab are read into every line of it
   (`ChordProLine.Tab.isPlayed`, `style`) wherever they stand in it, never into the metadata; one outside a tab, or in a
-  tab holding no line, says nothing. Without `play`, a tab is a demonstration, played only from its chip.
+  tab holding no line, says nothing. **A tab plays at its place by default**; `play="false"` leaves it a demonstration,
+  played only from its chip, and `play="true"` says what nothing says.
 - `PlayableTab.plainRepeats` says where a repeat sign is read as a plain bar line (an unpaired `|:` or `:|`, a volta's
   number such as `1.` over the staff), for the editor's problems; `TabEnvironmentSpan` finds a tab's lines in the text
   by the parser's count, for its writers and problems.
@@ -45,8 +46,8 @@
   lines (blank ones not counted), which the drawing's moves and wraps keep in order: the drawing finds them again by
   reading its own lines the same way (`TabDrawnBars`, bar *k* of system *s*, moment *i*), and `wrapLines`' rows say the
   run's line and columns each was cut from (`TabRowLine.columnOf`).
-- **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, of a selector group only the one
-  `select` shows the reader, read only when a `TabPlayer` is given; every caller whose plays are matched to another's
+- **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, only where a bar of it sounds
+  (`hasReadableBar`, so a sketch takes no time in the order), of a selector group only the one `select` shows the reader, read only when a `TabPlayer` is given; every caller whose plays are matched to another's
   passes the same one (song details and the song editor the reader's, every writer and the chord lane's edits none). Its
   bars are its chords, `GridPlayedBar.isTab`, which the backing never shortens; a play's environment counts its own kind, so a play is named by
   kind and number. A section whose `{x_campfire_over}` names no grid is sung over a tab of that label (`grid/`'s rule):

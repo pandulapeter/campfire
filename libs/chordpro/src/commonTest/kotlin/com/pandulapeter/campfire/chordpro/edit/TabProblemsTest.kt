@@ -51,11 +51,11 @@ class TabProblemsTest {
     }
 
     @Test
-    fun `a demonstration that plays nothing is no problem unless its file plays it or names its style`() {
+    fun `a tab that plays nothing is no problem unless its file names its style`() {
         val chord = tab("e|--7--|", "B|--7--|", "G|--7--|", "D|--7--|", "A|--5--|", "E|--5--|")
         assertEquals(emptyList(), problems(chord))
         val played = chord.replace("{start_of_tab}", "{start_of_tab}\n{x_campfire_tab: play=\"true\"}")
-        assertEquals(6, problems(played).count { it.first == Kind.UNREADABLE_TAB_BAR })
+        assertEquals(emptyList(), problems(played))
         val styled = chord.replace("{start_of_tab}", "{start_of_tab}\n{x_campfire_style: folk}")
         assertEquals(6, problems(styled).count { it.first == Kind.UNREADABLE_TAB_BAR })
     }

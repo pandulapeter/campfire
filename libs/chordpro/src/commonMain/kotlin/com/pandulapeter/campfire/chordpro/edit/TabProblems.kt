@@ -22,8 +22,8 @@ import com.pandulapeter.campfire.chordpro.tabs.TabPlace
  * What the tab reader ([ChordProTabPlayback]) plays otherwise than written, for [ChordProProblems]: a bar whose columns
  * do not say when its notes play, a system no instrument's tuning settles, and a repeat sign played as a plain bar line.
  *
- * Only a tab that plays says so: one its file plays at its place or names a style for, or one with a bar that plays
- * notes (which its chip then plays). A tab that would play nothing anyway (a sketch, a bar-less run, one whose every bar
+ * Only a tab that plays says so: one its file names a style for, or one with a bar that plays notes (which the song or
+ * its chip then plays). A tab that would play nothing anyway (a sketch, a bar-less run, one whose every bar
  * is spaced unevenly) is a picture to the reader and is never marked, so that a song's demonstrations do not nag.
  * Each stretch is marked on every staff line it stands on, so that a bar is marked as the block it is drawn as.
  */
@@ -56,5 +56,5 @@ internal object TabProblems {
     }
 
     /** Whether [tab] plays, or its file asks it to: see [TabProblems]. */
-    private fun speaks(tab: PlayableTab) = tab.isPlayed || tab.style != null || tab.writtenBars.any { it.isReadable && it.moments.isNotEmpty() }
+    private fun speaks(tab: PlayableTab) = tab.style != null || tab.writtenBars.any { it.isReadable && it.moments.isNotEmpty() }
 }

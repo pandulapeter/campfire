@@ -53,7 +53,7 @@
   line's written name kept), a part's value or an attribute selected, added, or taken off (`Writes`), a track's steps,
   tracks, and fills (`Tracks`: a new track goes after the block's last track line, so before its end line), a style line, the song's or the section's (after its start or over line),
   a sung-over line, the grid, and a meter (`Sections`), and a chord in brackets (`Chords`). New lines are written as the readers read them, never through a model.
-- `ChordProTabBacking` writes a tab's `{x_campfire_tab: play="true"}` as its first line and its style line after it,
+- `ChordProTabBacking` writes a tab's `{x_campfire_tab: play="false"}` (left out of the song's order) as its first line and its style line after it,
   each only where it says something (an attribute a later version wrote kept), a tab named by the parser's count
   (`tabs/`'s `TabEnvironmentSpan`). A style renamed or removed reaches a tab's style line through `StyleLines` as any
   other. Tabs have no relabel path (`withBlockRenamed` takes lyric sections only), so nothing carries an
@@ -109,8 +109,8 @@ problem; a style's start line labelled `none` is (`RESERVED_STYLE_LABEL`).
 **Tabs** (`TabProblems`, only where the caller gives a `TabPlayer`): an unreadable bar (`UNREADABLE_TAB_BAR`, its
 columns on every staff line), a system no instrument's string count settles (`UNSETTLED_TAB_TUNING`, its first staff
 line), and a repeat sign played plainly (`PLAIN_TAB_REPEAT`: a `|:` or `:|` unpaired in its system, a volta's number
-over the staff). **Only a tab that plays speaks**: one its file plays or styles, or one with a bar that plays notes; a
-tab that would play nothing anyway is a demonstration and is never marked, so sketches and bar-less runs do not nag.
+over the staff). **Only a tab that plays speaks**: one its file styles, or one with a bar that plays notes; a tab that
+would play nothing anyway is a picture and is never marked, so sketches and bar-less runs do not nag.
 
 `ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
 playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's

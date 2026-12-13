@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingEdit
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY_KEY
@@ -20,9 +21,9 @@ import com.pandulapeter.campfire.chordpro.syntax.TabEnvironmentReading
 import com.pandulapeter.campfire.chordpro.tabs.TabEnvironmentSpan
 
 /**
- * What a tab's backing writes inside its block, edited: `{x_campfire_tab: play="true"}`, which plays it at its place in
- * the song, as the tab's first line, and its `{x_campfire_style}` line after it, as a grid's (`grid/`'s
- * `GridSectionStyles`). Each is written only where it says something, so a tab played nowhere and in no style holds
+ * What a tab's backing writes inside its block, edited: `{x_campfire_tab: play="false"}`, which leaves it out of the
+ * song's order, as the tab's first line, and its `{x_campfire_style}` line after it, as a grid's (`grid/`'s
+ * `GridSectionStyles`). Each is written only where it says something, so a tab played at its place in no style holds
  * neither, and every other line is kept as written; making an edit again changes nothing. A tab is named by its
  * environment ([com.pandulapeter.campfire.chordpro.model.ChordProLine.Tab.environment]); one the text does not hold
  * gives the text back.
@@ -37,24 +38,22 @@ public object ChordProTabBacking {
         TabEnvironmentSpan.spansOf(text).firstOrNull { span -> line in span.start until span.start + span.startLineCount || line in span.lines }?.environment
 
     /**
-     * [text] with the tab [environment] played at its place in the song, or not: its first `{x_campfire_tab}` line saying
-     * `play="true"` where it does not (any other attribute it writes kept), else a new one written as its first line;
-     * for not played, `play` taken off every such line, a line left saying nothing taken out.
+     * [text] with the tab [environment] played at its place in the song, or left out of its order: for left out, its
+     * first `{x_campfire_tab}` line saying `play="false"` (any other attribute it writes kept), else a new one written as
+     * its first line, `play` taken off every other such line; for played, which a tab is by default, `play` taken off
+     * every such line. A line left saying nothing is taken out.
      */
     public fun withTabPlayed(text: String, environment: Int, isPlayed: Boolean): String {
         val span = TabEnvironmentSpan.spansOf(text).getOrNull(environment) ?: return text
         val lines = span.directives.filter(::isPlayLine)
+        val kept = if (isPlayed) null else lines.firstOrNull { TabEnvironmentReading.isLeftOut(it.directive?.value) } ?: lines.firstOrNull()
         val edit = BackingEdit()
-        if (isPlayed) {
-            val kept = lines.firstOrNull { TabEnvironmentReading.isPlay(it.directive?.value) } ?: lines.firstOrNull()
-            lines.filter { it != kept }.forEach { edit.replace(it, playLineOf(it, isPlayed = false)) }
-            when {
-                kept == null -> edit.insert(span.start + span.startLineCount, listOf(playLineOf(null, isPlayed = true)!!))
-                !TabEnvironmentReading.isPlay(kept.directive?.value) -> edit.replace(kept, playLineOf(kept, isPlayed = true))
-            }
-        } else {
-            lines.filter { TabEnvironmentReading.isPlay(it.directive?.value) || otherAttributesOf(it).isEmpty() }
-                .forEach { edit.replace(it, playLineOf(it, isPlayed = false)) }
+        lines.filter { it != kept && (it.directive?.value?.let(::hasPlay) == true || otherAttributesOf(it).isEmpty()) }
+            .forEach { edit.replace(it, playLineOf(it, isLeftOut = false)) }
+        when {
+            isPlayed -> Unit
+            kept == null -> edit.insert(span.start + span.startLineCount, listOf(playLineOf(null, isLeftOut = true)!!))
+            !TabEnvironmentReading.isLeftOut(kept.directive?.value) -> edit.replace(kept, playLineOf(kept, isLeftOut = true))
         }
         return edit.applyTo(text)
     }
@@ -90,12 +89,15 @@ public object ChordProTabBacking {
     private fun otherAttributesOf(line: ChordProLineScanner.ScannedLine) =
         line.directive?.value?.trim()?.let(BackingStyleLines::attributesOf).orEmpty().filter { it.name != TAB_PLAY_KEY }.map { it.written }
 
+    /** Whether an `{x_campfire_tab}` saying [value] writes `play`, as an attribute or as its whole value. */
+    private fun hasPlay(value: String) = ChordProKeyValues.read(value, TAB_PLAY_KEY)[TAB_PLAY_KEY] != null
+
     /**
-     * The line playing its tab or not, in place of [line] (null for a new one), its indentation and other attributes
-     * kept; null where it would say nothing.
+     * The line leaving its tab out of the song's order or saying nothing of it, in place of [line] (null for a new one),
+     * its indentation and other attributes kept; null where it would say nothing.
      */
-    private fun playLineOf(line: ChordProLineScanner.ScannedLine?, isPlayed: Boolean): String? {
-        val attributes = listOfNotNull("$TAB_PLAY_KEY=\"${TabEnvironmentReading.TRUE}\"".takeIf { isPlayed }) + line?.let(::otherAttributesOf).orEmpty()
+    private fun playLineOf(line: ChordProLineScanner.ScannedLine?, isLeftOut: Boolean): String? {
+        val attributes = listOfNotNull("$TAB_PLAY_KEY=\"${TabEnvironmentReading.FALSE}\"".takeIf { isLeftOut }) + line?.let(::otherAttributesOf).orEmpty()
         if (attributes.isEmpty()) return null
         return line?.raw?.takeWhile { it.isWhitespace() }.orEmpty() + "{$TAB_PLAY: ${attributes.joinToString(" ")}}"
     }

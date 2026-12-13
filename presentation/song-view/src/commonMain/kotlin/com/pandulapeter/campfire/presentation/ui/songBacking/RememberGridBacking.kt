@@ -168,7 +168,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 when {
                     playStateOf(place).isStoppable -> if (playingSong.value == current.fileName) controls.playback.stop(current.fileName) else controls.player.stop()
                     section != null -> controls.playback.play(current.fileName, current.text, current.playback, reader, section, tab)
-                    // A tab the song does not play at its place loops alone: a learner's loop of its pattern or riff.
+                    // A tab its file leaves out of the song's order loops alone: a learner's loop of its pattern or riff.
                     tab != null && reader != null -> controls.playback.playTab(current.fileName, current.text, current.playback, reader, tab)
                 }
             },

@@ -281,8 +281,8 @@ class ChordLaneTest {
 
     @Test
     fun `a tab played between two grids is heard in their order and lights none of the lane’s bars`() {
-        val tab = "{start_of_tab: Riff}\n{x_campfire_tab: play=\"true\"}\n" +
-            (listOf("e|-0-0-|") + listOf("B", "G", "D", "A", "E").map { "$it|-----|" }).joinToString("\n") + "\n{end_of_tab}\n"
+        val tab = "{start_of_tab: Riff}\n" +
+            (listOf("e|-0-0-0-0-|") + listOf("B", "G", "D", "A", "E").map { "$it|---------|" }).joinToString("\n") + "\n{end_of_tab}\n"
         val text = chartOf("Verse" to "| C . |") + tab + chartOf("Chorus" to "| F . |")
         val lane = chordLaneOf(BackingDraftReading(text), tabs = GUITAR)!!
         assertEquals(listOf(0, null, 1), (0..2).map(lane::litBarOf))

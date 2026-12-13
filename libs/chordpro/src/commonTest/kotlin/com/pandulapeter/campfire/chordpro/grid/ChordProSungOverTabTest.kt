@@ -24,7 +24,10 @@ class ChordProSungOverTabTest {
 
     @Test
     fun `a verse sung over a riff plays the riff as many times as its chords take - in the riff’s own style`() {
-        val play = ChordProPlays.playsOf(ChordProParser.parse(RIFF_SONG), GUITAR).single()
+        val plays = ChordProPlays.playsOf(ChordProParser.parse(RIFF_SONG), GUITAR)
+        // The riff plays once at its own place too, as a grid not hidden does, before the verse sung over it.
+        assertEquals(listOf(null, 0), plays.map { it.sung })
+        val play = plays.last()
         assertEquals(0, (play.source as PlayedTab).tab.environment)
         assertEquals(0, play.sung)
         assertEquals(2, play.times)
@@ -35,7 +38,7 @@ class ChordProSungOverTabTest {
     @Test
     fun `the verse’s own style line wins over the riff’s`() {
         val text = RIFF_SONG.replace("{x_campfire_over: Riff}\n", "{x_campfire_over: Riff}\n{x_campfire_style: folk}\n")
-        assertEquals("folk", ChordProPlays.playsOf(ChordProParser.parse(text), GUITAR).single().styleName)
+        assertEquals("folk", ChordProPlays.playsOf(ChordProParser.parse(text), GUITAR).single { it.sung != null }.styleName)
     }
 
     @Test
@@ -53,13 +56,13 @@ class ChordProSungOverTabTest {
     @Test
     fun `a section labelled as the tab with no directive is not bound to it`() {
         val text = RIFF_SONG.replace("{start_of_verse}\n{x_campfire_over: Riff}\n", "{start_of_verse: Riff}\n")
-        assertTrue(ChordProPlays.playsOf(ChordProParser.parse(text), GUITAR).isEmpty())
+        assertTrue(ChordProPlays.playsOf(ChordProParser.parse(text), GUITAR).none { it.sung != null })
     }
 
     @Test
     fun `a tab labelled none is never sung over`() {
         val text = RIFF_SONG.replace("{start_of_tab: Riff}", "{start_of_tab: None}").replace("{x_campfire_over: Riff}", "{x_campfire_over: none}")
-        assertTrue(ChordProPlays.playsOf(ChordProParser.parse(text), GUITAR).isEmpty())
+        assertTrue(ChordProPlays.playsOf(ChordProParser.parse(text), GUITAR).none { it.sung != null })
         assertEquals(emptyMap(), ChordProSungSections.tabNamesOf(text))
     }
 

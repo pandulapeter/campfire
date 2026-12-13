@@ -171,8 +171,9 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
 - One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,
   `ui/tabs`.
-- A tab plays where its file asks (at its place, or under a section sung over it), as written, on its own instrument,
-  silent where its columns do not say when: `chordpro/tabs`, `ui/backing`.
+- A tab that can sound plays once at its place in the song's order unless its file leaves it out (`play="false"`, its
+  chip then looping it alone), and under a section sung over it, as written, on its own instrument, silent where its
+  columns do not say when: `chordpro/tabs`, `ui/backing`.
 - Scales are 12-TET only; a song's suggestions are one home scale and at most three moments to change it:
   `chordpro/scales`, `ui/screens/scales`.
 - The metronome is timed by sample count, never a timer, and no click outlives its screen:

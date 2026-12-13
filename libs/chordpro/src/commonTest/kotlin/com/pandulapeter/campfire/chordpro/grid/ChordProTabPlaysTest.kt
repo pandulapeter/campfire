@@ -18,19 +18,19 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A tab among a song's plays: at its place where its file says so, and of a group the one its reader is shown. */
+/** A tab among a song's plays: at its place unless its file leaves it out, and of a group the one its reader is shown. */
 class ChordProTabPlaysTest {
 
     @Test
-    fun `a tab not played leaves the song its verses alone`() {
-        val plays = playsOf(AMAZING_GRACE)
+    fun `a tab its file leaves out leaves the song its verses alone`() {
+        val plays = playsOf(AMAZING_GRACE.replace("{start_of_tab: Picking pattern}\n", "{start_of_tab: Picking pattern}\n{x_campfire_tab: play=\"false\"}\n"))
         assertEquals(listOf(Triple("grid", 0, 0), Triple("grid", 0, 1)), plays.named())
         assertEquals(listOf(4, 4), plays.map { it.bars.size })
     }
 
     @Test
-    fun `a tab played opens the song with its six bars - its chords as the band hears them`() {
-        val plays = playsOf(AMAZING_GRACE.replace("{start_of_tab: Picking pattern}\n", "{start_of_tab: Picking pattern}\n{x_campfire_tab: play=\"true\"}\n{x_campfire_style: folk}\n"))
+    fun `a tab opens the song with its six bars by default - its chords as the band hears them`() {
+        val plays = playsOf(AMAZING_GRACE.replace("{start_of_tab: Picking pattern}\n", "{start_of_tab: Picking pattern}\n{x_campfire_style: folk}\n"))
         assertEquals(listOf(Triple("tab", 0, null), Triple("grid", 0, 0), Triple("grid", 0, 1)), plays.named())
         val tab = plays.first()
         assertEquals(listOf("G", "G7", "C", "Em", "D", "G"), tab.bars.map { bar -> bar.chords.single().name })
@@ -38,11 +38,13 @@ class ChordProTabPlaysTest {
         assertEquals("folk", tab.styleName)
         assertEquals("80" to "3/4", tab.tempo to tab.source.time)
         assertEquals(null, tab.grid)
+        val saidTrue = AMAZING_GRACE.replace("{start_of_tab: Picking pattern}\n", "{start_of_tab: Picking pattern}\n{x_campfire_tab: play=\"true\"}\n{x_campfire_style: folk}\n")
+        assertEquals(plays.named(), playsOf(saidTrue).named())
     }
 
     @Test
     fun `of a selector group only the version the reader is shown plays - and none without a reader`() {
-        val text = RealTabs.HOUSE_OF_THE_RISING_SUN.replace("Picking pattern}\n", "Picking pattern}\n{x_campfire_tab: play=\"true\"}\n")
+        val text = RealTabs.HOUSE_OF_THE_RISING_SUN
         assertEquals(listOf(Triple("tab", 0, null)), playsOf(text, listOf("guitar")).named())
         assertEquals(listOf(Triple("tab", 4, null)), playsOf(text, listOf("bass")).named())
         assertEquals(listOf(Triple("tab", 0, null)), playsOf(text, listOf("keyboard", "piano")).named())
@@ -50,9 +52,33 @@ class ChordProTabPlaysTest {
     }
 
     @Test
+    fun `House of the Rising Sun plays its picking pattern once - then the intro - then the verses sung over the hidden grid`() {
+        val plays = playsOf(HOUSE_OF_THE_RISING_SUN, listOf("guitar"))
+        assertEquals(listOf(Triple("tab", 0, null), Triple("grid", 0, null), Triple("grid", 1, 0), Triple("grid", 1, 1)), plays.named())
+        assertEquals(listOf(5, 4, 4, 4), plays.map { it.bars.size })
+        assertEquals(listOf(Triple("tab", 1, null), Triple("grid", 0, null), Triple("grid", 1, 0), Triple("grid", 1, 1)), playsOf(HOUSE_OF_THE_RISING_SUN, listOf("ukulele")).named())
+    }
+
+    @Test
+    fun `a tab nested in a section plays at its place and goes on into the next section`() {
+        val text = "{start_of_intro}\n{start_of_tab-guitar}\n  D5\n$STAFF\n\n  G5\n$STAFF\n{end_of_tab}\n{end_of_intro}\n\n" +
+            "{start_of_grid: Verse}\n{x_campfire_hidden}\n| Dm | C |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_over: Verse}\n[Dm]Your cruel [C]device\n{end_of_verse}"
+        val plays = playsOf(text)
+        assertEquals(listOf(Triple("tab", 0, null), Triple("grid", 0, 0)), plays.named())
+        assertEquals(listOf("D5", "G5"), plays.first().bars.map { bar -> bar.chords.single().name })
+    }
+
+    @Test
+    fun `a tab that would sound nothing takes no time in the song’s order`() {
+        val sketch = "{start_of_tab}\nAm  C\nsome words\n{end_of_tab}\n\n{start_of_tab}\n|-0-0-0-0-|\n|---------|\n|---------|\n{end_of_tab}\n\n" +
+            "{start_of_grid}\n| C | G |\n{end_of_grid}"
+        assertEquals(listOf(Triple("grid", 0, null)), playsOf(sketch).named())
+    }
+
+    @Test
     fun `a grid and a tab of the same number are two plays - each named once`() {
-        val text = "{start_of_grid: Intro}\n| C | G |\n{end_of_grid}\n\n{start_of_tab: Riff}\n{x_campfire_tab: play=\"true\"}\n" +
-            "e|-0-0-0-0-|\n{end_of_tab}\n\n{start_of_tab}\n{x_campfire_tab: play=\"true\"}\ne|-1-1-1-1-|\n{end_of_tab}\n\n{x_campfire_over: Intro}\n[C]Words"
+        val text = "{start_of_grid: Intro}\n| C | G |\n{end_of_grid}\n\n{start_of_tab: Riff}\n$STAFF\n{end_of_tab}\n\n" +
+            "{start_of_tab}\n$STAFF\n{end_of_tab}\n\n{x_campfire_over: Intro}\n[C]Words"
         val plays = playsOf(text)
         assertEquals(listOf(Triple("grid", 0, null), Triple("tab", 0, null), Triple("tab", 1, null), Triple("grid", 0, 0)), plays.named())
         assertEquals(plays.size, plays.named().distinct().size)
@@ -74,6 +100,36 @@ class ChordProTabPlaysTest {
     )
 
     private companion object {
+        /** A bar of four notes on the open top string of a six-string staff, which says the guitar. */
+        const val STAFF = "e|-0-0-0-0-|\nB|---------|\nG|---------|\nD|---------|\nA|---------|\nE|---------|"
+
+        /**
+         * The shape of a House of the Rising Sun as a player writes it: its picking pattern for five instruments, naming
+         * no style, before an intro holding a grid, then verses sung over a hidden grid.
+         */
+        val HOUSE_OF_THE_RISING_SUN = RealTabs.HOUSE_OF_THE_RISING_SUN + """
+
+{start_of_intro: Intro}
+{start_of_grid}
+| Am . | C . | D . | F . |
+{end_of_grid}
+{end_of_intro}
+
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| Am . | C . | D . | F . |
+{end_of_grid}
+
+{start_of_verse}
+{x_campfire_over: Verse}
+There [Am]is a [C]house in [D]New Or[F]leans
+{end_of_verse}
+
+{start_of_verse}
+{x_campfire_over: Verse}
+It's [Am]been the [C]ruin of [D]many a poor [F]boy
+{end_of_verse}"""
+
         val TUNINGS = listOf(
             TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)),
             TabTuning("bass", listOf(28, 33, 38, 43)),

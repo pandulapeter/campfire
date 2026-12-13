@@ -70,9 +70,10 @@ public object ChordProPlays {
      * ([GridFinder.of]) plays nothing. Each grid keeps the tempo and the time in force at its own first line; a sung section
      * plays at the tempo in force at its own place ([SongPlay.tempo]).
      *
-     * A tab plays at the place of its first line where its file says so ([PlayableTab.isPlayed]), read for [player]
-     * ([ChordProTabPlayback.tabsOf]); of a group written for several instruments only the one [ChordProTabs.select] shows
-     * [player], the one its reader looks at. No tab plays without a [player]: a caller asking about the grids alone (a
+     * A tab plays at the place of its first line unless its file leaves it out ([PlayableTab.isPlayed]), read for
+     * [player] ([ChordProTabPlayback.tabsOf]), where it can: one of its bars sounds ([PlayableTab.hasReadableBar]), so a
+     * sketch or a run no tuning settles takes no time in the order; of a group written for several instruments only the
+     * one [ChordProTabs.select] shows [player], the one its reader looks at. No tab plays without a [player]: a caller asking about the grids alone (a
      * writer, the chord lane) passes none, and every caller whose plays are matched to another's must pass the same.
      *
      * A section whose directive names no grid plays a tab of that name ([GridFinder.tabsNamed]), played at its place or
@@ -124,10 +125,10 @@ public object ChordProPlays {
         return plays
     }
 
-    /** The tabs of [song] its file plays at their places, of each group the one [player] is shown, by their environments. */
+    /** The tabs of [song] played at their places, of each group the one [player] is shown, by their environments. */
     private fun playedTabsOf(song: ChordProSong, player: TabPlayer): Map<Int, PlayableTab> {
         if (song.blocks.none { block -> block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Tab && it.isPlayed } }) return emptyMap()
-        return shownTabsOf(song, player).filterValues { it.isPlayed }
+        return shownTabsOf(song, player).filterValues { it.isPlayed && it.hasReadableBar }
     }
 
     /** Every tab of [song], of each group the one [player] is shown, by their environments. */

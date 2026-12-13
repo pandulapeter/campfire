@@ -41,15 +41,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * A tab's backing on the song's screen, over Amazing Grace's picking pattern: the play chip on the tab's heading loops
- * the tab alone where the song does not play it, lighting the bar and the moment heard; where its file plays it at its
- * place, the chip plays the song from the tab, and the backing goes on into the verse after it.
+ * A tab's backing on the song's screen, over Amazing Grace's picking pattern: the play chip on the tab's heading plays
+ * the song from the tab, and the backing goes on into the verse after it; where its file leaves it out of the song's
+ * order, the chip loops the tab alone, lighting the bar and the moment heard.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongTabBackingTest {
 
     @Test
-    fun `a tab the song does not play loops alone from its chip and lights the moment heard`() = runAppTest(
+    fun `a tab its file leaves out loops alone from its chip and lights the moment heard`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to song(isPlayed = false).encodeToByteArray()),
     ) {
         openSong()
@@ -74,7 +74,7 @@ internal class SongTabBackingTest {
     }
 
     @Test
-    fun `a tab the song plays starts the song’s backing from its chip and the backing follows into the verse`() = runAppTest(
+    fun `a tab starts the song’s backing from its chip and the backing follows into the verse`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to song(isPlayed = true).encodeToByteArray()),
     ) {
         openSong()
@@ -137,7 +137,7 @@ internal class SongTabBackingTest {
         const val TAB_BARS = 6
 
         /**
-         * The screenshot library's Amazing Grace, its picking pattern played in the song or not ([isPlayed]), and its first
+         * The screenshot library's Amazing Grace, its picking pattern played in the song or left out ([isPlayed]), and its first
          * verse sung over the intro's grid, so that the song's backing goes on after the tab.
          */
         fun song(isPlayed: Boolean) = """
@@ -157,7 +157,7 @@ internal class SongTabBackingTest {
             {end_of_intro}
 
             {start_of_tab: $TAB_LABEL}
-            ${if (isPlayed) "{x_campfire_tab: play=\"true\"}" else ""}
+            ${if (isPlayed) "" else "{x_campfire_tab: play=\"false\"}"}
               G             G7            C
             e|-------3-----|-------1-----|-------0-----|
             B|-----0---0---|-----0---0---|-----1---1---|

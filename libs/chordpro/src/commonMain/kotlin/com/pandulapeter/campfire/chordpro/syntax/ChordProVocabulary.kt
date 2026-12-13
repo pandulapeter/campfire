@@ -68,7 +68,7 @@ public object ChordProVocabulary {
     internal const val HIDDEN = "x_campfire_hidden"
 
     /**
-     * The directive inside a tab's block that plays it at its place in the song (`{x_campfire_tab: play="true"}`), and
+     * The directive inside a tab's block that leaves it out of the song's order (`{x_campfire_tab: play="false"}`), and
      * its attribute: stored values, see `tabs/`'s `ChordProTabPlayback`.
      */
     internal const val TAB_PLAY = "x_campfire_tab"

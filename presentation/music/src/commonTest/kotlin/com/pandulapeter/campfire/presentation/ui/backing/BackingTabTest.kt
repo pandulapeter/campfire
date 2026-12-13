@@ -45,7 +45,7 @@ class BackingTabTest {
 
     @Test
     fun `Amazing Grace’s first bar is six eighths of 3·4 at the pitches the tab writes`() = runTest {
-        val loop = loopOf(played(AMAZING_GRACE))
+        val loop = loopOf((AMAZING_GRACE))
         val firstBar = loop.tabHits().filter { it.tick < 1_440 }
         assertStartAt(listOf(0, 240, 480, 720, 960, 1_200), firstBar)
         assertEquals(listOf(43, 55, 59, 67, 59, 55), firstBar.map { it.hit.notes.single() })
@@ -62,7 +62,7 @@ class BackingTabTest {
 
     @Test
     fun `a tab in another meter is a span of its own between two sections`() = runTest {
-        val text = "{time: 4/4}\n{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n{time: 6/8}\n{start_of_tab}\n{x_campfire_tab: play=\"true\"}\n" +
+        val text = "{time: 4/4}\n{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n{time: 6/8}\n{start_of_tab}\n" +
             "$SIX_EIGHTHS\n{end_of_tab}\n\n{time: 4/4}\n{start_of_grid}\n| G . . . |\n{end_of_grid}"
         val loop = loopOf(text)
         assertEquals(listOf(TimeSignature(4, 4), TimeSignature(6, 8), TimeSignature(4, 4)), loop.accompaniment.spans.map { it.timeSignature })
@@ -73,13 +73,13 @@ class BackingTabTest {
 
     @Test
     fun `a capo and a transposition move a tab as they move the chords`() = runTest {
-        val loop = loopOf(played(AMAZING_GRACE), pitch = BackingPitch(shapeTransposition = 2, capo = 1))
+        val loop = loopOf((AMAZING_GRACE), pitch = BackingPitch(shapeTransposition = 2, capo = 1))
         assertEquals(listOf(46, 58, 62, 70, 62, 58), loop.tabHits().take(6).map { it.hit.notes.single() })
     }
 
     @Test
     fun `a mandolin tab is heard on the mandolin each note on its pair`() = runTest {
-        val loop = loopOf(played(MANDOLIN), selectors = listOf("mandolin"))
+        val loop = loopOf((MANDOLIN), selectors = listOf("mandolin"))
         val hits = loop.tabHits()
         assertEquals(30, hits.size)
         assertTrue(hits.all { it.hit.voice == InstrumentVoice.MANDOLIN && it.hit.partners == it.hit.notes })
@@ -88,7 +88,7 @@ class BackingTabTest {
 
     @Test
     fun `a tab naming no style plays no band`() = runTest {
-        val loop = loopOf("{x_campfire_style: rock}\n" + played(AMAZING_GRACE))
+        val loop = loopOf("{x_campfire_style: rock}\n" + (AMAZING_GRACE))
         assertEquals(0, loop.styles.sumOf { it.trackCount })
         assertEquals(listOf(null), loop.instruments)
         assertEquals(0, loop.tabTrack)
@@ -96,7 +96,7 @@ class BackingTabTest {
 
     @Test
     fun `a tab with a style and no chord names plays its drums alone`() = runTest {
-        val text = "{time: 3/4}\n" + STYLE + "{start_of_tab}\n{x_campfire_tab: play=\"true\"}\n{x_campfire_style: Band}\n$SIX_EIGHTHS\n{end_of_tab}"
+        val text = "{time: 3/4}\n" + STYLE + "{start_of_tab}\n{x_campfire_style: Band}\n$SIX_EIGHTHS\n{end_of_tab}"
         val loop = loopOf(text)
         assertEquals(listOf(BackingInstrument.KICK, BackingInstrument.GUITAR, null), loop.instruments)
         assertTrue(loop.accompaniment.tracks[0].hits.isNotEmpty())
@@ -107,14 +107,14 @@ class BackingTabTest {
     @Test
     fun `a style under a tab swings its off-beat moments and none leaves them straight`() = runTest {
         val swung = STYLE.replace("label=\"Band\"", "label=\"Band\" swing=\"1\"")
-        val withStyle = loopOf(swung + played(AMAZING_GRACE).replace("play=\"true\"}\n", "play=\"true\"}\n{x_campfire_style: Band}\n"))
+        val withStyle = loopOf(swung + styled(AMAZING_GRACE))
         assertStartAt(listOf(0, 320, 480, 800, 960, 1_280), withStyle.tabHits().take(6))
-        assertStartAt(listOf(0, 240, 480, 720, 960, 1_200), loopOf(swung + played(AMAZING_GRACE)).tabHits().take(6))
+        assertStartAt(listOf(0, 240, 480, 720, 960, 1_200), loopOf(swung + (AMAZING_GRACE)).tabHits().take(6))
     }
 
     @Test
     fun `the Tabs row of the mixer sets the tab’s track alone`() = runTest {
-        val loop = loopOf(STYLE + played(AMAZING_GRACE).replace("play=\"true\"}\n", "play=\"true\"}\n{x_campfire_style: Band}\n"))
+        val loop = loopOf(STYLE + styled(AMAZING_GRACE))
         val mixer = BackingMixer(channels = mapOf("tab" to BackingChannel(volume = 0.5f), "drums" to BackingChannel(volume = 0.8f)))
         assertEquals(listOf(0.8f, 1f, 0.5f), loop.mixedBy(mixer).tracks.map { it.level })
         assertEquals("tab", BackingMixKind.TAB.id)
@@ -122,35 +122,40 @@ class BackingTabTest {
 
     @Test
     fun `an unreadable bar sounds nothing and keeps its length and its chords`() = runTest {
-        val loop = loopOf(played(LONG_ROAD_NORTH_INTRO))
-        assertEquals(4, loop.accompaniment.bars)
-        assertTrue(loop.tabHits().isEmpty())
+        // A tab with no bar that sounds takes no time in the song, so one bar of four even notes follows the riff.
+        val even = "\n  G\n" + (listOf("e|-0-0-0-0-|") + listOf("B", "G", "D", "A", "E").map { "$it|---------|" }).joinToString("\n") + "\n{end_of_tab}"
+        val loop = loopOf(LONG_ROAD_NORTH_INTRO.replace("\n{end_of_tab}", "\n$even"))
+        assertEquals(5, loop.accompaniment.bars)
+        assertEquals(4, loop.tabHits().size)
+        assertTrue(loop.tabHits().all { it.tick >= 4 * 1_920 })
+        assertNull(backingLoopOf(BackingSource(text = LONG_ROAD_NORTH_INTRO, tabs = player(listOf("guitar"))), emptyMap(), referencePitch = 440))
     }
 
     @Test
     fun `a tab alone loops its own bars whether or not the song plays it`() = runTest {
-        val text = "{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n$AMAZING_GRACE"
+        val text = "{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n" + leftOut(AMAZING_GRACE)
         val loop = loopOf(text, onlyTab = 0)
+        assertEquals(loop.accompaniment, loopOf(text.replace("{x_campfire_tab: play=\"false\"}\n", ""), onlyTab = 0).accompaniment)
         assertEquals(6, loop.accompaniment.bars)
         assertEquals(listOf(BackingLoopSpan(environment = 0, firstBar = 0, bars = 6, styleIndex = 0, isTab = true)), loop.spans)
         assertNull(backingLoopOf(BackingSource(text = text, onlyTab = 0), emptyMap(), referencePitch = 440))
     }
 
     @Test
-    fun `a tab the file does not play is not heard in the song`() = runTest {
-        val loop = loopOf("{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n$AMAZING_GRACE")
+    fun `a tab the file leaves out is not heard in the song`() = runTest {
+        val loop = loopOf("{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n" + leftOut(AMAZING_GRACE))
         assertNull(loop.tabTrack)
         assertEquals(1, loop.accompaniment.bars)
     }
 
     @Test
     fun `the same input gives the same hits`() = runTest {
-        assertEquals(loopOf(played(AMAZING_GRACE)).accompaniment, loopOf(played(AMAZING_GRACE)).accompaniment)
+        assertEquals(loopOf((AMAZING_GRACE)).accompaniment, loopOf((AMAZING_GRACE)).accompaniment)
     }
 
     @Test
     fun `the page names a tab’s bars apart from a grid’s of the same number`() {
-        val text = "{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n" + played(AMAZING_GRACE)
+        val text = "{start_of_grid}\n| C . . . |\n{end_of_grid}\n\n" + (AMAZING_GRACE)
         val heard = songBackingPlaysOf(ChordProParser.parse(text), text, player(listOf("guitar")))!!.heard
         assertEquals(listOf(false to 0) + List(6) { true to it }, heard.map { it.isTab to it.index })
         assertEquals(listOf(0), heard.filter { it.isGridAtPlace }.map { it.environment })
@@ -158,28 +163,49 @@ class BackingTabTest {
 
     @Test
     fun `a verse sung over a riff plays the riff’s notes under it twice and lights each chord as it is sung`() = runTest {
-        val loop = loopOf(RIFF_SONG)
+        // Left out of the song's order, the riff is heard only under the verse.
+        val song = leftOut(RIFF_SONG)
+        val loop = loopOf(song)
         assertEquals(4, loop.accompaniment.bars)
         val roots = loop.tabHits().groupBy { it.tick / 1_920 }.mapValues { (_, hits) -> hits.map { it.hit.notes.single() }.toSet() }
         assertEquals(mapOf(0 to setOf(40), 1 to setOf(45), 2 to setOf(40), 3 to setOf(45)), roots)
-        val plays = songBackingPlaysOf(ChordProParser.parse(RIFF_SONG), RIFF_SONG, player(listOf("guitar")))!!
+        val plays = songBackingPlaysOf(ChordProParser.parse(song), song, player(listOf("guitar")))!!
         assertEquals(List(4) { true to 0 }, plays.heard.map { it.isTab to it.sung })
         assertEquals(listOf(0, 1, 2, 3), plays.heard.map { plays.sungLines.heardAt(it, 0.5)?.chord })
     }
 
     @Test
     fun `a tab looping alone lights none of the words a section sung after its place opens with`() {
-        val text = played(RIFF_SONG.replace("[E5]Down the road", "Oh, [E5]down the road"))
+        val text = RIFF_SONG.replace("[E5]Down the road", "Oh, [E5]down the road")
         val grids = songGridBackingOf(ChordProParser.parse(text), text, builtIns = null, tabs = player(listOf("guitar")))!!
         val lastBar = grids.heardOfTab(0).last()
         assertEquals(0, grids.sungHeardAt(lastBar, fraction = 0.9, tabAlone = null)?.sung, "The lead-in is not heard over the tab’s end in the song.")
         assertNull(grids.sungHeardAt(lastBar, fraction = 0.9, tabAlone = 0))
     }
 
+    @Test
+    fun `House of the Rising Sun plays the reader’s picking pattern once alone - then the intro - then the verses`() = runTest {
+        suspend fun spansOf(instrument: String) = loopOf(RISING_SUN, selectors = listOf(instrument)).spans.map { span ->
+            listOf(if (span.isTab) "tab" else "grid", span.environment, span.sung, span.firstBar, span.bars)
+        }
+        val expected = { tab: Int -> listOf(listOf("tab", tab, null, 0, 2), listOf("grid", 0, null, 2, 2), listOf("grid", 1, 0, 4, 2), listOf("grid", 1, 1, 6, 2)) }
+        assertEquals(expected(0), spansOf("guitar"))
+        assertEquals(expected(1), spansOf("ukulele"))
+        // A keyboard is shown no tab, and hears the guitar's, which the page falls back to.
+        assertEquals(expected(0), spansOf("keyboard"))
+        val loop = loopOf(RISING_SUN)
+        assertEquals(8, loop.accompaniment.bars)
+        assertEquals(0, loop.styleAt(0)?.trackCount ?: 0, "The picking pattern names no style, so no band plays under it.")
+        assertTrue(loop.styleAt(2)!!.trackCount > 0)
+    }
+
     private fun tabOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), player(listOf("guitar"))).single()
 
-    /** [tab] played at its place in the song. */
-    private fun played(tab: String) = tab.replace(Regex("(\\{start_of_tab[^}]*\\}\n)"), "$1{x_campfire_tab: play=\"true\"}\n")
+    /** [tab] left out of the song's order. */
+    private fun leftOut(tab: String) = tab.replace(Regex("(\\{start_of_tab[^}]*\\}\n)"), "$1{x_campfire_tab: play=\"false\"}\n")
+
+    /** [tab] playing the style Band under it. */
+    private fun styled(tab: String) = tab.replace(Regex("(\\{start_of_tab[^}]*\\}\n)"), "$1{x_campfire_style: Band}\n")
 
     private fun player(selectors: List<String>) = TabPlayer(
         selectors = selectors,
@@ -211,12 +237,64 @@ class BackingTabTest {
             {end_of_verse}
         """.trimIndent()
 
+        /**
+         * The shape of a House of the Rising Sun as a player writes it: its picking pattern for the guitar and the ukulele,
+         * naming no style, before an intro holding a grid, then two verses sung over a hidden grid, in the song's style.
+         */
+        val RISING_SUN = """
+            {time: 6/8}
+            {x_campfire_style: Ballad}
+            {x_campfire_start_of_style: label="Ballad" time="6/8"}
+            {x_campfire_track: kick: x . . . . .}
+            {x_campfire_end_of_style}
+
+            {start_of_tab-guitar: Picking pattern}
+              Am            C
+            e|-------------|-------------|
+            B|-------1-----|-------1-----|
+            G|-----2---2---|-----0---0---|
+            D|---2-------2-|---2-------2-|
+            A|-0-----------|-3-----------|
+            E|-------------|-------------|
+            {end_of_tab}
+
+            {start_of_tab-ukulele: Picking pattern}
+              Am            C
+            A|-------0-----|-------3-----|
+            E|-----0---0---|-----0---0---|
+            C|---0-------0-|-0-----------|
+            G|-2-----------|---0-------0-|
+            {end_of_tab}
+
+            {start_of_intro: Intro}
+            {start_of_grid}
+            | Am . . . . . | C . . . . . |
+            {end_of_grid}
+            {end_of_intro}
+
+            {start_of_grid: Verse}
+            {x_campfire_hidden}
+            | Am . . . . . | C . . . . . |
+            {end_of_grid}
+
+            {start_of_verse}
+            {x_campfire_over: Verse}
+            There [Am]is a house in [C]New Orleans
+            {end_of_verse}
+
+            {start_of_verse}
+            {x_campfire_over: Verse}
+            They [Am]call the Rising [C]Sun
+            {end_of_verse}
+        """.trimIndent()
+
         /** At 120 a minute, the 10 ms a hit is moved later at most, in ticks. */
         const val HUMANIZED_TICKS = 10
 
         val TUNINGS = listOf(
             TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)),
             TabTuning("mandolin", listOf(55, 62, 69, 76)),
+            TabTuning("ukulele", listOf(67, 60, 64, 69)),
         )
 
         /** A style of a kick on every beat and a guitar strumming, in 3/4 and 6/8 both being six eighths. */

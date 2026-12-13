@@ -37,7 +37,7 @@ public data class PlayedGrid(val grid: PlayableGrid) : PlaySource {
     override val time: String? get() = grid.time
 }
 
-/** A tab played at its place, its file saying so (`{x_campfire_tab: play="true"}`). */
+/** A tab played at its place, its file not leaving it out (`{x_campfire_tab: play="false"}`). */
 public data class PlayedTab(val tab: PlayableTab) : PlaySource {
     override val environment: Int get() = tab.environment
     override val tempo: String? get() = tab.tempo
