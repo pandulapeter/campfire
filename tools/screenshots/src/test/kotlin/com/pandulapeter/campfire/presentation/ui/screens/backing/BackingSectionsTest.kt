@@ -186,10 +186,10 @@ internal class BackingSectionsTest {
         val first = string(Res.string.backing_section_untitled, 1)
         fun sections() = draft()?.let { ChordProGridSections.sectionsOf(it) }.orEmpty()
         openSheetOf(first)
-        tap(choice(2))
+        tapScrolledTo(choice(2))
         onNode(choice(2)).assertIsSelected()
         waitForLibrary { sections().singleOrNull()?.passes == 2 }
-        tap(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
+        tapScrolledTo(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
         waitForLibrary { sections().map { it.passes } == listOf(2, 2) }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }

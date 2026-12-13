@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlinx.coroutines.runBlocking
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
@@ -63,11 +64,11 @@ internal class BackingSectionStylesTest {
     ) {
         openBacking()
         openSheetOf(CHORUS)
-        tap(hasText(string(Res.string.backing_songs_style)) and hasClickAction() and inSheet)
+        tapScrolledTo(hasText(string(Res.string.backing_songs_style)) and hasClickAction() and inSheet)
         tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)
         waitForLibrary { stylesInDraft() == listOf(null, BOOM_CHUCK) }
 
-        tap(hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet)
+        tapScrolledTo(hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet)
         waitForLibrary { stylesInDraft() == listOf(BOOM_CHUCK, null) }
         assertEquals(listOf(CHORUS, VERSE), ChordProGridSections.sectionsOf(storedBackingDraft()!!).map { it.label })
         pressBack()
