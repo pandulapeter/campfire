@@ -25,6 +25,7 @@ import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -32,22 +33,28 @@ import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
+import com.pandulapeter.campfire.presentation.resources.export_setlist_saved
+import com.pandulapeter.campfire.presentation.resources.export_songs_saved
 import com.pandulapeter.campfire.presentation.resources.print_as_played
 import com.pandulapeter.campfire.presentation.resources.print_as_written
 import com.pandulapeter.campfire.presentation.resources.print_as_written_description
 import com.pandulapeter.campfire.presentation.resources.print_format_chordpro
 import com.pandulapeter.campfire.presentation.resources.print_format_pdf
+import com.pandulapeter.campfire.presentation.resources.print_format_zip
 import com.pandulapeter.campfire.presentation.resources.print_new_page
 import com.pandulapeter.campfire.presentation.resources.print_overview
 import com.pandulapeter.campfire.presentation.resources.print_overview_details
 import com.pandulapeter.campfire.presentation.resources.print_page
 import com.pandulapeter.campfire.presentation.resources.print_save
 import com.pandulapeter.campfire.presentation.resources.print_song_sheets_include
+import com.pandulapeter.campfire.presentation.resources.select_all
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_select_multiple
+import com.pandulapeter.campfire.presentation.resources.songs_selection_actions
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
@@ -57,8 +64,10 @@ import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.tapScrolledTo
+import org.jetbrains.compose.resources.StringResource
 import java.io.File
 import java.text.Normalizer
+import java.util.zip.ZipInputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -69,7 +78,8 @@ import kotlin.test.assertTrue
 /**
  * A song with sheet music saved as a PDF from the export screen, the whole way: laid out for the preview, every page drawn
  * on the main thread and written off it, and the file read back as the import reads any PDF, an accent written as a
- * combining mark kept with its letter; a song played transposed here saved as ChordPro as it is played.
+ * combining mark kept with its letter; a song played transposed here saved as ChordPro as it is played; a setlist and
+ * songs picked in the selection mode saved as zips of their files.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class PdfExportFlowTest {
@@ -222,6 +232,45 @@ internal class PdfExportFlowTest {
         awaitNode(hasText(string(Res.string.print_as_played)))
     }
 
+    @Test
+    fun `a setlist saved as a zip holds the setlist and every song it names`() = runAppTest(setlists = listOf(TWO_SONGS)) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.setlists_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        val entries = saveZip(Res.string.export_setlist_saved)
+        assertTrue(entries.any { it.endsWith(".setlist.json") }, "No setlist in $entries")
+        assertEquals(TWO_SONGS_FILES, entries.filter { it.endsWith(".cho") }.map { it.substringAfterLast('/') }.toSet())
+    }
+
+    @Test
+    fun `songs picked in the selection mode are saved as a zip of their files`() = runAppTest {
+        onAllNodes(hasContentDescription(string(Res.string.songs_actions)))[0].performClick()
+        tap(hasText(string(Res.string.songs_select_multiple)) and hasClickAction())
+        val selectionActions = hasContentDescription(string(Res.string.songs_selection_actions)) and hasClickAction()
+        awaitNode(selectionActions)
+        tap(selectionActions)
+        tap(hasText(string(Res.string.select_all)) and hasClickAction())
+        tap(selectionActions)
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        val entries = saveZip(Res.string.export_songs_saved)
+        val songs = File(library, "songs").list().orEmpty().filter { it.endsWith(".cho") }.toSet()
+        assertTrue(songs.size > 1, "The library holds $songs")
+        assertEquals(songs, entries.filter { it.endsWith(".cho") }.map { it.substringAfterLast('/') }.toSet())
+    }
+
+    /** Picks Zip on the open export screen and saves it, returning the names in the archive once [message] says it is saved. */
+    private fun AppTestScope.saveZip(message: StringResource): List<String> {
+        awaitNode(hasText(string(Res.string.print_format_zip)) and hasClickAction())
+        tap(hasText(string(Res.string.print_format_zip)) and hasClickAction())
+        awaitNode(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
+        awaitNode(hasText(string(message)))
+        val (name, bytes) = savedFiles.entries.single()
+        assertTrue(name.endsWith(".zip"), "Saved as $name")
+        return ZipInputStream(bytes.inputStream()).use { stream -> generateSequence { stream.nextEntry }.map { it.name }.toList() }
+    }
+
     /** Saves the export's ChordPro file, returning its text once the test's picker holds a new one. */
     private fun AppTestScope.save(): String {
         val before = savedFiles.values.toList()
@@ -237,6 +286,8 @@ internal class PdfExportFlowTest {
 }
 
 private const val A_TUNE = "campfire_tests-a_tune.cho"
+private const val TWO_SONGS = "campfire_tests-two_songs.setlist.json"
+private val TWO_SONGS_FILES = setOf("traditional_american-home_on_the_range_my_western_home.cho", "traditional_american-house_of_the_rising_sun.cho")
 private const val A_TUNE_TITLE = "A Tune"
 private const val A_TUNE_LYRIC = "The first verse stands above the tune"
 private const val A_TUNE_ACCENTED = "A cafe\u0301 by the fire"
