@@ -30,6 +30,13 @@ import com.pandulapeter.campfire.chordpro.tabs.TabEnvironmentSpan
 public object ChordProTabBacking {
 
     /**
+     * The tab environment of [text] the written line [line] (0-based) stands in, its `{start_of_tab}` line or one of its
+     * own lines, or null where it is in none holding a line: what names a tab found by its place in the text.
+     */
+    public fun environmentAt(text: String, line: Int): Int? =
+        TabEnvironmentSpan.spansOf(text).firstOrNull { span -> line in span.start until span.start + span.startLineCount || line in span.lines }?.environment
+
+    /**
      * [text] with the tab [environment] played at its place in the song, or not: its first `{x_campfire_tab}` line saying
      * `play="true"` where it does not (any other attribute it writes kept), else a new one written as its first line;
      * for not played, `play` taken off every such line, a line left saying nothing taken out.

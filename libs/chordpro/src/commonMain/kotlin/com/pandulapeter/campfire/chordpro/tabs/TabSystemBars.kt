@@ -47,30 +47,7 @@ internal object TabSystemBars {
     ): Reading {
         val staff = system.staff.map { lines[it] }
         val start = system.staff.indices.maxOf { system.prefixes[it].bodyStart }
-        val end = staff.maxOf { it.length }
-        fun reaching(column: Int) = staff.mapNotNull { it.getOrNull(column) }
-        val barColumns = (start until end).filter { column -> reaching(column).let { it.isNotEmpty() && it.all { character -> character == BAR } } }
-        val isBarColumn = barColumns.toSet()
-        fun isColon(column: Int) = column !in isBarColumn && reaching(column).let { it.any { c -> c == COLON } && it.all { c -> c in REPEAT_DOTS } }
-        val spans = mutableListOf<Span>()
-        var count = 1
-        val boundaries = listOf(start - 1) + barColumns + listOf(end)
-        boundaries.zipWithNext().forEachIndexed { position, (before, after) ->
-            val isTrailing = after == end && barColumns.isNotEmpty()
-            val isLeading = position == 0 && barColumns.isNotEmpty()
-            // The bar line opening the staff is its name's, before the music, and may open a repeat all the same.
-            val isBarBefore = before in isBarColumn || (before == start - 1 && staff.all { it.getOrNull(before) == BAR })
-            val opens = isBarBefore && isColon(before + 1)
-            val closes = after in isBarColumn && isColon(after - 1)
-            val first = if (opens) before + 2 else before + 1
-            val last = if (closes) after - 2 else after - 1
-            // What follows the last bar line is a count to the player (`x3`), else music written without a closing bar.
-            val trailingCount = if (isTrailing) staff.firstNotNullOfOrNull { line -> ChordProGridPlayback.countOf(line.drop(before + 1)) } else null
-            trailingCount?.let { count = it }
-            val holdsMusic = (first..last).any { column -> reaching(column).any { it == DASH || it.isAsciiDigit } }
-            if (last < first || trailingCount != null || ((isTrailing || isLeading) && !holdsMusic)) return@forEachIndexed
-            spans += Span(claimFrom = if (spans.isEmpty()) Int.MIN_VALUE else before, first = first, last = last, opens = opens, closes = closes)
-        }
+        val (spans, count) = spansOf(staff, start)
         val staffLines = system.staff.map { tabLines[it] }.let { it.first()..it.last() }
         val notes = notesOf(system, staff, start, spans)
         val names = namesOf(lines, system, spans)
@@ -116,6 +93,39 @@ internal object TabSystemBars {
         return Reading(written, count, held, voltasOf(lines, system, tabLines))
     }
 
+    /**
+     * The bars of a system whose [staff] lines hold music from the column [start] on, as spans between the columns every
+     * staff line holds a bar line in (a system with none is one bar), and the times a count after its last bar line (`x3`)
+     * plays it: what the playback reads a system's bars by, and the drawing finds them by in the lines it draws.
+     */
+    fun spansOf(staff: List<String>, start: Int): Pair<List<Span>, Int> {
+        val end = staff.maxOf { it.length }
+        fun reaching(column: Int) = staff.mapNotNull { it.getOrNull(column) }
+        val barColumns = (start until end).filter { column -> reaching(column).let { it.isNotEmpty() && it.all { character -> character == BAR } } }
+        val isBarColumn = barColumns.toSet()
+        fun isColon(column: Int) = column !in isBarColumn && reaching(column).let { it.any { c -> c == COLON } && it.all { c -> c in REPEAT_DOTS } }
+        val spans = mutableListOf<Span>()
+        var count = 1
+        val boundaries = listOf(start - 1) + barColumns + listOf(end)
+        boundaries.zipWithNext().forEachIndexed { position, (before, after) ->
+            val isTrailing = after == end && barColumns.isNotEmpty()
+            val isLeading = position == 0 && barColumns.isNotEmpty()
+            // The bar line opening the staff is its name's, before the music, and may open a repeat all the same.
+            val isBarBefore = before in isBarColumn || (before == start - 1 && staff.all { it.getOrNull(before) == BAR })
+            val opens = isBarBefore && isColon(before + 1)
+            val closes = after in isBarColumn && isColon(after - 1)
+            val first = if (opens) before + 2 else before + 1
+            val last = if (closes) after - 2 else after - 1
+            // What follows the last bar line is a count to the player (`x3`), else music written without a closing bar.
+            val trailingCount = if (isTrailing) staff.firstNotNullOfOrNull { line -> ChordProGridPlayback.countOf(line.drop(before + 1)) } else null
+            trailingCount?.let { count = it }
+            val holdsMusic = (first..last).any { column -> reaching(column).any { it == DASH || it.isAsciiDigit } }
+            if (last < first || trailingCount != null || ((isTrailing || isLeading) && !holdsMusic)) return@forEachIndexed
+            spans += Span(claimFrom = if (spans.isEmpty()) Int.MIN_VALUE else before, first = first, last = last, opens = opens, closes = closes)
+        }
+        return spans to count
+    }
+
     /** The volta marks on the lines over the staff of [system], where they stand: a word such as `1.`, `1.2.`, `[2.`, `|1.`. */
     private fun voltasOf(lines: List<String>, system: ChordProTabRetuner.StaffSystem, tabLines: List<Int>) =
         system.range.filter { it < system.staff.first() }.flatMap { index ->
@@ -132,7 +142,7 @@ internal object TabSystemBars {
      * The columns of one bar: [first] to [last] of the text, a chord name written from [claimFrom] (the bar line before
      * it, so a name standing on a bar line opens the bar after it) counting in it.
      */
-    private class Span(val claimFrom: Int, val first: Int, val last: Int, val opens: Boolean, val closes: Boolean) {
+    class Span(val claimFrom: Int, val first: Int, val last: Int, val opens: Boolean, val closes: Boolean) {
         val width get() = last - first + 1
     }
 

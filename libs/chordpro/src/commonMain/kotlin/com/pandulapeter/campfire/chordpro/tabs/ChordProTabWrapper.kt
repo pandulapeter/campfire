@@ -57,12 +57,14 @@ public object ChordProTabWrapper {
      * wider than [maxColumns] unless even that leaves fewer than [MIN_CAPACITY] columns, at which point the strings are
      * shown that wide anyway, since a staff cut into pieces of two characters is not a staff any more.
      *
-     * Every line of every row tells whether it is a piece of a staff line, for drawing the staff.
+     * Every line of every row tells whether it is a piece of a staff line, for drawing the staff, and where in the run it
+     * was cut from ([TabRowLine.line], [TabRowLine.columns]), for finding a bar or a moment named by its columns as
+     * written in the rows.
      */
     public fun wrapLines(lines: List<String>, maxColumns: Int): List<List<TabRowLine>> {
         val isStaffLine = lines.map(ChordProTokens::isStaffLine)
         val length = lines.maxOfOrNull { it.length } ?: 0
-        val unwrapped = listOf(lines.mapIndexed { index, line -> TabRowLine(line, isStaffLine[index]) })
+        val unwrapped = listOf(lines.mapIndexed { index, line -> TabRowLine(line, isStaffLine[index], line = index) })
         if (isStaffLine.none { it } || length <= maxColumns) return unwrapped
         // Proportional to the run rather than a fixed number, since a fixed cap per run or per system still lets a file
         // of many runs or many small systems multiply its size by the number of rows. A real system stays far below
@@ -72,6 +74,7 @@ public object ChordProTabWrapper {
         systems(lines, isStaffLine).forEach { system ->
             val systemRows = wrapSystem(
                 lines = lines.subList(system.first, system.last + 1),
+                firstLine = system.first,
                 isStaffLine = isStaffLine.subList(system.first, system.last + 1),
                 maxColumns = maxColumns,
                 budget = budget,
@@ -185,10 +188,10 @@ public object ChordProTabWrapper {
     private const val ROMAN_ONE = "I"
 
     /** [wrapLines] for the lines of one system, or null as soon as its rows hold more than [budget] lines. */
-    private fun wrapSystem(lines: List<String>, isStaffLine: List<Boolean>, maxColumns: Int, budget: Int): List<List<TabRowLine>>? {
+    private fun wrapSystem(lines: List<String>, firstLine: Int, isStaffLine: List<Boolean>, maxColumns: Int, budget: Int): List<List<TabRowLine>>? {
         val length = lines.maxOfOrNull { it.length } ?: 0
         if (isStaffLine.none { it } || length <= maxColumns) {
-            return if (lines.size > budget) null else listOf(lines.mapIndexed { index, line -> TabRowLine(line, isStaffLine[index]) })
+            return if (lines.size > budget) null else listOf(lines.mapIndexed { index, line -> TabRowLine(line, isStaffLine[index], line = firstLine + index) })
         }
         val repeatedPrefixes = lines.mapIndexed { index, line -> if (isStaffLine[index]) staffPrefix(line) else "" }
         val repeatsPrefixes = maxColumns - repeatedPrefixes.maxOf { it.length } >= MIN_CAPACITY
@@ -211,7 +214,9 @@ public object ChordProTabWrapper {
                 val to = cutBoundary(line, end)
                 val content = if (from < to) line.substring(from, to) else ""
                 val row = if (start == 0) content else (if (isStaffLine[index]) prefixes[index].padStart(prefixWidth) else " ".repeat(prefixWidth)) + content
-                row.trimEnd().takeIf { isStaffLine[index] || it.isNotBlank() }?.let { TabRowLine(it, isStaffLine[index]) }
+                row.trimEnd().takeIf { isStaffLine[index] || it.isNotBlank() }?.let {
+                    TabRowLine(it, isStaffLine[index], line = firstLine + index, columns = start until end, contentStart = if (start == 0) 0 else prefixWidth)
+                }
             }
             lineCount += rowLines.size
             if (lineCount > budget) return null

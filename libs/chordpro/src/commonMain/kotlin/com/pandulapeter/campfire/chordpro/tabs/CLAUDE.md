@@ -42,7 +42,9 @@
   number such as `1.` over the staff), for the editor's problems; `TabEnvironmentSpan` finds a tab's lines in the text
   by the parser's count, for its writers and problems.
 - A bar and a moment are named by the source columns as written and the staff lines' indices among the environment's
-  lines (blank ones not counted), which the drawing's moves and wraps keep in order.
+  lines (blank ones not counted), which the drawing's moves and wraps keep in order: the drawing finds them again by
+  reading its own lines the same way (`TabDrawnBars`, bar *k* of system *s*, moment *i*), and `wrapLines`' rows say the
+  run's line and columns each was cut from (`TabRowLine.columnOf`).
 - **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, of a selector group only the one
   `select` shows the reader, read only when a `TabPlayer` is given; every caller whose plays are matched to another's
   passes the same one (all pass none until the backing plays tabs). Its bars are its chords, `GridPlayedBar.isTab`, which

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.tabs
 
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -454,10 +453,10 @@ class ChordProTabWrapperTest {
 
         assertEquals(
             listOf(
-                listOf(TabRowLine("  Am", isStaffLine = false), TabRowLine("e|--0--|", isStaffLine = true), TabRowLine("B|--1--|", isStaffLine = true)),
-                listOf(TabRowLine("e|-3|", isStaffLine = true), TabRowLine("B|-1|", isStaffLine = true)),
+                listOf("  Am" to false, "e|--0--|" to true, "B|--1--|" to true),
+                listOf("e|-3|" to true, "B|-1|" to true),
             ),
-            rows,
+            rows.map { row -> row.map { it.text to it.isStaffLine } },
         )
     }
 
