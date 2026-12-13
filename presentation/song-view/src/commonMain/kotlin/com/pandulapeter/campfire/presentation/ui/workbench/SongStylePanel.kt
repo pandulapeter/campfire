@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_name
 import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.name_style
 import com.pandulapeter.campfire.presentation.resources.rename_style
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
@@ -257,7 +258,7 @@ private fun StyleNamingSheet(
     naming: StyleNaming,
     onDismiss: () -> Unit,
 ) = StyleNameSheet(
-    title = stringResource(Res.string.rename_style),
+    title = stringResource(if (naming.step != null) Res.string.name_style else Res.string.rename_style),
     label = stringResource(Res.string.backing_style_name),
     name = naming.name,
     confirmLabel = stringResource(Res.string.done),

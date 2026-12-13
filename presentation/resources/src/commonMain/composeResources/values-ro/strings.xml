@@ -831,8 +831,7 @@
     <string name="backing_tambourine">Tamburină</string>
     <string name="backing_click_sound">Pornește clicul</string>
     <string name="backing_click_silence">Oprește sunetul clicului</string>
-    <string name="backing_hold">ținut</string>
-    <string name="backing_track_locked">nu se poate edita aici</string>
+    <string name="backing_track_locked">Nu se poate edita aici</string>
     <string name="backing_style">Stil de acompaniament</string>
     <string name="backing_style_for_part">Stil de acompaniament pentru %1$s</string>
     <string name="backing_styles">Stiluri</string>
@@ -919,7 +918,8 @@
         <item quantity="other">Diferă %1$s de acorduri</item>
     </plurals>
     <string name="backing_add_everywhere">Adaugă acompaniament la fiecare secțiune</string>
-    <string name="backing_hidden">Nu apare în cântec</string>
+    <string name="backing_hidden">Ascunde în cântec</string>
+    <string name="backing_toggle_hidden">Afișează sau ascunde în cântec</string>
     <string name="backing_hidden_note">Măsuri ascunse, se aud doar sub părțile acompaniate de ele</string>
     <string name="backing_hidden_unsung">Încă nicio parte nu e acompaniată de ele</string>
     <string name="backing_played_under">Se aude sub %1$s</string>
@@ -928,7 +928,7 @@
     <string name="style_songs_plays_in">Stilul de acompaniament al cântecului · se aude în %1$s</string>
     <string name="style_plays_nowhere">Nicio secțiune nu îl cântă</string>
     <string name="backing_show_in_song">Afișează în cântec</string>
-    <string name="backing_show_in_song_off">Când e dezactivat, aceste măsuri sunt ascunse și se aud doar sub părțile acompaniate de ele.</string>
+    <string name="backing_show_in_song_off">Ascunsă: se aude doar sub părțile acompaniate de ea.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetă</string>
@@ -959,10 +959,10 @@
         <item quantity="few">%1$d părți au acordurile din %2$s</item>
         <item quantity="other">%1$d de părți au acordurile din %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Folosește-i măsurile</string>
+    <string name="backing_sung_suggestion_action">Cântă-le peste %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Acorduri din cântec</string>
+    <string name="chart_from_chords">Grilă din acorduri</string>
     <string name="backing_add_everywhere_suggestion">Fă măsuri pentru acompaniament din acordurile cântecului.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valoarea pasului pentru %1$s</string>
@@ -1341,7 +1341,7 @@
     <string name="field_problem_unknown_instrument">Campfire nu cunoaște acest instrument, așa că această pistă rămâne mută.</string>
     <string name="field_problem_unreadable_step">Acest pas nu poate fi citit, așa că sună ca o pauză.</string>
     <string name="field_problem_needs_newer_version">Acest stil are nevoie de o versiune mai nouă de Campfire, așa că în locul lui cântă cel automat.</string>
-    <string name="field_problem_bar_off_resolution">Pașii acestei măsuri nu se potrivesc cu grila stilului: sună așa cum e scrisă, dar nu poate fi editată în grila de pași.</string>
+    <string name="field_problem_bar_off_resolution">Pașii acestei măsuri nu se potrivesc cu pașii pe timp, așa că sună așa cum e scrisă, dar nu poate fi editată în grila de pași.</string>
     <string name="field_problem_meter_not_filled">Măsurile niciunei piste nu se potrivesc cu această indicație de măsură.</string>
     <string name="field_problem_unreadable_meter">Aceasta nu e o indicație de măsură, așa că stilul sună așa cum e scris pentru 4/4.</string>
     <string name="field_problem_unreadable_track">Acest rând nu numește niciun instrument înainte de două puncte, așa că nimic din el nu sună.</string>
@@ -1355,10 +1355,10 @@
     <string name="field_problem_grid_shape_without_cells">O grilă nu poate avea 0 celule, așa că alte aplicații ChordPro ignoră acest rând și numele lui. Elimină forma.</string>
     <string name="field_problem_uneven_bar">Celulele acestei măsuri nu îi împart timpii în mod egal, spre deosebire de restul grilei, așa că acordurile ei cad în afara timpului.</string>
     <string name="field_problem_sung_chords_unmatched">Acordurile acestei părți nu sunt cele ale măsurilor care o acompaniază, așa că niciunul nu se luminează cât timp se cântă.</string>
-    <string name="field_problem_reserved_grid_label">„none” înseamnă fără acompaniament, așa că nicio parte nu e acompaniată de o grilă numită așa. Redenumește-o.</string>
+    <string name="field_problem_reserved_grid_label">„none” înseamnă fără acompaniament, așa că nicio parte nu poate fi acompaniată de o grilă cu acest nume. Redenumește-o.</string>
     <string name="field_problem_reserved_style_label">„none” înseamnă fără stil, așa că niciun stil nu se cântă sub acest nume. Redenumește-l.</string>
     <string name="field_problem_unknown_grid">Nicio grilă nu are acest nume, așa că acompaniamentul sare peste această parte.</string>
-    <string name="field_problem_shadowed_grid">O grilă de mai sus răspunde deja la acest nume, așa că sub părțile acompaniate de el se aude aceea. Redenumește una dintre ele.</string>
+    <string name="field_problem_shadowed_grid">O grilă de mai sus are deja acest nume, așa că părțile acompaniate de el primesc aceea. Redenumește una dintre ele.</string>
     <string name="field_problem_unknown_style">Niciun stil nu are acest nume, așa că în locul lui cântă cel automat.</string>
     <string name="field_problem_shadowed_style">Un stil de mai sus are deja acest nume, așa că acesta nu se cântă niciodată. Redenumește-l.</string>
 
@@ -1968,15 +1968,15 @@
     <string name="backing_chart_replace">Înlocuiește…</string>
     <string name="backing_chart_replace_title">Înlocuiește acordurile</string>
     <string name="backing_chart_progressions">Progresii</string>
-    <string name="backing_chart_progressions_none_for_meter">Nicio progresie nu este scrisă în %1$s. Schimbă măsura ca să iei una dintre acestea.</string>
+    <string name="backing_chart_progressions_none_for_meter">Nicio progresie nu este scrisă în %1$s. Schimbă măsura ca să folosești una dintre acestea.</string>
     <string name="backing_chart_search">Caută acorduri</string>
     <string name="backing_chart_no_search_results">Nimic nu se potrivește cu această căutare.</string>
     <string name="backing_chart_songs_empty">Niciun cântec din bibliotecă nu are o grilă de acorduri.</string>
-    <string name="backing_chart_songs_none_for_meter">Acordurile niciunui cântec nu sunt scrise în %1$s. Schimbă măsura ca să iei una dintre acestea.</string>
+    <string name="backing_chart_songs_none_for_meter">Acordurile niciunui cântec nu sunt scrise în %1$s. Schimbă măsura ca să folosești una dintre acestea.</string>
     <string name="backing_chart_songs_none_for_meter_only">Acordurile niciunui cântec nu sunt scrise în %1$s.</string>
     <string name="backing_chart_song_other_meter">În %1$s</string>
-    <string name="backing_chart_take">Preia</string>
-    <string name="backing_save_as_new">Salvează stilul ca nou…</string>
+    <string name="backing_chart_take">Înlocuiește</string>
+    <string name="backing_save_as_new">Salvează ca stil nou…</string>
     <string name="backing_save_as_song">Salvează ca cântec…</string>
     <string name="backing_start_over">Ia-o de la capăt</string>
     <string name="backing_new_style">Stil nou</string>
@@ -1999,6 +1999,7 @@
     <string name="style_extra_name">Stil suplimentar</string>
     <string name="style_own_name">Stilul meu</string>
     <string name="rename_style">Redenumește stilul</string>
+    <string name="name_style">Denumește stilul</string>
     <string name="delete_style">Șterge stilul</string>
     <string name="delete_style_confirmation">Ștergi „%1$s”? Este eliminat din biblioteca ta; cântecele care îl cântă își păstrează propria copie.</string>
     <string name="backing_nothing_to_play">Încă nu e nimic de redat. Adaugă mai întâi o măsură cu un acord.</string>
@@ -2008,7 +2009,7 @@
     <string name="backing_songs_style_automatic">Stilul de acompaniament al cântecului · Automat</string>
     <string name="backing_songs_style_choose">Alege</string>
     <string name="backing_songs_style_choose_label">Alege un stil de acompaniament pentru cântec</string>
-    <string name="backing_songs_style_automatic_note">Nu este setat niciun stil de acompaniament pentru tot cântecul, așa că părțile fără un stil propriu cântă un acompaniament simplu. Alege un stil de acompaniament pentru cântec sau începe unul nou.</string>
+    <string name="backing_songs_style_automatic_note">Nu este setat niciun stil de acompaniament pentru tot cântecul, așa că părțile fără un stil propriu cântă stilul automat.</string>
     <string name="song_details_backing_play">Pornește acompaniamentul</string>
     <string name="song_details_backing_stop">Oprește acompaniamentul</string>
     <string name="song_details_backing_heard_part">Se aude: %1$s</string>
@@ -2020,6 +2021,6 @@
     <string name="style_loop_status">Se aude doar „%1$s”</string>
     <string name="style_loop_end">Cântă tot cântecul</string>
     <string name="shortcut_backing_save">Salvează stilul</string>
-    <string name="shortcut_backing_save_as_new">Salvează stilul ca nou</string>
+    <string name="shortcut_backing_save_as_new">Salvează ca stil nou</string>
     <string name="backing_actions">Acțiuni pentru stil</string>
 </resources>

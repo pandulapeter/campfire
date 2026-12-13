@@ -21,7 +21,7 @@ workbench's `VisualSongHost`.
   is. With grids it also says what it is sung over, its times, and its style.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
-  (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit on Text**
+  (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit in Text**
   (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line. A tab written for one
   instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows.
 - **Tabs, `abc` tunes, and `{image}` pictures are drawn under their row** (`VisualDrawnContent`), by song details' own

@@ -822,8 +822,7 @@
     <string name="backing_tambourine">Tamburyn</string>
     <string name="backing_click_sound">Włącz klik</string>
     <string name="backing_click_silence">Wycisz klik</string>
-    <string name="backing_hold">trzymane</string>
-    <string name="backing_track_locked">nie do edycji tutaj</string>
+    <string name="backing_track_locked">Nie do edycji tutaj</string>
     <string name="backing_style">Styl akompaniamentu</string>
     <string name="backing_style_for_part">Styl akompaniamentu dla %1$s</string>
     <string name="backing_styles">Style</string>
@@ -910,7 +909,8 @@
         <item quantity="other">Różni się %1$s akordów</item>
     </plurals>
     <string name="backing_add_everywhere">Dodaj podkład do każdej sekcji</string>
-    <string name="backing_hidden">Niewidoczna w piosence</string>
+    <string name="backing_hidden">Ukryj w piosence</string>
+    <string name="backing_toggle_hidden">Pokaż lub ukryj w piosence</string>
     <string name="backing_hidden_note">Ukryte takty, słychać je tylko pod częściami na nich granymi</string>
     <string name="backing_hidden_unsung">Na razie żadna część nie jest na nich grana</string>
     <string name="backing_played_under">Grane pod częściami: %1$s</string>
@@ -919,7 +919,7 @@
     <string name="style_songs_plays_in">Styl akompaniamentu piosenki · grany w częściach: %1$s</string>
     <string name="style_plays_nowhere">Żadna część go nie gra</string>
     <string name="backing_show_in_song">Pokaż w piosence</string>
-    <string name="backing_show_in_song_off">Gdy wyłączone, te takty są ukryte i grają tylko pod częściami na nich granymi.</string>
+    <string name="backing_show_in_song_off">Ukryta: słychać ją tylko pod częściami granymi na niej.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Powtórz</string>
@@ -950,10 +950,10 @@
         <item quantity="few">%1$d części mają akordy %2$s</item>
         <item quantity="other">%1$d części ma akordy %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Użyj jej taktów</string>
+    <string name="backing_sung_suggestion_action">Zagraj je na %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Akordy z piosenki</string>
+    <string name="chart_from_chords">Siatka z akordów</string>
     <string name="backing_add_everywhere_suggestion">Zrób takty do akompaniamentu z akordów piosenki.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Wartość kroku: %1$s</string>
@@ -1332,7 +1332,7 @@
     <string name="field_problem_unknown_instrument">Campfire nie zna tego instrumentu, więc ta ścieżka milczy.</string>
     <string name="field_problem_unreadable_step">Tego kroku nie da się odczytać, więc brzmi jak pauza.</string>
     <string name="field_problem_needs_newer_version">Ten styl wymaga nowszej wersji Campfire, więc zamiast niego gra automatyczny.</string>
-    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do siatki stylu: brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
+    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do liczby kroków na uderzenie, więc brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
     <string name="field_problem_meter_not_filled">Takty żadnej ścieżki nie pasują do tego metrum.</string>
     <string name="field_problem_unreadable_meter">To nie jest metrum, więc styl brzmi tak, jak zapisano go dla 4/4.</string>
     <string name="field_problem_unreadable_track">Ta linia nie podaje instrumentu przed dwukropkiem, więc nic z niej nie brzmi.</string>
@@ -1346,10 +1346,10 @@
     <string name="field_problem_grid_shape_without_cells">Siatka nie może mieć 0 pól, więc inne aplikacje ChordPro pomijają ten wiersz i jego nazwę. Usuń kształt.</string>
     <string name="field_problem_uneven_bar">Komórki tego taktu nie dzielą jego miar równo, w przeciwieństwie do reszty siatki, więc jego akordy wypadają poza miarę.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy tej części nie są akordami taktów, na których jest grana, więc żaden z nich nie podświetla się podczas grania.</string>
-    <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna część nie jest grana na tak nazwanej siatce. Zmień jej nazwę.</string>
+    <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna część nie może być grana na siatce o tej nazwie. Zmień jej nazwę.</string>
     <string name="field_problem_reserved_style_label">„none” oznacza brak stylu, więc żaden styl nie gra pod tą nazwą. Zmień jego nazwę.</string>
     <string name="field_problem_unknown_grid">Żadna siatka nie ma tej nazwy, więc podkład pomija tę część.</string>
-    <string name="field_problem_shadowed_grid">Siatka powyżej już odpowiada na tę nazwę, więc pod częściami na niej granymi brzmi tamta. Zmień nazwę jednej z nich.</string>
+    <string name="field_problem_shadowed_grid">Siatka powyżej ma już tę nazwę, więc części grane na niej dostają tamtą. Zmień nazwę jednej z nich.</string>
     <string name="field_problem_unknown_style">Żaden styl nie ma tej nazwy, więc zamiast niego gra automatyczny.</string>
     <string name="field_problem_shadowed_style">Styl powyżej ma już tę nazwę, więc ten nigdy nie gra. Zmień jego nazwę.</string>
 
@@ -1955,15 +1955,15 @@
     <string name="backing_chart_replace">Zastąp…</string>
     <string name="backing_chart_replace_title">Zastąp akordy</string>
     <string name="backing_chart_progressions">Progresje</string>
-    <string name="backing_chart_progressions_none_for_meter">Żadna progresja nie jest napisana w metrum %1$s. Zmień metrum, aby wziąć jedną z nich.</string>
+    <string name="backing_chart_progressions_none_for_meter">Żadna progresja nie jest napisana w metrum %1$s. Zmień metrum, aby użyć jednej z nich.</string>
     <string name="backing_chart_search">Znajdź akordy</string>
     <string name="backing_chart_no_search_results">Nic nie pasuje do tego wyszukiwania.</string>
     <string name="backing_chart_songs_empty">Żadna piosenka w bibliotece nie ma siatki akordów.</string>
-    <string name="backing_chart_songs_none_for_meter">Żadne akordy piosenki nie są napisane w metrum %1$s. Zmień metrum, aby wziąć jedną z nich.</string>
+    <string name="backing_chart_songs_none_for_meter">Żadne akordy piosenki nie są napisane w metrum %1$s. Zmień metrum, aby użyć któregoś z nich.</string>
     <string name="backing_chart_songs_none_for_meter_only">Żadne akordy piosenki nie są napisane w metrum %1$s.</string>
     <string name="backing_chart_song_other_meter">W metrum %1$s</string>
-    <string name="backing_chart_take">Weź</string>
-    <string name="backing_save_as_new">Zapisz styl jako nowy…</string>
+    <string name="backing_chart_take">Zastąp</string>
+    <string name="backing_save_as_new">Zapisz jako nowy styl…</string>
     <string name="backing_save_as_song">Zapisz jako piosenkę…</string>
     <string name="backing_start_over">Zacznij od nowa</string>
     <string name="backing_new_style">Nowy styl</string>
@@ -1986,6 +1986,7 @@
     <string name="style_extra_name">Dodatkowy styl</string>
     <string name="style_own_name">Mój styl</string>
     <string name="rename_style">Zmień nazwę stylu</string>
+    <string name="name_style">Nazwij styl</string>
     <string name="delete_style">Usuń styl</string>
     <string name="delete_style_confirmation">Usunąć „%1$s”? Zostanie usunięty z twojej biblioteki; piosenki, które go grają, zachowują własną kopię.</string>
     <string name="backing_nothing_to_play">Na razie nie ma czego odtworzyć. Najpierw dodaj takt z akordem.</string>
@@ -1995,7 +1996,7 @@
     <string name="backing_songs_style_automatic">Styl akompaniamentu piosenki · Automatyczny</string>
     <string name="backing_songs_style_choose">Wybierz</string>
     <string name="backing_songs_style_choose_label">Wybierz styl akompaniamentu dla piosenki</string>
-    <string name="backing_songs_style_automatic_note">Dla całej piosenki nie ustawiono stylu akompaniamentu, więc części bez własnego stylu grają prosty akompaniament. Wybierz styl akompaniamentu dla piosenki albo zacznij nowy.</string>
+    <string name="backing_songs_style_automatic_note">Dla całej piosenki nie ustawiono stylu akompaniamentu, więc części bez własnego stylu grają automatyczny.</string>
     <string name="song_details_backing_play">Odtwórz podkład</string>
     <string name="song_details_backing_stop">Zatrzymaj podkład</string>
     <string name="song_details_backing_heard_part">Gra: %1$s</string>
@@ -2007,6 +2008,6 @@
     <string name="style_loop_status">Gra tylko „%1$s”</string>
     <string name="style_loop_end">Graj całą piosenkę</string>
     <string name="shortcut_backing_save">Zapisz styl</string>
-    <string name="shortcut_backing_save_as_new">Zapisz styl jako nowy</string>
+    <string name="shortcut_backing_save_as_new">Zapisz jako nowy styl</string>
     <string name="backing_actions">Działania stylu</string>
 </resources>

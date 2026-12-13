@@ -44,7 +44,7 @@ side's (`ui/workbench`), kept here so that both write with the same buttons.
   value (one line, no braces), since it stays part of the song. Tempo and Time signature go into the header while it has
   none of their kind, else at the caret's line as a change.
 - Grid offers a grid or a strum pattern: an empty `|S` row, never a ready-made pattern (the buttons write scaffolding,
-  not music), added to the grid the caret is in, and Chart from chords (the chords of the section at the caret, a bar
+  not music), added to the grid the caret is in, and Grid from chords (the chords of the section at the caret, a bar
   each and a row per line, written after it; nothing where it has none).
 - **Backing** follows Grid while Backing tracks is on: Style (the song's own `{x_campfire_style}`), New style (the
   first built-in of the song's meter as a block of its own under a free name, `Folk 2`; named as the song's style only

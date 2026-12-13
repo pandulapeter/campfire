@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_grids_style
 import com.pandulapeter.campfire.presentation.resources.backing_style
-import com.pandulapeter.campfire.presentation.resources.backing_hidden
+import com.pandulapeter.campfire.presentation.resources.backing_toggle_hidden
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over_title
 
@@ -34,6 +34,6 @@ internal fun backingMenuInsertion(actions: BackingMenuActions) = EditorInsertion
         EditorInsertion.action(stringResource(Res.string.backing_add_track), action = actions.onAddTrack),
         EditorInsertion.action(stringResource(Res.string.backing_sung_over_title), action = actions.onSungOver),
         EditorInsertion.action(stringResource(Res.string.backing_grids_style), action = actions.onGridsStyle),
-        EditorInsertion.action(stringResource(Res.string.backing_hidden), action = actions.onHidden),
+        EditorInsertion.action(stringResource(Res.string.backing_toggle_hidden), action = actions.onHidden),
     ),
 )

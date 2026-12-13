@@ -830,7 +830,6 @@
     <string name="backing_tambourine">טמבורין</string>
     <string name="backing_click_sound">הפעלת המטרונום</string>
     <string name="backing_click_silence">השתקת המטרונום</string>
-    <string name="backing_hold">מוחזק</string>
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
     <string name="backing_style">סגנון ליווי</string>
     <string name="backing_style_for_part">סגנון ליווי עבור %1$s</string>
@@ -918,7 +917,8 @@
         <item quantity="other">%1$s אקורדים שונים</item>
     </plurals>
     <string name="backing_add_everywhere">הוספת ליווי לכל קטע</string>
-    <string name="backing_hidden">לא מוצג בשיר</string>
+    <string name="backing_hidden">הסתרה בשיר</string>
+    <string name="backing_toggle_hidden">הצגה או הסתרה בשיר</string>
     <string name="backing_hidden_note">תיבות מוסתרות, נשמעות רק מתחת לחלקים המנוגנים עליהן</string>
     <string name="backing_hidden_unsung">עדיין אף חלק לא מנוגן עליהן</string>
     <string name="backing_played_under">נשמעות מתחת לחלקים: %1$s</string>
@@ -927,7 +927,7 @@
     <string name="style_songs_plays_in">סגנון הליווי של השיר · נשמע בחלקים: %1$s</string>
     <string name="style_plays_nowhere">אף חלק לא מנגן אותו</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
-    <string name="backing_show_in_song_off">כשהאפשרות כבויה, התיבות האלה מוסתרות ונשמעות רק מתחת לחלקים המנוגנים עליהן.</string>
+    <string name="backing_show_in_song_off">מוסתרת: נשמעת רק מתחת לחלקים המנוגנים עליה.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">חזרה</string>
@@ -958,10 +958,10 @@
         <item quantity="two">ל־%1$d חלקים יש את האקורדים של %2$s</item>
         <item quantity="other">ל־%1$d חלקים יש את האקורדים של %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">להשתמש בתיבות שלו</string>
+    <string name="backing_sung_suggestion_action">לנגן אותם על %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">אקורדים מהשיר</string>
+    <string name="chart_from_chords">גריד מאקורדים</string>
     <string name="backing_add_everywhere_suggestion">צור תיבות לליווי מהאקורדים של השיר.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">ערך צעד עבור %1$s</string>
@@ -1339,7 +1339,7 @@
     <string name="field_problem_unknown_instrument">Campfire לא מכיר את הכלי הזה, ולכן הערוץ הזה נשאר שקט.</string>
     <string name="field_problem_unreadable_step">אי אפשר לקרוא את הצעד הזה, ולכן הוא מתנגן כהפסקה.</string>
     <string name="field_problem_needs_newer_version">הסגנון הזה דורש גרסה חדשה יותר של Campfire, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
-    <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים לרשת של הסגנון: היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה ברשת הצעדים.</string>
+    <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים למספר הצעדים לפעמה, ולכן היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה ברשת הצעדים.</string>
     <string name="field_problem_meter_not_filled">התיבות של אף ערוץ לא מתאימות למשקל הזה.</string>
     <string name="field_problem_unreadable_meter">זה לא משקל, ולכן הסגנון מתנגן כפי שנכתב ל־4/4.</string>
     <string name="field_problem_unreadable_track">השורה הזו לא מציינת כלי לפני נקודתיים, ולכן שום דבר ממנה לא מתנגן.</string>
@@ -1353,10 +1353,10 @@
     <string name="field_problem_grid_shape_without_cells">לרשת לא יכולות להיות 0 משבצות, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
     <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הרשת, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
     <string name="field_problem_sung_chords_unmatched">האקורדים של חלק זה אינם אלה של התיבות שעליהן הוא מנוגן, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
-    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא מנוגן על רשת בשם הזה. שנו את שמה.</string>
+    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא יכול להתנגן על רשת בשם הזה. שנו את שמה.</string>
     <string name="field_problem_reserved_style_label">המילה “none” פירושה ללא סגנון, ולכן אף סגנון לא מתנגן בשם הזה. שנו את שמו.</string>
     <string name="field_problem_unknown_grid">אין רשת בשם הזה, ולכן הליווי מדלג על החלק הזה.</string>
-    <string name="field_problem_shadowed_grid">רשת שמופיעה מעל כבר עונה לשם הזה, ולכן מתחת לחלקים שמנוגנים עליו נשמעת היא. שנו את שמה של אחת מהן.</string>
+    <string name="field_problem_shadowed_grid">לרשת שמופיעה מעל כבר יש השם הזה, ולכן חלקים שמנוגנים עליה מקבלים אותה. שנו את שמה של אחת מהן.</string>
     <string name="field_problem_unknown_style">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
     <string name="field_problem_shadowed_style">לסגנון שמופיע מעל כבר יש את השם הזה, ולכן הסגנון הזה לעולם לא מתנגן. שנו את שמו.</string>
 
@@ -1965,15 +1965,15 @@
     <string name="backing_chart_replace">החלפה…</string>
     <string name="backing_chart_replace_title">החלפת האקורדים</string>
     <string name="backing_chart_progressions">מהלכים</string>
-    <string name="backing_chart_progressions_none_for_meter">אף מהלך אקורדים לא כתוב במשקל %1$s. שנה את המשקל כדי לקחת אחד מאלה.</string>
+    <string name="backing_chart_progressions_none_for_meter">אף מהלך אקורדים לא כתוב במשקל %1$s. שנה את המשקל כדי להשתמש באחד מאלה.</string>
     <string name="backing_chart_search">חיפוש אקורדים</string>
     <string name="backing_chart_no_search_results">שום דבר לא תואם לחיפוש הזה.</string>
     <string name="backing_chart_songs_empty">לאף שיר בספרייה אין טבלת אקורדים.</string>
-    <string name="backing_chart_songs_none_for_meter">אקורדים של אף שיר לא כתובים במשקל %1$s. שנה את המשקל כדי לקחת אחד מאלה.</string>
+    <string name="backing_chart_songs_none_for_meter">אקורדים של אף שיר לא כתובים במשקל %1$s. שנה את המשקל כדי להשתמש באחד מאלה.</string>
     <string name="backing_chart_songs_none_for_meter_only">אקורדים של אף שיר לא כתובים במשקל %1$s.</string>
     <string name="backing_chart_song_other_meter">במשקל %1$s</string>
-    <string name="backing_chart_take">קח</string>
-    <string name="backing_save_as_new">שמירת הסגנון כחדש…</string>
+    <string name="backing_chart_take">החלפה</string>
+    <string name="backing_save_as_new">שמירה כסגנון חדש…</string>
     <string name="backing_save_as_song">שמירה כשיר…</string>
     <string name="backing_start_over">התחלה מחדש</string>
     <string name="backing_new_style">סגנון חדש</string>
@@ -1996,6 +1996,7 @@
     <string name="style_extra_name">סגנון נוסף</string>
     <string name="style_own_name">הסגנון שלי</string>
     <string name="rename_style">שינוי שם הסגנון</string>
+    <string name="name_style">מתן שם לסגנון</string>
     <string name="delete_style">מחיקת הסגנון</string>
     <string name="delete_style_confirmation">למחוק את “%1$s”? הוא יוסר מהספרייה שלך; שירים שמנגנים אותו שומרים עותק משלהם.</string>
     <string name="backing_nothing_to_play">עדיין אין מה לנגן. הוסיפו קודם תיבה עם אקורד.</string>
@@ -2005,7 +2006,7 @@
     <string name="backing_songs_style_automatic">סגנון הליווי של השיר · אוטומטי</string>
     <string name="backing_songs_style_choose">בחירה</string>
     <string name="backing_songs_style_choose_label">בחירת סגנון ליווי לשיר</string>
-    <string name="backing_songs_style_automatic_note">לא הוגדר סגנון ליווי לשיר כולו, ולכן חלקים ללא סגנון משלהם מנגנים ליווי פשוט. בחר סגנון ליווי לשיר, או התחל סגנון חדש.</string>
+    <string name="backing_songs_style_automatic_note">לא הוגדר סגנון ליווי לשיר כולו, ולכן חלקים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
     <string name="song_details_backing_play">הפעלת הליווי</string>
     <string name="song_details_backing_stop">עצירת הליווי</string>
     <string name="song_details_backing_heard_part">מתנגן: %1$s</string>
@@ -2017,6 +2018,6 @@
     <string name="style_loop_status">רק “%1$s” מתנגן</string>
     <string name="style_loop_end">לנגן את כל השיר</string>
     <string name="shortcut_backing_save">שמירת הסגנון</string>
-    <string name="shortcut_backing_save_as_new">שמירת הסגנון כחדש</string>
+    <string name="shortcut_backing_save_as_new">שמירה כסגנון חדש</string>
     <string name="backing_actions">פעולות סגנון</string>
 </resources>

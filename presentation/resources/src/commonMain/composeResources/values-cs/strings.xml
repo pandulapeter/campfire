@@ -827,8 +827,7 @@
     <string name="backing_tambourine">Tamburína</string>
     <string name="backing_click_sound">Zapnout metronom</string>
     <string name="backing_click_silence">Ztlumit metronom</string>
-    <string name="backing_hold">drženo</string>
-    <string name="backing_track_locked">zde nelze upravit</string>
+    <string name="backing_track_locked">Zde nelze upravit</string>
     <string name="backing_style">Styl doprovodu</string>
     <string name="backing_style_for_part">Styl doprovodu pro %1$s</string>
     <string name="backing_styles">Styly</string>
@@ -915,7 +914,8 @@
         <item quantity="other">Liší se %1$s akordů</item>
     </plurals>
     <string name="backing_add_everywhere">Přidat doprovod ke každé části</string>
-    <string name="backing_hidden">V písni se nezobrazuje</string>
+    <string name="backing_hidden">Skrýt v písni</string>
+    <string name="backing_toggle_hidden">Zobrazit nebo skrýt v písni</string>
     <string name="backing_hidden_note">Skryté takty, zní jen pod částmi, které se na ně hrají</string>
     <string name="backing_hidden_unsung">Zatím se na ně nehraje žádná část</string>
     <string name="backing_played_under">Zní pod částmi: %1$s</string>
@@ -924,7 +924,7 @@
     <string name="style_songs_plays_in">Styl doprovodu písně · zní v částech: %1$s</string>
     <string name="style_plays_nowhere">Žádná část ho nehraje</string>
     <string name="backing_show_in_song">Zobrazit v písni</string>
-    <string name="backing_show_in_song_off">Když je vypnuto, tyto takty jsou skryté a zní jen pod částmi, které se na ně hrají.</string>
+    <string name="backing_show_in_song_off">Skrytá: zní jen pod částmi, které se na ni hrají.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Opakovat</string>
@@ -955,10 +955,10 @@
         <item quantity="few">%1$d části mají akordy mřížky %2$s</item>
         <item quantity="other">%1$d částí má akordy mřížky %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Použít její takty</string>
+    <string name="backing_sung_suggestion_action">Zahrát je na %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Akordy z písně</string>
+    <string name="chart_from_chords">Mřížka z akordů</string>
     <string name="backing_add_everywhere_suggestion">Udělej z akordů písně takty pro doprovod.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Hodnota kroku: %1$s</string>
@@ -1337,7 +1337,7 @@
     <string name="field_problem_unknown_instrument">Tento nástroj Campfire nezná, a tak tato stopa zůstane potichu.</string>
     <string name="field_problem_unreadable_step">Tento krok nelze přečíst, a tak zazní jako pauza.</string>
     <string name="field_problem_needs_newer_version">Tento styl potřebuje novější verzi Campfire, a tak místo něj hraje automatický.</string>
-    <string name="field_problem_bar_off_resolution">Kroky tohoto taktu nesedí do mřížky stylu: zazní tak, jak je zapsán, ale v mřížce kroků ho upravit nelze.</string>
+    <string name="field_problem_bar_off_resolution">Kroky tohoto taktu nesedí do počtu kroků na dobu, a tak zazní tak, jak je zapsán, ale v mřížce kroků ho upravit nelze.</string>
     <string name="field_problem_meter_not_filled">Takty žádné stopy neodpovídají tomuto taktovému označení.</string>
     <string name="field_problem_unreadable_meter">Toto není taktové označení, a tak styl zazní tak, jak je zapsán pro 4/4.</string>
     <string name="field_problem_unreadable_track">Tento řádek před dvojtečkou neuvádí žádný nástroj, a tak z něj nic nezazní.</string>
@@ -1351,10 +1351,10 @@
     <string name="field_problem_grid_shape_without_cells">Mřížka nemůže mít 0 políček, a tak jiné aplikace pro ChordPro tento řádek i jeho název přeskočí. Odstraňte tvar.</string>
     <string name="field_problem_uneven_bar">Buňky tohoto taktu nedělí jeho doby rovnoměrně, na rozdíl od zbytku mřížky, a tak jeho akordy padají mimo dobu.</string>
     <string name="field_problem_sung_chords_unmatched">Akordy této části nejsou akordy taktů, na které se hraje, a tak se žádný z nich během hraní nerozsvítí.</string>
-    <string name="field_problem_reserved_grid_label">„none“ znamená bez doprovodu, a tak se na takto pojmenovanou mřížku nikdy nehraje žádná část. Přejmenujte ji.</string>
+    <string name="field_problem_reserved_grid_label">„none“ znamená bez doprovodu, a tak se na mřížku s tímto názvem nemůže hrát žádná část. Přejmenujte ji.</string>
     <string name="field_problem_reserved_style_label">„none“ znamená bez stylu, a tak se žádný styl pod tímto názvem nikdy nehraje. Přejmenujte ho.</string>
     <string name="field_problem_unknown_grid">Žádná mřížka nemá tento název, a tak doprovod tuto část přeskočí.</string>
-    <string name="field_problem_shadowed_grid">Na tento název už odpovídá mřížka výše, a tak pod částmi, které se na něj hrají, zní ta. Jednu z nich přejmenujte.</string>
+    <string name="field_problem_shadowed_grid">Tento název už má mřížka výše, a tak části, které se na něj hrají, dostanou tu. Jednu z nich přejmenujte.</string>
     <string name="field_problem_unknown_style">Žádný styl nemá tento název, a tak místo něj hraje automatický.</string>
     <string name="field_problem_shadowed_style">Tento název už má styl výše, a tak tento nikdy nehraje. Přejmenujte ho.</string>
 
@@ -1961,15 +1961,15 @@
     <string name="backing_chart_replace">Nahradit…</string>
     <string name="backing_chart_replace_title">Nahradit akordy</string>
     <string name="backing_chart_progressions">Postupy</string>
-    <string name="backing_chart_progressions_none_for_meter">Žádný akordový postup není napsaný v taktu %1$s. Změň takt, abys mohl vzít jeden z těchto.</string>
+    <string name="backing_chart_progressions_none_for_meter">Žádný akordový postup není napsaný v taktu %1$s. Změň takt, abys mohl použít jeden z těchto.</string>
     <string name="backing_chart_search">Najít akordy</string>
     <string name="backing_chart_no_search_results">Tomuto hledání nic neodpovídá.</string>
     <string name="backing_chart_songs_empty">Žádná píseň v knihovně nemá akordovou mřížku.</string>
-    <string name="backing_chart_songs_none_for_meter">Žádné akordy písně nejsou napsané v taktu %1$s. Změň takt, abys mohl vzít jednu z těchto.</string>
+    <string name="backing_chart_songs_none_for_meter">Žádné akordy písně nejsou napsané v taktu %1$s. Změň takt, abys mohl použít jedny z těchto.</string>
     <string name="backing_chart_songs_none_for_meter_only">Žádné akordy písně nejsou napsané v taktu %1$s.</string>
     <string name="backing_chart_song_other_meter">V taktu %1$s</string>
-    <string name="backing_chart_take">Převzít</string>
-    <string name="backing_save_as_new">Uložit styl jako nový…</string>
+    <string name="backing_chart_take">Nahradit</string>
+    <string name="backing_save_as_new">Uložit jako nový styl…</string>
     <string name="backing_save_as_song">Uložit jako píseň…</string>
     <string name="backing_start_over">Začít znovu</string>
     <string name="backing_new_style">Nový styl</string>
@@ -1992,6 +1992,7 @@
     <string name="style_extra_name">Další styl</string>
     <string name="style_own_name">Můj styl</string>
     <string name="rename_style">Přejmenovat styl</string>
+    <string name="name_style">Pojmenuj styl</string>
     <string name="delete_style">Smazat styl</string>
     <string name="delete_style_confirmation">Smazat „%1$s“? Odstraní se z knihovny; písně, které ho hrají, si ponechají vlastní kopii.</string>
     <string name="backing_nothing_to_play">Zatím není co přehrát. Nejdřív přidej takt s akordem.</string>
@@ -2001,7 +2002,7 @@
     <string name="backing_songs_style_automatic">Styl doprovodu písně · Automatický</string>
     <string name="backing_songs_style_choose">Vybrat</string>
     <string name="backing_songs_style_choose_label">Vybrat styl doprovodu pro píseň</string>
-    <string name="backing_songs_style_automatic_note">Pro celou píseň není nastaven žádný styl doprovodu, takže části bez vlastního stylu hrají jednoduchý doprovod. Vyber styl doprovodu pro píseň, nebo začni nový.</string>
+    <string name="backing_songs_style_automatic_note">Pro celou píseň není nastaven žádný styl doprovodu, takže části bez vlastního stylu hrají automatický.</string>
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>
     <string name="song_details_backing_heard_part">Hraje: %1$s</string>
@@ -2013,6 +2014,6 @@
     <string name="style_loop_status">Hraje jen „%1$s“</string>
     <string name="style_loop_end">Hrát celou píseň</string>
     <string name="shortcut_backing_save">Uložit styl</string>
-    <string name="shortcut_backing_save_as_new">Uložit styl jako nový</string>
+    <string name="shortcut_backing_save_as_new">Uložit jako nový styl</string>
     <string name="backing_actions">Akce stylu</string>
 </resources>

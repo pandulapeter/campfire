@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_name
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style
 import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.name_style
 import com.pandulapeter.campfire.presentation.resources.rename_style
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
@@ -92,7 +93,7 @@ fun SongStyleSheet(
         // A style just created asks for its name at once, its default offered selected, so a key typed replaces it.
         naming?.let { created ->
             StyleNameSheet(
-                title = renameLabel,
+                title = stringResource(Res.string.name_style),
                 label = stringResource(Res.string.backing_style_name),
                 name = created,
                 confirmLabel = stringResource(Res.string.done),

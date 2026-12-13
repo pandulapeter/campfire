@@ -74,7 +74,7 @@ internal class EditorBackingSungTest {
     ) {
         openSong()
         openEditBacking()
-        val action = hasText(string(Res.string.backing_sung_suggestion_action)) and hasClickAction()
+        val action = hasText(text(Res.string.backing_sung_suggestion_action, INTRO)) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(action).fetchSemanticsNodes().isNotEmpty() }
         tap(action)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(action).fetchSemanticsNodes().isEmpty() }

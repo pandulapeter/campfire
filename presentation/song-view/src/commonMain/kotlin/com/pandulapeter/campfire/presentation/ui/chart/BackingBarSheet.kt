@@ -37,7 +37,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_bar_halves
 import com.pandulapeter.campfire.presentation.resources.backing_bar_parts
-import com.pandulapeter.campfire.presentation.resources.backing_hold
+import com.pandulapeter.campfire.presentation.resources.backing_bar_hold
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -159,7 +159,7 @@ private fun BarParts(
     notation: ChordNotation,
     onSelected: (BarPart) -> Unit,
 ) {
-    val held = stringResource(Res.string.backing_hold)
+    val held = stringResource(Res.string.backing_bar_hold)
     FlowRow(
         modifier = Modifier.fillMaxWidth().animateContentSize().padding(start = 16.dp, end = 16.dp, top = 16.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -789,8 +789,7 @@
     <string name="backing_tambourine">Csörgődob</string>
     <string name="backing_click_sound">Kattogás bekapcsolása</string>
     <string name="backing_click_silence">Kattogás némítása</string>
-    <string name="backing_hold">kitartva</string>
-    <string name="backing_track_locked">itt nem szerkeszthető</string>
+    <string name="backing_track_locked">Itt nem szerkeszthető</string>
     <string name="backing_style">Kíséretstílus</string>
     <string name="backing_style_for_part">Kíséretstílus ehhez: %1$s</string>
     <string name="backing_styles">Stílusok</string>
@@ -874,7 +873,8 @@
         <item quantity="other">%1$s akkord eltér</item>
     </plurals>
     <string name="backing_add_everywhere">Kíséret minden részhez</string>
-    <string name="backing_hidden">Nem látszik a dalban</string>
+    <string name="backing_hidden">Elrejtés a dalban</string>
+    <string name="backing_toggle_hidden">Megjelenítés vagy elrejtés a dalban</string>
     <string name="backing_hidden_note">Rejtett ütemek, csak az általuk kísért részek alatt szólnak</string>
     <string name="backing_hidden_unsung">Még egy részt sem kísérnek</string>
     <string name="backing_played_under">Ezeket kíséri: %1$s</string>
@@ -883,7 +883,7 @@
     <string name="style_songs_plays_in">A dal kíséretstílusa · ezekben szól: %1$s</string>
     <string name="style_plays_nowhere">Egyik rész sem játssza</string>
     <string name="backing_show_in_song">Látszik a dalban</string>
-    <string name="backing_show_in_song_off">Kikapcsolva ezek az ütemek rejtve vannak, és csak az általuk kísért részek alatt szólnak.</string>
+    <string name="backing_show_in_song_off">Rejtve: csak az általuk kísért részek alatt szólnak.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Ismétlés</string>
@@ -913,10 +913,10 @@
         <item quantity="one">%1$d rész %2$s akkordjaira épül</item>
         <item quantity="other">%1$d rész %2$s akkordjaira épül</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Ütemeinek használata</string>
+    <string name="backing_sung_suggestion_action">Kísérjék őket %1$s ütemei</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Akkordok a dalból</string>
+    <string name="chart_from_chords">Rács az akkordokból</string>
     <string name="backing_add_everywhere_suggestion">Készíts ütemeket a kísérethez a dal akkordjaiból.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Lépésérték: %1$s</string>
@@ -1291,7 +1291,7 @@
     <string name="field_problem_unknown_instrument">Ezt a hangszert a Campfire nem ismeri, ezért ez a sáv néma marad.</string>
     <string name="field_problem_unreadable_step">Ez a lépés nem olvasható, ezért szünetként szól.</string>
     <string name="field_problem_needs_newer_version">Ehhez a stílushoz a Campfire újabb verziója kell, ezért helyette az automatikus szól.</string>
-    <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek a stílus rácsába: úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
+    <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek az ütésenkénti lépések számához, ezért úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
     <string name="field_problem_meter_not_filled">Egyik sáv ütemei sem illenek ehhez az ütemmutatóhoz.</string>
     <string name="field_problem_unreadable_meter">Ez nem ütemmutató, ezért a stílus úgy szól, ahogy 4/4-re írták.</string>
     <string name="field_problem_unreadable_track">Ez a sor nem nevez meg hangszert kettőspont előtt, ezért semmi sem szól belőle.</string>
@@ -1305,10 +1305,10 @@
     <string name="field_problem_grid_shape_without_cells">Egy rácsnak nem lehet 0 cellája, ezért más ChordPro-alkalmazások ezt a sort a nevével együtt kihagyják. Töröld az alakot.</string>
     <string name="field_problem_uneven_bar">Ennek az ütemnek a cellái nem osztják egyenletesen az ütéseit, a rács többi részétől eltérően, ezért az akkordjai mellé esnek az ütésnek.</string>
     <string name="field_problem_sung_chords_unmatched">Ennek a résznek az akkordjai nem azoknak az ütemeknek az akkordjai, amelyek kísérik, ezért egyik sem világít, amíg szól.</string>
-    <string name="field_problem_reserved_grid_label">A „none” azt jelenti, hogy nincs kíséret, ezért egy így nevezett rács egyetlen részt sem kísér. Nevezd át.</string>
+    <string name="field_problem_reserved_grid_label">A „none” azt jelenti, hogy nincs kíséret, ezért egy ilyen nevű rács fölött egyetlen rész sem szólhat. Nevezd át.</string>
     <string name="field_problem_reserved_style_label">A „none” azt jelenti, hogy nincs stílus, ezért ezen a néven egyetlen stílus sem szól. Nevezd át.</string>
     <string name="field_problem_unknown_grid">Nincs ilyen nevű rács, ezért a kíséret kihagyja ezt a részt.</string>
-    <string name="field_problem_shadowed_grid">Erre a névre már egy fentebbi rács is hallgat, ezért az általa kísért részek alatt az szól. Nevezd át az egyiket.</string>
+    <string name="field_problem_shadowed_grid">Egy fentebbi rácsnak már ez a neve, ezért a rajta játszott részek azt kapják. Nevezd át az egyiket.</string>
     <string name="field_problem_unknown_style">Nincs ilyen nevű stílus, ezért helyette az automatikus szól.</string>
     <string name="field_problem_shadowed_style">Egy fentebbi stílusnak már ez a neve, ezért ez soha nem szól. Nevezd át.</string>
 
@@ -1902,15 +1902,15 @@
     <string name="backing_chart_replace">Csere…</string>
     <string name="backing_chart_replace_title">Akkordok cseréje</string>
     <string name="backing_chart_progressions">Menetek</string>
-    <string name="backing_chart_progressions_none_for_meter">Egyik akkordmenet sem %1$s ütemben íródott. Változtasd meg az ütemmutatót, hogy átvehesd valamelyiket.</string>
+    <string name="backing_chart_progressions_none_for_meter">Egyik akkordmenet sem %1$s ütemben íródott. Változtasd meg az ütemmutatót, hogy használhasd valamelyiket.</string>
     <string name="backing_chart_search">Akkordok keresése</string>
     <string name="backing_chart_no_search_results">Semmi sem felel meg a keresésnek.</string>
     <string name="backing_chart_songs_empty">A könyvtár egyik dalában sincs akkordtáblázat.</string>
-    <string name="backing_chart_songs_none_for_meter">Egyik dal akkordjai sem %1$s ütemben íródtak. Változtasd meg az ütemmutatót, hogy átvehesd valamelyiket.</string>
+    <string name="backing_chart_songs_none_for_meter">Egyik dal akkordjai sem %1$s ütemben íródtak. Változtasd meg az ütemmutatót, hogy használhasd valamelyiket.</string>
     <string name="backing_chart_songs_none_for_meter_only">Egyik dal akkordjai sem %1$s ütemben íródtak.</string>
     <string name="backing_chart_song_other_meter">%1$s ütemben</string>
-    <string name="backing_chart_take">Átvétel</string>
-    <string name="backing_save_as_new">Stílus mentése újként…</string>
+    <string name="backing_chart_take">Csere</string>
+    <string name="backing_save_as_new">Mentés új stílusként…</string>
     <string name="backing_save_as_song">Mentés dalként…</string>
     <string name="backing_start_over">Újrakezdés</string>
     <string name="backing_new_style">Új stílus</string>
@@ -1933,6 +1933,7 @@
     <string name="style_extra_name">További stílus</string>
     <string name="style_own_name">Saját stílus</string>
     <string name="rename_style">Stílus átnevezése</string>
+    <string name="name_style">Stílus elnevezése</string>
     <string name="delete_style">Stílus törlése</string>
     <string name="delete_style_confirmation">Törlöd a(z) „%1$s” stílust? Kikerül a könyvtáradból; az ezt játszó dalok megtartják a saját másolatukat.</string>
     <string name="backing_nothing_to_play">Még nincs mit lejátszani. Előbb adj hozzá egy ütemet akkorddal.</string>
@@ -1942,7 +1943,7 @@
     <string name="backing_songs_style_automatic">A dal kíséretstílusa · Automatikus</string>
     <string name="backing_songs_style_choose">Kiválasztás</string>
     <string name="backing_songs_style_choose_label">Kíséretstílus kiválasztása a dalhoz</string>
-    <string name="backing_songs_style_automatic_note">Az egész dalhoz nincs kíséretstílus beállítva, így a saját stílus nélküli részei egyszerű kíséretet játszanak. Válassz kíséretstílust a dalhoz, vagy kezdj egy újat.</string>
+    <string name="backing_songs_style_automatic_note">Az egész dalhoz nincs kíséretstílus beállítva, ezért a saját stílus nélküli részek az automatikusat játsszák.</string>
     <string name="song_details_backing_play">Kíséret lejátszása</string>
     <string name="song_details_backing_stop">Kíséret leállítása</string>
     <string name="song_details_backing_heard_part">Szól: %1$s</string>
@@ -1954,6 +1955,6 @@
     <string name="style_loop_status">Csak ez szól: „%1$s”</string>
     <string name="style_loop_end">Az egész dal lejátszása</string>
     <string name="shortcut_backing_save">A stílus mentése</string>
-    <string name="shortcut_backing_save_as_new">A stílus mentése újként</string>
+    <string name="shortcut_backing_save_as_new">Mentés új stílusként</string>
     <string name="backing_actions">Stílusműveletek</string>
 </resources>

@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
-import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
@@ -27,6 +27,6 @@ internal fun SungSuggestionRow(
     onTake: () -> Unit,
 ) = SuggestionRow(
     text = pluralTextResource(Res.plurals.backing_sung_suggestion, count, count.toString(), gridTitle),
-    action = stringResource(Res.string.backing_sung_suggestion_action),
+    action = textResource(Res.string.backing_sung_suggestion_action, gridTitle),
     onAction = onTake,
 )

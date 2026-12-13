@@ -789,8 +789,7 @@
     <string name="backing_tambourine">Tamburin</string>
     <string name="backing_click_sound">Klick einschalten</string>
     <string name="backing_click_silence">Klick stummschalten</string>
-    <string name="backing_hold">gehalten</string>
-    <string name="backing_track_locked">hier nicht bearbeitbar</string>
+    <string name="backing_track_locked">Hier nicht bearbeitbar</string>
     <string name="backing_style">Begleitstil</string>
     <string name="backing_style_for_part">Begleitstil für %1$s</string>
     <string name="backing_styles">Stile</string>
@@ -874,7 +873,8 @@
         <item quantity="other">%1$s Akkorde weichen ab</item>
     </plurals>
     <string name="backing_add_everywhere">Begleitung zu jedem Abschnitt hinzufügen</string>
-    <string name="backing_hidden">Im Lied nicht angezeigt</string>
+    <string name="backing_hidden">Im Lied ausblenden</string>
+    <string name="backing_toggle_hidden">Im Lied ein- oder ausblenden</string>
     <string name="backing_hidden_note">Verborgene Takte, nur unter den Teilen zu hören, die darüber gespielt werden</string>
     <string name="backing_hidden_unsung">Noch wird kein Teil darüber gespielt</string>
     <string name="backing_played_under">Gespielt unter %1$s</string>
@@ -883,7 +883,7 @@
     <string name="style_songs_plays_in">Begleitstil des Lieds · spielt in %1$s</string>
     <string name="style_plays_nowhere">Kein Teil spielt ihn</string>
     <string name="backing_show_in_song">Im Lied anzeigen</string>
-    <string name="backing_show_in_song_off">Aus: Diese Takte sind verborgen und klingen nur unter den Teilen, die darüber gespielt werden.</string>
+    <string name="backing_show_in_song_off">Verborgen: klingt nur unter den Teilen, die darüber gespielt werden.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Wiederholen</string>
@@ -913,10 +913,10 @@
         <item quantity="one">%1$d Teil hat die Akkorde von %2$s</item>
         <item quantity="other">%1$d Teile haben die Akkorde von %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Seine Takte verwenden</string>
+    <string name="backing_sung_suggestion_action">Über %1$s spielen</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Akkorde aus dem Lied</string>
+    <string name="chart_from_chords">Raster aus Akkorden</string>
     <string name="backing_add_everywhere_suggestion">Mach aus den Akkorden des Lieds Takte für die Begleitung.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Schrittwert für %1$s</string>
@@ -1292,7 +1292,7 @@
     <string name="field_problem_unknown_instrument">Dieses Instrument kennt Campfire nicht, daher bleibt diese Spur stumm.</string>
     <string name="field_problem_unreadable_step">Dieser Schritt ist nicht lesbar und wird als Pause gespielt.</string>
     <string name="field_problem_needs_newer_version">Dieser Stil braucht eine neuere Version von Campfire, daher spielt an seiner Stelle der automatische.</string>
-    <string name="field_problem_bar_off_resolution">Die Schritte dieses Takts passen nicht ins Raster des Stils: Er wird gespielt wie geschrieben, lässt sich im Schrittraster aber nicht bearbeiten.</string>
+    <string name="field_problem_bar_off_resolution">Die Schritte dieses Takts passen nicht zu den Schritten pro Schlag: Er wird gespielt wie geschrieben, lässt sich im Schrittraster aber nicht bearbeiten.</string>
     <string name="field_problem_meter_not_filled">Die Takte keiner Spur passen zu dieser Taktart.</string>
     <string name="field_problem_unreadable_meter">Das ist keine Taktart, daher wird der Stil gespielt, wie er für 4/4 geschrieben ist.</string>
     <string name="field_problem_unreadable_track">Diese Zeile nennt vor dem Doppelpunkt kein Instrument, daher wird nichts davon gespielt.</string>
@@ -1306,10 +1306,10 @@
     <string name="field_problem_grid_shape_without_cells">Ein Raster kann nicht 0 Zellen haben, daher ignorieren andere ChordPro-Apps diese Zeile samt Namen. Entferne die Form.</string>
     <string name="field_problem_uneven_bar">Die Zellen dieses Takts teilen seine Schläge nicht gleichmäßig auf, anders als der Rest des Rasters, daher fallen seine Akkorde neben den Schlag.</string>
     <string name="field_problem_sung_chords_unmatched">Die Akkorde dieses Teils sind nicht die der Takte, über die er gespielt wird, daher leuchtet keiner davon auf, während er spielt.</string>
-    <string name="field_problem_reserved_grid_label">„none“ bedeutet keine Begleitung, daher wird kein Teil über ein so benanntes Raster gespielt. Benenne es um.</string>
+    <string name="field_problem_reserved_grid_label">„none“ bedeutet keine Begleitung, daher kann kein Teil über einem Raster mit diesem Namen gespielt werden. Benenne es um.</string>
     <string name="field_problem_reserved_style_label">„none“ bedeutet kein Stil, daher wird nie ein Stil unter diesem Namen gespielt. Benenne ihn um.</string>
     <string name="field_problem_unknown_grid">Kein Raster hat diesen Namen, daher überspringt die Begleitung diesen Teil.</string>
-    <string name="field_problem_shadowed_grid">Ein Raster weiter oben hört bereits auf diesen Namen, daher erklingt unter Teilen, die darüber gespielt werden, jenes. Benenne eines der beiden um.</string>
+    <string name="field_problem_shadowed_grid">Ein Raster weiter oben hat bereits diesen Namen, daher bekommen Teile, die darüber gespielt werden, jenes. Benenne eines der beiden um.</string>
     <string name="field_problem_unknown_style">Kein Stil hat diesen Namen, daher spielt an seiner Stelle der automatische.</string>
     <string name="field_problem_shadowed_style">Ein Stil weiter oben hat bereits diesen Namen, daher spielt dieser nie. Benenne ihn um.</string>
 
@@ -1903,15 +1903,15 @@
     <string name="backing_chart_replace">Ersetzen…</string>
     <string name="backing_chart_replace_title">Akkorde ersetzen</string>
     <string name="backing_chart_progressions">Folgen</string>
-    <string name="backing_chart_progressions_none_for_meter">Keine Akkordfolge ist im %1$s-Takt geschrieben. Ändere die Taktart, um eine davon zu übernehmen.</string>
+    <string name="backing_chart_progressions_none_for_meter">Keine Akkordfolge ist im %1$s-Takt geschrieben. Ändere die Taktart, um eine davon zu verwenden.</string>
     <string name="backing_chart_search">Akkorde suchen</string>
     <string name="backing_chart_no_search_results">Nichts passt zu dieser Suche.</string>
     <string name="backing_chart_songs_empty">Kein Lied der Bibliothek hat ein Akkordraster.</string>
-    <string name="backing_chart_songs_none_for_meter">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben. Ändere die Taktart, um eines davon zu übernehmen.</string>
+    <string name="backing_chart_songs_none_for_meter">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben. Ändere die Taktart, um eines davon zu verwenden.</string>
     <string name="backing_chart_songs_none_for_meter_only">Keine Akkorde eines Liedes sind im %1$s-Takt geschrieben.</string>
     <string name="backing_chart_song_other_meter">Im %1$s-Takt</string>
-    <string name="backing_chart_take">Übernehmen</string>
-    <string name="backing_save_as_new">Stil als neu speichern…</string>
+    <string name="backing_chart_take">Ersetzen</string>
+    <string name="backing_save_as_new">Als neuen Stil speichern…</string>
     <string name="backing_save_as_song">Als Lied speichern…</string>
     <string name="backing_start_over">Neu beginnen</string>
     <string name="backing_new_style">Neuer Stil</string>
@@ -1934,6 +1934,7 @@
     <string name="style_extra_name">Weiterer Stil</string>
     <string name="style_own_name">Mein Stil</string>
     <string name="rename_style">Stil umbenennen</string>
+    <string name="name_style">Stil benennen</string>
     <string name="delete_style">Stil löschen</string>
     <string name="delete_style_confirmation">„%1$s“ löschen? Er wird aus deiner Bibliothek entfernt; Songs, die ihn spielen, behalten ihre eigene Kopie.</string>
     <string name="backing_nothing_to_play">Noch nichts zum Abspielen. Füge zuerst einen Takt mit einem Akkord hinzu.</string>
@@ -1943,7 +1944,7 @@
     <string name="backing_songs_style_automatic">Begleitstil des Lieds · Automatisch</string>
     <string name="backing_songs_style_choose">Auswählen</string>
     <string name="backing_songs_style_choose_label">Begleitstil für das Lied auswählen</string>
-    <string name="backing_songs_style_automatic_note">Für das ganze Lied ist kein Begleitstil festgelegt, daher spielen Teile ohne eigenen Stil eine einfache Begleitung. Wähle einen Begleitstil für das Lied oder beginne einen neuen.</string>
+    <string name="backing_songs_style_automatic_note">Für das ganze Lied ist kein Begleitstil festgelegt, daher spielen Teile ohne eigenen Stil den automatischen.</string>
     <string name="song_details_backing_play">Begleitung abspielen</string>
     <string name="song_details_backing_stop">Begleitung stoppen</string>
     <string name="song_details_backing_heard_part">Läuft: %1$s</string>
@@ -1955,6 +1956,6 @@
     <string name="style_loop_status">Nur „%1$s“ läuft</string>
     <string name="style_loop_end">Ganzes Lied spielen</string>
     <string name="shortcut_backing_save">Den Stil speichern</string>
-    <string name="shortcut_backing_save_as_new">Den Stil als neu speichern</string>
+    <string name="shortcut_backing_save_as_new">Als neuen Stil speichern</string>
     <string name="backing_actions">Stil-Aktionen</string>
 </resources>

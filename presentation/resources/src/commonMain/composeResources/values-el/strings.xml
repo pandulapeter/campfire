@@ -789,8 +789,7 @@
     <string name="backing_tambourine">Ντέφι</string>
     <string name="backing_click_sound">Ενεργοποίηση κλικ</string>
     <string name="backing_click_silence">Σίγαση κλικ</string>
-    <string name="backing_hold">κρατημένο</string>
-    <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
+    <string name="backing_track_locked">Δεν επεξεργάζεται εδώ</string>
     <string name="backing_style">Στιλ συνοδείας</string>
     <string name="backing_style_for_part">Στιλ συνοδείας για %1$s</string>
     <string name="backing_styles">Στιλ</string>
@@ -874,7 +873,8 @@
         <item quantity="other">Διαφέρουν %1$s συγχορδίες</item>
     </plurals>
     <string name="backing_add_everywhere">Προσθήκη συνοδείας σε κάθε ενότητα</string>
-    <string name="backing_hidden">Δεν εμφανίζεται στο τραγούδι</string>
+    <string name="backing_hidden">Απόκρυψη στο τραγούδι</string>
+    <string name="backing_toggle_hidden">Εμφάνιση ή απόκρυψη στο τραγούδι</string>
     <string name="backing_hidden_note">Κρυφά μέτρα, ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους</string>
     <string name="backing_hidden_unsung">Κανένα μέρος δεν παίζεται ακόμα πάνω τους</string>
     <string name="backing_played_under">Ακούγεται κάτω από: %1$s</string>
@@ -883,7 +883,7 @@
     <string name="style_songs_plays_in">Στιλ συνοδείας του τραγουδιού · παίζει σε: %1$s</string>
     <string name="style_plays_nowhere">Κανένα μέρος δεν το παίζει</string>
     <string name="backing_show_in_song">Εμφάνιση στο τραγούδι</string>
-    <string name="backing_show_in_song_off">Όταν είναι ανενεργό, αυτά τα μέτρα είναι κρυφά και ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους.</string>
+    <string name="backing_show_in_song_off">Κρυφό: ακούγεται μόνο κάτω από τα μέρη που παίζονται πάνω του.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Επανάληψη</string>
@@ -913,10 +913,10 @@
         <item quantity="one">%1$d μέρος έχει τις συγχορδίες του %2$s</item>
         <item quantity="other">%1$d μέρη έχουν τις συγχορδίες του %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Χρήση των μέτρων του</string>
+    <string name="backing_sung_suggestion_action">Παίξε τα πάνω σε %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Συγχορδίες από το τραγούδι</string>
+    <string name="chart_from_chords">Πλέγμα από συγχορδίες</string>
     <string name="backing_add_everywhere_suggestion">Φτιάξε μέτρα για τη συνοδεία από τις συγχορδίες του τραγουδιού.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Τιμή βήματος για %1$s</string>
@@ -1292,7 +1292,7 @@
     <string name="field_problem_unknown_instrument">Το Campfire δεν γνωρίζει αυτό το όργανο, οπότε αυτό το κανάλι μένει σιωπηλό.</string>
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
     <string name="field_problem_needs_newer_version">Αυτό το στιλ χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει το αυτόματο.</string>
-    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν στο πλέγμα του στιλ: ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
+    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν με τα βήματα ανά χρόνο, οπότε ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
     <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτόν τον ρυθμικό οπλισμό.</string>
     <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε το στιλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
     <string name="field_problem_unreadable_track">Αυτή η γραμμή δεν ονομάζει όργανο πριν από άνω και κάτω τελεία, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
@@ -1306,10 +1306,10 @@
     <string name="field_problem_grid_shape_without_cells">Ένα πλέγμα δεν μπορεί να έχει 0 κελιά, οπότε άλλες εφαρμογές ChordPro αγνοούν αυτή τη γραμμή και το όνομά της. Αφαιρέστε το σχήμα.</string>
     <string name="field_problem_uneven_bar">Τα κελιά αυτού του μέτρου δεν μοιράζουν ομοιόμορφα τους χρόνους του, σε αντίθεση με το υπόλοιπο πλέγμα, οπότε οι συγχορδίες του πέφτουν εκτός χρόνου.</string>
     <string name="field_problem_sung_chords_unmatched">Οι συγχορδίες αυτού του μέρους δεν είναι εκείνες των μέτρων πάνω στα οποία παίζεται, οπότε καμία δεν φωτίζεται όσο παίζει.</string>
-    <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν παίζεται πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
+    <string name="field_problem_reserved_grid_label">Το «none» σημαίνει χωρίς συνοδεία, οπότε κανένα μέρος δεν μπορεί να παιχτεί πάνω σε πλέγμα με αυτό το όνομα. Μετονομάστε το.</string>
     <string name="field_problem_reserved_style_label">Το «none» σημαίνει χωρίς στιλ, οπότε κανένα στιλ δεν παίζεται ποτέ με αυτό το όνομα. Μετονομάστε το.</string>
     <string name="field_problem_unknown_grid">Κανένα πλέγμα δεν έχει αυτό το όνομα, οπότε η συνοδεία παραλείπει αυτό το μέρος.</string>
-    <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω απαντά ήδη σε αυτό το όνομα, οπότε κάτω από τα μέρη που παίζονται πάνω του ακούγεται εκείνο. Μετονομάστε ένα από τα δύο.</string>
+    <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω έχει ήδη αυτό το όνομα, οπότε τα μέρη που παίζονται πάνω του παίρνουν εκείνο. Μετονομάστε ένα από τα δύο.</string>
     <string name="field_problem_unknown_style">Κανένα στιλ δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει το αυτόματο.</string>
     <string name="field_problem_shadowed_style">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονομάστε το.</string>
 
@@ -1903,15 +1903,15 @@
     <string name="backing_chart_replace">Αντικατάσταση…</string>
     <string name="backing_chart_replace_title">Αντικατάσταση συγχορδιών</string>
     <string name="backing_chart_progressions">Αλληλουχίες</string>
-    <string name="backing_chart_progressions_none_for_meter">Καμία αλληλουχία δεν είναι γραμμένη σε %1$s. Άλλαξε την ένδειξη μέτρου για να πάρεις μία από αυτές.</string>
+    <string name="backing_chart_progressions_none_for_meter">Καμία αλληλουχία δεν είναι γραμμένη σε %1$s. Άλλαξε την ένδειξη μέτρου για να χρησιμοποιήσεις μία από αυτές.</string>
     <string name="backing_chart_search">Εύρεση συγχορδιών</string>
     <string name="backing_chart_no_search_results">Τίποτα δεν ταιριάζει με αυτή την αναζήτηση.</string>
     <string name="backing_chart_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει πλέγμα συγχορδιών.</string>
-    <string name="backing_chart_songs_none_for_meter">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s. Άλλαξε την ένδειξη μέτρου για να πάρεις ένα από αυτά.</string>
+    <string name="backing_chart_songs_none_for_meter">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s. Άλλαξε την ένδειξη μέτρου για να χρησιμοποιήσεις μία από αυτές.</string>
     <string name="backing_chart_songs_none_for_meter_only">Οι συγχορδίες κανενός τραγουδιού δεν είναι γραμμένες σε %1$s.</string>
     <string name="backing_chart_song_other_meter">Σε %1$s</string>
-    <string name="backing_chart_take">Λήψη</string>
-    <string name="backing_save_as_new">Αποθήκευση στιλ ως νέου…</string>
+    <string name="backing_chart_take">Αντικατάσταση</string>
+    <string name="backing_save_as_new">Αποθήκευση ως νέου στιλ…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>
     <string name="backing_new_style">Νέο στιλ</string>
@@ -1934,6 +1934,7 @@
     <string name="style_extra_name">Επιπλέον στιλ</string>
     <string name="style_own_name">Το στιλ μου</string>
     <string name="rename_style">Μετονομασία στιλ</string>
+    <string name="name_style">Ονομασία του στιλ</string>
     <string name="delete_style">Διαγραφή στιλ</string>
     <string name="delete_style_confirmation">Να διαγραφεί το στιλ «%1$s»; Αφαιρείται από τη βιβλιοθήκη σου· τα τραγούδια που το παίζουν κρατούν το δικό τους αντίγραφο.</string>
     <string name="backing_nothing_to_play">Δεν υπάρχει ακόμη τίποτα για αναπαραγωγή. Πρόσθεσε πρώτα ένα μέτρο με συγχορδία.</string>
@@ -1943,7 +1944,7 @@
     <string name="backing_songs_style_automatic">Στιλ συνοδείας του τραγουδιού · Αυτόματος</string>
     <string name="backing_songs_style_choose">Επιλογή</string>
     <string name="backing_songs_style_choose_label">Επιλογή στιλ συνοδείας για το τραγούδι</string>
-    <string name="backing_songs_style_automatic_note">Δεν έχει οριστεί στιλ συνοδείας για όλο το τραγούδι, οπότε τα μέρη χωρίς δικό τους στιλ παίζουν απλή συνοδεία. Διάλεξε ένα στιλ συνοδείας για το τραγούδι ή ξεκίνα ένα καινούργιο.</string>
+    <string name="backing_songs_style_automatic_note">Δεν έχει οριστεί στιλ συνοδείας για όλο το τραγούδι, οπότε τα μέρη χωρίς δικό τους στιλ παίζουν το αυτόματο.</string>
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
     <string name="song_details_backing_heard_part">Παίζει: %1$s</string>
@@ -1955,6 +1956,6 @@
     <string name="style_loop_status">Παίζει μόνο το «%1$s»</string>
     <string name="style_loop_end">Παίξε όλο το τραγούδι</string>
     <string name="shortcut_backing_save">Αποθήκευση του στιλ</string>
-    <string name="shortcut_backing_save_as_new">Αποθήκευση του στιλ ως νέου</string>
+    <string name="shortcut_backing_save_as_new">Αποθήκευση ως νέου στιλ</string>
     <string name="backing_actions">Ενέργειες στιλ</string>
 </resources>

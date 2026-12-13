@@ -52,13 +52,13 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   (`SongStylePanel`; `SongVisualLayout`: `SlidingSidePanel`, half the window, scrolling on its own) from
   the top: the same row, a radio group here, the style the panel edits filled in the accent (the song's at first), the
   others outlined as the heads' chips are, and under it the style sheet's editor on the pane's own session
-  (`BackingEditedStyle`, no chips of its own): Start from…, the swing, the style's Rename, Save style as new…
+  (`BackingEditedStyle`, no chips of its own): Start from…, the swing, the style's Rename, Save as new style…
   (`SaveStyleAsNewButton`, as in the editor's style sheet's header, `SongStyleSheet`), and Remove in one wrapping
   row, which parts play it, each a link to the part as the heads' notes are (`stylePlaysNoteOf`: named as the page
   heads them, the section holding an unlabelled grid, a part played over a grid by its own title, each once; one
   `PartJumps` for the panel and the song), and the step grid.
 - **The automatic style picked has no editor** (`SongAutomaticStyle`): it says the song has no style of its own, so
-  its parts naming none play a simple accompaniment, and offers Choose (`ui/songBacking`'s `SongsStyleChoice`: a style
+  its parts naming none play the automatic one, and offers Choose (`ui/songBacking`'s `SongsStyleChoice`: a style
   the song holds of its meter made its own, `BackingSession.nameSongStyle`, one undo step) and New style (a starting
   point made the song's), over which parts play it. The style heard is shown while the backing plays until the panel is
   touched.
@@ -102,7 +102,7 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   the grid edits at that resolution (`BackingStyle.atResolution`), so the choice is the style's: a step keeps its time
   where the new grid has one, the steps between are filled as a coarser track is spread, and one whose time the new grid
   lacks is dropped. One undo step, never confirmed; the dropdown says under a choice that it would drop a sounding step.
-- **A track the grid cannot edit says so** ("not editable here") and plays as written: one on the strum row, one of an
+- **A track the grid cannot edit says so** ("Not editable here") and plays as written: one on the strum row, one of an
   instrument Campfire does not play, one whose steps do not divide into the resolution, or one holding a step this
   version cannot read. Pattern bars leaves such a track as written.
 - **A tap writes the track's current value**, and a tap on a cell already holding it rests it (`stampedStep`), so a run

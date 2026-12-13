@@ -190,7 +190,7 @@ stays.
 `ChordProBlockChords` copies a block's chords to another line by line (blank lines not counted), by word index and
 offset in the word, so a copied chord starts over its word's letter; a place taken moves to the next free character.
 
-## Writing: Chart from chords
+## Writing: Grid from chords
 
 `ChordProChartFromChords` reads a song's sections as they are sung (a recalled chorus again, under the recall's label
 where it has one; the rest of a section a comment cut in two part of it; one with no chord left out) and the chords of

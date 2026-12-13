@@ -789,8 +789,7 @@
     <string name="backing_tambourine">Tambourine</string>
     <string name="backing_click_sound">Play the click</string>
     <string name="backing_click_silence">Silence the click</string>
-    <string name="backing_hold">held</string>
-    <string name="backing_track_locked">not editable here</string>
+    <string name="backing_track_locked">Not editable here</string>
     <string name="backing_style">Backing style</string>
     <string name="backing_style_for_part">Backing style for %1$s</string>
     <string name="backing_styles">Styles</string>
@@ -879,7 +878,8 @@
         <item quantity="other">%1$s chords differ</item>
     </plurals>
     <string name="backing_add_everywhere">Add backing to every section</string>
-    <string name="backing_hidden">Not shown in the song</string>
+    <string name="backing_hidden">Hide in the song</string>
+    <string name="backing_toggle_hidden">Show or hide in the song</string>
     <string name="backing_hidden_note">Hidden bars, heard only under the parts played over them</string>
     <string name="backing_hidden_unsung">No part is played over them yet</string>
     <string name="backing_played_under">Played under %1$s</string>
@@ -888,7 +888,7 @@
     <string name="style_songs_plays_in">Song’s backing style · plays in %1$s</string>
     <string name="style_plays_nowhere">No section plays it</string>
     <string name="backing_show_in_song">Show in the song</string>
-    <string name="backing_show_in_song_off">Off, these bars are hidden and heard only under the parts played over them.</string>
+    <string name="backing_show_in_song_off">Hidden: heard only under the parts played over them.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines, the hint of a section with no line yet, Add bars (a grid section) beside Add section, a section sheet's
          rows (another section after it, merged into the one above, the chords of another section copied word by word),
@@ -910,7 +910,7 @@
     <string name="visual_content_grid">Chord grid</string>
     <string name="visual_content_tab_for">Tab · %1$s</string>
     <string name="visual_content_other">Other lines</string>
-    <string name="visual_edit_on_text">Edit on Text</string>
+    <string name="visual_edit_on_text">Edit in Text</string>
     <string name="visual_note">Note</string>
     <string name="visual_note_edit">Edit the note</string>
     <string name="visual_edit_words">Edit words</string>
@@ -921,10 +921,10 @@
         <item quantity="one">%1$d part has %2$s’s chords</item>
         <item quantity="other">%1$d parts have %2$s’s chords</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Use its bars</string>
+    <string name="backing_sung_suggestion_action">Play them over %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Chart from chords</string>
+    <string name="chart_from_chords">Grid from chords</string>
     <string name="backing_add_everywhere_suggestion">Make a backing chart from this song’s chords.</string>
     <!-- What a step of the Backing screen's grid can hold, as its dropdown lists it: a name, then the style's token. -->
     <string name="backing_step_choice">%1$s (%2$s)</string>
@@ -1301,7 +1301,7 @@
     <string name="field_problem_unknown_instrument">Campfire has no such instrument, so this track stays silent.</string>
     <string name="field_problem_unreadable_step">This step can’t be read, so it plays as a rest.</string>
     <string name="field_problem_needs_newer_version">This style needs a newer version of Campfire, so the automatic one plays in its place.</string>
-    <string name="field_problem_bar_off_resolution">This bar’s steps don’t fit the style’s grid: it plays as written, but can’t be edited in the step grid.</string>
+    <string name="field_problem_bar_off_resolution">This barâs steps donât fit the steps per beat, so it plays as written but canât be edited in the step grid.</string>
     <string name="field_problem_meter_not_filled">No track’s bars fit this time signature.</string>
     <string name="field_problem_unreadable_meter">This isn’t a time signature, so the style plays as written for 4/4.</string>
     <string name="field_problem_unreadable_track">This line names no instrument before a colon, so none of it plays.</string>
@@ -1315,10 +1315,10 @@
     <string name="field_problem_grid_shape_without_cells">A grid can’t have 0 cells, so other ChordPro apps ignore this line and its name. Remove the shape.</string>
     <string name="field_problem_uneven_bar">This bar’s cells don’t divide its beats evenly, unlike the rest of its grid, so its chords fall off the beat.</string>
     <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s played over, so none of them is lit while it plays.</string>
-    <string name="field_problem_reserved_grid_label">“none” means no backing, so no part is ever played over a grid named so. Rename it.</string>
+    <string name="field_problem_reserved_grid_label">ânoneâ means no backing, so no part can be played over a grid with that name. Rename it.</string>
     <string name="field_problem_reserved_style_label">“none” means no style, so no style is ever played by that name. Rename it.</string>
     <string name="field_problem_unknown_grid">No grid has this name, so the backing skips this part.</string>
-    <string name="field_problem_shadowed_grid">A grid above already answers to this name, so parts played over it play that one. Rename one of them.</string>
+    <string name="field_problem_shadowed_grid">A grid above already has this name, so parts played over it get that one. Rename one of them.</string>
     <string name="field_problem_unknown_style">No style has this name, so the automatic one plays in its place.</string>
     <string name="field_problem_shadowed_style">A style above already has this name, so this one never plays. Rename it.</string>
 
@@ -1903,25 +1903,25 @@
     <string name="backing_style_built_in">Built-in</string>
     <string name="backing_style_yours">Yours</string>
     <string name="backing_style_from_songs">From songs</string>
-    <string name="backing_style_yours_empty">No styles saved yet. Styles saved on the Backing screen are found here.</string>
+    <string name="backing_style_yours_empty">No styles saved yet. Styles you save on the Backing screen show up here.</string>
     <string name="backing_style_yours_none_for_meter">None of your styles is written in %1$s.</string>
     <string name="backing_style_songs_empty">No song in the library has a style of its own.</string>
-    <string name="backing_style_songs_none_for_meter">No song\'s style is written in %1$s.</string>
+    <string name="backing_style_songs_none_for_meter">No songâs style is written in %1$s.</string>
     <string name="backing_style_search">Find a style</string>
     <string name="backing_style_no_search_results">No style matches this search.</string>
     <string name="backing_chart_replace">Replace…</string>
     <string name="backing_chart_replace_title">Replace the chart</string>
     <string name="backing_chart_progressions">Progressions</string>
-    <string name="backing_chart_progressions_none_for_meter">No progression is written in %1$s. Change the time signature to take one of these.</string>
+    <string name="backing_chart_progressions_none_for_meter">No progression is written in %1$s. Change the time signature to use one of these.</string>
     <string name="backing_chart_search">Find a chart</string>
     <string name="backing_chart_no_search_results">No chart matches this search.</string>
     <string name="backing_chart_songs_empty">No song in the library has a chord grid.</string>
-    <string name="backing_chart_songs_none_for_meter">No song’s chart is written in %1$s. Change the time signature to take one of these.</string>
-    <string name="backing_chart_songs_none_for_meter_only">No song\'s chart is written in %1$s.</string>
+    <string name="backing_chart_songs_none_for_meter">No songâs chart is written in %1$s. Change the time signature to use one of these.</string>
+    <string name="backing_chart_songs_none_for_meter_only">No songâs chart is written in %1$s.</string>
     <string name="backing_chart_song_other_meter">In %1$s</string>
     <!-- The header button of From a song…'s checklist, taking the checked sections of a song's chart into the draft: a verb, "take over / use", never "photograph". -->
-    <string name="backing_chart_take">Take</string>
-    <string name="backing_save_as_new">Save style as new…</string>
+    <string name="backing_chart_take">Replace</string>
+    <string name="backing_save_as_new">Save as new styleâ¦</string>
     <string name="backing_save_as_song">Save as song…</string>
     <string name="backing_start_over">Start over</string>
     <string name="backing_new_style">New style</string>
@@ -1944,8 +1944,9 @@
     <string name="style_extra_name">Extra style</string>
     <string name="style_own_name">My style</string>
     <string name="rename_style">Rename style</string>
+    <string name="name_style">Name the style</string>
     <string name="delete_style">Delete style</string>
-    <string name="delete_style_confirmation">Delete \"%1$s\"? It is removed from your library; songs that play it keep their own copy.</string>
+    <string name="delete_style_confirmation">Delete â%1$sâ? It is removed from your library; songs that play it keep their own copy.</string>
     <string name="backing_nothing_to_play">Nothing to play yet. Add a bar with a chord first.</string>
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Song’s backing style</string>
@@ -1953,7 +1954,7 @@
     <string name="backing_songs_style_automatic">Song’s backing style · Automatic</string>
     <string name="backing_songs_style_choose">Choose</string>
     <string name="backing_songs_style_choose_label">Choose a backing style for the song</string>
-    <string name="backing_songs_style_automatic_note">No backing style is set for the whole song, so parts without one of their own play a simple accompaniment. Choose a backing style for the song, or start a new one.</string>
+    <string name="backing_songs_style_automatic_note">No backing style is set for the whole song, so parts without one of their own play the automatic one.</string>
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_stop">Stop the backing</string>
     <string name="song_details_backing_heard_part">Playing: %1$s</string>
@@ -1965,6 +1966,6 @@
     <string name="style_loop_status">Only “%1$s” plays</string>
     <string name="style_loop_end">Play the whole song</string>
     <string name="shortcut_backing_save">Save the style</string>
-    <string name="shortcut_backing_save_as_new">Save the style as new</string>
+    <string name="shortcut_backing_save_as_new">Save as new style</string>
     <string name="backing_actions">Style actions</string>
 </resources>

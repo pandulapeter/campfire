@@ -790,8 +790,7 @@
     <string name="backing_tambourine">Pandeiro</string>
     <string name="backing_click_sound">Ativar o clique</string>
     <string name="backing_click_silence">Silenciar o clique</string>
-    <string name="backing_hold">sustentado</string>
-    <string name="backing_track_locked">não editável aqui</string>
+    <string name="backing_track_locked">Não editável aqui</string>
     <string name="backing_style">Estilo de acompanhamento</string>
     <string name="backing_style_for_part">Estilo de acompanhamento para %1$s</string>
     <string name="backing_styles">Estilos</string>
@@ -875,7 +874,8 @@
         <item quantity="other">%1$s acordes diferentes</item>
     </plurals>
     <string name="backing_add_everywhere">Adicionar base a cada parte</string>
-    <string name="backing_hidden">Não aparece na música</string>
+    <string name="backing_hidden">Ocultar na música</string>
+    <string name="backing_toggle_hidden">Mostrar ou ocultar na música</string>
     <string name="backing_hidden_note">Compassos ocultos, tocados só sob as partes tocadas sobre eles</string>
     <string name="backing_hidden_unsung">Nenhuma parte é tocada sobre eles ainda</string>
     <string name="backing_played_under">Tocada sob %1$s</string>
@@ -884,7 +884,7 @@
     <string name="style_songs_plays_in">Estilo de acompanhamento da música · toca em %1$s</string>
     <string name="style_plays_nowhere">Nenhuma secção o toca</string>
     <string name="backing_show_in_song">Mostrar na música</string>
-    <string name="backing_show_in_song_off">Desativado, estes compassos ficam ocultos e só tocam sob as partes tocadas sobre eles.</string>
+    <string name="backing_show_in_song_off">Oculta: só se ouve sob as partes tocadas sobre ela.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetir</string>
@@ -914,10 +914,10 @@
         <item quantity="one">%1$d parte tem os acordes de %2$s</item>
         <item quantity="other">%1$d partes têm os acordes de %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Usar os compassos dela</string>
+    <string name="backing_sung_suggestion_action">Tocá-las sobre %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Acordes da música</string>
+    <string name="chart_from_chords">Grade a partir dos acordes</string>
     <string name="backing_add_everywhere_suggestion">Transforme os acordes da música em compassos para o acompanhamento.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valor do passo para %1$s</string>
@@ -1293,7 +1293,7 @@
     <string name="field_problem_unknown_instrument">O Campfire não conhece este instrumento, por isso esta faixa fica em silêncio.</string>
     <string name="field_problem_unreadable_step">Este passo não pode ser lido, por isso soa como uma pausa.</string>
     <string name="field_problem_needs_newer_version">Este estilo precisa de uma versão mais recente do Campfire, por isso toca o automático no seu lugar.</string>
-    <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam na grade do estilo: ele soa como está escrito, mas não pode ser editado na grade de passos.</string>
+    <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam nos passos por tempo, por isso ele soa como está escrito, mas não pode ser editado na grade de passos.</string>
     <string name="field_problem_meter_not_filled">Os compassos de nenhuma faixa se encaixam nesta fórmula de compasso.</string>
     <string name="field_problem_unreadable_meter">Isto não é uma fórmula de compasso, por isso o estilo soa como está escrito para 4/4.</string>
     <string name="field_problem_unreadable_track">Esta linha não nomeia nenhum instrumento antes dos dois-pontos, por isso nada dela soa.</string>
@@ -1307,10 +1307,10 @@
     <string name="field_problem_grid_shape_without_cells">Uma grelha não pode ter 0 células, por isso outras apps de ChordPro ignoram esta linha e o seu nome. Remova a forma.</string>
     <string name="field_problem_uneven_bar">As células deste compasso não dividem os seus tempos por igual, ao contrário do resto da grade, por isso os acordes caem fora do tempo.</string>
     <string name="field_problem_sung_chords_unmatched">Os acordes desta parte não são os dos compassos sobre os quais é tocada, por isso nenhum se acende enquanto toca.</string>
-    <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma parte é tocada sobre uma grelha com este nome. Mude-lhe o nome.</string>
+    <string name="field_problem_reserved_grid_label">“none” significa sem base, por isso nenhuma parte pode ser tocada sobre uma grade com este nome. Renomeie-a.</string>
     <string name="field_problem_reserved_style_label">“none” significa sem estilo, por isso nenhum estilo toca com este nome. Mude-lhe o nome.</string>
     <string name="field_problem_unknown_grid">Nenhuma grelha tem este nome, por isso a base salta esta parte.</string>
-    <string name="field_problem_shadowed_grid">Uma grelha mais acima já responde a este nome, por isso é essa que soa sob as partes tocadas sobre ele. Mude o nome a uma delas.</string>
+    <string name="field_problem_shadowed_grid">Uma grade mais acima já tem este nome, por isso as partes tocadas sobre ele usam essa. Renomeie uma delas.</string>
     <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>
     <string name="field_problem_shadowed_style">Um estilo mais acima já tem este nome, por isso este nunca toca. Mude-lhe o nome.</string>
 
@@ -1911,8 +1911,8 @@
     <string name="backing_chart_songs_none_for_meter">Nenhuma música tem os acordes escritos em %1$s. Mude a fórmula de compasso para usar uma destas.</string>
     <string name="backing_chart_songs_none_for_meter_only">Nenhuma música tem os acordes escritos em %1$s.</string>
     <string name="backing_chart_song_other_meter">Em %1$s</string>
-    <string name="backing_chart_take">Usar</string>
-    <string name="backing_save_as_new">Salvar estilo como novo…</string>
+    <string name="backing_chart_take">Substituir</string>
+    <string name="backing_save_as_new">Salvar como novo estilo…</string>
     <string name="backing_save_as_song">Salvar como música…</string>
     <string name="backing_start_over">Recomeçar</string>
     <string name="backing_new_style">Novo estilo</string>
@@ -1935,6 +1935,7 @@
     <string name="style_extra_name">Estilo adicional</string>
     <string name="style_own_name">Meu estilo</string>
     <string name="rename_style">Renomear estilo</string>
+    <string name="name_style">Dê um nome ao estilo</string>
     <string name="delete_style">Excluir estilo</string>
     <string name="delete_style_confirmation">Excluir “%1$s”? Ele será removido da sua biblioteca; as músicas que o tocam mantêm sua própria cópia.</string>
     <string name="backing_nothing_to_play">Ainda não há nada para tocar. Adicione primeiro um compasso com um acorde.</string>
@@ -1944,7 +1945,7 @@
     <string name="backing_songs_style_automatic">Estilo de acompanhamento da música · Automático</string>
     <string name="backing_songs_style_choose">Escolher</string>
     <string name="backing_songs_style_choose_label">Escolher um estilo de acompanhamento para a música</string>
-    <string name="backing_songs_style_automatic_note">Nenhum estilo de acompanhamento está definido para a música inteira, então as partes sem um estilo próprio tocam um acompanhamento simples. Escolha um estilo de acompanhamento para a música ou comece um novo.</string>
+    <string name="backing_songs_style_automatic_note">Nenhum estilo de acompanhamento está definido para a música inteira, então as partes sem um estilo próprio tocam o automático.</string>
     <string name="song_details_backing_play">Tocar o acompanhamento</string>
     <string name="song_details_backing_stop">Parar o acompanhamento</string>
     <string name="song_details_backing_heard_part">Tocando: %1$s</string>
@@ -1956,6 +1957,6 @@
     <string name="style_loop_status">Só “%1$s” está tocando</string>
     <string name="style_loop_end">Tocar a música inteira</string>
     <string name="shortcut_backing_save">Salvar o estilo</string>
-    <string name="shortcut_backing_save_as_new">Salvar o estilo como novo</string>
+    <string name="shortcut_backing_save_as_new">Salvar como novo estilo</string>
     <string name="backing_actions">Ações do estilo</string>
 </resources>

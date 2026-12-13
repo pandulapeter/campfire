@@ -116,14 +116,14 @@ key leaves numbers nothing to count from.
   styles' sheet opens, a row's pencil shows its own, and each edit is the pane's session's, an undo step of the field
   at once.
 - **Nothing is pinned at its top** (no transport, click, or menu; song details has the click): its play and stop is the
-  editor's one floating button (below). Save style as new… (the style kept as a library style, the song untouched) is
+  editor's one floating button (below). Save as new style… (the style kept as a library style, the song untouched) is
   the style sheet's header's and the side panel's title's, Ctrl / Cmd + Shift + S the panel's style's while the pane
   is shown (none under a sheet); no New style, which would replace the song's style, only Remove taking one out. The
   sections unmoved, and no key pill of the chart's, the control row's stepper being the song's key, never shown twice.
   The retired Edit backing's address opens the editor on Visual (`SongEditor.startsOnBacking`, not remembered as the
   player's pick).
 - The chart is the song drawn and edited in place (`ui/visual`'s rules): its sections with their lines and chords, its
-  grids as the chord lane's. Its Edit on Text (`EditOnText.kt`) switches to Text with the caret at the line named (the
+  grids as the chord lane's. Its Edit in Text (`EditOnText.kt`) switches to Text with the caret at the line named (the
   draft's, counted from the end, since a built-in style named by id is a copy in the draft's header: `fieldLineOf`),
   typing at once (`EditorFocus.typesWhenFieldShown`). A song with chords and no grid is offered **Add backing to every
   section** at the head of its chart, a line and a button (`SuggestionRow`, `isAddBackingOfferedFor`, tested), never

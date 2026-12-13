@@ -831,8 +831,7 @@
     <string name="backing_tambourine">Бубон</string>
     <string name="backing_click_sound">Увімкнути клік</string>
     <string name="backing_click_silence">Вимкнути клік</string>
-    <string name="backing_hold">утримано</string>
-    <string name="backing_track_locked">тут не редагується</string>
+    <string name="backing_track_locked">Тут не редагується</string>
     <string name="backing_style">Стиль супроводу</string>
     <string name="backing_style_for_part">Стиль супроводу для %1$s</string>
     <string name="backing_styles">Стилі</string>
@@ -919,7 +918,8 @@
         <item quantity="other">Відрізняються %1$s акордів</item>
     </plurals>
     <string name="backing_add_everywhere">Додати акомпанемент до кожної частини</string>
-    <string name="backing_hidden">Не показано в пісні</string>
+    <string name="backing_hidden">Приховати в пісні</string>
+    <string name="backing_toggle_hidden">Показати або приховати в пісні</string>
     <string name="backing_hidden_note">Приховані такти, звучать лише під частинами, що на них граються</string>
     <string name="backing_hidden_unsung">Поки на них не грається жодна частина</string>
     <string name="backing_played_under">Звучить під частинами: %1$s</string>
@@ -928,7 +928,7 @@
     <string name="style_songs_plays_in">Стиль супроводу пісні · звучить у частинах: %1$s</string>
     <string name="style_plays_nowhere">Жодна частина його не грає</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
-    <string name="backing_show_in_song_off">Якщо вимкнено, ці такти приховані й звучать лише під частинами, що на них граються.</string>
+    <string name="backing_show_in_song_off">Прихована: звучить лише під частинами, що на ній граються.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Повторити</string>
@@ -959,10 +959,10 @@
         <item quantity="few">%1$d частини мають акорди %2$s</item>
         <item quantity="other">%1$d частин мають акорди %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Використати її такти</string>
+    <string name="backing_sung_suggestion_action">Зіграти їх на %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Акорди з пісні</string>
+    <string name="chart_from_chords">Сітка з акордів</string>
     <string name="backing_add_everywhere_suggestion">Зроби такти для супроводу з акордів пісні.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Значення кроку: %1$s</string>
@@ -1341,7 +1341,7 @@
     <string name="field_problem_unknown_instrument">Campfire не знає цього інструмента, тож ця доріжка мовчить.</string>
     <string name="field_problem_unreadable_step">Цей крок не вдається прочитати, тож він звучить як пауза.</string>
     <string name="field_problem_needs_newer_version">Цей стиль потребує новішої версії Campfire, тож замість нього грає автоматичний.</string>
-    <string name="field_problem_bar_off_resolution">Кроки цього такту не лягають у сітку стилю: він звучить, як записано, але редагувати його в сітці кроків не можна.</string>
+    <string name="field_problem_bar_off_resolution">Кроки цього такту не відповідають кількості кроків на долю, тож він звучить, як записано, але редагувати його в сітці кроків не можна.</string>
     <string name="field_problem_meter_not_filled">Такти жодної доріжки не відповідають цьому розміру.</string>
     <string name="field_problem_unreadable_meter">Це не музичний розмір, тож стиль звучить так, як його записано для 4/4.</string>
     <string name="field_problem_unreadable_track">Цей рядок не називає інструмента перед двокрапкою, тож із нього нічого не звучить.</string>
@@ -1355,10 +1355,10 @@
     <string name="field_problem_grid_shape_without_cells">Сітка не може мати 0 клітинок, тож інші застосунки ChordPro пропускають цей рядок і його назву. Приберіть форму.</string>
     <string name="field_problem_uneven_bar">Клітинки цього такту ділять його долі нерівномірно, на відміну від решти сітки, тож його акорди потрапляють повз долю.</string>
     <string name="field_problem_sung_chords_unmatched">Акорди цієї частини не збігаються з акордами тактів, на які її грають, тож жоден із них не підсвічується, поки вона звучить.</string>
-    <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодну частину не грають на сітку з такою назвою. Перейменуйте її.</string>
+    <string name="field_problem_reserved_grid_label">«none» означає без акомпанементу, тож жодна частина не може грати на сітці з такою назвою. Перейменуйте її.</string>
     <string name="field_problem_reserved_style_label">«none» означає без стилю, тож жоден стиль ніколи не грає під такою назвою. Перейменуйте його.</string>
     <string name="field_problem_unknown_grid">Жодна сітка не має такої назви, тож акомпанемент пропускає цю частину.</string>
-    <string name="field_problem_shadowed_grid">На цю назву вже відгукується сітка вище, тож під частинами, які грають на неї, звучить та. Перейменуйте одну з них.</string>
+    <string name="field_problem_shadowed_grid">Сітка вище вже має цю назву, тож частини, що грають на ній, отримують ту. Перейменуйте одну з них.</string>
     <string name="field_problem_unknown_style">Жоден стиль не має такої назви, тож замість нього грає автоматичний.</string>
     <string name="field_problem_shadowed_style">Стиль вище вже має цю назву, тож цей ніколи не грає. Перейменуйте його.</string>
 
@@ -1968,15 +1968,15 @@
     <string name="backing_chart_replace">Замінити…</string>
     <string name="backing_chart_replace_title">Замінити акорди</string>
     <string name="backing_chart_progressions">Послідовності</string>
-    <string name="backing_chart_progressions_none_for_meter">Жодна послідовність не написана в розмірі %1$s. Зміни розмір, щоб узяти одну з них.</string>
+    <string name="backing_chart_progressions_none_for_meter">Жодна послідовність не написана в розмірі %1$s. Зміни розмір, щоб використати одну з них.</string>
     <string name="backing_chart_search">Знайти акорди</string>
     <string name="backing_chart_no_search_results">Ніщо не відповідає цьому пошуку.</string>
     <string name="backing_chart_songs_empty">Жодна пісня бібліотеки не має сітки акордів.</string>
-    <string name="backing_chart_songs_none_for_meter">Жодні акорди пісні не написані в розмірі %1$s. Зміни розмір, щоб узяти одну з них.</string>
+    <string name="backing_chart_songs_none_for_meter">Жодні акорди пісні не написані в розмірі %1$s. Зміни розмір, щоб використати одну з них.</string>
     <string name="backing_chart_songs_none_for_meter_only">Жодні акорди пісні не написані в розмірі %1$s.</string>
     <string name="backing_chart_song_other_meter">У розмірі %1$s</string>
-    <string name="backing_chart_take">Узяти</string>
-    <string name="backing_save_as_new">Зберегти стиль як новий…</string>
+    <string name="backing_chart_take">Замінити</string>
+    <string name="backing_save_as_new">Зберегти як новий стиль…</string>
     <string name="backing_save_as_song">Зберегти як пісню…</string>
     <string name="backing_start_over">Почати спочатку</string>
     <string name="backing_new_style">Новий стиль</string>
@@ -1999,6 +1999,7 @@
     <string name="style_extra_name">Додатковий стиль</string>
     <string name="style_own_name">Мій стиль</string>
     <string name="rename_style">Перейменувати стиль</string>
+    <string name="name_style">Назвіть стиль</string>
     <string name="delete_style">Видалити стиль</string>
     <string name="delete_style_confirmation">Видалити «%1$s»? Його буде видалено з бібліотеки; пісні, що його грають, зберігають власну копію.</string>
     <string name="backing_nothing_to_play">Поки що нічого відтворювати. Спершу додай такт з акордом.</string>
@@ -2008,7 +2009,7 @@
     <string name="backing_songs_style_automatic">Стиль супроводу пісні · Автоматичний</string>
     <string name="backing_songs_style_choose">Вибрати</string>
     <string name="backing_songs_style_choose_label">Вибрати стиль супроводу для пісні</string>
-    <string name="backing_songs_style_automatic_note">Для всієї пісні не задано стилю супроводу, тож частини без власного стилю грають простий акомпанемент. Вибери стиль супроводу для пісні або почни новий.</string>
+    <string name="backing_songs_style_automatic_note">Для всієї пісні не задано стилю супроводу, тож частини без власного стилю грають автоматичний.</string>
     <string name="song_details_backing_play">Відтворити акомпанемент</string>
     <string name="song_details_backing_stop">Зупинити акомпанемент</string>
     <string name="song_details_backing_heard_part">Звучить: %1$s</string>
@@ -2020,6 +2021,6 @@
     <string name="style_loop_status">Звучить лише «%1$s»</string>
     <string name="style_loop_end">Грати всю пісню</string>
     <string name="shortcut_backing_save">Зберегти стиль</string>
-    <string name="shortcut_backing_save_as_new">Зберегти стиль як новий</string>
+    <string name="shortcut_backing_save_as_new">Зберегти як новий стиль</string>
     <string name="backing_actions">Дії зі стилем</string>
 </resources>

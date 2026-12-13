@@ -789,8 +789,7 @@
     <string name="backing_tambourine">Pandereta</string>
     <string name="backing_click_sound">Activar el clic</string>
     <string name="backing_click_silence">Silenciar el clic</string>
-    <string name="backing_hold">sostenido</string>
-    <string name="backing_track_locked">no se puede editar aquí</string>
+    <string name="backing_track_locked">No se puede editar aquí</string>
     <string name="backing_style">Estilo de acompañamiento</string>
     <string name="backing_style_for_part">Estilo de acompañamiento para %1$s</string>
     <string name="backing_styles">Estilos</string>
@@ -874,7 +873,8 @@
         <item quantity="other">Cambian %1$s acordes</item>
     </plurals>
     <string name="backing_add_everywhere">Añadir base a cada sección</string>
-    <string name="backing_hidden">No se muestra en la canción</string>
+    <string name="backing_hidden">Ocultar en la canción</string>
+    <string name="backing_toggle_hidden">Mostrar u ocultar en la canción</string>
     <string name="backing_hidden_note">Compases ocultos, suenan solo bajo las partes que se tocan sobre ellos</string>
     <string name="backing_hidden_unsung">Aún no se toca ninguna parte sobre ellos</string>
     <string name="backing_played_under">Suena bajo %1$s</string>
@@ -883,7 +883,7 @@
     <string name="style_songs_plays_in">Estilo de acompañamiento de la canción · suena en %1$s</string>
     <string name="style_plays_nowhere">Ninguna sección lo toca</string>
     <string name="backing_show_in_song">Mostrar en la canción</string>
-    <string name="backing_show_in_song_off">Desactivado, estos compases están ocultos y solo suenan bajo las partes que se tocan sobre ellos.</string>
+    <string name="backing_show_in_song_off">Oculta: solo suena bajo las partes que se tocan sobre ella.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetir</string>
@@ -913,10 +913,10 @@
         <item quantity="one">%1$d parte tiene los acordes de %2$s</item>
         <item quantity="other">%1$d partes tienen los acordes de %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Usar sus compases</string>
+    <string name="backing_sung_suggestion_action">Tocarlas sobre %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Acordes de la canción</string>
+    <string name="chart_from_chords">Cuadrícula a partir de acordes</string>
     <string name="backing_add_everywhere_suggestion">Haz compases para el acompañamiento con los acordes de la canción.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Valor de paso para %1$s</string>
@@ -1292,7 +1292,7 @@
     <string name="field_problem_unknown_instrument">Campfire no conoce este instrumento, así que esta pista queda en silencio.</string>
     <string name="field_problem_unreadable_step">Este paso no se puede leer, así que suena como un silencio.</string>
     <string name="field_problem_needs_newer_version">Este estilo necesita una versión más reciente de Campfire, así que en su lugar suena el automático.</string>
-    <string name="field_problem_bar_off_resolution">Los pasos de este compás no encajan en la rejilla del estilo: suena tal como está escrito, pero no se puede editar en la rejilla de pasos.</string>
+    <string name="field_problem_bar_off_resolution">Los pasos de este compás no encajan con los pasos por pulso, así que suena tal como está escrito, pero no se puede editar en la cuadrícula de pasos.</string>
     <string name="field_problem_meter_not_filled">Los compases de ninguna pista se ajustan a esta indicación de compás.</string>
     <string name="field_problem_unreadable_meter">Esto no es una indicación de compás, así que el estilo suena tal como está escrito para 4/4.</string>
     <string name="field_problem_unreadable_track">Esta línea no nombra ningún instrumento antes de los dos puntos, así que no suena nada de ella.</string>
@@ -1306,10 +1306,10 @@
     <string name="field_problem_grid_shape_without_cells">Una cuadrícula no puede tener 0 celdas, así que otras apps de ChordPro ignoran esta línea y su nombre. Quita la forma.</string>
     <string name="field_problem_uneven_bar">Las celdas de este compás no dividen sus tiempos por igual, a diferencia del resto de la rejilla, así que sus acordes caen fuera del tiempo.</string>
     <string name="field_problem_sung_chords_unmatched">Los acordes de esta parte no son los de los compases sobre los que se toca, así que ninguno se ilumina mientras suena.</string>
-    <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna parte se toca sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
+    <string name="field_problem_reserved_grid_label">«none» significa sin base, así que ninguna parte puede tocarse sobre una cuadrícula con ese nombre. Cámbiale el nombre.</string>
     <string name="field_problem_reserved_style_label">«none» significa sin estilo, así que ningún estilo suena nunca con ese nombre. Cámbiale el nombre.</string>
     <string name="field_problem_unknown_grid">Ninguna cuadrícula tiene este nombre, así que la base se salta esta parte.</string>
-    <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya responde a este nombre, así que bajo las partes que se tocan sobre él suena esa. Cámbiale el nombre a una de las dos.</string>
+    <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya tiene este nombre, así que las partes que se tocan sobre él usan esa. Cámbiale el nombre a una de las dos.</string>
     <string name="field_problem_unknown_style">Ningún estilo tiene este nombre, así que en su lugar suena el automático.</string>
     <string name="field_problem_shadowed_style">Un estilo de más arriba ya tiene este nombre, así que este nunca suena. Cámbiale el nombre.</string>
 
@@ -1903,15 +1903,15 @@
     <string name="backing_chart_replace">Reemplazar…</string>
     <string name="backing_chart_replace_title">Reemplazar los acordes</string>
     <string name="backing_chart_progressions">Progresiones</string>
-    <string name="backing_chart_progressions_none_for_meter">Ninguna progresión está escrita en %1$s. Cambia el compás para tomar una de estas.</string>
+    <string name="backing_chart_progressions_none_for_meter">Ninguna progresión está escrita en %1$s. Cambia el compás para usar una de estas.</string>
     <string name="backing_chart_search">Buscar acordes</string>
     <string name="backing_chart_no_search_results">Nada coincide con esta búsqueda.</string>
     <string name="backing_chart_songs_empty">Ninguna canción de la biblioteca tiene una cuadrícula de acordes.</string>
-    <string name="backing_chart_songs_none_for_meter">Ninguna canción tiene los acordes escritos en %1$s. Cambia el compás para tomar una de estas.</string>
+    <string name="backing_chart_songs_none_for_meter">Ninguna canción tiene los acordes escritos en %1$s. Cambia el compás para usar una de estas.</string>
     <string name="backing_chart_songs_none_for_meter_only">Ninguna canción tiene los acordes escritos en %1$s.</string>
     <string name="backing_chart_song_other_meter">En %1$s</string>
-    <string name="backing_chart_take">Usar</string>
-    <string name="backing_save_as_new">Guardar estilo como nuevo…</string>
+    <string name="backing_chart_take">Reemplazar</string>
+    <string name="backing_save_as_new">Guardar como estilo nuevo…</string>
     <string name="backing_save_as_song">Guardar como canción…</string>
     <string name="backing_start_over">Empezar de nuevo</string>
     <string name="backing_new_style">Estilo nuevo</string>
@@ -1934,6 +1934,7 @@
     <string name="style_extra_name">Estilo adicional</string>
     <string name="style_own_name">Mi estilo</string>
     <string name="rename_style">Renombrar estilo</string>
+    <string name="name_style">Nombra el estilo</string>
     <string name="delete_style">Eliminar estilo</string>
     <string name="delete_style_confirmation">¿Eliminar «%1$s»? Se quitará de tu biblioteca; las canciones que lo tocan conservan su propia copia.</string>
     <string name="backing_nothing_to_play">Todavía no hay nada que reproducir. Añade primero un compás con un acorde.</string>
@@ -1943,7 +1944,7 @@
     <string name="backing_songs_style_automatic">Estilo de acompañamiento de la canción · Automático</string>
     <string name="backing_songs_style_choose">Elegir</string>
     <string name="backing_songs_style_choose_label">Elegir un estilo de acompañamiento para la canción</string>
-    <string name="backing_songs_style_automatic_note">No hay ningún estilo de acompañamiento para toda la canción, así que las partes sin uno propio tocan un acompañamiento sencillo. Elige un estilo de acompañamiento para la canción o empieza uno nuevo.</string>
+    <string name="backing_songs_style_automatic_note">No hay ningún estilo de acompañamiento para toda la canción, así que las partes sin uno propio tocan el automático.</string>
     <string name="song_details_backing_play">Reproducir el acompañamiento</string>
     <string name="song_details_backing_stop">Detener el acompañamiento</string>
     <string name="song_details_backing_heard_part">Sonando: %1$s</string>
@@ -1955,6 +1956,6 @@
     <string name="style_loop_status">Solo suena «%1$s»</string>
     <string name="style_loop_end">Tocar toda la canción</string>
     <string name="shortcut_backing_save">Guardar el estilo</string>
-    <string name="shortcut_backing_save_as_new">Guardar el estilo como nuevo</string>
+    <string name="shortcut_backing_save_as_new">Guardar como estilo nuevo</string>
     <string name="backing_actions">Acciones del estilo</string>
 </resources>

@@ -789,8 +789,7 @@
     <string name="backing_tambourine">Tamboerijn</string>
     <string name="backing_click_sound">Klik aanzetten</string>
     <string name="backing_click_silence">Klik dempen</string>
-    <string name="backing_hold">aangehouden</string>
-    <string name="backing_track_locked">hier niet te bewerken</string>
+    <string name="backing_track_locked">Hier niet te bewerken</string>
     <string name="backing_style">Begeleidingsstijl</string>
     <string name="backing_style_for_part">Begeleidingsstijl voor %1$s</string>
     <string name="backing_styles">Stijlen</string>
@@ -874,7 +873,8 @@
         <item quantity="other">%1$s akkoorden wijken af</item>
     </plurals>
     <string name="backing_add_everywhere">Begeleiding toevoegen aan elke sectie</string>
-    <string name="backing_hidden">Niet getoond in het lied</string>
+    <string name="backing_hidden">Verbergen in het lied</string>
+    <string name="backing_toggle_hidden">Tonen of verbergen in het lied</string>
     <string name="backing_hidden_note">Verborgen maten, alleen te horen onder de delen die erover worden gespeeld</string>
     <string name="backing_hidden_unsung">Er wordt nog geen deel over gespeeld</string>
     <string name="backing_played_under">Gespeeld onder %1$s</string>
@@ -883,7 +883,7 @@
     <string name="style_songs_plays_in">Begeleidingsstijl van het liedje · speelt in %1$s</string>
     <string name="style_plays_nowhere">Geen deel speelt hem</string>
     <string name="backing_show_in_song">Tonen in het lied</string>
-    <string name="backing_show_in_song_off">Uit: deze maten zijn verborgen en klinken alleen onder de delen die erover worden gespeeld.</string>
+    <string name="backing_show_in_song_off">Verborgen: klinkt alleen onder de delen die erover worden gespeeld.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Herhalen</string>
@@ -913,10 +913,10 @@
         <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
         <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Zijn maten gebruiken</string>
+    <string name="backing_sung_suggestion_action">Speel ze over %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
-    <string name="chart_from_chords">Akkoorden uit het lied</string>
+    <string name="chart_from_chords">Raster uit akkoorden</string>
     <string name="backing_add_everywhere_suggestion">Maak maten voor de begeleiding van de akkoorden van het lied.</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_strip">Stapwaarde voor %1$s</string>
@@ -1292,7 +1292,7 @@
     <string name="field_problem_unknown_instrument">Campfire kent dit instrument niet, dus dit spoor blijft stil.</string>
     <string name="field_problem_unreadable_step">Deze stap is niet te lezen en klinkt daarom als een rust.</string>
     <string name="field_problem_needs_newer_version">Deze stijl heeft een nieuwere versie van Campfire nodig, dus in plaats daarvan speelt de automatische.</string>
-    <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet in het raster van de stijl: hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
+    <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet bij de stappen per tel, dus hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
     <string name="field_problem_meter_not_filled">De maten van geen enkel spoor passen bij deze maatsoort.</string>
     <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus de stijl klinkt zoals hij voor 4/4 geschreven is.</string>
     <string name="field_problem_unreadable_track">Deze regel noemt geen instrument vóór een dubbele punt, dus er klinkt niets van.</string>
@@ -1306,10 +1306,10 @@
     <string name="field_problem_grid_shape_without_cells">Een raster kan geen 0 vakken hebben, dus andere ChordPro-apps negeren deze regel en de naam ervan. Verwijder de vorm.</string>
     <string name="field_problem_uneven_bar">De cellen van deze maat verdelen de tellen niet gelijkmatig, anders dan de rest van het raster, dus de akkoorden vallen naast de tel.</string>
     <string name="field_problem_sung_chords_unmatched">De akkoorden van dit deel zijn niet die van de maten waarover het gespeeld wordt, dus geen ervan licht op terwijl het speelt.</string>
-    <string name="field_problem_reserved_grid_label">“none” betekent geen begeleiding, dus geen enkel deel wordt gespeeld over een raster met die naam. Geef het een andere naam.</string>
+    <string name="field_problem_reserved_grid_label">“none” betekent geen begeleiding, dus geen enkel deel kan worden gespeeld over een raster met die naam. Geef het een andere naam.</string>
     <string name="field_problem_reserved_style_label">“none” betekent geen stijl, dus er speelt nooit een stijl met die naam. Geef hem een andere naam.</string>
     <string name="field_problem_unknown_grid">Geen enkel raster heeft deze naam, dus de begeleiding slaat dit deel over.</string>
-    <string name="field_problem_shadowed_grid">Een raster hierboven luistert al naar deze naam, dus onder delen die erover gespeeld worden klinkt dat raster. Geef een van beide een andere naam.</string>
+    <string name="field_problem_shadowed_grid">Een raster hierboven heeft al deze naam, dus delen die erover gespeeld worden krijgen dat raster. Geef een van beide een andere naam.</string>
     <string name="field_problem_unknown_style">Geen enkele stijl heeft deze naam, dus in plaats daarvan speelt de automatische.</string>
     <string name="field_problem_shadowed_style">Een stijl hierboven heeft deze naam al, dus deze stijl speelt nooit. Geef hem een andere naam.</string>
 
@@ -1903,15 +1903,15 @@
     <string name="backing_chart_replace">Vervangen…</string>
     <string name="backing_chart_replace_title">Akkoorden vervangen</string>
     <string name="backing_chart_progressions">Progressies</string>
-    <string name="backing_chart_progressions_none_for_meter">Geen progressie is in %1$s geschreven. Wijzig de maatsoort om er een van te nemen.</string>
+    <string name="backing_chart_progressions_none_for_meter">Geen progressie is in %1$s geschreven. Wijzig de maatsoort om er een van te gebruiken.</string>
     <string name="backing_chart_search">Akkoorden zoeken</string>
     <string name="backing_chart_no_search_results">Niets past bij deze zoekopdracht.</string>
     <string name="backing_chart_songs_empty">Geen liedje in de bibliotheek heeft een akkoordenschema.</string>
-    <string name="backing_chart_songs_none_for_meter">Geen akkoorden van een liedje zijn in %1$s geschreven. Wijzig de maatsoort om er een van te nemen.</string>
+    <string name="backing_chart_songs_none_for_meter">Geen akkoorden van een liedje zijn in %1$s geschreven. Wijzig de maatsoort om er een van te gebruiken.</string>
     <string name="backing_chart_songs_none_for_meter_only">Geen akkoorden van een liedje zijn in %1$s geschreven.</string>
     <string name="backing_chart_song_other_meter">In %1$s</string>
-    <string name="backing_chart_take">Overnemen</string>
-    <string name="backing_save_as_new">Stijl opslaan als nieuw…</string>
+    <string name="backing_chart_take">Vervangen</string>
+    <string name="backing_save_as_new">Opslaan als nieuwe stijl…</string>
     <string name="backing_save_as_song">Opslaan als liedje…</string>
     <string name="backing_start_over">Opnieuw beginnen</string>
     <string name="backing_new_style">Nieuwe stijl</string>
@@ -1934,6 +1934,7 @@
     <string name="style_extra_name">Extra stijl</string>
     <string name="style_own_name">Mijn stijl</string>
     <string name="rename_style">Stijl hernoemen</string>
+    <string name="name_style">Geef de stijl een naam</string>
     <string name="delete_style">Stijl verwijderen</string>
     <string name="delete_style_confirmation">‘%1$s’ verwijderen? Hij wordt uit je bibliotheek verwijderd; nummers die hem spelen houden hun eigen kopie.</string>
     <string name="backing_nothing_to_play">Nog niets om af te spelen. Voeg eerst een maat met een akkoord toe.</string>
@@ -1943,7 +1944,7 @@
     <string name="backing_songs_style_automatic">Begeleidingsstijl van het liedje · Automatisch</string>
     <string name="backing_songs_style_choose">Kiezen</string>
     <string name="backing_songs_style_choose_label">Begeleidingsstijl voor het liedje kiezen</string>
-    <string name="backing_songs_style_automatic_note">Er is geen begeleidingsstijl ingesteld voor het hele liedje, dus delen zonder eigen stijl spelen een eenvoudige begeleiding. Kies een begeleidingsstijl voor het liedje of begin een nieuwe.</string>
+    <string name="backing_songs_style_automatic_note">Er is geen begeleidingsstijl ingesteld voor het hele liedje, dus delen zonder eigen stijl spelen de automatische.</string>
     <string name="song_details_backing_play">Begeleiding afspelen</string>
     <string name="song_details_backing_stop">Begeleiding stoppen</string>
     <string name="song_details_backing_heard_part">Speelt: %1$s</string>
@@ -1955,6 +1956,6 @@
     <string name="style_loop_status">Alleen ‘%1$s’ speelt</string>
     <string name="style_loop_end">Het hele liedje spelen</string>
     <string name="shortcut_backing_save">De stijl opslaan</string>
-    <string name="shortcut_backing_save_as_new">De stijl opslaan als nieuw</string>
+    <string name="shortcut_backing_save_as_new">Opslaan als nieuwe stijl</string>
     <string name="backing_actions">Stijlacties</string>
 </resources>
