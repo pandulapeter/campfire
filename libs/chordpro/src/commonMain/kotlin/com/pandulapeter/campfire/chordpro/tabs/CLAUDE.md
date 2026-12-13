@@ -47,5 +47,7 @@
   run's line and columns each was cut from (`TabRowLine.columnOf`).
 - **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, of a selector group only the one
   `select` shows the reader, read only when a `TabPlayer` is given; every caller whose plays are matched to another's
-  passes the same one (all pass none until the backing plays tabs). Its bars are its chords, `GridPlayedBar.isTab`, which
-  the backing never shortens; a play's environment counts its own kind, so a play is named by kind and number.
+  passes the same one (song details and the song editor the reader's, every writer and the chord lane's edits none). Its
+  bars are its chords, `GridPlayedBar.isTab`, which the backing never shortens; a play's environment counts its own kind, so a play is named by
+  kind and number. A section whose `{x_campfire_over}` names no grid is sung over a tab of that label (`grid/`'s rule):
+  its notes under the lyrics, its chords lit over them. `UNTUNED_TAB_READER` reads a tab's bars and chords with no notes.

@@ -67,7 +67,9 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   `SungOver`, no ordinal) in a section holding a grid line. Ordinals count the directives that took effect, in file
   order. `label` (or a bare value) names; `times` is 1 to 16, null (automatic) where absent or unreadable. A name is a
   grid's label, else for an unlabelled one its section's label, else its kind (`intro`); first match, any case, trimmed;
-  none plays nothing.
+  else, by a directive only (never a label alone), a tab's label (`GridFinder.tabsNamed`, of a group the reader's,
+  `LyricSection.tab`, `tabNamesOf`; `times` rounds of its heard bars, its named chords matched as a grid's, its style
+  the section's, else its own, else none; only for a `TabPlayer`); none plays nothing.
 - **`none` is reserved** (`SungOverDirectives.isReserved`: any case, spaces, `-`, and `_` ignored). A directive naming
   it (`Value.isNone`) is readable, so it counts as the section's and blocks the binding by label below, but gives no
   `SungOver` and no ordinal. No grid is found (`gridNamesOf`, `matches`) or bound by that name, though one labelled so

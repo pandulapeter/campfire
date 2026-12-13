@@ -187,7 +187,8 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   and the grids' sheets, a grid's Move moving the part holding it), its lyric sections' backing `SungSectionBacking`
   (its times; its style is the head's chip's); its Add backing moves the open sheet one part on, past a grid it wrote
   (`LaneEdits.backingAdded`, `AddedBacking.kt`, the head's chip's write too). The song follows the backing as song
-  details does, through a `LocalGridBacking` read off the draft (`visualGridBackingOf`, `ui/visual`'s rules).
+  details does, through a `LocalGridBacking` read off the draft (`visualGridBackingOf`, `ui/visual`'s rules), its tabs
+  read for the session's reader (`BackingSession.tabs`) as the lane's; a tab looping alone lights only itself.
 - **A section's meter is its own** (`BackingDraftReading.timeSignatureOf`): its style picker and a sung section's (its
   grid's meter) offer that meter's styles; the style pill's picker and New style take the edited style's meter; the
   meter pill is the song's, refitting only the styles of the song's meter. A section's new meter takes away a style it

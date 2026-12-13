@@ -104,9 +104,10 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
   a grid's chips (`GridBackingControls`) where one of its bars sounds; its chip plays the song from it where its file
   plays it at its place, else loops it alone (`SongBackingPlayback.playTab`). The bar heard is lit from bar line to bar
   line, and the frets of the moment heard drawn in the chord colour (`TabMomentLight`, the moment worked out from the
-  beat and the tempo, `TabHeard.momentAt`), found in the drawn rows by reading the drawn run as the playback reads the
+  beat and the tempo, `TabHeard.momentAt`, never one past the beat heard, which waits for the next beat), found in the drawn rows by reading the drawn run as the playback reads the
   written one (`TabDrawnBars`, `TabRunLight`; `tabRunPlacesOf` counts a tab's systems over its runs); a moment the move
   to the reader's strings dropped is not lit. Followed as one more play (`BackingHeardLine.Tab`, `SongRows.tabSystems`).
+  A section sung over a tab lights its own chords, as over a grid, and never the tab (`tabHeardOf`).
 - **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the PDF), and a section of
   nothing else goes with its heading; the backing reads it from the song as built.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is

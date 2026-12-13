@@ -54,13 +54,16 @@ Names a style to play: a style of the file's own by its name, or a built-in by i
   them, or among its lines: while an over line heads the next section, a style line read before that section opens is
   that section's too. One after an over line that heads no section names nothing.
   The section plays it instead of the song's style (a grid's), or of its grid's (a lyric section's).
+- **A tab's**, inside its `{start_of_tab}` … `{end_of_tab}`, on any line of it: the band plays it under the tab, the
+  chords named over its staff, and plays nothing there without one (never the song's style, which would double its
+  notes). A section sung over the tab plays it too, unless it names its own.
 - **The song's** anywhere else: in the header, or between sections. A section with no style line plays the song's
   style.
 
 The first line naming something counts, for the song and for each section; a line naming nothing is passed over. A
 style line is never drawn and never cuts a section, and it is no bar of a grid. A lyric section's style line is no
 directive for binding by label: a section writing only a style line is still sung over the hidden grid its label
-names. A line inside an environment Campfire plays nothing of (`{start_of_abc}`, `{start_of_tab}`) is a later version's:
+names. A line inside an environment Campfire plays nothing of (`{start_of_abc}`, `{start_of_ly}`) is a later version's:
 it names that style as in use (see "Where custom data goes"). There is no `{meta: …}` form.
 
 ### `{x_campfire_start_of_style: <attributes>}` … `{x_campfire_end_of_style}`
@@ -201,6 +204,19 @@ chorus}`. Only a hidden grid binds so, never a shown one, which would play twice
 A section writing an `{x_campfire_over}`, even one naming nothing or `none`, is never bound by a label; a hidden grid labelled
 `none` binds nothing.
 
+### `{x_campfire_tab: <attributes>}`
+
+Inside a tab's block, on any line of it; one outside a tab, or in a tab holding no line, says nothing.
+
+| Attribute | Value | Default |
+|---|---|---|
+| `play` | `true` plays the tab at its place in the song, after what is written before it, its notes as written on its own instrument and in its own tuning; any other value, or none, leaves it a demonstration, played only alone. | not played |
+
+A tab is heard bar by bar: a bar whose columns do not say when its notes fall plays no note, keeping its length and
+the chords named over it. Of tabs written for several instruments one after the other (`{start_of_tab-bass}`), only
+the one shown to the reader plays. A writer writes `play` only as `true`, and takes the line out rather than write
+another value.
+
 ### `{x_campfire_over: <attributes>}`
 
 Inside a lyric section (or heading the paragraph after it), names what the section is sung over, so the backing plays
@@ -215,6 +231,11 @@ A value that is not attributes is the label: `{x_campfire_over: Intro}`, which i
 a plain label. A value of attributes holding no `label` names nothing. A section's first readable one counts, and one in
 a section holding grid lines is passed over. The style the section plays is its own `{x_campfire_style}` line, which
 writers write directly after this one.
+
+**A tab** is sung over where no grid has the label and a tab's own label is it (`{start_of_tab: Riff}`): the section
+plays the tab's notes under its lyrics, `times` times through its bars (automatic: as many as the chords named over its
+staff take, matched as a grid's changes), in the section's style, else the tab's own, else none. A label alone binds
+only a hidden grid, never a tab, and a tab labelled `none` is never sung over.
 
 **`none`** as the label (any case, trimmed: `{x_campfire_over: none}`, `label="none"`) sings the section over nothing: it
 plays nothing at the section's place, and, being a directive, keeps a hidden grid's label from binding it. So no grid is

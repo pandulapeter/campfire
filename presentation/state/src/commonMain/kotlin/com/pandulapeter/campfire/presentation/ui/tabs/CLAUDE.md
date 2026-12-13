@@ -25,3 +25,5 @@ Tabs follow the instrument; how a tab is moved, and which staffs get a notice, i
 - Sheet music's tab staves follow the same player (`abcTablature`): its strings and the capo the frets are counted
   from (`tabCapoFor`), names in the reader's notation. How abc2svg
   is made to fret them is `libs/abc/implementation/CLAUDE.md`'s.
+- **Heard as written**: a tab plays on its own instrument in its own tuning, whatever the reader's (`chordpro/tabs`,
+  `ui/backing`); only what is drawn follows the instrument, so the light is found through the move (`ui/songView`).

@@ -42,18 +42,17 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`BackingLoop.songBars`, `songBarOf`, tested), which a page of the whole song lights. The song editor's Visual pane
   limits its own session only on request (`BackingSession.loopEdited`, `isEditedLooped`, tested: never written, ended by
   Remove), the loop following the style edited.
-- **A tab its file plays** (`BackingSource.tabs`, the page's `TabReading.player`; null plays none) is a play like a
-  grid's, its meter and tempo a span (`BackingLoopSpan.isTab`, `SongHeardBar.isTab`: a tab's environment counts apart
-  from the grids', so every key names the kind and `isGridAtPlace` is what lights a grid). Its notes are one track after
-  the styles' (`arrangeTabs`, `BackingLoop.tabTrack`, the mixer's Tabs row): each at its moment, ringing to the next
-  note on its string or the bar's end, legato softer, swung with the style under it, on its system's instrument
-  (`tabVoiceOf`). The band plays the chords named over its staff in its own style where that fits, else none
-  (`StyleResolver.none`), never the song's. `songBackingPlaysOf` reads the tabs from the parsed file, as the loop does,
-  not from the page's song, whose tabs are moved to the reader's strings: the two must be handed the same reader. A tab
-  alone loops (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`, `.tab`; its bars `SongGridBacking.heardOfTab`).
-  The song editor hears them for its own reader (`BackingSession.tabs`, handed to its loop, lane, text playhead, and
-  style sheet alike; `BackingSession.playTab`, `BackingLoop.onlyTab` lighting nothing of the song). Breadcrumbs: a tab started, alone or in the song, with its readable
-  and unreadable bar counts, never its content.
+- **A tab its file plays** (`BackingSource.tabs`, the page's `TabReading.player`; null plays none), or a section sung
+  over, is a play like a grid's, its meter and tempo a span (`BackingLoopSpan.isTab`, `SongHeardBar.isTab`: a tab's
+  environment counts apart from the grids', so every key names the kind; `isGridAtPlace` lights a grid). Its notes are
+  one track after the styles' (`arrangeTabs`, round its bars when sung over, `BackingLoop.tabTrack`, the mixer's Tabs
+  row): each at its moment, ringing to the next note on its string or the bar's end, legato softer, swung with the
+  style under it, on its system's instrument (`tabVoiceOf`). The band plays its named chords in its own style where
+  that fits, else none (`StyleResolver.none`), never the song's. `songBackingPlaysOf` reads the tabs from the parsed
+  file, as the loop does, never the page's moved ones: both are handed the same reader, the song editor's too
+  (`BackingSession.tabs`, for its loop, lane, text playhead, and style sheet). A tab alone loops
+  (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`, `BackingSession.playTab`; its bars `heardOfTab`), lighting
+  nothing of the song. Breadcrumbs: a tab started, alone or in the song, with its readable and unreadable bar counts.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
   `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing
