@@ -224,6 +224,38 @@ internal class EditorVisualStylePanelTest {
         onNode(last).performScrollTo().assertIsDisplayed()
     }
 
+    @Test
+    fun `on a phone a style sheet opened from the page’s head starts a new style of the song from scratch`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.PHONE,
+        platform = ImpersonatedPlatform.ANDROID,
+    ) {
+        openVisualPane()
+        val pill = hasText(BASS_STYLE) and hasClickLabel(string(Res.string.edit_style))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pill).fetchSemanticsNodes().isNotEmpty() }
+        tap(pill)
+        // The song plays the automatic style, so the sheet's row of its styles ends in New style.
+        val newStyle = hasContentDescription(string(Res.string.backing_new_style)) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(newStyle).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasScrollToNodeAction() and hasAnyDescendant(newStyle) and hasAnyAncestor(isDialog())).performScrollToNode(newStyle)
+        tap(newStyle)
+        val fromScratch = hasText(string(Res.string.style_from_scratch)) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(fromScratch).fetchSemanticsNodes().isNotEmpty() }
+        tap(fromScratch)
+        val done = hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
+        tap(done)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            val lines = fieldText().lines()
+            lines.count { it.startsWith("{x_campfire_start_of_style") } == 2 &&
+                lines.count { it.startsWith("{x_campfire_style:") && it != "{x_campfire_style: $BASS_STYLE}" } == 1
+        }
+    }
+
     private fun AppTestScope.openVisualPane() {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
