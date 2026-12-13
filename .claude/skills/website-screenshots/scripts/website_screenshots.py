@@ -12,6 +12,9 @@ every `<name>.png` of the render's Website folder as `assets/screenshots/<name>.
 draws that device at (SIZES, which the pages' width and height attributes and the stylesheet's aspect ratios repeat),
 and, when one is given, the link preview the screenshot tool composed as `assets/og-image.jpg`, at the size of the one it
 replaces.
+The one render that is not a screenshot of a device, `page-export.png`, is the Share song screen in the dark theme,
+of which the site shows the PDF's page alone, in a Share song screen it draws itself: the page is cut out of it, without
+its border, and saved PAGE_WIDTH wide as `page-export.webp`.
 The renders of the app's other languages, in a folder per language (`hu/<name>.png`), go to the same folder under
 `assets/screenshots` (`hu/<name>.webp`), where the site's pages in that language find them; one that comes out the
 same as the English one (nothing in it is translated) is left out, and an earlier copy of it removed, so those pages
@@ -35,6 +38,11 @@ SIBLINGS = ("CampfireWebsite", "campfire-website")
 # pixels across, so 1200 device pixels on a 2x screen, and a phone 170, so 340. Each is saved at about that, in its own
 # proportions, which keeps the text sharp at the fewest bytes.
 SIZES = {"phone": (450, 978), "tablet": (1200, 900), "laptop": (1200, 753)}
+# The page of the PDF export, which the site's own Share song screen shows about 530 CSS pixels wide at its largest.
+PAGE = "page"
+PAGE_WIDTH = 800
+# The page's border, a device pixel or two wide, and the pixel it is blended into the page by, left out of the cut.
+PAGE_BORDER = 4
 OG_SIZE = (1200, 630)
 QUALITY = 86
 
@@ -54,6 +62,31 @@ def website_assets(website):
 
 def scaled(path, size):
     return Image.open(path).convert("RGB").resize(size, Image.Resampling.LANCZOS)
+
+
+def mostly_white(image, vertical):
+    """From the first to past the last of the image's columns (or rows, if vertical) that are white for more than half their length."""
+    white = image.convert("L").point(lambda value: 255 if value >= 250 else 0)
+    means = white.resize((1, image.height) if vertical else (image.width, 1), Image.Resampling.BOX).tobytes()
+    found = [index for index, mean in enumerate(means) if mean > 127]
+    return (found[0], found[-1] + 1) if found else (0, 0)
+
+
+def page(path):
+    """The PDF's page in a dark render of the Share song screen, where it is the one white sheet, scaled to PAGE_WIDTH."""
+    image = Image.open(path).convert("RGB")
+    left, right = mostly_white(image, vertical=False)
+    top, bottom = mostly_white(image.crop((left, 0, right, image.height)), vertical=True)
+    if right - left < image.width / 4 or bottom - top < image.height / 4:
+        sys.exit(f"{path} shows no page to cut out: it has to be the Share song screen's PDF preview in the dark theme.")
+    sheet = image.crop((left + PAGE_BORDER, top + PAGE_BORDER, right - PAGE_BORDER, bottom - PAGE_BORDER))
+    return sheet.resize((PAGE_WIDTH, round(PAGE_WIDTH * sheet.height / sheet.width)), Image.Resampling.LANCZOS)
+
+
+def sized(path):
+    """A render as the site shows it: the page cut out of the export's, any other scaled to its device's size."""
+    kind = path.stem.split("-")[0]
+    return page(path) if kind == PAGE else scaled(path, SIZES[kind])
 
 
 def same(image, english):
@@ -76,9 +109,8 @@ def write(image, output, english, **options):
 def copy_screenshots(renders, screenshots, english_renders=None):
     """Every render in the folder renders as a screenshot in screenshots, compared with the English renders if given."""
     for source in sorted(renders.glob("*.png")):
-        size = SIZES[source.stem.split("-")[0]]
-        english = scaled(english_renders / source.name, size) if english_renders and (english_renders / source.name).exists() else None
-        write(scaled(source, size), screenshots / f"{source.stem}.webp", english, quality=QUALITY)
+        english = sized(english_renders / source.name) if english_renders and (english_renders / source.name).exists() else None
+        write(sized(source), screenshots / f"{source.stem}.webp", english, quality=QUALITY)
 
 
 def main():

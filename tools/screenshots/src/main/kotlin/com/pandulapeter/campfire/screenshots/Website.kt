@@ -18,13 +18,17 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * The screenshots of campfire-songbook.com (`assets/screenshots` in the website's repository): the three devices of
- * its hero and the PDF export its tour shows, everything else on the home page being drawn by the page itself, and
- * the Backing screen its guide to backing tracks shows (the guide's other screenshot is the hero's song). Each is in
- * the light and the dark theme the page switches between, named as the page names them, and in every language of the
- * app: English at the top of the folder, the others in a folder named after the language (`hu/phone-songs-dark`), as
- * the website keeps them for its pages in that language. The library's songs are the same in all of them; only the
- * app around them is translated. They are written at the device's own size, and scaled down to the page's sizes as
- * they are copied there (the website-screenshots skill's `website_screenshots.py`).
+ * its hero and the page of the PDF export its tour shows, everything else on the home page being drawn by the page
+ * itself, and the Backing screen its guide to backing tracks shows (the guide's other screenshot is the hero's song).
+ * Each is in the light and the dark theme the page switches between, named as the page names them, and in every
+ * language of the app: English at the top of the folder, the others in a folder named after the language
+ * (`hu/phone-songs-dark`), as the website keeps them for its pages in that language. The library's songs are the same
+ * in all of them; only the app around them is translated. They are written at the device's own size, and scaled down
+ * to the page's sizes as they are copied there (the website-screenshots skill's `website_screenshots.py`).
+ *
+ * The export is the one exception, [PDF_PAGE]: the tour draws the Share song screen itself, in its own colors, around
+ * a picture of the page alone, which is white in either theme. So it is taken once, in the dark theme, where the page
+ * is the only white thing in the preview, and the script cuts the page out of it.
  */
 internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
     listOf(
@@ -47,20 +51,15 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
         // Amazing Grace, its first page: chords over the lyrics, its tune as staff notation, and a picking pattern's arpeggios
         // as a tab.
         Triple("tablet-song", Device.IPAD, song("tablet-song", AMAZING_GRACE, fontScale = AMAZING_GRACE_FONT_SCALE)),
-        // Amazing Grace, the song the page's tour follows, exported as a two-column A4 PDF, every option ticked.
+        // Amazing Grace, the song the page's tour follows, exported as a two-column A4 PDF, every option ticked: the
+        // tour's own Share song screen shows this page in its preview.
         Triple(
-            "tablet-export",
+            PDF_PAGE,
             Device.IPAD,
             Shot(
-                id = "tablet-export",
+                id = PDF_PAGE,
                 uiMode = UserPreferences.UiMode.DARK,
-                // In red, the accent of the website tour's chapter that shows it, so that the page around it is in its colors.
-                preferences = {
-                    mapOf(
-                        "printSettings" to printSettings(isLandscape = false),
-                        "themeColor" to JsonPrimitive(UserPreferences.ThemeColor.RED.id),
-                    )
-                },
+                preferences = { mapOf("printSettings" to printSettings(isLandscape = false)) },
                 drive = { viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE))) },
             ),
         ),
@@ -85,8 +84,12 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
     ).flatMap { (name, device, shot) ->
         AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMap { language ->
             val folder = if (language == AppLanguage.ENGLISH) "" else "${language.id}/"
-            listOf(UserPreferences.UiMode.LIGHT, UserPreferences.UiMode.DARK).map { uiMode ->
-                Triple("$folder$name-${uiMode.id}", device, shot.inTheme(uiMode, language))
+            if (name == PDF_PAGE) {
+                listOf(Triple("$folder$name", device, shot.inTheme(UserPreferences.UiMode.DARK, language)))
+            } else {
+                listOf(UserPreferences.UiMode.LIGHT, UserPreferences.UiMode.DARK).map { uiMode ->
+                    Triple("$folder$name-${uiMode.id}", device, shot.inTheme(uiMode, language))
+                }
             }
         }
     }
@@ -100,6 +103,12 @@ private val setlists = Shot(
     preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
     drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
 )
+
+/**
+ * The render the website's page of the PDF export is cut out of, by the name the script knows it by: the Share song
+ * screen on the iPad, of which only the preview's first page is kept.
+ */
+private const val PDF_PAGE = "page-export"
 
 /** The built-in style the Backing screen opens with, whose name its style picker is opened by. */
 private const val BACKING_OPENING_STYLE = "Boom-chuck"
