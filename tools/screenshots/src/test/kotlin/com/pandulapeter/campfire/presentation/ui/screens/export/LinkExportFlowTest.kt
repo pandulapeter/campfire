@@ -15,6 +15,13 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
+import com.pandulapeter.campfire.data.model.share.CreateShareResult
+import com.pandulapeter.campfire.data.model.share.Share
+import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.ShareState
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
@@ -32,14 +39,20 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_network
+import com.pandulapeter.campfire.presentation.resources.share_copy
+import com.pandulapeter.campfire.presentation.resources.share_create
 import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
+import com.pandulapeter.campfire.presentation.resources.share_try_again
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
  * The export screen's Link without an account: its Connect waits for the consent page, and Cancel gives up on it; a build
- * offering both services offers each in the preview instead, and again under why a connection failed.
+ * offering both services offers each in the preview instead, and again under why a connection failed. With an account,
+ * Create link that fails offers Try again, which makes the link and offers to copy it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class LinkExportFlowTest {
@@ -93,6 +106,65 @@ internal class LinkExportFlowTest {
         }
     }
 
+    @Test
+    fun `a link that fails to be made is tried again and then offered to copy`() {
+        val repository = OnceFailingSharedLinksRepository()
+        runAppTest(extraFakes = listOf(module { single<SharedLinksRepository> { repository } })) {
+            openSong()
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+
+            val create = hasContentDescription(string(Res.string.share_create)) and hasClickAction()
+            waitUntilShown(create)
+            tap(create)
+            val tryAgain = hasContentDescription(string(Res.string.share_try_again)) and hasClickAction()
+            waitUntilShown(tryAgain)
+            tap(tryAgain)
+            waitUntilShown(hasContentDescription(string(Res.string.share_copy)) and hasClickAction())
+        }
+    }
+
     private fun AppTestScope.waitUntilShown(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = 10_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+}
+
+/** The account's shared links, kept in memory: the first link asked for fails as a dropped connection would, the next is made. */
+private class OnceFailingSharedLinksRepository : SharedLinksRepository {
+
+    override val shares = MutableStateFlow(emptyList<Share>())
+
+    override val hasPendingStops = flowOf(false)
+
+    private var isFailing = true
+
+    override suspend fun refresh(): SharingFailure? = null
+
+    override suspend fun share(kind: SharedLinkKind, fileName: String, title: String): CreateShareResult {
+        if (isFailing) {
+            isFailing = false
+            return CreateShareResult.Failed(SharingFailure.NETWORK)
+        }
+        val link = checkNotNull(
+            ShareLinks.create(
+                provider = SyncProviderId.DROPBOX,
+                kind = kind,
+                shareId = "k3jq7abcdz2m5x6y",
+                parts = listOf("abc123def456ghi789jkl", "a1b2c3d4e5f6g7h8i9j0k1l2m"),
+                title = title,
+            ),
+        )
+        val share = Share(shareId = link.shareId, kind = kind, fileName = fileName, title = title, link = link, sharedAt = null, state = ShareState.OK)
+        shares.value += share
+        return CreateShareResult.Shared(share)
+    }
+
+    override suspend fun stopSharing(shareId: String): SharingFailure? = null
+
+    override suspend fun followRename(kind: SharedLinkKind, fileName: String, newFileName: String) = Unit
+
+    override suspend fun stopSharingDeleted(kind: SharedLinkKind, fileName: String) = Unit
+
+    override suspend fun stopSharingEverything() = Unit
+
+    override suspend fun stopSharingEverythingNow(): SharingFailure? = null
 }
