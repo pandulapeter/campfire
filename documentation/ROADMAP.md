@@ -17,7 +17,6 @@ What's planned for Campfire, grouped by area.
   reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
   and lyrics, directives, comments, tabs, and pictures).
 - [Page break on time change](https://github.com/pandulapeter/campfire/issues/26)
-- [Conditional directives](https://github.com/pandulapeter/campfire/issues/25)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 - The iOS overscroll effect causes  items to disappear
 - The iOS overscroll effect looks weird with the sticky headers
