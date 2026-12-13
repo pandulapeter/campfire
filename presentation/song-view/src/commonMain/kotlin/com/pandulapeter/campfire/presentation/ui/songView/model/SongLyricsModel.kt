@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
@@ -156,6 +157,7 @@ class SongLyricsModel(
  * @param imageSizes What each picture the song names was read as, see [RenderSection.Image].
  * @param backingText The file [song] was read from, where the page plays its backing: what the backing plays of it is
  * worked out here too ([SongLyricsModel.backingPlays]), matching its sung sections to their bars being a pass of its own.
+ * @param backingTabs The reader its tabs are read for there (`TabReading.player`), as the backing's loop reads them.
  */
 fun prepareSongLyrics(
     song: ChordProSong,
@@ -178,6 +180,7 @@ fun prepareSongLyrics(
     isCapoShown: Boolean = true,
     imageSizes: Map<String, SongImageSize> = emptyMap(),
     backingText: String? = null,
+    backingTabs: TabPlayer? = null,
 ): SongLyricsModel {
     val collected = if (shouldShowChords && chordTuning != null) {
         songChordsOf(standardSong, notation, chordTuning, searchesShapes = searchesShapes, capo = shapeCapo, inferredKey = inferredKey)
@@ -223,7 +226,7 @@ fun prepareSongLyrics(
         capoNaming = CapoNaming(shapesKey = shapesKey, isCapoShown = isCapoShown),
         // The budget only ever cuts the song's end off, so the sections left are still counted as the ranges are.
         joinedTimings = if (showsTiming) emptyList() else joinedTimingsOf(song.blocks, sectionBlocks).filter { it.section < sections.size },
-        backingPlays = backingText?.let { songBackingPlaysOf(song, it) },
+        backingPlays = backingText?.let { songBackingPlaysOf(song, it, backingTabs) },
     )
 }
 

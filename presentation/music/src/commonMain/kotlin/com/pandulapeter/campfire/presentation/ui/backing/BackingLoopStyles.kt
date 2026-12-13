@@ -31,6 +31,9 @@ data class BackingLoopStyle(
  * The heard bars of one play of a [BackingLoop]: the grid [environment] (as `PlayableGrid.environment` numbers it), at its
  * own place or, where [sung] is not null, at the place of the lyric section whose directive has that ordinal (`SongPlay`),
  * from the loop's bar [firstBar], [bars] of them, played in the loop's style at [styleIndex] ([BackingLoop.styles]).
+ *
+ * @param isTab Whether [environment] is a tab's (`PlayableTab.environment`, counted apart from the grids, so tab 0 and
+ *   grid 0 are two plays): the loop's bar `firstBar + k` then plays the tab's heard bar `k` (`PlayableTab.bars`).
  */
 data class BackingLoopSpan(
     val environment: Int,
@@ -38,6 +41,7 @@ data class BackingLoopSpan(
     val bars: Int,
     val styleIndex: Int,
     val sung: Int? = null,
+    val isTab: Boolean = false,
 )
 
 /** A style a name resolved to, and what the breadcrumbs and the mix call it. */
@@ -60,12 +64,8 @@ internal class StyleResolver(
      */
     suspend fun resolve(name: String?, timeSignature: TimeSignature): ResolvedStyle? {
         val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (ChordProBacking.isReservedName(trimmed)) {
-            // `none` names no style: silence in the play's meter, never a style of the file or a built-in. Custom, as it is
-            // what the text names; with no track nothing is mixed or lit.
-            val silence = BackingStyle(name = trimmed, tracks = emptyList(), beats = timeSignature.beats, unit = timeSignature.unit)
-            return ResolvedStyle(name = trimmed, style = silence, kind = BackingStyleKind.CUSTOM)
-        }
+        // `none` names no style: silence in the play's meter, never a style of the file or a built-in.
+        if (ChordProBacking.isReservedName(trimmed)) return silenceNamed(trimmed, timeSignature)
         val found = if (trimmed in resolved) {
             resolved[trimmed]
         } else {
@@ -79,4 +79,17 @@ internal class StyleResolver(
         }
         return found?.takeIf { it.style.fits(timeSignature) }
     }
+
+    /** No band at all in [timeSignature]'s meter: what a tab naming no style, or none that fits, is heard over. */
+    fun none(timeSignature: TimeSignature) = silenceNamed(NONE, timeSignature)
+
+    /** A style of no track named [name]: custom, as it is what the text names; with no track nothing is mixed or lit. */
+    private fun silenceNamed(name: String, timeSignature: TimeSignature) = ResolvedStyle(
+        name = name,
+        style = BackingStyle(name = name, tracks = emptyList(), beats = timeSignature.beats, unit = timeSignature.unit),
+        kind = BackingStyleKind.CUSTOM,
+    )
 }
+
+/** The name `ChordProBacking.isReservedName` keeps for no style, so no style of a text is ever named so. */
+private const val NONE = "none"

@@ -54,7 +54,7 @@ class SongBackingPlaybackTest {
     @Test
     fun `a section played from silence starts the song’s backing at its first bar`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
-        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         assertEquals("song.cho", songBacking.song.value)
         assertEquals(2, metronome.starts.single().accompaniment?.startBar)
         assertEquals(chorus, songBacking.pending.value)
@@ -63,8 +63,8 @@ class SongBackingPlaybackTest {
     @Test
     fun `a section played while the song plays moves it there at the next bar line`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
-        songBacking.play("song.cho", text, playback, SongBackingSection(environments = listOf(0), firstBar = 0))
-        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.play("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         val (moved, fromNextBar) = metronome.updates.last()
         assertTrue(fromNextBar)
         assertEquals(2, moved.accompaniment?.startBar)
@@ -74,7 +74,7 @@ class SongBackingPlaybackTest {
     @Test
     fun `the section pressed is pending until its first bar is heard`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
-        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         metronome.beats.emit(beat(bar = null))
         assertEquals(chorus, songBacking.pending.value)
         metronome.beats.emit(beat(bar = 2))
@@ -84,7 +84,7 @@ class SongBackingPlaybackTest {
     @Test
     fun `stopping lets go of the song and the section pressed`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
-        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         songBacking.stop("other.cho")
         assertEquals("song.cho", songBacking.song.value)
         songBacking.stop("song.cho")
@@ -97,7 +97,7 @@ class SongBackingPlaybackTest {
     fun `a sung section plays from its first bar and is pending until it is heard`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         val sung = SongBackingSection(environments = emptyList(), firstBar = 4, sung = 0)
-        songBacking.play("song.cho", "$text\n\n{x_campfire_over: Verse}\n[C]Words", playback, sung)
+        songBacking.play("song.cho", "$text\n\n{x_campfire_over: Verse}\n[C]Words", playback, tabs = null, sung)
         assertEquals(4, metronome.starts.single().accompaniment?.startBar)
         assertEquals(6, metronome.starts.single().accompaniment?.bars)
         metronome.beats.emit(beat(bar = 4))
@@ -107,14 +107,14 @@ class SongBackingPlaybackTest {
     @Test
     fun `a song’s backing is played once and its end lets go of the song and the section pressed`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
-        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         assertEquals(true, metronome.starts.single().accompaniment?.isPlayedOnce)
         metronome.endAccompaniment(isClickSounding = false)
         assertNull(songBacking.song.value)
         assertNull(songBacking.pending.value)
         assertEquals(0, metronome.stops)
         // Ended, a section pressed starts the song again from silence rather than moving a loop that no longer plays.
-        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         assertEquals(2, metronome.starts.size)
     }
 
@@ -122,7 +122,7 @@ class SongBackingPlaybackTest {
     fun `a song’s backing ending under clicks of its own leaves them at the song’s own click`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         metronome.start(MetronomePattern(bpm = 100))
-        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         metronome.endAccompaniment(isClickSounding = true)
         assertNull(songBacking.song.value)
         assertEquals(MetronomePattern(bpm = 100), metronome.pattern)
@@ -133,7 +133,7 @@ class SongBackingPlaybackTest {
     fun `a song’s backing plays every track whatever the groovebox muted in its style`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.updateTrackMix { with("Test") { withTrack(0) { copy(isMuted = true) } } }
-        songBacking(player).play("song.cho", text, playback, chorus)
+        songBacking(player).play("song.cho", text, playback, tabs = null, chorus)
         assertTrue(metronome.starts.single().accompaniment!!.tracks.all { it.level > 0f })
     }
 

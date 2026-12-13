@@ -775,6 +775,7 @@
     <string name="backing_vibraphone">Vibrafone</string>
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cordas dedilhadas</string>
+    <string name="backing_tabs">Tablaturas</string>
     <string name="backing">Bases</string>
     <string name="backing_style_none_for_meter">Nenhum estilo incluído está escrito em %1$s.</string>
     <string name="backing_kick">Bumbo</string>

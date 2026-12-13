@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_pad
 import com.pandulapeter.campfire.presentation.resources.backing_reference_pitch
 import com.pandulapeter.campfire.presentation.resources.backing_reference_pitch_description
 import com.pandulapeter.campfire.presentation.resources.backing_plucked_strings
+import com.pandulapeter.campfire.presentation.resources.backing_tabs
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
@@ -123,4 +124,5 @@ private val BackingMixKind.label
         BackingMixKind.GUITAR -> Res.string.backing_plucked_strings
         BackingMixKind.PAD -> Res.string.backing_pad
         BackingMixKind.KEYS -> Res.string.backing_keys
+        BackingMixKind.TAB -> Res.string.backing_tabs
     }

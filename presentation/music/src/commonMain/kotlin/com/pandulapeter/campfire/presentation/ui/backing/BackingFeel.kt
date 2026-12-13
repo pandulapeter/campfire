@@ -32,6 +32,9 @@ internal class BackingSwing(style: BackingStyle) {
     fun swung(sounds: List<BackingSound>): List<BackingSound> =
         if (delay == 0.0) sounds else sounds.map { it.copy(start = positionOf(it.start), end = positionOf(it.end)) }
 
+    /** Where [position], a fraction of the bar, is heard once swung: a tab's moment under the style, with its band. */
+    fun swungPosition(position: Double): Double = if (delay == 0.0) position else positionOf(position)
+
     private fun positionOf(position: Double): Double {
         val place = position * steps / swungSteps
         val pair = floor(place / 2)

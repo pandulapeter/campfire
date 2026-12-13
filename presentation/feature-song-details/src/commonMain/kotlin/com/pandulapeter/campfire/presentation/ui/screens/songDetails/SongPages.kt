@@ -262,7 +262,7 @@ internal fun SongPages(
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
             missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
             scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
-            backing = text?.takeIf { importPreview == null }?.let { SongPageBacking(song.fileName, it, playback) },
+            backing = text?.takeIf { importPreview == null }?.let { SongPageBacking(song.fileName, it, playback, tabs?.player) },
             onDockContent = { content -> if (dock.contents[page] != content) dock.contents[page] = content },
         )
     }

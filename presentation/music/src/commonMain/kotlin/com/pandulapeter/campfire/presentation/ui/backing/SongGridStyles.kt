@@ -45,7 +45,7 @@ data class SongGridBacking(
      * The loop's bar the first of the grids [environments] starts at where it is written (not where a section is sung over
      * it), or null where none of them has a bar heard there.
      */
-    fun firstBarOf(environments: List<Int>): Int? = heard.indexOfFirst { it.sung == null && it.environment in environments }.takeIf { it >= 0 }
+    fun firstBarOf(environments: List<Int>): Int? = heard.indexOfFirst { it.isGridAtPlace && it.environment in environments }.takeIf { it >= 0 }
 
     /** The loop's bar the section whose directive is [sung] starts at, or null where it plays nothing. */
     fun firstBarOfSung(sung: Int): Int? = heard.indexOfFirst { it.sung == sung }.takeIf { it >= 0 }
@@ -60,14 +60,29 @@ data class SongGridBacking(
 /**
  * A bar as it is heard, named by its grid, its written line, and its index there, as the drawn ones are, and, where it is
  * heard under a lyric section sung over the grid, that section's directive's ordinal ([sung]), so that the grid lights
- * only where it is heard: where [sung] is null.
+ * only where it is heard: [isGridAtPlace].
  *
  * @param index The bar's index among its play's heard bars (`SongPlay.bars`, every pass of a grid a section's `times`
- *   repeats), which `SungBars` reads.
+ *   repeats), which `SungBars` reads; a tab's, its heard bar (`PlayableTab.bars`), whose moments say when its notes sound.
  * @param occurrence Which of the plays of [sung] it is in, from 0: a recalled chorus sung over a grid plays it again.
+ * @param isTab Whether it is a tab's bar, [environment] then counting the tabs (`PlayableTab.environment`), apart from
+ *   the grids, and [line] being its first staff line among its tab's lines (`TabPlayedBar.lines`), [bar] its index in its
+ *   system.
  */
 @Immutable
-data class SongHeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val index: Int = 0, val occurrence: Int = 0)
+data class SongHeardBar(
+    val environment: Int,
+    val line: Int,
+    val bar: Int,
+    val sung: Int? = null,
+    val index: Int = 0,
+    val occurrence: Int = 0,
+    val isTab: Boolean = false,
+) {
+
+    /** Whether it is heard where its grid is written: neither sung over nor a tab's. What lights a grid's bar. */
+    val isGridAtPlace: Boolean get() = sung == null && !isTab
+}
 
 /**
  * The style one grid plays, as it plays it (`backingLoopOf`): its own where its style line names one that is there and
@@ -87,10 +102,10 @@ data class SongGridStyle(
 /**
  * The backing of [song] (the parsed [text], its grids as written), or null where no chord sounds in any of its grids,
  * which then has nothing to play. [builtIns] (`BackingStyles.builtIns`) name a built-in by its style's name; until they
- * are read, such a style is named by its id.
+ * are read, such a style is named by its id. No tab plays in it: the song editor's, whose loop reads none.
  */
 fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<String, BackingStyle>>?): SongGridBacking? =
-    songBackingPlaysOf(song, text)?.let { songGridBackingOf(it, builtIns) }
+    songBackingPlaysOf(song, text, tabs = null)?.let { songGridBackingOf(it, builtIns) }
 
 /** The backing [plays] make with [builtIns] (`BackingStyles.builtIns`), see [songGridBackingOf]: only the styles' names resolved. */
 fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, BackingStyle>>?): SongGridBacking {

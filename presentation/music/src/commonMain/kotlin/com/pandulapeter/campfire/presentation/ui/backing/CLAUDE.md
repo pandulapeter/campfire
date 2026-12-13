@@ -42,14 +42,23 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`BackingLoop.songBars`, `songBarOf`, tested), which a page of the whole song lights. The song editor's Visual pane
   limits its own session only on request (`BackingSession.loopEdited`, `isEditedLooped`, tested: never written, ended by
   Remove), the loop following the style edited.
+- **A tab its file plays** (`BackingSource.tabs`, the page's `TabReading.player`; null plays none) is a play like a
+  grid's, its meter and tempo a span (`BackingLoopSpan.isTab`, `SongHeardBar.isTab`: a tab's environment counts apart
+  from the grids', so every key names the kind and `isGridAtPlace` is what lights a grid). Its notes are one track after
+  the styles' (`arrangeTabs`, `BackingLoop.tabTrack`, the mixer's Tabs row): each at its moment, ringing to the next
+  note on its string or the bar's end, legato softer, swung with the style under it, on its system's instrument
+  (`tabVoiceOf`). The band plays the chords named over its staff in its own style where that fits, else none
+  (`StyleResolver.none`), never the song's. `songBackingPlaysOf` reads the tabs from the parsed file, as the loop does,
+  not from the page's song, whose tabs are moved to the reader's strings: the two must be handed the same reader. A tab
+  alone loops (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`). The song editor plays no tab yet (null reader).
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
-  `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets
-  track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing page, its own
-  Settings tab and the sheet page the Backing screen opens on, never on the Metronome tab, which plays no backing: the
-  count-in (`UserPreferences.backingCountInBars`, per device: Off, 1 bar, or 2 bars), the reference pitch (the tuner's
-  own, written through `TunerController` so it never races a tuner's pending write; no play-A toggle, a tuner's tone
-  living only with a tuner), then a switch per kind over its volume, folding away while the kind is off. The breadcrumbs
-  name the style's kind, never its name.
+  `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
+  `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing
+  page, its own Settings tab and the sheet page the Backing screen opens on, never on the Metronome tab, which plays no
+  backing: the count-in (`UserPreferences.backingCountInBars`, per device: Off, 1 bar, or 2 bars), the reference pitch
+  (the tuner's own, written through `TunerController` so it never races a tuner's pending write; no play-A toggle, a
+  tuner's tone living only with a tuner), then a switch per kind over its volume, folding away while the kind is off.
+  The breadcrumbs name the style's kind, never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMixes`, a `BackingTrackMix` per style name, in
   `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic
   style; a song on its screen is heard without it (`BackingPlayer.start`'s `isTrackMixed`), whatever the screen muted.
@@ -199,10 +208,11 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 ## Pitch
 
 - **The grid names the shapes fingered**: the caller moves the song by `BackingPitch.shapeTransposition` before
-  `ChordProPlays.playsOf`, so a guitar track's shape is the one `ui/chords` picks for that name (`{define}`, the
-  player's pick, the app's first, for the standard guitar whatever the player's own instrument), and every note sounds
-  `capo` higher. `backingPitchOf` is `ui/playing`'s rule: a capo raises the pitch, unless Capo keeps the key, when a
-  capo put on moves the shapes down instead and only the file's `{capo}` counts.
+  `ChordProPlays.playsOf` (a tab's frets left as written, moved by the whole pitch as arranged), so a guitar track's
+  shape is the one `ui/chords` picks for that name (`{define}`, the player's pick, the app's first, for the standard
+  guitar whatever the player's own instrument), and every note sounds `capo` higher. `backingPitchOf` is
+  `ui/playing`'s rule: a capo raises the pitch, unless Capo keeps the key, when a capo put on moves the shapes down
+  instead and only the file's `{capo}` counts.
 - A name only a shape explains (`G*`) is the chord of that shape's notes; one with neither is silence.
 - **Roles**: `R` is the chord's lowest note, a slash chord's bass; `3 5 7` are the chord's own, over its root; `8` is
   the chord's root an octave above the one `3 5 7` are counted from, which over a slash chord is not `R`. A role the

@@ -17,7 +17,9 @@ import com.pandulapeter.campfire.data.model.preferences.BackingMixer
  * A row of the backing's mixer: the instruments a style's tracks are played on, grouped as a player turns them down, the
  * drums together, the guitar with the ukulele, the mandolin, and the banjo (one plucked strings row, its id still
  * `guitar`), and the keys (the electric piano) with the organ, the vibraphone, and the marimba, as one keyboard
- * player's part. The [id] is stored in `BackingMixer.channels`: never renamed.
+ * player's part, and a tab's own notes ([TAB]), played on its instrument's voice whatever row that voice's band tracks are
+ * on, so a player who plays the riff themselves takes it out and keeps the band. The [id] is stored in
+ * `BackingMixer.channels`: never renamed.
  */
 enum class BackingMixKind(val id: String) {
     DRUMS("drums"),
@@ -25,11 +27,12 @@ enum class BackingMixKind(val id: String) {
     GUITAR("guitar"),
     PAD("pad"),
     KEYS("keys"),
+    TAB("tab"),
     ;
 
     companion object {
 
-        /** The row [instrument] is mixed on. */
+        /** The row a style's track on [instrument] is mixed on: never [TAB], which only a tab's notes are. */
         fun of(instrument: BackingInstrument) = when (instrument) {
             BackingInstrument.BASS -> BASS
             BackingInstrument.GUITAR, BackingInstrument.UKULELE, BackingInstrument.MANDOLIN, BackingInstrument.BANJO -> GUITAR

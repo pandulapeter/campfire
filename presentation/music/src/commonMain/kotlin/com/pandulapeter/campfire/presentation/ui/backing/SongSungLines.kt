@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungBars
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
+import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.SongPlay
 import com.pandulapeter.campfire.chordpro.grid.SungBarPosition
 import com.pandulapeter.campfire.chordpro.grid.SungBars
@@ -61,7 +62,7 @@ class SongSungLines(
     }
 
     private fun pickupHeardAt(heard: SongHeardBar, fraction: Double): SungHeard? {
-        val next = pickups[SungPlayKey(heard.environment, heard.sung, heard.occurrence)] ?: return null
+        val next = pickups[SungPlayKey(heard.environment, heard.sung, heard.occurrence, heard.isTab)] ?: return null
         val position = SungBarPosition(heard.index, fraction)
         val index = next.chords.indexOfFirst { position >= it.from && position < it.until }.takeIf { it >= 0 } ?: return null
         val chord = next.chords[index]
@@ -69,7 +70,7 @@ class SongSungLines(
     }
 
     private fun leadInHeardAt(heard: SongHeardBar, fraction: Double): SungHeard? {
-        val next = leadIns[SungPlayKey(heard.environment, heard.sung, heard.occurrence)] ?: return null
+        val next = leadIns[SungPlayKey(heard.environment, heard.sung, heard.occurrence, heard.isTab)] ?: return null
         if (SungBarPosition(heard.index, fraction) < next.from) return null
         return SungHeard(sung = next.sung, occurrence = next.occurrence, line = next.words.from.line, chord = null, words = next.words)
     }
@@ -98,14 +99,14 @@ class SongSungLines(
                 val (sectionLines, sungBars) = matched[sung]?.takeIf { it.second.pickups.isNotEmpty() } ?: return@mapNotNull null
                 val before = plays[index - 1]
                 val chords = ChordProSungBars.pickupsHeard(sungBars.pickups, before.bars) ?: return@mapNotNull null
-                SungPlayKey(before.source.environment, before.sung, occurrences[index - 1]) to
+                SungPlayKey(before.source.environment, before.sung, occurrences[index - 1], before.source is PlayedTab) to
                     SungPickupsHeard(sung = sung, occurrence = occurrences[index], chords = chords, words = pickupWordsOf(sectionLines, sungBars))
             }.toMap()
             val leadIns = plays.indices.drop(1).mapNotNull { index ->
                 val sung = plays[index].sung ?: return@mapNotNull null
                 val words = matched[sung]?.let { (sectionLines, sungBars) -> leadInWordsOf(sectionLines, sungBars) } ?: return@mapNotNull null
                 val before = plays[index - 1]
-                SungPlayKey(before.source.environment, before.sung, occurrences[index - 1]) to
+                SungPlayKey(before.source.environment, before.sung, occurrences[index - 1], before.source is PlayedTab) to
                     SungLeadInHeard(sung = sung, occurrence = occurrences[index], from = leadInFrom(before.bars) ?: return@mapNotNull null, words = words)
             }.toMap()
             return SongSungLines(
@@ -130,9 +131,12 @@ class SongSungLines(
     }
 }
 
-/** A play as [SongHeardBar] names its bars: its grid's [environment], its section's [sung], and its [occurrence]. */
+/**
+ * A play as [SongHeardBar] names its bars: its grid's or, where [isTab], its tab's [environment], its section's [sung],
+ * and its [occurrence].
+ */
 @Immutable
-data class SungPlayKey(val environment: Int, val sung: Int?, val occurrence: Int)
+data class SungPlayKey(val environment: Int, val sung: Int?, val occurrence: Int, val isTab: Boolean = false)
 
 /**
  * The pickups of the section [sung] (its play [occurrence]) heard over the end of the play before it: each one's

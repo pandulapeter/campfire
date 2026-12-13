@@ -40,7 +40,7 @@ internal class SongPlayOrder(
     )
 
     private val loopLength = heard.size
-    private val lastOfGridLine = heard.withIndex().filter { it.value.sung == null }
+    private val lastOfGridLine = heard.withIndex().filter { it.value.isGridAtPlace }
         .associate { (index, bar) -> GridLineKey(bar.environment, bar.line) to index }
     private val sungPlays: Map<Pair<Int, Int>, IntRange> = heard.withIndex()
         .mapNotNull { (index, bar) -> bar.sung?.let { (it to bar.occurrence) to index } }

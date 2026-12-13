@@ -406,6 +406,7 @@ private fun buildSongLyrics(songRenderer: SongRenderer, inputs: SongLyricsInputs
         notationChords = notationChordsOf(inputs, transpose = reading.named.metadata.transpose, nameCapo = reading.nameCapo),
         imageSizes = inputs.imageSizes,
         backingText = inputs.text,
+        backingTabs = inputs.tabs?.player,
     )
 }
 

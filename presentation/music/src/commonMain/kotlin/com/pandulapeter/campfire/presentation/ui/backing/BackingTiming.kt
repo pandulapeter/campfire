@@ -65,6 +65,7 @@ internal class BackingTiming(private val bars: List<BackingSectionTiming>) {
         BackingSound.Emphasis.ACCENT -> 1f
         BackingSound.Emphasis.UP -> UP_LEVEL
         BackingSound.Emphasis.MUTED -> MUTED_LEVEL
+        BackingSound.Emphasis.LEGATO -> LEGATO_LEVEL
     }
 }
 
@@ -83,3 +84,6 @@ private const val UP_LEVEL = 0.65f
 /** A muted stroke (`x` in a strum row) is the strings struck under a damping hand: a short, soft chuck. */
 private const val MUTED_LEVEL = 0.5f
 private const val MUTED_MILLIS = 40
+
+/** A note a tab sounds by the fretting hand alone (a hammer-on, a pull-off, a slide's target) rings softer than one picked. */
+private const val LEGATO_LEVEL = 0.55f

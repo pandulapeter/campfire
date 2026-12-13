@@ -29,18 +29,23 @@ import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import kotlinx.coroutines.flow.drop
 
-/** A page's song as its backing plays it: its file's [text], at the pitch and tempo of its [playback]. */
+/**
+ * A page's song as its backing plays it: its file's [text], at the pitch and tempo of its [playback], its tabs read for
+ * [tabs], the reader the page draws them for (`TabReading.player`), as its model's plays were (`songBackingPlaysOf`).
+ */
 @Immutable
 data class SongPageBacking(
     val fileName: String,
     val text: String,
     val playback: SongPlayback,
+    val tabs: TabPlayer?,
 )
 
 /**
@@ -57,7 +62,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     val grids = remember(plays, builtIns) { songGridBackingOf(plays, builtIns) }
     val currentPage by rememberUpdatedState(page)
     LaunchedEffect(controls, page.fileName) {
-        snapshotFlow { currentPage }.drop(1).collect { controls.playback.update(it.fileName, it.text, it.playback) }
+        snapshotFlow { currentPage }.drop(1).collect { controls.playback.update(it.fileName, it.text, it.playback, it.tabs) }
     }
     val playingSong = controls.playback.song.collectAsStateWithLifecycle()
     val isPlaying = controls.player.isPlaying.collectAsStateWithLifecycle()
@@ -67,8 +72,8 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     val isThisSong = remember(controls, page.fileName) { { playingSong.value == page.fileName } }
     val startFromTop: (() -> Unit)? = remember(controls, grids, page.fileName) {
         val first = grids.heard.firstOrNull() ?: return@remember null
-        val section = SongBackingSection(environments = if (first.sung == null) listOf(first.environment) else emptyList(), firstBar = 0, sung = first.sung)
-        val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, section) } }
+        val section = SongBackingSection(environments = if (first.isGridAtPlace) listOf(first.environment) else emptyList(), firstBar = 0, sung = first.sung)
+        val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, it.tabs, section) } }
         start
     }
     DisposableEffect(controls, page.fileName, startFromTop) {
@@ -93,7 +98,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
         fun heardBar() = heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt)
 
         // A grid lights only where it is heard at its own place, never while a lyric section is sung over it.
-        fun litBar() = heardBar()?.takeIf { it.sung == null }
+        fun litBar() = heardBar()?.takeIf { it.isGridAtPlace }
         fun heardSung(): SungHeard? {
             val beat = heardBeatOfThisSong() ?: return null
             val bar = beat.accompanimentBar?.let(grids::heardAt) ?: return null
@@ -143,7 +148,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 val section = backingSectionOf(grids, place)
                 when {
                     playStateOf(place).isStoppable -> if (playingSong.value == current.fileName) controls.playback.stop(current.fileName) else controls.player.stop()
-                    section != null -> controls.playback.play(current.fileName, current.text, current.playback, section)
+                    section != null -> controls.playback.play(current.fileName, current.text, current.playback, current.tabs, section)
                 }
             },
             // Song details only plays the song's styles: the editor's Visual pane picks them.

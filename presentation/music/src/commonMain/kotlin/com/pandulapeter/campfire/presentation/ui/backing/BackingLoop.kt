@@ -19,10 +19,13 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.SongPlay
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -46,12 +49,20 @@ import kotlinx.coroutines.ensureActive
  *   tempo of the song keeps its ratio to the file's opening one, as the click plays them (`ui/playing`'s `withTempo`).
  * @param onlyStyle The one style whose plays the loop is made of, null for every play: a song's style sheet
  *   loops only what it edits, so that an edit is heard again within a few bars rather than after the whole song.
+ * @param tabs The reader the text's tabs are read for (`TabReading.player`, the one the page draws them for): a tab its
+ *   file plays (`PlayableTab.isPlayed`) is heard at its place, of a group the one shown to that reader. Null plays no
+ *   tab. Whatever names this loop's bars by the plays (`songBackingPlaysOf`) must be handed the same reader, or the
+ *   loop's bar and the drawn one part at the first tab.
+ * @param onlyTab The tab (its `PlayableTab.environment`) the loop plays alone, round and round, in its own style or none,
+ *   in place of the text's plays: a tab's chip off the song's order. Read for [tabs], so nothing plays without one.
  */
 data class BackingSource(
     val text: String,
     val pitch: BackingPitch = BackingPitch(shapeTransposition = 0, capo = 0),
     val tempo: Int? = null,
     val onlyStyle: OnlyStyle? = null,
+    val tabs: TabPlayer? = null,
+    val onlyTab: Int? = null,
 )
 
 /**
@@ -97,6 +108,8 @@ enum class BackingStyleKind {
  * @param songBars For a loop limited to one style ([BackingSource.onlyStyle]) that leaves plays out, the bar of the whole
  *   song's loop each of its bars plays, [Accompaniment.bars] long, so that a page of the whole song lights the part heard;
  *   empty where every play is kept, each bar being the song's own.
+ * @param tabTrack The accompaniment's track playing the tabs' notes ([arrangeTabs]), after every style's, mixed on
+ *   [BackingMixKind.TAB] (its entry of [instruments] null), or null where the loop plays no tab.
  */
 data class BackingLoop(
     val accompaniment: Accompaniment,
@@ -107,6 +120,7 @@ data class BackingLoop(
     val spans: List<BackingLoopSpan> = emptyList(),
     val fillBars: List<Boolean> = emptyList(),
     val songBars: List<Int> = emptyList(),
+    val tabTrack: Int? = null,
 ) {
 
     /** The bar of the whole song's loop that the loop's bar [loopBar] (round the loop) plays ([songBars]). */
@@ -129,10 +143,11 @@ data class BackingLoop(
     /**
      * The accompaniment with each track at its kind's level in [mixer], times its own in [trackMixes] (the groovebox's,
      * by the style it is a track of); a track Campfire does not play stays silent. The automatic style is none of the
-     * tracks a mix was set for, so it is heard whole.
+     * tracks a mix was set for, so it is heard whole, and so is the tabs' track, which only the mixer's Tabs row sets.
      */
     fun mixedBy(mixer: BackingMixer, trackMixes: BackingTrackMixes = BackingTrackMixes()) = accompaniment.copy(
         tracks = accompaniment.tracks.mapIndexed { index, track ->
+            if (index == tabTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.TAB))
             val style = styles.firstOrNull { index >= it.firstTrack && index < it.firstTrack + it.trackCount }
             val ownLevel = if (style == null || style.kind == BackingStyleKind.AUTOMATIC) 1f else trackMixes.of(style.name).levelOf(index - style.firstTrack)
             track.copy(level = instruments.getOrNull(index)?.let { mixer.levelOf(BackingMixKind.of(it)) * ownLevel } ?: 0f)
@@ -155,13 +170,22 @@ data class BackingLoop(
  * pick in [storedShapes] (`UserPreferences.storedChordShapes` of [ChordTuning.GUITAR]), then the app's first. The search
  * for a shape is slow, so this is called off the main thread. A source limited to one style ([BackingSource.onlyStyle])
  * plays only the plays heard in it, in the song's order, then round ([playsKeptFor]).
+ *
+ * A tab its file plays, read for [BackingSource.tabs], is a play like a grid's, its own meter and tempo a span of the map,
+ * its notes one track after the styles' ([arrangeTabs], [BackingLoop.tabTrack]), the band under it the chords named over
+ * its staff in the style its own style line names where that fits its meter, else none at all
+ * ([StyleResolver.none]): never the song's, which would double a riff or a picking pattern. A source of one tab alone
+ * ([BackingSource.onlyTab]) loops that tab.
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
     val context = currentCoroutineContext()
-    val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), source.pitch.shapeTransposition)
-    val allPlays = ChordProPlays.playsOf(song, player = null)
-    if (allPlays.none(SongPlay::soundsChord)) return null
+    // The chords are moved to the shapes fingered, a tab's frets left as written (counted from a capo of as many
+    // semitones): its notes are moved by the whole pitch as they are arranged, in the octave the tab writes.
+    val shapes = source.pitch.shapeTransposition
+    val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), shapes, capo = shapes)
+    val allPlays = playsOf(song, source)
+    if (allPlays.none(SongPlay::isHeard)) return null
     context.ensureActive()
     val allTimings = allPlays.map { play ->
         BackingSectionTiming(
@@ -175,6 +199,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val onlyStyle = source.onlyStyle
     val heardStyles = allPlays.mapIndexed { index, play ->
         val meter = allTimings[index].timeSignature
+        if (play.source is PlayedTab) return@mapIndexed LoopStyle(resolver.resolve(play.styleName, meter) ?: resolver.none(meter), meter)
         val resolved = play.styleName?.let { resolver.resolve(it, meter) }
             ?: resolver.resolve(play.grid?.let { sectionStyles.getOrNull(it.environment) }, meter)
             ?: resolver.resolve(songStyleName, meter)
@@ -193,7 +218,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val kept = playsKeptFor(
         onlyStyle = source.onlyStyle,
         styleNames = allPlayedStyles.map { it.resolved?.name },
-        soundsChord = allPlays.map(SongPlay::soundsChord),
+        soundsChord = allPlays.map(SongPlay::isHeard),
     )
     val plays = kept.map(allPlays::get)
     val timings = kept.map(allTimings::get)
@@ -221,6 +246,10 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         guitarVoicingOf = guitarVoicingOf,
         ensureActive = context::ensureActive,
     ) ?: return null
+    val tabs = plays.map { (it.source as? PlayedTab)?.tab }
+    val tabTrack = accompaniment.tracks.size.takeIf { tabs.any { it != null } }
+    val tabSwings = plays.indices.map { BackingSwing(styles[styleOfSection[it]]) }
+    val tabHits = tabTrack?.let { arrangeTabs(sections, tabs, tabSwings, timings, pitchShift = shapes + source.pitch.capo, track = it) }
     var firstTrack = 0
     val loopStyles = loopedStyles.mapIndexed { index, looped ->
         val kind = looped.resolved?.kind ?: BackingStyleKind.AUTOMATIC
@@ -228,15 +257,26 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
             .also { firstTrack += it.trackCount }
     }
     return BackingLoop(
-        accompaniment = accompaniment,
+        accompaniment = tabHits?.let { accompaniment.copy(tracks = accompaniment.tracks + it) } ?: accompaniment,
         styleKind = loopStyles.first().kind,
-        instruments = styles.flatMap { style -> style.tracks.map { it.kind } },
+        instruments = styles.flatMap { style -> style.tracks.map { it.kind } } + listOfNotNull(tabTrack).map { null },
         barsIntoSection = barsIntoSectionOf(sections, accompaniment.bars),
         styles = loopStyles,
         spans = spansOf(plays, styleOfSection, accompaniment.bars),
         fillBars = fillBarsOf(sectionOfBarOf(sections, accompaniment.bars)),
         songBars = if (kept.size == allPlays.size) emptyList() else songBarsOf(allPlays, kept, accompaniment.bars),
+        tabTrack = tabTrack,
     )
+}
+
+/**
+ * The plays [source] loops of [song]: the song's ([ChordProPlays.playsOf], its tabs read for [BackingSource.tabs]), or
+ * the one tab [BackingSource.onlyTab] names alone, in its own style, none where it is not there or no reader is given.
+ */
+private fun playsOf(song: ChordProSong, source: BackingSource): List<SongPlay> {
+    val onlyTab = source.onlyTab ?: return ChordProPlays.playsOf(song, source.tabs)
+    val tab = source.tabs?.let { ChordProTabPlayback.tabsOf(song, it) }?.firstOrNull { it.environment == onlyTab } ?: return emptyList()
+    return listOf(SongPlay(PlayedTab(tab), sung = null, styleName = tab.style))
 }
 
 /** The bar of the whole song's loop each bar of a loop of the plays [kept] of [allPlays] plays, [loopBars] long. */
@@ -258,8 +298,12 @@ internal fun playsKeptFor(onlyStyle: OnlyStyle?, styleNames: List<String?>, soun
     return if (kept.any(soundsChord::get)) kept else all
 }
 
-/** Whether a chord sounds anywhere in this play, rather than its drums alone. */
-private fun SongPlay.soundsChord() = bars.any { bar -> bar.chords.any { it.name != null } }
+/**
+ * Whether anything but drums sounds in this play: a chord anywhere, or a note of a tab, in a bar its columns read and of
+ * an instrument with a voice.
+ */
+internal fun SongPlay.isHeard() = bars.any { bar -> bar.chords.any { it.name != null } } ||
+    (source as? PlayedTab)?.tab?.bars?.any { it.isReadable && it.moments.isNotEmpty() && tabVoiceOf(it.tuning?.instrument) != null } == true
 
 /** Each play's heard bars in a loop of [loopBars], a play past its end left out and the last one cut there. */
 private fun spansOf(plays: List<SongPlay>, styleOfSection: List<Int>, loopBars: Int): List<BackingLoopSpan> {
@@ -273,6 +317,7 @@ private fun spansOf(plays: List<SongPlay>, styleOfSection: List<Int>, loopBars: 
             bars = bars,
             styleIndex = styleOfSection[index],
             sung = plays[index].sung,
+            isTab = plays[index].source is PlayedTab,
         ).also { firstBar += bars }
     }
 }

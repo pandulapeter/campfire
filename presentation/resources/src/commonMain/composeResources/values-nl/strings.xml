@@ -774,6 +774,7 @@
     <string name="backing_vibraphone">Vibrafoon</string>
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Tokkelinstrumenten</string>
+    <string name="backing_tabs">Tabs</string>
     <string name="backing">Begeleiding</string>
     <string name="backing_style_none_for_meter">Geen ingebouwde stijl is in %1$s geschreven.</string>
     <string name="backing_kick">Basdrum</string>

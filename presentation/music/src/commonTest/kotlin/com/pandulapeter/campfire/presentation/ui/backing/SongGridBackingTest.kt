@@ -69,7 +69,7 @@ class SongGridBackingTest {
             "{start_of_grid: label=\"Chorus\"}", "{x_campfire_style: Own}", "| C . . . |", "{end_of_grid}", "",
             "{start_of_verse}", "{x_campfire_over: Verse}", "[G]Words", "{end_of_verse}",
         )
-        val plays = songBackingPlaysOf(ChordProParser.parse(text), text)!!
+        val plays = songBackingPlaysOf(ChordProParser.parse(text), text, tabs = null)!!
         listOf(null, emptyList(), builtIns).forEach { read ->
             val backing = songGridBackingOf(plays, read)
             assertEquals(backingOf(text, read)?.copy(sungLines = backing.sungLines), backing, read.toString())

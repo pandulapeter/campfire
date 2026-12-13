@@ -36,7 +36,8 @@ internal data class BackingSound(
         data class Role(val role: BackingRole) : Strike
     }
 
-    enum class Emphasis { NORMAL, ACCENT, UP, MUTED }
+    /** How a sound is struck: [LEGATO] is a tab's hammer-on, pull-off, or slide's or bend's target, sounded without a pick. */
+    enum class Emphasis { NORMAL, ACCENT, UP, MUTED, LEGATO }
 }
 
 /**

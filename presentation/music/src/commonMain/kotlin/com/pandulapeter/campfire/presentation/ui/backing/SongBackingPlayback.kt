@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,11 @@ import kotlinx.coroutines.launch
  * Each section's play chip plays the song from the section's first bar ([play]) to the end of its last bar, where it
  * ends by itself as a stop made on that bar line would (never round to the song's start, which only the groovebox's loop
  * does); pressed while the song plays, it moves the playing loop there at the next bar line, the player being in time
- * already. Until the loop is heard there, the section pressed is [pending], whose chip shows the wait.
+ * already. Until the loop is heard there, the section pressed is [pending], whose chip shows the wait. A tab the song
+ * does not play at its place loops alone instead ([playTab], [tab]), as the groovebox's draft does.
+ *
+ * Every text is handed with the reader its tabs are read for (`TabReading.player`, the page's), which the page's own
+ * reading of the plays (`songBackingPlaysOf`) is given too, so that the loop's bars are the page's.
  */
 class SongBackingPlayback(
     scope: CoroutineScope,
@@ -42,12 +47,17 @@ class SongBackingPlayback(
     /** The section a press started the backing from or moved it to, until its first bar is heard; null otherwise. */
     val pending: StateFlow<SongBackingSection?> = _pending.asStateFlow()
 
+    private val _tab = MutableStateFlow<Int?>(null)
+
+    /** The tab (its `PlayableTab.environment`) looping alone ([playTab]), null while the song plays or nothing does. */
+    val tab: StateFlow<Int?> = _tab.asStateFlow()
+
     /**
      * Plays the backing of the song [fileName] from [section]'s first bar, the song's text and playback being [text] and
      * [playback]: from silence where it does not play (another song's stopped first), else by moving the playing loop.
      */
-    fun play(fileName: String, text: String, playback: SongPlayback, section: SongBackingSection) {
-        if (_song.value == fileName && player.isPlaying.value) {
+    fun play(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, section: SongBackingSection) {
+        if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
             println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
             _pending.value = section
             player.moveTo(section.firstBar)
@@ -58,7 +68,22 @@ class SongBackingPlayback(
         println("Song backing played from ${section.named()}, bar ${section.firstBar}")
         _song.value = fileName
         _pending.value = section
-        player.start(sourceOf(text, playback), startBar = section.firstBar, isPlayedOnce = true, isTrackMixed = false)
+        _tab.value = null
+        player.start(sourceOf(text, playback, tabs), startBar = section.firstBar, isPlayedOnce = true, isTrackMixed = false)
+    }
+
+    /**
+     * Loops the tab [environment] of the song [fileName] alone, from its first bar, in its own style (none where it names
+     * none) after the count-in, round and round until stopped: a learner's loop of a picking pattern or a riff the song
+     * does not play at its place. Whatever played is stopped first.
+     */
+    fun playTab(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer, environment: Int) {
+        if (player.isPlaying.value) player.stop()
+        println("Song backing played a tab alone")
+        _song.value = fileName
+        _pending.value = null
+        _tab.value = environment
+        player.start(sourceOf(text, playback, tabs).copy(onlyTab = environment), isTrackMixed = false)
     }
 
     /** Stops the backing of the song [fileName]; nothing where another plays. */
@@ -69,8 +94,8 @@ class SongBackingPlayback(
     }
 
     /** Hands the playing backing of [fileName] its new [text] or [playback], heard from the next beat; nothing where another plays. */
-    fun update(fileName: String, text: String, playback: SongPlayback) {
-        if (_song.value == fileName && player.isPlaying.value) player.update(sourceOf(text, playback))
+    fun update(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?) {
+        if (_song.value == fileName && player.isPlaying.value) player.update(sourceOf(text, playback, tabs).copy(onlyTab = _tab.value))
     }
 
     /** Stops a song's backing unless it is [fileName]'s: the page turned to another song of the setlist. */
@@ -87,6 +112,7 @@ class SongBackingPlayback(
     private fun stop() {
         _song.value = null
         _pending.value = null
+        _tab.value = null
         player.stop()
     }
 
@@ -96,6 +122,7 @@ class SongBackingPlayback(
             if (!isPlaying) {
                 _song.value = null
                 _pending.value = null
+                _tab.value = null
             }
         }
     }
@@ -119,12 +146,14 @@ class SongBackingPlayback(
         /**
          * What the player hears of a song's [text] played as [playback]: its chords moved as `ui/playing` rules a capo
          * ([backingPitchOf]), at the tempo it is played at on this device ([SongPlayback.tempo]) where that is not the
-         * file's own, its later tempos keeping their ratio to the file's opening one, as the click's do.
+         * file's own, its later tempos keeping their ratio to the file's opening one, as the click's do; its tabs read for
+         * [tabs] (null for none).
          */
-        fun sourceOf(text: String, playback: SongPlayback) = BackingSource(
+        fun sourceOf(text: String, playback: SongPlayback, tabs: TabPlayer?) = BackingSource(
             text = text,
             pitch = backingPitchOf(playback),
             tempo = playback.tempo.takeUnless { it.isDefault }?.bpm,
+            tabs = tabs,
         )
     }
 }

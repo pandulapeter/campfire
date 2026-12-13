@@ -774,6 +774,7 @@
     <string name="backing_vibraphone">Vibrafon</string>
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Pengetős hangszerek</string>
+    <string name="backing_tabs">Tabok</string>
     <string name="backing">Kíséret</string>
     <string name="backing_style_none_for_meter">Nincs %1$s ütemű beépített stílus.</string>
     <string name="backing_kick">Lábdob</string>

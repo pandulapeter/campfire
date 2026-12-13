@@ -67,7 +67,7 @@ class SongStyleEditing(
         sourceOf = { text, edited ->
             // The edited style by the name the loop knows it by: the song's own where none is named, the automatic style
             // where the song has none.
-            SongBackingPlayback.sourceOf(text, playback).copy(onlyStyle = OnlyStyle(draft.readingOf(text).styleNamed(edited)?.name, over = target.over))
+            SongBackingPlayback.sourceOf(text, playback, tabs = null).copy(onlyStyle = OnlyStyle(draft.readingOf(text).styleNamed(edited)?.name, over = target.over))
         },
         keepsStyles = true,
         isClickHeard = false,

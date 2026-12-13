@@ -10,12 +10,15 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 
@@ -49,25 +52,32 @@ data class SongBackingPlays(
 
 /**
  * The part of the backing of [song] (the parsed [text], its grids as written) the built-in styles have no say in, or null
- * where no chord sounds in any of its grids, which then has nothing to play.
+ * where nothing but drums sounds in any of its plays, which then has nothing to play. Its tabs are read for [tabs], the
+ * reader the loop is handed (`BackingSource.tabs`), so that its bars are the loop's; null plays no tab.
  */
-fun songBackingPlaysOf(song: ChordProSong, text: String): SongBackingPlays? {
-    val plays = ChordProPlays.playsOf(song, player = null)
-    if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
-    val grids = ChordProGrids.gridsOf(song)
+fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?): SongBackingPlays? {
+    // A page's song has its tabs moved to the reader's strings, which may widen a column and so read a bar's moments
+    // otherwise: a tab is read as its file writes it, as the loop reads it, the text parsed again only where one may play.
+    val read = if (tabs != null && TAB_PLAY_DIRECTIVE in text) ChordProParser.parse(text) else song
+    val plays = ChordProPlays.playsOf(read, tabs)
+    if (plays.none { it.isHeard() }) return null
+    val grids = ChordProGrids.gridsOf(read)
     val sectionStyles = ChordProGridSections.stylesOf(text)
     return SongBackingPlays(
         heard = plays.flatMapIndexed { playIndex, play ->
             val occurrence = plays.subList(0, playIndex).count { it.sung != null && it.sung == play.sung }
             play.bars.mapIndexed { index, bar ->
-                SongHeardBar(play.source.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence)
+                SongHeardBar(play.source.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence, isTab = play.source is PlayedTab)
             }
         }.take(MAX_LOOP_BARS),
         timeSignatures = grids.associate { grid -> grid.environment to (timeSignatureOf(grid.time) ?: TimeSignature.COMMON_TIME) },
-        sungLines = SongSungLines.of(song, plays),
+        sungLines = SongSungLines.of(read, plays),
         gridStyles = grids.associate { grid -> grid.environment to sectionStyles.getOrNull(grid.environment) },
-        songStyle = ChordProBacking.styleNameOf(song),
+        songStyle = ChordProBacking.styleNameOf(read),
         sungStyles = plays.mapNotNull { play -> play.sung?.let { SongBackingPlays.SungStyle(it, play.source.environment, play.styleName) } },
         styles = ChordProBacking.stylesByNameIn(text),
     )
 }
+
+/** The directive a tab is played at its place by (`{x_campfire_tab: play="true"}`): no tab plays in a text without it. */
+private const val TAB_PLAY_DIRECTIVE = "x_campfire_tab"

@@ -48,6 +48,6 @@ fun songSectionPlayStateOf(
     // A move waits for its bar line, and the section still heard until then goes on showing stop.
     heard == null -> BackingPlayState.Stopped
     sung != null -> if (heard.sung == sung) BackingPlayState.Playing else BackingPlayState.Stopped
-    heard.sung == null && heard.environment in environments -> BackingPlayState.Playing
+    heard.isGridAtPlace && heard.environment in environments -> BackingPlayState.Playing
     else -> BackingPlayState.Stopped
 }

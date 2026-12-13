@@ -807,6 +807,7 @@
     <string name="backing_vibraphone">Wibrafon</string>
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Instrumenty szarpane</string>
+    <string name="backing_tabs">Tabulatury</string>
     <string name="backing">Podkład</string>
     <string name="backing_style_none_for_meter">Żaden wbudowany styl nie jest napisany w metrum %1$s.</string>
     <string name="backing_kick">Stopa</string>
