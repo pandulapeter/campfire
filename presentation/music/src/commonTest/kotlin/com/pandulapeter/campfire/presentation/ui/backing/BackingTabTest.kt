@@ -156,6 +156,17 @@ class BackingTabTest {
         assertEquals(listOf(0), heard.filter { it.isGridAtPlace }.map { it.environment })
     }
 
+    @Test
+    fun `a verse sung over a riff plays the riff’s notes under it twice and lights each chord as it is sung`() = runTest {
+        val loop = loopOf(RIFF_SONG)
+        assertEquals(4, loop.accompaniment.bars)
+        val roots = loop.tabHits().groupBy { it.tick / 1_920 }.mapValues { (_, hits) -> hits.map { it.hit.notes.single() }.toSet() }
+        assertEquals(mapOf(0 to setOf(40), 1 to setOf(45), 2 to setOf(40), 3 to setOf(45)), roots)
+        val plays = songBackingPlaysOf(ChordProParser.parse(RIFF_SONG), RIFF_SONG, player(listOf("guitar")))!!
+        assertEquals(List(4) { true to 0 }, plays.heard.map { it.isTab to it.sung })
+        assertEquals(listOf(0, 1, 2, 3), plays.heard.map { plays.sungLines.heardAt(it, 0.5)?.chord })
+    }
+
     private fun tabOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), player(listOf("guitar"))).single()
 
     /** [tab] played at its place in the song. */
@@ -173,6 +184,24 @@ class BackingTabTest {
     )
 
     private companion object {
+        /** A stand-in riff of two bars, its chords named over the staff, and a verse sung over it twice. */
+        val RIFF_SONG = """
+            {start_of_tab: Riff}
+              E5       A5
+            e|--------|--------|
+            B|--------|--------|
+            G|--------|--------|
+            D|--------|--------|
+            A|--------|-0-0-0-0|
+            E|-0-0-0-0|--------|
+            {end_of_tab}
+
+            {start_of_verse}
+            {x_campfire_over: Riff}
+            [E5]Down the road [A5]I go, [E5]never coming [A5]home
+            {end_of_verse}
+        """.trimIndent()
+
         /** At 120 a minute, the 10 ms a hit is moved later at most, in ticks. */
         const val HUMANIZED_TICKS = 10
 

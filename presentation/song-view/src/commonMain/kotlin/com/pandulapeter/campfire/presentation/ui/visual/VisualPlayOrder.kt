@@ -37,7 +37,7 @@ internal fun visualPlayOrderOf(parts: List<SongPart>, lane: ChordLane?, song: Ch
             }
             is SongPart.Lyrics -> {
                 val backing = part.lyric?.let { sungBackingOf(it, lane) }
-                val ordinal = backing?.ordinal?.takeIf { backing.grid != null } ?: return@forEach
+                val ordinal = backing?.ordinal?.takeIf { backing.grid != null || backing.tab != null } ?: return@forEach
                 sungLineIndicesOf(part.songBlock, song).filterNotNull().distinct().forEach { line ->
                     sungLines.getOrPut(SungLine(ordinal, line)) { mutableListOf() } += part.block
                 }

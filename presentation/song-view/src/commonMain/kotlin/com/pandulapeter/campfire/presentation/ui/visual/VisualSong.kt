@@ -138,7 +138,9 @@ internal fun VisualSong(
                     part = part,
                     title = title,
                     backing = backing,
-                    gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } },
+                    // A tab sung over is named by the label the directive finds it by.
+                    gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } }
+                        ?: backing?.tab?.let { part.lyric?.sungOver?.name },
                     sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
                     litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
                     isLit = isLit,

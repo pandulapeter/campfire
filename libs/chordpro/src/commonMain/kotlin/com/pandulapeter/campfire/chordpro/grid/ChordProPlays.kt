@@ -25,12 +25,13 @@ import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
  *
  * @param source What plays: a grid or a tab, which names the play with [sung] (its kind, its environment), so a grid
  *   played twice lights only where it is heard.
- * @param sung The [com.pandulapeter.campfire.chordpro.model.SungOver.ordinal] of the section sung over the grid, or null
- *   for a grid or a tab played where it is written.
- * @param styleName The style the sung section's style line names, a tab's own style line's ([PlayableTab.style]), or null
- *   where it names none or a grid plays at its place.
- * @param times How many passes of the grid ([PlayableGrid.pass]) play here in a row ([ChordProPlays.timesOf]), 1 for a
- *   grid or a tab at its place, which plays as written, every pass of it.
+ * @param sung The [com.pandulapeter.campfire.chordpro.model.SungOver.ordinal] of the section sung over the grid or the
+ *   tab, or null for a grid or a tab played where it is written.
+ * @param styleName The style the sung section's style line names, a tab's own style line's ([PlayableTab.style]: under a
+ *   section sung over the tab where the section names none), or null where it names none or a grid plays at its place.
+ * @param times How many passes of the grid ([PlayableGrid.pass]) play here in a row ([ChordProPlays.timesOf]), or of a
+ *   tab sung over, each a time through its heard bars; 1 for a grid or a tab at its place, which plays as written, every
+ *   pass of it.
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
  *   source's own ([PlaySource.tempo]) at its place, the one in force at a sung section's. Its time signature is always its
  *   source's ([PlaySource.time]), the bars being its.
@@ -46,12 +47,13 @@ public data class SongPlay(
     /**
      * The bars the play holds, in the order they are heard: at its place a grid's heard bars [times] times, sung over it
      * [times] of its passes, at most a grid's most heard bars; a tab's heard bars' chords
-     * ([com.pandulapeter.campfire.chordpro.tabs.TabPlayedBar.chords]), its notes beside them in [PlayedTab.tab]. What every
+     * ([com.pandulapeter.campfire.chordpro.tabs.TabPlayedBar.chords]), [times] times through, its notes beside them in
+     * [PlayedTab.tab]. What every
      * consumer reads, so that a bar's index here is the one a section's chords are matched by.
      */
     public val bars: List<GridPlayedBar> = when (source) {
         is PlayedGrid -> if (sung == null) source.grid.barsPlayed(times) else source.grid.passesPlayed(times)
-        is PlayedTab -> source.tab.bars.map { it.chords }
+        is PlayedTab -> ChordProPlays.tabBarsPlayed(source.tab, times)
     }
 
     /** The grid played, or null where the play is a tab's. */
@@ -72,11 +74,16 @@ public object ChordProPlays {
      * ([ChordProTabPlayback.tabsOf]); of a group written for several instruments only the one [ChordProTabs.select] shows
      * [player], the one its reader looks at. No tab plays without a [player]: a caller asking about the grids alone (a
      * writer, the chord lane) passes none, and every caller whose plays are matched to another's must pass the same.
+     *
+     * A section whose directive names no grid plays a tab of that name ([GridFinder.tabsNamed]), played at its place or
+     * not, of a group the one the reader is shown, its notes under the lyrics as many times through as its chords take
+     * ([tabTimesOf]), in the section's style, else the tab's own, else none; read only for a [player] too.
      */
     public fun playsOf(song: ChordProSong, player: TabPlayer?): List<SongPlay> {
         val finder = GridFinder(song)
         val tabs = player?.let { playedTabsOf(song, it) }.orEmpty()
-        if (finder.grids.isEmpty() && tabs.isEmpty()) return emptyList()
+        val sungTabs = player?.takeIf { finder.tabNames.isNotEmpty() }?.let { reader -> lazy { shownTabsOf(song, reader) } }
+        if (finder.grids.isEmpty() && tabs.isEmpty() && sungTabs == null) return emptyList()
         val sungLines = sungLinesOf(song)
         val plays = mutableListOf<SongPlay>()
         val seen = mutableSetOf<Int>()
@@ -84,10 +91,16 @@ public object ChordProPlays {
         var tempo = song.metadata.tempo
         fun sung(section: ChordProBlock.Section?) {
             val sungOver = section?.sungOver ?: return
-            finder.of(sungOver)?.let {
-                val times = timesOf(sungOver, it, sungLines[sungOver.ordinal].orEmpty())
-                plays += SongPlay(PlayedGrid(it), sung = sungOver.ordinal, styleName = sungOver.styleName, times = times, tempo = tempo)
+            val lines = sungLines[sungOver.ordinal].orEmpty()
+            val grid = finder.of(sungOver)
+            if (grid != null) {
+                plays += SongPlay(PlayedGrid(grid), sung = sungOver.ordinal, styleName = sungOver.styleName, times = timesOf(sungOver, grid, lines), tempo = tempo)
+                return
             }
+            if (sungOver.isImplicit) return
+            val tab = sungTabs?.value?.let { shown -> finder.tabsNamed(sungOver.name).firstNotNullOfOrNull(shown::get) } ?: return
+            val times = sungOver.times ?: tabTimesOf(tab, lines) ?: 1
+            plays += SongPlay(PlayedTab(tab), sung = sungOver.ordinal, styleName = sungOver.styleName ?: tab.style, times = times, tempo = tempo)
         }
         // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
         song.blocks.forEach { block ->
@@ -114,10 +127,28 @@ public object ChordProPlays {
     /** The tabs of [song] its file plays at their places, of each group the one [player] is shown, by their environments. */
     private fun playedTabsOf(song: ChordProSong, player: TabPlayer): Map<Int, PlayableTab> {
         if (song.blocks.none { block -> block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Tab && it.isPlayed } }) return emptyMap()
+        return shownTabsOf(song, player).filterValues { it.isPlayed }
+    }
+
+    /** Every tab of [song], of each group the one [player] is shown, by their environments. */
+    private fun shownTabsOf(song: ChordProSong, player: TabPlayer): Map<Int, PlayableTab> {
         val shown = ChordProTabs.select(song, player.selectors).blocks.filterIsInstance<ChordProBlock.Section>()
             .flatMap { section -> section.lines.mapNotNull { (it as? ChordProLine.Tab)?.environment } }
             .toSet()
-        return ChordProTabPlayback.tabsOf(song, player).filter { it.isPlayed && it.environment in shown }.associateBy { it.environment }
+        return ChordProTabPlayback.tabsOf(song, player).filter { it.environment in shown }.associateBy { it.environment }
+    }
+
+    /**
+     * The fewest times through [tab], 1 to [MatchingGrid.MAX_TIMES], whose chords ([tabBarsPlayed]) the chords of [lines]
+     * match, or null: what a section sung over a tab writing no `times` plays, as over a grid ([timesOf]).
+     */
+    internal fun tabTimesOf(tab: PlayableTab, lines: List<ChordProLine>): Int? =
+        (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, tabBarsPlayed(tab, it)) }
+
+    /** The chords of [tab]'s heard bars, [times] times through: what a play of it holds ([SongPlay.bars]). */
+    internal fun tabBarsPlayed(tab: PlayableTab, times: Int): List<GridPlayedBar> {
+        val once = tab.bars.map { it.chords }
+        return List(times.coerceAtLeast(1)) { once }.flatten()
     }
 
     /**

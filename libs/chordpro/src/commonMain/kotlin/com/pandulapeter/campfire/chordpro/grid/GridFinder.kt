@@ -43,6 +43,28 @@ internal class GridFinder(song: ChordProSong) {
         .groupBy { SungOverDirectives.labelKeyOf(it.label.orEmpty()) }
         .filterKeys { it.isNotEmpty() }
 
+    /**
+     * The label of each tab of the song by its environment (`ChordProLine.Tab.environment`), reserved ones left out
+     * ([SungOverDirectives.isReserved]): what a directive naming no grid finds a tab by ([tabsNamed]).
+     */
+    val tabNames: Map<Int, String> = buildMap {
+        song.blocks.forEach { block ->
+            (block as? ChordProBlock.Section)?.lines?.forEach { line ->
+                if (line is ChordProLine.Tab && line.environment !in this) line.label?.takeUnless(SungOverDirectives::isReserved)?.let { put(line.environment, it) }
+            }
+        }
+    }
+
+    /** The tabs of each name ([tabNames]) by [SungOverDirectives.nameKeyOf], in the order the file writes them. */
+    private val tabsByName = tabNames.entries.groupBy({ SungOverDirectives.nameKeyOf(it.value) }, { it.key })
+
+    /**
+     * The tabs a directive's [name] finds where it finds no grid ([named] first, so a grid of the name always wins), in
+     * the order the file writes them: several where one riff is written for several instruments, of which the one shown
+     * the reader plays. Never by a label alone ([SungOver.isImplicit]), which binds only a hidden grid.
+     */
+    fun tabsNamed(name: String): List<Int> = if (named(name) != null) emptyList() else tabsByName[SungOverDirectives.nameKeyOf(name)].orEmpty()
+
     /** The first grid, in the order the file writes them, whose name ([names]) is [name], in any case, trimmed. */
     fun named(name: String): PlayableGrid? = byName[SungOverDirectives.nameKeyOf(name)]?.first()
 

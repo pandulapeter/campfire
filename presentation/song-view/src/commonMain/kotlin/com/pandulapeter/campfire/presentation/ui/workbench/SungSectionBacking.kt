@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SungSectionContent
 import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungChoicesOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
+import com.pandulapeter.campfire.presentation.ui.chart.sungTabChoicesOf
 
 /**
  * What plays under the lyric section [lyric] on its Visual sheet ([SungSectionContent]), its style picked from the
@@ -46,11 +47,13 @@ internal fun SungSectionBacking(
     val ordinal = backing.ordinal
     val label = sungPartLabelOf(songParts, lyric.section)
     SungSectionContent(
-        choices = remember(lyric, lane, reading, songParts) { sungChoicesOf(lyric, lane, reading.gridNames, songParts.gridTitles) },
-        grid = backing.grid?.let { lane.sections[it].environment },
+        choices = remember(lyric, lane, reading, songParts) {
+            sungChoicesOf(lyric, lane, reading.gridNames, songParts.gridTitles) + sungTabChoicesOf(lyric, reading.tabNames)
+        },
+        sungOver = backing.targetOn(lane),
         times = backing.times,
         writtenTimes = backing.writtenTimes,
-        canAddBacking = lyric.lines.isNotEmpty() && backing.grid == null,
+        canAddBacking = lyric.lines.isNotEmpty() && backing.targetOn(lane) == null,
         onSungOver = { choice ->
             println("Backing part sung over: ${if (choice == null) "none" else if (choice.matchingTimes != null) "matching" else "other"}")
             changeText { current -> withSungOver(current, lyric, choice, backing.writtenTimes) }
@@ -80,5 +83,7 @@ private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?,
         choice.closestTimes != null && lyric.grid == null -> choice.closestTimes.takeIf { it > 1 }
         else -> times
     }
-    ChordProSungSections.withSungOver(ChordProGridFolds.withFoldFor(text, lyric.section, choice.environment), lyric.section, choice.name, lyric.sungOver?.styleName, written)
+    // A tab is never folded: its repeats are read from its own signs.
+    val folded = if (choice.isTab) text else ChordProGridFolds.withFoldFor(text, lyric.section, choice.environment)
+    ChordProSungSections.withSungOver(folded, lyric.section, choice.name, lyric.sungOver?.styleName, written)
 }

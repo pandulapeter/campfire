@@ -41,7 +41,8 @@ internal fun arrangeTabs(
     val timing = BackingTiming(sectionOfBar.map(timingOfSection::get))
     val hits = (0 until loopBars).flatMap { loopBar ->
         val section = sectionOfBar[loopBar]
-        val bar = tabs[section]?.bars?.getOrNull(barsIntoSection[loopBar]) ?: return@flatMap emptyList()
+        // A section sung over a tab goes through it as many times as its chords take, round its bars.
+        val bar = tabs[section]?.bars?.takeIf { it.isNotEmpty() }?.let { it[barsIntoSection[loopBar] % it.size] } ?: return@flatMap emptyList()
         val voice = tabVoiceOf(bar.tuning?.instrument) ?: return@flatMap emptyList()
         tabSoundsOf(bar, swings[section]).map { sound ->
             val notes = listOf(sound.pitch + pitchShift)

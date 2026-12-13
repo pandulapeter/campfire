@@ -23,7 +23,8 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * @param sungOver What its `{x_campfire_over}` says, or null where it has none.
  * @param isNone Whether its `{x_campfire_over}` names `none`: it plays nothing because it says so, rather than because
  *   nothing was picked for it.
- * @param grid The environment of the grid [sungOver] names, or null where it names none that is there.
+ * @param grid The environment of the grid [sungOver] names, or null where it names none that is there (a tab's then
+ *   [tab]).
  * @param times How many passes of [grid] it plays ([ChordProPlays.timesOf]): its directive's `times`, else the fewest its
  *   chords match, else 1.
  * @param isMatched Whether its chords match the bars it plays ([ChordProSungBars.matches]), so that they light while it
@@ -38,6 +39,10 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * @param gridsBefore How many of the song's grids are written before it, which places it among them in the song's order.
  * @param block Where it stands among the top-level blocks of the song `ChordProParser.parse` reads of the text: its first
  *   piece, or the recall: what a viewer names it by as it names the song's sections.
+ * @param tab The environment of the tab (`ChordProLine.Tab.environment`) [sungOver] names where it names no grid, its
+ *   [times] then times through the tab, [isMatched] against its named chords; null where it names none that is there.
+ * @param matchingTabs The song's tabs a name finds ([ChordProSungSections.tabNamesOf]) whose named chords, some times
+ *   through, are [lines]' chords one to one, each as a [MatchingGrid] naming the tab's environment, fewest times first.
  */
 public data class LyricSection(
     val section: Int,
@@ -54,6 +59,8 @@ public data class LyricSection(
     val similarGrids: List<SimilarGrid>,
     val gridsBefore: Int,
     val block: Int,
+    val tab: Int? = null,
+    val matchingTabs: List<MatchingGrid> = emptyList(),
 )
 
 /**

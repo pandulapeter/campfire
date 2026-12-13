@@ -53,6 +53,9 @@ class BackingDraftReading(val text: String) {
     /** The name each grid is found by, by its environment ([ChordProSungSections.gridNamesOf]). */
     val gridNames: Map<Int, String> by lazy { ChordProSungSections.gridNamesOf(text) }
 
+    /** The label each tab is found by where no grid answers to it, by its environment ([ChordProSungSections.tabNamesOf]). */
+    val tabNames: Map<Int, String> by lazy { ChordProSungSections.tabNamesOf(text) }
+
     /** The grids some lyric sections with no backing match first ([ChordProSungSuggestions.suggestionsOf]). */
     val sungSuggestions: List<SungSuggestion> by lazy { ChordProSungSuggestions.suggestionsOf(text) }
 

@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.grid.LyricSection
  * by, the [title] its row shows (as its head is titled, [sectionTitleOf]), and, where the lyric section's chords match
  * it, the fewest times it must play for that ([matchingTimes]), else where they come close to it
  * ([LyricSection.similarGrids]), how many chords differ ([differences]) over the passes coming closest ([closestTimes]).
+ * A tab ([isTab], [sungTabChoicesOf]) has no lane section ([section] -1) and its label for its [title].
  */
 @Immutable
 data class SungChoice(
@@ -27,7 +28,30 @@ data class SungChoice(
     val matchingTimes: Int?,
     val differences: Int?,
     val closestTimes: Int?,
-)
+    val isTab: Boolean = false,
+) {
+
+    /** What the sheet marks as picked: the environment and its kind, a tab's counting apart from the grids'. */
+    val target: SungTarget get() = SungTarget(environment, isTab)
+}
+
+/** What a lyric section is sung over: the grid or, where [isTab], the tab of that [environment]. */
+@Immutable
+data class SungTarget(val environment: Int, val isTab: Boolean)
+
+/**
+ * The tabs [lyric] can be sung over where no grid answers to their labels ([tabNames], by environment,
+ * `ChordProSungSections.tabNamesOf`): those its chords match first, fewest times through first, then the rest in the
+ * order the file writes them.
+ */
+fun sungTabChoicesOf(lyric: LyricSection, tabNames: Map<Int, String>): List<SungChoice> {
+    val matching = lyric.matchingTabs.associate { it.environment to it.times }
+    val choices = tabNames.map { (environment, name) ->
+        SungChoice(-1, environment, name, name, matching[environment], differences = null, closestTimes = null, isTab = true)
+    }
+    val order = lyric.matchingTabs.map { it.environment }
+    return choices.filter { it.matchingTimes != null }.sortedBy { order.indexOf(it.environment) } + choices.filter { it.matchingTimes == null }
+}
 
 /**
  * The grids [lyric] can be sung over on [lane]: those its chords match first, in the order it matches them, then those

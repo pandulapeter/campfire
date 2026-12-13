@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
@@ -27,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over_title
 import com.pandulapeter.campfire.presentation.resources.backing_sung_similar
 import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
@@ -39,13 +41,13 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  * picked from the style chip on its head); then, where it has chords and plays nothing ([canAddBacking]), **Add
  * backing**, the head's chip's action. Every pick is written at once and heard from the next beat.
  *
- * @param grid The environment of the grid it is sung over, or null for none.
+ * @param sungOver The grid or the tab it is sung over, or null for none.
  * @param times The passes of it that play; [writtenTimes] its directive's `times`, null where it writes none.
  */
 @Composable
 internal fun SungSectionContent(
     choices: List<SungChoice>,
-    grid: Int?,
+    sungOver: SungTarget?,
     times: Int,
     writtenTimes: Int?,
     canAddBacking: Boolean,
@@ -54,8 +56,8 @@ internal fun SungSectionContent(
     onBackingAdded: () -> Unit,
 ) = Column {
     SettingsSectionTitle(text = stringResource(Res.string.backing_sung_over_title))
-    SungOverChoices(choices = choices, grid = grid, onSungOver = onSungOver)
-    AnimatedVisibility(visible = grid != null) {
+    SungOverChoices(choices = choices, sungOver = sungOver, onSungOver = onSungOver)
+    AnimatedVisibility(visible = sungOver != null) {
         SungTimes(times = times, writtenTimes = writtenTimes, onTimesChanged = onTimesChanged)
     }
     AnimatedVisibility(visible = canAddBacking) {
@@ -68,29 +70,29 @@ internal fun SungSectionContent(
     }
 }
 
-/** No backing, then a radio row for each grid it can be sung over, a matching one saying so. */
+/** No backing, then a radio row for each grid or tab it can be sung over, a matching one saying so. */
 @Composable
 private fun SungOverChoices(
     choices: List<SungChoice>,
-    grid: Int?,
+    sungOver: SungTarget?,
     onSungOver: (SungChoice?) -> Unit,
 ) = Column(modifier = Modifier.selectableGroup()) {
     RadioListItem(
         title = stringResource(Res.string.backing_no_backing),
-        isSelected = grid == null,
-        onSelected = { if (grid != null) onSungOver(null) },
+        isSelected = sungOver == null,
+        onSelected = { if (sungOver != null) onSungOver(null) },
     )
     val matching = stringResource(Res.string.backing_sung_matching)
     choices.forEach { choice ->
         RadioListItem(
-            title = choice.title,
+            title = if (choice.isTab) textResource(Res.string.visual_content_tab_for, choice.title) else choice.title,
             description = if (choice.matchingTimes != null) {
                 matching
             } else {
                 choice.differences?.let { pluralTextResource(Res.plurals.backing_sung_similar, it, it.toString()) }
             },
-            isSelected = grid == choice.environment,
-            onSelected = { if (grid != choice.environment) onSungOver(choice) },
+            isSelected = sungOver == choice.target,
+            onSelected = { if (sungOver != choice.target) onSungOver(choice) },
         )
     }
 }

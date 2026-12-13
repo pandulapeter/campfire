@@ -79,7 +79,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             environments = if (first.isGridAtPlace) listOf(first.environment) else emptyList(),
             firstBar = 0,
             sung = first.sung,
-            tab = first.environment.takeIf { first.isTab },
+            tab = first.environment.takeIf { first.isTab && first.sung == null },
         )
         val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, it.tabs, section) } }
         start
