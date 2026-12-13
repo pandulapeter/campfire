@@ -34,7 +34,7 @@ public object ChordProSungSuggestions {
     public fun withSuggestionTaken(text: String, environment: Int): String {
         val suggestion = suggestionsOf(text).firstOrNull { it.environment == environment } ?: return text
         return suggestion.sections.fold(text) { written, section ->
-            ChordProSungSections.withSungOver(written, section.section, suggestion.name, section.sungOver?.styleName, times = null)
+            ChordProSungSections.withSungOver(ChordProGridFolds.withFoldFor(written, section.section, environment), section.section, suggestion.name, section.sungOver?.styleName, times = null)
         }
     }
 }

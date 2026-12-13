@@ -31,7 +31,9 @@ public object ChordProAddedBacking {
         if (lyric.lines.isEmpty()) return BackingAddition.Refused(BackingAddition.Reason.NO_CHORDS)
         if (lyric.grid != null) return BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED)
         val names = ChordProSungSections.gridNamesOf(text)
-        lyric.matchingGrids.firstNotNullOfOrNull { names[it.environment] }?.let { name -> return sungOver(text, section, name, times = null) }
+        lyric.matchingGrids.firstOrNull { it.environment in names }?.let { match ->
+            return sungOver(ChordProGridFolds.withFoldFor(text, section, match.environment), section, names.getValue(match.environment), times = null)
+        }
         val sung = ChordProOwnGrids.sharingChordsWith(sections, lyric).filter { index -> index == section || sections.none { it.section == index && it.isNone } }
         val grid = ChordProChartFromChords.sectionOf(label, lyric.lines, beatsPerBar)
         val written = labelsOf(label).firstNotNullOfOrNull { candidate ->
@@ -55,7 +57,7 @@ public object ChordProAddedBacking {
             else -> lyric.similarGrids.firstOrNull { it.environment == environment }?.times ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_OFFERED)
         }
         val name = ChordProSungSections.gridNamesOf(text)[environment] ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_OFFERED)
-        return sungOver(text, section, name, times = times?.takeIf { it > 1 })
+        return sungOver(ChordProGridFolds.withFoldFor(text, section, environment), section, name, times = times?.takeIf { it > 1 })
     }
 
     /** [text] with [section] played over the grid [name] finds, [times] passes, the style it names kept: one part, no grid. */

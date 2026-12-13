@@ -89,6 +89,12 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   turnaround the next section writes) and is lit nowhere. Where that fails, the chords before the first one named as
   the play opens, on its line, are `pickups` and the rest must match; `pickupsHeard` places them over the previous
   play's last changes (same names in order, all in its last bar), else nowhere.
+- **A run written out is folded on pick** (`GridFolds`, `ChordProGridFolds.withFoldFor`): a grid with no repeat of its
+  own whose bars are one run heard several times (`PlayableGrid.folds`; no strum row, margin label past its first line,
+  or trailing text) is a match for a part playing the run fewer times (`MatchingGrid.folds`, after the grids matched as
+  written). Every writer taking a match folds first: the first run kept inside `|: … :|` (a count past two), each other
+  part over the grid keeping its bars (`times` written where its chords no longer say them). Never a reader's rule: a
+  pass stays a round of the repeat.
 - `edit/ChordProProblems` marks a directive naming a grid the text does not hold, a grid whose name an earlier one
   answers to where a section is sung over it (`ChordProSungSections.problemsOf`, `SungProblems`), a section whose chords
   do not match the bars it plays (`LyricSection.isMatched`, at its directive, else its start line) and a timed grid bar

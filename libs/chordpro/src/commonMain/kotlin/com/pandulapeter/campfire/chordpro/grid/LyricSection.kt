@@ -59,9 +59,11 @@ public data class LyricSection(
 /**
  * A grid a lyric section can be sung over with its chords lit ([LyricSection.matchingGrids]): its [environment], played
  * [times] passes in a row ([PlayableGrid.pass]), the fewest from 1 to [MAX_TIMES] for which the section's chords match its changes: what a
- * suggestion writes as the directive's `times`.
+ * suggestion writes as the directive's `times`. Where [folds] is more than 1 they match it only once the run of bars it
+ * writes out that many times is a repeat ([PlayableGrid.folds]), [times] being rounds of that run: a writer taking the
+ * match folds the grid first ([ChordProGridFolds.withFoldFor]).
  */
-public data class MatchingGrid(val environment: Int, val times: Int) {
+public data class MatchingGrid(val environment: Int, val times: Int, val folds: Int = 1) {
 
     public companion object {
 

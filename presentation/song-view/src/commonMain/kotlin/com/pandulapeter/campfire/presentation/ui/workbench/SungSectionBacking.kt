@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridFolds
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -79,5 +80,5 @@ private fun withSungOver(text: String, lyric: LyricSection, choice: SungChoice?,
         choice.closestTimes != null && lyric.grid == null -> choice.closestTimes.takeIf { it > 1 }
         else -> times
     }
-    ChordProSungSections.withSungOver(text, lyric.section, choice.name, lyric.sungOver?.styleName, written)
+    ChordProSungSections.withSungOver(ChordProGridFolds.withFoldFor(text, lyric.section, choice.environment), lyric.section, choice.name, lyric.sungOver?.styleName, written)
 }

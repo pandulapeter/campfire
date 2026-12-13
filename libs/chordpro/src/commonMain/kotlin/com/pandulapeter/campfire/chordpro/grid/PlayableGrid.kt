@@ -45,6 +45,11 @@ public data class PlayableGrid(
      * writes its repeats otherwise (one inside it, a volta), which no number of passes says.
      */
     val pass: List<GridPlayedBar> = bars,
+    /**
+     * How many times the grid writes its shortest run of bars out in a row with no repeat sign (`GridFolds.foldsOf`), 1
+     * where it does not: what it can be folded into a repeat of, for a part playing the run fewer times than it is written.
+     */
+    val folds: Int = 1,
 )
 
 /** [PlayableGrid.bars] played [times] times in a row, cut at the most bars a grid is heard for. */
@@ -52,6 +57,9 @@ internal fun PlayableGrid.barsPlayed(times: Int): List<GridPlayedBar> = bars.rep
 
 /** [times] passes of the grid ([PlayableGrid.pass]) in a row, cut at the most bars a grid is heard for. */
 internal fun PlayableGrid.passesPlayed(times: Int): List<GridPlayedBar> = pass.repeated(times)
+
+/** [times] rounds of the run the grid writes out [PlayableGrid.folds] times: its passes once it is folded. */
+internal fun PlayableGrid.runsPlayed(times: Int): List<GridPlayedBar> = bars.subList(0, bars.size / folds).repeated(times)
 
 private fun List<GridPlayedBar>.repeated(times: Int) =
     if (times <= 1) this else List(times) { this }.asSequence().flatten().take(ChordProGridPlayback.MAX_BARS).toList()

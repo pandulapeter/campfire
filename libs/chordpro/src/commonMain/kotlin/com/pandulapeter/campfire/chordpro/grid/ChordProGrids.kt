@@ -62,7 +62,8 @@ public object ChordProGrids {
             val tokens = ordered.map { it.tokens }
             val bars = ChordProGridPlayback.barsOf(tokens).map { it.copy(line = ordered[it.line].line) }
             if (bars.isEmpty()) return null
-            val passes = GridSectionPasses.passesOf(ChordProGridBars.linesOf(tokens))
+            val written = ChordProGridBars.linesOf(tokens)
+            val passes = GridSectionPasses.passesOf(written)
             // A pass is only cut off where every pass was heard whole, which the cap on a grid's heard bars may prevent.
             val pass = if (passes != null && passes > 1 && bars.size % passes == 0) bars.subList(0, bars.size / passes) else bars
             return PlayableGrid(
@@ -74,6 +75,7 @@ public object ChordProGrids {
                 bars = bars,
                 isHidden = ordered.first().isHidden,
                 pass = pass,
+                folds = GridFolds.foldsOf(written, bars),
             )
         }
     }
