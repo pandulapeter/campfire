@@ -18,7 +18,9 @@ workbench's `VisualSongHost`.
   shown as other content). A head's pencil follows its pill, and the rows without one (a suggestion, other content) are
   at most `PART_HEAD_MAX_WIDTH` wide. A head's title (`visualPartTitleOf`): a section's name, else its place ("Section
   2", never its first words); a recall "Chorus (repeated)"; an unlabelled tab, notation, picture, or text block what it
-  is. With grids it also says what it is sung over, its times, and its style.
+  is. With grids it also says what it is sung over, its times, and its style. A part whose start line names an
+  instrument (`{start_of_verse-guitar}`) is named for it ("Verse 1 · Guitar", `ui/players`' `instrumentWrittenFor`),
+  and so is a comment written for one, above its words; a negated or unknown selector names nothing.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit in Text**
@@ -84,7 +86,8 @@ workbench's `VisualSongHost`.
 - **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written as
   the environment with no label so the song view names it in the reader's language, Other, and Rename, opening the
   picker on its name as it reads, every part keeping what it plays), Repeat for a chorus, Add
-  section below, Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding chords,
+  section below, Who it’s for (`VisualPartPlayers`, the Shortcuts' choices, only where its own start line takes a
+  selector), Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding chords,
   its own kind first), and what plays under it (`ui/chart`'s `SungSectionContent`); for every part Duplicate, Move up,
   Move down, and Remove in the header while another part is left. A recall or any other part gets those four only. A
   part removed or merged is drawn as it was, title too, inert, until the sheet has slid out.
@@ -141,7 +144,7 @@ workbench's `VisualSongHost`.
 - **With the Backing tracks off** (`isBackingShown`) only the song's own editing stays: no suggestions, Add bars, or
   anything of styles, timing, or backing on heads and sheets. A grid hidden from the song is not drawn
   (`shownBlocksOf`): a part moved over one passes it (`blockOffsetOf`), so the text keeps the order shown.
-- Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
+- Breadcrumbs, never words or chord names: `Visual section renamed` / `players set: <instrument>` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /
   `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`,
   `Visual line edited` (once per line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual line moved` /

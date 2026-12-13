@@ -23,8 +23,18 @@ public sealed interface SongBlockContent {
     /** The block's line [index] of [SongBlock.lines]: a line of lyrics, or a blank line between two. */
     public data class Line(val index: Int, override val line: Int, override val lastLine: Int) : SongBlockContent
 
-    /** A `{comment}`, `{c}`, `{ci}`, `{cb}`, or `{highlight}` among its lines: its [text] and [style] as the parser reads them. */
-    public data class Comment(val text: String, val style: CommentStyle, override val line: Int, override val lastLine: Int) : SongBlockContent
+    /**
+     * A `{comment}`, `{c}`, `{ci}`, `{cb}`, or `{highlight}` among its lines: its [text] and [style] as the parser reads
+     * them, and the [selector] written on it as written (`guitar` for `{comment-guitar: …}`, `guitar!`), null for none:
+     * a comment for some players is read as theirs, though read as written only a negated one holds.
+     */
+    public data class Comment(
+        val text: String,
+        val style: CommentStyle,
+        override val line: Int,
+        override val lastLine: Int,
+        val selector: String? = null,
+    ) : SongBlockContent
 
     /**
      * A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `{transpose}`.

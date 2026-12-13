@@ -16,7 +16,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
@@ -24,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.visual.LyricSectionActions
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionNames
+import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionSheet
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.isChorus
@@ -103,6 +106,9 @@ internal fun VisualSectionSheetHost(
         } else {
             null
         },
+        players = playersOf(reading.text, block, isOwnLyrics && !isGone) { selector ->
+            edit("players set: ${selector ?: "any instrument"}") { ChordProConditionals.withSelectorOnLine(it, block.firstLine, selector) }
+        },
         lyricActions = if (isGone || !isOwnLyrics) {
             null
         } else {
@@ -154,6 +160,18 @@ internal fun VisualSectionSheetHost(
             null
         },
     )
+}
+
+/**
+ * Who [block] is for on its sheet ([VisualPartPlayers]), where it [isOffered] and its own start line can take a selector
+ * (`{start_of_verse}`, never `{start_of_solo}`); null for a part with no start line of its own (a paragraph, a heading).
+ */
+private fun playersOf(text: String, block: SongBlock, isOffered: Boolean, onPicked: (String?) -> Unit): (@Composable () -> Unit)? {
+    if (!isOffered || block.environment == null) return null
+    return {
+        val line = remember(text, block.firstLine) { text.lines().getOrNull(block.firstLine)?.takeIf(ChordProConditionals::canTakeSelector) }
+        if (line != null) VisualPartPlayers(written = ChordProConditionals.selectorOn(line), onPicked = onPicked)
+    }
 }
 
 /**

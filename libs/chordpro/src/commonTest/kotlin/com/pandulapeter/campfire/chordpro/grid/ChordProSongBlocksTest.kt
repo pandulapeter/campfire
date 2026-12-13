@@ -250,4 +250,11 @@ class ChordProSongBlocksTest {
             assertEquals(listOf(false, true, false), ChordProSongBlocks.blocksOf(delegated).map { it.isLyricSection }, environment)
         }
     }
+
+    @Test
+    fun `a section written for some players carries its selector and keeps it when renamed`() {
+        val text = "{start_of_verse-guitar}\n[C]Words\n{end_of_verse}\n\n{start_of_chorus-ukulele!: Refrain}\nMore\n{end_of_chorus}\n\nLoose"
+        assertEquals(listOf("guitar", "ukulele!", null), ChordProSongBlocks.blocksOf(text).map { it.selector })
+        assertEquals("{start_of_chorus-guitar}", ChordProSongBlocks.withBlockRenamed(text, block = 0, environment = "chorus", label = null).lines()[0])
+    }
 }

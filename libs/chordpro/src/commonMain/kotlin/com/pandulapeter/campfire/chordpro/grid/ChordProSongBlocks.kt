@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -62,6 +63,7 @@ public object ChordProSongBlocks {
                 lines = blockLines,
                 isLyricSection = environment !in ChordProEnvironments.delegateEnvironments,
                 contents = ChordProSongBlockContents.contentsOf(scanned, from, lastLine, blockLines, ownLinesOf(group, lines)),
+                selector = if (environment == null) null else ChordProConditionals.selectorOn(lines[group.startLine]),
             )
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
@@ -77,6 +79,7 @@ public object ChordProSongBlocks {
                 environment = span.environment,
                 grids = emptyList(),
                 lines = emptyList(),
+                selector = ChordProConditionals.selectorOn(lines[span.start]),
             )
         }
         val written = (sections + empty).sortedBy { it.firstLine }
@@ -158,7 +161,7 @@ public object ChordProSongBlocks {
      * environment of its own, a Campfire 3 heading replaced by its start line. Every section plays what it played before
      * ([ChordProSungSections.withPlaysKept]): one bound by its old name, or sung over an unlabelled grid in it found by that
      * name, names that grid as it is found now, and one its new name would bind plays nothing still. A recall is labelled alone, and a block that is no lyric
-     * section ([SongBlock.isLyricSection]) left as it is.
+     * section ([SongBlock.isLyricSection]) left as it is. The selector of its start line is kept where the new kind takes one.
      */
     public fun withBlockRenamed(text: String, block: Int, environment: String, label: String?): String {
         val renamed = blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection || it.recall != null } ?: return text
@@ -175,7 +178,8 @@ public object ChordProSongBlocks {
         when {
             renamed.environment != null -> {
                 if (isEndLine(lines[renamed.lastLine])) lines[renamed.lastLine] = end else lines.add(renamed.lastLine + 1, end)
-                lines.writeOver(startLine, startLineCount, start)
+                // The players a section is written for stay its players, where its new kind can be written for some.
+                lines.writeOver(startLine, startLineCount, renamed.selector?.let { ChordProConditionals.withSelector(start, it) } ?: start)
             }
             isHeading(text, renamed) -> {
                 lines.add(renamed.lastLine + 1, end)

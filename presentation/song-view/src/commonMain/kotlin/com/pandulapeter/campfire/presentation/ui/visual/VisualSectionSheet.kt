@@ -37,11 +37,12 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
 /**
- * What a part of the song opens on the Visual pane, nothing to save, every press written at once: its name (the kinds'
- * chips and Other, [names], where it can be renamed), Duplicate, Repeat for a chorus ([onRepeat], a `{chorus}` after
- * it), Move up and Move down, a lyric section's own actions ([lyricActions], handed the sheet's close, as each closes
- * it once done), then what plays under it ([backing], a lyric section on a song with grids), with Remove in
- * the header while another part is left. Every control is set once, so the whole sheet scrolls.
+ * What a part of the song opens on the Visual pane, nothing to save, every press written at once: its name (the
+ * kinds' chips and Other, [names], where it can be renamed), who it is for ([players], where its start line can say),
+ * Duplicate, Repeat for a chorus ([onRepeat], a `{chorus}` after it), Move up and Move down, a lyric section's own
+ * actions ([lyricActions], handed the sheet's close, as each closes it once done), then what plays under it
+ * ([backing], a lyric section on a song with grids), with Remove in the header while another part is left. Every
+ * control is set once, so the whole sheet scrolls.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -56,6 +57,7 @@ internal fun VisualSectionSheet(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
     names: (@Composable () -> Unit)?,
+    players: (@Composable () -> Unit)?,
     lyricActions: (@Composable (close: () -> Unit) -> Unit)?,
     backing: (@Composable () -> Unit)?,
 ) = CampfireBottomSheet(
@@ -82,6 +84,7 @@ internal fun VisualSectionSheet(
             .padding(bottom = 16.dp),
     ) {
         names?.invoke()
+        players?.invoke()
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

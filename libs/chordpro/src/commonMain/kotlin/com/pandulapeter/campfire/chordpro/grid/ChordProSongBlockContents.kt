@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -30,7 +31,8 @@ internal object ChordProSongBlockContents {
             if (line.index in skipped || line.isSourceComment) continue
             val end = line.index + line.writtenLines.size - 1
             val directive = line.directive
-            val style = directive?.name?.let(COMMENT_STYLES::get)
+            // A comment for some players is theirs to read, so it is shown as one, named for them by its selector.
+            val style = directive?.name?.let { COMMENT_STYLES[ChordProConditionals.conditionalBaseOf(it) ?: it] }
             val kind = kindOf(line) ?: SongBlockContent.Kind.OTHER.takeIf { directive != null && style == null }
             when {
                 kind != null -> contents.addRun(
@@ -40,7 +42,8 @@ internal object ChordProSongBlockContents {
                     line = line.index,
                     end = end,
                 )
-                directive != null && style != null -> contents += SongBlockContent.Comment(directive.value.orEmpty().trim(), style, line.index, end)
+                directive != null && style != null ->
+                    contents += SongBlockContent.Comment(directive.value.orEmpty().trim(), style, line.index, end, ChordProConditionals.selectorOn(line.raw))
                 else -> lineAt[line.index]?.let { contents += SongBlockContent.Line(it, line.index, lines[it].lastLine) }
             }
         }

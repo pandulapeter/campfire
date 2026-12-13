@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -24,13 +26,16 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.visual_note_edit
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
+import com.pandulapeter.campfire.presentation.ui.players.instrumentWrittenFor
 import com.pandulapeter.campfire.presentation.ui.songView.SongComment
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 
 /**
  * A comment among a part's lines on the Visual pane ([comment]), drawn where it stands as the song view draws its style
  * (plain, italic, or boxed), its markup as formatting; a press opens its sheet ([onClick]) to change its words or take
- * it out.
+ * it out. One written for an instrument's players (`{comment-guitar: …}`) is named for it above its words, since the
+ * pane shows every reader's comments; a negated or unknown selector names nothing.
  */
 @Composable
 internal fun VisualComment(
@@ -38,12 +43,19 @@ internal fun VisualComment(
     comment: SongBlockContent.Comment,
     notation: ChordNotation,
     onClick: () -> Unit,
-) = Box(
+) = Column(
     modifier = modifier
         .fillMaxWidth()
         .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.visual_note_edit), onClick = onClick)
         .padding(vertical = 8.dp),
 ) {
+    instrumentWrittenFor(comment.selector)?.let { instrument ->
+        Text(
+            text = instrumentLabel(instrument),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     val shown = remember(comment.text, comment.style) {
         val stripped = ChordProMarkup.strip(comment.text)
         RenderSection.Comment(text = stripped.text, style = comment.style, formatting = stripped.formatting)

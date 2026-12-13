@@ -69,4 +69,14 @@ class ChordProBlockCommentsTest {
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 0, after = 5, words = "Slowly"))
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 3, after = 0, words = "Slowly"))
     }
+
+    @Test
+    fun `a comment for some players is read with its selector which its words keep and its removal takes`() {
+        val text = "{start_of_verse}\n[C]Words\n{comment-guitar: Capo 2}\n{ci-ukulele!: Strum}\n{end_of_verse}"
+        val comments = ChordProSongBlocks.blocksOf(text).single().contents.filterIsInstance<SongBlockContent.Comment>()
+        assertEquals(listOf("Capo 2" to "guitar", "Strum" to "ukulele!"), comments.map { it.text to it.selector })
+        assertEquals(CommentStyle.ITALIC, comments[1].style)
+        assertEquals("{comment-guitar: Capo 3}", ChordProBlockComments.withCommentWritten(text, comments[0], "Capo 3")?.lines()?.get(2))
+        assertEquals("{ci-ukulele!: Strum}", ChordProBlockComments.withCommentRemoved(text, comments[0])?.lines()?.get(2))
+    }
 }

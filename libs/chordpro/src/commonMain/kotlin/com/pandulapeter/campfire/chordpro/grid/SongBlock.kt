@@ -36,6 +36,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   or an environment handed to another program (`abc`, `ly`, `svg`, `textblock`), which is never renamed.
  * @param contents Everything it holds, in order: its [lines] and, kept apart so that a line's place among [lines] stays what
  *   it is, its comments and runs of anything else (tabs, notation, pictures); empty for a recall and an empty environment.
+ * @param selector The selector written on its start line, as written (`guitar`, `guitar!`): the players a section is for
+ *   (ChordPro's conditional directives) or what a tab or a delegated environment is written for; null where it has none.
  */
 public data class SongBlock(
     val section: Int?,
@@ -51,6 +53,7 @@ public data class SongBlock(
     val lines: List<SongBlockLine>,
     val isLyricSection: Boolean = true,
     val contents: List<SongBlockContent> = emptyList(),
+    val selector: String? = null,
 )
 
 /**

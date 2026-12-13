@@ -195,7 +195,8 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
 sung-over, and style lines aside: each of its `lines`, each comment, and a run of one kind of anything else, so the
 pane draws what it cannot edit; `lines` stays as it is, its indices what every caller means by a line.
 `ChordProBlockComments` writes, adds, and removes those comments, each on one line in its own directive, so its style
-stays.
+stays. A comment for some players (`{comment-guitar: …}`, dropped as written) is one too, its selector carried and kept
+by its words; a block carries its start line's selector, which Rename keeps where the new kind takes one.
 
 `ChordProBlockChords` copies a block's chords to another line by line (blank lines not counted), by word index and
 offset in the word, so a copied chord starts over its word's letter; a place taken moves to the next free character.

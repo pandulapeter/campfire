@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -24,6 +25,8 @@ import com.pandulapeter.campfire.presentation.resources.visual_part_text_block
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
+import com.pandulapeter.campfire.presentation.ui.players.instrumentWrittenFor
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
 
@@ -31,10 +34,20 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
  * What heads [part] on the Visual pane: an unlabelled block of no words to sing by what it is ("Tab", "Sheet music",
  * "Text block"), by its environment or else by the one kind of content it holds; a lyric section by its name, else its
  * place ("Section 2", never its first words, which stand right under the head; `sungPartLabelOf`); a recall by what it
- * repeats ("Chorus (repeated)"); any other block by its label, else its kind's name, else its place.
+ * repeats ("Chorus (repeated)"); any other block by its label, else its kind's name, else its place. A part whose start
+ * line names an instrument (`{start_of_verse-guitar}`) is named for it too; a negated or unknown selector names nothing.
  */
 @Composable
 fun visualPartTitleOf(parts: SongChartParts, part: SongPart): String {
+    val title = ownTitleOf(parts, part)
+    // A part written for one instrument's players is named for them, as a tab written for one is ("Verse 1 · Guitar").
+    val instrument = instrumentWrittenFor(part.songBlock.selector) ?: return title
+    return listOf(title, instrumentLabel(instrument)).joinIsolated(" · ")
+}
+
+/** What heads [part] whoever it is written for, see [visualPartTitleOf]. */
+@Composable
+private fun ownTitleOf(parts: SongChartParts, part: SongPart): String {
     val lyric = (part as? SongPart.Lyrics)?.lyric
     val block = part.songBlock
     if (block.label == null) {
