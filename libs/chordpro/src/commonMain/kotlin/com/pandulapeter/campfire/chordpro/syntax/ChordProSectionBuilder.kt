@@ -60,6 +60,9 @@ internal class SectionBuilder(
     private var group: SectionGroup? = null
     private var heading = SectionGroup(insertAt = 0, isParagraph = false)
 
+    /** The song's tab environments and what each one's directives say, set on its lines by the parser at the end. */
+    val tabs = TabEnvironmentReading()
+
     /** Whether an `{x_campfire_hidden}` line hides the open grid ([ChordProLine.Grid.isHidden]). */
     private var isGridHidden = false
 
@@ -204,6 +207,7 @@ internal class SectionBuilder(
     fun endsDelegatedRun(environment: String) = isDelegatedInSection && environment == delegatedEnvironment
 
     private fun startLineMode(mode: LineMode, label: String?, selector: String?, delegatedEnvironment: String?) {
+        if (lineMode == LineMode.TAB) tabs.close(hasTabLine)
         if (type == null) {
             open(SectionType.Paragraph, label = label, isExplicit = false)
             isOpenedByLineMode = true
@@ -266,6 +270,7 @@ internal class SectionBuilder(
     fun readStyle(name: String?): Boolean {
         if (type != null) {
             if (lineMode == null) group?.readStyle(name, line)
+            if (lineMode == LineMode.TAB) tabs.readStyle(name)
             return true
         }
         if (isHeadingNext) {
@@ -274,6 +279,11 @@ internal class SectionBuilder(
         }
         songStyleLines += line
         return false
+    }
+
+    /** An `{x_campfire_tab}` saying [value]: the open tab's, and nothing outside one. */
+    fun readTabPlay(value: String?) {
+        if (lineMode == LineMode.TAB) tabs.readPlay(value)
     }
 
     /** The line just read, not blank, is the running section's last so far ([SectionGroup.endLine]). */
@@ -324,6 +334,7 @@ internal class SectionBuilder(
      */
     private fun finishLineMode() {
         if (lineMode == null) return
+        if (lineMode == LineMode.TAB) tabs.close(hasTabLine)
         if (!hasLineModeLine) lineModeComments.forEach { blocks.replaceComment(it) { copy(isInTabOrGrid = false, isInTab = false, selector = null) } }
         lineModeComments.clear()
     }
@@ -438,8 +449,13 @@ internal class SectionBuilder(
         }
         if (lineMode == LineMode.TAB || lineMode == LineMode.GRID) hasLineModeLine = true
         lines += when (lineMode) {
-            LineMode.TAB -> ChordProLine.Tab(rawLine, continuesEnvironment = hasTabLine, label = lineModeLabel, selector = lineModeSelector)
-                .also { hasTabLine = true }
+            LineMode.TAB -> ChordProLine.Tab(
+                text = rawLine,
+                continuesEnvironment = hasTabLine,
+                label = lineModeLabel,
+                selector = lineModeSelector,
+                environment = tabs.environmentOf(continues = hasTabLine),
+            ).also { hasTabLine = true }
             LineMode.GRID -> ChordProLine.Grid(
                 tokens = ChordProTokens.parseGridTokens(trimmedLine, gridMargins),
                 label = lineModeLabel,

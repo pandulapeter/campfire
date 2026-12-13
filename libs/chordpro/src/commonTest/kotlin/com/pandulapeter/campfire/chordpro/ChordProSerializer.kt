@@ -240,6 +240,8 @@ object ChordProSerializer {
                 val name = selector?.let { "$environmentName-$it" } ?: environmentName
                 add(environmentLabel?.let { "{start_of_$name: $it}" } ?: "{start_of_$name}")
                 if ((line as? ChordProLine.Grid)?.isHidden == true) add("{x_campfire_hidden}")
+                if ((line as? ChordProLine.Tab)?.isPlayed == true) add("{x_campfire_tab: play=\"true\"}")
+                (line as? ChordProLine.Tab)?.style?.let { add("{x_campfire_style: $it}") }
                 openEnvironmentLabel = environmentLabel
                 openEnvironmentSelector = selector
                 openGridEnvironment = (line as? ChordProLine.Grid)?.environment

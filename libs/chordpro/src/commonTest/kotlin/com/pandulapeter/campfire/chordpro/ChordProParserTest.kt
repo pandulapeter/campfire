@@ -832,7 +832,7 @@ class ChordProParserTest {
             (ChordProParser.parse("{sot}\ne|-0-|\ne|-2-|\n{eot}").blocks.single() as ChordProBlock.Section).lines,
         )
         assertEquals(
-            listOf(ChordProLine.Tab("e|-0-|"), ChordProLine.Tab("e|-2-|")),
+            listOf(ChordProLine.Tab("e|-0-|"), ChordProLine.Tab("e|-2-|", environment = 1)),
             (ChordProParser.parse("{sov}\n{sot}\ne|-0-|\n{eot}\n{sot}\ne|-2-|\n{eot}\n{eov}").blocks.single() as ChordProBlock.Section).lines,
         )
     }

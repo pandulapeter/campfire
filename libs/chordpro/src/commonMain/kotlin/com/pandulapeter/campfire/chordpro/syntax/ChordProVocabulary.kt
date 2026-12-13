@@ -67,6 +67,13 @@ public object ChordProVocabulary {
     internal const val OVER_TIMES = "times"
     internal const val HIDDEN = "x_campfire_hidden"
 
+    /**
+     * The directive inside a tab's block that plays it at its place in the song (`{x_campfire_tab: play="true"}`), and
+     * its attribute: stored values, see `tabs/`'s `ChordProTabPlayback`.
+     */
+    internal const val TAB_PLAY = "x_campfire_tab"
+    internal const val TAB_PLAY_KEY = "play"
+
     /** Whether [text] may hold the directive [name], in any case: the cheap search a reader makes before it walks a long text for it. */
     internal fun mayHold(text: String, name: String): Boolean = text.contains(name, ignoreCase = true)
 

@@ -46,9 +46,7 @@ internal object ChordProTabRetuner {
     fun retune(lines: List<String>, semitones: Int, rename: (String) -> String, selector: String?, player: TabPlayer): Run {
         val isStaffLine = lines.map(ChordProTokens::isStaffLine)
         if (isStaffLine.none { it }) return Run(ChordProTabTransposer.transpose(lines, semitones, rename), null)
-        // A negated selector says what the tab is not for, which tells nothing about what it is for.
-        val instrumentHint = selector?.takeUnless { it.endsWith(NEGATION) }
-        val systems = ChordProTabWrapper.systems(lines, isStaffLine).map { range -> readSystem(lines, isStaffLine, range, instrumentHint, player) }
+        val systems = systemsOf(lines, isStaffLine, selector, player)
         val target = player.tuning
         if (target != null) {
             val moved = systems.mapNotNull { system -> system.movedTo(target, semitones) }
@@ -96,6 +94,16 @@ internal object ChordProTabRetuner {
     private fun assumedTuning(prefixes: List<StaffPrefix>, instrumentHint: String?, player: TabPlayer) =
         player.assumedTuning(prefixes.map { it.note }.asReversed(), instrumentHint)?.takeIf { it.strings.size == prefixes.size }
 
+    /**
+     * The systems of one run of tablature ([ChordProTabWrapper.systems]), [isStaffLine] telling its staff lines, each with
+     * the tuning it is in, of the tab environment of [selector]: what the retuning moves and the playback sounds.
+     */
+    fun systemsOf(lines: List<String>, isStaffLine: List<Boolean>, selector: String?, player: TabPlayer): List<StaffSystem> {
+        // A negated selector says what the tab is not for, which tells nothing about what it is for.
+        val instrumentHint = selector?.takeUnless { it.endsWith(NEGATION) }
+        return ChordProTabWrapper.systems(lines, isStaffLine).map { range -> readSystem(lines, isStaffLine, range, instrumentHint, player) }
+    }
+
     private fun readSystem(lines: List<String>, isStaffLine: List<Boolean>, range: IntRange, instrumentHint: String?, player: TabPlayer): StaffSystem {
         val staff = range.filter { isStaffLine[it] }
         val prefixes = staff.map { staffPrefix(lines[it]) }
@@ -135,7 +143,7 @@ internal object ChordProTabRetuner {
      * itself where it names none. Null where no instrument has as many strings ([isUnknown]), or where the strings it
      * names disagree with that standard tuning about the ones it leaves unnamed, since nothing says what those are then.
      */
-    private class StaffSystem(
+    class StaffSystem(
         val lines: List<String>,
         val range: IntRange,
         val staff: List<Int>,
@@ -242,7 +250,7 @@ internal object ChordProTabRetuner {
      * line down where [names] is given (and kept where it is null), and the lines of [dropped] left out. [otherInstrument]
      * is the instrument it was written for where moving it to another one's strings took a decision.
      */
-    private class Plan(val system: StaffSystem, val shifts: List<Int>, val names: List<String?>?, val dropped: Set<Int>, val otherInstrument: String?)
+    class Plan(val system: StaffSystem, val shifts: List<Int>, val names: List<String?>?, val dropped: Set<Int>, val otherInstrument: String?)
 
     /**
      * How many semitones of whole octaves every staff line is moved by on top of its own shift so that every fret of the

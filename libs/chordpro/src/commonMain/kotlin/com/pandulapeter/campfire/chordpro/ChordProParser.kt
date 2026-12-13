@@ -45,6 +45,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEXT_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TRANSPOSE
 import com.pandulapeter.campfire.chordpro.syntax.LineMode
@@ -131,7 +132,7 @@ public object ChordProParser {
                 else -> block
             }
         }
-        val sungBlocks = SectionGroup.applied(keyedBlocks, section.groups)
+        val sungBlocks = SectionGroup.applied(section.tabs.applied(keyedBlocks), section.groups)
         val recalled = ChordProChorusRecalls.withChorusesRecalled(sungBlocks)
         return SongReading(
             song = ChordProSong(metadata = declared, blocks = recalled.blocks),
@@ -344,6 +345,7 @@ public object ChordProParser {
             "new_song", "ns" -> Unit // Splitting is ChordProSplitter's job.
             // The section's, never metadata; one inside notation handed to another program is that program's text.
             OVER -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
+            TAB_PLAY -> section.readTabPlay(directive.value)
             // The song's own only where no section holds it, which the section builder decides as the line is read.
             STYLE -> if (!section.readStyle(directive.value)) metadata.addSongStyle(directive.value)
             // Not the section's: each colour holds from here on, across sections, until another one changes it.

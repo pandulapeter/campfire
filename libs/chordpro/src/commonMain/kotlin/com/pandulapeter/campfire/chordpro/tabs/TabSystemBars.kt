@@ -1,0 +1,190 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.tabs
+
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridPlayback
+import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
+import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
+
+/**
+ * The bars of one system of a tab as written, for [ChordProTabPlayback]: the spans between the columns every staff line
+ * holds a bar line in, each read on its [TabBarLattice], with the chords named over the staff and the repeat signs and
+ * count written on it.
+ */
+internal object TabSystemBars {
+
+    /** A bar as written, and whether a `|:` opens it or a `:|` closes it. */
+    class Written(val bar: TabPlayedBar, val opensRepeat: Boolean, val closesRepeat: Boolean)
+
+    /** A system's bars, the times a trailing count (`x3`) plays it, and the chord held after its last bar. */
+    class Reading(val bars: List<Written>, val count: Int, val heldChord: String?)
+
+    /**
+     * The bars of [system], the [index]th of the tab, of [lines] (the tab's lines gathered, a system break between runs an
+     * empty one), [tabLines] giving each line's index among the tab's lines (blank ones not counted), [resolutions] the
+     * step counts the meter offers, and [heldChord] the chord the band holds as the system starts.
+     */
+    fun read(
+        lines: List<String>,
+        system: ChordProTabRetuner.StaffSystem,
+        index: Int,
+        tabLines: List<Int>,
+        resolutions: List<Int>,
+        heldChord: String?,
+    ): Reading {
+        val staff = system.staff.map { lines[it] }
+        val start = system.staff.indices.maxOf { system.prefixes[it].bodyStart }
+        val end = staff.maxOf { it.length }
+        fun reaching(column: Int) = staff.mapNotNull { it.getOrNull(column) }
+        val barColumns = (start until end).filter { column -> reaching(column).let { it.isNotEmpty() && it.all { character -> character == BAR } } }
+        val isBarColumn = barColumns.toSet()
+        fun isColon(column: Int) = column !in isBarColumn && reaching(column).let { it.any { c -> c == COLON } && it.all { c -> c in REPEAT_DOTS } }
+        val spans = mutableListOf<Span>()
+        var count = 1
+        val boundaries = listOf(start - 1) + barColumns + listOf(end)
+        boundaries.zipWithNext().forEachIndexed { position, (before, after) ->
+            val isTrailing = after == end && barColumns.isNotEmpty()
+            val isLeading = position == 0 && barColumns.isNotEmpty()
+            // The bar line opening the staff is its name's, before the music, and may open a repeat all the same.
+            val isBarBefore = before in isBarColumn || (before == start - 1 && staff.all { it.getOrNull(before) == BAR })
+            val opens = isBarBefore && isColon(before + 1)
+            val closes = after in isBarColumn && isColon(after - 1)
+            val first = if (opens) before + 2 else before + 1
+            val last = if (closes) after - 2 else after - 1
+            // What follows the last bar line is a count to the player (`x3`), else music written without a closing bar.
+            val trailingCount = if (isTrailing) staff.firstNotNullOfOrNull { line -> ChordProGridPlayback.countOf(line.drop(before + 1)) } else null
+            trailingCount?.let { count = it }
+            val holdsMusic = (first..last).any { column -> reaching(column).any { it == DASH || it.isAsciiDigit } }
+            if (last < first || trailingCount != null || ((isTrailing || isLeading) && !holdsMusic)) return@forEachIndexed
+            spans += Span(claimFrom = if (spans.isEmpty()) Int.MIN_VALUE else before, first = first, last = last, opens = opens, closes = closes)
+        }
+        val staffLines = system.staff.map { tabLines[it] }.let { it.first()..it.last() }
+        val notes = notesOf(system, staff, start, spans)
+        val names = namesOf(lines, system, spans)
+        var held = heldChord
+        var carried: String? = null
+        val written = spans.mapIndexed { bar, span ->
+            val frets = notes[bar]
+            val lattice = TabBarLattice.of(span.width, frets.map { it.column }.toSet(), resolutions)
+            val isEmptyAndUnplaced = lattice == null && frets.isEmpty()
+            val steps = lattice?.steps ?: span.width
+            val changes = mutableListOf<Pair<Int, String>>()
+            carried?.let { changes += 0 to it }
+            carried = null
+            names[bar].forEach { (column, name) ->
+                val step = lattice?.stepAtOrAfter(column) ?: column.coerceAtLeast(0)
+                if (step < steps) changes += step to name else carried = name
+            }
+            val chords = chordsOf(changes, held, steps)
+            held = chords.last().name
+            val moments = if (lattice == null) {
+                emptyList()
+            } else {
+                frets.groupBy { it.column }.entries.sortedBy { it.key }.map { (column, sounded) ->
+                    TabMoment(step = lattice.stepOf(column)!!, column = span.first + column, notes = sounded.mapNotNull { it.note })
+                }
+            }
+            Written(
+                bar = TabPlayedBar(
+                    system = index,
+                    bar = bar,
+                    lines = staffLines,
+                    columns = span.first..span.last,
+                    steps = steps,
+                    moments = moments,
+                    chords = GridPlayedBar(chords = chords, cells = steps, strokes = null, line = staffLines.first, bar = bar),
+                    tuning = system.tuning,
+                    isReadable = lattice != null || isEmptyAndUnplaced,
+                ),
+                opensRepeat = span.opens,
+                closesRepeat = span.closes,
+            )
+        }
+        return Reading(written, count, held)
+    }
+
+    /**
+     * The columns of one bar: [first] to [last] of the text, a chord name written from [claimFrom] (the bar line before
+     * it, so a name standing on a bar line opens the bar after it) counting in it.
+     */
+    private class Span(val claimFrom: Int, val first: Int, val last: Int, val opens: Boolean, val closes: Boolean) {
+        val width get() = last - first + 1
+    }
+
+    /** A fret number in a bar: its column in the bar, and the note it sounds, null for one that sounds nothing. */
+    private class Fret(val column: Int, val note: TabNote?)
+
+    /** The fret numbers of each of [spans], from every staff line of [system]. */
+    private fun notesOf(system: ChordProTabRetuner.StaffSystem, staff: List<String>, start: Int, spans: List<Span>): List<List<Fret>> {
+        val openStrings = system.tuning?.strings?.asReversed()
+        val frets = spans.map { mutableListOf<Fret>() }
+        staff.forEachIndexed { string, line ->
+            ChordProTabTransposer.fretRanges(line, start = maxOf(start, system.prefixes[string].bodyStart)).forEach { range ->
+                val bar = spans.indexOfFirst { range.first in it.first..it.last }.takeIf { it >= 0 } ?: return@forEach
+                val fret = line.substring(range).toIntOrNull() ?: return@forEach
+                val before = line.getOrNull(range.first - 1)
+                val isSilent = before == HARMONIC || before == GHOST
+                val isLegato = before?.lowercaseChar() in TECHNIQUES && line.getOrNull(range.first - 2).let { it != null && (it.isAsciiDigit || it == GHOST_END) }
+                val note = openStrings?.getOrNull(string)?.takeUnless { isSilent }?.let { TabNote(string = string, fret = fret, pitch = it + fret, isLegato = isLegato) }
+                frets[bar] += Fret(column = range.first - spans[bar].first, note = note)
+            }
+        }
+        return frets
+    }
+
+    /**
+     * The chord names written over the staff of [system] (the chord rows before its first staff line) in each of [spans],
+     * each with its column relative to the bar's first, in order.
+     */
+    private fun namesOf(lines: List<String>, system: ChordProTabRetuner.StaffSystem, spans: List<Span>): List<List<Pair<Int, String>>> {
+        val names = spans.map { mutableListOf<Pair<Int, String>>() }
+        system.range.filter { it < system.staff.first() }.forEach { index ->
+            ChordProTabTransposer.chordWords(lines[index])?.forEach { word ->
+                val bar = spans.indexOfLast { word.range.first >= it.claimFrom }.takeIf { it >= 0 } ?: return@forEach
+                if (word.range.first > spans[bar].last + 1) return@forEach
+                names[bar] += (word.range.first - spans[bar].first) to word.value
+            }
+        }
+        return names.map { bar -> bar.sortedBy { it.first } }
+    }
+
+    /**
+     * The chords of a bar of [steps] cells, [changes] being where a name takes effect, [held] the one sounding as it starts:
+     * a name repeated is no change.
+     */
+    private fun chordsOf(changes: List<Pair<Int, String>>, held: String?, steps: Int): List<GridPlayedChord> {
+        val chords = mutableListOf<Pair<Int, String?>>(0 to held)
+        changes.sortedBy { it.first }.forEach { (step, name) ->
+            when {
+                chords.last().second == name -> Unit
+                chords.last().first == step -> chords[chords.lastIndex] = step to name
+                else -> chords += step to name
+            }
+        }
+        // A name taking the place of the held one at the first step may now repeat the chord before it was replaced.
+        val merged = chords.filterIndexed { position, chord -> position == 0 || chord.second != chords[position - 1].second }
+        return merged.mapIndexed { position, (step, name) ->
+            GridPlayedChord(name = name, cells = ((merged.getOrNull(position + 1)?.first ?: steps) - step).toDouble())
+        }
+    }
+
+    private val Char.isAsciiDigit get() = this in '0'..'9'
+
+    private const val BAR = '|'
+    private const val COLON = ':'
+    private const val DASH = '-'
+    private const val HARMONIC = '<'
+    private const val GHOST = '('
+    private const val GHOST_END = ')'
+    private val REPEAT_DOTS = setOf(':', '-', '*', ' ')
+
+    /** The letters written between two frets of a string: hammer-on, pull-off, slides, bend, and release. */
+    private val TECHNIQUES = setOf('h', 'p', '/', '\\', 's', 'b', 'r')
+}

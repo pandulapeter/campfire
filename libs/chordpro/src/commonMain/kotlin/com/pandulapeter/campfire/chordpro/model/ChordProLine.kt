@@ -94,6 +94,22 @@ public sealed interface ChordProLine {
          * of a run only, and only on a song the transposition moved for a [TabPlayer]. See [TabNotice].
          */
         val notice: TabNotice? = null,
+        /**
+         * Which `{start_of_tab}` of the song the line was written in, counted from 0 in the order the file writes them
+         * (one holding no line counts none), as [Grid.environment] counts grids: what names a tab played
+         * (`tabs/`'s `ChordProTabPlayback`).
+         */
+        val environment: Int = 0,
+        /**
+         * Whether an `{x_campfire_tab: play="true"}` line inside its block plays it at its place in the song, on every line
+         * of it.
+         */
+        val isPlayed: Boolean = false,
+        /**
+         * The style the first `{x_campfire_style}` line inside its block naming one names, as a writer writes a name, on
+         * every line of it, or null: what the band under the tab plays.
+         */
+        val style: String? = null,
     ) : ChordProLine
 
     /** One line inside {start_of_grid}: tokens separated by whitespace. */

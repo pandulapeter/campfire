@@ -28,3 +28,15 @@
   line at the same columns, never inside a cluster (`Graphemes`). A bar cut prefers one no chord name or word
   crosses, in the row's second half only (else the last bar that fits). `wrapLines` marks every piece of a staff
   line as one, since a short piece (`--|`) no longer passes `isStaffLine` by itself.
+
+## Playing a tab
+
+- `ChordProTabPlayback.tabsOf` reads the song as parsed, never moved for a reader: a tab is heard as written, on its own
+  instrument, in its system's tuning (`ChordProTabRetuner.systemsOf`, the one reading the retuning uses). Its rules are
+  the object's KDoc; **a bar the columns do not settle (`TabBarLattice`) plays no notes** but keeps its length and chords,
+  so a sloppy tab is silent rather than wrong.
+- `{x_campfire_tab: play="true"}` and a style line inside a tab are read into every line of it
+  (`ChordProLine.Tab.isPlayed`, `style`) wherever they stand in it, never into the metadata; one outside a tab, or in a
+  tab holding no line, says nothing. Without `play`, a tab is a demonstration, played only from its chip.
+- A bar and a moment are named by the source columns as written and the staff lines' indices among the environment's
+  lines (blank ones not counted), which the drawing's moves and wraps keep in order.
