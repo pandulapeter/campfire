@@ -41,7 +41,6 @@ import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
@@ -86,7 +85,7 @@ internal class FeaturesOffFlowTest {
         awaitChordLines(present = true)
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
-        tapScrolledTo(hasText(string(Res.string.settings_show_chords)) and isToggleable())
+        tap(hasText(string(Res.string.settings_show_chords)) and isToggleable())
         // Stored inverted: the switch shows chords, the preference keeps lyrics only.
         waitForLibrary { stored("isLyricsOnlyModeEnabled") == true }
         pressBack()

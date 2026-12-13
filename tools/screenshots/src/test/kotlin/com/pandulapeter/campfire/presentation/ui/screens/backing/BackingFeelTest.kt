@@ -51,7 +51,6 @@ import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -74,7 +73,7 @@ internal class BackingFeelTest {
         val kick = string(Res.string.backing_kick)
         openTrackSheet(kick)
         // The switch is the sheet's last row, below a phone's window until the sheet scrolls to it.
-        tapScrolledTo(hasText(string(Res.string.backing_track_fill_switch)) and isToggleable() and inSheet)
+        tap(hasText(string(Res.string.backing_track_fill_switch)) and isToggleable() and inSheet)
         waitForLibrary { storedStyle()?.tracks?.getOrNull(1)?.isFill == true }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
@@ -116,7 +115,7 @@ internal class BackingFeelTest {
         onNode(step).performScrollTo()
         onNode(step).performTouchInput { longClick() }
         val upstroke = string(Res.string.backing_step_upstroke)
-        tapScrolledTo(hasText(string(Res.string.backing_step_choice, upstroke, "u")) and hasClickAction())
+        tap(hasText(string(Res.string.backing_step_choice, upstroke, "u")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == upstroke }
         waitForLibrary { storedBackingDraft()?.contains("guitar: x u x . x . x .") == true }
         // The list's pick was that step's alone: a tap writes the guitar's own current value, the whole chord.

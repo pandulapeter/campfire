@@ -112,7 +112,6 @@ import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
@@ -159,7 +158,7 @@ internal class BackingFlowTest {
         assertEquals(1, metronome.starts, "Scrolling started the backing over.")
         assertTrue(metronome.playback.value is MetronomePlayback.Playing, "Scrolling stopped the backing.")
 
-        tapScrolledTo(laneBar(2))
+        tap(laneBar(2))
         tap(pickerChord("A"))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.updatesFromNextBar.isNotEmpty() }
         assertEquals(listOf(false), metronome.updatesFromNextBar.distinct(), "An edit did not reach the engine from the next beat.")
@@ -359,7 +358,7 @@ internal class BackingFlowTest {
         openBacking()
         scrollToPart(Res.string.backing_chart)
         onNode(laneBar(4)).performScrollTo()
-        tapScrolledTo(laneBar(4))
+        tap(laneBar(4))
         val inSheet = hasAnyAncestor(isDialog())
         val repeatBar = hasText(string(Res.string.backing_repeat_bar)) and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(repeatBar).fetchSemanticsNodes().isNotEmpty() }

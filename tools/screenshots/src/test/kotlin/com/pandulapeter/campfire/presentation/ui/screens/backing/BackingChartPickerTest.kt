@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -122,7 +121,7 @@ internal class BackingChartPickerTest {
         waitForLibrary { storedBackingDraft()?.let { ChordProGridSections.sectionsOf(it).map { section -> section.label } } == listOf("Riff") }
     }
 
-    private fun AppTestScope.openReplace() = tapScrolledTo(hasText(string(Res.string.backing_chart_replace)) and hasClickAction())
+    private fun AppTestScope.openReplace() = tap(hasText(string(Res.string.backing_chart_replace)) and hasClickAction())
 
     private fun AppTestScope.openFromSongs() {
         openReplace()

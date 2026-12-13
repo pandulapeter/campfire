@@ -31,7 +31,6 @@ import com.pandulapeter.campfire.screenshots.opensPlayingSheet
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -51,11 +50,11 @@ internal class TranspositionFlowTest {
         val chordLine = description(VERSE_WORDS)
         val tab = description(TAB_STRING)
         openPlayingSheet()
-        repeat(2) { tapScrolledTo(hasContentDescription(string(Res.string.song_details_transpose_up))) }
+        repeat(2) { tap(hasContentDescription(string(Res.string.song_details_transpose_up))) }
         waitForLibrary { override("transpositions") == 2 }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { description(VERSE_WORDS).startsWith(TRANSPOSED_START) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { description(TAB_STRING) != tab }
-        repeat(2) { tapScrolledTo(hasContentDescription(string(Res.string.song_details_capo_increase))) }
+        repeat(2) { tap(hasContentDescription(string(Res.string.song_details_capo_increase))) }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(capoTwo()).fetchSemanticsNodes().isNotEmpty() }
 
@@ -69,10 +68,10 @@ internal class TranspositionFlowTest {
         assertEquals(resourceText("songs/$SONG"), File(songsFolder, SONG).readText())
 
         openPlayingSheet()
-        repeat(2) { tapScrolledTo(hasContentDescription(string(Res.string.song_details_transpose_down))) }
+        repeat(2) { tap(hasContentDescription(string(Res.string.song_details_transpose_down))) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { description(VERSE_WORDS) == chordLine && description(TAB_STRING) == tab }
         waitForLibrary { override("transpositions") == null }
-        tapScrolledTo(clickLabelled(string(Res.string.song_details_capo_reset)))
+        tap(clickLabelled(string(Res.string.song_details_capo_reset)))
         waitForLibrary { override("capos") == null }
         pressBack()
 

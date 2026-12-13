@@ -29,7 +29,6 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlin.test.Test
 
 /**
@@ -44,7 +43,7 @@ internal class BackingSectionNameTest {
         openBacking()
         val inSheet = hasAnyAncestor(isDialog())
         val chorus = string(Res.string.song_editor_section_chorus)
-        tapScrolledTo(hasContentDescription(text(Res.string.backing_section_edit, string(Res.string.backing_section_untitled, 1))) and hasClickAction())
+        tap(hasContentDescription(text(Res.string.backing_section_edit, string(Res.string.backing_section_untitled, 1))) and hasClickAction())
         tap(hasText(chorus) and hasClickAction() and inSheet)
         waitForLibrary { draft()?.contains("{start_of_grid: $chorus}") == true }
         onNode(hasText(chorus) and hasClickAction() and inSheet).assertIsSelected()

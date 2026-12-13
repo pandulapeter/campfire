@@ -57,19 +57,15 @@ internal fun pickerChord(name: String) = hasText(name.isolatedLeftToRight()) and
 /** A chord among a chord picker's Suggestions, a button rather than a choice. */
 internal fun suggestedChord(name: String) = hasText(name.isolatedLeftToRight()) and hasClickAction() and !isSelectable()
 
-/** Taps the node [matcher] finds as a finger does, which leaves no pointer hovering over the screen to draw a highlight. */
+/**
+ * Taps the node [matcher] finds as a finger does, which leaves no pointer hovering over the screen to draw a highlight,
+ * scrolled into view first where it is in something that scrolls: a tap at a point outside the window reaches nothing,
+ * and a row added to a sheet pushes the controls under it there.
+ */
 internal fun AppTestScope.tap(matcher: SemanticsMatcher) {
+    scrollIntoView(matcher)
     onNode(matcher).performTouchInput { click() }
     waitForIdle()
-}
-
-/**
- * Taps the node [matcher] finds in a row that scrolls sideways, such as the song details dock's, scrolled into view
- * first as a finger would: a tap at a point outside the window reaches nothing.
- */
-internal fun AppTestScope.tapScrolledTo(matcher: SemanticsMatcher) {
-    scrollIntoView(matcher)
-    tap(matcher)
 }
 
 /** Scrolls what [matcher] finds into view where it is in something that scrolls, such as a row of the dock that does. */

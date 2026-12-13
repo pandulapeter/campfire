@@ -52,7 +52,6 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -76,12 +75,12 @@ internal class BackingSectionsTest {
         openSheetOf(VERSE)
         val moveUp = hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet
         val moveDown = hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet
-        tapScrolledTo(moveUp)
+        tap(moveUp)
         waitForLibrary { labelsInDraft() == listOf(VERSE, INTRO, CHORUS) }
         assertEquals(listOf(VERSE, INTRO, CHORUS), headsOnLane(INTRO, VERSE, CHORUS))
         onNode(sheetTitle(VERSE), useUnmergedTree = true).assertExists("The sheet did not follow the moved section.")
         onNode(moveUp).assertIsNotEnabled()
-        tapScrolledTo(moveDown)
+        tap(moveDown)
         waitForLibrary { labelsInDraft() == listOf(INTRO, VERSE, CHORUS) }
         onNode(sheetTitle(VERSE), useUnmergedTree = true).assertExists("The sheet did not follow the moved section.")
         onNode(moveUp).assertIsEnabled()
@@ -186,10 +185,10 @@ internal class BackingSectionsTest {
         val first = string(Res.string.backing_section_untitled, 1)
         fun sections() = draft()?.let { ChordProGridSections.sectionsOf(it) }.orEmpty()
         openSheetOf(first)
-        tapScrolledTo(choice(2))
+        tap(choice(2))
         onNode(choice(2)).assertIsSelected()
         waitForLibrary { sections().singleOrNull()?.passes == 2 }
-        tapScrolledTo(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
         waitForLibrary { sections().map { it.passes } == listOf(2, 2) }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }

@@ -37,7 +37,6 @@ import com.pandulapeter.campfire.screenshots.openTempoSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.scrollIntoView
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -86,9 +85,9 @@ internal class TypedTempoTest {
     @Test
     fun `a changed tempo is reset from the icon after its value`() = runAppTest {
         openSongTempo()
-        tapScrolledTo(hasContentDescription(string(Res.string.song_details_tempo_increase)))
+        tap(hasContentDescription(string(Res.string.song_details_tempo_increase)))
         assertEquals("237", tempo())
-        tapScrolledTo(hasContentDescription(string(Res.string.song_details_tempo_reset)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.song_details_tempo_reset)) and hasClickAction())
         assertEquals(FILE_TEMPO, tempo())
     }
 
@@ -119,7 +118,7 @@ internal class TypedTempoTest {
     fun `a step while typing steps from the typed tempo`() = runAppTest {
         openSongTempo()
         typeTempo("132")
-        tapScrolledTo(hasContentDescription(string(Res.string.song_details_tempo_increase)))
+        tap(hasContentDescription(string(Res.string.song_details_tempo_increase)))
         assertEquals("133", tempo())
     }
 
@@ -152,7 +151,7 @@ internal class TypedTempoTest {
 
     /** Focuses the tempo's value with a tap, which selects the number, and types [digits] over it. */
     private fun AppTestScope.typeTempo(digits: String) {
-        tapScrolledTo(tempoFieldMatcher())
+        tap(tempoFieldMatcher())
         tempoField().performTextInput(digits)
         waitForIdle()
     }

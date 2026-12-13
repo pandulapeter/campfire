@@ -62,7 +62,6 @@ import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -193,7 +192,7 @@ internal class BackingValueStripTest {
         val cell = { number: Int -> step(kick, number) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(cell(8)).fetchSemanticsNodes().isNotEmpty() }
         openSheet(kick)
-        tapScrolledTo(everyBeat)
+        tap(everyBeat)
         val hit = string(Res.string.backing_step_hit)
         val rest = string(Res.string.backing_step_rest)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(everyBeat).fetchSemanticsNodes().isEmpty() && stateOf(cell(1)) == hit }
@@ -203,10 +202,10 @@ internal class BackingValueStripTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (1..8).all { stateOf(cell(it)) == rest } }
 
         openSheet(kick)
-        tapScrolledTo(everyStep)
+        tap(everyStep)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (1..8).all { stateOf(cell(it)) == hit } }
         openSheet(kick)
-        tapScrolledTo(hasText(string(Res.string.backing_track_clear)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_track_clear)) and hasClickAction())
         // The track's tokens are aligned with the others', so the line is matched without its spacing.
         waitForLibrary { storedBackingDraft()?.lines()?.any { it.replace(" ", "") == "{x_campfire_track:kick:........}" } == true }
     }
