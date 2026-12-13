@@ -75,7 +75,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.sectionLabelOf
  * A song's styles edited in a wide window's side panel on the song editor's Visual pane, in place of the
  * style sheet: under the Styles heading the row of the song's styles the narrow page heads the song with
  * ([SongStylesRow]), here picking the one the panel edits (the song's at first) and ending in New style; under it the
- * same style editor as the sheet's ([BackingEditedStyle]: [StyleResetControls] with the style's Rename, Save style
+ * same style editor as the sheet's ([BackingEditedStyle]: [StyleStartControls] with the style's Rename, Save style
  * as new… (a library style kept of it, as Ctrl / Cmd + Shift + S does while the pane is shown), and Remove beside the
  * swing, which parts play it, each a link to the part ([stylePlaysNoteOf]), and the step grid) on the pane's own
  * [session], so that every edit is one undo step of the editor's, heard from the next beat.
@@ -223,7 +223,7 @@ private fun SongEditedStyle(
     // The row above names the style, picked there.
     title = null,
     styleControls = { modifier, _ ->
-        StyleResetControls(
+        StyleStartControls(
             modifier = modifier,
             style = style,
             session = session,

@@ -1927,7 +1927,7 @@
     <string name="backing_style_saved">Stijl opgeslagen</string>
     <string name="edit_style">Stijl bewerken</string>
     <string name="style_starting_point">Startpunt</string>
-    <string name="style_reset">Herstellen</string>
+    <string name="style_start_from">Beginnen met…</string>
     <string name="style_from_scratch">Vanaf nul</string>
     <string name="style_of_section">Stijl – %1$s</string>
     <string name="style_main_name">Hoofdstijl</string>

@@ -1926,7 +1926,7 @@
     <string name="backing_style_saved">Stílus mentve</string>
     <string name="edit_style">Stílus szerkesztése</string>
     <string name="style_starting_point">Kiindulópont</string>
-    <string name="style_reset">Visszaállítás</string>
+    <string name="style_start_from">Kiindulás ebből…</string>
     <string name="style_from_scratch">Nulláról</string>
     <string name="style_of_section">%1$s stílusa</string>
     <string name="style_main_name">Fő stílus</string>

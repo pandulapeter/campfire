@@ -1927,7 +1927,7 @@
     <string name="backing_style_saved">Estilo guardado</string>
     <string name="edit_style">Editar estilo</string>
     <string name="style_starting_point">Punto de partida</string>
-    <string name="style_reset">Restablecer</string>
+    <string name="style_start_from">Partir de…</string>
     <string name="style_from_scratch">Desde cero</string>
     <string name="style_of_section">Estilo de %1$s</string>
     <string name="style_main_name">Estilo principal</string>

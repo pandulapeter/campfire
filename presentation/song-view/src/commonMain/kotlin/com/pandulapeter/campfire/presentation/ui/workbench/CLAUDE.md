@@ -31,8 +31,8 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
 
 - **A song's style sheet** (`SongStyleSheet`, its rules in `ui/songBacking/CLAUDE.md`) is built of the same parts,
   never of flags on `BackingWorkbench`: the transport (`BackingTopControls`, no menu and no view toggle) and the style
-  part with its track sheet (`BackingEditedStyle`, whose slots the sheet fills: no heading, the Reset pill
-  (`StyleResetControls`) beside the swing pouring a starting point in in place of `BackingStyleControls`, the chips
+  part with its track sheet (`BackingEditedStyle`, whose slots the sheet fills: no heading, the Start from… pill
+  (`StyleStartControls`) beside the swing pouring a starting point in in place of `BackingStyleControls`, the chips
   always shown and ending in New style, none where the sheet was opened on the song's style and the song has one: no
   section would take it), over a session of its own, its title renaming the style. A song's styles (`isSongs`) carry
   no `*`, and its starting points mark no row of the picker; a pick pours into the style, keeping its name, and From
@@ -52,7 +52,7 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   (`SongStylePanel`; `SongVisualLayout`: `SlidingSidePanel`, half the window, scrolling on its own) from
   the top: the same row, a radio group here, the style the panel edits filled in the accent (the song's at first), the
   others outlined as the heads' chips are, and under it the style sheet's editor on the pane's own session
-  (`BackingEditedStyle`, no chips of its own): Reset, the swing, the style's Rename, Save style as new…
+  (`BackingEditedStyle`, no chips of its own): Start from…, the swing, the style's Rename, Save style as new…
   (`SaveStyleAsNewButton`, as in the editor's style sheet's header, `SongStyleSheet`), and Remove in one wrapping
   row, which parts play it, each a link to the part as the heads' notes are (`stylePlaysNoteOf`: named as the page
   heads them, the section holding an unlabelled grid, a part played over a grid by its own title, each once; one
@@ -77,7 +77,7 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
 
 - **One place names the style**: the Backing screen's style part is headed Style alone, its style pill naming the
   style (`*` beside it while it differs from the version picked or saved); the style sheet's title names it, no
-  heading under it. The style pill and a section's style pill are `StylePill`s, Reset a plain `PickerChip`
+  heading under it. The style pill and a section's style pill are `StylePill`s, Start from… a plain `PickerChip`
   (`ui/stylePicker`).
 
 ## The step grid

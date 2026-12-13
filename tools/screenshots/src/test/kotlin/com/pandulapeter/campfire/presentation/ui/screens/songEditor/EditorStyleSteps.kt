@@ -23,7 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
-import com.pandulapeter.campfire.presentation.resources.style_reset
+import com.pandulapeter.campfire.presentation.resources.style_start_from
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.edit_style
@@ -54,10 +54,10 @@ internal fun AppTestScope.openNewStyleSheetFrom(startingPoint: String) {
     val done = hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
     tap(done)
-    // The style sheet is up once its Reset pill is, and alone once the picker and the name sheet have slid away.
+    // The style sheet is up once its Start from… pill is, and alone once the picker and the name sheet have slid away.
     val close = hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog())
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-        onAllNodes(hasText(string(Res.string.style_reset)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
+        onAllNodes(hasText(string(Res.string.style_start_from)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() &&
             onAllNodes(close).fetchSemanticsNodes().size == 1
     }
 }

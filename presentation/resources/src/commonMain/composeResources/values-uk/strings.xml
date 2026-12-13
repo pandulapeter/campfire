@@ -1992,7 +1992,7 @@
     <string name="backing_style_saved">Стиль збережено</string>
     <string name="edit_style">Редагувати стиль</string>
     <string name="style_starting_point">Початкова точка</string>
-    <string name="style_reset">Скинути</string>
+    <string name="style_start_from">Почати з…</string>
     <string name="style_from_scratch">З нуля</string>
     <string name="style_of_section">Стиль – %1$s</string>
     <string name="style_main_name">Основний стиль</string>

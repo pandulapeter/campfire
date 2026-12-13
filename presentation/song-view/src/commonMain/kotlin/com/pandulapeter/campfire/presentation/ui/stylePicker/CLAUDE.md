@@ -28,4 +28,4 @@ songs) of a meter, in three tabs, with a search.
   cover the list it is opened to look over.
 - **Every pill that changes a style is a `StylePill`**: the shared `PickerChip` led by the style mark (`ic_backing`)
   the Visual pane's style chips carry, so a control picking, starting, or pouring a style reads as one everywhere. Not
-  the style editor's Reset (`StyleResetControls`): it acts on the style already open, so it is a plain `PickerChip`.
+  the style editor's Start from… (`StyleStartControls`): it acts on the style already open, so it is a plain `PickerChip`.

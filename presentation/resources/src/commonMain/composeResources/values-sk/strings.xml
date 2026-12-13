@@ -1989,7 +1989,7 @@
     <string name="backing_style_saved">Štýl uložený</string>
     <string name="edit_style">Upraviť štýl</string>
     <string name="style_starting_point">Východiskový bod</string>
-    <string name="style_reset">Obnoviť</string>
+    <string name="style_start_from">Začať od…</string>
     <string name="style_from_scratch">Od nuly</string>
     <string name="style_of_section">Štýl – %1$s</string>
     <string name="style_main_name">Hlavný štýl</string>
