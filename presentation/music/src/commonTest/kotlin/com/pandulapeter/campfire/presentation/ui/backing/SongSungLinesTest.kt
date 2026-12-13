@@ -70,4 +70,44 @@ class SongSungLinesTest {
         assertEquals("was a ", pickup?.words?.rangeOn(0, "She was a fast machine now".length)?.let("She was a fast machine now"::substring))
         assertEquals(SungHeard(sung = 0, occurrence = 0, line = 0, chord = 1), heardAt(loopBar = 2, beat = 0)?.copy(words = null))
     }
+
+    /** What is heard at [beat] of the loop's bar [loopBar] of [text], in 4/4, and what its words light of [line], the line they start on. */
+    private fun heardOf(text: String, line: String, loopBar: Int, beat: Int): Pair<SungHeard?, String?> {
+        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList())!!
+        val heard = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))
+        return heard?.copy(words = null) to heard?.words?.let { words -> words.rangeOn(words.from.line, line.length)?.let(line::substring) }
+    }
+
+    @Test
+    fun `the words a section opens with before its first chord are lit over the turnaround of the play before it`() {
+        val text = listOf(
+            "{start_of_grid: Verse}", "{x_campfire_hidden}", "| Am . . . | C . . . | Am . E7 . |", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: Verse}", "There [Am]is a [C]house in New Or[Am]leans", "{end_of_verse}", "",
+            "{start_of_verse}", "{x_campfire_over: Verse}", "My [Am]mother [C]was a tai[Am]lor", "{end_of_verse}",
+        ).joinToString("\n")
+        assertEquals(SungHeard(sung = 0, occurrence = 0, line = 0, chord = 2) to "leans", heardOf(text, "There is a house in New Orleans", loopBar = 2, beat = 1))
+        assertEquals(SungHeard(sung = 1, occurrence = 0, line = 0, chord = null) to "My ", heardOf(text, "My mother was a tailor", loopBar = 2, beat = 2))
+        assertEquals(SungHeard(sung = 1, occurrence = 0, line = 0, chord = 0) to "mother ", heardOf(text, "My mother was a tailor", loopBar = 3, beat = 0))
+    }
+
+    @Test
+    fun `with no turnaround they are lit over the second half of the last bar before them - a grid’s own play too`() {
+        val text = listOf(
+            "{start_of_grid: Riff}", "| G . . . | D . . . |", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: Riff}", "Oh, [G]give me a [D]home", "{end_of_verse}",
+        ).joinToString("\n")
+        assertNull(heardOf(text, "Oh, give me a home", loopBar = 1, beat = 1).first)
+        assertEquals(SungHeard(sung = 0, occurrence = 0, line = 0, chord = null) to "Oh, ", heardOf(text, "Oh, give me a home", loopBar = 1, beat = 2))
+    }
+
+    @Test
+    fun `a section opening on its chord or after an annotation alone moves nothing before its play`() {
+        listOf("[G]Give me a [D]home", "[*All] [G]Give me a [D]home").forEach { line ->
+            val text = listOf(
+                "{start_of_grid: Riff}", "| G . . . | D . . . |", "{end_of_grid}", "",
+                "{start_of_verse}", "{x_campfire_over: Riff}", line, "{end_of_verse}",
+            ).joinToString("\n")
+            assertNull(heardOf(text, line, loopBar = 1, beat = 3).first, line)
+        }
+    }
 }

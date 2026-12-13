@@ -94,7 +94,8 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
 - **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
   `GridBarLight`; `GridBacking.heardSung`), and the words sung to it are drawn in its colour over the same light, which
   reads on any theme where the colour alone may not (`SungWordsLight`, from it to the next chord heard, a line's words
-  before its first chord the chord's before; in lyrics-only display too, where they are all that is lit), crossfading
+  before its first chord the chord's before, a section's first ones lit over the end of the play before it, `ui/backing`;
+  in lyrics-only display too, where they are all that is lit), crossfading
   with the chord; none where the section's chords do not match its grid's. A line is named as the backing names it
   (`model.SungLine`). The rows say where each grid line (`SongRows.gridLines`, a recalled chorus's first place) and each
   sung line is drawn (`sungLines`, every play's place), so the page follows the line heard (`BackingHeardLine`,

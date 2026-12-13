@@ -15,10 +15,18 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * A chord over a sung section's words: its [line] (its index among the section's lines as written), its [chord] (the
- * index in that line's chords, annotations counted), and its [position] in the line's text as written.
+ * index in that line's chords, annotations counted), and its [position] in the line's text as written. A line's start
+ * ([startOf]) is a place too, of no chord.
  */
 @Immutable
-data class SungWordPlace(val line: Int, val chord: Int, val position: Int)
+data class SungWordPlace(val line: Int, val chord: Int, val position: Int) {
+
+    companion object {
+
+        /** Where the section's line [line] starts, before any chord of it. */
+        fun startOf(line: Int) = SungWordPlace(line = line, chord = -1, position = 0)
+    }
+}
 
 /**
  * The words sung while a chord is heard: from that chord ([from]) up to the next chord heard ([until], not included), or
@@ -80,6 +88,20 @@ internal fun pickupWordsOf(lines: List<ChordProLine>, bars: SungBars): List<Sung
             color = lines.chordOf(pickup.line, pickup.chord)?.color,
         )
     }
+}
+
+/**
+ * The words a section opens with before the first chord of [bars], its play's first (`Oh, [G]give me a home`): sung while
+ * the play before it still sounds, in the page's chord colour, as that play's chord is none of this section's. Null where
+ * there are none: the chord opens its line, a line of words stands before it (a part of the song, never a lead-in), or
+ * the section opens with pickups, which are placed by their chords ([pickupWordsOf]).
+ */
+internal fun leadInWordsOf(lines: List<ChordProLine>, bars: SungBars): SungWords? {
+    val first = bars.chords.firstOrNull()?.takeIf { bars.pickups.isEmpty() } ?: return null
+    val place = lines.placeOf(first.line, first.chord)
+    val line = lines[first.line] as? ChordProLine.Lyrics ?: return null
+    if (line.text.take(place.position).isBlank() || lines.take(first.line).any { it is ChordProLine.Lyrics && it.text.isNotBlank() }) return null
+    return SungWords(from = SungWordPlace.startOf(first.line), until = place, color = null)
 }
 
 private fun List<ChordProLine>.chordOf(line: Int, chord: Int) = (getOrNull(line) as? ChordProLine.Lyrics)?.chords?.getOrNull(chord)

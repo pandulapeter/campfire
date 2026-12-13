@@ -80,7 +80,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   built-ins have no say in (`SongBackingPlays`), which song details builds with the song's model, off the main thread
   and kept with it; only the styles' names are resolved where the page is drawn. A section's pickups are heard over the
   end of the play before it (`SungPickupsHeard`, keyed by that play's `SungPlayKey`): `heardAt` names the next section
-  there, so the page moves on as they are sung. The play mark (`BackingPlayMark`, `backingPlayStateOf`) shows the wait
+  there, so the page moves on as they are sung. The words a section opens with before its first chord (`Oh, [G]give`)
+  are heard there too (`SungLeadInHeard`, `leadInWordsOf`; no chord lit): over that play's turnaround, a chord struck
+  after its last bar's downbeat, else the second half of that bar. The play mark (`BackingPlayMark`, `backingPlayStateOf`) shows the wait
   for the first beat and the count-in, on both screens.
 
 - **A song's style sheet** (the song editor's, `SongStyleEditing`; opening it stops whatever plays): a

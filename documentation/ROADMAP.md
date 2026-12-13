@@ -11,14 +11,11 @@
 
 What's planned for Campfire, grouped by area.
 
-## In progress
-- Fix website issues: mobile support, the PDF export screenshot should use the proper color scheme. Sync should not be combined with the Visual editor
-- We should properly highlight the text when the beginning of a section's first line is sung over the last chord from the previous section 
+## In progress 
 - Update the screenshots
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
   reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
   and lyrics, directives, comments, tabs, and pictures).
-- Editor enhancement: typing an opening bracket should automatically add the closing one after the cursor
 - [Page break on time change](https://github.com/pandulapeter/campfire/issues/26)
 - [Conditional directives](https://github.com/pandulapeter/campfire/issues/25)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
