@@ -30,6 +30,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -43,6 +44,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
@@ -63,6 +65,12 @@ class ImportWork(
     /** Also what [ImportController] reads a shared link's earlier imports with. */
     val useCases: ImportUseCases,
 ) {
+
+    /**
+     * How long a text's loading stage stays up at least, see [prepare]: a little longer than the screen's slide in. Zero in
+     * the tests that step their clock to the work's end alone.
+     */
+    internal var minimumTextLoading = 500.milliseconds
 
     /**
      * One preparation: its batch, whether the import screen was put up while it is read
@@ -185,7 +193,12 @@ class ImportWork(
         val outcome = scope.async {
             // A child, so that the outcome of an interrupted preparation is only ready once it has cleaned up after
             // itself, as a cancelled one's is.
-            val preparing = async { prepared(request = request, count = count) }
+            val preparing = async {
+                // A text's loading stage is replaced by its editor, and one gone before it has finished sliding in reads
+                // as a glitch: kept up for at least that long, it reads as a step. A failure or a Cancel is not held.
+                val floor = if (request.isReadForEditor) launch { delay(minimumTextLoading) } else null
+                prepared(request = request, count = count).also { floor?.join() }
+            }
             val interrupting = launch {
                 interruption.await()
                 preparing.cancel()

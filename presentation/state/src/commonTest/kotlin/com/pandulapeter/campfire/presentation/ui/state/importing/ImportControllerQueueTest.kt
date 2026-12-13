@@ -72,12 +72,15 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -235,7 +238,7 @@ class ImportControllerQueueTest {
                     override suspend fun documentScoresOf(lines: List<PageLine>): List<PageLineScores>? = null
                 },
             ),
-        )
+        ).also { it.minimumTextLoading = Duration.ZERO }
         dialogHost = DialogHost(viewScope)
         messageSink = MessageSink(viewScope)
         reportState = ImportReportState(
@@ -393,6 +396,21 @@ class ImportControllerQueueTest {
         assertNull(reportState.importReport.value)
         assertFalse(controller.isImporting.value)
         assertEquals(0, importCount)
+    }
+
+    @Test
+    fun `a pasted text keeps its loading screen up for half a second before its editor takes its place`() = runTest {
+        plannedSongs = listOf(songEntry("new.cho", text = "[G]Hello"))
+        startController()
+        work.minimumTextLoading = 500.milliseconds
+        enqueuePaste()
+        runCurrent()
+        assertEquals(ImportReport.Loading(sourceName = null, isText = true), reportState.importReport.value)
+        advanceTimeBy(499.milliseconds)
+        assertTrue(newSongTexts.isEmpty())
+        advanceTimeBy(2.milliseconds)
+        assertEquals(listOf("[G]Hello"), newSongTexts)
+        assertNull(reportState.importReport.value)
     }
 
     @Test
