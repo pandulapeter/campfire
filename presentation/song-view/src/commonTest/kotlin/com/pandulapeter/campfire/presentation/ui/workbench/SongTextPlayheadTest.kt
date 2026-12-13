@@ -34,7 +34,7 @@ class SongTextPlayheadTest {
     ).joinToString("\n")
 
     /** What [notation]'s field shows of the file, and what it lights at the whole song's bar [songBar]. */
-    private fun lit(notation: ChordNotation, songBar: Int): Pair<String, String?> {
+    private fun lit(notation: ChordNotation, songBar: Int, isTabAlone: Boolean = false): Pair<String, String?> {
         val shown = ChordProNotation.convertText(file, ChordNotation.STANDARD, notation)
         val highlights = songTextHighlightsOf(
             ranges = SongTextRanges.of(shown = shown, standard = file, tabs = null),
@@ -42,8 +42,9 @@ class SongTextPlayheadTest {
             songBar = songBar,
             fraction = 0.0,
             lightsTracks = false,
+            isTabAlone = isTabAlone,
         )
-        return shown to highlights.bar?.let(shown::substring)
+        return shown to highlights?.bar?.let(shown::substring)
     }
 
     private fun assertLitAsWritten(notation: ChordNotation) {
@@ -62,4 +63,8 @@ class SongTextPlayheadTest {
 
     @Test
     fun `the bar and the line heard are lit where Latin notation writes them`() = assertLitAsWritten(ChordNotation.LATIN)
+
+    @Test
+    fun `a tab looping alone lights no grid bar or sung line of the same number`() =
+        (0..5).forEach { bar -> assertEquals(null, lit(ChordNotation.STANDARD, songBar = bar, isTabAlone = true).second, "Bar $bar.") }
 }

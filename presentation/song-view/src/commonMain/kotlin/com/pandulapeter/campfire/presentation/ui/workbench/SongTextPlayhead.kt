@@ -111,9 +111,18 @@ internal class SongTextRanges(
  * What to light in [ranges]' text while [step] is heard in the whole song's bar [songBar] ([BackingLoop.songBarOf]: a
  * style looped alone counts its own), [fraction] of the way through it: the line sung there where a lyric section is
  * sung over the bar, else the grid bar written there ([heardHighlightsOf]), and the song's style's steps where
- * [lightsTracks].
+ * [lightsTracks]. Nothing while a tab loops alone ([isTabAlone], `BackingLoop.onlyTab`): its bars count its own, none of
+ * the song's, and a bar of it stands on several lines, which one range cannot light.
  */
-internal fun songTextHighlightsOf(ranges: SongTextRanges, step: HeardStep, songBar: Int, fraction: Double, lightsTracks: Boolean): HeardHighlights {
+internal fun songTextHighlightsOf(
+    ranges: SongTextRanges,
+    step: HeardStep,
+    songBar: Int,
+    fraction: Double,
+    lightsTracks: Boolean,
+    isTabAlone: Boolean,
+): HeardHighlights? {
+    if (isTabAlone) return null
     val written = heardHighlightsOf(ranges.heard, step.copy(loopBar = songBar), lightsTracks = lightsTracks)
     val grids = ranges.grids
     val sung = grids?.heardAt(songBar)?.let { grids.sungLines.heardAt(it, fraction) }?.let { ranges.sungLines[it.sung to it.line] }
@@ -134,14 +143,12 @@ class SongTextPlayhead internal constructor(
 
     /**
      * What to light over the field showing [shown]: nothing while nothing is heard, and nothing while it shows a text
-     * other than the one the ranges were read from (typing not yet rested), rather than a wrong place, nor while a tab loops
-     * alone, whose bars are no bars of the song's order.
+     * other than the one the ranges were read from (typing not yet rested), rather than a wrong place.
      */
     fun highlightsIn(shown: CharSequence): HeardHighlights? {
         val step = heardStep.value ?: return null
         val read = ranges.value?.takeIf { it.text.contentEquals(shown) } ?: return null
         val playing = loop.value
-        if (playing?.onlyTab != null) return null
         val style = playing?.styleAt(step.loopBar)
         val beat = heardBeat.value
         return songTextHighlightsOf(
@@ -150,6 +157,7 @@ class SongTextPlayhead internal constructor(
             songBar = playing?.songBarOf(step.loopBar) ?: step.loopBar,
             fraction = beat?.let { beatFractionOf(it.beatIndex, it.timeSignature.beats) } ?: 0.0,
             lightsTracks = style?.kind == BackingStyleKind.CUSTOM && style.name == read.songStyle,
+            isTabAlone = playing?.onlyTab != null,
         )
     }
 }
