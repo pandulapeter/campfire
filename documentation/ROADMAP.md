@@ -15,7 +15,6 @@ What's planned for Campfire, grouped by area.
 - Fix website issues: mobile support, the PDF export screenshot should use the proper color scheme. Sync should not be combined with the Visual editor
 - The demo songs should make proper use of the backing feature
 - "Song's backing style" -> "Reset" sounds off when setting one up for the first time
-- Backing: Swing should be hidden when it's not applicable
 - We should properly highlight the text when the beginning of a section's first line is sung over the last chord from the previous section 
 - Update the screenshots
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,

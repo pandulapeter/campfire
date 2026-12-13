@@ -9,15 +9,19 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,8 +36,9 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedCh
  * The value strip over the step grid's rows, for the track [selected] (none where the grid has no editable track),
  * under a line naming that track in the selected head's color, so that the strip and the row it acts on read as one,
  * appearing with the first track added and leaving with the last. While it leaves it keeps the track it last showed.
- * Between tracks it changes in place: the tap that moved it landed in the grid, and the tinted row says which track it
- * serves now.
+ * Between tracks of the same tokens it changes in place: the tap that moved it landed in the grid, and the tinted row
+ * says which track it serves now. Between tracks of other tokens (a drum's and a strummed track's) the one row fades into
+ * the other as the strip grows or shrinks to its new width.
  */
 @Composable
 internal fun StepValueStripHost(
@@ -76,20 +81,36 @@ private fun StepValueStrip(
     stamp: BackingStep,
     onPicked: (BackingStep) -> Unit,
 ) {
-    val isDrum = track.instrument?.isDrum == true
     val choices = stepChoicesOf(track.instrument)
-    SegmentedChoice(
-        modifier = modifier
-            .widthIn(max = STRIP_SEGMENT_MAX_WIDTH * choices.size)
-            .semantics { contentDescription = label },
-        options = choices.map { it to stepMarkOf(it) },
-        selected = stamp,
-        shouldApplyPadding = false,
-        isInline = true,
-        describe = { stepChoiceNameOf(it, isDrum) },
-        labelSidePadding = 1.dp,
-        onSelected = onPicked,
-    )
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    // Keyed by the tokens alone, so that a pick, or a track of the same tokens, changes the row in place.
+    AnimatedContent(
+        modifier = modifier,
+        targetState = StripState(choices = choices, isDrum = track.instrument?.isDrum == true, stamp = stamp),
+        transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) },
+        contentAlignment = Alignment.CenterStart,
+        contentKey = { it.choices },
+    ) { state ->
+        SegmentedChoice(
+            modifier = Modifier
+                .widthIn(max = STRIP_SEGMENT_MAX_WIDTH * state.choices.size)
+                .semantics { contentDescription = label },
+            options = state.choices.map { it to stepMarkOf(it) },
+            selected = state.stamp,
+            shouldApplyPadding = false,
+            isInline = true,
+            describe = { stepChoiceNameOf(it, state.isDrum) },
+            labelSidePadding = 1.dp,
+            onSelected = onPicked,
+        )
+    }
 }
+
+/** What the strip's row shows: the tokens of the track it serves, read as a drum's or not, and the one selected. */
+private data class StripState(
+    val choices: List<BackingStep>,
+    val isDrum: Boolean,
+    val stamp: BackingStep,
+)
 
 private class ShownTrack(var track: StepGridTrack?)

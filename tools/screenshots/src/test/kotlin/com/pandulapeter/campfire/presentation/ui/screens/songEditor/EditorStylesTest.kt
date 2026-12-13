@@ -50,14 +50,14 @@ import kotlin.test.assertTrue
 /**
  * The song's styles in the editor: the Visual pane shows no card of the song (its tempo and time signature are among
  * the Song defaults of the sheet the editor's title opens, edited nowhere else) and the song's style whole from the start, its style
- * pill opening its style sheet, the swing in it; a part's play button on the Visual pane plays the song from it, plays
+ * pill opening its style sheet, with no swing for the automatic style; a part's play button on the Visual pane plays the song from it, plays
  * on into Text, and stops as the editor closes.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorStylesTest {
 
     @Test
-    fun `the Visual pane shows the song’s style but no card of the song and its style pill opens the style sheet with the swing`() = runAppTest(
+    fun `the Visual pane shows the song’s style but no card of the song and its style pill opens the style sheet with no swing for the automatic style`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
@@ -72,7 +72,8 @@ internal class EditorStylesTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasText(string(Res.string.backing_songs_style)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
-        onNode(hasText(text(Res.string.backing_swing, "0%")) and hasAnyAncestor(isDialog())).assertExists("The style sheet showed no swing.")
+        // The automatic style has no style to write a swing in, so the sheet offers none.
+        onNode(hasText(text(Res.string.backing_swing, "0%")) and hasAnyAncestor(isDialog())).assertDoesNotExist()
     }
 
     @Test

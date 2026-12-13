@@ -108,7 +108,8 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
 - **A tap writes the track's current value**, and a tap on a cell already holding it rests it (`stampedStep`), so a run
   of steps is a tap each. The value strip (`StepValueStrip`, a `SegmentedChoice` over the rows, segments at most 48 dp
   and padded 1 dp, each naming itself in words on hover and to a screen reader, the strip named for its track to a
-  screen reader alone, the track head's highlight naming it on screen) shows the tokens of the selected track and sets
+  screen reader alone, the track head's highlight naming it on screen) shows the tokens of the selected track (another
+  track's tokens fading in as the strip resizes, the same tokens changing in place) and sets
   each track's current value (`StepStamps`: per track by its key, so a fill inserted shifts nothing, and per style;
   never written, the defaults a hit, a bass's root, and the whole chord). A long press, right click, or Shift + F10
   opens the dropdown on every track (`stepChoicesOf`, an `OverflowMenu`, the cell's choice marked): a rest,
@@ -159,9 +160,9 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   and the track it fills not there; the Text view's highlights alike.
 - **Swing** (`SwingStepper`, the shared `Stepper`, beside the time signature pill, the first to wrap to a line of its
   own where the row is narrow): "Swing 60%", a tenth a press (`swingStepped`), reset to straight, written into the
-  style edited (`BackingStyle.swing`); a run of presses one undo step (`SwingSteps`). Always shown where a style is
-  edited, so that it is found there; disabled where the style cannot swing (`canSwing`: the automatic style, or a
-  resolution with no off-beats), nothing coming or going.
+  style edited (`BackingStyle.swing`); a run of presses one undo step (`SwingSteps`). Shown only where the style can
+  swing (`canSwing`: not the automatic style, nor a resolution with no off-beats), growing in and shrinking out, the
+  row's pills travelling.
 - **No strum track is offered**: the chord lane does not show or edit a grid's strum row, and a strum is written in
   steps with `u` and `m`, so Add track offers no `strum` track; one written by hand plays the strum row and is "not
   editable here".
