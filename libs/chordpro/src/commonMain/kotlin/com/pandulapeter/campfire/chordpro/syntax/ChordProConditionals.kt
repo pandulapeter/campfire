@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
  * its text works on.
  *
  * A start that holds for a tab or a handed-over environment keeps its selector, as a chord's definition always does
- * (`{define-ukulele: …}`): each also names the instrument the music is written for, which a four-line `-banjo` tab is
+ * (`{define-ukulele: …}`, unless negated): each also names the instrument the music is written for, which a four-line `-banjo` tab is
  * read by (`ChordProTabRetuner`) and a definition is shown to the players of ([ChordProDefinitions]), so [resolved] leaves
  * those lines as written. A tab with no selector is everybody's, moved to each reader's instrument.
  */
@@ -173,7 +173,7 @@ public object ChordProConditionals {
     /**
      * The directive a lowercase directive [name] is for some readers, without its selector (`comment` for
      * `comment-guitar` and `comment-guitar!`, `start_of_verse` for `start_of_verse-guitar`), or null for a name that
-     * is no condition [resolved] answers (one without a selector, a definition's):
+     * is no condition [resolved] answers (one without a selector, a definition naming its instrument):
      * what an editor shows the line as, since every reader the condition names reads it so.
      */
     internal fun conditionalBaseOf(name: String): String? = conditionOf(name)?.takeIf { it.section != null || it.isLine }?.base
@@ -215,7 +215,9 @@ public object ChordProConditionals {
             selector = plain.substring(separator + 1),
             isNegated = plain.length < name.length,
             section = environment?.takeIf { it in sectionEnvironments || it in playerEnvironments },
-            isLine = environment == null && ChordProDefinitions.selectorOf(base) == null,
+            // A negated definition names no instrument the shape is for, only who it is kept from, so it is answered as
+            // a line: read as written it is a plain `{define}`, whose frets would hand it to the very players it excludes.
+            isLine = environment == null && (ChordProDefinitions.selectorOf(base) == null || plain.length < name.length),
             keepsSelector = environment in playerEnvironments,
         )
     }
