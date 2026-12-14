@@ -201,7 +201,7 @@ private class HeardPartName(private val heardBar: () -> SongHeardBar?, private v
     private var named: Triple<BackingPlace, String, String?>? = null
 
     override fun invoke(): String? {
-        val bar = heardBar()?.takeUnless { it.isTune } ?: return null
+        val bar = heardBar()?.takeUnless { it.isTune && it.sung == null } ?: return null
         val place = bar.sung?.let(BackingPlace::Sung) ?: when {
             bar.isTab -> BackingPlace.Tab(bar.environment)
             else -> BackingPlace.Grids(listOf(bar.environment))

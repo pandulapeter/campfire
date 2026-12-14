@@ -63,11 +63,12 @@ data class SongBackingPlays(
 ) {
 
     /**
-     * The style [styleName] a lyric section sung over a grid or a tab ([isTab]) names (null for none; over a tab the
-     * tab's own where the section names none), its directive being [sung], and the [environment] of what it is sung over.
+     * The style [styleName] a lyric section sung over a grid, a tab ([isTab]), or a tune ([isTune]) names (null for none;
+     * over a tab the tab's own where the section names none), its directive being [sung], and the [environment] of what
+     * it is sung over.
      */
     @Immutable
-    data class SungStyle(val sung: Int, val environment: Int, val styleName: String?, val isTab: Boolean = false)
+    data class SungStyle(val sung: Int, val environment: Int, val styleName: String?, val isTab: Boolean = false, val isTune: Boolean = false)
 }
 
 /**
@@ -98,7 +99,7 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
         sungLines = SongSungLines.of(read, plays),
         gridStyles = grids.associate { grid -> grid.environment to sectionStyles.getOrNull(grid.environment) },
         songStyle = ChordProBacking.styleNameOf(read),
-        sungStyles = plays.mapNotNull { play -> play.sung?.let { SongBackingPlays.SungStyle(it, play.source.environment, play.styleName, play.source is PlayedTab) } },
+        sungStyles = plays.mapNotNull { play -> play.sung?.let { SongBackingPlays.SungStyle(it, play.source.environment, play.styleName, play.source is PlayedTab, play.source is PlayedTune) } },
         styles = ChordProBacking.stylesByNameIn(text),
         tabs = songTabs,
         areTabsHeard = tabs != null,

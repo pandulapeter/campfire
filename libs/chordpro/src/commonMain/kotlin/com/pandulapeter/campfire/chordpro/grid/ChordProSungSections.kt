@@ -51,7 +51,7 @@ public object ChordProSungSections {
         reading.song.blocks.filterIsInstance<ChordProBlock.Section>().mapNotNull { it.sungOver }.distinctBy { it.ordinal }.forEach { sungOver ->
             finder.playedBy(sungOver).drop(1).mapTo(shadowed) { it.environment }
         }
-        return SungProblems(unmatchedLines = unmatched.toSet(), shadowedGrids = shadowed, findsGrid = { finder.named(it) != null || finder.tabsNamed(it).isNotEmpty() })
+        return SungProblems(unmatchedLines = unmatched.toSet(), shadowedGrids = shadowed, findsGrid = { finder.named(it) != null || finder.tabsNamed(it).isNotEmpty() || finder.tunesNamed(it).isNotEmpty() })
     }
 
     /**

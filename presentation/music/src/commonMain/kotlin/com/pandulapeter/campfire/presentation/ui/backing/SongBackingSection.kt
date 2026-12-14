@@ -55,7 +55,7 @@ fun songSectionPlayStateOf(
     heard == null -> BackingPlayState.Stopped
     sung != null -> if (heard.sung == sung) BackingPlayState.Playing else BackingPlayState.Stopped
     tab != null -> if (heard.isTab && heard.sung == null && heard.environment == tab) BackingPlayState.Playing else BackingPlayState.Stopped
-    tune != null -> if (heard.isTune && heard.environment == tune) BackingPlayState.Playing else BackingPlayState.Stopped
+    tune != null -> if (heard.isTune && heard.sung == null && heard.environment == tune) BackingPlayState.Playing else BackingPlayState.Stopped
     heard.isGridAtPlace && heard.environment in environments -> BackingPlayState.Playing
     else -> BackingPlayState.Stopped
 }

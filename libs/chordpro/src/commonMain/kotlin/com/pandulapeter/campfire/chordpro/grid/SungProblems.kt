@@ -18,7 +18,7 @@ package com.pandulapeter.campfire.chordpro.grid
  *   section with no chord.
  * @param shadowedGrids The [PlayableGrid.environment] of each grid a section's name would find, were it not for the
  *   earlier grid that answers to the same name and is the one played.
- * @param findsGrid Whether a directive's name finds a grid ([ChordProPlays]).
+ * @param findsGrid Whether a directive’s name finds a grid, a tab, or a tune ([ChordProPlays]).
  */
 internal class SungProblems(val unmatchedLines: Set<Int>, val shadowedGrids: Set<Int>, val findsGrid: (name: String) -> Boolean) {
 

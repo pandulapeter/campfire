@@ -85,7 +85,9 @@ public object ChordProPlays {
      *
      * An ABC tune plays at its place where [tunes] holds it, by its [PlayableTune.environment] ([ChordProTunes.tunesOf]):
      * the caller hears it, and leaves out a tune it cannot play or does not show. It plays at the `{tempo}` in force
-     * there, its own only where none is. Every caller whose plays are matched to another's must pass the same [tunes].
+     * there, its own only where none is. A section whose directive names neither a grid nor a tab plays a tune of that
+     * name ([GridFinder.tunesNamed]), its melody and chords under the lyrics as many times through as its chords take
+     * ([tuneTimesOf]), in the section's style, else the song's. Every caller whose plays are matched to another's must pass the same [tunes].
      */
     public fun playsOf(song: ChordProSong, player: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()): List<SongPlay> {
         val finder = GridFinder(song)
@@ -107,9 +109,15 @@ public object ChordProPlays {
                 return
             }
             if (sungOver.isImplicit) return
-            val tab = sungTabs?.value?.let { shown -> finder.tabsNamed(sungOver.name).firstNotNullOfOrNull(shown::get) } ?: return
-            val times = sungOver.times ?: tabTimesOf(tab, lines) ?: 1
-            plays += SongPlay(PlayedTab(tab), sung = sungOver.ordinal, styleName = sungOver.styleName ?: tab.style, times = times, tempo = tempo)
+            val tab = sungTabs?.value?.let { shown -> finder.tabsNamed(sungOver.name).firstNotNullOfOrNull(shown::get) }
+            if (tab != null) {
+                val times = sungOver.times ?: tabTimesOf(tab, lines) ?: 1
+                plays += SongPlay(PlayedTab(tab), sung = sungOver.ordinal, styleName = sungOver.styleName ?: tab.style, times = times, tempo = tempo)
+                return
+            }
+            val tune = finder.tunesNamed(sungOver.name).firstNotNullOfOrNull(tunes::get) ?: return
+            val times = sungOver.times ?: tuneTimesOf(tune, lines) ?: 1
+            plays += SongPlay(PlayedTune(tune), sung = sungOver.ordinal, styleName = sungOver.styleName, times = times, tempo = tempo ?: tune.tempo)
         }
         // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
         song.blocks.forEach { block ->
@@ -153,6 +161,13 @@ public object ChordProPlays {
      */
     internal fun tabTimesOf(tab: PlayableTab, lines: List<ChordProLine>): Int? =
         (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, tabBarsPlayed(tab, it)) }
+
+    /**
+     * The fewest times through [tune], 1 to [MatchingGrid.MAX_TIMES], whose bars the chords of [lines] match, or null: what
+     * a section sung over a tune writing no `times` plays, as over a grid ([timesOf]).
+     */
+    internal fun tuneTimesOf(tune: PlayableTune, lines: List<ChordProLine>): Int? =
+        (1..MatchingGrid.MAX_TIMES).firstOrNull { times -> ChordProSungBars.matches(lines, List(times) { tune.bars }.flatten()) }
 
     /** The chords of [tab]'s heard bars, [times] times through: what a play of it holds ([SongPlay.bars]). */
     internal fun tabBarsPlayed(tab: PlayableTab, times: Int): List<GridPlayedBar> {

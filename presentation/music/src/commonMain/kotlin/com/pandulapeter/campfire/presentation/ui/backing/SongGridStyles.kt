@@ -56,7 +56,7 @@ data class SongGridBacking(
     /** The loop's bar the tune written as [text] starts at, or null where the song plays it nowhere. */
     fun firstBarOfTune(text: String): Int? {
         val environment = tuneWritten(text) ?: return null
-        return heard.indexOfFirst { it.isTune && it.environment == environment }.takeIf { it >= 0 }
+        return heard.indexOfFirst { it.isTune && it.sung == null && it.environment == environment }.takeIf { it >= 0 }
     }
 
     /** The meter the tune written as [text] plays in: its own. */
@@ -68,9 +68,14 @@ data class SongGridBacking(
     /** The meter the grid [environment] plays in, 4/4 where the song names none. */
     fun timeSignatureOf(environment: Int?): TimeSignature = environment?.let(timeSignatures::get) ?: TimeSignature.COMMON_TIME
 
-    /** The meter the section whose directive is [sung] plays in: its grid's, or its tab's. */
-    fun timeSignatureOfSung(sung: Int): TimeSignature = heard.firstOrNull { it.sung == sung }
-        .let { if (it?.isTab == true) timeSignatureOfTab(it.environment) else timeSignatureOf(it?.environment) }
+    /** The meter the section whose directive is [sung] plays in: its grid's, its tab's, or its tune's. */
+    fun timeSignatureOfSung(sung: Int): TimeSignature = heard.firstOrNull { it.sung == sung }.let {
+        when {
+            it?.isTab == true -> timeSignatureOfTab(it.environment)
+            it?.isTune == true -> timeSignatureOf(tunes[it.environment]?.time) ?: TimeSignature.COMMON_TIME
+            else -> timeSignatureOf(it?.environment)
+        }
+    }
 
     /** The bar heard at the loop's bar [loopBar], or null where the loop holds none. */
     fun heardAt(loopBar: Int): SongHeardBar? = heard.takeIf { it.isNotEmpty() }?.let { it[loopBar.mod(it.size)] }
@@ -122,11 +127,16 @@ data class SongGridBacking(
     }
 
     /**
-     * The style of the grid or the tab the section whose directive is [sung] is sung over, which it plays unless it names
-     * its own.
+     * The style of the grid, the tab, or the tune the section whose directive is [sung] is sung over, which it plays unless
+     * it names its own.
      */
-    fun gridStyleOfSung(sung: Int): SongGridStyle? = heard.firstOrNull { it.sung == sung }
-        ?.let { if (it.isTab) tabStyles[it.environment] else styles[it.environment] }
+    fun gridStyleOfSung(sung: Int): SongGridStyle? = heard.firstOrNull { it.sung == sung }?.let {
+        when {
+            it.isTab -> tabStyles[it.environment]
+            it.isTune -> tuneStyles[it.environment]
+            else -> styles[it.environment]
+        }
+    }
 }
 
 /**
@@ -208,8 +218,13 @@ fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, Backi
         heard = plays.heard,
         timeSignatures = plays.timeSignatures,
         // A section sung over a grid plays its directive's style as its own, else the grid's, else the song's; one sung
-        // over a tab its directive's, else the tab's (both already in its play's name), else none, as the tab does.
+        // over a tab its directive's, else the tab's (both already in its play's name), else none, as the tab does; one
+        // sung over a tune its directive's, else the song's, as the tune does.
         sungStyles = plays.sungStyles.associate { sung ->
+            if (sung.isTune) {
+                val meter = timeSignatureOf(plays.tunes[sung.environment]?.time) ?: TimeSignature.COMMON_TIME
+                return@associate sung.sung to (resolved(sung.styleName, meter) ?: songsIn(meter))
+            }
             if (sung.isTab) {
                 val meter = plays.tabs.firstOrNull { it.environment == sung.environment }?.time?.let(::timeSignatureOf) ?: TimeSignature.COMMON_TIME
                 return@associate sung.sung to (resolved(sung.styleName, meter) ?: SongGridStyle(name = null, isOwn = false, style = null, origin = null))

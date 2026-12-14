@@ -73,6 +73,24 @@ internal class SongTuneBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
+    @Test
+    fun `a verse sung over a tune plays the tune again under its lyrics`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SUNG_SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        // The tune's chip and the verse's, once the backing has heard the tune.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size == 2 }
+        onAllNodes(playButton()).onFirst().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
+        val accompaniment = metronome.accompaniment()!!
+        assertEquals(2 * TUNE_BARS, accompaniment.bars)
+        val melody = accompaniment.tracks.flatMap { it.hits }.filter { it.hit.voice == InstrumentVoice.TONE }
+        assertEquals(2 * 7, melody.size)
+        onAllNodes(stopButton()).onFirst().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
     private fun SilentMetronome.accompaniment(): Accompaniment? = (playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment
 
     private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
@@ -103,6 +121,25 @@ internal class SongTuneBackingTest {
             K:G
             D|"G"G2 B/G/|"C"G2 E|"G"D2|]
             {end_of_abc}
+        """.trimIndent() + "\n"
+
+        val SUNG_SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_abc}
+            X:1
+            T:Amazing Grace
+            M:3/4
+            L:1/4
+            K:G
+            D|"G"G2 B/G/|"C"G2 E|"G"D2|]
+            {end_of_abc}
+
+            {start_of_verse}
+            {x_campfire_over: Amazing Grace}
+            A[G]mazing grace, how [C]sweet the [G]sound
+            {end_of_verse}
         """.trimIndent() + "\n"
     }
 }

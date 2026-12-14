@@ -60,8 +60,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   what every consumer reads, never `grid.bars`. A pass is one round of `GridSectionPasses.passesOf`, a grid whose
   repeats are its own being one; `SongPlay.times` is resolved (`ChordProPlays.timesOf`): the directive's, else the
   fewest passes (1 to `MatchingGrid.MAX_TIMES`) the section's chords match, else 1, as `LyricSection.times` and the
-  lighting read it. Writers write no `times` the chords imply (a suggestion, a matching pick); the editor's Auto is
-  none.
+  lighting read it. Writers write no `times` the chords imply; the editor's Auto is none.
 - **`{x_campfire_over}`** (`SungOverDirectives`) belongs to the section running when read, else heads the next one
   opened (`SectionGroup`), and so does a style line read while it heads it; the first readable one counts; ignored (no
   `SungOver`, no ordinal) in a section holding a grid line. Ordinals count the directives that took effect, in file
@@ -69,7 +68,9 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   grid's label, else for an unlabelled one its section's label, else its kind (`intro`); first match, any case, trimmed;
   else, by a directive only (never a label alone), a tab's label (`GridFinder.tabsNamed`, one written for the reader,
   `LyricSection.tab`, `tabNamesOf`; `times` rounds of its heard bars, its named chords matched as a grid's, its style
-  the section's, else its own, else none; only for a `TabPlayer`); none plays nothing.
+  the section's, else its own, else none; only for a `TabPlayer`); else an ABC tune's section label or first `T:`
+  (`GridFinder.tunesNamed`, only one the caller heard, `times` as a tab's, its style the section's, else the song's;
+  no `LyricSection` field: its bars need the engine); none plays nothing.
 - **`none` is reserved** (`SungOverDirectives.isReserved`: any case, spaces, `-`, and `_` ignored). A directive naming
   it (`Value.isNone`) is readable, so it counts as the section's and blocks the binding by label below, but gives no
   `SungOver` and no ordinal. No grid is found (`gridNamesOf`, `matches`) or bound by that name, though one labelled so

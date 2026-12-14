@@ -27,6 +27,20 @@ public object ChordProTunes {
             (block as? ChordProBlock.Section)?.abcText()?.let { WrittenTune(it, transpose) }
         }
     }
+
+    /**
+     * The name each tune of [song] is found by, by its environment ([tunesOf]): its section's label
+     * (`{start_of_abc: label="Amazing Grace"}`), else its first `T:` title; a tune with neither has none.
+     */
+    internal fun namesOf(song: ChordProSong): Map<Int, String> = song.blocks.filterIsInstance<ChordProBlock.Section>()
+        .mapNotNull { section -> section.abcText()?.let { section to it } }
+        .withIndex()
+        .mapNotNull { (environment, tune) ->
+            val (section, text) = tune
+            val title = text.lineSequence().firstOrNull { it.startsWith(TITLE_FIELD) }?.removePrefix(TITLE_FIELD)
+            (section.label ?: title)?.trim()?.takeIf { it.isNotEmpty() }?.let { environment to it }
+        }
+        .toMap()
 }
 
 /**
@@ -43,3 +57,4 @@ internal fun ChordProBlock.Section.abcText(): String? {
 }
 
 private const val ABC_ENVIRONMENT = "abc"
+private const val TITLE_FIELD = "T:"
