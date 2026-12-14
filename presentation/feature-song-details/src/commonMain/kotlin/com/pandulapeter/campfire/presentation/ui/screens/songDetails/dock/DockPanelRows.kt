@@ -41,7 +41,7 @@ internal fun DockPanelRows(
         cells = rememberChordCells(content.model, content.chordDiagrams),
         isHeld = isHeld,
     )
-    ScrollWithDockOrder(order = order.cells, scrollState = scrollState, target = { 0 })
+    ScrollWithDockOrder(order = order.cells, isKnown = true, scrollState = scrollState, target = { 0 })
     DockPanelGrid(
         // As wide as its widest line, centred as a block over the tempo chip.
         modifier = modifier.fillMaxWidth().padding(horizontal = DOCK_PANEL_PADDING).wrapContentWidth(),

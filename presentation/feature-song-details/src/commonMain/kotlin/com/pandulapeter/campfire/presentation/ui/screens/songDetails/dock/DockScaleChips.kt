@@ -42,7 +42,8 @@ import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
  * A group none of whose sections is on the screen is faded back ([order]'s `groupsOnScreen`, [DIMMED_ALPHA]), its title
  * and chips alike, as the diagram strip fades the chords off it, the home group too; a faded chip still opens its sheet.
  * The groups on the screen are brought before the faded ones once the screen has settled ([order]'s `groupOrder`,
- * [dockScaleRowOrder]), gliding to their places, the home group kept first since nothing else names it.
+ * [dockScaleRowOrder]), gliding to their places, the home group kept first since nothing else names it. The first order
+ * known (the song laid out as the screen comes in) is taken without a glide: it is where the row starts.
  */
 @Composable
 internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
@@ -54,7 +55,9 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
     val groupsOnScreen = order.groupsOnScreen
     val groupOrder = order.groupOrder
     val rows = remember(blocks, groupOrder) { dockScaleRowOrder(blocks, groupOf = { it.groupIndex }, isHome = { groups[it].isHome }, onScreen = groupOrder) }
-    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    // Added only once the order is known, so that the chips are placed in it at once, never sent gliding from the
+    // order the row had before the song was laid out.
+    val placement = if (groupOrder == null) Modifier else Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     rows.forEach { row ->
         key(row) {
             val alpha by animateFloatAsState(if (groupsOnScreen == null || row.groupIndex in groupsOnScreen) 1f else DIMMED_ALPHA)

@@ -66,18 +66,23 @@ internal fun rememberDockRowsOrder(content: DockContent?, stepper: SongStepper?,
 
 /**
  * Scrolls [scrollState] to [target] (in pixels, read once the new order is laid out) whenever [order] changes after the
- * first frame: the row brought back to what the reader is now playing, its first item on the screen.
+ * first frame: the row brought back to what the reader is now playing, its first item on the screen. It glides there,
+ * but jumps where the order before this one was not [isKnown] (the song not yet laid out as the screen came in): that
+ * is the order the row starts in, not one the reader moved to.
  */
 @Composable
-internal fun ScrollWithDockOrder(order: Any?, scrollState: ScrollState, target: () -> Int) {
+internal fun ScrollWithDockOrder(order: Any?, isKnown: Boolean, scrollState: ScrollState, target: () -> Int) {
     val last = remember { LastOrder() }
     LaunchedEffect(order) {
         val isFirst = !last.isSet
+        val wasKnown = last.isKnown
         last.isSet = true
+        last.isKnown = isKnown
         if (isFirst) return@LaunchedEffect
         // The new order is placed in the frame after the one it was composed in.
         withFrameNanos { }
-        scrollState.animateScrollTo(target().coerceIn(0, scrollState.maxValue))
+        val position = target().coerceIn(0, scrollState.maxValue)
+        if (wasKnown) scrollState.animateScrollTo(position) else scrollState.scrollTo(position)
     }
 }
 
@@ -96,5 +101,5 @@ internal fun scaleRowTarget(order: DockRowsOrder, content: DockContent?): () -> 
     }
 }
 
-/** Whether [ScrollWithDockOrder] has seen its first order. Not a state. */
-private class LastOrder(var isSet: Boolean = false)
+/** Whether [ScrollWithDockOrder] has seen its first order, and whether the last one it saw was known. Not a state. */
+private class LastOrder(var isSet: Boolean = false, var isKnown: Boolean = false)

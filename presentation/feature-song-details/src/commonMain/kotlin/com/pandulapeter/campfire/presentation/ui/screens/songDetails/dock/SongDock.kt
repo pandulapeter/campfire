@@ -165,8 +165,13 @@ private fun DockRowsOf(
     val hasDiagramRow = DockPart.DIAGRAM_ROW in parts
     // The one row starts with the chord chips, the screen's first; the scale row alone with the first group on the screen.
     val scaleRowTarget = scaleRowTarget(order, content)
-    ScrollWithDockOrder(order = order.groupOrder to order.cells, scrollState = rowScroll, target = if (hasDiagramRow || !rows.hasChordRow) scaleRowTarget else ({ 0 }))
-    ScrollWithDockOrder(order = order.cells, scrollState = stripScroll, target = { 0 })
+    ScrollWithDockOrder(
+        order = order.groupOrder to order.cells,
+        isKnown = order.groupOrder != null,
+        scrollState = rowScroll,
+        target = if (hasDiagramRow || !rows.hasChordRow) scaleRowTarget else ({ 0 }),
+    )
+    ScrollWithDockOrder(order = order.cells, isKnown = true, scrollState = stripScroll, target = { 0 })
     val tempo = rememberLastOf(content?.tempo)?.takeIf { rows.hasTempo }
     val end = dockEndControlOf(rows = rows, tempo = tempo, backing = metronome.backing, fileName = songKey)
     val chordDiagrams = rememberLastOf(content?.chordDiagrams)?.takeIf { rows.hasInstrumentCard }

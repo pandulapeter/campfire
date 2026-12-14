@@ -208,7 +208,8 @@ scales itself): the chords and scales, the instrument and tuning they are drawn 
   step's or a fling's resting place, never every range a drag passes), at most every 1.5 s (a self-scrolling column
   passes sections steadily, and the dock would never stand still), never while a finger, a button, or a mouse is on the
   dock or one of its rows is scrolling (`DockHold`), the pending order applied once they let go
-  (`rememberSettledForDockOrder`). A song opened again starts in its order; nothing moves before the song is laid out.
+  (`rememberSettledForDockOrder`). A song opens in its order: the first one known (the song laid out) is taken at
+  once, the scale row jumping to it rather than gliding, so nothing moves after the screen has come in.
 - A chord or scale sheet opened from the dock pauses a self-scrolling column and resumes it on closing
   (`autoScroll/CLAUDE.md`).
 - Breadcrumbs (kinds only): `Dock: …` for every chip, the click, its accents, and the panel's stepper; `Tempo sheet: …`

@@ -55,10 +55,11 @@ internal fun Modifier.dockHold(hold: DockHold) = pointerInput(hold) {
 
 /**
  * [value] (what is on the screen, as the dimming reads it) as the dock's order follows it: taken at once on the first
- * frame, so that a song opened again starts in its order, and after that only once it has held for [DOCK_REORDER_SETTLE]
- * (a step's or a fling's resting place, never every range a drag passes), no sooner than [DOCK_REORDER_INTERVAL] after
- * the last (a column scrolling by itself passes sections steadily, and the dock would never stand still), and never
- * while [isHeld] (a hand on the dock, or one of its rows scrolling), which it waits out.
+ * frame, and while nothing has been known yet (null, the song not yet laid out) on the frame it first is, so that a song
+ * opens in its order rather than settling into it after the screen has come in; after that only once it has held for
+ * [DOCK_REORDER_SETTLE] (a step's or a fling's resting place, never every range a drag passes), no sooner than
+ * [DOCK_REORDER_INTERVAL] after the last (a column scrolling by itself passes sections steadily, and the dock would never
+ * stand still), and never while [isHeld] (a hand on the dock, or one of its rows scrolling), which it waits out.
  */
 @Composable
 internal fun <T> rememberSettledForDockOrder(value: T, isHeld: () -> Boolean): T {
@@ -69,6 +70,10 @@ internal fun <T> rememberSettledForDockOrder(value: T, isHeld: () -> Boolean): T
         var lastChange: TimeSource.Monotonic.ValueTimeMark? = null
         snapshotFlow { latest.value }.collectLatest { target ->
             if (target == settled.value) return@collectLatest
+            if (settled.value == null) {
+                settled.value = target
+                return@collectLatest
+            }
             delay(DOCK_REORDER_SETTLE)
             lastChange?.elapsedNow()?.let { elapsed -> if (elapsed < DOCK_REORDER_INTERVAL) delay(DOCK_REORDER_INTERVAL - elapsed) }
             snapshotFlow { latestIsHeld.value() }.first { !it }
@@ -76,7 +81,8 @@ internal fun <T> rememberSettledForDockOrder(value: T, isHeld: () -> Boolean): T
             lastChange = TimeSource.Monotonic.markNow()
         }
     }
-    return settled.value
+    // The flow takes a first value a frame after it is composed; returned at once, it is drawn in the frame it is known.
+    return settled.value ?: value
 }
 
 /** How long what is on the screen holds before the dock's order follows it. */
