@@ -16,6 +16,9 @@ import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
+import com.pandulapeter.campfire.presentation.ui.songView.chordChangeLineCenter
+import com.pandulapeter.campfire.presentation.ui.songView.chordStandsAtItsChange
+import com.pandulapeter.campfire.presentation.ui.songView.hasChordChangeLine
 import kotlin.math.ceil
 
 /**
@@ -125,6 +128,7 @@ internal class PrintLyricRows(
                 var previousChordEdge = if (isRightToLeft) lineWidth else 0f
                 var chordY = 0f
                 var isMissingPaddingFound = false
+                val changes = mutableListOf<PrintChordChange>()
                 chords.forEachIndexed { index, chord ->
                     val anchor = layout.anchors[index]
                     val style = styleOf(chord, chordStyle, annotationStyle)
@@ -154,6 +158,11 @@ internal class PrintLyricRows(
                         }
                         parts += Part(name, x = x, y = chordY, style = style)
                     }
+                    if (options.showChordChangeLines && !isChordsOnly && hasChordChangeLine(lyrics, chord)) {
+                        val wantedLeft = lyricX + anchor.x - if (anchor.isRightToLeft) chordWidth else 0f
+                        val isAtChange = names.size == 1 && chordStandsAtItsChange(x, wantedLeft)
+                        changes += PrintChordChange(lyricX + anchor.x, anchor.isRightToLeft, top = if (isAtChange) chordY else null)
+                    }
                     val lastWidth = if (names.size == 1) chordWidth else measure(names.last(), style)
                     previousChordEdge = if (isRightToLeft) x - measure(" ", lyricStyle) else x + lastWidth + measure(" ", lyricStyle)
                 }
@@ -161,7 +170,7 @@ internal class PrintLyricRows(
                 if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
                 val rowHeight = (if (isChordsOnly) chordY else lyricY) + options.fontSize * 1.45f * spacing
                 if (rowHeight <= capacity) {
-                    add(Row(parts, rowHeight))
+                    add(Row(parts, rowHeight, rules = changes.map { it.rule(lyricTop = lyricY, lyricBottom = lyricY + lyricStyle.size * LYRIC_TEXT_HEIGHT) }))
                 } else {
                     // A very long annotation can span a page by itself. Keep its final line with the lyrics while
                     // allowing its preceding lines to flow through the document.
@@ -199,6 +208,26 @@ private fun styleOf(chord: ChordProLine.Lyrics.Chord, chordStyle: PrintStyle, an
     chord.isAnnotation -> annotationStyle
     else -> chordStyle
 }
+
+/**
+ * A chord whose change is marked with a line ([PrintSettings.showChordChangeLines]): hanging from [anchor] in its run's
+ * direction, and standing at it from [top] where its name does, else from the lyrics' top.
+ */
+private class PrintChordChange(val anchor: Float, val isRunRightToLeft: Boolean, val top: Float?) {
+
+    /** The line beside the chord's start, as song details draws it ([chordChangeLineCenter]), down to [lyricBottom]. */
+    fun rule(lyricTop: Float, lyricBottom: Float): PrintRule {
+        val top = top ?: lyricTop
+        val center = chordChangeLineCenter(anchor = anchor, lineWidth = CHANGE_LINE_POINTS, isRunRightToLeft = isRunRightToLeft)
+        return PrintRule(x = center - CHANGE_LINE_POINTS / 2, y = top, width = CHANGE_LINE_POINTS, height = lyricBottom - top)
+    }
+}
+
+/** How wide a chord change line is in points: as thin as on screen, where it is 1.5 dp, which prints as about 0.7 points. */
+private const val CHANGE_LINE_POINTS = 0.7f
+
+/** How far down a line of lyrics its text reaches, as a multiple of its size: the line height its font sets it in. */
+private const val LYRIC_TEXT_HEIGHT = 1.2f
 
 /** How many times a right-to-left row is laid out again for the room its chords still lack. */
 private const val MAX_PADDING_PASSES = 6

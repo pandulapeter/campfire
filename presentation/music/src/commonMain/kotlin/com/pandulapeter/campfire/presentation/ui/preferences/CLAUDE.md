@@ -77,7 +77,7 @@ another preference takes what it adds:
 - **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo.
 - **Chord change lines** (`areChordChangeLinesShown`, off by default): disabled while chords are off; a line down the
   starting edge of each chord sung over words and through them (annotations and marks none). Song details only, as Line
-  spacing.
+  spacing: the PDF has a box of its own (`PrintSettings.showChordChangeLines`).
 - **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): disabled
   while chords are off; takes a song's diagrams (the dock's, the PDF's, and a `{chord}`'s), the dock's
   instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen

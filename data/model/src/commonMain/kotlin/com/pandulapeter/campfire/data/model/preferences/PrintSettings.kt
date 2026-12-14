@@ -26,6 +26,12 @@ data class PrintSettings(
     val columns: Int = 1,
     /** The chords over the lyrics and the chord grids. */
     val showChords: Boolean = true,
+    /**
+     * A line down each chord's starting edge and through the words where it changes, as song details' Chord change lines
+     * draw it, only with [showChords]. Unticked at first, unlike the boxes of what is printed: it adds nothing to the
+     * sheet, only marks it.
+     */
+    val showChordChangeLines: Boolean = false,
     /** The tablature, apart from [showChords]: somebody can play a riff from it with no chord sheet to print, or the other way around. */
     val showTabs: Boolean = true,
     /** Another program's notation (an ABC tune, engraved, or LilyPond and the like as text), apart from [showChords] like [showTabs]. */

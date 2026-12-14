@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.presentation.resources.print_sheet_music
 import com.pandulapeter.campfire.presentation.resources.print_tabs
 import com.pandulapeter.campfire.presentation.resources.print_tempo
 import com.pandulapeter.campfire.presentation.resources.print_title
+import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
 import com.pandulapeter.campfire.presentation.resources.settings_scale_suggestions
 import com.pandulapeter.campfire.presentation.resources.song_details_text_size
@@ -196,7 +197,8 @@ private fun RunningOrderOptions(
 /**
  * The song sheets: for a setlist whether they are printed at all, then, folding out while they are, their columns, and
  * for several songs whether each starts a page, then what each sheet prints, in the order it prints it: the artist under
- * the title, the key and the tempo, the chord diagrams and the scales, then the song's chords, tablature, sheet music, and comments.
+ * the title, the key and the tempo, the chord diagrams and the scales, then the song's chords (and the lines at their changes),
+ * tablature, sheet music, and comments.
  * Like the running order, they cannot be left out while it is.
  */
 @Composable
@@ -274,6 +276,12 @@ private fun SongSheetOptions(
                 title = stringResource(Res.string.print_chords),
                 isChecked = settings.showChords,
                 onCheckedChange = { onSettings(settings.copy(showChords = it)) },
+            )
+            CheckboxListItem(
+                title = stringResource(Res.string.settings_chord_change_lines),
+                isChecked = settings.showChordChangeLines,
+                isEnabled = settings.showChords,
+                onCheckedChange = { onSettings(settings.copy(showChordChangeLines = it)) },
             )
         }
         // Only where a song has tablature to leave out, like the diagrams and the scales.
