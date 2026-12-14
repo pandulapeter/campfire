@@ -452,15 +452,15 @@ class Navigator(
     }
 
     /**
-     * Every way out of a screen ends up here - the app bar's button, the system's back gesture and the desktop
-     * window's Escape key - which is why this is where the editor's unsaved changes are caught: nothing
-     * the user made is thrown away without being asked about it first, and why a settings tab other than the first goes back to that
-     * one before the screen is left ([isSettingsBackToHome]), and why what plays on the screen is stopped first.
+     * Every way out of a screen ends up here - the app bar's button, the system's back gesture and the desktop window's
+     * Escape key - which is why this is where the editor's unsaved changes are caught: nothing the user made is thrown away
+     * without being asked about it first, and why a settings tab other than the first goes back to that one before the
+     * screen is left ([isSettingsBackToHome]), and why what plays on the screen is stopped first.
      *
-     * @param isPredictiveBackCompleted Whether this is the pop a predictive back gesture ends in, see
-     *   [navigationGeneration].
+     * @param isPredictiveBackCompleted Whether this is the pop a predictive back gesture ends in, see [navigationGeneration].
+     * @param isClosing Whether this is a Close button, which means to leave: what plays stops on the way, not instead.
      */
-    fun navigateBack(isPredictiveBackCompleted: Boolean = false) {
+    fun navigateBack(isPredictiveBackCompleted: Boolean = false, isClosing: Boolean = false) {
         // An open search is closed by the field's own handler, so a step that would close it goes on to the screen.
         val step = escapeStepOf(
             isReordering = isSetlistReordering(),
@@ -475,9 +475,9 @@ class Navigator(
             EscapeStep.END_SELECTION -> return endSongSelection()
             EscapeStep.CLOSE_SEARCH, EscapeStep.GO_BACK, EscapeStep.CLEAR_FILTERS, EscapeStep.EXIT -> Unit
         }
+        if (playback.isPlaying) playback.stop().also { if (!isClosing) return }
         val question = unsavedChangesQuestion(backStack.lastOrNull())
         when {
-            playback.isPlaying -> playback.stop()
             question != null -> dialogHost.showDialog(question)
             isSettingsBackToHome -> settingsTab = SettingsTab.HOME
             isOnboardingBackToPreviousStep -> previousOnboardingStep(onboardingStep, onboardingSteps())?.let { showOnboardingStep(it) }

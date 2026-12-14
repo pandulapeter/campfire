@@ -67,7 +67,7 @@ fun SongEditorScreen(
     windowSize: WindowSize,
     contentPadding: PaddingValues,
     urlOpener: (String) -> Unit,
-    onBack: () -> Unit,
+    onClose: () -> Unit,
 ) {
     val songTexts by holders.songTextStore.songTexts.collectAsStateWithLifecycle()
     val failedSongFileNames by holders.songTextStore.failedSongFileNames.collectAsStateWithLifecycle()
@@ -140,7 +140,7 @@ fun SongEditorScreen(
                 contentPadding = contentPadding,
                 hasFailed = destination.fileName in failedSongFileNames,
                 onRetry = { holders.songTextStore.loadSongContent(destination.fileName) },
-                onClose = onBack,
+                onClose = onClose,
             )
         } else {
             LoadedSongEditor(
@@ -161,7 +161,7 @@ fun SongEditorScreen(
                 onEditorPicked = { isVisual ->
                     holders.preferencesController.changeUserPreferences { if (isEditorVisualShown == isVisual) this else copy(isEditorVisualShown = isVisual) }
                 },
-                onBack = onBack,
+                onClose = onClose,
             )
         }
     }

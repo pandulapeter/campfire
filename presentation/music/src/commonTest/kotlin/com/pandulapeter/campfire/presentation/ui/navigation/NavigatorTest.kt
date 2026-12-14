@@ -173,6 +173,35 @@ class NavigatorTest {
     }
 
     @Test
+    fun `back over a playing editor only stops it but close stops it and asks about unsaved text`() = runTest {
+        val dialogHost = DialogHost(backgroundScope)
+        val navigator = navigator(backgroundScope, dialogHost)
+        navigator.updateBackStack { add(CampfireDestination.SongEditor(fileName = "a.cho")) }
+        hasUnsavedText = true
+        var stops = 0
+        val stop: () -> Unit = { stops++ }
+        navigator.playback.register(stop = stop, isStopDragged = { false })
+        navigator.navigateBack()
+        assertEquals(1, stops)
+        assertEquals(null, dialogHost.visibleDialog.value)
+        navigator.navigateBack(isClosing = true)
+        assertEquals(2, stops)
+        assertEquals(DialogType.UnsavedChanges, dialogHost.visibleDialog.value)
+        assertEquals(2, navigator.backStack.size)
+    }
+
+    @Test
+    fun `close over a playing editor with nothing unsaved stops it and leaves`() = runTest {
+        val navigator = navigator(backgroundScope)
+        navigator.updateBackStack { add(CampfireDestination.SongEditor(fileName = "a.cho")) }
+        var isPlaying = true
+        navigator.playback.register(stop = { isPlaying = false }, isStopDragged = { false })
+        navigator.navigateBack(isClosing = true)
+        assertFalse(isPlaying)
+        assertEquals(1, navigator.backStack.size)
+    }
+
+    @Test
     fun `back from another settings tab goes to the first tab first`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)

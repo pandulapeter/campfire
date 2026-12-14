@@ -95,7 +95,7 @@ internal fun LoadedSongEditor(
     backingStyles: BackingStyles,
     metronomeController: MetronomeController,
     onEditorPicked: (isVisual: Boolean) -> Unit,
-    onBack: () -> Unit,
+    onClose: () -> Unit,
 ) {
     val editorField = rememberEditorField(editorSession = editorSession, destination = destination, initialText = initialText)
     val textFieldState = editorField.textFieldState
@@ -177,7 +177,7 @@ internal fun LoadedSongEditor(
                 CampfireIconButton(
                     icon = painterResource(Res.drawable.ic_clear),
                     label = stringResource(Res.string.close),
-                    onClick = onBack,
+                    onClick = onClose,
                 )
             },
             title = {

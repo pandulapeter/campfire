@@ -40,7 +40,7 @@ internal fun EntryProviderScope<CampfireDestination>.songCardEntries(
                 windowSize = windowSize.value,
                 contentPadding = contentPadding.value,
                 urlOpener = urlOpener,
-                onBack = viewModel.navigator::navigateBack,
+                onClose = { viewModel.navigator.navigateBack(isClosing = true) },
             )
         }
     }

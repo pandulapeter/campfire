@@ -151,8 +151,9 @@ key leaves numbers nothing to count from.
   started, it stops it; else it plays the pane's loop. M presses it on Visual, nothing on Text, whose field takes every
   key.
 - **Whatever plays goes on as the panes change places** and stops only as the editor closes or the Backing tracks are
-  switched off (`FollowFieldAndStopWithEditor`), or a style sheet opens; never carried into song details, which plays
-  the saved file at the reader's own pitch and tempo. The loop follows the field in every pane, typing on Text once it
+  switched off (`FollowFieldAndStopWithEditor`), or a style sheet opens. A step back (gesture, Escape, the web's Back)
+  stops it first and only a second one leaves; the bar's Close stops it and goes on to the unsaved question or leaves.
+  Never carried into song details, which plays the saved file at the reader's own pitch and tempo. The loop follows the field in every pane, typing on Text once it
   rests (`BackingDraft.TYPING_REST_MILLIS`, so a half-typed chord is never heard), an undo, a redo, or a press of play
   at once.
 - **Both panes show what is heard, whichever started it**: the Visual pane reads the player itself. Text lights as the Backing screen's Text

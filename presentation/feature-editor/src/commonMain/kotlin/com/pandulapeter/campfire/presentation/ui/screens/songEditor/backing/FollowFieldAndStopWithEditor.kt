@@ -29,7 +29,8 @@ import kotlinx.coroutines.flow.collectLatest
  * switched off ([isBackingShown]): never as the panes change places, every pane's play and stop being the one
  * [EditorPlayFab] on the one player. While it plays, or is being arranged to, the first step back stops it
  * ([StopPlaybackOnBack]: the back gesture, the desktop's Escape, the web's Back), as on song details, before a second
- * one asks about what is unsaved or leaves.
+ * one asks about what is unsaved or leaves. The bar's Close stops it on its way out instead (`Navigator.navigateBack`'s
+ * `isClosing`), since a press of Close means to leave.
  *
  * Typed text ([isFieldShown]) reaches the draft only once typing rests for [BackingDraft.TYPING_REST_MILLIS], as on the
  * Backing screen's Text side, so that a chord or a bar half typed is neither read nor heard; an undo or a redo of the
