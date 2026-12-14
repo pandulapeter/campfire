@@ -20,6 +20,7 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - An address `NSURL` refuses as written (non-ASCII, `|`, which iOS 15–16 don't encode) is percent-encoded first.
 - The window's `overrideUserInterfaceStyle` follows the theme: the status bar, pickers, share sheet, and keyboard follow
   UIKit's style, not Compose's theme.
+- `LaunchScreen.storyboard` is the catalog's `LaunchBackground` color, matching the first frame.
 - **App icon**: iOS shows an unsuppressible alert per `setAlternateIconName` and refuses it while the app is not
   active, so it is asked only after the color has been stable for a second while resumed, and again at every resume.
 - The debug build's icons are under the same names in `DebugAppIcons.xcassets`; each configuration excludes the
