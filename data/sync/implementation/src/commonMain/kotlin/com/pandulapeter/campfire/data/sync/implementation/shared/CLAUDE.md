@@ -24,11 +24,9 @@
   - Unknown members are kept through edits; a higher `version` is neither shown nor edited. One that does not decode, is
     past the bounds checked before parsing, or is too large to download counts as empty, and only a sharing action
     writes over it.
-- **Mirror**: `preferences/shared-links.json` (`SharedLinksMirror`), the registry as last read or written, with that
-  revision, so screens need no request. Replaced by a successful edit unless cleared since it began, and by a read
-  unless the mirror changed meanwhile (a generation, since revisions are opaque; of two reads under one generation the
-  later answer is dropped, one read behind at worst). The repository's `shares` are the mirror with the journal applied
-  as it will be, so a renamed or stopped item shows as it will be before the list is told.
+- **Mirror**: `preferences/shared-links.json`, the registry as last read or written, so screens need no request.
+  Replaced by a successful edit unless cleared since it began, and by a read unless the mirror changed meanwhile (a
+  generation, since revisions are opaque). Shown with the journal applied as it will be.
 - **Journal**: `preferences/shared-links-journal.json` (`SharedLinksJournal`), renames and deletions of shared items
   made here, applied by the next run before it looks items up. An unreadable one throws rather than being written over.
   - The domain's use cases note an entry for every rename and deletion while an account's credentials are stored
@@ -51,9 +49,7 @@
 
 ## Sharing (`SharedLinksRepositoryImpl`)
 
-- A copy is built by `SharedCopyBuilder`, as a run builds it, by the library's listing (`ListedNames`; a run's is its
-  index, `IndexedNames`), so the first run uploads nothing; named by a fresh `ShareIds` id, uploaded, linked, then
-  added. A share of the same item found while adding (another device's, by `LibraryFiles.isSameLibraryName`) is
+- A copy is built as a run builds it, so the first run uploads nothing; uploaded, linked, then added. A share of the same item found while adding (another device's, by `LibraryFiles.isSameLibraryName`) is
   answered instead, so an item never has two links, but only while its copy is there (`holdsSharedCopy`: a list read
   from a version another device's stop has not reached may still name it); one without fails the share and is not
   replaced on that one answer, which may be wrong: the next run marks it `copyMissing`. Where an attempt before wrote
@@ -78,9 +74,7 @@
   run's step deletes a copy it uploaded whose entry any read of its final edit finds gone or marked `copyMissing`
   (`deleteStoppedCopies`): uploads before the removal meet the first, later ones the second, and an entry never comes
   back. An upload whose run fails before that edit reads the list stays, as does one whose second deletion fails (both
-  are best effort), a leftover no link serves, which Stop sharing everything removes. `SimulatedSharing` allows a
-  stopped share's copy only there: uploaded after the stop began by a run still under way, or one that ended short of
-  its final edit or met a fault since. A stop answered while the list still names the share (its edit failed, the stop
+  are best effort), a leftover no link serves, which Stop sharing everything removes. A stop answered while the list still names the share (its edit failed, the stop
   waits in the journal) promises nothing until applied: other devices keep its copy current meanwhile, a dead link.
 
 ## Keeping copies current (`SharedCopySync`, the run's last step)
@@ -90,10 +84,9 @@
   revision and the journal is empty. The journal is applied first (a stop deletes the copy, then the entry; a
   hand-edited id no copy can have has none to delete), and every change of the step goes in as one `SharedCopyChanges`
   edit at the end, also after a failure; journal entries are forgotten only once written.
-- A copy is skipped unread when its `built` has the inputs fingerprint (`sharedCopyFingerprint`, from the index's
-  `localHash`es; a setlist is the one file read), a build no older than `CAMPFIRE_BUILD_NUMBER`, and the listed hash (or
-  none while `tooLarge`). Otherwise `SharedCopyBuilder` packs it from the library's files (undated, the item and its
-  songs as UTF-8 text without a byte order mark), uploaded only when its hash differs; a `Conflict` is dropped. A copy
+- A copy is skipped unread when its `built` has the inputs fingerprint, a build no older than this one, and the listed
+  hash. Otherwise it is packed (undated, so the same files give the same bytes) and uploaded only when its hash differs;
+  a `Conflict` is dropped. A copy
   listed without a hash (Google Drive may list one so, and a copy updated in place keeps it) counts as holding
   `built.hash` while it is at `built.revision`, the revision the build uploaded or found (the owner's ruling); at
   another revision it is built, and uploaded, once.
@@ -105,10 +98,8 @@
   so the next run reads nothing again.
 - **Attachments** (files its songs attach and none shows) go under `images/` too, the fingerprint naming them as it
   names pictures, so attaching a file republishes the copy. They have a budget of their own beside it
-  (`MAX_SHARED_ATTACHMENTS_SIZE`), filled in the order the songs name them by `sharedCopyAttachments` (`:data:model`):
-  one that does not fit is left out, never refusing the share, its lines taken out of the copy's songs, and the next
-  tried. The entry records how many (`leftOutAttachments`, an unknown member to older versions), which the export screen
-  and Settings → Library say; the fingerprint names the left-out ones as well, so an unchanged copy is not rebuilt for
+  filled in the order the songs name them: one that does not fit is left out, never refusing the share, its lines taken
+  out of the copy's songs, and the next tried. The entry records how many; the fingerprint names the left-out ones as well, so an unchanged copy is not rebuilt for
   them.
 - **Accepted**: a 5.4.0 device and a current one rebuild a copy whose songs name files in turn, since they fingerprint it
   differently (5.4.0's copy carries no files): one upload per run of each until both are current.

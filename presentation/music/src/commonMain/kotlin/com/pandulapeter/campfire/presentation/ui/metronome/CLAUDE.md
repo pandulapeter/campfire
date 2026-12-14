@@ -31,19 +31,16 @@ with no way on screen to stop it. Four rules stop it, and they are the whole lif
 **Every one of them stops through `Metronome.stop`, which never pops**: the engine fades the clicks, the backing, and
 its room out before it lets the output go (`libs/metronome/implementation`'s "No stop is a pop"), so no stop needs a
 fade of its own here, and nothing may stop the sound another way. The first three reach it through
-`MetronomeController.stopSound`, which also ends a backing still being arranged (`BackingPlayer.cancelPendingStart`):
-the engine does not carry it yet, so its stop alone would let it start over whatever is shown by then; `onCleared`
-cancels the arranging with the view model's scope.
+`MetronomeController.stopSound`, which also ends a backing still being arranged: the engine does not carry it yet, so
+its stop alone would let it start over whatever is shown by then.
 
 **The first step back stops it before a second one leaves the screen**, on the Metronome tab, the Backing screen
 (`StopSoundOnBack`), song details (with the song scrolling by itself, its `autoScroll` notes), and the song editor
 (its backing, before the question about unsaved changes, `FollowFieldAndStopWithEditor`): the back gesture,
 claimed by the screen so a predictive one never previews it leaving, the desktop's Escape, and the web's Back
 (`ui/navigation`'s `ScreenPlayback`). It stops the engine whole, a click a backing joined included. While the gesture is
-dragged the click's and the backing's play buttons already show stopped, mark and label alike, and playing again if it
-is cancelled (`ScreenPlayback.isStopPreviewed`, read through `LocalScreenPlayback` by `rememberMetronomePanelState`,
-`BackingPlayState.withStopPreviewed`, and the Backing screen's click toggle). Not from the app bar's arrow or a tab,
-which leave at once.
+dragged the play buttons already show stopped, and playing again if it is cancelled. Not from the app bar's arrow or a
+tab, which leave at once.
 
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of
 sight (the grace covers an Android activity recreation), and says so, so no background playback runs for silence; except
@@ -54,10 +51,9 @@ on Android with Vibrate on and a click felt (`canBeFelt`; iOS has no background 
 
 A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment`, `isClickSounding`), on its clock:
 
-- Started from silence it starts the engine with the clicks silent unless the Backing screen's toggle sounded them for
-  this backing (pressed while playing or before Play; every backing ends with them silent, nothing remembered) and the device's count-in
-  (`UserPreferences.backingCountInBars`: none by default, one bar, or two); started under a playing click it comes in
-  from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. **The song editor never sounds a
+- Started from silence its clicks are silent unless the Backing screen's toggle sounded them for this backing (every
+  backing ends with them silent, nothing remembered); started under a playing click it comes in from the next bar, no
+  count-in whatever the setting says. **The song editor never sounds a
   click** (`BackingSession`'s `isClickHeard`, its transports showing none): its backing's clicks stay silent but for the
   count-in, a click it joins included. An edit or a mixer change reaches
   the engine from the next beat, the loop keeping its place.
@@ -69,10 +65,8 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
 - A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
   that sound play on, back at the song's click, else it stops); the player tells the end from a stop by
   `Metronome.accompanimentEnds`, which the engine counts before it shows anything of the end.
-- While a backing plays the click counts the loop's tempo and meter map (`Accompaniment.spans`, one span: the
-  grid's tempo and time signature; the pattern takes the span the loop starts in), each beat heard carrying its bar's,
-  which the playhead moves by; the click's own changes reach it from the next beat, never the next bar (which would
-  start the loop over).
+- While a backing plays the click counts the loop's tempo and meter map; the click's own changes reach it from the next
+  beat, never the next bar (which would start the loop over).
 
 ### What a click plays for (`MetronomeContext.kt`, tested)
 
@@ -87,24 +81,16 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   scale and chord sheets, which play through the engine (`ui/phrase`), may open the web's audio device
   (`Metronome.setStartable`).
 - A click that stops on its own is a snackbar naming why.
-- The notification names what is heard (`metronomeNotificationTitleOf`, tested): the song, else the backing while one
-  plays, else the metronome.
-- M (tab and song, not an import preview) toggles it on desktop and web, and on the Backing screen and the editor's
-  Backing pane the backing (the Shortcuts sheet's Backing group), under no dialog or menu and with no field typed into,
-  only on a held key's first press (never Space, which a focused button takes as its press, but on the Backing screen,
-  where Space plays and stops the backing whatever is focused: the app's root takes it in the preview pass,
-  `isBackingPlayedBySpace`). T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
-  its own screen, wherever its dock's tempo chip is.
+- M and T act under no dialog or menu and with no field typed into, only on a held key's first press. Never Space,
+  which a focused button takes as its press, but on the Backing screen, where the app's root takes Space in the preview
+  pass so it plays and stops the backing whatever is focused.
 
 ### The panel and the song's tempo chip
 
-- **The tab's header is the panel** (`MetronomePanel`): the beat row and play / stop, at the end because the phone is
-  held there. Sound, subdivision, and volume are the Click section's (the tab's and the Preferences' Metronome page).
-  A lit beat also swells, since in the light theme an accent at rest is already half the lit color.
-- **A song's click is in its dock** (`screens/songDetails/dock`): the tempo chip (the number, a small beat row that only
-  shows the bar, play / stop in place) ends it, and its number opens the Tempo sheet, where the stepper, Tap, and the
-  song's accents are; with the chords off the dock is a panel of its own. Nothing about it is a preference. Performance
-  mode keeps play / stop; its number opens nothing.
+- **The tab's header is the panel**: play / stop at the end because the phone is held there. A lit beat also swells,
+  since in the light theme an accent at rest is already half the lit color.
+- **A song's click is in its dock** (`screens/songDetails/dock`). Nothing about it is a preference. Performance mode
+  keeps play / stop; its number opens nothing.
 - **The navigation's Metronome icon swings for the tab's own click only** (`isMetronomeTabClickOf`, tested; one a
   backing joined too), never a song's or the Backing screen's. It tints from 32 cached filters keyed on its two colors,
   never a second draw at the pulse's alpha (sRGB, not `lerp`'s Oklab).
@@ -124,10 +110,9 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   under, an earlier change winning a tie, from beat one of the next bar (`timingIndexOf`, tested): a one-line intro in
   5/4 above two verses is the player's to count, as with any metronome, and a lasting change is followed within half a
   page. The page's top is no signal: it would click the intro's 5/4 through both verses.
-- **A metronome button after every timing line sets the click to it** (`SongTimingLine`, `LocalSongTimingPicks`), the
-  opening's line too, which hands back the opening's own tempo with its overrides; it neither starts nor stops the
-  click. The pick holds for its screen only (`TimingPickState`): in pages until the song settles anywhere else, in one
-  column until the reading line comes under another change. The line the click follows is marked, picked or not: the
+- **A metronome button after every timing line sets the click to it**; it neither starts nor stops the click. The pick
+  holds for its screen only: in pages until the song settles anywhere else, in one column until the reading line comes
+  under another change. The line the click follows is marked, picked or not: the
   others and their buttons fade to 60 %.
 - **In one column there is no screen to vote**, so the click follows the line being played, a third down what can be
   read (`timingIndexAtReadingLine`, tested): it changes as the change's line comes to it, by hand or scrolling by
