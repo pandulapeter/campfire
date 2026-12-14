@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
@@ -22,8 +24,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
@@ -31,13 +36,16 @@ import com.pandulapeter.campfire.presentation.resources.print_format_pdf
 import com.pandulapeter.campfire.presentation.resources.print_new_page
 import com.pandulapeter.campfire.presentation.resources.print_overview
 import com.pandulapeter.campfire.presentation.resources.print_overview_details
+import com.pandulapeter.campfire.presentation.resources.print_page
 import com.pandulapeter.campfire.presentation.resources.print_save
 import com.pandulapeter.campfire.presentation.resources.print_song_sheets_include
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.jetbrains.compose.resources.StringResource
@@ -101,6 +109,31 @@ internal class PdfExportFlowTest {
         assertFalse(lines.any { HOUSE_LYRIC in it }, "A song sheet printed in $lines")
     }
 
+    @Test
+    fun `a setlist's PDF preview turns its pages by the keys on a desktop`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        setlists = listOf(TWO_SONGS),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.setlists_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        // The pager's label says how many pages the setlist's running order and song sheets take.
+        val firstPages = (2..MAXIMUM_PAGES).associateBy { string(Res.string.print_page, 1, it) }
+        var pageCount = 0
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            pageCount = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+                .flatMap { it.config[SemanticsProperties.Text] }.firstNotNullOfOrNull { firstPages[it.text] } ?: 0
+            pageCount > 2
+        }
+        listOf(Key.PageDown to 2, Key.MoveEnd to pageCount, Key.PageUp to pageCount - 1, Key.MoveHome to 1).forEach { (key, page) ->
+            onRoot().performKeyInput { pressKey(key) }
+            awaitNode(hasText(string(Res.string.print_page, page, pageCount)))
+        }
+    }
+
     /** Ticks or unticks the PDF option titled [title], waiting until its box reads [state]. */
     private fun AppTestScope.toggle(title: StringResource, state: SemanticsMatcher) {
         // The options are the tallest list, the preview's pages a short one inside it. A reader scrolls them a step at a time
@@ -154,5 +187,6 @@ private const val HOUSE_TITLE = "House of the Rising Sun"
 private const val ARTIST = "Traditional American"
 private const val HOUSE_LYRIC = "ruin of"
 private const val FLOATING_CONTROLS_HEIGHT = 160f
+private const val MAXIMUM_PAGES = 40
 private const val SCROLL_STEP = 100f
 private const val TIMEOUT_MILLIS = 30_000L
