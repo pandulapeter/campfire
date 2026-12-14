@@ -100,6 +100,9 @@ internal fun VisualSourceField(
                 }
                 editing.sourceLineCount = state.lineCount
                 currentOnEdited(currentLine, previous, edit, run)
+                // The item is gone with its last letter, and the item after it now starts on the same line: typing on would
+                // go into that one's first line.
+                if (now.isEmpty()) endTyping()
             }
         }
     }

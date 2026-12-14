@@ -114,6 +114,15 @@ internal class EditorVisualAsWrittenTest {
     }
 
     @Test
+    fun `a tab emptied as written is taken out and typing ends rather than go on in the tune after it`() = runAsWrittenTest {
+        startTyping(TAB_LINE)
+        typedField().performTextReplacement("")
+        waitUntilRested { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+        save()
+        assertTrue("{end_of_verse}\n\n$TUNE_BLOCK" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
     fun `Visual opens on the part holding the caret and Text on the first line of the part at Visual’s top`() = runAsWrittenTest(song = LONG_SONG, isVisual = false) {
         val field = onNode(hasSetTextAction() and !inSheet)
         field.performTextInputSelection(TextRange(LONG_SONG.indexOf(CHORUS_LINE)))
