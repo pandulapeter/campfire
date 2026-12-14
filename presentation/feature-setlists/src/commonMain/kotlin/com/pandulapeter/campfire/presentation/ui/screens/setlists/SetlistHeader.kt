@@ -12,6 +12,9 @@ package com.pandulapeter.campfire.presentation.ui.screens.setlists
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -23,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActio
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
+import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberSectionHeaderState
@@ -48,6 +52,7 @@ internal fun LazyGridScope.setlistHeader(
     setlistActions: SetlistActionHandler,
     reorderingSetlistFileName: String?,
     exportShortcutFileName: String?,
+    folding: SetlistFolding,
     isExpanded: Boolean?,
     onToggle: () -> Unit,
     onReorderingSetlistChanged: (String?) -> Unit,
@@ -57,9 +62,13 @@ internal fun LazyGridScope.setlistHeader(
     contentType = SetlistItemKey.HEADER_CONTENT_TYPE,
 ) { headerIndex ->
     val headerState = rememberSectionHeaderState(listState, headerIndex)
+    // Only below the pinned place, whose header a placement animation would leave displaced (pinnedItemAnimation).
+    val isBelowPinnedPlace by remember(listState, headerIndex) { derivedStateOf { headerIndex > listState.firstVisibleItemIndex } }
     val scrollToHeader: () -> Unit = { coroutineScope.launch { listState.animateScrollToItem(headerIndex) } }
     SectionHeader(
-        modifier = Modifier.pinnedOverList().then(pinnedItemAnimation(listState, hasLoadedLibrary)),
+        modifier = Modifier.pinnedOverList().then(
+            if (folding.isStaging && isBelowPinnedPlace) listItemAnimation(listState, hasLoadedLibrary) else pinnedItemAnimation(listState, hasLoadedLibrary),
+        ),
         state = { headerState.value },
         // The card fade and animated placement can settle on different frames near the top.
         // Keep the pinned row opaque throughout reordering.

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.offset
@@ -58,6 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_T
  * @param countdown How far the setlist's day is, where the user asked for it ([countdownText]).
  * @param onCountdownClick Opens the calendar of the setlist's date; null where it cannot be changed (read only mode, an
  *   archived setlist).
+ * @param descriptionAlpha The description's fade as the setlist folds away or opens, read while drawn.
  * @param runningTime How long the setlist's songs take ([runningTimeText]), after the countdown.
  * @param isSizeAnimated False while the list's width is still being found ([FastScrollerColumn.hasMeasuredWidth]): the
  *   description reflowing to it is not a change to animate, and would push the cards under it down over several frames.
@@ -69,6 +71,7 @@ internal fun SetlistSummary(
     onCountdownClick: (() -> Unit)?,
     runningTime: String?,
     description: String,
+    descriptionAlpha: () -> Float,
     contentPadding: PaddingValues,
     isSizeAnimated: Boolean,
 ) {
@@ -106,7 +109,7 @@ internal fun SetlistSummary(
         if (description.isNotBlank()) {
             Text(
                 // Capped where a wide window would otherwise run a line across every column of cards, too long to read.
-                modifier = Modifier.widthIn(max = DESCRIPTION_MAX_WIDTH).clip(MaterialTheme.shapes.small).clickable(enabled = isCompactHeight) { isExpanded = !isExpanded },
+                modifier = Modifier.graphicsLayer { alpha = descriptionAlpha() }.widthIn(max = DESCRIPTION_MAX_WIDTH).clip(MaterialTheme.shapes.small).clickable(enabled = isCompactHeight) { isExpanded = !isExpanded },
                 maxLines = if (isCompactHeight && !isExpanded) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
                 text = description,

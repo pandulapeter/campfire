@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -72,6 +73,7 @@ import sh.calvin.reorderable.ReorderableItem
  * One song of a setlist on the setlists screen, its card numbered by the place the row sits in, lifted and moved by
  * [reorder] while the setlist is in its reorder mode.
  *
+ * @param contentAlpha The fade of the setlist's songs as it folds away or opens ([SetlistFolding]), read while drawn.
  * @param isLastRow Whether the row is the last of its setlist, which leaves it no step down.
  * @param songFileNames The setlist's songs in the order the rows are drawn in, which a step up or down moves this one in;
  * read only when a step is taken, so that a move of another row, which changes the order, is not a new parameter here.
@@ -99,6 +101,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
     cardOptions: SongCardOptions,
     labelsOnEverySong: LabelsOnEverySong,
     reorder: SetlistReorder,
+    contentAlpha: () -> Float,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val entry = row.entry
@@ -110,8 +113,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
     // visibility composed anew starts where its target is, so the grip would appear and vanish in one
     // frame. A row that scrolls in while the mode is on starts with its grip already there, which is
     // the list being shown rather than changed.
-    val handleVisibility = remember { MutableTransitionState(isReorderable) }
-    handleVisibility.targetState = isReorderable
+    val handleVisibility = remember { MutableTransitionState(isReorderable) }.apply { targetState = isReorderable }
     // Above the branch too, so that a menu opened by a long press or a right click is the one the
     // row's button still holds after the row is composed anew.
     val actionsMenuState = rememberOverflowMenuState()
@@ -155,7 +157,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
     // draggedListItemContainerColor's own documentation says a list of this size cannot afford.
     val rowContent: @Composable (scope: ReorderableCollectionItemScope?, isBeingDragged: Boolean, itemModifier: Modifier) -> Unit = { scope, isBeingDragged, itemModifier ->
         SetlistRowContent(
-            modifier = itemModifier.then(moveActions).fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = songCardPadding(rowIndex, columnCount)),
+            modifier = itemModifier.then(moveActions).graphicsLayer { alpha = contentAlpha() }.fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = songCardPadding(rowIndex, columnCount)),
             scope = scope,
             isBeingDragged = isBeingDragged,
             isReordering = isReordering,

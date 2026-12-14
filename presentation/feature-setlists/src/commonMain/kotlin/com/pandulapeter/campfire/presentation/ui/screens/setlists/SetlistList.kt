@@ -186,10 +186,8 @@ internal fun SetlistList(
     val coroutineScope = rememberCoroutineScope()
     val rowsCache = rememberSetlistRowsCache(setlistsWithSongs)
     val folding = rememberSetlistFolding(listState, setlistsController)
-    val shownOpenFileName = folding.shownOpenFileName(
-        openFileName = listedSetlists.openSetlistFileName(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering }),
-        isReordering = isReordering,
-    )
+    val openFileName = listedSetlists.openSetlistFileName(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })
+    val shownOpenFileName = folding.shownOpenFileName(openFileName, isReordering)
 
     ScrollToTopWhenChanged(
         listState = listState,
@@ -222,7 +220,7 @@ internal fun SetlistList(
                 modifier = gridModifier.bounceScrollableContent(listState, pull = topFade.overscrollPull)
                     .measuresFastScrollerColumn(column = scrollerColumn, gridState = listState, isAnimated = hasLoadedLibrary),
                 state = listState,
-                contentPadding = contentPadding.only(start = true, end = true, bottom = true, extraBottom = (if (isReordering) 88.dp else 8.dp) + bringToTopPadding, deferredExtraEnd = scrollerColumn.width)
+                contentPadding = contentPadding.only(start = true, end = true, bottom = true, extraBottom = (if (isReordering) 88.dp else 8.dp) + bringToTopPadding + with(density) { folding.roomPx.toDp() }, deferredExtraEnd = scrollerColumn.width)
                     .withSectionStartRoom(appBarOverlap),
             ) {
                 // The setlists are what this screen is about, and they are listed whenever there are any - an empty library
@@ -261,6 +259,7 @@ internal fun SetlistList(
                             setlistActions = setlistActions,
                             reorderingSetlistFileName = reorderingSetlistFileName,
                             exportShortcutFileName = listedSetlists.shortcutSetlist(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })?.fileName,
+                            folding = folding,
                             isExpanded = (setlistWithSongs.setlist.fileName == shownOpenFileName).takeIf { shownSetlists.size > 1 && !isReordering && !isPerformanceModeEnabled },
                             onToggle = {
                                 folding.toggle(
@@ -287,6 +286,7 @@ internal fun SetlistList(
                             dialogHost = dialogHost,
                             contentPadding = contentPadding,
                             scrollerColumn = scrollerColumn,
+                            folding = folding,
                         )
                         if (!isOpen) return@forEach
                         val setlistRows = rowsCache.rowsFor(setlistWithSongs, reorder.draggedSetlist)
@@ -321,11 +321,10 @@ internal fun SetlistList(
                                 cardOptions = cardOptions,
                                 labelsOnEverySong = labelsOnEverySong,
                                 reorder = reorder,
+                                contentAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) },
                             )
                         }
-                        if (!isPerformanceModeEnabled) {
-                            chooseSongsItem(setlistWithSongs, listState = listState, hasLoadedLibrary = hasLoadedLibrary, topFade = topFade, dialogHost = dialogHost)
-                        }
+                        if (!isPerformanceModeEnabled) chooseSongsItem(setlistWithSongs, listState, hasLoadedLibrary, topFade, dialogHost, folding)
                     }
                 }
                 if (narrowedSetlistFileName == null && setlists.any { it.isArchived }) {

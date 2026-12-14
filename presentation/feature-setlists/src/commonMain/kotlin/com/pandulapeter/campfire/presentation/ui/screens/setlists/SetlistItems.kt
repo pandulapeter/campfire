@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -35,6 +36,7 @@ import org.jetbrains.compose.resources.painterResource
  * read about it. A folded setlist keeps its countdown and running time, the facts a list of setlists is scanned for,
  * and its description folds away with its songs.
  *
+ * @param folding Fades the description as the setlist folds away or opens.
  * @param today Read in the item alone, so that midnight recomposes the summaries counting down and not the list.
  */
 internal fun LazyGridScope.setlistSummary(
@@ -48,6 +50,7 @@ internal fun LazyGridScope.setlistSummary(
     dialogHost: DialogHost,
     contentPadding: PaddingValues,
     scrollerColumn: FastScrollerColumn,
+    folding: SetlistFolding,
 ) {
     if (!setlistWithSongs.hasSummary(isOpen)) return
     item(
@@ -64,6 +67,7 @@ internal fun LazyGridScope.setlistSummary(
             },
             runningTime = setlistWithSongs.runningTimeText(),
             description = if (isOpen) setlistWithSongs.setlist.description else "",
+            descriptionAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) },
             contentPadding = contentPadding,
             isSizeAnimated = scrollerColumn.hasMeasuredWidth,
         )
@@ -80,6 +84,7 @@ internal fun LazyGridScope.chooseSongsItem(
     hasLoadedLibrary: Boolean,
     topFade: ListTopFade,
     dialogHost: DialogHost,
+    folding: SetlistFolding,
 ) = item(
     key = SetlistItemKey.chooseSongs(setlistWithSongs.setlist.fileName),
     span = { GridItemSpan(maxLineSpan) },
@@ -92,7 +97,7 @@ internal fun LazyGridScope.chooseSongsItem(
         visible = !setlistWithSongs.setlist.isArchived,
     ) {
         ActionListItem(
-            modifier = Modifier.fadingUnderListTop(topFade),
+            modifier = Modifier.graphicsLayer { alpha = folding.contentAlpha(setlistWithSongs.setlist.fileName) }.fadingUnderListTop(topFade),
             title = stringResource(Res.string.setlists_choose_songs),
             icon = painterResource(Res.drawable.ic_add),
             onClick = { dialogHost.showDialog(DialogType.SongPicker(setlistWithSongs.setlist)) },
