@@ -78,9 +78,10 @@ public object ChordProBlockChanges {
     /**
      * [text] with the written lines [lines] in the colour [color] (a ChordPro colour name) of [setting] (a text or chord
      * colour), as the Shortcuts' Text color and Chord color write it around a selection: the directive naming it on a line
-     * before them, and a bare one giving back the reader's colour after them. Where the lines already stand right between
-     * such a pair of [setting], the first is written [color] instead. Its edit's [SongBlockEdit.lines] holds the index of
-     * the first of [lines] where it now stands. Null where there are no such lines, or [setting] is no colour.
+     * before them, and after them one giving back the colour in force before them, so that the lines after keep theirs (a
+     * bare one, the reader's colour, where the song set none). Where the lines already stand right between two directives
+     * of [setting], the first is written [color] instead. Its edit's [SongBlockEdit.lines] holds the index of the first of
+     * [lines] where it now stands. Null where there are no such lines, or [setting] is no colour.
      */
     public fun withLinesColored(text: String, lines: IntRange, setting: Setting, color: String): SongBlockEdit? {
         val name = when (setting) {
@@ -93,12 +94,13 @@ public object ChordProBlockChanges {
         val before = written.getOrNull(lines.first - 1)
         val after = written.getOrNull(lines.last + 1)
         val isWrapped = before != null && after != null && setting == nameOf(before)?.let(::settingOfWritten) &&
-            setting == nameOf(after)?.let(::settingOfWritten) && after.trim().drop(1).dropLast(1).trim().none { it == ':' }
+            setting == nameOf(after)?.let(::settingOfWritten)
         if (isWrapped) {
             val change = SongBlockContent.Change(setting, "", lines.first - 1, lines.first - 1)
             return withChangeWritten(text, change, color)?.let { SongBlockEdit(it, lines = listOf(lines.first)) }
         }
-        val colored = written.subList(0, lines.first) + "{$name: $color}" + written.subList(lines.first, lines.last + 1) + "{$name}" +
+        val end = valueInForce(text, before = lines.first, setting).let { if (it.isNullOrEmpty()) "{$name}" else "{$name: $it}" }
+        val colored = written.subList(0, lines.first) + "{$name: $color}" + written.subList(lines.first, lines.last + 1) + end +
             written.subList(lines.last + 1, written.size)
         return SongBlockEdit(ChordProLines.joinLines(colored, text), lines = listOf(lines.first + 1))
     }

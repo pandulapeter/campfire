@@ -141,6 +141,16 @@ class ChordProBlockChangesTest {
     }
 
     @Test
+    fun `a line coloured inside a coloured stretch gives the lines after it their colour back`() {
+        val song = text("{textcolour: red}", "A", "B", "C", "{textcolour}")
+        val edit = ChordProBlockChanges.withLinesColored(song, 2..2, Setting.TEXT_COLOR, "blue")
+        assertEquals(text("{textcolour: red}", "A", "{textcolour: blue}", "B", "{textcolour: red}", "C", "{textcolour}"), edit?.text)
+        assertEquals(listOf(3), edit?.lines)
+        val again = ChordProBlockChanges.withLinesColored(edit!!.text, 3..3, Setting.TEXT_COLOR, "green")
+        assertEquals(text("{textcolour: red}", "A", "{textcolour: green}", "B", "{textcolour: red}", "C", "{textcolour}"), again?.text)
+    }
+
+    @Test
     fun `a line between another colour pair is wrapped in its own`() {
         val colored = ChordProBlockChanges.withLinesColored(text("{chordcolour: red}", "B", "{chordcolour}"), 1..1, Setting.TEXT_COLOR, "blue")?.text
         assertEquals(text("{chordcolour: red}", "{textcolour: blue}", "B", "{textcolour}", "{chordcolour}"), colored)
