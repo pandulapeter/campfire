@@ -14,16 +14,19 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 /**
  * ChordPro's conditional directives: a directive written with a selector after its name (`{capo-guitar: 5}`,
  * `{comment-ukulele: …}`, `{start_of_verse-guitar}`) is for the players of that instrument alone, and one whose selector
- * ends in `!` (`{comment-guitar!: …}`) for everybody but them. A section whose start fails is left out whole, through
- * its `{end_of_…}`.
+ * ends in `!` (`{comment-guitar!: …}`) for everybody but them. A section, a grid, a tab, or an environment handed to
+ * another program (`{start_of_abc-piano}`) whose start fails is left out whole, through its `{end_of_…}`, with nothing in
+ * its place: no directive is passed by, and none has a rule of its own.
  *
  * A song is read for somebody by reading [resolved] instead of the file. Nothing else knows who reads: read as written,
- * a selector on a section's start is passed over, a negated one holds, and any other directive with one is dropped,
- * which is how the file reads to nobody in particular and what every edit of its text works on.
+ * a selector on the start of a section, a tab, or a handed-over environment is passed over, a negated one holds, and
+ * any other directive with one is dropped, which is how the file reads to nobody in particular and what every edit of
+ * its text works on.
  *
- * The selectors of a tab, of an environment handed to another program (`{start_of_abc-piano}`), and of a chord's
- * definition are not conditions of this kind: each names the instrument the music is written for, which
- * `ChordProTabs.select` and [ChordProDefinitions] answer with more than leaving it out, so [resolved] passes them by.
+ * A start that holds for a tab or a handed-over environment keeps its selector, as a chord's definition always does
+ * (`{define-ukulele: …}`): each also names the instrument the music is written for, which a four-line `-banjo` tab is
+ * read by (`ChordProTabRetuner`) and a definition is shown to the players of ([ChordProDefinitions]), so [resolved] leaves
+ * those lines as written. A tab with no selector is everybody's, moved to each reader's instrument.
  */
 public object ChordProConditionals {
 
@@ -51,8 +54,9 @@ public object ChordProConditionals {
     /**
      * [text] as the player of the instrument named by any of [selectors] reads it, with as many lines as it has, so
      * that a line of the result is the same line of the file: a directive whose condition holds is written without its
-     * selector, and one whose condition fails is a bare `#` line, as is every line of a section left out. A section
-     * with no end of its own ends before the next section's start or `{new_song}`.
+     * selector (but a tab's or a handed-over environment's start, see [ChordProConditionals]), and one whose condition
+     * fails is a bare `#` line, as is every line of a section left out. A section with no end of its own ends before the
+     * next section's start or `{new_song}`.
      *
      * With no [selectors] every condition fails and every negated one holds: the reader plays an instrument nothing
      * is written for.
@@ -82,8 +86,10 @@ public object ChordProConditionals {
             val name = nameOn(written) ?: return@forEach
             val condition = conditionOf(name.text)?.takeIf { it.section != null || it.isLine } ?: return@forEach
             if ((condition.selector in selectors) != condition.isNegated) {
-                lines[line.index] = written.removeRange(name.start + condition.base.length, name.end)
-                isChanged = true
+                if (!condition.keepsSelector) {
+                    lines[line.index] = written.removeRange(name.start + condition.base.length, name.end)
+                    isChanged = true
+                }
             } else {
                 leaveOut()
                 leftOut = condition.section
@@ -91,6 +97,15 @@ public object ChordProConditionals {
         }
         return if (isChanged) ChordProLines.joinLines(lines, text) else text
     }
+
+    /**
+     * Whether a [selector] as [selectorOn] gives it (`guitar`, or `guitar!` for everybody but its players) holds for the
+     * player of the instrument named by any of [selectors]: the one answer [resolved] gives every directive, for a reader
+     * of a song already parsed (a tab's [com.pandulapeter.campfire.chordpro.model.ChordProLine.Tab.selector]). A null
+     * [selector] is written for everybody.
+     */
+    public fun holds(selector: String?, selectors: List<String>): Boolean =
+        selector == null || (selector.removeSuffix(NEGATION.toString()) in selectors) != selector.endsWith(NEGATION)
 
     /**
      * The selector written on [line], a directive's (`guitar` for `{comment-guitar: …}`, `guitar!` for a negated one), a
@@ -158,7 +173,7 @@ public object ChordProConditionals {
     /**
      * The directive a lowercase directive [name] is for some readers, without its selector (`comment` for
      * `comment-guitar` and `comment-guitar!`, `start_of_verse` for `start_of_verse-guitar`), or null for a name that
-     * is no condition [resolved] answers (one without a selector, a tab's, a delegated environment's, a definition's):
+     * is no condition [resolved] answers (one without a selector, a definition's):
      * what an editor shows the line as, since every reader the condition names reads it so.
      */
     internal fun conditionalBaseOf(name: String): String? = conditionOf(name)?.takeIf { it.section != null || it.isLine }?.base
@@ -181,10 +196,11 @@ public object ChordProConditionals {
      * What a directive named [name] says of who it is for, or null for a name without a selector.
      *
      * @property base The directive's own name, as long as it is written.
-     * @property section The environment the directive starts where it is a section or a grid, left out whole with it.
+     * @property section The environment the directive starts, left out whole with it.
      * @property isLine Whether it is a directive of one line that [resolved] answers.
+     * @property keepsSelector Whether a start that holds keeps its selector, see [ChordProConditionals].
      */
-    private class Condition(val base: String, val selector: String, val isNegated: Boolean, val section: String?, val isLine: Boolean)
+    private class Condition(val base: String, val selector: String, val isNegated: Boolean, val section: String?, val isLine: Boolean, val keepsSelector: Boolean)
 
     private fun conditionOf(name: String): Condition? {
         val plain = name.removeSuffix(NEGATION.toString())
@@ -193,13 +209,14 @@ public object ChordProConditionals {
         if (separator <= 0 || separator == plain.lastIndex) return null
         val base = plain.substring(0, separator)
         if (!isSelectable(base)) return null
-        val section = startedEnvironment(base)?.takeIf { it in sectionEnvironments }
+        val environment = startedEnvironment(base)
         return Condition(
             base = base,
             selector = plain.substring(separator + 1),
             isNegated = plain.length < name.length,
-            section = section,
-            isLine = startedEnvironment(base) == null && ChordProDefinitions.selectorOf(base) == null,
+            section = environment?.takeIf { it in sectionEnvironments || it in playerEnvironments },
+            isLine = environment == null && ChordProDefinitions.selectorOf(base) == null,
+            keepsSelector = environment in playerEnvironments,
         )
     }
 
@@ -217,10 +234,13 @@ public object ChordProConditionals {
 
     private fun Char.isNamePart() = this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9' || this == '_' || this == SEPARATOR || this == NEGATION
 
-    /** The environments left out whole where their start's condition fails. */
+    /** The environments left out whole where their start's condition fails, beside [playerEnvironments]. */
     private val sectionEnvironments = setOf("chorus", "verse", "bridge", ChordProVocabulary.GRID)
 
-    /** The environments whose selector names the instrument the music is written for, see [ChordProConditionals]. */
+    /**
+     * The environments left out whole where their start's condition fails whose selector also names the instrument the
+     * music is written for, kept on a start that holds, see [ChordProConditionals].
+     */
     private val playerEnvironments = ChordProEnvironments.delegateEnvironments + ChordProVocabulary.TAB
 
     private const val DIRECTIVE_OPEN = '{'
