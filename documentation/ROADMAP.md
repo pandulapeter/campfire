@@ -21,7 +21,8 @@ What's planned for Campfire, grouped by area.
   Plan: [visual-pane-parity.md](plans/visual-pane-parity.md)
 - **A tempo or time change no longer starts a page**
   ([#26](https://github.com/pandulapeter/campfire/issues/26)): a later `{tempo}` or `{time}` is a line where it stands,
-  in pages the click plays what most of the screen is in, and a metronome icon after each sets it by hand. Plan: [time-change-pages.md](plans/time-change-pages.md)
+  the opening's shown above the first line, in pages the click plays what most of the screen is in, and a metronome
+  icon after each line sets it by hand. Plan: [time-change-pages.md](plans/time-change-pages.md)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 - The iOS overscroll effect causes  items to disappear
 - The iOS overscroll effect looks weird with the sticky headers
