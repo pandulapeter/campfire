@@ -19,6 +19,8 @@ minified by the tag's own `jsmin.js`, and for the core the release's `version.tx
 given the three QuickJS globals it uses. The set of bundled files is the one already in the folder: a module is added or
 dropped by hand, never by the script. Run at the bundled tag, it rewrites every file byte for byte, which is how a
 change to the script is checked. The version named in the documentation and the license notice is changed by hand.
+`sndgen-1.js`, the playback generator alone, has no output of its own in `build.ninja` (its `snd-1.js` adds the players
+and a module that assigns a global at load), so it is built by a rule of the script's own, as a module is.
 Needs node.
 """
 
@@ -60,6 +62,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 _opener = urllib.request.build_opener(_NoRedirect)
 
+# Bundled files that build.ninja builds no output for, each built as its modules are.
+OWN_RULES = {"sndgen-1.js": ("jscu", ["util/sndgen.js"])}
+
 
 def fetch(path, tag):
     url = f"{REPOSITORY}/raw/{path}?ci={tag}"
@@ -94,7 +99,7 @@ def main():
     version = fetch("version.txt", tag).strip()
     if f'"{tag}"' not in version:
         sys.exit(f"version.txt at {tag} names another release: {version}")
-    rules = build_rules(fetch("build.ninja", tag))
+    rules = dict(build_rules(fetch("build.ninja", tag)), **OWN_RULES)
     license_text = fetch("core/license", tag)
     sources = {}
     with tempfile.TemporaryDirectory() as scratch:

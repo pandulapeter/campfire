@@ -119,6 +119,8 @@ class PrintNotationsTest {
                     AbcRendering.Failed("Interrupted")
                 }
             }
+
+            override suspend fun perform(tune: String, transposition: Int) = error("Not performed")
         }
         val job = launch { printNotationsOf(TWO_SONGS, PDF, interrupted, engravings) }
         secondStarted.await()
@@ -141,6 +143,8 @@ class PrintNotationsTest {
                 AbcRendering.Systems(listOf(NotationFixtures.HEADER, NotationFixtures.SYSTEM))
             }
         }
+
+        override suspend fun perform(tune: String, transposition: Int) = error("Not performed")
     }
 
     private fun sourceFor(instrument: Instrument) = PrintSource(

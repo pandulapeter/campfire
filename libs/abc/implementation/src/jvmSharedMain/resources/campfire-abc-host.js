@@ -31,7 +31,9 @@ var abc2svg = {
 // gave none) and its text, separated by U+0002. The host blanks those three characters out of the tune, so only these
 // separators carry them.
 function campfireRender() {
-	var source = hostRenderInput(), systems = [], errors = [], records = []
+	var source = hostRenderInput()
+	if (source.lastIndexOf(CAMPFIRE_PERFORM, 0) == 0) return campfirePerform(source)
+	var systems = [], errors = [], records = []
 	var user = {
 		read_file: function () { return "" },
 		errmsg: function (message, line, column) {
@@ -55,6 +57,105 @@ function campfireRender() {
 	campfireFretTablature(abc, campfireTablatureOf(source))
 	abc.tosvg("tune", source)
 	return (systems.length > 0 ? systems.join("\u0000") : "\u0000" + errors.join("\n")) + "\u0001" + records.join("\u0001")
+}
+
+// The first line of a source that is to be performed rather than drawn: one call serves both, so no engine changes.
+var CAMPFIRE_PERFORM = "%campfire-perform\n"
+
+// The most events (notes and rests heard) a performance collects before it is given up as a runaway.
+var CAMPFIRE_MAX_EVENTS = 50000
+
+// Reads the tune as abc2svg plays it, with its playback generator (sndgen-1.js), and returns what it heard as lines
+// AbcPerformances reads, then U+0001 and the messages as campfireRender returns them. Nothing is drawn (the user object
+// has no img_out) and nothing sounds: the walk is run at once, every time it reports taken down. The tempo symbols are
+// emptied, so every time is a position in the tune (768 units of 1,536 a whole note heard per second). Each tune
+// is a "X" line followed by its meter ("M", top, bottom, and a measure's units; "MC" where it changes inside the tune),
+// its first tempo in quarter notes a minute ("Q"), its bar lines ("L", a time each), every note and rest heard ("E":
+// when heard, its time in the tune, its length, its voice, its offset in the source, and its chord symbol, if any), and
+// every pitch heard ("N": when, how long, the voice, the offset, and the MIDI note), a percussion voice's left out.
+function campfirePerform(source) {
+	var errors = [], records = [], lines = [], overflow = false
+	if (typeof ToAudio != "function") abc2svg.loadjs("sndgen-1.js")
+	var user = {
+		read_file: function () { return "" },
+		errmsg: function (message, line, column) {
+			errors.push(message)
+			records.push(campfireMessagePosition(line) + "\u0002" + campfireMessagePosition(column) + "\u0002" + String(message).replace(/[\u0000-\u0002]/g, " "))
+		},
+		get_abcmodel: function (first, voices) {
+			if (!overflow) overflow = !campfirePerformTune(first, voices, lines)
+		}
+	}
+	abc2svg.modules.load(source, null, function (message) { errors.push(message) })
+	var abc = new abc2svg.Abc(user), doBeginEnd = abc.do_begin_end
+	abc.do_begin_end = function (type) {
+		if (type == "js") {
+			errors.push("%%beginjs is ignored")
+			return
+		}
+		return doBeginEnd.apply(this, arguments)
+	}
+	abc.tosvg("tune", source)
+	return (overflow ? "!" : lines.join("\n")) + "\u0001" + records.join("\u0001")
+}
+
+// One tune's lines, false where it heard more than CAMPFIRE_MAX_EVENTS. setTimeout is the walk's only way of reporting a
+// note or a rest heard, so it is replaced while the walk runs, which is synchronous, and put back after it.
+function campfirePerformTune(first, voices, lines) {
+	var C = abc2svg.C, s, meter = voices[0].meter, top = meter.a_meter && meter.a_meter[0], tempo = null, events = 0
+	var unitsPerSecond = C.BLEN / 2, start = 0.3, symbols = {}
+	function units(seconds) { return Math.round(seconds * unitsPerSecond) }
+	lines.push("X")
+	lines.push("M " + (top ? top.top : "") + " " + (top && top.bot ? top.bot : "") + " " + meter.wmeasure)
+	for (s = first; s; s = s.ts_next) {
+		if (s.type == C.TEMPO) {
+			if (tempo == null && s.tempo && s.tempo_notes) tempo = s.tempo_notes.reduce(function (sum, d) { return sum + d }, 0) / (C.BLEN / 4) * s.tempo
+			// Taken out rather than marked unplayed, which would leave the walk's first time unset.
+			s.tempo = s.new_beat = s.tempo_str1 = s.tempo_str2 = undefined
+		} else if (s.type == C.METER && s.time > 0) {
+			lines.push("MC")
+		} else if (s.type == C.BAR) {
+			lines.push("L " + s.time)
+		}
+		if (s.istart) symbols[s.istart] = s
+	}
+	if (tempo != null) lines.push("Q " + tempo)
+	var transpositions = voices.map(function (voice) { return abc2svg.b40m((voice.tr_sco | 0) + 122) - 36 })
+	function isHeard(v) { return !(voices[v].clef && voices[v].clef.clef_type == "p") && !voices[v].perc }
+	var po = {
+		conf: { speed: 1 }, s_cur: first, s_end: null, tgen: 1e9, stop: false, v_c: [], c_i: [],
+		get_time: function () { return 0 },
+		midi_ctrl: function () {},
+		midi_prog: function () {},
+		note_run: function (po, symbol, midi, time, duration) {
+			if (++events > CAMPFIRE_MAX_EVENTS) po.stop = true
+			if (isHeard(symbol.v)) lines.push("N " + units(time - start) + " " + units(duration) + " " + symbol.v + " " + (symbol.istart | 0) + " " + (midi + transpositions[symbol.v]))
+		},
+		onnote: function () {}
+	}
+	var setTimeoutBefore = globalThis.setTimeout
+	globalThis.setTimeout = function (callback, delay, istart, isStart) {
+		var symbol = symbols[istart]
+		if (callback === po.onnote && isStart === true && symbol) {
+			if (++events > CAMPFIRE_MAX_EVENTS) po.stop = true
+			lines.push("E " + units(delay / 1000 - start) + " " + symbol.time + " " + symbol.dur + " " + symbol.v + " " + istart + " " + campfireChordSymbolOf(symbol))
+		}
+		return 0
+	}
+	try {
+		new ToAudio().add(first, voices, {})
+		abc2svg.play_next(po)
+	} finally {
+		if (setTimeoutBefore === undefined) delete globalThis.setTimeout
+		else globalThis.setTimeout = setTimeoutBefore
+	}
+	return events <= CAMPFIRE_MAX_EVENTS
+}
+
+// The chord symbol over a note or a rest, on one line, or nothing (an annotation is not one).
+function campfireChordSymbolOf(symbol) {
+	var chord = (symbol.a_gch || []).filter(function (gch) { return gch.type == "g" })[0]
+	return chord ? String(chord.text).replace(/\s+/g, " ") : ""
 }
 
 // A position abc2svg passed, or nothing where it passed none (a message about the tune as a whole).

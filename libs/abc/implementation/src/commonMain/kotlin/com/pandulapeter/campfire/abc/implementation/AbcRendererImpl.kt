@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.abc.implementation
 
+import com.pandulapeter.campfire.abc.api.AbcPerformance
 import com.pandulapeter.campfire.abc.api.AbcRenderer
 import com.pandulapeter.campfire.abc.api.AbcTablature
 import com.pandulapeter.campfire.abc.api.AbcRendering
@@ -34,6 +35,23 @@ internal class AbcRendererImpl : AbcRenderer {
         val zeroDurations = zeroDurationsIn(readable)
         if (zeroDurations.isNotEmpty()) return AbcRendering.Failed(ZERO_DURATION_MESSAGE, zeroDurations)
         return rendered(readable, width, transposition, tablature)
+    }
+
+    override suspend fun perform(tune: String, transposition: Int): AbcPerformance {
+        if (tune.length > MAX_TUNE_LENGTH) return AbcPerformance.Failed("A tune longer than $MAX_TUNE_LENGTH characters")
+        if (voiceCountOf(tune) > MAX_TUNE_VOICES) return AbcPerformance.Failed("A tune of more than $MAX_TUNE_VOICES voices")
+        val readable = withSeparatorsBlanked(tune)
+        if (zeroDurationsIn(readable).isNotEmpty()) return AbcPerformance.Failed(ZERO_DURATION_MESSAGE)
+        // The host tells a performance from a rendering by its first line, so every engine runs both through one call.
+        val header = "$PERFORM_LINE\n%%transpose $transposition\n"
+        return try {
+            val output = engine.render(source = header + readable).substringBefore(RECORD_SEPARATOR)
+            if (output.startsWith(SEPARATOR)) AbcPerformance.Failed(output.drop(1)) else abcPerformanceOf(output, headerLength = header.length)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (throwable: Throwable) {
+            AbcPerformance.Failed(throwable.message ?: throwable.toString())
+        }
     }
 
     private suspend fun rendered(tune: String, width: Int, transposition: Int, tablature: AbcTablature?): AbcRendering = try {
@@ -119,6 +137,9 @@ internal class AbcRendererImpl : AbcRenderer {
 
         /** What `campfire-abc-host.js` joins the systems with, and puts in front of the messages when there are none. */
         private const val SEPARATOR = '\u0000'
+
+        /** The first line of a source `campfire-abc-host.js` performs rather than draws (its `CAMPFIRE_PERFORM`). */
+        private const val PERFORM_LINE = "%campfire-perform"
 
         private val HEIGHT = Regex("""\sheight="([\d.]+)(?:px)?"""")
         private val VOICE_FIELD = Regex("""(?m)(?:^|\[)V:[ \t]*([^\s\]]+)""")

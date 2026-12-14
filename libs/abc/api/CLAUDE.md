@@ -24,3 +24,5 @@ The contract of the staff notation engraver: depends on nothing, so no app type 
   the notes are spaced for a typeface wider than the renderer's width tables (Inter's).
 - `AbcTablature.isReadBy` is the one test of whether a tune has a tab voice, which alone reads an `AbcTablature`: the
   engine and the song page (keying a plain staff without the reader's tab fretting) share it.
+- `AbcRenderer.perform` is the tune as it is heard, from the same renderer, so what sounds is what the staff shows; times
+  are positions in the tune (`AbcPerformedTune.UNITS_PER_WHOLE_NOTE`), the caller choosing the tempo.

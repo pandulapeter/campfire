@@ -31,6 +31,13 @@ public interface AbcRenderer {
      */
     public suspend fun render(tune: String, width: Int, transposition: Int, tablature: AbcTablature? = null): AbcRendering
 
+    /**
+     * Reads every tune in [tune] as it is played, by the same renderer that draws it, so that what is heard agrees with
+     * what is drawn: the notes moved by [transposition] semitones, as [render] moves them, plus the tune's own
+     * `%%transpose`. Never throws, as [render]; a tune [render] refuses is [AbcPerformance.Failed] here too.
+     */
+    public suspend fun perform(tune: String, transposition: Int): AbcPerformance
+
     public companion object {
         /**
          * A page wide enough that a tune's systems break where its text does, for a caller that wants the

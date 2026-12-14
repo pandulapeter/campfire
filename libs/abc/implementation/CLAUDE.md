@@ -13,8 +13,9 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
 
 ### The script
 
-- `src/jvmSharedMain/resources/abc2svg/`: `abc2svg-1.js` and every module that changes how a tune is drawn (not the
-  playback and page modules), **bundled unmodified**, built from the v1.23.7 tag of the author's repository
+- `src/jvmSharedMain/resources/abc2svg/`: `abc2svg-1.js`, every module that changes how a tune is drawn (not the
+  page modules), and the playback generator alone (`sndgen-1.js`, from `util/sndgen.js`: never `snd-1.js`, whose
+  players and note follower assign a global at load), **bundled unmodified**, built from the v1.23.7 tag of the author's repository
   (https://chiselapp.com/user/moinejf/repository/abc2svg; npm and the GitHub mirror are stale) by
   `python3 -I tools/abc2svg/update.py <tag>`, which also regenerates the music glyphs from the tag's font. An update
   then changes the version in `documentation/THIRD_PARTY_SOFTWARE.md` and `abc2svg_notice.txt` by hand.
@@ -54,6 +55,17 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   head) is rewritten into abc2svg's (`I:percmap ^g 42 x`, `I:` or `%%` kept) before rendering (`PercussionMaps.kt`):
   abc2svg reads the third word as the head, names no glyph by it, and draws the notes headless. Its `normal` head is
   dropped, being abc2svg's unnamed default.
+
+### Performing a tune
+
+- `AbcRenderer.perform` runs through the same `campfireRender` call as a rendering, told apart by its first line
+  (`%campfire-perform`), so no engine needed a second entry point. The host reads the tune with no `img_out` (nothing
+  drawn), empties its tempo symbols (every time is then a position, never seconds), and runs `ToAudio().add` and
+  `abc2svg.play_next` at once: a `tgen` past any tune, and `setTimeout`, the walk's only report of a note or rest heard
+  (`onnote`), replaced while the synchronous walk runs and put back after it (on the web it is the page's). A tune is
+  cut off past `CAMPFIRE_MAX_EVENTS`; `%%MIDI`, `%%playbeats`, chords, and drums are never read (an empty format).
+- The bars heard are worked out in Kotlin (`heardBarsOf`): a jump changes the distance between when a symbol is heard
+  and where it is written, so each stretch maps the written bar lines into heard time.
 
 ### Engines (`AbcScriptEngine`)
 
