@@ -117,6 +117,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **iOS tests run debug test binaries**, split over two runners; only runs from scratch (a release's) use the release
   ones, since linking every module's keeps the runner busy for well over an hour. `tests.yml` asks for no more than five
   macOS jobs. `simctl openurl` waits on a confirmation nothing answers, so each link is a start of its own.
+- `tests.yml`'s `compile-ios` runs no link of its own: its tests compile every module's iOS code, and `ios-release`
+  links the framework the store gets.
 - **`ios-release` is left out where it could only repeat itself**: its release link is not cacheable and takes about an
   hour. A push to `main` whose build started leaves a cache entry keyed by the hash of every file that may reach the iOS
   app (`ios_release_inputs.py`: everything but what it names as never read, so a new folder counts until named there);
