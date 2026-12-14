@@ -54,6 +54,7 @@ internal data class UserPreferencesDocument(
     val isUpdateCheckEnabled: Boolean = true,
     val isAttachmentsEnabled: Boolean = true,
     val shouldNumberSections: Boolean = true,
+    val areFoldButtonsShown: Boolean = true,
     val songLayout: String = "",
     val isSongLayoutChosen: Boolean = false,
     val pageTurn: String = "",

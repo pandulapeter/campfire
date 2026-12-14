@@ -576,6 +576,8 @@
     <string name="settings_auto_scroll_through_setlist_description">In una colonna, una canzone che scorre da sola continua a scorrere quando la scaletta passa alla successiva. Non passa mai avanti da sola</string>
     <string name="settings_number_sections">Numera le sezioni</string>
     <string name="settings_number_sections_description">Distingui le sezioni ripetute che non hanno un nome proprio, come Strofa 1 e Strofa 2</string>
+    <string name="settings_fold_buttons">Pulsanti per comprimere</string>
+    <string name="settings_fold_buttons_description">Comprime una sezione fino al suo nome. Disattivato, ogni sezione è mostrata per intero, e quelle compresse tornano compresse quando lo riattivi.</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">Le pagine mostrano sullo schermo la parte più ampia possibile di una canzone. Continuo è una sola colonna che può scorrere da sola al ritmo della canzone.</string>
     <string name="settings_line_spacing">Interlinea</string>

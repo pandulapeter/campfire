@@ -30,7 +30,7 @@ Backing page `ui/backing`'s `BackingSection`).
   nested navigation (tabs over buttons) read as two.
 - Pages: **General** (read only mode, `PerformanceSection`, only while the songs are on; Appearance, ending with the
   Tooltips switch; Language), **Song** (layout and, under pages, turn by, under one column, the lead-in; line spacing;
-  the Chords switch, i.e. lyrics only, section numbers; then Setlists, with the setlists feature (Confirm the next song, Keep
+  the Chords switch, i.e. lyrics only, section numbers, fold buttons; then Setlists, with the setlists feature (Confirm the next song, Keep
   scrolling through the setlist); then Dock (song details' dock): diagrams, scale suggestions, and the dock's own
   Metronome and Tuner, every switch that adds to song details' dock in one section), **Chords** (Diagrams: the
   instrument and tuning, degrees; Names: notation, accidentals, chord names with a capo, capo keeps the key),
@@ -108,6 +108,8 @@ another preference takes what it adds:
   each, leaning tighter (to 80 %, about the height of a line's text itself) than looser (to 140 %). Song
   details only (the editor's Visual pane stays level with the text typed beside it, the PDF has its own spacing); the
   headers, cards, and gaps between sections keep their room.
+- **Fold buttons** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
+  and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
 - **Setlists** (a section of its own, gone with its heading with the Setlists feature, `isSetlistsSectionShown`): how a
   setlist moves on to its next song. **Confirm the next song** (`shouldConfirmNextSong`, on by default), under either
   layout: a setlist's step past a song's end first names the next one (`screens/songDetails`, `NextSongConfirmation`).

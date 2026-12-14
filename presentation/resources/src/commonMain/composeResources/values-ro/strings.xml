@@ -618,6 +618,8 @@
     <string name="settings_auto_scroll_through_setlist_description">Pe o coloană, o melodie care se derulează singură continuă să se deruleze când lista trece la următoarea. Nu trece niciodată mai departe singură</string>
     <string name="settings_number_sections">Numerotează secțiunile</string>
     <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
+    <string name="settings_fold_buttons">Butoane de pliere</string>
+    <string name="settings_fold_buttons_description">Pliază o secțiune până la numele ei. Oprit, fiecare secțiune apare întreagă, iar cele pliate revin pliate când îl pornești din nou.</string>
     <string name="settings_song_layout">Aspect</string>
     <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
     <string name="settings_line_spacing">Spațiere între rânduri</string>

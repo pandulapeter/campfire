@@ -577,6 +577,8 @@
     <string name="settings_auto_scroll_through_setlist_description">Numa coluna, uma música que rola sozinha continua a rolar quando o repertório passa para a seguinte. Nunca avança sozinho</string>
     <string name="settings_number_sections">Numerar seções</string>
     <string name="settings_number_sections_description">Diferencia seções repetidas que não têm nome próprio, como Estrofe 1 e Estrofe 2</string>
+    <string name="settings_fold_buttons">Botões para recolher</string>
+    <string name="settings_fold_buttons_description">Recolhe uma seção até o nome dela. Desligado, todas as seções aparecem inteiras, e as que você recolheu voltam recolhidas quando for ligado de novo.</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">Páginas mostra o máximo possível da música na tela de uma vez. Contínuo é uma coluna que pode rolar sozinha no ritmo da música.</string>
     <string name="settings_line_spacing">Espaçamento entre linhas</string>

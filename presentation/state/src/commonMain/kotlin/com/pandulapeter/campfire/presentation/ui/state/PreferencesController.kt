@@ -237,6 +237,8 @@ class PreferencesController(
 
     fun setSectionNumberingEnabled(value: Boolean) = changeUserPreferences { copy(shouldNumberSections = value) }
 
+    fun setFoldButtonsShown(value: Boolean) = changeUserPreferences { copy(areFoldButtonsShown = value) }
+
     fun setNextSongConfirmationEnabled(value: Boolean) = changeUserPreferences { copy(shouldConfirmNextSong = value) }
 
     fun setAutoScrollThroughSetlistEnabled(value: Boolean) = changeUserPreferences { copy(shouldAutoScrollThroughSetlist = value) }

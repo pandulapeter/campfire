@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /**
  * A song's fold headers on song details, where a tap anywhere else steps the song: a tap on a header folds and unfolds it
@@ -38,6 +39,21 @@ internal class SectionFoldTest {
         waitForIdle()
         waitUntil { !isIntroFolded() }
     }
+
+    @Test
+    fun `with the fold buttons off every section is whole and offers no fold, and a fold comes back with them`() =
+        runAppTest(songs = listOf(LONG_SONG_FILE)) {
+            openSong(LONG_SONG_TITLE)
+            val header = hasText(INTRO) and hasClickAction()
+            tap(header)
+            waitForIdle()
+            waitUntil { isIntroFolded() }
+            runOnIdle { viewModel.preferencesController.setFoldButtonsShown(false) }
+            waitUntil { !isIntroFolded() }
+            assertTrue(onAllNodes(header, useUnmergedTree = true).fetchSemanticsNodes().isEmpty(), "A header offered a fold with the fold buttons off.")
+            runOnIdle { viewModel.preferencesController.setFoldButtonsShown(true) }
+            waitUntil { isIntroFolded() }
+        }
 
     /** Whether a section's header offers to show it, which only a folded one does. */
     private fun AppTestScope.isIntroFolded() = onAllNodes(

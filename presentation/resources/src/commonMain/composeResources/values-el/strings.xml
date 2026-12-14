@@ -576,6 +576,8 @@
     <string name="settings_auto_scroll_through_setlist_description">Σε μία στήλη, ένα τραγούδι που κυλά μόνο του συνεχίζει να κυλά όταν η λίστα περνά στο επόμενο. Ποτέ δεν προχωρά μόνη της</string>
     <string name="settings_number_sections">Αρίθμηση μερών</string>
     <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
+    <string name="settings_fold_buttons">Κουμπιά σύμπτυξης</string>
+    <string name="settings_fold_buttons_description">Συμπτύσσει μια ενότητα ως το όνομά της. Ανενεργό: κάθε ενότητα εμφανίζεται ολόκληρη, και όσες συμπτύξατε επιστρέφουν συμπτυγμένες μόλις το ενεργοποιήσετε ξανά.</string>
     <string name="settings_song_layout">Διάταξη</string>
     <string name="settings_song_layout_description">Οι σελίδες δείχνουν όσο μεγαλύτερο μέρος του τραγουδιού χωρά στην οθόνη. Η συνεχής διάταξη είναι μία στήλη που μπορεί να κυλά μόνη της στον ρυθμό του τραγουδιού.</string>
     <string name="settings_line_spacing">Διάστιχο</string>

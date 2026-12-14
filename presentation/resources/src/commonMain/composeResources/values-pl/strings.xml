@@ -609,6 +609,8 @@
     <string name="settings_auto_scroll_through_setlist_description">W jednej kolumnie utwór przewijający się sam przewija się dalej, gdy setlista przechodzi do następnego. Nigdy nie przechodzi dalej sama</string>
     <string name="settings_number_sections">Numeruj sekcje</string>
     <string name="settings_number_sections_description">Rozróżniaj powtarzające się sekcje bez własnej nazwy, np. Zwrotka 1 i Zwrotka 2</string>
+    <string name="settings_fold_buttons">Przyciski zwijania</string>
+    <string name="settings_fold_buttons_description">Zwija sekcję do jej nazwy. Wyłączone: każda sekcja jest widoczna w całości, a zwinięte wrócą zwinięte po ponownym włączeniu.</string>
     <string name="settings_song_layout">Układ</string>
     <string name="settings_song_layout_description">Strony mieszczą na ekranie jak najwięcej piosenki naraz. Ciągły to jedna kolumna, która może przewijać się sama w tempie piosenki.</string>
     <string name="settings_line_spacing">Odstęp między wierszami</string>

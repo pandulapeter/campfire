@@ -615,6 +615,8 @@
     <string name="settings_auto_scroll_through_setlist_description">V jednom stĺpci sa pieseň posúvajúca sa sama posúva ďalej, keď setlist prejde na ďalšiu. Sám nikdy ďalej neprejde</string>
     <string name="settings_number_sections">Číslovať časti</string>
     <string name="settings_number_sections_description">Rozlišuje opakované časti bez vlastného názvu, napríklad Sloha 1 a Sloha 2</string>
+    <string name="settings_fold_buttons">Tlačidlá zbalenia</string>
+    <string name="settings_fold_buttons_description">Zbalí časť na jej názov. Vypnuté: každá časť je zobrazená celá a zbalené sa po opätovnom zapnutí vrátia zbalené.</string>
     <string name="settings_song_layout">Rozloženie</string>
     <string name="settings_song_layout_description">Strany zobrazia z piesne toľko, koľko sa zmestí na obrazovku. Plynulé je jeden stĺpec, ktorý sa môže sám posúvať v tempe piesne.</string>
     <string name="settings_line_spacing">Riadkovanie</string>

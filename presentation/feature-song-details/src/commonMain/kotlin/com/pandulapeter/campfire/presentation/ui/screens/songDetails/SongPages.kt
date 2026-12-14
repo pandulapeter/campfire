@@ -161,7 +161,7 @@ internal fun SongPages(
         val text = rememberReaderText(text = importPreview?.texts?.get(song.fileName) ?: songTexts[song.fileName], tabs = tabs)
         val shownText = rememberShownText(text = text, isFollowingGesture = isFollowingGesture, isPagerMoving = pagerState.isScrollInProgress)
         val foldedSections = foldedSectionsOf(song.fileName, importPreview, userPreferences, isPerformanceModeEnabled)
-        val toggleFold = rememberFoldToggle(song.fileName, importPreview, preferencesController, isPerformanceModeEnabled)
+        val toggleFold = rememberFoldToggle(song.fileName, importPreview, preferencesController, isPerformanceModeEnabled || userPreferences?.areFoldButtonsShown == false)
         val playback = songPlaybackOf(song = song, setlistFileName = destination.setlistFileName, overrides = playingOverrides)
         val shapeCapo = playback.shapeCapoFor(userPreferences)
         val tempo = playback.tempo
@@ -419,15 +419,16 @@ private fun rememberScaleSuggestions(
 
 /**
  * The keys of the sections folded away on [songFileName]'s page: none in performance mode, which shows every section
- * whole and offers no fold ([foldToggleOf] is not handed on), so nothing can go missing on stage. The folds saved are
- * kept for when the mode is switched off.
+ * whole and offers no fold ([foldToggleOf] is not handed on), so nothing can go missing on stage, nor with the fold
+ * buttons switched off ([UserPreferences.areFoldButtonsShown]). The folds saved are kept for when either is switched
+ * back.
  */
 private fun foldedSectionsOf(
     songFileName: String,
     importPreview: ImportPreviewState?,
     userPreferences: UserPreferences?,
     isPerformanceModeEnabled: Boolean,
-) = if (isPerformanceModeEnabled) {
+) = if (isPerformanceModeEnabled || userPreferences?.areFoldButtonsShown == false) {
     emptySet()
 } else {
     (importPreview?.folds?.get(songFileName) ?: userPreferences?.foldedSections?.get(songFileName)).orEmpty()
@@ -435,7 +436,7 @@ private fun foldedSectionsOf(
 
 /**
  * What folds or unfolds a section of [songFileName]'s page by its key: in memory for a preview, else in the preferences;
- * none in performance mode. Remembered, so that the page is handed the same callback each time the pager recomposes it
+ * none where [offersNoFolds] (performance mode, or the fold buttons switched off). Remembered, so that the page is handed the same callback each time the pager recomposes it
  * and can skip.
  */
 @Composable
@@ -443,9 +444,9 @@ private fun rememberFoldToggle(
     songFileName: String,
     importPreview: ImportPreviewState?,
     preferencesController: PreferencesController,
-    isPerformanceModeEnabled: Boolean,
-): ((key: String) -> Unit)? = remember(songFileName, importPreview, preferencesController, isPerformanceModeEnabled) {
-    foldToggleOf(songFileName, importPreview, preferencesController).takeUnless { isPerformanceModeEnabled }
+    offersNoFolds: Boolean,
+): ((key: String) -> Unit)? = remember(songFileName, importPreview, preferencesController, offersNoFolds) {
+    foldToggleOf(songFileName, importPreview, preferencesController).takeUnless { offersNoFolds }
 }
 
 /** What folds or unfolds a section of [songFileName]'s page by its key: in memory for a preview, else in the preferences. */

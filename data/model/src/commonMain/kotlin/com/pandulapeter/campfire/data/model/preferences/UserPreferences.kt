@@ -147,6 +147,11 @@ data class UserPreferences(
      * plain name of their kind.
      */
     val shouldNumberSections: Boolean,
+    /**
+     * Whether a song's sections, tabs, and grids can be folded away to their heads on the song details screen. Off, every
+     * one is shown whole and offers no fold, the folds saved per song kept for when it is back on.
+     */
+    val areFoldButtonsShown: Boolean = true,
     val language: AppLanguage,
     val chordSpelling: ChordSpelling, // How the chords of a song are written when it is displayed.
     /**

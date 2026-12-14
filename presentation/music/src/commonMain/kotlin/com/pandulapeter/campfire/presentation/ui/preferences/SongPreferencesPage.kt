@@ -38,6 +38,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_so
 import com.pandulapeter.campfire.presentation.resources.page_turn_column
 import com.pandulapeter.campfire.presentation.resources.page_turn_page
 import com.pandulapeter.campfire.presentation.resources.settings_group_song_page
+import com.pandulapeter.campfire.presentation.resources.settings_fold_buttons
+import com.pandulapeter.campfire.presentation.resources.settings_fold_buttons_description
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections_description
 import com.pandulapeter.campfire.presentation.resources.settings_page_turn
@@ -61,7 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
  * they are picked, or the lead-in before one column scrolls while that is, and how far apart its lines are; then whether a reader sees the chords at all
- * (how they are drawn and written is the Chords page's), how the song's sections are named; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
+ * (how they are drawn and written is the Chords page's), how the song's sections are named and whether they fold; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
  * beside the song holds ([DockSection]).
  * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
  * is set to is still what the songs will open with once that is back; a row whose Feature is off is hidden instead.
@@ -83,7 +85,10 @@ fun SongPreferencesPage(
     DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
 }
 
-/** How a song is laid out and turned, how far apart its lines are, whether its chords are shown, and how its sections are named. */
+/**
+ * How a song is laid out and turned, how far apart its lines are, whether its chords are shown, how its sections are
+ * named, and whether they can be folded.
+ */
 @Composable
 private fun SongPageSection(
     userPreferences: UserPreferences?,
@@ -151,6 +156,12 @@ private fun SongPageSection(
         description = stringResource(Res.string.settings_number_sections_description),
         isChecked = userPreferences?.shouldNumberSections == true,
         onCheckedChange = preferencesController::setSectionNumberingEnabled,
+    )
+    SwitchListItem(
+        title = stringResource(Res.string.settings_fold_buttons),
+        description = stringResource(Res.string.settings_fold_buttons_description),
+        isChecked = userPreferences?.areFoldButtonsShown != false,
+        onCheckedChange = preferencesController::setFoldButtonsShown,
     )
 }
 
