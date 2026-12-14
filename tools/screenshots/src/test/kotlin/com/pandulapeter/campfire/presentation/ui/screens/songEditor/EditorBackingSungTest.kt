@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -115,6 +116,8 @@ internal class EditorBackingSungTest {
         val ownBars = hasText(string(Res.string.backing_add)) and hasClickAction() and inSheet
         onNode(ownBars).performScrollTo()
         tap(ownBars)
+        // The new bars are named first, the part's own name offered.
+        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
@@ -153,6 +156,8 @@ internal class EditorBackingSungTest {
         val ownBars = hasText(string(Res.string.backing_add)) and hasClickAction() and inSheet
         onNode(ownBars).performScrollTo()
         tap(ownBars)
+        // The new bars are named first, the part's own name offered.
+        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
         // The section's own name is a selected chip of the sheet too, so the choice is the one its chords match.
         val sungOverOwnBars = hasText(CHORUS) and hasText(string(Res.string.backing_sung_matching)) and isSelected() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sungOverOwnBars).fetchSemanticsNodes().isNotEmpty() }

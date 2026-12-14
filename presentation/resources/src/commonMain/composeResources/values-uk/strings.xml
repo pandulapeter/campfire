@@ -933,6 +933,7 @@
     <string name="backing_offer_matching">Такти з акордами цієї частини</string>
     <string name="backing_offer_similar">Такти зі схожими акордами</string>
     <string name="backing_new_bars">Нові такти з акордів цієї частини</string>
+    <string name="backing_new_bars_name">Назва нових тактів</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Відрізняється %1$s акорд</item>
         <item quantity="few">Відрізняються %1$s акорди</item>

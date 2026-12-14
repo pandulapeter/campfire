@@ -929,6 +929,7 @@
     <string name="backing_offer_matching">Takty s akordy této části</string>
     <string name="backing_offer_similar">Takty s podobnými akordy</string>
     <string name="backing_new_bars">Nové takty z akordů této části</string>
+    <string name="backing_new_bars_name">Název nových taktů</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Liší se %1$s akord</item>
         <item quantity="few">Liší se %1$s akordy</item>

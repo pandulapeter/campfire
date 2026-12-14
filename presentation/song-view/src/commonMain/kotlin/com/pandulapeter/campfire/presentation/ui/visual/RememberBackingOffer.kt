@@ -35,7 +35,7 @@ internal fun rememberBackingOffer(
     return remember(actions, block, lyric.section, title, bars) {
         BackingOffer(
             bars = bars,
-            onNewBars = { actions.onBackingAdded(block, lyric.section, title, null) },
+            onNewBars = { label -> actions.onBackingAdded(block, lyric.section, label, null) },
             onBarsTaken = { environment -> actions.onBackingAdded(block, lyric.section, title, environment) },
         )
     }

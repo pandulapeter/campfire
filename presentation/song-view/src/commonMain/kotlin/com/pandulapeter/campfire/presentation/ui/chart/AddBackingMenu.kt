@@ -16,6 +16,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -34,7 +38,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * Add backing under a part's head ([AddBackingChip]): it takes the bars the part's chords match where there is one, else
- * new bars where the song holds none to offer; otherwise it opens a dropdown ([BarsMenuEntries]).
+ * new bars where the song holds none to offer; otherwise it opens a dropdown ([BarsMenuEntries]). New bars are named
+ * first ([NewBarsNameSheet], on [title]).
  */
 @Composable
 internal fun AddBackingMenu(
@@ -42,21 +47,27 @@ internal fun AddBackingMenu(
     offer: BackingOffer,
     title: String,
     style: TextStyle,
-) = OverflowMenu(
-    modifier = modifier,
-    button = { open ->
-        val only = offer.bars.singleOrNull { it.isMatching }
-        AddBackingChip(
-            title = title,
-            style = style,
-            onClick = when {
-                offer.bars.isEmpty() -> offer.onNewBars
-                only != null -> { { offer.onBarsTaken(only.environment) } }
-                else -> open
-            },
-        )
-    },
-) { select -> BarsMenuEntries(offer = offer, select = select) }
+) {
+    var isNaming by rememberSaveable { mutableStateOf(false) }
+    if (isNaming) {
+        NewBarsNameSheet(name = title, onNamed = offer.onNewBars, onDismiss = { isNaming = false })
+    }
+    OverflowMenu(
+        modifier = modifier,
+        button = { open ->
+            val only = offer.bars.singleOrNull { it.isMatching }
+            AddBackingChip(
+                title = title,
+                style = style,
+                onClick = when {
+                    offer.bars.isEmpty() -> { { isNaming = true } }
+                    only != null -> { { offer.onBarsTaken(only.environment) } }
+                    else -> open
+                },
+            )
+        },
+    ) { select -> BarsMenuEntries(offer = offer, select = select, onNewBars = { isNaming = true }) }
+}
 
 /**
  * What Add backing offers, said once over each group rather than on every entry: under "Bars with this part’s chords",
@@ -65,7 +76,7 @@ internal fun AddBackingMenu(
  * the bars that come close, in the plain color, each saying how many chords differ.
  */
 @Composable
-private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) -> Unit) {
+private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) -> Unit, onNewBars: () -> Unit) {
     val (matching, close) = offer.bars.partition { it.isMatching }
     if (matching.isNotEmpty()) {
         MenuLabel(text = stringResource(Res.string.backing_offer_matching))
@@ -80,7 +91,7 @@ private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) ->
         CampfireMenuItem(
             text = { Text(text = stringResource(Res.string.backing_new_bars)) },
             leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) },
-            onClick = { select(offer.onNewBars) },
+            onClick = { select(onNewBars) },
         )
     }
     if (close.isNotEmpty()) {

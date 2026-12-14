@@ -56,6 +56,7 @@ internal fun SungSectionBacking(
         times = backing.times,
         writtenTimes = backing.writtenTimes,
         canAddBacking = lyric.lines.isNotEmpty() && backing.targetOn(lane) == null,
+        name = label,
         onSungOver = { choice ->
             println("Backing part sung over: ${if (choice == null) "none" else if (choice.isTune) "tune" else if (choice.matchingTimes != null) "matching" else "other"}")
             changeText { current -> withSungOver(current, lyric, choice, backing.writtenTimes) }
@@ -66,7 +67,7 @@ internal fun SungSectionBacking(
                 changeText { current -> ChordProSungSections.withSungTimes(current, ordinal, times) }
             }
         },
-        onBackingAdded = { addBacking(lyric.section, label).takeIf { it != 0 }?.let(onMoved) },
+        onBackingAdded = { named -> addBacking(lyric.section, named).takeIf { it != 0 }?.let(onMoved) },
     )
 }
 

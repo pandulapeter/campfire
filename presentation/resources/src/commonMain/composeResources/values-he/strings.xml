@@ -932,6 +932,7 @@
     <string name="backing_offer_matching">תיבות עם האקורדים של החלק הזה</string>
     <string name="backing_offer_similar">תיבות עם אקורדים דומים</string>
     <string name="backing_new_bars">תיבות חדשות מהאקורדים של חלק זה</string>
+    <string name="backing_new_bars_name">שם התיבות החדשות</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">אקורד %1$s שונה</item>
         <item quantity="two">%1$s אקורדים שונים</item>

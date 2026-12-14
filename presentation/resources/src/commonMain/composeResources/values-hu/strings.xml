@@ -889,6 +889,7 @@
     <string name="backing_offer_matching">Ütemek a rész akkordjaival</string>
     <string name="backing_offer_similar">Hasonló akkordú ütemek</string>
     <string name="backing_new_bars">Új ütemek ennek a résznek az akkordjaiból</string>
+    <string name="backing_new_bars_name">Az új ütemek neve</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s akkord eltér</item>
         <item quantity="other">%1$s akkord eltér</item>

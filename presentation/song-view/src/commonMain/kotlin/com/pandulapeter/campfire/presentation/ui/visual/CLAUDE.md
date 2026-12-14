@@ -75,10 +75,10 @@ workbench's `VisualSongHost`.
   stands in the note's place on a lyric section holding chords that plays nothing (`canBeGivenBacking`: no recall,
   which plays its chorus's; nothing with the backing hidden), with no "No backing" beside it: an outlined chip like the
   style chip, a plus and "Add backing", read as "Add backing to Verse 1" (`songView`'s `AddBackingChip`, `SectionHead`'s
-  `noteAction`). As backing lands it crossfades into the note naming the bars picked, the play and style chips
-  travelling in on the head's line. A tap gives the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`,
+  `noteAction`). As backing lands it crossfades into the note naming the bars, the play and style chips
+  travelling in. A tap gives the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`,
   `:libs:chordpro`'s `ChordProAddedBacking`): over a grid already holding its chords, else a hidden grid of them made
-  for it (named as the pane heads the part, numbered where that name would bind another part), which every other part
+  for it (named first in `ui/chart`'s `NewBarsNameSheet`, offering the part's name, numbered where it would bind another), which every other part
   of the same chords playing nothing is played over too. Bars the song holds that its chords match or come close to
   (`offeredBarsOf`): one matching is taken at once; otherwise a dropdown (`ui/chart`'s `AddBackingMenu`), said once per
   group: under "Bars with this part’s chords" their names in primary, New bars only where none match (it would play

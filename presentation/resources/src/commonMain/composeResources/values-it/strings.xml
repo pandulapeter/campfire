@@ -889,6 +889,7 @@
     <string name="backing_offer_matching">Battute con gli accordi di questa parte</string>
     <string name="backing_offer_similar">Battute con accordi simili</string>
     <string name="backing_new_bars">Nuove battute dagli accordi di questa parte</string>
+    <string name="backing_new_bars_name">Nome delle nuove battute</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s accordo diverso</item>
         <item quantity="other">%1$s accordi diversi</item>

@@ -17,9 +17,11 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
@@ -31,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_s
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -66,14 +69,17 @@ internal class EditorBackingSavingTest {
         val chips = addBackingChip()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chips).fetchSemanticsNodes().size == 2 }
         onAllNodes(chips)[0].performClick()
+        // The bars are named before they are written, the name offered selected, so that what is typed replaces it.
+        onNode(hasSetTextAction() and isFocused() and inSheet).performTextInput(BARS_NAME)
+        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chips).fetchSemanticsNodes().size == 1 }
-        assertTrue(onAllNodes(inSheet).fetchSemanticsNodes().isEmpty(), "Add backing opened a sheet.")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_everywhere_suggestion))).fetchSemanticsNodes().isEmpty() }
         assertEquals(CHORDS_ONLY, songFile().readText())
         tap(saveButton())
         waitForLibrary { songFile().readText() != CHORDS_ONLY }
         val saved = songFile().readText()
-        assertEquals(listOf(true), ChordProGridSections.sectionsOf(saved).map { it.isHidden }, saved)
+        assertEquals(listOf(true to BARS_NAME), ChordProGridSections.sectionsOf(saved).map { it.isHidden to it.label }, saved)
         assertEquals(listOf(0, null), ChordProSungSections.sectionsOf(saved).filterNot { it.isRecall }.map { it.grid }, saved)
         assertTrue("| G | C |" in saved, "A chord of a two-chord line does not take a bar:\n$saved")
         assertTrue("x_campfire_style" !in saved, "Add backing wrote a style line:\n$saved")
@@ -150,6 +156,7 @@ internal class EditorBackingSavingTest {
         const val SONG_PATH = "songs/campfire_tests-editor_backing_saving.cho"
         const val SAVED_STYLE = "Campfire song style"
         const val STYLE = "Boom-chuck"
+        const val BARS_NAME = "Riff"
         val CHORDS_ONLY = """
             {title: $TITLE}
             {artist: Campfire Tests}

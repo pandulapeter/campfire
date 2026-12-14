@@ -889,6 +889,7 @@
     <string name="backing_offer_matching">Μέτρα με τις συγχορδίες αυτού του μέρους</string>
     <string name="backing_offer_similar">Μέτρα με παρόμοιες συγχορδίες</string>
     <string name="backing_new_bars">Νέα μέτρα από τις συγχορδίες αυτού του μέρους</string>
+    <string name="backing_new_bars_name">Όνομα των νέων μέτρων</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Διαφέρει %1$s συγχορδία</item>
         <item quantity="other">Διαφέρουν %1$s συγχορδίες</item>

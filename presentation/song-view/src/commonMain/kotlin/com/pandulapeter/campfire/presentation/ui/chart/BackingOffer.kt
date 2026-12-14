@@ -26,13 +26,13 @@ internal data class OfferedBars(val environment: Int, val title: String, val dif
 
 /**
  * Add backing as a part's head offers it: the [bars] it could be played over, matching ones first, then the closest, one
- * taken by [onBarsTaken] (by environment), and new bars of its own chords ([onNewBars]), offered only where none match,
- * since a write of new bars plays a matching grid where the song holds one.
+ * taken by [onBarsTaken] (by environment), and new bars of its own chords ([onNewBars], with the name asked for them),
+ * offered only where none match, since a write of new bars plays a matching grid where the song holds one.
  */
 @Stable
 internal class BackingOffer(
     val bars: List<OfferedBars>,
-    val onNewBars: () -> Unit,
+    val onNewBars: (label: String) -> Unit,
     val onBarsTaken: (environment: Int) -> Unit,
 ) {
 

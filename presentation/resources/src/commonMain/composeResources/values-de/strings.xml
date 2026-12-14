@@ -889,6 +889,7 @@
     <string name="backing_offer_matching">Takte mit den Akkorden dieses Teils</string>
     <string name="backing_offer_similar">Takte mit ähnlichen Akkorden</string>
     <string name="backing_new_bars">Neue Takte aus den Akkorden dieses Teils</string>
+    <string name="backing_new_bars_name">Name der neuen Takte</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s Akkord weicht ab</item>
         <item quantity="other">%1$s Akkorde weichen ab</item>

@@ -924,6 +924,7 @@
     <string name="backing_offer_matching">Takty z akordami tej części</string>
     <string name="backing_offer_similar">Takty z podobnymi akordami</string>
     <string name="backing_new_bars">Nowe takty z akordów tej części</string>
+    <string name="backing_new_bars_name">Nazwa nowych taktów</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Różni się %1$s akord</item>
         <item quantity="few">Różnią się %1$s akordy</item>

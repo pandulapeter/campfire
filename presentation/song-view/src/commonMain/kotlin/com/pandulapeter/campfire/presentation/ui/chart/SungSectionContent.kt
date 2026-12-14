@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
@@ -40,7 +44,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  * many chords differ), and while it is sung over one, its
  * **Times** (Automatic first, naming the passes its chords take, then the counts a grid section offers; its style is
  * picked from the style chip on its head); then, where it has chords and plays nothing ([canAddBacking]), **Add
- * backing**, the head's chip's action. Every pick is written at once and heard from the next beat.
+ * backing**, the head's chip's action, new bars named first ([NewBarsNameSheet], on [name]). Every pick is written at
+ * once and heard from the next beat.
  *
  * @param sungOver The grid or the tab it is sung over, or null for none.
  * @param times The passes of it that play; [writtenTimes] its directive's `times`, null where it writes none.
@@ -52,10 +57,15 @@ internal fun SungSectionContent(
     times: Int,
     writtenTimes: Int?,
     canAddBacking: Boolean,
+    name: String,
     onSungOver: (SungChoice?) -> Unit,
     onTimesChanged: (Int?) -> Unit,
-    onBackingAdded: () -> Unit,
+    onBackingAdded: (label: String) -> Unit,
 ) = Column {
+    var isNaming by rememberSaveable { mutableStateOf(false) }
+    if (isNaming) {
+        NewBarsNameSheet(name = name, onNamed = onBackingAdded, onDismiss = { isNaming = false })
+    }
     SettingsSectionTitle(text = stringResource(Res.string.backing_sung_over_title))
     SungOverChoices(choices = choices, sungOver = sungOver, onSungOver = onSungOver)
     AnimatedVisibility(visible = sungOver != null) {
@@ -66,7 +76,8 @@ internal fun SungSectionContent(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
             icon = Res.drawable.ic_add,
             label = Res.string.backing_add,
-            onClick = onBackingAdded,
+            // Bars its chords match are what Add backing plays, so there is nothing new to name.
+            onClick = if (choices.any { it.matchingTimes != null && !it.isTab && !it.isTune }) ({ onBackingAdded(name) }) else ({ isNaming = true }),
         )
     }
 }

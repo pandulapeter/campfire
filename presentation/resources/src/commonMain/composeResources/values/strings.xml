@@ -894,6 +894,7 @@
     <string name="backing_offer_matching">Bars with this part’s chords</string>
     <string name="backing_offer_similar">Bars with similar chords</string>
     <string name="backing_new_bars">New bars from this part’s chords</string>
+    <string name="backing_new_bars_name">Name of the new bars</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s chord differs</item>
         <item quantity="other">%1$s chords differ</item>

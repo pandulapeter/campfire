@@ -889,6 +889,7 @@
     <string name="backing_offer_matching">Compases con los acordes de esta parte</string>
     <string name="backing_offer_similar">Compases con acordes parecidos</string>
     <string name="backing_new_bars">Compases nuevos con los acordes de esta parte</string>
+    <string name="backing_new_bars_name">Nombre de los compases nuevos</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Cambia %1$s acorde</item>
         <item quantity="other">Cambian %1$s acordes</item>

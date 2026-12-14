@@ -892,6 +892,7 @@
     <string name="backing_offer_matching">Mesures avec les accords de cette partie</string>
     <string name="backing_offer_similar">Mesures aux accords proches</string>
     <string name="backing_new_bars">Nouvelles mesures avec les accords de cette partie</string>
+    <string name="backing_new_bars_name">Nom des nouvelles mesures</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s accord diffère</item>
         <item quantity="other">%1$s accords diffèrent</item>

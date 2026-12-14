@@ -889,6 +889,7 @@
     <string name="backing_offer_matching">Maten met de akkoorden van dit deel</string>
     <string name="backing_offer_similar">Maten met vergelijkbare akkoorden</string>
     <string name="backing_new_bars">Nieuwe maten van de akkoorden van dit deel</string>
+    <string name="backing_new_bars_name">Naam van de nieuwe maten</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s akkoord wijkt af</item>
         <item quantity="other">%1$s akkoorden wijken af</item>
