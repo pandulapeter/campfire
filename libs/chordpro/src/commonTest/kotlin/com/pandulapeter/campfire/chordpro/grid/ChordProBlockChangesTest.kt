@@ -151,6 +151,14 @@ class ChordProBlockChangesTest {
     }
 
     @Test
+    fun `a line coloured after a coloured stretch has ended gives the lines after it the reader’s colour`() {
+        val ended = ChordProBlockChanges.withLinesColored(text("{textcolour: red}", "X", "{textcolour}", "Y", "Z"), 3..3, Setting.TEXT_COLOR, "blue")
+        assertEquals(text("{textcolour: red}", "X", "{textcolour}", "{textcolour: blue}", "Y", "{textcolour}", "Z"), ended?.text)
+        val unreadable = ChordProBlockChanges.withLinesColored(text("{textcolour: red}", "X", "{textcolour: zzz}", "", "Y", "Z"), 4..4, Setting.TEXT_COLOR, "blue")
+        assertEquals(text("{textcolour: red}", "X", "{textcolour: zzz}", "", "{textcolour: blue}", "Y", "{textcolour}", "Z"), unreadable?.text)
+    }
+
+    @Test
     fun `a line between another colour pair is wrapped in its own`() {
         val colored = ChordProBlockChanges.withLinesColored(text("{chordcolour: red}", "B", "{chordcolour}"), 1..1, Setting.TEXT_COLOR, "blue")?.text
         assertEquals(text("{chordcolour: red}", "{textcolour: blue}", "B", "{textcolour}", "{chordcolour}"), colored)

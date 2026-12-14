@@ -129,7 +129,11 @@ public object ChordProBlockChanges {
         Setting.TEXT_COLOR, Setting.CHORD_COLOR -> value.isEmpty() || ChordProColors.parse(value) != null
     }
 
-    /** The value of the last readable directive of [setting] written before the line [before], or null where none is. */
+    /**
+     * The value of the last readable directive of [setting] written before the line [before], or null where none is. A
+     * colour's directive naming none, or one no reader can read, counts as the empty value: it gives back the reader's
+     * colour, ending the one before it.
+     */
     private fun valueInForce(text: String, before: Int, setting: Setting): String? {
         var value: String? = null
         for (line in ChordProLineScanner.read(text)) {
@@ -137,7 +141,8 @@ public object ChordProBlockChanges {
             if (line.isSourceComment || line.isDelegated) continue
             val directive = line.directive ?: continue
             if (SETTINGS[directive.name] != setting) continue
-            directive.value?.trim()?.takeIf { isReadable(setting, it) }?.let { value = it }
+            val read = directive.value?.trim()?.takeIf { isReadable(setting, it) }
+            if (read != null) value = read else if (setting == Setting.TEXT_COLOR || setting == Setting.CHORD_COLOR) value = ""
         }
         return value
     }
