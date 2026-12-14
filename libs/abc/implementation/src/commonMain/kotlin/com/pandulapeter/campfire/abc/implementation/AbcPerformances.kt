@@ -51,13 +51,17 @@ internal fun heardBarsOf(barLines: List<Int>, symbols: List<HeardSymbol>): List<
         if (current != null && current.first().heard - current.first().written == symbol.heard - symbol.written) current += symbol else stretches += mutableListOf(symbol)
     }
     val lines = mutableSetOf<Int>()
+    // Each stretch reads only the written bar lines inside it, found by a search: a tune of many short repeats has as many
+    // stretches as bar lines.
+    val written = barLines.sorted()
     stretches.forEachIndexed { index, stretch ->
         val start = stretch.first().heard
         val distance = start - stretch.first().written
         val end = stretches.getOrNull(index + 1)?.first()?.heard ?: stretch.maxOf { it.heard + it.length }
         lines += start
         lines += end
-        barLines.forEach { line -> if (line + distance in (start + 1) until end) lines += line + distance }
+        var at = written.binarySearch(start + 1 - distance).let { if (it < 0) -it - 1 else it }
+        while (at < written.size && written[at] + distance < end) lines += written[at++] + distance
     }
     return lines.sorted().zipWithNext { start, end -> AbcHeardBar(start = start, length = end - start) }
 }
