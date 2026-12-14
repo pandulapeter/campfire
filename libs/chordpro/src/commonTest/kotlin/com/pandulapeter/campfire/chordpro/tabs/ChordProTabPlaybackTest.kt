@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.tabs
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
@@ -171,6 +172,15 @@ class ChordProTabPlaybackTest {
     }
 
     /** A guitar's staff of one bar, [bar] on its top string. */
+    @Test
+    fun `a system of thousands of bars is read in time in proportion to its width`() {
+        assertTakesTimeInProportion(
+            wholeSize = 16_384,
+            inputOf = { bars -> ChordProParser.parse("{time: 4/4}\n{sot}\n" + listOf("e", "B", "G", "D", "A", "E").joinToString("\n") { "$it|" + "1|".repeat(bars) } + "\n{eot}") },
+            read = { song -> ChordProTabPlayback.tabsOf(song, PLAYER) },
+        )
+    }
+
     private fun guitarStaff(bar: String) = "e|$bar|\n" + listOf("B", "G", "D", "A", "E").joinToString("\n") { "$it|${"-".repeat(bar.length)}|" }
 
     private fun tabsOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), PLAYER)

@@ -146,6 +146,20 @@ internal object TabSystemBars {
         val width get() = last - first + 1
     }
 
+    /**
+     * The index of the last of these spans whose [column] is at most [at], or -1: the spans stand in the order of their
+     * columns, so it is searched for rather than walked to, a wide system holding thousands of bars and frets.
+     */
+    private inline fun List<Span>.lastAtMost(at: Int, column: (Span) -> Int): Int {
+        var low = 0
+        var high = lastIndex
+        while (low <= high) {
+            val middle = (low + high) ushr 1
+            if (column(this[middle]) <= at) low = middle + 1 else high = middle - 1
+        }
+        return high
+    }
+
     /** A fret number in a bar: its column in the bar, and the note it sounds, null for one that sounds nothing. */
     private class Fret(val column: Int, val note: TabNote?)
 
@@ -155,7 +169,7 @@ internal object TabSystemBars {
         val frets = spans.map { mutableListOf<Fret>() }
         staff.forEachIndexed { string, line ->
             ChordProTabTransposer.fretRanges(line, start = maxOf(start, system.prefixes[string].bodyStart)).forEach { range ->
-                val bar = spans.indexOfFirst { range.first in it.first..it.last }.takeIf { it >= 0 } ?: return@forEach
+                val bar = spans.lastAtMost(range.first) { it.first }.takeIf { it >= 0 && range.first <= spans[it].last } ?: return@forEach
                 val fret = line.substring(range).toIntOrNull() ?: return@forEach
                 val before = line.getOrNull(range.first - 1)
                 val isSilent = before == HARMONIC || before == GHOST
@@ -175,7 +189,7 @@ internal object TabSystemBars {
         val names = spans.map { mutableListOf<Pair<Int, String>>() }
         system.range.filter { it < system.staff.first() }.forEach { index ->
             ChordProTabTransposer.chordWords(lines[index])?.forEach { word ->
-                val bar = spans.indexOfLast { word.range.first >= it.claimFrom }.takeIf { it >= 0 } ?: return@forEach
+                val bar = spans.lastAtMost(word.range.first) { it.claimFrom }.takeIf { it >= 0 } ?: return@forEach
                 if (word.range.first > spans[bar].last + 1) return@forEach
                 names[bar] += (word.range.first - spans[bar].first) to word.value
             }
