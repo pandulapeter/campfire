@@ -77,7 +77,7 @@ internal fun VisualChangeSheet(
         Change.Setting.TEMPO -> {
             val bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(change.value) ?: MetronomePattern.DEFAULT_BPM)
             TempoStepper(
-                modifier = Modifier.padding(contentPadding).padding(vertical = 8.dp),
+                modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp, vertical = 8.dp),
                 bpm = bpm,
                 isDefault = true,
                 onStep = { delta -> onValue(MetronomePattern.coerceBpm(bpm + delta).toString()) },
@@ -89,7 +89,7 @@ internal fun VisualChangeSheet(
         Change.Setting.KEY_CHANGE -> {
             val semitones = ChordProBlockChanges.semitonesOf(change.value) ?: 0
             SemitoneStepper(
-                modifier = Modifier.padding(contentPadding).padding(vertical = 8.dp),
+                modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp, vertical = 8.dp),
                 value = change.value,
                 isDefault = semitones == 0,
                 canDecrease = semitones > -MAX_SEMITONES,
@@ -98,7 +98,7 @@ internal fun VisualChangeSheet(
             )
         }
         Change.Setting.KEY -> SemitoneStepper(
-            modifier = Modifier.padding(contentPadding).padding(vertical = 8.dp),
+            modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp, vertical = 8.dp),
             value = ChordProNotation.shownName(change.value, notation),
             isDefault = true,
             canDecrease = true,
@@ -106,7 +106,7 @@ internal fun VisualChangeSheet(
             onStep = { delta -> onValue(ChordProBlockChanges.keyStepped(change.value, delta)) },
         )
         Change.Setting.TEXT_COLOR, Change.Setting.CHORD_COLOR -> ChangeColors(
-            modifier = Modifier.padding(contentPadding).padding(vertical = 8.dp),
+            modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp, vertical = 8.dp),
             endName = when (change.setting) {
                 Change.Setting.TEXT_COLOR -> Res.string.visual_change_text_color_ends
                 else -> Res.string.visual_change_chord_color_ends
