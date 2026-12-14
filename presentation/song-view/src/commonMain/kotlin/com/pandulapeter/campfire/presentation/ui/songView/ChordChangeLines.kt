@@ -14,10 +14,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
- * Whether each chord of a lyric line draws a thin line down through the words at the character it changes on, the
+ * Whether each chord of a lyric line draws a line down its name and through the words at the character it changes on, the
  * reader's Chord change lines (`UserPreferences.areChordChangeLinesShown`). Provided by song details alone: the editor's
  * Visual pane places chords by hand and the PDF has settings of its own.
  */
@@ -31,21 +32,42 @@ internal fun hasChordChangeLine(line: ChordProLine.Lyrics, chord: ChordProLine.L
     !chord.isAnnotation && line.text.isNotBlank()
 
 /**
- * The line at [x] from [top] to [bottom], under the chord's name and through the words, a hairline in the chord's own
- * [color]: any fainter and it is lost between the letters at a small size. Kept inside the row by half its width, since
- * a chord on the line's first character changes at its very edge, where the row's clip would cut half of it away.
+ * The line beside a chord, down its starting edge from [nameTop] (or from [nameBottom] where the name was pushed along,
+ * [isAtChange]) to [bottom], through the words, in the chord's own [color]: any fainter and it is lost between the
+ * letters at a small size. It stands outside the chord's start ([chordChangeLineCenter]), so it cuts neither the chord's
+ * first letter nor the word's; on a line's first character that is outside the row, in the page's margin, which the
+ * chords' clip leaves it ([CHANGE_LINE_WIDTH]).
  */
-internal fun DrawScope.drawChordChangeLine(x: Float, top: Float, bottom: Float, color: Color, alpha: Float) {
+internal fun DrawScope.drawChordChangeLine(
+    anchor: Float,
+    isRunRightToLeft: Boolean,
+    isAtChange: Boolean,
+    nameTop: Float,
+    nameBottom: Float,
+    bottom: Float,
+    color: Color,
+    alpha: Float,
+) {
+    val top = if (isAtChange) nameTop else nameBottom
     if (bottom <= top || alpha <= 0f) return
     val width = CHANGE_LINE_WIDTH.toPx()
-    val clampedX = x.coerceIn(width / 2, (size.width - width / 2).coerceAtLeast(width / 2))
-    drawLine(
-        color = color,
-        start = Offset(clampedX, top),
-        end = Offset(clampedX, bottom),
-        strokeWidth = width,
-        alpha = alpha,
-    )
+    val x = chordChangeLineCenter(anchor = anchor, lineWidth = width, isRunRightToLeft = isRunRightToLeft)
+    drawLine(color = color, start = Offset(x, top), end = Offset(x, bottom), strokeWidth = width, alpha = alpha)
 }
 
-private val CHANGE_LINE_WIDTH = 1.dp
+/**
+ * Where the middle of a change line [lineWidth] wide stands for a chord hanging from [anchor]: just before it, on the side
+ * the chord does not hang to (left of it in a left-to-right run, right of it in a right-to-left one), so the stroke
+ * touches the chord's start without covering it.
+ */
+internal fun chordChangeLineCenter(anchor: Float, lineWidth: Float, isRunRightToLeft: Boolean) =
+    if (isRunRightToLeft) anchor + lineWidth / 2 else anchor - lineWidth / 2
+
+/**
+ * Whether a chord's name drawn at [chordLeft] stands at its change, [wantedLeft]. A name pushed along by the one before it
+ * stands elsewhere, so its line starts under the chord row rather than beside a name that is not its own.
+ */
+internal fun chordStandsAtItsChange(chordLeft: Float, wantedLeft: Float) = abs(chordLeft - wantedLeft) < 0.5f
+
+/** How wide a change line is, and so how far past the row's edges the chords' clip reaches to leave room for one. */
+internal val CHANGE_LINE_WIDTH = 2.dp

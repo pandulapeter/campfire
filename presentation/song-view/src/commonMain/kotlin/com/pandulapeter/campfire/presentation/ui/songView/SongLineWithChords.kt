@@ -176,8 +176,8 @@ internal fun SongLineWithChords(
  * clipped rather than wrapped, since a second line of it would land on the lyrics under it. A lifted chord keeps its room
  * and its bounds, so nothing moves under the finger and the drop is read against the line as it stood; only its drawing
  * is left out, the dragged copy standing for it. With [changeLinesBottomInset] each chord played over words also marks its
- * change with a line from under its name down through the words ([drawChordChangeLine]), at the character it changes on
- * rather than where its name was pushed to, ending that far above the line's bottom.
+ * change with a line down beside its name and through the words ([drawChordChangeLine]), at the character it changes on
+ * (from under the chord row where its name was pushed along), ending that far above the line's bottom.
  */
 private fun DrawScope.drawChords(
     layout: TextLayoutResult,
@@ -192,7 +192,9 @@ private fun DrawScope.drawChords(
     val textLength = layout.layoutInput.text.length
     val gap = CHORD_GAP.toPx()
     val chordBounds = ArrayList<Rect>(paddedLine.chords.size)
-    clipRect {
+    // A change line on a line's first character stands just outside the row, in the page's margin.
+    val lineRoom = if (changeLinesBottomInset != null) CHANGE_LINE_WIDTH.toPx() else 0f
+    clipRect(left = -lineRoom, right = size.width + lineRoom) {
         var previousLineIndex = -1
         // The edge the next chord of this line must not cross: where it has to start on a line that runs to the right,
         // where it has to end on one that runs to the left. One variable rather than two, since there is one rule - a
@@ -225,9 +227,13 @@ private fun DrawScope.drawChords(
                 lightOf(index, topLeft, chordLayout.size)
                 drawText(textLayoutResult = chordLayout, color = colorOf(chord), topLeft = topLeft, alpha = alpha)
                 if (changeLinesBottomInset != null && hasChordChangeLine(paddedLine, chord)) {
+                    val wantedLeft = if (isRunRightToLeft) anchor - chordWidth else anchor
                     drawChordChangeLine(
-                        x = anchor,
-                        top = topLeft.y + chordLayout.size.height,
+                        anchor = anchor,
+                        isRunRightToLeft = isRunRightToLeft,
+                        isAtChange = chordStandsAtItsChange(x, wantedLeft),
+                        nameTop = topLeft.y,
+                        nameBottom = topLeft.y + chordLayout.size.height,
                         bottom = layout.getLineBottom(lineIndex) - changeLinesBottomInset,
                         color = colorOf(chord),
                         alpha = alpha,

@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ChordChangeLinesTest {
 
@@ -34,5 +36,21 @@ class ChordChangeLinesTest {
     @Test
     fun `a chord row with no words marks no change`() {
         assertEquals(emptyList(), marked("[G] [C] x4"))
+    }
+
+    @Test
+    fun `the line stands just before a chord that hangs rightwards`() {
+        assertEquals(49f, chordChangeLineCenter(anchor = 50f, lineWidth = 2f, isRunRightToLeft = false))
+    }
+
+    @Test
+    fun `the line stands just after a chord that hangs leftwards`() {
+        assertEquals(151f, chordChangeLineCenter(anchor = 150f, lineWidth = 2f, isRunRightToLeft = true))
+    }
+
+    @Test
+    fun `only a chord standing at its change has the line beside its name`() {
+        assertTrue(chordStandsAtItsChange(chordLeft = 50f, wantedLeft = 50f))
+        assertFalse(chordStandsAtItsChange(chordLeft = 64f, wantedLeft = 50f))
     }
 }
