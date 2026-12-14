@@ -19,10 +19,10 @@ import androidx.compose.ui.layout.onPlaced
 val LocalListTopFade = staticCompositionLocalOf<ListTopFade?> { null }
 
 /**
- * Keeps the list's sticky item at [index] where it is pinned while iOS's bounce carries the list up past its end, as a
- * list that scrolls keeps it while its cards go on under it: carried away, it would leave its row empty, with the cards
- * still fading out under the place it left. A header below it travels with its section and fades out as it comes up
- * under the pinned one's row ([ListTopFade.headerOpacity]), since a pull pushes no header away. Read while placing
+ * Keeps the list's sticky item at [index] where it rests in the pinned row while iOS's bounce carries the list up past its
+ * end, as a list that scrolls keeps it while its cards go on under it: carried away, it would leave its row empty, with
+ * the cards still fading out under the place it left. A header below the row travels with its section and fades out as it
+ * comes up under the row ([ListTopFade.headerOpacity]), since a pull pushes no header away. Read while placing
  * ([placedLayer]), so that the pull composes nothing.
  */
 @Composable
@@ -30,7 +30,7 @@ fun Modifier.heldAtTopWhilePulled(index: Int): Modifier {
     val fade = LocalListTopFade.current ?: return this
     val laidOut = remember { LaidOutTop() }
     return onPlaced { laidOut.top = fade.topOf(it) }
-        .placedLayer(read = { fade.heldDistance(index) to fade.headerOpacity(index, laidOut.top) }) { (held, opacity) ->
+        .placedLayer(read = { fade.heldDistance(index, laidOut.top) to fade.headerOpacity(index, laidOut.top) }) { (held, opacity) ->
             translationY = held.toFloat()
             alpha = opacity
         }

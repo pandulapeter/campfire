@@ -102,26 +102,35 @@ class ListTopFade internal constructor(
         get() = if (bounce == null && (listState.canScrollBackward || listState.canScrollForward)) 0f else overscrollPull.towardsStart
 
     /**
-     * How far the sticky item at [index] is placed down to stay where it is pinned ([heldAtTopWhilePulled]): as far as
-     * iOS's bounce carries the list up past its end, while the item is the one pinned at the top; nothing otherwise.
-     * Android's stretch distorts the content rather than moving it, so nothing is held there.
+     * How far the sticky item at [index], laid out [laidOutTop] below the top of the list, is placed down to stay where
+     * it is ([heldAtTopWhilePulled]): as far as iOS's bounce carries the list up past its end, while the item is in the
+     * pinned row ([isInPinnedRow]); nothing otherwise. Android's stretch distorts the content rather than moving it, so
+     * nothing is held there.
      */
-    fun heldDistance(index: Int): Int {
+    fun heldDistance(index: Int, laidOutTop: Float): Int {
         if (bounce == null) return 0
         val carried = overscrollPull.towardsStart
-        return if (carried > 0f && index <= listState.firstVisibleItemIndex) carried.toInt() else 0
+        return if (carried > 0f && isInPinnedRow(index, laidOutTop)) carried.toInt() else 0
     }
 
     /**
      * How much of a sticky item at [index] laid out [laidOutTop] below the top of the list is left while iOS's bounce
-     * carries the list up: a header below the pinned one fades out as it comes up under the pinned one's row, as the cards
-     * do, since a pull pushes no header out of its place the way a scroll does.
+     * carries the list up: a header below the pinned row fades out as it comes up under it, as the cards do, since a
+     * pull pushes no header out of its place the way a scroll does.
      */
     fun headerOpacity(index: Int, laidOutTop: Float): Float {
         val carried = if (bounce == null) 0f else overscrollPull.towardsStart
-        if (carried == 0f || index <= listState.firstVisibleItemIndex) return 1f
+        if (carried == 0f || isInPinnedRow(index, laidOutTop)) return 1f
         return pulledHeaderOpacity(laidOutTop = laidOutTop, carried = carried, coveredHeightPx = coveredHeightPx, fadeHeightPx = fadeHeightPx)
     }
+
+    /**
+     * Whether the sticky item at [index] shows in the pinned row with the list at rest: the one the grid pins, and also
+     * one laid out in the row, pushing it. The grid pins the header of the first item it lays out, and a card's last
+     * pixels left in the top content padding count, so at a list's end the header resting in the row is often not the
+     * one pinned: judged by index alone, it would fade out at once while the one pinned has already been pushed away.
+     */
+    private fun isInPinnedRow(index: Int, laidOutTop: Float) = index <= listState.firstVisibleItemIndex || laidOutTop < coveredHeightPx
 
     /** How far down from the top of the list the fade reaches. */
     val coveredHeightPx: Float

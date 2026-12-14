@@ -59,7 +59,9 @@
   mid-pull would count the pull the fade already moves down by, and vanish at once. Their exact places are kept beside
   the clamped ones, since a pull can carry any card under the fade. A pull counts as distance from a section start.
 - **The pinned header stays put while iOS's bounce carries the list up** (`heldAtTopWhilePulled`, reading
-  `LocalListTopFade`), so the cards fade under a header that is there; a header below travels with its section and fades
+  `LocalListTopFade`), so the cards fade under a header that is there. Which one is judged by place too, not only by
+  the grid's pick: at a list's end a card's last pixels in the top padding make the grid pin the header before the one
+  resting in the row. A header below the row travels with its section and fades
   out as it nears the pinned row (`pulledHeaderOpacity`), since a pull pushes no header away. Android's stretch, which
   distorts rather than moves, holds nothing.
 - **Every sticky item is `pinnedOverList()`** (z 0.5): Foundation gives a pinned item no drawing order, and its grids
