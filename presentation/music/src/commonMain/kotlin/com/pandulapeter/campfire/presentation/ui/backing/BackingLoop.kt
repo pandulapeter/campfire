@@ -50,7 +50,7 @@ import kotlinx.coroutines.ensureActive
  * @param onlyStyle The one style whose plays the loop is made of, null for every play: a song's style sheet
  *   loops only what it edits, so that an edit is heard again within a few bars rather than after the whole song.
  * @param tabs The reader the text's tabs are read for (`TabReading.player`, the one the page draws them for): a tab its
- *   file plays (`PlayableTab.isPlayed`) is heard at its place, of a group the one shown to that reader. Null plays no
+ *   file plays (`PlayableTab.isPlayed`) is heard at its place where it is written for that reader. Null plays no
  *   tab. Whatever names this loop's bars by the plays (`songBackingPlaysOf`) must be handed the same reader, or the
  *   loop's bar and the drawn one part at the first tab.
  * @param onlyTab The tab (its `PlayableTab.environment`) the loop plays alone, round and round, in its own style or none,

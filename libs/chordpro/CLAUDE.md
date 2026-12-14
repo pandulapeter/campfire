@@ -119,8 +119,9 @@ reads.
 - **Conditional directives** (`syntax/ChordProConditionals`): the parser knows no reader, so a song is read for an
   instrument by parsing `resolved(text, selectors)`, which keeps the file's lines where they are (a line left out is a
   bare `#`). Read as written, a directive with a selector is dropped, a negated one holds, and a section's start is
-  the section. A tab's, a delegated environment's, and a definition's selectors are not conditions: `tabs/` and
-  `voicings/` answer them. A selector naming a metadata item or the user, which ChordPro also matches, is never one.
+  the section. No directive is passed by: a tab and a delegated environment are left out as a section is, and keep
+  their selector where it holds, as a definition naming its instrument always does (`voicings/` reads it). A selector
+  naming a metadata item or the user, which ChordPro also matches, is never one.
 - `ChordProSplitter` splits at `{new_song}` outside delegated environments. `comparable` (what an import compares
   against the file on disk) also folds line endings, notation, and directive spellings, which Prettify must not do.
   Both drop a BOM anywhere, or a `{title}` behind it would read as lyrics.

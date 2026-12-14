@@ -34,8 +34,8 @@ workbench's `VisualSongHost`.
   a small song of their own (an `abc` block's start and end around them, the song's `{title}` above for a tune named
   the same, `visualDrawnContentsOf`), built in place from the draft when they change, the tune engraved off the main
   thread. As on song details, for the reader's instrument (`LocalVisualContentDrawing`, the editor's): tabs moved to
-  it, and of tabs and tunes written for several, one after the other, only the ones song details keeps
-  (`ChordProTabs.shownOfGroup`); the others stay rows, named as ever. Nothing is transposed, as nothing on the pane is.
+  it, and of tabs and tunes written for some instruments only the ones song details keeps
+  (`ChordProConditionals.holds`); the others stay rows, named as ever. Nothing is transposed, as nothing on the pane is.
   A tab's row has song details' chips (`GridBackingControls`: play, the song from it or the tab alone, and its style),
   its drawing lit as heard (`drawnTabBackingOf`, only for a run starting its tab, whose systems are the tab's own):
   the chart's row of a tab, never its bars again in lane form, since the tab is drawn under it and no note is edited.

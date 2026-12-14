@@ -17,8 +17,9 @@
   `Sa Re Ga Ma` are words in any other; a Latin name is one in every notation, since a file may be typed in it.
 - `ChordProTabColumns`: a column widens or narrows on every line by exactly what its widest fret gained or lost, never
   borrowing a neighbouring dash, so **transposing up and back gives back the same text**, and an author's padding stays.
-- `ChordProTabs.select` keeps, of adjacent selector tabs, the reader's, else `guitar`, else the first. Delegated
-  environments with a selector (`{start_of_abc-piano}`, a part's notation) are chosen the same way, in the same groups.
+- **A tab's selector is a condition like any other** (`ChordProConditionals.resolved`): one for another instrument is
+  left out whole, nothing in its place, and so is a delegated environment's (`{start_of_abc-piano}`); one that holds
+  keeps its selector, the staff's instrument. `ChordProTabs` only writes the notices.
 - **A staff's string names are its tuning**; an unnamed staff is in the standard tuning `TabPlayer.assumedTuning` picks.
   Retuning happens in the same move as the transposition, so one octave decision covers both. A run that cannot be
   moved is shown as written, transposition only. **Text transposition and notation conversion never retune.**
@@ -47,8 +48,9 @@
   reading its own lines the same way (`TabDrawnBars`, bar *k* of system *s*, moment *i*), and `wrapLines`' rows say the
   run's line and columns each was cut from (`TabRowLine.columnOf`).
 - **A played tab is a play** (`ChordProPlays.playsOf`, `PlayedTab`): at its first line, only where a bar of it sounds
-  (`hasReadableBar`, so a sketch takes no time in the order), of a selector group only the one `select` shows the reader, read only when a `TabPlayer` is given; every caller whose plays are matched to another's
-  passes the same one (song details and the song editor the reader's, every writer and the chord lane's edits none). Its
+  (`hasReadableBar`, so a sketch takes no time in the order), only where its selector holds for the reader
+  (`ChordProConditionals.holds`), read only when a `TabPlayer` is given; every caller whose plays are matched to
+  another's passes the same one (song details and the song editor the reader's, every writer and the chord lane's edits none). Its
   bars are its chords, `GridPlayedBar.isTab`, which the backing never shortens; a play's environment counts its own kind, so a play is named by
   kind and number. A section whose `{x_campfire_over}` names no grid is sung over a tab of that label (`grid/`'s rule):
   its notes under the lyrics, its chords lit over them. `UNTUNED_TAB_READER` reads a tab's bars and chords with no notes.

@@ -13,11 +13,12 @@
 
 Tabs follow the instrument; how a tab is moved, and which staffs get a notice, is `chordpro/tabs/CLAUDE.md`'s.
 
-- Of multi-instrument tabs the player sees theirs, falling back (7/8/12-string → guitar, 5-string bass → bass), else
-  the guitar's.
+- A tab written for an instrument (`{start_of_tab-ukulele}`) is its players' alone, by ChordPro's rule for every
+  selector (`chordpro/syntax/ChordProConditionals`), with no fallback to another instrument's; the families match
+  (7/8/12-string → guitar, 5-string bass → bass). A tab with no selector is everybody's, moved to each instrument.
 - Staff instrument: its selector, else the player's if string counts match, else bass (4–5) / guitar (6–8), unless its
   string names are another instrument's open strings (`A E C G` → ukulele).
-- Keyboard and violin hide tabs with a line saying so; Other shows them as written. **No switch** for any of it, no
+- Keyboard and violin hide tabs with a line saying so; Other shows those with no selector as written. **No switch** for any of it, no
   "show as written" toggle, and nothing a song says of its tuning (an import's `{meta: tuning}` is only kept) moves
   its tabs: the owner's rulings, as the staff's string names are its tuning.
 - Details, PDF, and the editor's Visual pane follow it; the editor's field only renames strings in the reader's notation. The Tab

@@ -268,8 +268,8 @@ public object ChordProSungSections {
 
     /**
      * The label each tab of [text] is found by where no grid answers to it ([GridFinder.tabsNamed]), by its environment:
-     * only a tab that name finds first, so that a directive naming it plays it (of a group written for several
-     * instruments, the reader's); a tab labelled `none`, an unlabelled one, and one a grid's name shadows have none.
+     * only a tab that name finds first, so that a directive naming it plays it (where it is written for the reader);
+     * a tab labelled `none`, an unlabelled one, and one a grid's name shadows have none.
      */
     public fun tabNamesOf(text: String): Map<Int, String> {
         val finder = Reading(text).finder

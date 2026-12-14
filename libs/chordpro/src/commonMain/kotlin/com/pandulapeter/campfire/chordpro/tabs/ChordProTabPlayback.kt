@@ -42,7 +42,7 @@ public object ChordProTabPlayback {
      * as which standard tuning an unnamed staff is in. [song] should be the one parsed, not moved for a reader
      * (`ChordProTransposer.transpose` with a tab player rewrites the staff for the reader's strings): a tab is heard as
      * written. A chorus recalled later adds nothing, its tab being the one written. Every tab is read, whatever its
-     * selector; which of a group plays is `ChordProPlays.playsOf`'s.
+     * selector; whether its reader hears it is `ChordProPlays.playsOf`'s.
      */
     public fun tabsOf(song: ChordProSong, player: TabPlayer): List<PlayableTab> {
         val builders = linkedMapOf<Int, Builder>()

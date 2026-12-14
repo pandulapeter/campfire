@@ -213,9 +213,9 @@ Inside a tab's block, on any line of it; one outside a tab, or in a tab holding 
 | `play` | `false` leaves the tab out of the song's order, a demonstration played only alone; any other value, or none, plays it once at its place in the song, after what is written before it, its notes as written on its own instrument and in its own tuning. | played |
 
 A tab is heard bar by bar: a bar whose columns do not say when its notes fall plays no note, keeping its length and
-the chords named over it; a tab with no bar that sounds takes no place in the song's order. Of tabs written for several
-instruments one after the other (`{start_of_tab-bass}`), only the one shown to the reader plays. A writer writes `play`
-only as `false`, and takes the line out rather than write another value.
+the chords named over it; a tab with no bar that sounds takes no place in the song's order. A tab written for an
+instrument (`{start_of_tab-bass}`) plays only for that instrument's players, who alone are shown it. A writer writes
+`play` only as `false`, and takes the line out rather than write another value.
 
 ### `{x_campfire_over: <attributes>}`
 
