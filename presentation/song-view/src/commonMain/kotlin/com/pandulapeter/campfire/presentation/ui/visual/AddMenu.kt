@@ -16,6 +16,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.unit.dp
@@ -28,20 +29,25 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_add_bars
+import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.presentation.resources.visual_note
+import com.pandulapeter.campfire.presentation.ui.chart.SectionNameMenu
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.components.menu.rememberOverflowMenuState
 import com.pandulapeter.campfire.presentation.ui.tabs.emptyTabStaffFor
 import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Add, the Visual pane's one menu of what goes after a part but a section: a note (its sheet opened for its words), a
- * tab (the empty staff the Shortcuts' Tab writes, for the instrument the pane's tabs are read on, in the file's standard
- * notation), and sheet music (the Shortcuts' `abc` block, headed in the song's [metadata] key and meter). Its [button]
- * is the song end's own, a part sheet's action, or a line's ([TypedLineActions]), where it is not [isFocusable], so that
- * the line's typing goes on under it.
+ * Add, the Visual pane's one menu of what goes after a part but a section, the same wherever it stands: a note (its
+ * sheet opened for its words), a tab (the empty staff the Shortcuts' Tab writes, for the instrument the pane's tabs are
+ * read on, in the file's standard notation), sheet music (the Shortcuts' `abc` block, headed in the song's [metadata]
+ * key and meter), and with the backing ([LocalIsBarsOffered]) bars, named from the dropdown Add bars had
+ * ([SectionNameMenu]), which opens where Add's did. Its [button] is the song end's own, a part sheet's action, an empty
+ * part's, or a line's ([TypedLineActions]), where it is not [isFocusable], so that the line's typing goes on under it.
  */
 @Composable
 internal fun AddMenu(
@@ -49,6 +55,32 @@ internal fun AddMenu(
     onAdded: (PartAddition) -> Unit,
     isFocusable: Boolean = true,
     button: @Composable (open: () -> Unit) -> Unit = { open -> AddButton(onClick = open) },
+) {
+    if (LocalIsBarsOffered.current) {
+        val bars = rememberOverflowMenuState()
+        SectionNameMenu(
+            state = bars,
+            isFocusable = isFocusable,
+            title = stringResource(Res.string.visual_add_bars),
+            button = { AddEntries(metadata = metadata, onAdded = onAdded, onBars = bars::open, isFocusable = isFocusable, button = button) },
+            onPicked = { onAdded(PartAddition.Bars(it)) },
+        )
+    } else {
+        AddEntries(metadata = metadata, onAdded = onAdded, onBars = null, isFocusable = isFocusable, button = button)
+    }
+}
+
+/** Whether the Visual pane's Add offers bars: only with the Backing tracks on, as everything of the backing. */
+internal val LocalIsBarsOffered = staticCompositionLocalOf { false }
+
+/** Add's own entries; Bars ([onBars]) opens the dropdown of names hanging from the same place. */
+@Composable
+private fun AddEntries(
+    metadata: ChordProMetadata,
+    onAdded: (PartAddition) -> Unit,
+    onBars: (() -> Unit)?,
+    isFocusable: Boolean,
+    button: @Composable (open: () -> Unit) -> Unit,
 ) {
     val selectors = LocalVisualContentDrawing.current?.tabs?.player?.selectors.orEmpty()
     val instrument = tabInstruments.firstOrNull { it.id in selectors } ?: UserPreferences.Instrument.GUITAR
@@ -71,6 +103,7 @@ internal fun AddMenu(
             text = { Text(stringResource(Res.string.song_editor_section_abc)) },
             onClick = { select { onAdded(PartAddition.Written(listOf("{start_of_abc}") + header + "{end_of_abc}", kind = "sheet music")) } },
         )
+        if (onBars != null) CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_bars)) }, onClick = { select(onBars) })
     }
 }
 

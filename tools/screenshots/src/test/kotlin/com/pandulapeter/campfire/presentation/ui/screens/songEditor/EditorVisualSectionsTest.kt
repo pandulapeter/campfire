@@ -39,7 +39,8 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_brid
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
-import com.pandulapeter.campfire.presentation.resources.visual_add_bars
+import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.presentation.resources.visual_add_section_below
 import com.pandulapeter.campfire.presentation.resources.visual_merge_above
 import com.pandulapeter.campfire.presentation.resources.visual_use_chords_of
@@ -69,9 +70,8 @@ internal class EditorVisualSectionsTest {
     fun `the Chart heading stands over the song only once it holds a grid`() = runSectionsTest {
         val chart = hasText(string(Res.string.backing_chart)) and !inSheet
         assertEquals(0, onAllNodes(chart).fetchSemanticsNodes().size, "The Chart heading stood over a song of words alone.")
-        val addBars = hasText(string(Res.string.visual_add_bars)) and hasClickAction() and !inSheet and !inMenu
-        onNode(addBars).performScrollTo()
-        tap(addBars)
+        tap(hasText(string(Res.string.visual_add)) and hasClickAction() and !inSheet and !inMenu)
+        tap(hasText(string(Res.string.visual_bars)) and hasClickAction() and inMenu)
         tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chart).fetchSemanticsNodes().isNotEmpty() }
     }

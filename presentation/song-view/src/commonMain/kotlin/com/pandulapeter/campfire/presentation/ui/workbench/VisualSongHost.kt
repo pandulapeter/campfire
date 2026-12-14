@@ -25,15 +25,12 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
-import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
-import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
-import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.LocalVisualBackingFollow
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
@@ -52,6 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.visual.LocalIsBarsOffered
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsPageScrolling
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualDrawnContents
@@ -135,30 +133,18 @@ internal fun VisualSongHost(
         isBackingShown = isBackingShown,
         shownBlocks = shownBlocks,
     )
-    VisualSectionSheetHost(
+    LyricSheetHosts(
         parts = parts,
-        opened = sheets.part,
-        lane = lane,
         reading = reading,
+        lane = lane,
+        keys = keys,
+        notation = notation,
         edits = edits,
-        onOpened = { sheets.part = it },
-        onTypingStarted = editing::startPending,
-        onNoteAdded = { sheets.note = OpenedNote.AfterPart(it) },
+        sheets = sheets,
+        editing = editing,
         isBackingShown = isBackingShown,
         shownBlocks = shownBlocks,
     )
-    LyricChordSheetHost(
-        opened = sheets.chord,
-        parts = parts.parts,
-        grids = lane?.sections.orEmpty(),
-        key = reading.key,
-        keys = keys,
-        notation = notation,
-        changeText = edits::changeLine,
-        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
-        onTopMoved = { sheets.chordSheetTop = it },
-    )
-    VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
     val gridBacking = rememberGridBacking(reading, beat, session, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
@@ -173,6 +159,7 @@ internal fun VisualSongHost(
         session = session,
         edits = edits,
         sheets = sheets,
+        editing = editing,
         onBarOpened = { openedBar = it },
         onSectionOpened = { openedSection = it },
         jumps = jumps,
@@ -186,6 +173,7 @@ internal fun VisualSongHost(
         LocalPartJumps provides jumps,
         LocalPickedChordPlace provides remember(sheets.chord) { sheets.pickedPlace() },
         LocalIsPageScrolling provides isPageScrolling,
+        LocalIsBarsOffered provides isBackingShown,
         LocalVisualDrawnContents provides rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title, reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT),
     ) {
         VisualSong(
@@ -222,6 +210,7 @@ private fun rememberVisualSongActions(
     session: BackingSession,
     edits: LaneEdits,
     sheets: OpenedLyricSheets,
+    editing: VisualLineEditing,
     onBarOpened: (Int) -> Unit,
     onSectionOpened: (Int) -> Unit,
     jumps: PartJumps,
@@ -234,7 +223,7 @@ private fun rememberVisualSongActions(
     val scope = rememberCoroutineScope()
     val cropPasted = LocalPastedLyricsCrop.current
     val writingFor = LocalWritingFor.current
-    return remember(edits, session, sheets, jumps, cropPasted, writingFor) {
+    return remember(edits, session, sheets, editing, jumps, cropPasted, writingFor) {
         VisualSongActions(
             onPartClicked = { block ->
                 sheets.part = block
@@ -289,7 +278,8 @@ private fun rememberVisualSongActions(
                 }
             },
             onAdded = { after, addition ->
-                edits.partAdded(after, addition, hasGrid = currentLane != null, selector = writingFor?.selector) { sheets.note = OpenedNote.AfterPart(it) }
+                // What is added is selected at once: a tab or a tune is typed as written.
+                edits.partAdded(after, addition, selector = writingFor?.selector) { sheets.note = OpenedNote.AfterPart(it) }?.let { editing.startSource(it.first, it.count()) }
             },
             onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
             onChorusRepeated = edits::chorusRepeated,
@@ -323,6 +313,46 @@ private fun KeepPagePlace(jumps: PartJumps, parts: SongChartParts) {
         }
         onDispose { place.readTopBlock = { null } }
     }
+}
+
+/** The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), and a note's ([VisualNoteSheetHost]). */
+@Composable
+private fun LyricSheetHosts(
+    parts: SongChartParts,
+    reading: BackingDraftReading,
+    lane: ChordLane?,
+    keys: List<String>,
+    notation: ChordNotation,
+    edits: LaneEdits,
+    sheets: OpenedLyricSheets,
+    editing: VisualLineEditing,
+    isBackingShown: Boolean,
+    shownBlocks: List<Int>,
+) {
+    VisualSectionSheetHost(
+        parts = parts,
+        opened = sheets.part,
+        lane = lane,
+        reading = reading,
+        edits = edits,
+        onOpened = { sheets.part = it },
+        editing = editing,
+        onNoteAdded = { sheets.note = OpenedNote.AfterPart(it) },
+        isBackingShown = isBackingShown,
+        shownBlocks = shownBlocks,
+    )
+    LyricChordSheetHost(
+        opened = sheets.chord,
+        parts = parts.parts,
+        grids = lane?.sections.orEmpty(),
+        key = reading.key,
+        keys = keys,
+        notation = notation,
+        changeText = edits::changeLine,
+        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
+        onTopMoved = { sheets.chordSheetTop = it },
+    )
+    VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
 }
 
 /** A grid's bar and section sheets, as the chord lane's, a section moving with the part holding it. */
@@ -455,20 +485,6 @@ private fun LaneEdits.lineEmptied(place: PendingLine, merge: Any?): Boolean {
 private fun LaneEdits.lineJoined(line: Int) {
     println("Visual lines joined")
     changeLine { current -> ChordProLyricWords.withLineJoined(ChordProLyricWords.withLineUnbroken(current, line), line) }
-}
-
-/** A grid of bars labelled [label] for the players [selector] names: after the last grid, else above the first section. */
-internal fun LaneEdits.barsAdded(label: String?, hasGrid: Boolean, selector: String?) {
-    println("Backing section added")
-    if (hasGrid) {
-        change { current -> ChordProConditionals.withSelectorOnAdded(current, withSectionAdded(current, label), selector) }
-    } else {
-        // A song with no grid gets its first above its own first section, where a grid made for its chords would stand.
-        changeText { current ->
-            val added = ChordProGridSections.withChartInserted(current, ChordProGridSections.chartLineOf(current), SongBackingText.startingChartOf(label))
-            ChordProConditionals.withSelectorOnAdded(current, added, selector)
-        }
-    }
 }
 
 private fun LaneEdits.barAdded(section: Int) {

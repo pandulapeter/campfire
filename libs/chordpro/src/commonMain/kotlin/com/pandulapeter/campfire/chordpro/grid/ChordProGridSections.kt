@@ -162,6 +162,9 @@ public object ChordProGridSections {
         return ChordProLines.joinLines(lines, text)
     }
 
+    /** The lines [section] is written as, as [withSectionAdded] writes it, for a caller that puts them where it decides. */
+    public fun linesOf(section: NewGridSection): List<String> = blockOf(section)
+
     private fun blockOf(section: NewGridSection) = listOfNotNull(
         GridSectionLabels.directiveOf(START_OF_GRID, null, section.label),
         GridSectionHiding.LINE.takeIf { section.isHidden },

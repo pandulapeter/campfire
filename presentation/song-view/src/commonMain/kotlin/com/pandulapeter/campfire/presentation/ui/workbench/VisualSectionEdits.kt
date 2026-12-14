@@ -17,13 +17,17 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
+import com.pandulapeter.campfire.presentation.ui.visual.onlyItemOf
+import com.pandulapeter.campfire.presentation.ui.visual.sourceLinesOf
 
 /**
  * An empty lyric section of [environment] labelled [label] after the block [after] (null: before the first), where it
@@ -185,24 +189,34 @@ internal fun LaneEdits.noteAddedAfterPart(after: Int?, words: String, style: Com
 }
 
 /**
- * What Add puts after the part [after] ([PartAddition]): a note's sheet opened first ([onNote]), bars as Add bars writes
- * them ([hasGrid] saying whether the song holds a grid yet), or an environment ([itemAdded]), for the players [selector]
- * names.
+ * What Add puts after the part [after] ([PartAddition]), for the players [selector] names: a note's sheet opened first
+ * ([onNote]), bars named as picked, an empty chart's starting bars, or an environment ([itemAdded]). Answers the lines of
+ * an item written to be typed as written at once (a tab, a tune), null for anything else.
  */
-internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, hasGrid: Boolean, selector: String?, onNote: (after: Int?) -> Unit) = when (addition) {
-    PartAddition.Note -> onNote(after)
-    is PartAddition.Bars -> barsAdded(addition.label, hasGrid = hasGrid, selector = selector)
+internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, selector: String?, onNote: (after: Int?) -> Unit): IntRange? = when (addition) {
+    PartAddition.Note -> {
+        onNote(after)
+        null
+    }
+    is PartAddition.Bars -> {
+        itemAdded(after, ChordProGridSections.linesOf(SongBackingText.startingChartOf(addition.label).single()), selector, "Visual bars added")
+        null
+    }
     is PartAddition.Written -> itemAdded(after, addition.lines, selector, "Visual ${addition.kind} added")
 }
 
 /**
- * The environment [lines] write (a tab's empty staff, a tune's header) after the part [after], for the players [selector]
- * names, logging [breadcrumb].
+ * The environment [lines] write (a tab's empty staff, a tune's header, a grid) after the part [after], for the players
+ * [selector] names, logging [breadcrumb]: the lines of the item it is, as they are typed as written ([sourceLinesOf]).
  */
-internal fun LaneEdits.itemAdded(after: Int?, lines: List<String>, selector: String?, breadcrumb: String) {
+private fun LaneEdits.itemAdded(after: Int?, lines: List<String>, selector: String?, breadcrumb: String): IntRange? {
+    var item: IntRange? = null
     blocksAdded(breadcrumb) { current ->
-        ChordProBlockSections.withEnvironmentAdded(current, after, lines)?.let { it.copy(text = ChordProConditionals.withSelectorOnAdded(current, it.text, selector)) }
+        ChordProBlockSections.withEnvironmentAdded(current, after, lines)?.let { it.copy(text = ChordProConditionals.withSelectorOnAdded(current, it.text, selector)) }?.also { edit ->
+            item = edit.blocks.firstOrNull()?.let { ChordProSongBlocks.blocksOf(edit.text).getOrNull(it) }?.let { block -> onlyItemOf(block)?.let { sourceLinesOf(block, it) } }
+        }
     }
+    return item
 }
 
 /** The comment [comment] written for the players [selector] names (null: any instrument), one undo step. */

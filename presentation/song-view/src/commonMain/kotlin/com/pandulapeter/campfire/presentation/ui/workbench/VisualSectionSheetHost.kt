@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.visual.LyricSectionActions
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
+import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionNames
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionSheet
@@ -37,8 +38,9 @@ import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
  * The sheet of the part at [opened] of the Visual pane's song ([VisualSectionSheet]), a part that is no grid: every edit
  * written through `ChordProSongBlocks` into the draft's text as it is when it runs ([edits]), the part found again by
  * its place. A recall and a block handed to another program offer Duplicate, Move up, Move down, and Remove alone. A
- * lyric section's own actions ([LyricSectionActions]) close the sheet once done; a section added below is
- * typed into once the sheet has slid out ([onTypingStarted]), so the field's focus is not the closing sheet's. The sheet follows a moved part, and one given bars of its own, which then stands a place further on
+ * lyric section's own actions ([LyricSectionActions]) close the sheet once done; a section added below, or a tab or a
+ * tune added after it, is typed into once the sheet has slid out ([editing]), so the field's focus is not the closing
+ * sheet's. The sheet follows a moved part, and one given bars of its own, which then stands a place further on
  * ([onOpened]); what plays under it only with the backing ([isBackingShown]). It moves among the parts drawn
  * ([shownBlocks]), passing any that are not. Once Remove or Merge with the one above is pressed it shows the part as it was until it has slid out, every control
  * inert: its place is then the next part's.
@@ -51,14 +53,14 @@ internal fun VisualSectionSheetHost(
     reading: BackingDraftReading,
     edits: LaneEdits,
     onOpened: (Int?) -> Unit,
-    onTypingStarted: (PendingLine) -> Unit,
+    editing: VisualLineEditing,
     onNoteAdded: (after: Int?) -> Unit,
     isBackingShown: Boolean,
     shownBlocks: List<Int>,
 ) {
     // The part gone and the parts it was among, so that its title, a place's name, is the one it had.
     var gone by remember { mutableStateOf<Pair<SongChartParts, SongPart.Lyrics>?>(null) }
-    var typedAfterClose by remember { mutableStateOf<PendingLine?>(null) }
+    var typedAfterClose by remember { mutableStateOf<(() -> Unit)?>(null) }
     val writingFor = LocalWritingFor.current
     val shownParts = gone?.first ?: parts
     val part = gone?.second ?: opened?.let(parts.parts::getOrNull) as? SongPart.Lyrics ?: return
@@ -93,7 +95,7 @@ internal fun VisualSectionSheetHost(
         onDismiss = {
             gone = null
             onOpened(null)
-            typedAfterClose?.let(onTypingStarted)
+            typedAfterClose?.invoke()
             typedAfterClose = null
         },
         names = if (isOwnLyrics) partNamesOf(block, rename = { environment, label -> edit("renamed") { ChordProSongBlocks.withBlockRenamed(it, part.block, environment, label) } }) { environment, label ->
@@ -109,7 +111,7 @@ internal fun VisualSectionSheetHost(
             @Composable { close ->
                 LyricSectionActions(
                     onSectionAdded = { environment, label ->
-                        typedAfterClose = edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { PendingLine(it, 0) }
+                        typedAfterClose = edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, 0)) } }
                         close()
                     },
                     onChorusRepeated = if (parts.parts.take(part.block + 1).any { it.songBlock.isChorus() }) {
@@ -121,8 +123,9 @@ internal fun VisualSectionSheetHost(
                         null
                     },
                     metadata = reading.song.metadata,
+                    isBarsOffered = isBackingShown,
                     onAdded = { addition ->
-                        edits.partAdded(part.block, addition, hasGrid = lane != null, selector = writingFor?.selector, onNote = onNoteAdded)
+                        typedAfterClose = edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { { editing.startSource(it.first, it.count()) } }
                         close()
                     },
                     onMerged = if (remember(reading.text, part.block) { ChordProBlockSections.withBlockMerged(reading.text, part.block) != null }) {

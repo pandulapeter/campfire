@@ -912,6 +912,7 @@
     <string name="visual_add_line">Zeile hinzufügen</string>
     <string name="visual_type_the_words">Text eingeben</string>
     <string name="visual_add_bars">Takte hinzufügen</string>
+    <string name="visual_bars">Takte</string>
     <string name="visual_add">Hinzufügen</string>
     <string name="visual_add_section_below">Abschnitt darunter hinzufügen</string>
     <string name="visual_merge_above">Mit dem Abschnitt darüber zusammenführen</string>

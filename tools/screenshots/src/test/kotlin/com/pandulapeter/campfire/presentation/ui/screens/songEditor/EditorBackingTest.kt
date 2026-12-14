@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -17,7 +19,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
@@ -31,7 +35,8 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes_confirmation
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
-import com.pandulapeter.campfire.presentation.resources.visual_add_bars
+import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -135,12 +140,16 @@ internal class EditorBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** Adds a Bridge of bars from the chart's Add bars, which the editor's text holds once it is written. */
+    /** Adds a Bridge of bars after the chorus from its line's Add, which the editor's text holds once it is written. */
     private fun AppTestScope.addBridge() {
-        val addSection = hasText(string(Res.string.visual_add_bars)) and hasClickAction()
-        onNode(addSection).performScrollTo()
-        tap(addSection)
-        tap(hasText(bridge) and hasClickAction() and hasAnyAncestor(isPopup()))
+        onNode(hasContentDescription(CHORUS_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        val inMenu = hasAnyAncestor(isPopup())
+        val add = string(Res.string.visual_add)
+        // The line's own Add, above the song end's.
+        onAllNodes((hasText(add) or hasContentDescription(add)) and hasClickAction() and !inMenu).onFirst().performClick()
+        waitForIdle()
+        tap(hasText(string(Res.string.visual_bars)) and hasClickAction() and inMenu)
+        tap(hasText(bridge) and hasClickAction() and inMenu)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         // The song's own bridge has a head of that name too, so the section added is the second.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 2 }
@@ -167,6 +176,8 @@ internal class EditorBackingTest {
         const val TIMEOUT_MILLIS = 10_000L
         const val TITLE = "Campfire editor backing test"
         const val SONG_PATH = "songs/campfire_tests-editor_backing.cho"
+        const val CHORUS_LINE = "[D]Sing it [G]loud"
+        const val CHORD_INSET = 4f
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
@@ -177,7 +188,7 @@ internal class EditorBackingTest {
             {end_of_verse}
 
             {start_of_chorus}
-            [D]Sing it [G]loud
+            $CHORUS_LINE
             {start_of_grid: label="Chorus"}
             | D . . . | G . . . |
             {end_of_grid}

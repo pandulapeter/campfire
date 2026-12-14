@@ -112,6 +112,14 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a section’s lines are the ones a section added is written as`() {
+        val section = NewGridSection(label = "Intro", bars = listOf(listOf(listOf("G")), listOf(listOf("C"))))
+        val added = ChordProGridSections.withChartInserted(text("{title: Song}"), line = 1, sections = listOf(section))
+        assertEquals(ChordProGridSections.linesOf(section), added.lines().dropWhile { !it.startsWith("{start_of_grid") }.takeWhile { it.isNotEmpty() })
+        assertEquals(listOf("Intro" to "G C"), heard(text(*ChordProGridSections.linesOf(section).toTypedArray())))
+    }
+
+    @Test
     fun `a label is written as the grid’s plain argument where it reads back as the same label`() {
         fun added(label: String) = ChordProGridSections.withSectionAdded(text("{title: Song}"), after = null, label = label, bars = listOf(listOf(listOf("G"))))
         fun relabelled(label: String) = ChordProGridSections.withLabel(text("{start_of_grid}", "| G |", "{end_of_grid}"), 0, label)

@@ -64,15 +64,15 @@ public object ChordProBlockComments {
     /**
      * [text] with a comment of [style] (`{comment}` where plain) saying [words] (as [withCommentWritten] writes them) right
      * after the line [after] of the block [block], every written line of it, in a lyric section ([SongBlock.isLyricSection],
-     * no recall); the comment's written line is in [SongBlockEdit.lines]. Null where there is no such line or [words] say
-     * nothing.
+     * no recall), or right after its start line where [after] is -1 (a section with no line yet); the comment's written
+     * line is in [SongBlockEdit.lines]. Null where there is no such line or [words] say nothing.
      */
     public fun withCommentAdded(text: String, block: Int, after: Int, words: String, style: CommentStyle = CommentStyle.PLAIN): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
-        val line = target.lines.getOrNull(after) ?: return null
+        val lastLine = if (after == -1 && target.environment != null) target.firstLine else target.lines.getOrNull(after)?.lastLine ?: return null
         val value = valueOf(words) ?: return null
         val written = ChordProLines.splitLines(text)
-        val at = line.lastLine + 1
+        val at = lastLine + 1
         val result = written.subList(0, at) + "{${nameOf(style, isShort = false)}: $value}" + written.subList(at, written.size)
         return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at))
     }

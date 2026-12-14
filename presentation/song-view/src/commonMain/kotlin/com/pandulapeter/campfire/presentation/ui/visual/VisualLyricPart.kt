@@ -188,7 +188,13 @@ private fun VisualLyricPartContent(
     val block = part.songBlock
     val isPending = editing.pending?.block == part.block
     if (!isPending && block.isLyricSection && block.recall == null && block.contents.none { it.line in block.firstLine..block.lastLine }) {
-        EmptyPartLine(styles = styles, onStart = { editing.startPending(PendingLine(part.block, 0)) })
+        EmptyPartLine(
+            styles = styles,
+            metadata = metadata,
+            onStart = { editing.startPending(PendingLine(part.block, 0)) },
+            // A note opens the part right after its start line, anything else follows the part.
+            onAdded = { addition -> if (addition == PartAddition.Note) actions.lines.typed.onNoteAdded(PendingLine(part.block, -1)) else actions.onAdded(part.block, addition) },
+        )
     }
     if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, 0), text) })
     PartTail(block = block, notation = notation, editing = editing, actions = actions)

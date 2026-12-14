@@ -18,7 +18,7 @@ internal sealed interface PartAddition {
     /** A note on a line of its own, its sheet opened first for its words. */
     data object Note : PartAddition
 
-    /** A grid of bars labelled [label], as Add bars writes one. */
+    /** A grid of a chart's starting bars, labelled [label]. */
     data class Bars(val label: String?) : PartAddition
 
     /** The environment [lines] write (a tab's empty staff, a tune's header), [kind] naming it in the breadcrumb. */

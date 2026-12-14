@@ -915,6 +915,7 @@
     <string name="visual_add_line">Ajouter une ligne</string>
     <string name="visual_type_the_words">Saisis les paroles</string>
     <string name="visual_add_bars">Ajouter des mesures</string>
+    <string name="visual_bars">Mesures</string>
     <string name="visual_add">Ajouter</string>
     <string name="visual_add_section_below">Ajouter une section en dessous</string>
     <string name="visual_merge_above">Fusionner avec celle du dessus</string>

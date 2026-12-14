@@ -102,6 +102,14 @@ class ChordProBlockCommentsTest {
     }
 
     @Test
+    fun `a comment added to a section with no line yet goes right after its start line`() {
+        val empty = text("{title: Song}", "", "{start_of_verse}", "{end_of_verse}")
+        val added = ChordProBlockComments.withCommentAdded(empty, block = 0, after = -1, words = "Slowly")!!
+        assertEquals(text("{title: Song}", "", "{start_of_verse}", "{comment: Slowly}", "{end_of_verse}"), added.text)
+        assertEquals(listOf(3), added.lines)
+    }
+
+    @Test
     fun `a comment is added to no line that is not there`() {
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 0, after = 5, words = "Slowly"))
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 3, after = 0, words = "Slowly"))

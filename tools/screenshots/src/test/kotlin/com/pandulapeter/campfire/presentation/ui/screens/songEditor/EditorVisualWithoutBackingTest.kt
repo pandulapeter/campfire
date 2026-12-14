@@ -20,6 +20,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
@@ -36,7 +38,8 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_te
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
-import com.pandulapeter.campfire.presentation.resources.visual_add_bars
+import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -79,7 +82,6 @@ internal class EditorVisualWithoutBackingTest {
         assertNoneShown(hasText(string(Res.string.backing_style), substring = true), "The style was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_tempo_slider)), "The tempo was shown.")
         assertNoneShown(hasContentDescription(string(Res.string.metronome_start)), "Play was offered.")
-        assertNoneShown(hasText(string(Res.string.visual_add_bars)), "Add bars was offered.")
         assertNoneShown(hasText(string(Res.string.backing_chart)), "The Chart heading stood over the song alone.")
         val keySteps = onAllNodes(hasContentDescription(string(Res.string.song_editor_transpose_text_up))).fetchSemanticsNodes()
         assertEquals(1, keySteps.size, "The key was shown twice.")
@@ -113,6 +115,11 @@ internal class EditorVisualWithoutBackingTest {
         assertTrue(saved.indexOf("{start_of_verse") < saved.indexOf("{start_of_grid"), saved)
         assertEquals(1, saved.split("{start_of_grid").size - 1, saved)
         assertTrue(Regex("\\{tempo: \\d+\\}").containsMatchIn(saved), saved)
+
+        // Add at the song's end offers no bars, which only the backing plays.
+        onAllNodes(hasText(string(Res.string.visual_add)) and hasClickAction() and !inSheet).onLast().performScrollTo().performClick()
+        waitForIdle()
+        assertNoneShown(hasText(string(Res.string.visual_bars)), "Add offered bars.")
     }
 
     private fun AppTestScope.pencilOf(title: String) = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction()

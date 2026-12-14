@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -27,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 /**
  * A part's own actions on its Visual sheet, beside Duplicate and the moves, in their style: Add section below (the popup
  * of kinds, [onSectionAdded], Repeat chorus where [onChorusRepeated] is given), Add ([AddMenu], [onAdded]: a note, a
- * tab, or sheet music after it), Merge with the one above where it can be
+ * tab, sheet music, or bars after it, the bars only where [isBarsOffered]), Merge with the one above where it can be
  * merged ([onMerged]), and Use chords of… where another lyric section holds chords ([chordSources], each a block and its
  * title, the same kind first), copying them word by word ([onChordsCopied]).
  */
@@ -36,6 +37,7 @@ internal fun LyricSectionActions(
     onSectionAdded: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
     metadata: ChordProMetadata,
+    isBarsOffered: Boolean,
     onAdded: (PartAddition) -> Unit,
     onMerged: (() -> Unit)?,
     chordSources: List<Pair<Int, String>>,
@@ -46,7 +48,9 @@ internal fun LyricSectionActions(
         onPicked = onSectionAdded,
         onChorusRepeated = onChorusRepeated,
     )
-    AddMenu(metadata = metadata, onAdded = onAdded) { open -> SectionAction(icon = Res.drawable.ic_add, label = Res.string.visual_add, onClick = open) }
+    CompositionLocalProvider(LocalIsBarsOffered provides isBarsOffered) {
+        AddMenu(metadata = metadata, onAdded = onAdded) { open -> SectionAction(icon = Res.drawable.ic_add, label = Res.string.visual_add, onClick = open) }
+    }
     if (onMerged != null) SectionAction(icon = Res.drawable.ic_merge, label = Res.string.visual_merge_above, onClick = onMerged)
     if (chordSources.isNotEmpty()) {
         OverflowMenu(button = { open -> SectionAction(icon = Res.drawable.ic_chords, label = Res.string.visual_use_chords_of, onClick = open) }) { select ->

@@ -912,7 +912,8 @@
     <string name="backing_show_in_song">Show in the song</string>
     <string name="backing_show_in_song_off">Hidden: heard only under the parts played over them.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
-         lines, the hint of a section with no line yet, Add bars (a grid section) beside Add section, a section sheet's
+         lines, the hint of a section with no line yet, the title of naming bars added (a grid section) and Add's entry
+         for them, a section sheet's
          rows (another section after it, merged into the one above, the chords of another section copied word by word),
          the sheet a place between letters opens to add a chord, and the actions under the line typed into (a section
          cut off from that line on, the line deleted), and the paste of a song's words into a new song. -->
@@ -920,6 +921,7 @@
     <string name="visual_add_line">Add line</string>
     <string name="visual_type_the_words">Type the words</string>
     <string name="visual_add_bars">Add bars</string>
+    <string name="visual_bars">Bars</string>
     <string name="visual_add">Add</string>
     <string name="visual_add_section_below">Add section below</string>
     <string name="visual_merge_above">Merge with the one above</string>

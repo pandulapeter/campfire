@@ -30,16 +30,18 @@ to Text or is transposed.
   new hidden grid every like part is played over too. Nothing plays, and the part holds still as the grid comes in.
 - **The backing is followed as song details follows it**, suspended by the reader's scroll and while typing; a part
   played over a grid by its own lines, a grid only where it plays at its place (`ChordLane.isFollowedAt`).
-- **With the Backing tracks off** only the song's editing stays: no suggestions, Add bars, styles, a grid's timing, or
-  backing; a lyric part keeps its tempo and time signature, which the dock and metronome read anyway. A hidden grid is
+- **With the Backing tracks off** only the song's editing stays: no suggestions, Add's Bars, styles, a grid's timing,
+  or backing; a lyric part keeps its tempo and time signature, which the dock and metronome read anyway. A hidden grid is
   not drawn, and a part moved passes it, so the text keeps the order shown.
 
 ## Sheets and adding
 
 - **A part's sheet has nothing to save.** Kind chips clear a label that only repeats a kind; a part removed or merged
   is drawn inert until the sheet has slid out.
-- What the pane adds takes **Who it’s for** where its start line takes a selector; a split, a recall, and Add backing
-  do not. Add bars has a menu of names of its own, so it stays a button beside Add.
+- **Add is one menu wherever it stands** (`AddMenu`: a selected line's, a part sheet's, an empty part's, the song
+  end's): a note goes after the line (an empty part's after its start), all else after the part, and what is added is
+  selected at once (a note's sheet, a tab or tune typed as written). It takes **Who it’s for** where its start line
+  takes a selector; a split, a recall, and Add backing do not.
 - A note's `{highlight}` stays as written until a look is picked.
 - **An annotation is a chord of words** (`[*…]`); **a chord row's marks** are tokens of a row of no words
   (`ChordProRowTokens`), so a marked row is never typed into nor made a lyric line.

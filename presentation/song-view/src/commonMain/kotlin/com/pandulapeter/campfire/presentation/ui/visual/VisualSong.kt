@@ -168,7 +168,6 @@ internal fun VisualSong(
         onSectionAdded = { environment, label -> actions.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
         onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.onChorusRepeated(after) } },
         onAdded = { actions.onAdded(last, it) },
-        isBarsOffered = isBackingShown,
     )
 }
 

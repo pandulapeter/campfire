@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 /**
  * What the actions under a written line typed into or selected do ([TypedLineActions]): a chord added at the caret
  * ([onChord], also Ctrl / Cmd + K), what Add puts after the line ([onAdded], [AddMenu], the song's [metadata] heading a
- * tune: a note after it, written through its sheet; a tab or sheet music after its part, which no section can hold), the
+ * tune: a note after it, written through its sheet; a tab, sheet music, or bars after its part, which no section can hold), the
  * part cut before the line into a section of the kind picked ([onSectionSplit], null on a part's first line, typing going
  * on at the caret; by its keys, of the part's own kind, [ownEnvironment]), the line deleted ([onDeleted]), the line moved
  * up or down ([onMoved], where [canMoveUp] and [canMoveDown] say it can go, typing going on in it at the caret), and typing

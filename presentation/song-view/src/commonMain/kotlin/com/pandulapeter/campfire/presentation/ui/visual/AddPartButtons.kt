@@ -30,8 +30,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.ic_add
-import com.pandulapeter.campfire.presentation.resources.visual_add_bars
-import com.pandulapeter.campfire.presentation.ui.chart.AddSectionButton
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorPlayersButton
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import org.jetbrains.compose.resources.painterResource
@@ -39,8 +37,8 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What stands at the end of the Visual pane's song: Add section, a lyric section of the kind picked
  * ([LyricSectionKindMenu], [onSectionAdded], Repeat chorus where [onChorusRepeated] is given), whatever the Backing
- * tracks switch says, Add beside it ([AddMenu]: a note, a tab, sheet music, each after the last part), and with the
- * backing ([isBarsOffered]) Add bars, a grid of bars for an intro, a solo, or an instrumental part. In the song editor ([LocalWritingFor]) its Shortcuts' Who it’s for ends the row, the same
+ * tracks switch says, and Add beside it ([AddMenu]: a note, a tab, sheet music, or bars, each after the last part). In
+ * the song editor ([LocalWritingFor]) its Shortcuts' Who it’s for ends the row, the same
  * button, since the Visual pane has no Shortcuts: who the parts added (here, in a part's sheet, a note) are written for.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -50,7 +48,6 @@ internal fun AddPartButtons(
     onSectionAdded: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
     onAdded: (PartAddition) -> Unit,
-    isBarsOffered: Boolean,
 ) = FlowRow(
     modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -68,6 +65,5 @@ internal fun AddPartButtons(
         onChorusRepeated = onChorusRepeated,
     )
     AddMenu(metadata = metadata, onAdded = onAdded)
-    if (isBarsOffered) AddSectionButton(label = Res.string.visual_add_bars, onSectionAdded = { onAdded(PartAddition.Bars(it)) })
     LocalWritingFor.current?.let { EditorPlayersButton(modifier = Modifier.align(Alignment.CenterVertically), writingFor = it) }
 }
