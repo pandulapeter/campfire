@@ -1,0 +1,75 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+
+class VisualSourceFieldStateTest {
+
+    @Test
+    fun `a fret typed is written as the stretch that changed at the item’s place in the text`() {
+        val text = "{title: A}\n\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n"
+        val written = "{start_of_tab}\ne|--0--|\n{end_of_tab}"
+        val state = VisualSourceFieldState(written, caret = startCaretOf(written))
+        var result = text
+        state.typedNow(written.replace("--0--", "--03--"), caret = written.indexOf("0") + 2) { previous, edit, _ ->
+            result = withSourceEdited(result, line = 2, previous = previous, edit = edit)
+        }
+        assertEquals(text.replace("--0--", "--03--"), result)
+    }
+
+    @Test
+    fun `letters typed one after another are one run and a caret moved writes nothing`() {
+        val state = VisualSourceFieldState("ab", caret = 2)
+        val runs = mutableListOf<TypingRun>()
+        state.typedNow("abc", caret = 3) { _, _, run -> runs += run }
+        state.typedNow("abc", caret = 1) { _, _, run -> runs += run }
+        state.typedNow("abcd", caret = 4) { _, _, run -> runs += run }
+        assertEquals(2, runs.size)
+        assertSame(runs[0], runs[1])
+    }
+
+    @Test
+    fun `an undo is followed and what was typed but not yet read back is not`() {
+        val state = VisualSourceFieldState("ab", caret = 2)
+        state.type("abc")
+        state.type("abcd")
+        // The draft reaches the first letter typed while the second is on its way, then the second.
+        state.follow("abc")
+        assertEquals("abcd", state.text.text.toString())
+        state.follow("abcd")
+        assertEquals("abcd", state.text.text.toString())
+        // An undo of the whole run, from the editor's history.
+        state.follow("ab")
+        assertEquals("ab", state.text.text.toString())
+        assertEquals("ab", state.typed.value)
+    }
+
+    @Test
+    fun `an edit is not written where the item’s lines are no longer at its place`() {
+        val text = "One\nTwo\n"
+        assertEquals(text, withSourceEdited(text, line = 1, previous = "Three", edit = TypedEdit(0, 0, "x")))
+    }
+
+    @Test
+    fun `typing starts on an item’s second line where its first is a start line`() {
+        assertEquals(15, startCaretOf("{start_of_tab}\ne|--0--|\n{end_of_tab}"))
+        assertEquals(10, startCaretOf("{new_page}"))
+        assertEquals(8, startCaretOf("# a note\n# more"))
+    }
+
+    /** [now] typed into the field, the caret at its end, as the field hands it on. */
+    private fun VisualSourceFieldState.type(now: String) {
+        text.edit { replace(0, length, now) }
+        typedNow(now, caret = now.length) { _, _, _ -> }
+    }
+}

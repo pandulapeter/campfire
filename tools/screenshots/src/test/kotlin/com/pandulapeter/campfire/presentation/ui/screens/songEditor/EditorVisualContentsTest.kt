@@ -25,8 +25,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -54,7 +52,6 @@ import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_content_other
 import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
-import com.pandulapeter.campfire.presentation.resources.visual_edit_on_text
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.resources.visual_note_boxed
 import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
@@ -70,8 +67,8 @@ import kotlin.test.assertTrue
 
 /**
  * What a song holds besides its lines, on the editor's Visual pane: a comment drawn where it stands, changed or taken
- * out through its sheet, and added under a line typed into (Note); a tab and sheet music drawn under a row whose Edit on
- * Text takes the caret to them on the Text pane, of tabs for several instruments only the reader's; a recall and an unnamed paragraph titled as what they are.
+ * out through its sheet, and added under a line typed into (Note); a tab and sheet music drawn under their rows, of tabs
+ * for several instruments only the reader's; a recall and an unnamed paragraph titled as what they are.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualContentsTest {
@@ -182,20 +179,12 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
-    fun `a tab and a tune are drawn under rows whose Edit on Text puts the caret at them on the Text pane`() = runContentsTest {
+    fun `a tab and a tune are drawn under their rows`() = runContentsTest {
         assertDrawn(hasText(string(Res.string.song_editor_section_tab)))
         assertDrawn(hasText(text(Res.string.visual_content_tune_for, TUNE)))
         assertDrawn(hasContentDescription(TAB_LINE))
         // An engraved tune is read as its title and chords; its text, drawn until then, as its ABC lines.
         assertDrawn(SemanticsMatcher("an engraved tune") { node -> node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith(TUNE) } })
-        val edit = hasText(string(Res.string.visual_edit_on_text)) and hasClickAction() and !inSheet
-        onAllNodes(edit)[0].performScrollTo()
-        onAllNodes(edit)[0].performClick()
-        val field = hasSetTextAction() and isFocused()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
-        val selection = onNode(field).fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
-        // The tab's run starts at its own start line, which is where the caret lands.
-        assertEquals(SONG.indexOf("{start_of_tab}"), selection.start)
     }
 
     @Test

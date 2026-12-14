@@ -18,12 +18,12 @@ The song editor's Visual pane: the song drawn as sung and edited in place, wired
   never shown as other content. A head's title is a section's name, else its place ("Section 2", never its first
   words). A part, grid, or comment written for an instrument is named for it ("Verse 1 · Guitar"); a negated or unknown
   selector names nothing.
-- A tab's or tune's selector names the instrument its music is written for, so it is changed on Text, never picked on
-  its row. Two tabs written back to back for different instruments are two rows.
-- **Tabs, `abc` tunes, and pictures are drawn under their row** by song details' own song view, read only, for the
-  reader's instrument as song details keeps them; nothing on the pane is transposed. A tab's row has song details'
-  chips and its drawing lit as heard: the chart's row of a tab, never its bars again in lane form, since no note is
-  edited. LilyPond, SVG, and grids among the words stay rows; so does all of it on the Backing screen, which provides
+- A tab's or tune's selector names the instrument its music is written for, so it is typed as written (its start line
+  is in the field), never picked on its row. Two tabs written back to back for different instruments are two rows.
+- **Tabs, `abc` tunes, and pictures are drawn under their row** by song details' own song view, for the reader's
+  instrument as song details keeps them; nothing on the pane is transposed. A tab's row has song details' chips and
+  its drawing lit as heard: the chart's row of a tab, never its bars again in lane form, since no note is edited on a
+  staff. LilyPond, SVG, and grids among the words stay rows; so does all of it on the Backing screen, which provides
   no drawing.
 - **A part holding a grid draws its bars first, then all else it holds as a lyric part draws its own** (its lines typed
   into, notes, tabs, pictures, lines as written), whatever their order in the file: a line is never written inside a
@@ -76,6 +76,20 @@ The song editor's Visual pane: the song drawn as sung and edited in place, wired
   mark opens on them alone, with Remove. Each is a token of the row (`ChordProRowTokens`): a chord or mark added or
   dragged lands between two, so a marked row is never typed into nor made a lyric line. Words or a mark added close the
   sheet; a chord added stays picked for.
+
+## Typed as written
+
+- **A tab, a tune, a text block, and lines the pane has no drawing for are typed as written** (`VisualSourceField`): a
+  press makes their own lines, start and end line included, one field over them alone at their place
+  (`ChordProLinesField`: the Text pane's letters, highlighting, and problems), never wrapping. Nothing on the pane sends
+  the player to Text.
+- A tab or a tune stays drawn under its field, drawn again once typing rests, never per letter.
+- One typing at a time with the lines' (`VisualLineEditing.source`); it ends as a line's does, and once no item starts
+  at its first line any more (typed into a directive or words). A change from outside within its lines is followed; one
+  past them that moves lines ends it (`OutsideLineMoves`).
+- Each edit is written as the stretch that changed over the lines as typed over, a run of typing one undo step; nothing
+  where those lines are no longer at their place.
+- Only where the editor draws (`LocalVisualDrawnContents`): the Backing screen types nothing as written.
 
 ## Typing into a line
 

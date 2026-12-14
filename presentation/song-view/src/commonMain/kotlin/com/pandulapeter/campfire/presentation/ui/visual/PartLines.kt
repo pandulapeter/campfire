@@ -90,7 +90,7 @@ internal fun PartLines(
                     environment = songBlock.environment,
                     isSplitOffered = lines.getOrNull(row.at)?.let { it.line > gridsEnd } == true,
                 )
-                is PartRow.Content -> VisualPartContent(content = row.content, notation = notation, actions = actions)
+                is PartRow.Content -> VisualPartContent(block = songBlock, content = row.content, notation = notation, editing = editing, actions = actions)
             }
         }
     }

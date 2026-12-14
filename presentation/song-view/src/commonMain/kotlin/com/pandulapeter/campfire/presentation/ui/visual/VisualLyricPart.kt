@@ -184,8 +184,6 @@ private fun VisualLyricPartContent(
         VisualOtherContent(
             icon = painterResource(Res.drawable.ic_redo),
             name = block.label ?: sectionKindNames().getValue(SectionKind.CHORUS),
-            line = block.firstLine,
-            breadcrumb = "repeat",
         )
     }
     val isPending = editing.pending?.block == part.block
@@ -193,5 +191,5 @@ private fun VisualLyricPartContent(
         EmptyPartLine(styles = styles, onStart = { editing.startPending(PendingLine(part.block, 0)) })
     }
     if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, 0), text) })
-    PartTail(block = block, notation = notation, actions = actions)
+    PartTail(block = block, notation = notation, editing = editing, actions = actions)
 }

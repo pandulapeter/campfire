@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+package com.pandulapeter.campfire.presentation.ui.chordProField
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,24 +22,24 @@ import com.pandulapeter.campfire.abc.api.AbcRenderer
 import com.pandulapeter.campfire.abc.api.AbcRendering
 import com.pandulapeter.campfire.chordpro.edit.ChordProAbcTunes
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
-import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblems
 import com.pandulapeter.campfire.presentation.ui.notation.LocalAbcRenderer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * What the checks find in the editor's [text], [CHECK_DELAY_MILLIS] after typing stops, read as snapshot state by the
- * field's output transformation ([FieldProblems]); null before the first check. The ChordPro problem reader reads the
+ * What the checks find in a ChordPro field's [text] (the song editor's, or the lines of an item the Visual pane types as
+ * written), [CHECK_DELAY_MILLIS] after typing stops, read as snapshot state by the field's output transformation
+ * ([FieldProblems]); null before the first check. The ChordPro problem reader reads the
  * backing lines and grids off the main thread (a song's chords over its lyrics are never checked), and where something
  * renders notation the notation engine's complaints about the tunes are merged in.
  *
  * Each tune is engraved for its messages alone, apart from the ones the Visual pane draws, which are the reader's (a song
  * title left out, one part of a score): the positions reported have to be of the text as typed. The messages of the last
- * tunes are kept by their text, so an edit outside a tune engraves nothing again. It is remembered where the editor is,
- * not in a pane, which is composed afresh whenever Text and Visual change places.
+ * tunes are kept by their text, so an edit outside a tune engraves nothing again. The song editor remembers it where the
+ * editor is, not in a pane, which is composed afresh whenever Text and Visual change places.
  */
 @Composable
-internal fun rememberFieldProblems(text: State<String>, tabPlayer: TabPlayer?): () -> FieldProblems? {
+fun rememberFieldProblems(text: State<String>, tabPlayer: TabPlayer?): () -> FieldProblems? {
     val renderer = LocalAbcRenderer.current
     var problems by remember { mutableStateOf<FieldProblems?>(null) }
     LaunchedEffect(renderer, text, tabPlayer) {

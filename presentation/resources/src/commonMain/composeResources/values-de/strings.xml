@@ -935,7 +935,7 @@
         <item quantity="one">%1$s weitere Zeile</item>
         <item quantity="other">%1$s weitere Zeilen</item>
     </plurals>
-    <string name="visual_edit_on_text">Im Text bearbeiten</string>
+    <string name="visual_edit_source">Text bearbeiten</string>
     <string name="visual_note">Notiz</string>
     <string name="visual_note_plain">Normal</string>
     <string name="visual_note_boxed">Umrahmt</string>

@@ -18,6 +18,9 @@ here so that every screen typing ChordPro shares it.
 - A `BasicTextField` scrolled by a surrounding `verticalScroll` and `horizontalScroll`, not its own `scrollState` (which
   cannot hold room after the last line). **It never wraps**: tab staff lines must stay one screen line each. Margins and
   the bottom room are the field's decorator, so presses there place the caret.
+- `ChordProLinesField` is the field over a few lines standing among other content (the Visual pane's items typed as
+  written): no scroll downwards, no margins or room after its last line. Its letters and what is drawn with them are
+  `ChordProFieldText`, one for both fields, so the two never read or draw a line differently.
 - **One `textDirection` for the whole field**, the song's: Skia resolves one for the whole text, and inserted marks
   would shift every offset the layout reports. Left and Right follow each line's own direction (a directive, `#`, tab,
   grid, or delegated line is left to right, a lyric or comment by its letters); only character steps are answered, word

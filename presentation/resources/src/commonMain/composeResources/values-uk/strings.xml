@@ -981,7 +981,7 @@
         <item quantity="few">ще %1$s рядки</item>
         <item quantity="other">ще %1$s рядків</item>
     </plurals>
-    <string name="visual_edit_on_text">Редагувати в Тексті</string>
+    <string name="visual_edit_source">Редагувати текст</string>
     <string name="visual_note">Примітка</string>
     <string name="visual_note_plain">Звичайна</string>
     <string name="visual_note_boxed">У рамці</string>

@@ -17,7 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SectionMotion
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
+import kotlinx.coroutines.delay
 
 /**
  * A tab, a tune, or a picture of the Visual pane's song drawn by song details' own song view ([SongLyrics]) from [text],
@@ -70,3 +73,20 @@ internal fun VisualDrawnContent(
         }
     }
 }
+
+/**
+ * [value] as it rests: while [isTyping], only once it has not changed for [REST_MILLIS], so that a tab or a tune typed as
+ * written is drawn again once the typing pauses rather than for every letter; at once otherwise.
+ */
+@Composable
+internal fun <T> rememberRested(value: T, isTyping: Boolean): T {
+    var rested by remember { mutableStateOf(value) }
+    LaunchedEffect(value, isTyping) {
+        if (isTyping) delay(REST_MILLIS)
+        rested = value
+    }
+    return if (isTyping) rested else value
+}
+
+/** How long typing as written pauses before what it changed is drawn again, as long as the Text pane's checks wait. */
+private const val REST_MILLIS = 500L

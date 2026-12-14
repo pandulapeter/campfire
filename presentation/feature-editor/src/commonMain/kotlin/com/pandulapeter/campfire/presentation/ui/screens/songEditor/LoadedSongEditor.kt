@@ -156,6 +156,8 @@ internal fun LoadedSongEditor(
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
     val focus = rememberEditorFocus(panes, editorField)
+    val tabPlayer = rememberTabReading(userPreferences)?.player
+    val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown, tabPlayer)
     val writingFor = rememberWritingFor()
     val layoutDirection = LocalLayoutDirection.current
     Column(
@@ -231,6 +233,7 @@ internal fun LoadedSongEditor(
                         panes = panes,
                         onPanesSelected = { picked ->
                             println("Editor pane picked: ${picked.name.lowercase()}")
+                            backing?.keepPlace(from = panes, to = picked)
                             panes = picked
                             onEditorPicked(picked == EditorPanes.VISUAL)
                         },
@@ -255,8 +258,6 @@ internal fun LoadedSongEditor(
             },
         )
         EditorBanners(editorSession.wholePage, text, textFieldState, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
-        val tabPlayer = rememberTabReading(userPreferences)?.player
-        val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown, tabPlayer)
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
             EditorTextPane(
                 modifier = paneModifier,
@@ -280,12 +281,10 @@ internal fun LoadedSongEditor(
             panes = panes,
             editor = editor,
             backing = backing,
-            text = text,
             userPreferences = userPreferencesFlow,
             contentPadding = contentPadding,
             isBackingShown = isBackingShown,
             writingFor = writingFor,
-            onEditOnText = { line -> panes = focus.editOnText(textFieldState, line) },
         )
     }
     if (search.mode != null) {

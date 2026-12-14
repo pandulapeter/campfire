@@ -32,6 +32,11 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
+import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
+import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
+import com.pandulapeter.campfire.presentation.ui.visual.VisualPagePlace
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -77,6 +82,9 @@ internal class EditorBacking(
     private val text: State<String>,
 ) : SongStyleOpener {
     val scrollState = ScrollState(0)
+
+    /** Where the pane stands, which Text shown in its place opens at ([keepPlace]). */
+    val pagePlace = VisualPagePlace()
 
     private var isAddBackingOffered = false
 
@@ -159,13 +167,31 @@ internal class EditorBacking(
     fun takeAddBackingRequest() = addBackingAsked.value.also { addBackingAsked.value = false }
 
     /**
-     * The part of the song ([ChordProSongBlocks.blocksOf]) holding the caret the field was opened on, for the pane to take
-     * its page to the first time it is shown ([EditorField.takeCaretPart]); null afterwards, and for a caret in the header.
+     * The part of the song ([ChordProSongBlocks.blocksOf]) holding the caret, for the pane to take its page to as it is
+     * shown on the field opened there or in Text's place ([EditorField.takeCaretPart]); null otherwise, and for a caret
+     * in the header.
      */
     fun takeStartPart(): Int? {
         if (!editorField.takeCaretPart()) return null
         val line = ChordProLineOffsets.lineOf(text.value, editorField.textFieldState.selection.min)
         return ChordProSongBlocks.blocksOf(text.value).indexOfLast { it.leadLine <= line }.takeIf { it >= 0 }
+    }
+
+    /**
+     * Keeps the place as the panes change [from] one [to] another: Text shown in Visual's place opens with the caret on
+     * the first line of the part at the pane's top ([pagePlace], the text's start where the pane stands above every part),
+     * scrolled into view but not typed into, a selection alone and so no step of the history; Visual shown in Text's place
+     * takes its page to the part holding the caret ([takeStartPart]).
+     */
+    fun keepPlace(from: EditorPanes, to: EditorPanes) {
+        if (from.isFieldShown == to.isFieldShown) return
+        if (!to.isFieldShown) return editorField.showCaretPartWhenShown()
+        val draft = session.draft.current ?: return
+        val field = editorField.textFieldState
+        val line = pagePlace.topBlock()?.let { ChordProSongBlocks.blocksOf(draft).getOrNull(it)?.firstLine }
+        val offset = line?.let { ChordProLineOffsets.lineStartOf(field.text, fieldLineOf(draft = draft, field = field.text, line = it)) } ?: 0
+        field.edit { selection = TextRange(offset) }
+        editorField.revealCaretWhenShown()
     }
 
     /**

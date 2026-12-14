@@ -980,7 +980,7 @@
         <item quantity="two">עוד %1$s שורות</item>
         <item quantity="other">עוד %1$s שורות</item>
     </plurals>
-    <string name="visual_edit_on_text">עריכה בטקסט</string>
+    <string name="visual_edit_source">עריכת הטקסט</string>
     <string name="visual_note">הערה</string>
     <string name="visual_note_plain">רגילה</string>
     <string name="visual_note_boxed">במסגרת</string>

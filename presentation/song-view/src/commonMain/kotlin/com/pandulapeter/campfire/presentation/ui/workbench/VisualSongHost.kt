@@ -57,6 +57,13 @@ import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualDrawnContents
 import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualDrawnContents
 import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
+import com.pandulapeter.campfire.presentation.ui.visual.withSourceEdited
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPagePlace
+import com.pandulapeter.campfire.presentation.ui.visual.VisualPagePlace
+import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
+import androidx.compose.runtime.DisposableEffect
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
@@ -64,7 +71,6 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualTypedLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
-import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
 import com.pandulapeter.campfire.presentation.ui.visual.sectionAfterMove
 import com.pandulapeter.campfire.presentation.ui.visual.shownBlocksOf
 import kotlinx.coroutines.launch
@@ -156,8 +162,9 @@ internal fun VisualSongHost(
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
     if (follower != null) LaunchedEffect(follower) { follower.follow() }
-    val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLine = { editing.line })
+    val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLines = { editing.typedLines })
     val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
+    KeepPagePlace(jumps = jumps, parts = parts)
     val actions = rememberVisualSongActions(
         parts = parts,
         reading = reading,
@@ -170,9 +177,7 @@ internal fun VisualSongHost(
         jumps = jumps,
     )
     val isPageScrolling = remember(sectionDragScroll) { { sectionDragScroll.isScrolling } }
-    // The page itself follows what plays too, as song details' does, but never under a line typed into.
-    val pageFollow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.line != null || editing.pending != null } }.takeIf { gridBacking != null }
-    if (pageFollow != null) LaunchedEffect(pageFollow) { pageFollow.watchReader() }
+    val pageFollow = rememberPageFollow(sectionDragScroll, editing, isFollowing = gridBacking != null)
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
         LocalBackingFollower provides follower,
@@ -180,7 +185,7 @@ internal fun VisualSongHost(
         LocalPartJumps provides jumps,
         LocalPickedChordPlace provides remember(sheets.chord) { sheets.pickedPlace() },
         LocalIsPageScrolling provides isPageScrolling,
-        LocalVisualDrawnContents provides rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title),
+        LocalVisualDrawnContents provides rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title, reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT),
     ) {
         VisualSong(
             modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
@@ -256,6 +261,7 @@ private fun rememberVisualSongActions(
                 ),
                 // The page model runs off the main thread, so the paste lands a moment later, in the part it was made in.
                 onLyricsPasted = { place, text -> scope.launch { edits.lyricsPasted(place, cropPasted?.invoke(text) ?: text) } },
+                onSourceEdited = { line, previous, edit, run -> edits.changeTextMerged(run) { current -> withSourceEdited(current, line, previous, edit) } },
             ),
             onBarClicked = { currentOnBarOpened(it) },
             onBarAdded = edits::barAdded,
@@ -283,6 +289,34 @@ private fun rememberVisualSongActions(
             onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
             onChorusRepeated = edits::chorusRepeated,
         )
+    }
+}
+
+/**
+ * The page itself following what plays, as song details' does, but never under anything typed into; null while nothing
+ * is followed ([isFollowing] false).
+ */
+@Composable
+private fun rememberPageFollow(sectionDragScroll: SectionDragScroll, editing: VisualLineEditing, isFollowing: Boolean): VisualBackingFollow? {
+    val follow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.isTyping } }.takeIf { isFollowing }
+    if (follow != null) LaunchedEffect(follow) { follow.watchReader() }
+    return follow
+}
+
+/** Keeps the editor's [VisualPagePlace] answering which part is at the page's top, by [jumps], while the song is shown. */
+@Composable
+private fun KeepPagePlace(jumps: PartJumps, parts: SongChartParts) {
+    val place = LocalVisualPagePlace.current ?: return
+    val currentParts by rememberUpdatedState(parts)
+    DisposableEffect(place, jumps) {
+        place.readTopBlock = {
+            when (val target = jumps.partAtTop()) {
+                is PartJump.Lyrics -> target.block
+                is PartJump.Grid -> partOfSection(currentParts.parts, target.section)?.block
+                null -> null
+            }
+        }
+        onDispose { place.readTopBlock = { null } }
     }
 }
 

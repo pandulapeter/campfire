@@ -1,0 +1,82 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
+
+/**
+ * The lines of an item of the Visual pane typed as written ([VisualSourceField]): the field's [text], its letters as one
+ * string ([typed], which the highlighting and the checks read), and what it last matched in the draft.
+ *
+ * What was typed and is still on its way to the draft ([unread]) is not taken for a change from elsewhere ([follow]),
+ * which would put back what was typed since; any other change of the draft's lines (an undo) is followed, and the next
+ * letter typed starts an undo step of its own.
+ */
+@Stable
+internal class VisualSourceFieldState(written: String, caret: Int) {
+
+    val text = TextFieldState(written, TextRange(caret.coerceIn(0, written.length)))
+
+    val typed = mutableStateOf(written)
+
+    private var last = written
+    private val unread = mutableListOf<String>()
+    private var run: TypingRun? = null
+
+    /** How many lines the field holds as typed. */
+    val lineCount get() = last.count { it == '\n' } + 1
+
+    /** Follows the draft's lines as they are now, [written]. */
+    fun follow(written: String) {
+        when {
+            written == last -> unread.clear()
+            written in unread -> Unit
+            else -> {
+                last = written
+                typed.value = written
+                text.edit {
+                    val kept = TextRange(selection.start.coerceAtMost(written.length), selection.end.coerceAtMost(written.length))
+                    replace(0, length, written)
+                    selection = kept
+                }
+                unread.clear()
+                run = null
+            }
+        }
+    }
+
+    /**
+     * The field's letters now [now], the caret at [caret]: handed to [write] as the stretch that changed since the text it
+     * was typed over (`previous`), with the run of typing it goes on with, one undo step; nothing where only the caret moved.
+     */
+    fun typedNow(now: String, caret: Int, write: (previous: String, edit: TypedEdit, run: TypingRun) -> Unit) {
+        if (now == last) return
+        val previous = last
+        val edit = typedEditOf(previous, now, caret.coerceIn(0, now.length))
+        last = now
+        typed.value = now
+        unread += now
+        run = TypingRun.of(run, edit).also { write(previous, edit, it) }
+    }
+}
+
+/**
+ * [text] with the item typed as written whose first line is [line] edited by [edit], the stretch typed over its lines as
+ * they were ([previous]); [text] as it is where those lines are no longer there, as after a change from elsewhere.
+ */
+internal fun withSourceEdited(text: String, line: Int, previous: String, edit: TypedEdit): String {
+    val start = ChordProLineOffsets.lineStartOf(text, line)
+    if (!text.startsWith(previous, start) || edit.end > previous.length) return text
+    return text.replaceRange(start + edit.start, start + edit.end, edit.words)
+}

@@ -943,7 +943,7 @@
         <item quantity="one">%1$s more line</item>
         <item quantity="other">%1$s more lines</item>
     </plurals>
-    <string name="visual_edit_on_text">Edit in Text</string>
+    <string name="visual_edit_source">Edit the text</string>
     <string name="visual_note">Note</string>
     <string name="visual_note_plain">Plain</string>
     <string name="visual_note_boxed">Boxed</string>

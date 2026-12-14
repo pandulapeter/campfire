@@ -978,7 +978,7 @@
         <item quantity="few">ešte %1$s riadky</item>
         <item quantity="other">ešte %1$s riadkov</item>
     </plurals>
-    <string name="visual_edit_on_text">Upraviť v Texte</string>
+    <string name="visual_edit_source">Upraviť text</string>
     <string name="visual_note">Poznámka</string>
     <string name="visual_note_plain">Obyčajná</string>
     <string name="visual_note_boxed">V rámčeku</string>

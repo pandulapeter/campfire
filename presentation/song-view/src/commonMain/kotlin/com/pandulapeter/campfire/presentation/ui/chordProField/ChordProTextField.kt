@@ -9,22 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProField
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
@@ -36,10 +29,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.FlowPreview
@@ -52,19 +42,16 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.pandulapeter.campfire.presentation.ui.components.contentEdges
 import com.pandulapeter.campfire.presentation.ui.components.fadingOverNavigationBar
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 
 /**
  * The text itself. Monospaced, because a tab or a grid only lines up in one and because a ChordPro document is
@@ -135,9 +122,6 @@ fun ChordProTextField(
     val rightMargin = contentPadding.calculateRightPadding(interfaceLayoutDirection) + 16.dp
     val textLayout = remember { TextLayoutHolder() }
     val density = LocalDensity.current
-    val caret = remember(textFieldState, text, scrollState, horizontalScrollState) {
-        FieldCaret(textFieldState = textFieldState, text = text, scrollState = scrollState, horizontalScrollState = horizontalScrollState)
-    }
     val textLeft by rememberUpdatedState(with(density) { leftMargin.toPx() })
     val isLatestRightToLeft by rememberUpdatedState(isRightToLeft)
     // Snapshot state, read only by the reveal below: the field moves on its own while the sheet is up (the Shortcuts
@@ -191,75 +175,38 @@ fun ChordProTextField(
         textLeft = { textLeft },
         isRightToLeft = { isLatestRightToLeft },
     )
-    ProvideFieldEnvironment(isRightToLeft = isRightToLeft) {
-        BasicTextField(
-            modifier = modifier
-                // The keyboard reaches the field only through the content padding this screen was handed, see CampfireApp,
-                // and only once it reaches above the navigation bar it covers, which is when the padding outgrows that bar:
-                // the viewport then ends at the keyboard, so the caret the field brings into view is never behind it.
-                .padding(EditorFieldPadding(contentPadding = contentPadding, restingBottomInset = restingBottomInset))
-                .fieldEdgeFades(scrollState, edgeFadeColor, contentPadding, restingBottomInset)
-                .onGloballyPositioned { viewportTop = it.positionOnScreen().y }
-                // The field's own scrolling cannot hold any room after the last line, so it is never given less height than
-                // its text and the scrolling is a container around it, one per axis. The vertical one hands its viewport
-                // height on as the minimum, so a short song is still a field down to the bottom of the pane. The sideways
-                // one measures the field against an unbounded width, which is what keeps the text from wrapping, and
-                // still passes the pane's width on as the minimum, so the whole pane stays the field and a press
-                // anywhere in it places the caret. The field asks its ancestors to bring the caret into view as it moves,
-                // so both follow the typing on their own.
-                .bounceVerticalScroll(scrollState)
-                .bounceHorizontalScroll(horizontalScrollState)
-                .editorArrowKeys(textFieldState = textFieldState, songDirection = { textDirection.value })
-                .then(fieldModifier),
-            state = textFieldState,
-            interactionSource = caret.interactionSource,
-            textStyle = fieldTextStyle(isCompactTyping = isCompactTyping, isRightToLeft = isRightToLeft),
-            // Autocorrect and automatic capitalization fight with a format whose words are "[Am]" and "{start_of_verse}".
-            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
-            lineLimits = TextFieldLineLimits.MultiLine(),
-            inputTransformation = FieldInput,
-            outputTransformation = outputTransformation,
-            onTextLayout = { getResult -> textLayout.getResult = getResult },
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            // The margins are part of the field rather than of the scrolling around it, so that the field starts at the
-            // edge of what it is scrolled in: the focus brings a field wider than the pane into view by its start edge,
-            // which would scroll a margin outside it out of sight on every tap that places the caret.
-            decorator = { innerTextField ->
-                FieldMargins(
-                    left = leftMargin,
-                    right = rightMargin,
-                    bottom = restingBottomInset + 32.dp + with(density) { coveredRoom.toDp() },
-                    problems = { problems()?.problemsIn(textFieldState.text).orEmpty() },
-                    heard = heard,
-                    textLayout = textLayout,
-                    caret = caret,
-                    innerTextField = innerTextField,
-                )
-            },
-        )
-    }
-}
-
-/** What the user puts into the field: a typed bracket paired, a pasted chord sheet formatted. */
-private val FieldInput = BracketPairing.then(PastedTextFormatting)
-
-/**
- * The field's letters: the theme's body text in the monospaced font, the song's direction for every line. The landscape
- * keyboard leaves the smallest phone about 150 dp, much of it taken by the 48 dp title row and the field's padding, so
- * [isCompactTyping] tightens the leading, which fits three lines in what is left without making the letters any smaller.
- * Every line is in the song's direction, a directive or a chord-only line too, as the reader lays them out: a Hebrew
- * lyric between two chords then reads in its order, with each `[Am]` and `{...}` a left-to-right run inside it. A
- * directive line cannot be kept left to right on its own: a paragraph style per line, the one way an output
- * transformation could, lays every such line out as a paragraph of its own, which shows an empty line after each of them.
- */
-@Composable
-private fun fieldTextStyle(isCompactTyping: Boolean, isRightToLeft: Boolean): TextStyle {
-    val bodyLarge = MaterialTheme.typography.bodyLarge
-    return bodyLarge.copy(
-        lineHeight = if (isCompactTyping) 18.sp else bodyLarge.lineHeight,
-        fontFamily = LocalMonospaceFontFamily.current,
-        color = MaterialTheme.colorScheme.onSurface,
-        textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr,
+    ChordProFieldText(
+        modifier = modifier
+            // The keyboard reaches the field only through the content padding this screen was handed, see CampfireApp,
+            // and only once it reaches above the navigation bar it covers, which is when the padding outgrows that bar:
+            // the viewport then ends at the keyboard, so the caret the field brings into view is never behind it.
+            .padding(EditorFieldPadding(contentPadding = contentPadding, restingBottomInset = restingBottomInset))
+            .fieldEdgeFades(scrollState, edgeFadeColor, contentPadding, restingBottomInset)
+            .onGloballyPositioned { viewportTop = it.positionOnScreen().y }
+            // The field's own scrolling cannot hold any room after the last line, so it is never given less height than
+            // its text and the scrolling is a container around it, one per axis. The vertical one hands its viewport
+            // height on as the minimum, so a short song is still a field down to the bottom of the pane. The sideways
+            // one measures the field against an unbounded width, which is what keeps the text from wrapping, and
+            // still passes the pane's width on as the minimum, so the whole pane stays the field and a press
+            // anywhere in it places the caret. The field asks its ancestors to bring the caret into view as it moves,
+            // so both follow the typing on their own.
+            .bounceVerticalScroll(scrollState)
+            .bounceHorizontalScroll(horizontalScrollState)
+            .editorArrowKeys(textFieldState = textFieldState, songDirection = { textDirection.value })
+            .then(fieldModifier),
+        textFieldState = textFieldState,
+        text = text,
+        isRightToLeft = isRightToLeft,
+        isCompactTyping = isCompactTyping,
+        scrollState = scrollState,
+        horizontalScrollState = horizontalScrollState,
+        outputTransformation = outputTransformation,
+        problems = problems,
+        heard = heard,
+        textLayout = textLayout,
+        leftMargin = leftMargin,
+        rightMargin = rightMargin,
+        bottomMargin = restingBottomInset + 32.dp + with(density) { coveredRoom.toDp() },
     )
 }
 
@@ -293,54 +240,6 @@ private fun RevealSelectionOnRequest(
             )
         }
 }
-}
-
-/** What [FieldMargins] follows the caret by, for the reason of the problem it is moved into ([FollowCaretProblem]). */
-private class FieldCaret(
-    val textFieldState: TextFieldState,
-    val text: State<String>,
-    val scrollState: ScrollState,
-    val horizontalScrollState: ScrollState,
-) {
-    val interactionSource = MutableInteractionSource()
-}
-
-/**
- * The field's margins around its text, with the reason of the problem a mouse rests on or the caret is in in a tooltip
- * over it and what a backing plays drawn behind it: both inside the margins, where the coordinates are the text layout's.
- */
-@Composable
-private fun FieldMargins(
-    left: Dp,
-    right: Dp,
-    bottom: Dp,
-    problems: () -> List<FieldProblem>,
-    heard: () -> HeardHighlights?,
-    textLayout: TextLayoutHolder,
-    caret: FieldCaret,
-    innerTextField: @Composable () -> Unit,
-) {
-    val problemHover = remember { ProblemHover() }
-    FollowCaretProblem(
-        hover = problemHover,
-        textFieldState = caret.textFieldState,
-        text = caret.text,
-        fieldInteractions = caret.interactionSource,
-        scrollState = caret.scrollState,
-        horizontalScrollState = caret.horizontalScrollState,
-        problems = problems,
-        layout = { textLayout.getResult() },
-    )
-    Box(
-        modifier = Modifier
-            .absolutePadding(left = left, right = right, bottom = bottom)
-            .problemHover(hover = problemHover, problems = problems, layout = { textLayout.getResult() })
-            .heardHighlights(heard = heard, layout = { textLayout.getResult() }),
-        propagateMinConstraints = true,
-    ) {
-        innerTextField()
-        Box(modifier = Modifier.matchParentSize()) { ProblemTooltip(problemHover) }
-    }
 }
 
 /**
@@ -384,11 +283,6 @@ private fun Modifier.fieldEdgeFades(
     isBottomCovered = { contentPadding.calculateBottomPadding() > restingBottomInset },
 )
 
-/** The field's text layout as it last reported it, kept outside the snapshot system since only [revealOffset] reads it. */
-private class TextLayoutHolder {
-    var getResult: () -> TextLayoutResult? = { null }
-}
-
 /** Waits until what was changed in this frame has been laid out: the next frame starts before its layout. */
 private suspend fun awaitLayout() = repeat(2) { withFrameNanos { } }
 
@@ -428,14 +322,3 @@ private suspend fun revealOffset(
 
 private const val UNCOVERED_HEIGHT_SETTLING_MILLIS = 150L
 private val REVEAL_MARGIN = 48.dp
-
-/** Lays the field out in the song's own direction, with a menu that stays closed once the typing closed it. */
-@Composable
-private fun ProvideFieldEnvironment(
-    isRightToLeft: Boolean,
-    content: @Composable () -> Unit,
-) = CompositionLocalProvider(
-    LocalLayoutDirection provides if (isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
-    LocalTextToolbar provides rememberSteadyTextToolbar(),
-    content = content,
-)

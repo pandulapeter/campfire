@@ -977,7 +977,7 @@
         <item quantity="few">ještě %1$s řádky</item>
         <item quantity="other">ještě %1$s řádků</item>
     </plurals>
-    <string name="visual_edit_on_text">Upravit v Textu</string>
+    <string name="visual_edit_source">Upravit text</string>
     <string name="visual_note">Poznámka</string>
     <string name="visual_note_plain">Obyčejná</string>
     <string name="visual_note_boxed">V rámečku</string>

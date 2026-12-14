@@ -972,7 +972,7 @@
         <item quantity="few">jeszcze %1$s wiersze</item>
         <item quantity="other">jeszcze %1$s wierszy</item>
     </plurals>
-    <string name="visual_edit_on_text">Edytuj w Tekście</string>
+    <string name="visual_edit_source">Edytuj tekst</string>
     <string name="visual_note">Uwaga</string>
     <string name="visual_note_plain">Zwykła</string>
     <string name="visual_note_boxed">W ramce</string>

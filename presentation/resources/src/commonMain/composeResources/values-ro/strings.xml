@@ -981,7 +981,7 @@
         <item quantity="few">încă %1$s rânduri</item>
         <item quantity="other">încă %1$s de rânduri</item>
     </plurals>
-    <string name="visual_edit_on_text">Editează în Text</string>
+    <string name="visual_edit_source">Editează textul</string>
     <string name="visual_note">Notă</string>
     <string name="visual_note_plain">Simplă</string>
     <string name="visual_note_boxed">Încadrată</string>

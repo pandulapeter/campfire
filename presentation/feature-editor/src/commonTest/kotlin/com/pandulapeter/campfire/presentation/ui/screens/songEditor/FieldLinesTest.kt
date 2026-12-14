@@ -19,7 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class EditOnTextTest {
+class FieldLinesTest {
 
     @Test
     fun `a line starts after as many line breaks of any kind`() {

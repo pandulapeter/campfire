@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
@@ -72,13 +73,14 @@ internal fun VisualSong(
     val typingEndFocus = LocalTypingEndFocus.current
     // Read in the composition the change arrives in: a line's field the change takes away (an undo of the part a pending
     // line stood in) loses its focus and ends the typing before the effect runs, leaving the focus nowhere.
-    val isTyping = editing.line != null || editing.pending != null
+    val isTyping = editing.isTyping
     LaunchedEffect(linesMovedFromOutside) {
         // The line typed into is named by its index, which may now be another line's: typing ends, the focus going back
         // to the editor as at Escape, which ends it too.
         if (isTyping) typingEndFocus?.requestFocus()
         editing.stop()
     }
+    EndTypingOfItemGone(parts = parts, editing = editing)
     if (lane != null && isBackingShown) {
         parts.suggestions.forEach { suggestion ->
             val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
@@ -103,7 +105,7 @@ internal fun VisualSong(
         sectionDragScroll = sectionDragScroll,
         onMoved = { place, offset -> shown[place].block.let { block -> blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) } } },
     ) { _, part, head, handle, isReorderable ->
-        PartLead(block = part.songBlock, notation = notation, actions = actions)
+        PartLead(block = part.songBlock, notation = notation, editing = editing, actions = actions)
         when (part) {
             is SongPart.Grids -> if (lane != null) {
                 VisualGridPart(
@@ -222,5 +224,24 @@ private fun VisualGridPart(
         actions = actions,
         typedLines = typedLines,
     )
-    PartTail(block = part.songBlock, notation = notation, actions = actions)
+    PartTail(block = part.songBlock, notation = notation, editing = editing, actions = actions)
+}
+
+/**
+ * Ends the typing of an item as written once the song holds no item starting at its first line any more (its lines typed
+ * into something else, a directive or a line of words, or taken whole): its field has left the page with the focus,
+ * which goes back to the editor as at Escape.
+ */
+@Composable
+private fun EndTypingOfItemGone(parts: SongChartParts, editing: VisualLineEditing) {
+    val source = editing.source ?: return
+    val isShown = remember(parts, source) {
+        parts.parts.any { part -> part.songBlock.contents.any { it is SongBlockContent.Other && sourceLinesOf(part.songBlock, it).first == source } }
+    }
+    if (isShown) return
+    val typingEndFocus = LocalTypingEndFocus.current
+    LaunchedEffect(source) {
+        typingEndFocus?.requestFocus()
+        editing.stop()
+    }
 }

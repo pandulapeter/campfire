@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
+import com.pandulapeter.campfire.presentation.ui.chordProField.rememberFieldProblems
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.keepsSelectionForSearch
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing.EditorBacking

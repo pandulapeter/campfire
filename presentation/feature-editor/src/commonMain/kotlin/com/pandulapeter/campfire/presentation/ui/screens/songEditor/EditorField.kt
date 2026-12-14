@@ -23,7 +23,7 @@ import androidx.compose.ui.text.TextRange
  * is gone: the field starts from the file then, and the user is told so rather than left to find out.
  * @param showsCaretOnOpen Whether the field was opened with its caret on the line song details was reading, which the
  * Text pane scrolls into view ([takeCaretReveal]) and the Visual pane takes the page to ([takeCaretPart]), each the first
- * time it is shown.
+ * time it is shown; each does so again as it takes the other's place ([revealCaretWhenShown], [showCaretPartWhenShown]).
  */
 internal class EditorField(
     val textFieldState: TextFieldState,
@@ -33,11 +33,21 @@ internal class EditorField(
     private var isCaretRevealPending = showsCaretOnOpen
     private var isCaretPartPending = showsCaretOnOpen
 
-    /** Whether the Text pane is still to scroll the caret it was opened on into view, true once. */
+    /** Whether the Text pane is still to scroll the caret into view, true once. */
     fun takeCaretReveal() = isCaretRevealPending.also { isCaretRevealPending = false }
 
-    /** Whether the Visual pane is still to take its page to the part holding the caret it was opened on, true once. */
+    /** Whether the Visual pane is still to take its page to the part holding the caret, true once. */
     fun takeCaretPart() = isCaretPartPending.also { isCaretPartPending = false }
+
+    /** Has the Text pane shown next scroll the caret into view, as the panes change places. */
+    fun revealCaretWhenShown() {
+        isCaretRevealPending = true
+    }
+
+    /** Has the Visual pane shown next take its page to the part holding the caret, as the panes change places. */
+    fun showCaretPartWhenShown() {
+        isCaretPartPending = true
+    }
 
     /**
      * How many times the field's history has been stepped by the editor's Undo and Redo, which the Visual pane tells from

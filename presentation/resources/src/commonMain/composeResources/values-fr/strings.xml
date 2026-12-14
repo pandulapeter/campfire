@@ -938,7 +938,7 @@
         <item quantity="one">%1$s ligne de plus</item>
         <item quantity="other">%1$s lignes de plus</item>
     </plurals>
-    <string name="visual_edit_on_text">Modifier dans Texte</string>
+    <string name="visual_edit_source">Modifier le texte</string>
     <string name="visual_note">Note</string>
     <string name="visual_note_plain">Normale</string>
     <string name="visual_note_boxed">Encadrée</string>

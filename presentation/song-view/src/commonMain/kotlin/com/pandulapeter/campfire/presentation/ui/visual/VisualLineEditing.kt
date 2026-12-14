@@ -32,6 +32,10 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
  * and the player never asked for one. So the text holds a line only once it has a word ([pendingTyped]), a line whose
  * every word and chord is taken leaves the text and stays on the screen as a pending line at its place
  * ([lineEmptied]), and a pending line left (a press elsewhere, Escape, Enter on it) is simply dropped.
+ *
+ * An item the pane types as written (a tab, a tune, a text block, lines it has no drawing for) is typed into as a whole
+ * ([source], the index in the text of its first line, [sourceLineCount] its lines as typed), one typing at a time with
+ * the lines'.
  */
 @Stable
 internal class VisualLineEditing {
@@ -42,18 +46,43 @@ internal class VisualLineEditing {
     var pending by mutableStateOf<PendingLine?>(null)
         private set
 
+    var source by mutableStateOf<Int?>(null)
+        private set
+
+    /**
+     * How many lines the item typed as written holds as typed, kept outside the snapshot system: it changes with every
+     * line break typed, and only the reads of the text that follow it want it.
+     */
+    var sourceLineCount = 0
+
     var session by mutableIntStateOf(0)
         private set
 
     var caret = 0
         private set
 
+    /** Whether anything is typed into: a line, written or pending, or an item as written. */
+    val isTyping get() = line != null || pending != null || source != null
+
+    /** The lines of the text typed into: the line's, or the item's typed as written; null while nothing written is. */
+    val typedLines get() = line?.let { it..it } ?: source?.let { it until it + sourceLineCount }
+
     /** Starts typing into the line [line], the caret at [caret]. */
     fun start(line: Int, caret: Int) {
         this.caret = caret
         session++
         pending = null
+        source = null
         this.line = line
+    }
+
+    /** Starts typing the item whose first line is [line] as written, its [lineCount] lines in one field. */
+    fun startSource(line: Int, lineCount: Int) {
+        session++
+        this.line = null
+        pending = null
+        sourceLineCount = lineCount
+        source = line
     }
 
     /** Starts typing into a line not yet written, at [place]. */
@@ -61,6 +90,7 @@ internal class VisualLineEditing {
         caret = 0
         session++
         line = null
+        source = null
         pending = place
     }
 
@@ -69,6 +99,7 @@ internal class VisualLineEditing {
         session++
         line = null
         pending = null
+        source = null
     }
 
     /** Ends the typing of [session], unless another has started since. */
@@ -76,6 +107,7 @@ internal class VisualLineEditing {
         if (session != this.session) return
         line = null
         pending = null
+        source = null
     }
 
     /**
@@ -139,7 +171,8 @@ internal fun lineAboveOf(lines: List<SongBlockLine>, at: Int): SongBlockLine? = 
  * of the line typed into. A line typed into is named by its index in the text, so after such a change it may be another
  * line, which typing must not go on in: an undo of a split would otherwise move the caret into the line after the one
  * split, and an undo of a part moved into the line of the part moved back over it. A change of the line typed into alone
- * (an undo of its words, which its field follows) and a change that leaves it as it was keep the typing.
+ * (an undo of its words, which its field follows) and a change that leaves it as it was keep the typing; so does a change
+ * of an item typed as written within its lines.
  */
 internal class OutsideLineMoves {
 
@@ -148,31 +181,31 @@ internal class OutsideLineMoves {
     private var moves = 0
 
     /**
-     * The count once the draft's text is [text], the draft having been moved from outside [draftMoves] times, the line
-     * [typedLine] of the text being typed into, if any.
+     * The count once the draft's text is [text], the draft having been moved from outside [draftMoves] times, the lines
+     * [typedLines] of the text being typed into, if any.
      */
-    fun of(text: String, draftMoves: Int, typedLine: Int?): Int {
+    fun of(text: String, draftMoves: Int, typedLines: IntRange?): Int {
         val previous = this.text
-        if (previous != null && draftMoves != this.draftMoves && isAnotherLine(previous.split('\n'), text.split('\n'), typedLine)) moves++
+        if (previous != null && draftMoves != this.draftMoves && isAnotherLine(previous.split('\n'), text.split('\n'), typedLines)) moves++
         this.text = text
         this.draftMoves = draftMoves
         return moves
     }
 
-    /** Whether [after] holds another number of lines than [before], or another line at [typedLine] along with any other. */
-    private fun isAnotherLine(before: List<String>, after: List<String>, typedLine: Int?): Boolean {
+    /** Whether [after] holds another number of lines than [before], or another line among [typedLines] along with any other. */
+    private fun isAnotherLine(before: List<String>, after: List<String>, typedLines: IntRange?): Boolean {
         if (before.size != after.size) return true
-        if (typedLine == null || before.getOrNull(typedLine) == after.getOrNull(typedLine)) return false
-        return before.indices.any { it != typedLine && before[it] != after[it] }
+        if (typedLines == null || typedLines.all { before.getOrNull(it) == after.getOrNull(it) }) return false
+        return before.indices.any { it !in typedLines && before[it] != after[it] }
     }
 }
 
 /**
  * [OutsideLineMoves]' count for the draft's [text], read with how many times the draft was moved from outside
- * ([draftMoves]) and the line typed into ([typedLine]).
+ * ([draftMoves]) and the lines typed into ([typedLines]).
  */
 @Composable
-internal fun rememberLinesMovedFromOutside(text: String, draftMoves: () -> Int, typedLine: () -> Int?): Int {
+internal fun rememberLinesMovedFromOutside(text: String, draftMoves: () -> Int, typedLines: () -> IntRange?): Int {
     val moves = remember { OutsideLineMoves() }
-    return remember(text) { moves.of(text, draftMoves(), typedLine()) }
+    return remember(text) { moves.of(text, draftMoves(), typedLines()) }
 }

@@ -25,14 +25,20 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
  * line its run starts at; a run the pane has no drawing for is shown as written ([writtenOf]), one hidden from the reader
  * stays a quiet row named for what it is. A tab drawn is named by its environment too
  * ([tabEnvironments]), which its row's backing chips stand for and its drawing lights the backing heard in, and an ABC
- * tune by its text and name ([tunes]), which its row's style chip stands for.
+ * tune by its text and name ([tunes]), which its row's style chip stands for. Each item is typed as written over the
+ * draft's [lines] ([sourceOf]), in the song's direction ([isRightToLeft]).
  */
 internal class VisualDrawnContents(
     private val texts: Map<Int, String>,
     private val tabEnvironments: Map<Int, Int> = emptyMap(),
     private val tunes: Map<Int, VisualTune> = emptyMap(),
     private val written: Map<Int, List<String>> = emptyMap(),
+    private val lines: List<String> = emptyList(),
+    val isRightToLeft: Boolean = false,
 ) {
+
+    /** The draft's lines [range] as written, one line break between each, or null where the text has no such lines. */
+    fun sourceOf(range: IntRange): String? = if (range.isEmpty() || range.last >= lines.size) null else lines.subList(range.first, range.last + 1).joinToString("\n")
 
     fun textOf(content: SongBlockContent.Other): String? = texts[content.line]
 
@@ -57,10 +63,10 @@ internal val LocalVisualDrawnContents = compositionLocalOf<VisualDrawnContents?>
 
 /** The [VisualDrawnContents] of [parts], written in [text], where the editor draws them ([LocalVisualContentDrawing]). */
 @Composable
-internal fun rememberVisualDrawnContents(text: String, parts: List<SongPart>, title: String?): VisualDrawnContents? {
+internal fun rememberVisualDrawnContents(text: String, parts: List<SongPart>, title: String?, isRightToLeft: Boolean): VisualDrawnContents? {
     val drawing = LocalVisualContentDrawing.current ?: return null
     val selectors = drawing.tabs?.player?.selectors
-    return remember(text, parts, title, selectors) { visualDrawnContentsOf(text, parts.map { it.songBlock }, title, selectors) }
+    return remember(text, parts, title, selectors, isRightToLeft) { visualDrawnContentsOf(text, parts.map { it.songBlock }, title, selectors, isRightToLeft) }
 }
 
 /**
@@ -70,7 +76,13 @@ internal fun rememberVisualDrawnContents(text: String, parts: List<SongPart>, ti
  * the ones song details shows the reader of [selectors] are drawn, by the answer it reads the song by
  * (`ChordProConditionals.holds`); null [selectors] draw every one.
  */
-internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title: String?, selectors: List<String>?): VisualDrawnContents {
+internal fun visualDrawnContentsOf(
+    text: String,
+    blocks: List<SongBlock>,
+    title: String?,
+    selectors: List<String>?,
+    isRightToLeft: Boolean = false,
+): VisualDrawnContents {
     val lines = text.lines()
     val hidden = if (selectors == null) emptySet() else hiddenRunsOf(blocks, selectors)
     val header = title?.let { "{title: $it}\n" }.orEmpty()
@@ -93,7 +105,7 @@ internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title:
                 (content.kind in UNDRAWN_KINDS || isUndrawn(lines[content.line]) || block.isOwnEnvironment() && isUndrawn(lines[block.firstLine]))
         }
         .associate { (_, content) -> content.line to lines.subList(content.line, content.lastLine + 1) }
-    return VisualDrawnContents(texts, tabEnvironments, tunesOf(text, blocks, texts.keys), written)
+    return VisualDrawnContents(texts, tabEnvironments, tunesOf(text, blocks, texts.keys), written, lines, isRightToLeft)
 }
 
 /** The ABC tune each drawn run of sheet music among [blocks] (by its first line, among [drawn]) is, read only where one is. */
@@ -141,6 +153,13 @@ private fun hiddenRunsOf(blocks: List<SongBlock>, selectors: List<String>): Set<
  */
 private fun selectorOf(block: SongBlock, content: SongBlockContent.Other) = content.selector
     ?: block.environment?.takeIf { block.isOwnEnvironment() && content.line > block.firstLine }?.substringAfter('-', "")?.ifEmpty { null }
+
+/**
+ * The lines of the item [content] of [block] typed as written: its own, or where it is the inside of its block's own
+ * environment (an `abc` block's, a text block's), the whole block, start and end lines included.
+ */
+internal fun sourceLinesOf(block: SongBlock, content: SongBlockContent.Other): IntRange =
+    if (block.isOwnEnvironment() && content.line > block.firstLine && block.lastLine > content.lastLine) block.firstLine..block.lastLine else content.line..content.lastLine
 
 /** Whether [SongBlock.environment] is one handed to another program, whose start and end lines are the block's own. */
 private fun SongBlock.isOwnEnvironment() = environment?.substringBefore('-') in DELEGATED_ENVIRONMENTS

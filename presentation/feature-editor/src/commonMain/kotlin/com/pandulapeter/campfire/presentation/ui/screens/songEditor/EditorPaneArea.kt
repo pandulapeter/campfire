@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -37,24 +36,20 @@ internal fun EditorPaneArea(
     panes: EditorPanes,
     editor: @Composable (Modifier) -> Unit,
     backing: EditorBacking?,
-    text: State<String>,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
     writingFor: WritingFor,
-    onEditOnText: (line: Int) -> Unit,
 ) = Box(modifier = modifier) {
     EditorPaneLayout(modifier = Modifier.fillMaxSize(), panes = panes, editor = editor) { paneModifier ->
         if (backing != null) {
             EditorBackingPage(
                 modifier = paneModifier,
                 backing = backing,
-                text = text,
                 userPreferences = userPreferences,
                 contentPadding = contentPadding,
                 isBackingShown = isBackingShown,
                 writingFor = writingFor,
-                onEditOnText = onEditOnText,
             )
         }
     }

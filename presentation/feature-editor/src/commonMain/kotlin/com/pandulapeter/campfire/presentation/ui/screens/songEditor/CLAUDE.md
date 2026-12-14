@@ -83,7 +83,9 @@ key leaves numbers nothing to count from.
 - **Nothing is pinned at its top** (song details has the click). No New style, which would replace the song's style,
   only Remove taking one out. No key pill of the chart's: the control row's stepper is the song's key, never shown
   twice. The retired Edit backing's address opens Visual without being remembered as the player's pick.
-- Edit in Text counts the line from the end, since a built-in style named by id is a copy in the draft's header.
+- **The Visual / Text toggle keeps the place**: Text opens with the caret on the first line of the part at Visual's top
+  (the text's start above every part), shown, not typed into; Visual comes back to the part holding the caret. A part's
+  line is counted from the end (`fieldLineOf`), since a built-in style named by id is a copy in the draft's header.
 - **Add backing to every section** is offered to a song with chords and no grid, never done by itself: the player came
   to edit the song. Opened from the Tempo sheet's offer it is done once, the player's own request, never in the address.
 - **With the Backing tracks off** the pane is the chart alone, nothing playing or lit. Only hidden: the file is the same

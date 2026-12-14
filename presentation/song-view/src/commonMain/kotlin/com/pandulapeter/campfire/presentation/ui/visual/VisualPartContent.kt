@@ -24,25 +24,47 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 
 /**
- * What a part holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]), a
- * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]).
+ * What [block] holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]), a
+ * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]), typed as written where the pane draws them
+ * ([VisualSourceField], while [editing] names its first line).
  */
 @Composable
-internal fun VisualPartContent(content: SongBlockContent, notation: ChordNotation, actions: VisualSongActions) {
+internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
     when (content) {
         is SongBlockContent.Line -> Unit
         is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onNoteClicked(content) })
         is SongBlockContent.Other -> {
             val drawnContents = LocalVisualDrawnContents.current
             val tune = drawnContents?.tuneOf(content)
+            val lines = remember(block, content) { sourceLinesOf(block, content) }
+            val isTyped = drawnContents != null && editing.source == lines.first
             VisualOtherContent(
                 icon = otherContentIconOf(content.kind),
                 name = tune?.name?.let { textResource(Res.string.visual_content_tune_for, it) } ?: otherContentNameOf(content),
-                line = content.line,
-                breadcrumb = content.kind.name.lowercase(),
                 drawn = drawnContents?.textOf(content),
                 written = drawnContents?.writtenOf(content),
                 backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune),
+                onType = drawnContents?.let {
+                    {
+                        println("Visual item typed as written: ${content.kind.name.lowercase()}")
+                        editing.startSource(lines.first, lines.count())
+                    }
+                },
+                source = if (isTyped) {
+                    {
+                        VisualSourceField(
+                            modifier = Modifier.typedLineBackdrop(isTypedInto = true),
+                            line = lines.first,
+                            written = drawnContents.sourceOf(lines.first until lines.first + editing.sourceLineCount).orEmpty(),
+                            isRightToLeft = drawnContents.isRightToLeft,
+                            drawing = LocalVisualContentDrawing.current,
+                            editing = editing,
+                            onEdited = actions.lines.onSourceEdited,
+                        )
+                    }
+                } else {
+                    null
+                },
             )
         }
     }
@@ -53,18 +75,18 @@ internal fun VisualPartContent(content: SongBlockContent, notation: ChordNotatio
  * picture between two parts), drawn a section's gap below what comes before it and moving with the part.
  */
 @Composable
-internal fun PartLead(block: SongBlock, notation: ChordNotation, actions: VisualSongActions) {
+internal fun PartLead(block: SongBlock, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
     val lead = remember(block) { block.contents.filter { it.lastLine < block.firstLine } }
     if (lead.isNotEmpty()) {
         Column(modifier = Modifier.padding(top = SECTION_GAP)) {
-            lead.forEach { VisualPartContent(content = it, notation = notation, actions = actions) }
+            lead.forEach { VisualPartContent(block = block, content = it, notation = notation, editing = editing, actions = actions) }
         }
     }
 }
 
 /** What follows [block]'s own lines where it is the song's last: the tail of the song, drawn under all the part shows. */
 @Composable
-internal fun PartTail(block: SongBlock, notation: ChordNotation, actions: VisualSongActions) {
+internal fun PartTail(block: SongBlock, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
     val tail = remember(block) { block.contents.filter { it.line > block.lastLine } }
-    tail.forEach { VisualPartContent(content = it, notation = notation, actions = actions) }
+    tail.forEach { VisualPartContent(block = block, content = it, notation = notation, editing = editing, actions = actions) }
 }

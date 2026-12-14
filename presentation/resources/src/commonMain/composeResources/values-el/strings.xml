@@ -935,7 +935,7 @@
         <item quantity="one">ακόμη %1$s γραμμή</item>
         <item quantity="other">ακόμη %1$s γραμμές</item>
     </plurals>
-    <string name="visual_edit_on_text">Επεξεργασία στο Κείμενο</string>
+    <string name="visual_edit_source">Επεξεργασία κειμένου</string>
     <string name="visual_note">Σημείωση</string>
     <string name="visual_note_plain">Απλή</string>
     <string name="visual_note_boxed">Σε πλαίσιο</string>

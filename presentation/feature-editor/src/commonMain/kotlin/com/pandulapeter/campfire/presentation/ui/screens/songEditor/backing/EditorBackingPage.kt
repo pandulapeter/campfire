@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -36,8 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.players.WritingFor
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.fieldLineOf
-import com.pandulapeter.campfire.presentation.ui.visual.LocalEditOnText
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPagePlace
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualContentDrawing
 import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualContentDrawing
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
@@ -49,15 +47,16 @@ import kotlinx.coroutines.flow.first
 
 /**
  * The editor's Visual pane: the Backing screen's Visual page (the styles and the chart, `ui/workbench`), on the
- * field's [text], every edit written into the field as one step of its history ([EditorBackingField]) and handed
+ * field's text, every edit written into the field as one step of its history ([EditorBackingField]) and handed
  * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Nothing
  * is pinned over it: each part's head plays the song from there, and the style sheet and the side panel keep a style
  * as a library style; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
  * through the controller while it is shown, and the backing plays on in the other panes ([FollowFieldAndStopWithEditor]). A line typed into hands the focus
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. An editor opened
- * on the line song details was reading opens the page on the part holding it ([EditorBacking.takeStartPart]). What the song holds that
- * the pane cannot edit offers Edit on Text ([onEditOnText], a line of the field's text, [fieldLineOf] the draft's), its tabs,
- * tunes, and pictures drawn for the reader ([LocalVisualContentDrawing]). What it adds is written for whom the editor writes
+ * on the line song details was reading, or Visual shown in Text's place, opens the page on the part holding the caret
+ * ([EditorBacking.takeStartPart]), and the part at its top is where Text takes the caret in its place
+ * ([EditorBacking.pagePlace]). Its tabs, tunes, and pictures are drawn for the reader ([LocalVisualContentDrawing]) and
+ * typed as written. What it adds is written for whom the editor writes
  * for ([writingFor], the Text pane's too, shown and set at the song's end).
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no style,
@@ -68,12 +67,10 @@ import kotlinx.coroutines.flow.first
 internal fun EditorBackingPage(
     modifier: Modifier = Modifier,
     backing: EditorBacking,
-    text: State<String>,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
     writingFor: WritingFor,
-    onEditOnText: (line: Int) -> Unit,
 ) {
     val styles = backing.styles
     val controller = backing.controller
@@ -82,13 +79,10 @@ internal fun EditorBackingPage(
     // that has not rested yet included; the editor follows the field from then on (FollowFieldAndStopWithEditor).
     remember(backing) { backing.followField() }
     if (isBackingShown) BackingHosts(backing = backing, controller = controller)
-    val editOnText = remember(session, text, onEditOnText) {
-        { line: Int -> onEditOnText(fieldLineOf(draft = session.draft.current.orEmpty(), field = text.value, line = line)) }
-    }
     val preferences by userPreferences.collectAsStateWithLifecycle()
     CompositionLocalProvider(
         LocalTypingEndFocus provides backing.typingEndFocus,
-        LocalEditOnText provides editOnText,
+        LocalVisualPagePlace provides backing.pagePlace,
         LocalVisualContentDrawing provides rememberVisualContentDrawing(backing.field.songRenderer, preferences),
         LocalSongStyleOpener provides backing.takeIf { isBackingShown },
         LocalWritingFor provides writingFor,

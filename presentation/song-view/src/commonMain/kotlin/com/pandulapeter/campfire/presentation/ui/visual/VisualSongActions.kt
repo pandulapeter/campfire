@@ -43,8 +43,9 @@ internal class VisualSongActions(
  * `end` replaced, a line break splitting it, one undo step with the edit before it where both name `merge`) or the line
  * joined to the one above it ([onLineJoined]); a pending line's first words written ([onLinesAdded], answering the index
  * of the last line written, null where none was); a line emptied by typing taken out ([onLineRemoved], answering
- * whether its part is kept); the line typed into's own actions ([typed]); and lines pasted at a place among a part's
- * lines ([onLyricsPasted]).
+ * whether its part is kept); the line typed into's own actions ([typed]); lines pasted at a place among a part's lines
+ * ([onLyricsPasted]); and an item typed as written ([onSourceEdited]: its first line, its lines as typed over, and the
+ * stretch that changed, a run of typing one undo step).
  */
 @Stable
 internal class VisualLineActions(
@@ -58,4 +59,5 @@ internal class VisualLineActions(
     val onLineRemoved: (place: PendingLine, merge: Any?) -> Boolean,
     val typed: VisualTypedLineActions,
     val onLyricsPasted: (place: PendingLine, text: String) -> Unit,
+    val onSourceEdited: (line: Int, previous: String, edit: TypedEdit, run: TypingRun) -> Unit,
 )

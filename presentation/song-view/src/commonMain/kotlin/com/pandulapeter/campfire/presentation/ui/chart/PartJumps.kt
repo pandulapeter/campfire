@@ -92,6 +92,15 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
         }
     }
 
+    /** The part whose top is the last at or above the page's viewport's, null where every part laid out is below it. */
+    fun partAtTop(): PartJump? {
+        val viewportTop = scroll.viewport.top
+        return parts.keys.mapNotNull { target -> topOf(target)?.let { target to it } }
+            .filter { (_, top) -> top <= viewportTop + TOP_TOLERANCE }
+            .maxByOrNull { (_, top) -> top }
+            ?.first
+    }
+
     /** Where the top of the part [target] stands in the window, null where it is not on the page. */
     fun topOf(target: PartJump): Float? = parts[target]?.coordinates?.takeIf { it.isAttached }?.positionInWindow()?.y
 
@@ -174,6 +183,9 @@ internal class PlacedPart {
 }
 
 private const val FLASH_HOLD_MILLIS = 250L
+
+/** How far below the viewport's top a part's top may stand and still be the part at the top, its jump's rounding. */
+private const val TOP_TOLERANCE = 1f
 private const val OPENING_FRAMES = 30
 private const val HOLD_MILLIS = 700L
 private const val NANOS_PER_MILLI = 1_000_000L
