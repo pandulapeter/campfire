@@ -22,10 +22,8 @@ hand-typed table first, a search for the rest).
   `shapeChord` is the shape played above the capo, by which a shape is looked up, picked, and stored. A `{define}` is
   moved down by the capo as a transposition moves one, so a file's shape comes back to where it was written under any
   capo, moved by the reader's transposition alone.
-- The diagram draws the shape where it is played, frets numbered from the nut; the capo is a muted bar across the
-  window's first row where the shape sits right above it, its open strings ringed on the bar (they ring at the capo),
-  bar and string clipped out inside each ring so the card or page shows through; outside the window where it is higher.
-  The keyboard has no capo.
+- The diagram draws the shape where it is played, frets numbered from the nut, the capo a muted bar. The keyboard has
+  no capo.
 
 ### Which shape a chord is drawn with (`selectShape`, tested)
 
@@ -89,9 +87,7 @@ the song starting at its first line; the PDF under its own heading; a `{chord}` 
   what it sounds as where the title names the shape (`Sounds as A, capo 2`), the capo alone in a numbering; every shape
   is drawn above the capo, a pick stored for the shape's chord. Its scales open with the capo. The Chords tab's sheet
   does the same under the tabs' capo.
-- **Both chord sheets' headers play the marked shape** (`ui/phrase`): as it sounds on the player's strings above the
-  capo (`soundingNotes`: strum order, re-entrant strings where the diagram draws them, muted ones left out, a keyboard
-  low to high), each with its course's second string on a twelve-string or a mandolin, string by string and then
-  together, left to ring (`ChordPhrase.kt`), in the instrument's voice. No string is lit while it plays.
+- **Both chord sheets' headers play the marked shape** (`ui/phrase`) as it sounds on the player's strings above the
+  capo, in the instrument's voice. No string is lit while it plays.
 - Both chord sheets end in the scales on the chord's root holding its tones, while Scales and Scale suggestions are on.
   **One hop only**: a chord sheet from a scale sheet offers no scales, a scale sheet from a chord sheet no chords.

@@ -24,20 +24,14 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   detection is wrong after an interrupted transition and leaves an invisible screen swallowing clicks. A finished
   onboarding is the one exception: zoomed away, no scrim.
 - **A tab swap carries the New button, the search pill, and the tools' instrument pill, capo, key, and search over**
-  (`components/tabChrome`): the parts record their drawing while they swap and one `TabChromeOverlay`, after
-  `NavDisplay` in `ScreenDeck`, draws them in z order (no shared transition layout, whose lookahead measures every
-  screen twice), each top level screen gets a `TabChromeScope` of its entry's visibility, and the specs mark the swap
-  (`TabChrome.swap`, snapshot state: none for cards, so they move with their screen).
+  (`components/tabChrome`), drawn by one overlay, never a shared transition layout, whose lookahead measures every
+  screen twice; cards are not marked, so their parts move with their screen.
 - The New button's spot is one part on every tab filling it: New, the Preferences pill, the Metronome's play button, the
   Tuner's reference tone, the Backing's play button; the search pill's is the Tuner's reference pitch and the Backing's
   pill of the click and Preferences too. Both copies draw in the overlay, never by Compose's shared bounds: their own
   rectangles (root coordinates, read while drawing) and the opened copy's `presence` make **one travelling rectangle**,
-  so they never part, a reversed swap included. A screen being opened may not be drawn for its first frames, so until
-  the left copy has drawn as that, the opened one draws the container. Only the left copy draws the container (the
-  opened one reaches the overlay a frame late), its color going from its own to the other's; the icons ride it, clipped,
-  the same one (`TabChromeContent`) never dimming, different ones scaling as they cross (`matchedContentScale`); the
-  tools' search keeps its mark while only its hint and query cross (`tabChromeDiffering`). A part the other tab lacks
-  only fades, on its screen's curves (several scaling in at once pull the eye to as many places). A back gesture moves
+  so they never part, a reversed swap included. The same icon never dims, different ones scale as they cross. A part
+  the other tab lacks only fades, on its screen's curves (several scaling in at once pull the eye to as many places). A back gesture moves
   every part linearly.
 - **A back gesture started mid-transition**: Android runs Google's newer NavDisplay (`androidx-navigation3-android`),
   which follows it. Elsewhere `MidTransitionBackHandler` (composed after `NavDisplay`) takes it and goes back on

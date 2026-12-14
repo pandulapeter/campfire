@@ -31,11 +31,9 @@ How files, texts, links, and pages become an import.
 
 - A pasted, dropped, or shared text goes down the import as a `.txt` (`isNewSongFromText`), marked as a page's
   (`ImportedFile.isPageText`) where it is one text, so its page clutter is cropped on the device before it is converted
-  (`PageCropperImpl`: each model read once on its first need, off the main thread; a marked page falls back on the plain
-  model, its marks left out, where the marked one cannot be read; any failure, unreadable weights included, keeps the
-  whole text). Several shared texts are not cropped. One text is read with the import screen's loading stage up ("Reading
-  the text…", naming no file, with Cancel; `isReportedWhileRead`), since the crop takes seconds on a phone, and kept up
-  at least half a second (`ImportWork.minimumTextLoading`), so that its editor never replaces it mid-slide. One song the library does not hold (a taken name included) opens
+  (any failure, unreadable weights included, keeps the whole text). Several shared texts are not cropped. One text is
+  read with the import screen's loading stage up, since the crop takes seconds on a phone, kept up at least half a
+  second so that its editor never replaces it mid-slide. One song the library does not hold (a taken name included) opens
   the editor on it, unwritten (`EditorSession.openNewSongEditor`), read only mode too when shared, with a snackbar
   saying how the text was read (chords over lyrics, ChordPro, lyrics only, or an ABC tune's or block's notation kept),
   and **Use the whole page** where the crop left lines out; one the library holds is opened; anything else (several ABC
@@ -47,9 +45,8 @@ How files, texts, links, and pages become an import.
   so texts arriving together (an iOS inbox drained at once) open one after another.
 - A paste, and a drop on Android and the desktop, is read with its HTML flavour too, and is that HTML's chord sheet
   where it draws chords the plain text lost (`pastedText`, `:libs:chord-sheet`'s `ChordSheetHtml`), else the text as it
-  is. The web's Paste button reads `clipboard.read()` (`readText()` only where there is no `read()`, never after a
-  refused one, which would ask twice); iOS reads `public.html` or Safari's web archive in a single `items` access, since
-  each access may ask Allow Paste.
+  is. The web never falls back on `readText()` after a refused `read()`, which would ask twice; iOS reads in a single
+  `items` access, since each access may ask Allow Paste.
 - A share's subject (a page title) fills in, selected, the title the text does not declare, and the artist only from
   `<title> Chords by <artist>` (`:libs:chord-sheet`'s `PageTitle.of`): a bare " by " or a dash is never split. A cropped
   page's own title and artist lines, read by the same rule (`SongEntry.pageTitle` / `pageArtist`), come first, field by
@@ -59,10 +56,8 @@ How files, texts, links, and pages become an import.
   import.
 - **A shared link is read once on the device when the switch allows it**: a text that is one page's address
   (`pageAddressIn`: alone, or among at most three short lines of a call to action or a title; never Campfire's own
-  site) is `ImportSource.Page`, read by `LoadPageUseCase` (an offscreen web view, `PageSource`) with the import screen's
-  loading stage up ("Reading the page…", Cancel), then cropped and converted as a pasted page (but with its lines'
-  structure marks, `LoadedPage.Read.marks`, as a Safari page shared on iOS has too), titled by the share's
-  subject, else the page's title; its song's editor takes the loading screen's place. A page that never arrived (no
+  site) is `ImportSource.Page`, read by `LoadPageUseCase` with the import screen's loading stage up, then cropped and
+  converted as a pasted page, titled by the share's subject, else the page's title. A page that never arrived (no
   network, a host not answering, nothing drawn in time) is the failure stage's `PAGE_UNREACHABLE` sentence (check the
   connection); one not read otherwise (a bot check, an empty page), or one the page model finds no song on (asked before
   conversion; a model that cannot run throws, and the page is converted whole), is `PAGE_NOT_READ`'s (open it in the
