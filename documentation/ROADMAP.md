@@ -20,10 +20,11 @@ What's planned for Campfire, grouped by area.
 - **Chord change lines**: a line marking each chord change in the lyrics, as in the screenshot of
   [#27](https://github.com/pandulapeter/campfire/issues/27) (most useful in songs written from the right), behind a
   switch in the Song preferences.
-- **The song editor's Visual pane at parity with Text**: the pane shows and edits whatever the file holds (nothing
-  hidden, a tab, tune, or line it has no drawing for typed in place as written, no Edit in Text) and makes whatever
-  the Shortcuts make (one Add menu, changes as chips, annotations, a chord row's marks, a note's look, pictures,
-  formatting). Find, selections of several lines, and a tab's notes edited on its staff stay Text's.
+- **The song editor's Visual pane at parity with Text**, what is left: a section holding a grid drawing and editing its
+  other contents, a part of one item as its head alone, tabs, tunes, and lines with no drawing typed in place as written
+  (Edit in Text gone, the toggle keeping the place), every line selected with the one-line row and More, Add under a
+  selected line, pictures (Add → Picture, their sheet), annotations and a chord row's marks, changes as
+  chips (Add → Tempo, Time signature, and Key change, colours drawn), a lyric part's timing on its head, and formatting.
   Plan: [visual-pane-parity.md](plans/visual-pane-parity.md)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 
