@@ -14,9 +14,10 @@ Issue: [#26, Page break on time change](https://github.com/pandulapeter/campfire
 
 **Goal:** a later `{tempo}` or `{time}` is a line of the page where it stands, and the song is laid out as if it were a
 comment: no forced page, no forced column, a song that fits the screen read whole. The click, which can no longer take
-the page as the signal, plays the timing most of the screen is played in.
+the page as the signal, plays the timing most of the screen is played in, until the player picks another with the
+metronome icon after a timing line.
 
-**Non-goals:** no stored format changes, no string changes, no new control. The timing line still cuts its section
+**Non-goals:** no stored format changes, nothing new in the dock. The timing line still cuts its section
 (the rest headed by its fold toggle alone, keyed `~n`), so no saved fold moves. One column (`timingIndexAtReadingLine`),
 a song scrolling by itself (`joinedTimings`, `autoScroll`), the backing (each grid in its own timing), the PDF, and the
 Metronome feature switched off all behave as today. A `{time}` inside one grid changing the backing from that line is
@@ -24,8 +25,8 @@ not part of this plan (two grids with the `{time}` between them already play rig
 
 ## Decisions
 
-Recorded so that the run does not reopen them. The first is the owner's (the issue's reply); the others are the plan's
-recommendations, and the second is a product ruling the owner may still overrule before the run.
+Recorded so that the run does not reopen them. The first and the fifth are the owner's (the issue's reply, and
+2026-12-14); the others are the plan's recommendations, which the owner may still overrule before the run.
 
 1. **No page is forced.** The ruling "a later `{tempo}` / `{time}` starts a page of its own … since the page is the
    signal" (`songView/model/CLAUDE.md`, `ui/metronome/CLAUDE.md`) is withdrawn.
@@ -36,7 +37,17 @@ recommendations, and the second is a product ruling the owner may still overrule
 3. **The section cut stays.** Joining a timing line into its section would renumber the `~n` fold keys.
 4. **A timing line is not left alone at a page's or column's end** where a layout of as few pages avoids it: a scoring
    penalty, never a hard rule, since the page count decides first (`LayoutScoring`).
-5. **No marking of the timing the click plays.** The dock's tempo chip and beat row already show what is heard.
+5. **A metronome icon after every timing line sets the click to that line's tempo and time signature.** It neither
+   starts nor stops the click (the dock's chip does). The plan adds:
+   - **The pick holds for the screen it was made on.** In pages it ends once the song settles anywhere else, so a
+     5/4 picked for an intro is not carried to a page with no line to undo it on; in one column it ends when the
+     reading line comes under another change. Decision 2 then decides again.
+   - **The line the click follows is marked**, picked or not: the other timing lines and their icons fade to 60 %
+     (never the primary colour, never the disabled 38 %).
+   - **A song with a later change shows its opening as a timing line above its first line** (the owner's,
+     2026-12-14), so the opening has an icon too: one line in the form of the others, the tempo and the time signature
+     in force, whichever of the two changes later. A change written before the first line already is that line; a
+     song that changes neither shows none.
 
 ## How it works today
 
@@ -151,9 +162,42 @@ change in its middle until step 3; do not land step 1 without step 3.
   of the next bar; `timingIndexOf`, tested); the last bullet drops "no forced page". The one-column bullet stays.
 - Commit: `Play a song's click in the tempo and time signature most of the page is in.`
 
-### 4. Close the roadmap entry
+### 4. The metronome icon after a timing line
 
-In the commit that lands step 3 (or one of its own if step 3 is already committed): remove the "Page break on time
+Steps 1 to 3 stand without this one; it may land later.
+
+- **The opening's line.** Where the sections hold a `RenderSection.Timing` after a line of the song and none before
+  the first line, the model puts one for the header's `{tempo}` and `{time}` in front of the first `Lines` section
+  (`SongLyricsModel`, beside `withoutEmptyTimings`; only when timings are shown). `timingStretchesOf` already reports
+  such a line at section 0. Check what a section inserted there does to the fold keys (they are keyed by label and
+  occurrence, so nothing should move; `RenderSectionsTest` has the cases to extend), to `shownSectionBlocks` and
+  `joinedTimingsOf` (which map sections to blocks), and to `SongTimingEffect`'s `stretches`, whose index 0 is then the
+  opening: the click must still read "no change" as the opening's own tempo with its setlist or library override, so
+  either keep the opening out of `stretches` or map it to `null` in `onStretchChanged`.
+- **The icon.** `SV/SongTimingLine.kt` becomes a row: the text, then an icon button. Grep for the app's existing small
+  icon button and for how the metronome icon is drawn (`ic_metronome_body`, `ic_metronome_pendulum`) before making
+  anything; the button's padding inside the line follows `presentation/CLAUDE.md`. Its height must not make the line
+  taller than the touch target needs, and `SectionMeasurements`' `flatPastWidestOf` probe for timing lines must still
+  hold (the probe's test says). The line takes `isFollowed: Boolean` (the rest at 60 %) and `onPick: () -> Unit`,
+  threaded from `SongSectionItem` the way a section's play button reaches the page (grep its callback up to
+  `SongPages`). No icon in the PDF, in the editor's Visual pane, or in the import preview: `onPick` is nullable and
+  null draws the line as today.
+- **The pick.** In `SD/SongPageTimings.kt`, a `pickedIndex` state beside the effect: `onPick(index)` sets it and tells
+  `onStretchChanged` at once; the `snapshotFlow` clears it when the headed offset settles on another value (pages) or
+  the automatic index changes (one column), then reports the automatic one. `isFollowed` is the index
+  `onStretchChanged` was last told.
+- **String:** one content description for the button ("Play the click at this tempo" in the wording of its
+  neighbours), in every language (`code-style` skill).
+- Tests: the pick's reducer as a pure function (set, cleared by a step, kept by the same offset reported again,
+  cleared by the reading line's change) in `commonTest`; the opening's line in `RenderSectionsTest`; one UI test beside
+  step 3's: tapping the later line's icon changes the dock's tempo chip, stepping away and back restores it.
+- Docs: `ui/metronome/CLAUDE.md` (decision 5 as three sentences under the bullet from step 3) and `SV/model/CLAUDE.md`
+  (the opening's line).
+- Commit: `Add a metronome button to each tempo and time change of a song to play the click as written there.`
+
+### 5. Close the roadmap entry
+
+In the last commit of the run (or one of its own): remove the "Page break on time
 change" line from `documentation/ROADMAP.md`, `git rm` this plan, and check nothing else links to it.
 
 ## Verifying
