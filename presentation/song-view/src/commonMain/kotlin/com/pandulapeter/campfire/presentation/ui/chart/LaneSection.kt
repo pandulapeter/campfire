@@ -95,17 +95,14 @@ internal fun LaneSection(
             isLit = isLit,
             isReorderable = isReorderable,
             isHidden = section.isHidden,
-            notes = if (section.isHidden) {
-                hiddenNotesOf(
-                    playedUnder = if (isBackingShown) {
-                        songParts?.let { parts -> sungOver.map { sungPartTitleOf(parts, it) to parts.blockOf(it)?.let(PartJump::Lyrics) } }.orEmpty()
-                    } else {
-                        null
-                    },
-                )
-            } else {
-                emptyList()
-            },
+            notes = sectionNotesOf(
+                isHidden = section.isHidden,
+                playedUnder = if (isBackingShown) {
+                    songParts?.let { parts -> sungOver.map { sungPartTitleOf(parts, it) to parts.blockOf(it)?.let(PartJump::Lyrics) } }.orEmpty()
+                } else {
+                    null
+                },
+            ),
             progress = progress,
             // A hidden grid nothing is played over is heard nowhere, so it has nothing to play.
             place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown && !(section.isHidden && isUnsung) },
@@ -124,16 +121,17 @@ internal fun LaneSection(
 }
 
 /**
- * What a hidden grid's head says: that the song does not show it, and the parts played over it by their titles
- * ([playedUnder]), each a link to the part where it is found, or that there are none yet; neither where the backing is
- * not shown ([playedUnder] null).
+ * What a grid's head says of the parts played over it ([playedUnder], by their titles, each a link to the part where it
+ * is found), shown or hidden alike, so that which parts a grid plays under is read off either; neither where the
+ * backing is not shown ([playedUnder] null). A hidden one ([isHidden]) says first that the song does not show it, and
+ * that no part is played over it yet where none is, since it is then heard nowhere; a shown one plays at its own place.
  */
 @Composable
-private fun hiddenNotesOf(playedUnder: List<Pair<String, PartJump?>>?) = listOfNotNull(
-    HeadNote(stringResource(Res.string.backing_hidden_note)),
+private fun sectionNotesOf(isHidden: Boolean, playedUnder: List<Pair<String, PartJump?>>?) = listOfNotNull(
+    HeadNote(stringResource(Res.string.backing_hidden_note)).takeIf { isHidden },
     when {
         playedUnder == null -> null
-        playedUnder.isEmpty() -> HeadNote(stringResource(Res.string.backing_hidden_unsung))
+        playedUnder.isEmpty() -> HeadNote(stringResource(Res.string.backing_hidden_unsung)).takeIf { isHidden }
         else -> headNoteOf(
             text = textResource(Res.string.backing_played_under, playedUnder.map { it.first }.joinIsolated(", ")),
             named = playedUnder.mapNotNull { (name, target) -> target?.let { name to it } },
