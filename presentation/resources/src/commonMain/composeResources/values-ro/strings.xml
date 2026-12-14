@@ -594,6 +594,11 @@
     <string name="settings_update_check">Verificare actualizări</string>
     <string name="settings_update_check_description">Întreabă o dată pe zi campfire-songbook.com dacă a apărut o versiune mai nouă, trimițând doar platforma și versiunea</string>
     <string name="settings_update_check_description_android">Întreabă zilnic campfire-songbook.com dacă există o versiune mai nouă, trimițând doar platforma și versiunea; Google Play își oferă în continuare propriile actualizări</string>
+    <string name="settings_check_for_updates">Caută actualizări</string>
+    <string name="settings_check_for_updates_daily">Campfire verifică și singur o dată pe zi</string>
+    <string name="settings_check_for_updates_checking">Se verifică…</string>
+    <string name="settings_check_for_updates_latest">Ai cea mai nouă versiune</string>
+    <string name="settings_check_for_updates_unanswered">campfire-songbook.com nu a răspuns, încearcă din nou mai târziu</string>
     <string name="settings_attachments_description">Atașează fișiere la cântece, de exemplu un PDF cu partitura sau o înregistrare, și le deschide din cântec</string>
     <string name="settings_group_song_page">Citire</string>
     <string name="preferences_page_song">Cântec</string>

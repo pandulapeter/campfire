@@ -591,6 +591,11 @@
     <string name="settings_update_check">Kontrola aktualizácií</string>
     <string name="settings_update_check_description">Raz denne sa opýta campfire-songbook.com, či vyšla novšia verzia, a pošle pritom iba platformu a verziu</string>
     <string name="settings_update_check_description_android">Denne sa opýta campfire-songbook.com na novšiu verziu a pošle pritom iba platformu a verziu; Google Play naďalej ponúka vlastné aktualizácie</string>
+    <string name="settings_check_for_updates">Skontrolovať aktualizácie</string>
+    <string name="settings_check_for_updates_daily">Campfire to aj sám kontroluje raz denne</string>
+    <string name="settings_check_for_updates_checking">Kontroluje sa…</string>
+    <string name="settings_check_for_updates_latest">Máte najnovšiu verziu</string>
+    <string name="settings_check_for_updates_unanswered">campfire-songbook.com neodpovedal, skúste to neskôr</string>
     <string name="settings_attachments_description">Prikladá k piesňam súbory, napríklad PDF s notami alebo nahrávku, a otvára ich priamo z piesne</string>
     <string name="settings_group_song_page">Čítanie</string>
     <string name="preferences_page_song">Pieseň</string>

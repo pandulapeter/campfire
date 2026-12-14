@@ -110,6 +110,10 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
   a second copy would have its own library.
 - "Share Campfire" sends the website's address, never a listing, only where the platform shares (elsewhere it would
   repeat the download row). Never rewarded (Apple 3.2.2, Play's incentivized installs).
+- **Check for updates** (`UpdateCheckListItem`, after the version row; `ui/update`) only where the check can send and
+  its switch is on. It sends the day's request at once, never a second one on a day that had an answer (the owner's
+  ruling: the check stays one request per installation and day), saying that answer instead; a newer version known is
+  named, Later or not, and the row opens the build's store page.
 - Every About row has a description and a leading icon, none a trailing mark.
 - The log row (Help, last) is named for what it does here (email, share, or save) and opens the confirmation that
   carries the privacy warning.

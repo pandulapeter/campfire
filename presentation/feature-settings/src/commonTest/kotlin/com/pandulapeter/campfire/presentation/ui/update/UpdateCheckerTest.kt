@@ -22,7 +22,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -80,6 +82,35 @@ class UpdateCheckerTest {
         runCurrent()
 
         assertEquals(1, requestCount)
+    }
+
+    @Test
+    fun `Check now waits for the request in flight rather than sending a second one`() = runTest {
+        val checker = backgroundScope.checker()
+        checker.check()
+        runCurrent()
+        checker.checkNow()
+        runCurrent()
+
+        assertEquals(1, requestCount)
+        assertTrue(checker.isCheckingNow.value)
+        answer.complete(UpdateCheckOutcome.Answered("5.8.2"))
+        runCurrent()
+        assertFalse(checker.isCheckingNow.value)
+    }
+
+    @Test
+    fun `a request with no answer is remembered until one is answered`() = runTest {
+        val checker = backgroundScope.checker()
+        checker.checkNow()
+        answer.complete(UpdateCheckOutcome.Unanswered)
+        runCurrent()
+        assertTrue(checker.wasUnanswered.value)
+
+        answer = CompletableDeferred(UpdateCheckOutcome.Answered("5.8.2"))
+        checker.checkNow()
+        runCurrent()
+        assertFalse(checker.wasUnanswered.value)
     }
 
     @Test

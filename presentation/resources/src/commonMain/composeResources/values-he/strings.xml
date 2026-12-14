@@ -593,6 +593,11 @@
     <string name="settings_update_check">בדיקת עדכונים</string>
     <string name="settings_update_check_description">בדיקה פעם ביום מול campfire-songbook.com אם יצאה גרסה חדשה יותר, בשליחת הפלטפורמה והגרסה בלבד</string>
     <string name="settings_update_check_description_android">בדיקה יומית מול campfire-songbook.com אם יש גרסה חדשה יותר, בשליחת הפלטפורמה והגרסה בלבד; Google Play ממשיך להציע את העדכונים שלו</string>
+    <string name="settings_check_for_updates">בדיקת עדכונים</string>
+    <string name="settings_check_for_updates_daily">Campfire גם בודק בעצמו פעם ביום</string>
+    <string name="settings_check_for_updates_checking">בודק…</string>
+    <string name="settings_check_for_updates_latest">מותקנת הגרסה העדכנית ביותר</string>
+    <string name="settings_check_for_updates_unanswered">campfire-songbook.com לא ענה, נסו שוב מאוחר יותר</string>
     <string name="settings_attachments_description">צירוף קבצים לשירים, כמו PDF של התווים או הקלטה, ופתיחתם מתוך השיר</string>
     <string name="settings_group_song_page">קריאה</string>
     <string name="preferences_page_song">שיר</string>

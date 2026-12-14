@@ -594,6 +594,11 @@
     <string name="settings_update_check">Перевірка оновлень</string>
     <string name="settings_update_check_description">Раз на день питати campfire-songbook.com, чи вийшла новіша версія, надсилаючи лише платформу й версію</string>
     <string name="settings_update_check_description_android">Щодня питати campfire-songbook.com про новішу версію, надсилаючи лише платформу й версію; Google Play і далі пропонує власні оновлення</string>
+    <string name="settings_check_for_updates">Перевірити оновлення</string>
+    <string name="settings_check_for_updates_daily">Campfire також сам перевіряє раз на день</string>
+    <string name="settings_check_for_updates_checking">Перевірка…</string>
+    <string name="settings_check_for_updates_latest">У вас найновіша версія</string>
+    <string name="settings_check_for_updates_unanswered">campfire-songbook.com не відповів, спробуйте пізніше</string>
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
     <string name="settings_group_song_page">Читання</string>
     <string name="preferences_page_song">Пісня</string>

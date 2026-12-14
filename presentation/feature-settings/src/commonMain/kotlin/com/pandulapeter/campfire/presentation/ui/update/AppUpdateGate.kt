@@ -112,7 +112,7 @@ fun AppUpdateGate(
         if (isRequiredScreenVisible) controller.startRequiredUpdateOnce()
     }
     Box(modifier = modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalIsCoveredByRequiredUpdate provides isRequiredScreenVisible) {
+        CompositionLocalProvider(LocalIsCoveredByRequiredUpdate provides isRequiredScreenVisible, LocalUpdateChecker provides updateChecker) {
             content()
         }
         AnimatedVisibility(
