@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.appBarTitleTo
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_GAP
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
@@ -203,7 +204,7 @@ private fun SongTitleBlock(
             ) { title ->
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = nameStyle(title, MaterialTheme.typography.titleMedium),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -241,7 +242,7 @@ private fun SongTitleBlock(
             ) { artist ->
                 Text(
                     text = artist,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = nameStyle(artist, MaterialTheme.typography.bodySmall),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

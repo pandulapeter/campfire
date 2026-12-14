@@ -14,11 +14,13 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -48,6 +50,17 @@ internal class NameDirectionTest {
         assertTrue(left < right / 2, "The ink is $left tall at the left and $right at the right.")
     }
 
+    @Test
+    fun `an English title too long for a song’s bar is cut at its right in Hebrew`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.HEBREW),
+        libraryFiles = mapOf("songs/hum.cho" to "{title: $LONG_TITLE}\n{artist: Campfire Tests}\nHum".encodeToByteArray()),
+    ) {
+        tap(hasText(LONG_TITLE) and hasClickAction())
+        waitForIdle()
+        val (left, right) = inkAtSidesOf(LONG_TITLE)
+        assertTrue(right < left / 2, "The ink is $left tall at the left and $right at the right.")
+    }
+
     /** How many rows have ink in the two outermost columns of the title at either side. */
     private fun AppTestScope.inkAtSidesOf(title: String): Pair<Int, Int> {
         val pixels = onNode(hasText(title), useUnmergedTree = true).captureToImage().toPixelMap()
@@ -59,5 +72,9 @@ internal class NameDirectionTest {
     private fun PixelMap.inkInColumn(x: Int): List<Int> {
         val background = this[0, 0].luminance()
         return (0 until height).filter { y -> abs(this[x, y].luminance() - background) > 0.2f }
+    }
+
+    private companion object {
+        val LONG_TITLE = "H".repeat(40)
     }
 }

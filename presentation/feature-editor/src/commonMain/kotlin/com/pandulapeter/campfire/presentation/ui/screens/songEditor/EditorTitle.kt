@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.APP_BAR_TITLE
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarTitleChevron
 import com.pandulapeter.campfire.presentation.ui.components.appBar.appBarTitleTouchTarget
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.rememberSettledCoverArtUrl
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_GAP
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.APP_BAR_COVER_SIZE
@@ -82,7 +83,7 @@ internal fun EditorTitle(
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = nameStyle(title, MaterialTheme.typography.titleMedium),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
