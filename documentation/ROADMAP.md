@@ -19,6 +19,7 @@ What's planned for Campfire, grouped by area.
   Plan: [tab-selectors-as-conditions.md](plans/tab-selectors-as-conditions.md)
 - Update the screenshots
 - Address the points raised [here](https://github.com/pandulapeter/campfire/issues/27)
+- Setlists should be fully collapsible folders
 - **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
   reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
   and lyrics, directives, comments, tabs, and pictures).
