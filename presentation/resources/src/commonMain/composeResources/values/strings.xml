@@ -519,6 +519,8 @@
     <string name="settings_chords">Chords</string>
     <string name="settings_show_chords">Show chords</string>
     <string name="settings_chords_description">Along with the key, the transposition, and the capo. Off, songs show their lyrics only.</string>
+    <string name="settings_chord_change_lines">Chord change lines</string>
+    <string name="settings_chord_change_lines_description">A thin line from each chord down through the words, marking where it changes. Most helpful in songs written from right to left.</string>
     <string name="settings_chord_diagrams">Chord diagrams</string>
     <string name="settings_chord_diagrams_description">Show how every chord of a song is played, with the song and in its PDF.</string>
     <string name="settings_chord_degrees">Chord degrees</string>

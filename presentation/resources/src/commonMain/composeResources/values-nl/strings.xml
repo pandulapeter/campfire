@@ -519,6 +519,8 @@
     <string name="settings_chords">Akkoorden</string>
     <string name="settings_show_chords">Akkoorden tonen</string>
     <string name="settings_chords_description">Samen met de toonsoort, de transpositie en de capo. Uit tonen nummers alleen hun songtekst.</string>
+    <string name="settings_chord_change_lines">Lijnen bij akkoordwissels</string>
+    <string name="settings_chord_change_lines_description">Een dunne lijn van elk akkoord omlaag door de tekst, waar het akkoord wisselt. Het nuttigst bij nummers die van rechts naar links worden geschreven.</string>
     <string name="settings_chord_diagrams">Akkoorddiagrammen</string>
     <string name="settings_chord_diagrams_description">Laat zien hoe elk akkoord van een nummer wordt gespeeld, bij het nummer en in de PDF ervan.</string>
     <string name="settings_chord_degrees">Akkoordtrappen</string>

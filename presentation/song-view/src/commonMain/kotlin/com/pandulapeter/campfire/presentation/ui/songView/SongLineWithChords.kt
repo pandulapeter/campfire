@@ -88,6 +88,7 @@ internal fun SongLineWithChords(
         line.chords.mapNotNull { it.color }.distinct().associateWith { writtenColorOn(background, it) }
     }
     val change = LocalSongChange.current
+    val showsChangeLines = LocalChordChangeLines.current
     val chordLayouts = remember(line, textMeasurements) { line.chords.map(textMeasurements::chordLayout) }
     val paragraphDirection = if (lyricsStyle.textDirection == TextDirection.Rtl) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
     val paddedLine = remember(line, textMeasurements, density, paragraphDirection) {
@@ -130,6 +131,8 @@ internal fun SongLineWithChords(
                 colorOf = { chord -> if (chord.isAnnotation) annotationColor else chord.color?.let(writtenChordColors::get) ?: chordColor },
                 lightOf = { index, topLeft, size -> drawChordLight(litColor, topLeft, size, (light?.alphaOf(index) ?: 0f) * chordAlpha) },
                 alpha = chordAlpha,
+                // The words sit at the bottom of the line with their leading under them, so a change line ends where they do.
+                changeLinesBottomInset = if (showsChangeLines) (textMeasurements.lyricsLineHeight - textMeasurements.lyricsTextHeight).coerceAtLeast(0).toFloat() else null,
             )
             if (placement != null) placement.chordBounds = chordBounds
         }
@@ -172,7 +175,9 @@ internal fun SongLineWithChords(
  * each landed. The clip only cuts what reaches past the end edge: a chord or an annotation wider than the line, which is
  * clipped rather than wrapped, since a second line of it would land on the lyrics under it. A lifted chord keeps its room
  * and its bounds, so nothing moves under the finger and the drop is read against the line as it stood; only its drawing
- * is left out, the dragged copy standing for it.
+ * is left out, the dragged copy standing for it. With [changeLinesBottomInset] each chord played over words also marks its
+ * change with a line from under its name down through the words ([drawChordChangeLine]), at the character it changes on
+ * rather than where its name was pushed to, ending that far above the line's bottom.
  */
 private fun DrawScope.drawChords(
     layout: TextLayoutResult,
@@ -182,6 +187,7 @@ private fun DrawScope.drawChords(
     colorOf: (ChordProLine.Lyrics.Chord) -> Color,
     lightOf: DrawScope.(index: Int, topLeft: Offset, size: IntSize) -> Unit,
     alpha: Float,
+    changeLinesBottomInset: Float?,
 ): List<Rect> {
     val textLength = layout.layoutInput.text.length
     val gap = CHORD_GAP.toPx()
@@ -205,8 +211,9 @@ private fun DrawScope.drawChords(
             }
             val chordWidth = chordLayout.size.width
             val isRunRightToLeft = if (offset < textLength) layout.getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isRightToLeft
+            val anchor = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft)
             val x = chordLeft(
-                anchor = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft),
+                anchor = anchor,
                 chordWidth = chordWidth.toFloat(),
                 rowWidth = size.width,
                 previousChordEdge = previousChordEdge,
@@ -217,6 +224,15 @@ private fun DrawScope.drawChords(
             if (index != liftedChord) {
                 lightOf(index, topLeft, chordLayout.size)
                 drawText(textLayoutResult = chordLayout, color = colorOf(chord), topLeft = topLeft, alpha = alpha)
+                if (changeLinesBottomInset != null && hasChordChangeLine(paddedLine, chord)) {
+                    drawChordChangeLine(
+                        x = anchor,
+                        top = topLeft.y + chordLayout.size.height,
+                        bottom = layout.getLineBottom(lineIndex) - changeLinesBottomInset,
+                        color = colorOf(chord),
+                        alpha = alpha,
+                    )
+                }
             }
             previousChordEdge = if (isRightToLeft) x - gap else x + chordWidth + gap
             chordBounds.add(Rect(topLeft, chordLayout.size.toSize()))

@@ -13,9 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## In progress 
 - Update the screenshots
-- **Chord change lines**: a line marking each chord change in the lyrics, as in the screenshot of
-  [#27](https://github.com/pandulapeter/campfire/issues/27) (most useful in songs written from the right), behind a
-  switch in the Song preferences.
 - **The song editor's Visual pane at parity with Text**, what is left: a section holding a grid drawing and editing its
   other contents, a part of one item as its head alone, tabs, tunes, and lines with no drawing typed in place as written
   (Edit in Text gone, the toggle keeping the place), every line selected with the one-line row and More, Add under a

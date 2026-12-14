@@ -152,6 +152,8 @@ data class UserPreferences(
      * one is shown whole and offers no fold, the folds saved per song kept for when it is back on.
      */
     val areFoldButtonsShown: Boolean = true,
+    /** Whether song details marks each chord's change with a line through its words. Only while [areChordsEnabled]. */
+    val areChordChangeLinesShown: Boolean = false,
     val language: AppLanguage,
     val chordSpelling: ChordSpelling, // How the chords of a song are written when it is displayed.
     /**

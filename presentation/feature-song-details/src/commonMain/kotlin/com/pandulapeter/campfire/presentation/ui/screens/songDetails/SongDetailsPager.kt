@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollControls
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.stepOnTap
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
@@ -101,33 +103,36 @@ internal fun SongDetailsPager(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val pagePadding = pageContentPadding.only(start = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING_UNDER_APP_BAR)
-    SongPages(
-        songTextStore = songTextStore,
-        lyricsModels = lyricsModels,
-        overrides = overrides,
-        preferencesController = preferencesController,
-        fontScaleController = fontScaleController,
-        songRenderer = songRenderer,
-        dialogHost = dialogHost,
-        destination = destination,
-        importPreview = importPreview,
-        pageKey = pageKey,
-        songs = songs,
-        pagerState = pagerState,
-        pageScrollStates = steps.pageScrollStates,
-        dock = dock,
-        songTimings = songTimings,
-        isReadOnly = isReadOnly,
-        chordSpelling = chordSpelling,
-        shouldShowChords = shouldShowChords,
-        isMetronomeEnabled = isMetronomeEnabled,
-        canPage = canPage,
-        settledWidth = settledWidth,
-        pageContentPadding = pagePadding,
-        chordDiagrams = chordDiagrams,
-        isViewportSettled = isViewportSettled,
-        onCurrentPage = steps::onCurrentPage,
-    )
+    val userPreferences = preferencesController.userPreferences.collectAsStateWithLifecycle().value
+    CompositionLocalProvider(LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true)) {
+        SongPages(
+            songTextStore = songTextStore,
+            lyricsModels = lyricsModels,
+            overrides = overrides,
+            preferencesController = preferencesController,
+            fontScaleController = fontScaleController,
+            songRenderer = songRenderer,
+            dialogHost = dialogHost,
+            destination = destination,
+            importPreview = importPreview,
+            pageKey = pageKey,
+            songs = songs,
+            pagerState = pagerState,
+            pageScrollStates = steps.pageScrollStates,
+            dock = dock,
+            songTimings = songTimings,
+            isReadOnly = isReadOnly,
+            chordSpelling = chordSpelling,
+            shouldShowChords = shouldShowChords,
+            isMetronomeEnabled = isMetronomeEnabled,
+            canPage = canPage,
+            settledWidth = settledWidth,
+            pageContentPadding = pagePadding,
+            chordDiagrams = chordDiagrams,
+            isViewportSettled = isViewportSettled,
+            onCurrentPage = steps::onCurrentPage,
+        )
+    }
     val controlsPadding = stepControlsPadding(pagePadding, layoutDirection)
     val coroutineScope = rememberCoroutineScope()
     val backing = dock.backing
@@ -135,7 +140,7 @@ internal fun SongDetailsPager(
     val hasBackingButton = dock.rows.isBackingButtonFloating && backing != null && backingFileName != null
     StepControls(
         isNudging = steps.isContinuous,
-        isRow = !steps.isContinuous && preferencesController.userPreferences.collectAsStateWithLifecycle().value?.pageTurn == PageTurn.COLUMN,
+        isRow = !steps.isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
         stepper = steps.current.stepper,
         isSongScrollable = steps.isSongScrollable,
         canStepBackInSong = steps.canStepBackInSong,

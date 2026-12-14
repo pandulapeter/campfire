@@ -519,6 +519,8 @@
     <string name="settings_chords">Akkordok</string>
     <string name="settings_show_chords">Akkordok mutatása</string>
     <string name="settings_chords_description">A hangnemmel, a transzponálással és a capóval együtt. Kikapcsolva a dalokból csak a szöveg látszik.</string>
+    <string name="settings_chord_change_lines">Akkordváltás vonalai</string>
+    <string name="settings_chord_change_lines_description">Vékony vonal minden akkordtól le a szövegen át, ahol az akkord vált. Jobbról balra írt dalokban segít a legtöbbet.</string>
     <string name="settings_chord_diagrams">Akkordábrák</string>
     <string name="settings_chord_diagrams_description">Megmutatja, hogyan kell lefogni a dal minden akkordját, a dalnál és a PDF-ben.</string>
     <string name="settings_chord_degrees">Akkordfokok</string>

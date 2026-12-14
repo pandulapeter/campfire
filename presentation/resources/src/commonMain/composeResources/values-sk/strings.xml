@@ -558,6 +558,8 @@
     <string name="settings_chords">Akordy</string>
     <string name="settings_show_chords">Zobrazovať akordy</string>
     <string name="settings_chords_description">Spolu s tóninou, transpozíciou a kapodastrom. Keď je vypnuté, piesne ukazujú len text.</string>
+    <string name="settings_chord_change_lines">Čiary pri zmene akordu</string>
+    <string name="settings_chord_change_lines_description">Tenká čiara od každého akordu nadol cez text, kde sa akord mení. Najviac pomôže v piesňach písaných sprava doľava.</string>
     <string name="settings_chord_diagrams">Diagramy akordov</string>
     <string name="settings_chord_diagrams_description">Ukazuje, ako sa hrá každý akord piesne, spolu s piesňou aj v jej PDF.</string>
     <string name="settings_chord_degrees">Stupne akordov</string>

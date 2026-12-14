@@ -21,6 +21,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome
+import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines
+import com.pandulapeter.campfire.presentation.resources.settings_chord_change_lines_description
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams
 import com.pandulapeter.campfire.presentation.resources.settings_chord_diagrams_description
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords
@@ -64,8 +66,8 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * The Preferences' Song page, the same in Settings and in the song details screen's sheet, which opens on it: first a
  * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
- * they are picked, or the lead-in before one column scrolls while that is, and how far apart its lines are; then whether a reader sees the chords at all
- * (how they are drawn and written is the Chords page's), how the song's sections are named and whether they fold; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
+ * they are picked, or the lead-in before one column scrolls while that is, and how far apart its lines are; then whether a reader sees the chords at all, and a
+ * line at each of their changes (how they are drawn and written is the Chords page's), how the song's sections are named and whether they fold; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
  * beside the song holds ([DockSection]).
  * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
  * is set to is still what the songs will open with once that is back; a row whose Feature is off is hidden instead.
@@ -88,8 +90,8 @@ fun SongPreferencesPage(
 }
 
 /**
- * How a song is laid out and turned, how far apart its lines are, whether its chords are shown, how its sections are
- * named, and whether they can be folded.
+ * How a song is laid out and turned, how far apart its lines are, whether its chords are shown and their changes marked,
+ * how its sections are named, and whether they can be folded.
  */
 @Composable
 private fun SongPageSection(
@@ -153,6 +155,13 @@ private fun SongPageSection(
         description = stringResource(Res.string.settings_chords_description),
         isChecked = areChordsEnabled,
         onCheckedChange = preferencesController::setChordsEnabled,
+    )
+    SwitchListItem(
+        title = stringResource(Res.string.settings_chord_change_lines),
+        description = stringResource(Res.string.settings_chord_change_lines_description),
+        isChecked = userPreferences?.areChordChangeLinesShown == true,
+        isEnabled = areChordsEnabled,
+        onCheckedChange = preferencesController::setChordChangeLinesShown,
     )
     SwitchListItem(
         title = stringResource(Res.string.settings_number_sections),
