@@ -9,11 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +34,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
  * What a part's head plays and with what, as song details' headings show it ([GridBackingControls]): song details' play
  * button and the chip naming the style the part plays, which opens the song's styles for it. A hidden grid has the
  * play button alone ([isHidden]): it plays no style at a place of its own, the parts played over it naming theirs. A
- * part that plays nothing ([place] null) and can be given backing has Add backing in their place ([backingOffer],
- * [AddBackingMenu], read with its [title]), which turns into them as the backing it writes lands.
+ * lyric part has the bars chip before them ([BarsMenu], read with its [title]): the bars it is played over
+ * ([playedOver]), else Add backing where it plays nothing and can be given backing ([backingOffer]). The chip stays as
+ * the backing it writes lands, only its words changing to the bars' name, and the play and style chips travel in after
+ * it, so that which bars play under the part and which style plays them never take each other's place.
  * Level with the pencil on the head's top line ([isOnOwnLine] false), or on a line of its own under the pill, starting
  * at the pill's edge, where the window is too narrow to keep the name whole beside them ([isSectionHeadNarrow]).
  */
@@ -45,30 +48,30 @@ internal fun SectionHeadControls(
     isHidden: Boolean,
     isOnOwnLine: Boolean,
     title: String,
+    playedOver: PlayedOverBars?,
     backingOffer: BackingOffer?,
 ) {
     val backing = LocalGridBacking.current
     val style = MaterialTheme.typography.titleSmall
-    AnimatedContent(
-        modifier = modifier.heightIn(min = if (isOnOwnLine) 0.dp else SECTION_HEAD_HEIGHT),
-        targetState = place,
-        contentKey = { it == null },
-        contentAlignment = Alignment.CenterStart,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-    ) { shown ->
-        Box(
-            // The song details' controls keep a gap before them, the play button and Add backing alone none.
-            modifier = Modifier
-                .offset(x = controlsOffsetOf(isOnOwnLine, lead = if (isHidden || shown == null) 0.dp else CONTROLS_GAP))
-                .heightIn(min = if (isOnOwnLine) 0.dp else SECTION_HEAD_HEIGHT),
-            contentAlignment = Alignment.CenterStart,
+    val hasBarsChip = playedOver != null || place == null && backingOffer != null
+    Row(
+        // The song details' controls keep a gap before them, the play button and the bars chip alone none.
+        modifier = modifier
+            .offset(x = controlsOffsetOf(isOnOwnLine, lead = if (isHidden || hasBarsChip) 0.dp else CONTROLS_GAP))
+            .heightIn(min = if (isOnOwnLine) 0.dp else SECTION_HEAD_HEIGHT),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AnimatedVisibility(
+            visible = hasBarsChip,
+            enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
+            exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
         ) {
-            when {
-                shown == null -> backingOffer?.let { AddBackingMenu(offer = it, title = title, style = style) }
-                backing == null -> Unit
-                isHidden -> BackingPlayChip(backing = backing, place = shown, style = style)
-                else -> GridBackingControls(place = shown, style = style)
-            }
+            BarsMenu(playedOver = playedOver, offer = backingOffer.takeIf { place == null }, title = title, style = style)
+        }
+        when {
+            backing == null -> Unit
+            isHidden -> place?.let { BackingPlayChip(backing = backing, place = it, style = style) }
+            else -> GridBackingControls(place = place, style = style)
         }
     }
 }

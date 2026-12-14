@@ -880,7 +880,8 @@
     <string name="backing_bars_style">Style de ses mesures</string>
     <string name="backing_add">Ajouter un accompagnement</string>
     <string name="backing_add_to">Ajouter un accompagnement à %1$s</string>
-    <string name="backing_play_over">Jouer sur les mesures de %1$s</string>
+    <string name="backing_offer_matching">Mesures avec les accords de cette partie</string>
+    <string name="backing_offer_similar">Mesures aux accords proches</string>
     <string name="backing_new_bars">Nouvelles mesures avec les accords de cette partie</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s accord diffère</item>

@@ -41,7 +41,7 @@ Found in the code and in the renders; the numbers are the steps that fix them.
   (5 to 9).
 - **Rough edges in what is there** (2): a part of one item is named twice ("Tab" over a row saying "Tab", "Sheet
   music" twice, "Chorus (repeated)" over "Chorus", "Text block" over "Other lines"); "Other lines" says nothing of
-  what the lines are; a lyric part shows "Add backing" and "No backing" at once; a chord row's bar lines are drawn
+  what the lines are; a chord row's bar lines are drawn
   italic, so `|` reads as a slash and `|: Am G :|` as "/: Am G :/"; a tab's style chip says "No style" where a grid's
   says "Automatic"; with the Backing tracks off a tab keeps its play button.
 
@@ -188,7 +188,7 @@ strings in every language, and its breadcrumbs (`Visual … added`, never words 
    `#` lines too. Tested in `:libs:chordpro`: every body line of a song belongs to exactly one block's lead, contents,
    or tail, over the demo library and the parser's fixtures; a part moved, duplicated, or removed takes its lead.
 2. **Heads that say a thing once.** A part that is one item (a tab, a tune, a picture, a text block, a recall) is its
-   head alone, the item under it, no second row; "No backing" leaves a head that says Add backing; a chord row's marks
+   head alone, the item under it, no second row; a chord row's marks
    are drawn upright; a tab playing the song's style says what a grid says; a tab's play follows the Backing tracks.
 3. **Typed as written.** `VisualSourceField` (rule 2) for tabs, tunes, text blocks, and lines with no drawing; Edit in
    Text removed; the toggle keeps the place. UI tests: a fret typed into a tab on Visual is in the file and on the

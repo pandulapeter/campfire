@@ -918,7 +918,8 @@
     <string name="backing_bars_style">Štýl jej taktov</string>
     <string name="backing_add">Pridať sprievod</string>
     <string name="backing_add_to">Pridať sprievod: %1$s</string>
-    <string name="backing_play_over">Hrať na takty časti %1$s</string>
+    <string name="backing_offer_matching">Takty s akordmi tejto časti</string>
+    <string name="backing_offer_similar">Takty s podobnými akordmi</string>
     <string name="backing_new_bars">Nové takty z akordov tejto časti</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Líši sa %1$s akord</item>

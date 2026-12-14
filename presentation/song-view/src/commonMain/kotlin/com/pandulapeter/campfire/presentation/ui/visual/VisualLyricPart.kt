@@ -39,7 +39,6 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
-import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
@@ -47,8 +46,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.followedWhileHeard
 import com.pandulapeter.campfire.presentation.ui.chart.BackingOffer
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
+import com.pandulapeter.campfire.presentation.ui.chart.PlayedOverBars
 import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
-import com.pandulapeter.campfire.presentation.ui.chart.headNoteOf
 import com.pandulapeter.campfire.presentation.ui.chart.jumpTarget
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
@@ -65,8 +64,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * A part of a song that is no grid on the Visual pane: its head, as a grid section's (its title, and for a lyric section
- * on a song with grids what plays under it, "Played over the bars of Intro" (the grid's name a link to it) or "No
- * backing", its times and style, lit while heard,
+ * on a song with grids what plays under it: the bars chip naming the bars it is played over, a link to them, then its
+ * times and style, else Add backing where it can be given backing, else "No backing"; lit while heard,
  * its pencil opening its sheet), then its lines drawn and edited in place ([VisualLyricLine]), a line not yet written
  * where [editing] has one pending in it ([PartRow.Line.isPending]), then Add line, which starts one at its end, where it is a
  * lyric section of its own (never a recall or another program's block, `SongBlock.isLyricSection`). A part with no line
@@ -167,13 +166,15 @@ private fun VisualLyricPartContent(
         isLit = isLit,
         isReorderable = isReorderable,
         isHidden = false,
-        notes = when {
-            backing == null || part.lyric == null -> emptyList()
-            gridTitle == null -> listOf(HeadNote(stringResource(Res.string.backing_no_backing)))
-            else -> listOf(headNoteOf(textResource(Res.string.backing_sung_over, gridTitle), listOfNotNull(backing.grid?.let { gridTitle to PartJump.Grid(it) })))
+        // The bars it is played over are named by the chip on its head, and a part that can be given backing says so there.
+        notes = if (backing == null || part.lyric == null || gridTitle != null || backingOffer != null) {
+            emptyList()
+        } else {
+            listOf(HeadNote(stringResource(Res.string.backing_no_backing)))
         },
         progress = rememberSectionFill(place),
         place = place,
+        playedOver = backing?.grid?.takeIf { isSungOver }?.let { grid -> gridTitle?.let { PlayedOverBars(title = it, grid = PartJump.Grid(grid)) } },
         backingOffer = backingOffer,
         onEdit = { actions.onPartClicked(part.block) },
     )

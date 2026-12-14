@@ -920,7 +920,8 @@
     <string name="backing_bars_style">הסגנון של התיבות שלו</string>
     <string name="backing_add">הוספת ליווי</string>
     <string name="backing_add_to">הוספת ליווי ל־%1$s</string>
-    <string name="backing_play_over">לנגן על התיבות של %1$s</string>
+    <string name="backing_offer_matching">תיבות עם האקורדים של החלק הזה</string>
+    <string name="backing_offer_similar">תיבות עם אקורדים דומים</string>
     <string name="backing_new_bars">תיבות חדשות מהאקורדים של חלק זה</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">אקורד %1$s שונה</item>

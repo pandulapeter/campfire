@@ -921,7 +921,8 @@
     <string name="backing_bars_style">Stilul măsurilor sale</string>
     <string name="backing_add">Adaugă acompaniament</string>
     <string name="backing_add_to">Adaugă acompaniament la %1$s</string>
-    <string name="backing_play_over">Acompaniază cu măsurile din %1$s</string>
+    <string name="backing_offer_matching">Măsuri cu acordurile acestei părți</string>
+    <string name="backing_offer_similar">Măsuri cu acorduri apropiate</string>
     <string name="backing_new_bars">Măsuri noi din acordurile acestei părți</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Diferă %1$s acord</item>

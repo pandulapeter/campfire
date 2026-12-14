@@ -69,20 +69,23 @@ workbench's `VisualSongHost`.
   style line on the Visual pane's heads, a hidden grid's style being named by the chips of the parts played over it,
   and no style pill in a part's sheet. A hidden grid has the play button alone. In a window under 600 dp they take a
   line of their own under the pill, so that the name is not cut short. It all stops with the pane.
-- **Add backing** stands in their place on a lyric section holding chords that plays nothing (`canBeGivenBacking`: no
-  recall, which plays its chorus's; nothing with the backing hidden): an outlined chip like the style chip, a plus and
-  "Add backing", read as "Add backing to Verse 1" (`songView`'s `AddBackingChip`, `SectionHeadControls`). A tap gives
-  the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`, `:libs:chordpro`'s `ChordProAddedBacking`): over
-  a grid already holding its chords, else a hidden grid of them made for it (named as the pane heads the part, numbered
-  where that name would bind another part), which every other part of the same chords playing nothing is played over
-  too; no style line. Where the song holds bars its chords match or come close to (`offeredBarsOf`, the sheet's order:
-  matching first, fewest passes first, "Has this part’s chords" under each, then the closest, how many chords differ),
-  the chip opens a dropdown instead (`ui/chart`'s `AddBackingMenu`): "Play over the bars of Organ solo" for each, then
-  New bars only where none match (it would play the matching bars anyway), a single choice taken at once, so a part
-  reuses the bars the song plays it over rather than copying them or taking an intro a few chords off. The chip turns into the play button and the style chip in place, no sheet opening, nothing
-  playing, and the part holds still on the screen as the grid comes in above it (`PartJumps.holdStill`). The part's
-  sheet offers the same. Breadcrumbs: `Visual backing added: new bars` / `shared bars` with the parts played over them, `bars the song holds`,
-  `Visual backing not added: <reason>`.
+- **The bars chip** leads them on a lyric section's head (`ui/chart`'s `BarsMenu`, `songView`'s `BarsChip`): where it
+  is played over bars, the bars mark and their name in primary, a link to them ("Played over the bars of Intro", no
+  note under the head saying it again); where it holds chords and plays nothing (`canBeGivenBacking`: no recall, which
+  plays its chorus's; nothing with the backing hidden), a plus and "Add backing", read as "Add backing to Verse 1", and
+  no "No backing" note. One chip either way: as backing lands only its icon and words crossfade, the play and style
+  chips travelling in after it, so the bars a part plays and the style they play in never take each other's place. A
+  tap gives the part backing, one undo step (`ui/workbench`'s `AddedBacking.kt`, `:libs:chordpro`'s
+  `ChordProAddedBacking`): over a grid already holding its chords, else a hidden grid of them made for it (named as the
+  pane heads the part, numbered where that name would bind another part), which every other part of the same chords
+  playing nothing is played over too. Bars the song holds that its chords match or come close to (`offeredBarsOf`):
+  one matching is taken at once; otherwise a dropdown, the verb said once per group: under "Bars with this part’s
+  chords" their names in primary, New bars only where none match (it would play the matching bars anyway), then past a
+  divider "Bars with similar chords", plain, each saying how many chords differ. So a part reuses the bars the song
+  plays it over rather than copying them or taking an intro a few chords off. No sheet opens, nothing plays, and the
+  part holds still on the screen as the grid comes in above it (`PartJumps.holdStill`). The part's sheet offers the
+  same. Breadcrumbs: `Visual backing added: new bars` / `shared bars` with the parts played over them, `bars the song
+  holds`, `Visual backing not added: <reason>`.
 - **The backing is followed as song details follows it** (`songView`'s `BackingFollower`, provided by `VisualSongHost`
   over `visualGridBackingOf`), however it was started: the part heard shows stop and its pill fills, the chord and the
   words heard are lit, and what was played is dimmed by song details' rules (`visualPlayOrderOf`: a part, or a line sung

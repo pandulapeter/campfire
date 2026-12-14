@@ -877,7 +877,8 @@
     <string name="backing_bars_style">Stijl van zijn maten</string>
     <string name="backing_add">Begeleiding toevoegen</string>
     <string name="backing_add_to">Begeleiding toevoegen aan %1$s</string>
-    <string name="backing_play_over">Over de maten van %1$s spelen</string>
+    <string name="backing_offer_matching">Maten met de akkoorden van dit deel</string>
+    <string name="backing_offer_similar">Maten met vergelijkbare akkoorden</string>
     <string name="backing_new_bars">Nieuwe maten van de akkoorden van dit deel</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s akkoord wijkt af</item>

@@ -877,7 +877,8 @@
     <string name="backing_bars_style">Στιλ των μέτρων του</string>
     <string name="backing_add">Προσθήκη συνοδείας</string>
     <string name="backing_add_to">Προσθήκη συνοδείας: %1$s</string>
-    <string name="backing_play_over">Παίξιμο πάνω στα μέτρα του %1$s</string>
+    <string name="backing_offer_matching">Μέτρα με τις συγχορδίες αυτού του μέρους</string>
+    <string name="backing_offer_similar">Μέτρα με παρόμοιες συγχορδίες</string>
     <string name="backing_new_bars">Νέα μέτρα από τις συγχορδίες αυτού του μέρους</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Διαφέρει %1$s συγχορδία</item>

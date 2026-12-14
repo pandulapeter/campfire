@@ -877,7 +877,8 @@
     <string name="backing_bars_style">Stile delle sue battute</string>
     <string name="backing_add">Aggiungi base</string>
     <string name="backing_add_to">Aggiungi base a %1$s</string>
-    <string name="backing_play_over">Suona sulle battute di %1$s</string>
+    <string name="backing_offer_matching">Battute con gli accordi di questa parte</string>
+    <string name="backing_offer_similar">Battute con accordi simili</string>
     <string name="backing_new_bars">Nuove battute dagli accordi di questa parte</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s accordo diverso</item>

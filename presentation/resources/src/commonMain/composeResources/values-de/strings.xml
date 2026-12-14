@@ -877,7 +877,8 @@
     <string name="backing_bars_style">Stil seiner Takte</string>
     <string name="backing_add">Begleitung hinzufügen</string>
     <string name="backing_add_to">Begleitung zu %1$s hinzufügen</string>
-    <string name="backing_play_over">Über die Takte von %1$s spielen</string>
+    <string name="backing_offer_matching">Takte mit den Akkorden dieses Teils</string>
+    <string name="backing_offer_similar">Takte mit ähnlichen Akkorden</string>
     <string name="backing_new_bars">Neue Takte aus den Akkorden dieses Teils</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s Akkord weicht ab</item>
