@@ -35,13 +35,13 @@ import kotlin.test.assertTrue
 
 /**
  * With every other Dock switch off the backing's play and stop would be all the dock holds, so there is no dock: the
- * button floats just above the next step button, in the same column, and plays and stops the backing as the dock's did.
+ * button floats under the next step button, the column's last, and plays and stops the backing as the dock's did.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingFloatingButtonTest {
 
     @Test
-    fun `the backing’s button floats above the next button and plays the backing`() = runAppTest(
+    fun `the backing’s button floats under the next button and plays the backing`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = mapOf(
             "isDockMetronomeEnabled" to JsonPrimitive(false),
@@ -59,7 +59,7 @@ internal class SongBackingFloatingButtonTest {
         val play = plays[playIndex].boundsInRoot
         val next = onAllNodes(nextButton()).fetchSemanticsNodes().single().boundsInRoot
         assertEquals(next.right, play.right, 1f, "The backing's button is not in the step buttons' column.")
-        assertTrue(play.bottom <= next.top, "The backing's button is not above the next button.")
+        assertTrue(play.top >= next.bottom, "The backing's button is not under the next button.")
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         onAllNodes(playButton())[playIndex].performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }

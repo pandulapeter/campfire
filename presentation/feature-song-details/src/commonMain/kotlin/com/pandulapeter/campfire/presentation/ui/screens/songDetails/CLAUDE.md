@@ -151,9 +151,9 @@ details only plays a song's styles: they are picked and edited on the song edito
 
 - **Where the backing's play and stop would be all the dock holds** (every other Dock switch off, or nothing in the
   song for them), it is a small filled floating button beside the step buttons instead, so that no dock stays for one
-  button (`SongBackingButton`, `StepControls`): just above the next button in their column (in the corner where that
-  one is not there; a song scrolling by itself has its controls above it), between the dots and the end button in a
-  row. The buttons at the corner never move for it; the song leaves it the end edge as a setlist does.
+  button (`SongBackingButton`, `StepControls`): their very last, in the bottom end corner, under the next button in
+  their column (which, with a song scrolling by itself's controls, moves up for it), after the end button in a row.
+  The song leaves it the end edge as a setlist does.
 - **A section's play chip plays the song from there** (`SongBackingSection`, its first bar
   `firstBarOf`/`firstBarOfSung`): the count-in, then that section and the rest of the song, played once: after its last
   bar the backing stops by itself, as a stop on that bar line would (chips back to play, the page left where it was,

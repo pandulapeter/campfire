@@ -80,8 +80,8 @@ import kotlin.time.Duration.Companion.seconds
  * slider by the edge would only be read as a scrollbar.
  *
  * @param contentPadding Where the step buttons are: their top, their end, and their bottom.
- * @param hasBackingButton Whether the song's backing has its button just above the next button (`StepControls`), which
- * these then stand above.
+ * @param hasBackingButton Whether the song's backing has its button under the next button (`StepControls`), which
+ * lifts the next button and these with it.
  */
 @Composable
 internal fun BoxScope.AutoScrollControls(
