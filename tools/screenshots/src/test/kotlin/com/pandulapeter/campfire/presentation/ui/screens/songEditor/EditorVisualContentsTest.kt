@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
@@ -165,6 +166,19 @@ internal class EditorVisualContentsTest {
         save()
         assertTrue("{end_of_verse}\n\n{start_of_abc}\nX:1\n" in songFile().readText(), songFile().readText())
         assertTrue("{end_of_abc}\n\n{comment_italic: Let it ring}\n" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
+    fun `a note moved up twice from its sheet walks into the part above and past its line`() = runContentsTest(LEAD_SONG) {
+        tap(hasText("Let it ring") and hasClickAction() and !inSheet)
+        val up = hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(up).fetchSemanticsNodes().isNotEmpty() }
+        tap(up)
+        tap(up)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        save()
+        assertTrue("{start_of_verse}\n{comment_italic: Let it ring}\n$VERSE_LINE\n{end_of_verse}\n\n{start_of_chorus}" in songFile().readText(), songFile().readText())
     }
 
     @Test

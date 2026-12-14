@@ -9,6 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import com.pandulapeter.campfire.presentation.ui.chart.SectionAction
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.setlists_move_down
+import com.pandulapeter.campfire.presentation.resources.ic_move_up
+import com.pandulapeter.campfire.presentation.resources.ic_move_down
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,7 +57,9 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFiel
  * ([onRemove]). The words are written as one line of a directive ([ChordProDirectiveValues.typed]). Saved, the words are
  * handed over at once with the look picked ([onSaved]); closed otherwise, nothing is written. Under the field its look,
  * the Shortcuts' Comment menu's three as chips ([NoteStyleChips], [style] marked), a written note's changed at once
- * ([onStyled]), and who the note is for ([players], a written one's), written at once as a part sheet's is.
+ * ([onStyled]), who the note is for ([players], a written one's), written at once as a part sheet's is, and a written
+ * one's Move up and Move down ([onMoved], the part sheet's pills), walking it past one line or item at a time, across
+ * parts, the sheet staying open on it.
  */
 @Composable
 internal fun VisualNoteSheet(
@@ -58,6 +68,7 @@ internal fun VisualNoteSheet(
     onSaved: (words: String, style: CommentStyle) -> Unit,
     onStyled: ((CommentStyle) -> Unit)?,
     onRemove: (() -> Unit)?,
+    onMoved: ((isUp: Boolean) -> Unit)?,
     players: (@Composable () -> Unit)?,
     onDismiss: () -> Unit,
 ) {
@@ -97,6 +108,7 @@ internal fun VisualNoteSheet(
                     },
                 )
                 players?.invoke()
+                if (onMoved != null) NoteMoves(onMoved = onMoved)
             }
         },
         confirmButton = { close ->
@@ -104,4 +116,16 @@ internal fun VisualNoteSheet(
         },
         startButton = onRemove?.let { remove -> { close -> SheetRemoveButton(onRemove = remove, close = close) } },
     )
+}
+
+/** A written note's Move up and Move down, as a part's sheet has them. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NoteMoves(onMoved: (isUp: Boolean) -> Unit) = FlowRow(
+    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    SectionAction(icon = Res.drawable.ic_move_up, label = Res.string.setlists_move_up, onClick = { onMoved(true) })
+    SectionAction(icon = Res.drawable.ic_move_down, label = Res.string.setlists_move_down, onClick = { onMoved(false) })
 }

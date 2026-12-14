@@ -151,7 +151,7 @@ internal fun VisualSongHost(
         onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
         onTopMoved = { sheets.chordSheetTop = it },
     )
-    VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onDismiss = { sheets.note = null })
+    VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
     val gridBacking = rememberGridBacking(reading, beat, session, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }

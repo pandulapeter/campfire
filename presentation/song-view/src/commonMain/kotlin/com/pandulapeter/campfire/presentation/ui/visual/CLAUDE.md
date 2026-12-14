@@ -26,7 +26,9 @@ workbench's `VisualSongHost`.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
   change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start; under the field its
   look, the Comment menu's three as chips (`NoteStyleChips`, `withCommentStyled`: a short name stays short, a
-  `{highlight}` stays as written until one is picked), and a written one's Who it’s for, both written at once; anything else
+  `{highlight}` stays as written until one is picked), a written one's Who it’s for, both written at once, and its Move up
+  and Move down (`withCommentMoved`: past one line or item at a time, out of a part into the space before the next and
+  into it, the sheet staying on it; `Visual note moved`); anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit in Text**
   (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line. A tab written for one
   instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows. A tab's or

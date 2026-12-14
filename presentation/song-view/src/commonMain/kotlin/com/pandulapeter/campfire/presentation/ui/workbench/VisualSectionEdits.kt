@@ -123,6 +123,19 @@ internal fun LaneEdits.noteStyled(comment: SongBlockContent.Comment, style: Comm
     changeText { current -> ChordProBlockComments.withCommentStyled(current, comment, style) ?: current }
 }
 
+/** The comment [comment] moved past the line or item above ([isUp]) or below it, one undo step: the comment it now is. */
+internal fun LaneEdits.noteMoved(comment: SongBlockContent.Comment, isUp: Boolean): SongBlockContent.Comment? {
+    var moved: SongBlockContent.Comment? = null
+    changeText { current ->
+        val edit = ChordProBlockComments.withCommentMoved(current, comment, isUp)
+        val line = edit?.lines?.firstOrNull()
+        moved = line?.let { ChordProSongBlocks.blocksOf(edit.text).flatMap { it.contents }.filterIsInstance<SongBlockContent.Comment>().firstOrNull { it.line == line } }
+        edit?.text ?: current
+    }
+    println(if (moved == null) "Visual note not moved: nowhere to go" else "Visual note moved")
+    return moved
+}
+
 /** The comment [comment] taken out, one undo step. */
 internal fun LaneEdits.noteRemoved(comment: SongBlockContent.Comment) {
     println("Visual note removed")

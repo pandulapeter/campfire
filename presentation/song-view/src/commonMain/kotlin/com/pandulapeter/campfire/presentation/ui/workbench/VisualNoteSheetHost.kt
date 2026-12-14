@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 /**
  * The note's sheet ([VisualNoteSheet]) where one is [opened]: a comment's words written over it and its look changed at
  * once, or a new comment written in the look picked after its line for whom the editor writes for ([LocalWritingFor]), through [edits] as one undo step each,
- * Remove taking a written one out. A written one's Who it’s for ([VisualPartPlayers], read from the draft's [text]) is
+ * Remove taking a written one out, and its moves handing over the comment it then is ([onMoved]). A written one's Who it’s for ([VisualPartPlayers], read from the draft's [text]) is
  * written at once, as a part's is.
  */
 @Composable
@@ -28,6 +28,7 @@ internal fun VisualNoteSheetHost(
     opened: OpenedNote?,
     text: String,
     edits: LaneEdits,
+    onMoved: (OpenedNote) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val note = opened ?: return
@@ -44,6 +45,7 @@ internal fun VisualNoteSheetHost(
         },
         onStyled = (note as? OpenedNote.Written)?.let { written -> { style -> edits.noteStyled(written.comment, style) } },
         onRemove = (note as? OpenedNote.Written)?.let { written -> { edits.noteRemoved(written.comment) } },
+        onMoved = (note as? OpenedNote.Written)?.let { written -> { isUp -> edits.noteMoved(written.comment, isUp)?.let { onMoved(OpenedNote.Written(it)) } } },
         players = (note as? OpenedNote.Written)?.let { written ->
             {
                 val selector = remember(text, written.comment.line) { ChordProConditionals.selectorOnLine(text, written.comment.line) }

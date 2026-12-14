@@ -346,6 +346,8 @@ public object ChordProSongBlocks {
 
     internal fun isEndLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::endOfEnvironment) != null
 
+    internal fun isStartLine(line: String) = ChordProLineScanner.scan(listOf(line)).firstOrNull()?.directive?.name?.let(ChordProEnvironments::startOfEnvironment) != null
+
     /**
      * The start and end lines of the environment [environment] (`verse`, `pre-chorus`) labelled [label] (none where null or
      * blank), or null where nothing is left of its name.

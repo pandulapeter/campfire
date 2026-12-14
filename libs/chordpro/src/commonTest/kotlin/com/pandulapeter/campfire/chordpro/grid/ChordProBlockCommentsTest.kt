@@ -84,6 +84,24 @@ class ChordProBlockCommentsTest {
     }
 
     @Test
+    fun `a comment moved walks past one item at a time out of its section and into the next`() {
+        val two = song + "\n{start_of_chorus}\n[C]Third\n{end_of_chorus}\n"
+        val up = ChordProBlockComments.withCommentMoved(two, commentOf(two), isUp = true)!!
+        assertEquals(two.replace("[G]First\n  {ci: Softly}\n", "  {ci: Softly}\n[G]First\n"), up.text)
+        assertEquals(listOf(3), up.lines)
+        val down = ChordProBlockComments.withCommentMoved(two, commentOf(two), isUp = false)!!
+        assertEquals(two.replace("  {ci: Softly}\nSecond\n", "Second\n  {ci: Softly}\n"), down.text)
+        val out = ChordProBlockComments.withCommentMoved(down.text, commentOf(down.text), isUp = false)!!
+        assertEquals(two.replace("  {ci: Softly}\n", "").replace("{end_of_verse}\n\n", "{end_of_verse}\n\n  {ci: Softly}\n\n"), out.text)
+        assertEquals(1, ChordProSongBlocks.blocksOf(out.text)[1].contents.filterIsInstance<Comment>().size)
+        val into = ChordProBlockComments.withCommentMoved(out.text, commentOf(out.text), isUp = false)!!
+        assertEquals(two.replace("  {ci: Softly}\n", "").replace("{start_of_chorus}\n", "{start_of_chorus}\n  {ci: Softly}\n"), into.text)
+        assertEquals(out.text, ChordProBlockComments.withCommentMoved(into.text, commentOf(into.text), isUp = true)?.text)
+        val first = ChordProBlockComments.withCommentMoved(up.text, commentOf(up.text), isUp = true)!!
+        assertNull(ChordProBlockComments.withCommentMoved(first.text, commentOf(first.text), isUp = true))
+    }
+
+    @Test
     fun `a comment is added to no line that is not there`() {
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 0, after = 5, words = "Slowly"))
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 3, after = 0, words = "Slowly"))
