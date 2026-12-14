@@ -87,7 +87,7 @@ itself starting at its first line. The first section's key and capo are the app 
   mode's opens nothing; the click still plays.
 - **Play / stop is the metronome mark**, never a play mark, which a section's backing and auto scroll already draw on
   the screen (the owner's): it swings only while the click itself ticks (not under a backing whose clicks are silenced),
-  and says it sounds without the visual beat too.
+  and says it sounds without the visual beat too. The mark is drawn only there, never again before the number.
 - **While the song's backing sounds** play / stop is the backing's stop, the screen's one pinned control stopping
   whatever plays; the click is then the Tempo sheet's. A screen reader hears the part heard in a polite live region only
   until the backing moves on, so it is announced once as it starts, never per beat or per part.
