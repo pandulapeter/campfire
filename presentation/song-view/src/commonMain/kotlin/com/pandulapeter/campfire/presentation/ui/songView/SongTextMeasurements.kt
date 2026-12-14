@@ -14,6 +14,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.TextUnit
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -62,16 +63,23 @@ internal class SongTextMeasurements(
 
     private val chordLayouts = HashMap<String, TextLayoutResult>()
     private val annotationLayouts = HashMap<String, TextLayoutResult>()
+    private val markLayouts = HashMap<String, TextLayoutResult>()
+    private val markStyle by lazy(LazyThreadSafetyMode.NONE) { annotationStyle.copy(fontStyle = FontStyle.Normal) }
     private val fragmentWidths = HashMap<String, Float>()
     private val tabRows = HashMap<TabRunKey, TabRows>()
     private val gridLayouts = HashMap<Pair<List<ChordProLine>, RunStyles>, GridBarLayout>()
     private val gridTexts = HashMap<Pair<String, TextStyle>, TextLayoutResult>()
 
-    /** The laid out name of [chord], which is drawn as it is: the colour is given where it is drawn. */
-    fun chordLayout(chord: ChordProLine.Lyrics.Chord) = if (chord.isAnnotation) {
-        annotationLayouts.bounded().getOrPut(chord.name) { textMeasurer.measure(AnnotatedString(chord.name), annotationStyle) }
-    } else {
-        chordLayouts.bounded().getOrPut(chord.name) { textMeasurer.measure(AnnotatedString(chord.name), chordStyle) }
+    /**
+     * The laid out name of [chord], which is drawn as it is: the colour is given where it is drawn. A chord row's mark is
+     * an annotation set upright, since a slanted bar line reads as a slash (`|: Am G :|` as "/: Am G :/").
+     */
+    fun chordLayout(chord: ChordProLine.Lyrics.Chord) = when {
+        chord.isMark -> markLayouts.bounded().getOrPut(chord.name) { textMeasurer.measure(AnnotatedString(chord.name), markStyle) }
+        chord.isAnnotation -> annotationLayouts.bounded().getOrPut(chord.name) {
+            textMeasurer.measure(AnnotatedString(chord.name), annotationStyle)
+        }
+        else -> chordLayouts.bounded().getOrPut(chord.name) { textMeasurer.measure(AnnotatedString(chord.name), chordStyle) }
     }
 
     /** The width of a piece of lyrics. Only the number is kept, since nothing is ever drawn from this layout. */

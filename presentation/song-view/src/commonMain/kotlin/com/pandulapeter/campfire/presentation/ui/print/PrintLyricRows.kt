@@ -73,7 +73,7 @@ internal class PrintLyricRows(
         extraPadding: Map<Int, Int>,
     ) = visible.padLyricsToFitChords(
         chordWidths = visible.chords.map { chord ->
-            minOf(measure(chord.name, if (chord.isAnnotation) annotationStyle else chordStyle), lineWidth)
+            minOf(measure(chord.name, styleOf(chord, chordStyle, annotationStyle)), lineWidth)
         },
         gap = measure(" ", lyricStyle),
         paddingWidth = measure(" ", lyricStyle),
@@ -127,8 +127,7 @@ internal class PrintLyricRows(
                 var isMissingPaddingFound = false
                 chords.forEachIndexed { index, chord ->
                     val anchor = layout.anchors[index]
-                    // An annotation is an instruction rather than a chord, so it is set apart from the chords.
-                    val style = if (chord.isAnnotation) annotationStyle else chordStyle
+                    val style = styleOf(chord, chordStyle, annotationStyle)
                     val chordWidth = measure(chord.name, style)
                     if (missingPadding != null && !isMissingPaddingFound && chordWidth < lineWidth) {
                         val wanted = lyricX + anchor.x - if (anchor.isRightToLeft) chordWidth else 0f
@@ -189,6 +188,16 @@ private fun String.leftToRightRunStart(offset: Int): Int {
     var start = offset.coerceAtMost(length)
     while (start > 0 && !this[start - 1].isWhitespace() && !isStrongRtl(this[start - 1].code)) start--
     return start
+}
+
+/**
+ * The style [chord] is set in: an annotation is an instruction rather than a chord, so it is set apart from the chords in
+ * italics, but a chord row's mark stays upright, since a slanted `|:` reads as a slash.
+ */
+private fun styleOf(chord: ChordProLine.Lyrics.Chord, chordStyle: PrintStyle, annotationStyle: PrintStyle) = when {
+    chord.isMark -> annotationStyle.copy(italic = false)
+    chord.isAnnotation -> annotationStyle
+    else -> chordStyle
 }
 
 /** How many times a right-to-left row is laid out again for the room its chords still lack. */
