@@ -28,9 +28,7 @@ body's start, and it splits no section wherever it stands.
   `ChordProMetadata.custom` from `parse` alone, read by `styleNameOf(song)`). The first line naming something counts,
   per song and per section. A style of the song's own with that name wins over a built-in with that id (resolving
   built-ins is the player's). Names are compared as `normalized` writes one, so a line typed by hand is found too.
-  `withStyleName` rewrites the song's first line, takes out its others, or writes one at the header's end. A grid's line
-  is written first after its start line (`GridSectionStyles`), a lyric section's after its over line
-  (`ChordProSungSections`). `none` (`isReservedName`, the grid's rule) names no style: a part naming it plays silence;
+  `none` (`isReservedName`, the grid's rule) names no style: a part naming it plays silence;
   renames refuse it, and a block labelled so is marked.
 - **Every style line anywhere is a reference, and nothing else is** (`styleReferencesIn`, `StyleLines.withRenamed`),
   so a later version's (in a tab, a tune) counts as playing its style and follows its rename and removal; a
@@ -41,14 +39,8 @@ body's start, and it splits no section wherever it stands.
   block, belong to none and are left alone (`ChordProProblems` marks the latter). Inside a closed block, an
   `x_campfire_` line that is none of the style, over, and hidden lines, and a `#` line, is the block's too
   (`BackingStyle.otherLines`): moved, removed, and copied with it, written after the tracks by a copy; a block left open
-  owns none. The start line's value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
-  value that is not all quoted attributes and has no `label` is the name, so `6=8 feel` and `Rock = Pop` stay names
-  (`BackingStyleLines.attributesOf`, which `{x_campfire_over}` reads its `label` with too). `time` is the meter the
-  pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or unreadable. `swing` is how
-  far the off-beat steps are moved later, as a share of a triplet's delay (`swing="0.6"`, a decimal from 0 to 1,
-  `BackingStyle.swing` in hundredths), written after `time` only where the style swings; one that is no such number is
-  straight. Which steps are the off-beats is the spec's rule, played by the arranger (`ui/backing`'s `swungStepsOf` and
-  `BackingSwing`). Any other attribute (a later version's), and a bare word among them, is `BackingStyle.attributes`, as
+  owns none. A start line value that is not all quoted attributes and has no `label` is the name, so `6=8 feel` and
+  `Rock = Pop` stay names. An unreadable `time` is 4/4, an unreadable `swing` straight. Any other attribute (a later version's), and a bare word among them, is `BackingStyle.attributes`, as
   written: every writer and every copy writes it back. The line is rewritten only for a changed meter, swing, or
   attributes, or a rename; every value the writer writes is quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
@@ -58,11 +50,8 @@ body's start, and it splits no section wherever it stands.
 - Instruments are `BackingInstrument`'s ids, in any case (the specification lists them). Any other is kept as written
   and muted. An id is one lowercase word, as `openhat`: a header's last word is its instrument (`kick fill:` is a track
   named `kick` of the unknown instrument `fill`).
-- **A fill** is a line of its own, `{x_campfire_fill: kick: x x X X}`, whose value is read as a track's
-  (`BackingTrackLines.read` with `isFill`): its header is the track it fills in for (`BackingTrack.isFill`, `fills`).
-  Its first bar plays in a section's last bar in place of that track's (the arranger's rules, `ui/backing`). Fill lines
-  are matched, kept, and moved among the track lines as tracks are, and share their steps column (the shorter directive
-  name padded).
+- **A fill** line's header is the track it fills in for. Fill lines are matched, kept, and moved among the track lines as
+  tracks are, and share their steps column.
 - The pitched steps are `R` (`r`) `2 3 4 5 6 7 8` (`BackingRole`, in a scale's order); `9` `11` `13` and flat or sharp
   forms are no tokens: an octave is a later modifier's, and a step names a role of the chord, whose own third or seventh
   it plays.
