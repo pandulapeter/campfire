@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: Code style, commenting, and documentation conventions for the Campfire codebase. MANDATORY — invoke this skill BEFORE writing or editing ANY source in this repo (every Write or Edit to a `.kt`/`.kts`/`strings.xml` file, new file or change to an existing one), with NO exceptions, even for a "trivial" one-line edit. It governs the MPL-2.0 header on new files, the KDoc-for-declarations / `//`-for-statements split, the "why, not what" comment voice, the trailing comma rule, `modifier` as the first parameter, one file per Composable and small cohesive files and packages, string resources, and keeping the per-module `CLAUDE.md` files in sync. Get these right while writing, not after.
+description: Code style, commenting, and documentation conventions for the Campfire codebase. MANDATORY — invoke this skill BEFORE writing or editing ANY source in this repo (every Write or Edit to a `.kt`/`.kts`/`strings.xml` file, new file or change to an existing one), with NO exceptions, even for a "trivial" one-line edit. It governs the MPL-2.0 header on new files, the KDoc-for-declarations / `//`-for-statements split, the "why, not what" comment voice, the trailing comma rule, `modifier` as the first parameter, one file per Composable and small cohesive files and packages, and string resources. Get these right while writing, not after.
 ---
 
 # Campfire code style
@@ -120,7 +120,7 @@ wrong or undo it".
   `.claude/settings.json`), before every commit (`.githooks/pre-commit`), and in CI (`tests.yml`, on a pull request or a
   push to `main`). One already past it may stay as long or shrink, so a change it needs moves as many lines out as it
   adds (a new responsibility gets a file of its own); splitting the rest is a planned refactor, not a side task. A
-  `CLAUDE.md` past its budget only gets a note: cut narration, never a rule. Moves and renames are judged against the
+  `CLAUDE.md` never fails, and gets a note when an edit leaves it longer (below). Moves and renames are judged against the
   old path. Pure data is exempt by name in the script's `EXEMPT` list (the chord tables, the PDF glyph names, the color
   schemes; `strings.xml` and tests are never measured), added there in a commit of its own.
 - **Package by role, not by first user.** A screen's package (`ui.screens.<screen>`) holds only that
@@ -261,21 +261,19 @@ wrong or undo it".
   sources (each unused member failing the same way), not a copy per test file. A common test's name has no ASCII
   apostrophe, comma, or plus (write ’), which Android's DEX refuses (`check_test_names.py`).
 
-## Keep the CLAUDE.md files in sync
+## The CLAUDE.md files hold rulings only
 
-- **After a significant change, update the relevant `CLAUDE.md`** — the nearest directory-scoped one: the
-  module's own, or inside `:presentation`'s modules the one of the package or source set the change is in (a screen's
-  behavior goes into `ui/screens/<screen>/CLAUDE.md`, a shared component's into `ui/components/CLAUDE.md`,
-  a rule several `:presentation` modules share into `presentation/CLAUDE.md`, one several `:data` modules share into
-  `data/CLAUDE.md`). The root `CLAUDE.md` changes only for a coding convention, the architecture, the build, or a line
-  of its `## Product rules` index;
-  the release pipeline and the workflows are `.github/CLAUDE.md`'s. Each holds only what the code
-  cannot show; what to cut is in codebase-review §6.
-- **No paragraph runs past ~1,500 characters**, and lines are hard-wrapped at ~120 columns: a topic that
-  outgrows that is cut at sentence boundaries into paragraphs or bullets under `###` headings, so `grep -n`
-  and a diff still point at something readable.
-- Match their prose voice and keep it terse. Routine edits that change nothing documented need no doc
-  update, and don't add a new section for something that was never documented unless it earns one.
+- **A `CLAUDE.md` is edited only when a change makes, changes, or removes a ruling, an invariant, or a constraint**, and
+  is fixed when it says something false. What a change builds needs no doc beyond the KDoc its declarations would have
+  anyway: no sentence describing a screen, its controls, or a class. The test for a sentence is that it says no to
+  something (it forbids, picks one way over another, or gives a why); in doubt, it stays. `check_sizes.py` notes every
+  edit that leaves one longer.
+- Each rule goes into the nearest directory-scoped one: the module's own, or inside `:presentation`'s modules the
+  package's or source set's; a rule several `:presentation` or `:data` modules share into `presentation/CLAUDE.md` or
+  `data/CLAUDE.md`. The root `CLAUDE.md` changes only for a coding convention, the architecture, the build, or a line of
+  its `## Product rules` index; the release pipeline and the workflows are `.github/CLAUDE.md`'s.
+- **No paragraph runs past ~1,500 characters**, and lines are hard-wrapped at ~120 columns, so `grep -n` and a diff
+  still point at something readable. Match their prose voice and keep it terse.
 
 ## Committing
 

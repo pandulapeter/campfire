@@ -185,6 +185,14 @@ class JudgedTest(unittest.TestCase):
         failures, notes = judged({}, {"CLAUDE.md": (3000, 2500, "words")})
         self.assertEqual(([], 1), (failures, len(notes)))
 
+    def test_a_claude_md_left_longer_gets_a_note_within_its_budget_too(self):
+        self.assertEqual(1, len(judged({"CLAUDE.md": (100, 2500, "words")}, {"CLAUDE.md": (101, 2500, "words")})[1]))
+
+    def test_a_claude_md_left_as_long_or_shorter_gets_no_note_even_past_its_budget(self):
+        for size in (3000, 2900):
+            before, after = {"CLAUDE.md": (3000, 2500, "words")}, {"CLAUDE.md": (size, 2500, "words")}
+            self.assertEqual(([], []), judged(before, after))
+
 
 class ChangedTest(unittest.TestCase):
 

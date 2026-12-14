@@ -237,14 +237,14 @@ is either the code's bug (a finding) or the doc's (fixed). Run the stale-name sc
 and hand the agent its output, so it reads the flagged lines rather than every file.
 
 Not in a sweep, unless the user asks for a docs audit:
-- **No trimming for budget, relevance, or placement.** A word budget matters only when a change crosses it
-  (`check_sizes.py` notes it on that edit); cutting narration across many files costs more tokens than the files save,
-  and every cut then needs a read to prove no rule was lost.
+- **No trimming for budget, relevance, or placement.** The one cut of the files past their budget to rulings,
+  invariants, and constraints is done (2026-12); `check_sizes.py` notes any edit that leaves one longer, so they no
+  longer grow by narration. Cutting across many files again costs more tokens than the files save.
 - No full read of every file, and no regression read of docs-only commits beyond the fix agent's own diff check.
 
-What a `CLAUDE.md` should hold, for the edits a change makes anyway (and for an audit when asked): only what a reader
-changing code there cannot see in the code — invariants, rules a plausible change would break, the one-sentence why
-behind a surprising design, platform quirks; each rule in one file, at the level it applies to.
+What a `CLAUDE.md` holds (code-style skill): only rulings, invariants across files, and constraints a reader changing
+code there would get wrong without it; never a description of what a change built, which its KDoc says. A sentence that
+says no to something stays; each rule in one file, at the level it applies to.
 
 ## This repository: Campfire
 

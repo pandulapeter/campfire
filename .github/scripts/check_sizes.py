@@ -20,12 +20,13 @@ and the change makes it longer (a constructor: gives it more parameters) than it
 passes, so a split that moves code out of it does. Nothing is stored: the base revision is the only reference, so no
 list of exceptions is kept and nothing is to be updated when a file moves or shrinks. A file git sees as renamed is
 judged against its old path, and a function or class against its old self wherever in the change it was. A CLAUDE.md
-never fails: a word count cannot tell a needed rule from narration.
+never fails: a word count cannot tell a needed rule from narration. It holds rulings only, so one that a change leaves
+longer gets a note asking whether the words added are a ruling, an invariant, or a constraint.
 
 With no arguments it judges the staged change against HEAD (.githooks/pre-commit); `--base <rev>` judges the working
 tree against that revision (tests.yml, on a pull request or a push to main). `--hook` is the Claude Code edit hook
 (.claude/settings.json): it reads the hook's JSON from stdin and judges the file the edit wrote against HEAD, so that a
-file is split while it is being written; an edit that adds lines to a CLAUDE.md past its budget gets a note instead.
+file is split while it is being written; an edit that adds words to a CLAUDE.md gets the note.
 `--shell-hook` is the Claude Code hook after a shell command, which may have written any file without the edit hook
 seeing it: it judges the working tree against HEAD, files git does not track yet included, and reports failures only,
 since a note would repeat after every command.
@@ -228,17 +229,19 @@ def judged(before, after):
     failures = []
     notes = []
     for key, (size, limit, unit) in sorted(after.items()):
+        previous = before.get(key)
+        if unit == "words":
+            if previous is None or size > previous[0]:
+                notes.append(f"{key} grew to {size} words (budget {limit}): keep only a ruling, an invariant across "
+                             "files, or a constraint the code cannot show; what a change builds is its KDoc's.")
+            continue
         if size <= limit:
             continue
-        previous = before.get(key)
         if previous is None and "::" in key:
             # A function moved to another file in the same change is still the function it was.
             name = key.split("::", 1)[1]
             previous = next((value for other, value in before.items() if other.endswith(f"::{name}")), None)
-        if unit == "words":
-            notes.append(f"{key} is {size} words, past the {limit} the code-style skill sets; cut narration, not "
-                         "rules.")
-        elif previous is None or previous[0] <= limit:
+        if previous is None or previous[0] <= limit:
             advice = "give the class fewer responsibilities" if unit == "parameters" else "split it by cohesion"
             failures.append(f"{key} is {size} {unit}, past the limit of {limit}; {advice} (see the code-style skill).")
         elif size > previous[0]:
@@ -305,10 +308,11 @@ def checked_edit(hook_input):
     relative = os.path.relpath(os.path.realpath(path), os.path.realpath(top))
     # A file the edit left as HEAD has it is not in the diff, and one HEAD lacks reads as empty there.
     failures, notes = judged_change({relative: changed("HEAD", False).get(relative, relative)}, "HEAD", read_file)
-    # Every edit of a CLAUDE.md already past its budget would repeat the note; only one that adds lines earns it.
+    # Every later edit of a CLAUDE.md the session has grown would repeat the note; only one that adds words earns it.
     if "old_string" in tool_input or "edits" in tool_input:
         edits = tool_input.get("edits") or [tool_input]
-        if sum(edit.get("new_string", "").count("\n") - edit.get("old_string", "").count("\n") for edit in edits) <= 0:
+        added = sum(len(edit.get("new_string", "").split()) - len(edit.get("old_string", "").split()) for edit in edits)
+        if added <= 0:
             notes = []
     return failures, notes
 
