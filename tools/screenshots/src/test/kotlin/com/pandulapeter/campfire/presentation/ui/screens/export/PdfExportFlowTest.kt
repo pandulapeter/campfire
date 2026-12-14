@@ -9,23 +9,41 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotEnabled
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.export_pdf_saved
 import com.pandulapeter.campfire.presentation.resources.print_format_pdf
+import com.pandulapeter.campfire.presentation.resources.print_new_page
+import com.pandulapeter.campfire.presentation.resources.print_overview
+import com.pandulapeter.campfire.presentation.resources.print_overview_details
 import com.pandulapeter.campfire.presentation.resources.print_save
+import com.pandulapeter.campfire.presentation.resources.print_song_sheets_include
+import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import org.jetbrains.compose.resources.StringResource
 import java.text.Normalizer
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -50,12 +68,75 @@ internal class PdfExportFlowTest {
         awaitNode(hasText(string(Res.string.export_pdf_saved), substring = true))
         val (name, bytes) = savedFiles.entries.single()
         assertTrue(name.endsWith(".pdf"), "Saved as $name")
-        val lines = PdfTextExtractor.extract(bytes).pages.flatMap { page -> page.lines.map { line -> line.spans.joinToString(separator = "") { it.text } } }
+        val lines = pdfLines(bytes)
         assertTrue(lines.any { A_TUNE_TITLE in it }, "No title in $lines")
         assertTrue(lines.any { A_TUNE_LYRIC in it }, "No lyrics in $lines")
         // A letter and its combining accent share one box, which the file maps as one piece of text.
         assertTrue(lines.any { A_TUNE_ACCENTED in Normalizer.normalize(it, Normalizer.Form.NFD) }, "No accented lyric in $lines")
     }
+
+    @Test
+    fun `a setlist saved as its running order alone leaves out the song sheets and the details unticked`() = runAppTest(setlists = listOf(TWO_SONGS)) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.setlists_actions)))
+        tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+        awaitNode(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        tap(hasText(string(Res.string.print_format_pdf)) and hasClickAction())
+        toggle(Res.string.print_new_page, isOff())
+        toggle(Res.string.print_overview_details, isOff())
+        toggle(Res.string.print_song_sheets_include, isOff())
+        // A running order left alone could not be taken out too, which would print nothing.
+        awaitNode(box(Res.string.print_overview) and isOn())
+        awaitNode(hasText(string(Res.string.print_overview)) and isNotEnabled())
+        assertTrue(onAllNodes(hasText(string(Res.string.print_new_page))).fetchSemanticsNodes().isEmpty(), "The song sheets' options stay out")
+        tap(hasContentDescription(string(Res.string.print_save)) and hasClickAction())
+
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { savedFiles.isNotEmpty() }
+        awaitNode(hasText(string(Res.string.export_pdf_saved), substring = true))
+        val lines = pdfLines(savedFiles.values.single())
+        assertTrue(lines.any { TWO_SONGS_TITLE in it }, "No setlist title in $lines")
+        assertTrue(lines.any { "1. $HOME_TITLE" in it } && lines.any { "2. $HOUSE_TITLE" in it }, "No running order in $lines")
+        assertFalse(lines.any { TWO_SONGS_DESCRIPTION in it }, "The description printed in $lines")
+        assertFalse(lines.any { ARTIST in it }, "An artist printed in $lines")
+        assertFalse(lines.any { HOUSE_LYRIC in it }, "A song sheet printed in $lines")
+    }
+
+    /** Ticks or unticks the PDF option titled [title], waiting until its box reads [state]. */
+    private fun AppTestScope.toggle(title: StringResource, state: SemanticsMatcher) {
+        // The options are the tallest list, the preview's pages a short one inside it. A reader scrolls them a step at a time
+        // until the row is drawn above the preview's page buttons, which float over the list's end once its pages are
+        // drawn, and below the list's top, and holds still there, the PDF's options folding in as the format is picked.
+        val row = hasText(string(title)) and hasClickAction()
+        val lists = onAllNodes(hasScrollToNodeAction())
+        var bounds: Rect? = null
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            val options = lists.fetchSemanticsNodes().indices.maxBy { lists[it].fetchSemanticsNode().boundsInRoot.height }
+            val shown = onAllNodes(row).fetchSemanticsNodes().singleOrNull()?.boundsInRoot
+            val list = lists[options].fetchSemanticsNode().boundsInRoot
+            val step = when {
+                shown == null || shown.isEmpty || shown.bottom > list.bottom - FLOATING_CONTROLS_HEIGHT -> SCROLL_STEP
+                shown.top < list.top -> -SCROLL_STEP
+                else -> 0f
+            }
+            if (step != 0f) {
+                lists[options].performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> check(scroll(0f, step)) { "The options end before $title" } }
+                bounds = null
+                false
+            } else {
+                (shown == bounds).also { bounds = shown }
+            }
+        }
+        // Placed already, the row is pressed where it stands: the shared tap's scroll to a node, through the preview's
+        // pager nested in this list, would carry it out of sight.
+        onNode(row).performTouchInput { click() }
+        awaitNode(box(title) and state)
+    }
+
+    /** The row of the option titled [title] as its box's state is told, around the row's own click. */
+    private fun AppTestScope.box(title: StringResource) = hasAnyDescendant(hasText(string(title))) or hasText(string(title))
+
+    private suspend fun pdfLines(bytes: ByteArray) =
+        PdfTextExtractor.extract(bytes).pages.flatMap { page -> page.lines.map { line -> line.spans.joinToString(separator = "") { it.text } } }
 
     private fun AppTestScope.awaitNode(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
@@ -65,4 +146,13 @@ private const val A_TUNE = "campfire_tests-a_tune.cho"
 private const val A_TUNE_TITLE = "A Tune"
 private const val A_TUNE_LYRIC = "The first verse stands above the tune"
 private const val A_TUNE_ACCENTED = "A cafe\u0301 by the fire"
+private const val TWO_SONGS = "campfire_tests-two_songs.setlist.json"
+private const val TWO_SONGS_TITLE = "Two Songs"
+private const val TWO_SONGS_DESCRIPTION = "The two demo songs in the order they are sung"
+private const val HOME_TITLE = "Home on the Range"
+private const val HOUSE_TITLE = "House of the Rising Sun"
+private const val ARTIST = "Traditional American"
+private const val HOUSE_LYRIC = "ruin of"
+private const val FLOATING_CONTROLS_HEIGHT = 160f
+private const val SCROLL_STEP = 100f
 private const val TIMEOUT_MILLIS = 30_000L
