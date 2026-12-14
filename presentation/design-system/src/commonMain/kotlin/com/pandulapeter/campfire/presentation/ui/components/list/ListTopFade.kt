@@ -41,7 +41,10 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.roundToInt
 import com.pandulapeter.campfire.presentation.ui.components.OverscrollPull
+import com.pandulapeter.campfire.presentation.ui.platform.OverscrollMotion
+import com.pandulapeter.campfire.presentation.ui.platform.overscrollMotion
 
 /**
  * The fade the two list screens' cards go out in towards the top of the list, where the pinned section header and the
@@ -88,6 +91,18 @@ class ListTopFade(
      */
     val pullPx: Float
         get() = if (listState.canScrollBackward || listState.canScrollForward) 0f else overscrollPull.towardsStart.coerceAtMost(heightPx)
+
+    /**
+     * How far the sticky item at [index] is placed down to stay where it is pinned ([heldAtTopWhilePulled]): as far as
+     * iOS's bounce carries a list that fits up past its end, rounded as the effect rounds it, while the item is the one
+     * pinned at the top; nothing otherwise. Uncapped, unlike [pullPx]: the header has to stay put however far the list
+     * goes. Android's stretch distorts the content rather than moving it, so nothing is held there.
+     */
+    fun heldDistance(index: Int): Int {
+        if (overscrollMotion != OverscrollMotion.Bounce || listState.canScrollBackward || listState.canScrollForward) return 0
+        val carried = overscrollPull.towardsStart
+        return if (carried > 0f && index <= listState.firstVisibleItemIndex) -(-carried).roundToInt() else 0
+    }
 
     /** How far down from the top of the list the fade reaches. */
     val coveredHeightPx: Float

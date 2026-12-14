@@ -72,6 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.belowAppBarOv
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberListTopFade
 import com.pandulapeter.campfire.presentation.ui.components.list.listTopFadeViewport
+import com.pandulapeter.campfire.presentation.ui.components.list.LocalListTopFade
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingUnderListTop
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberToday
@@ -212,7 +213,7 @@ internal fun SetlistList(
         { scrollerColumn.width() + contentPadding.calculateEndPadding(layoutDirection) }
     }
     val trailingKeylineAdjustment = remember(scrollerColumn) { { listItemTrailingKeylineAdjustment(scrollerColumn.width()) } }
-    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment) {
+    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),

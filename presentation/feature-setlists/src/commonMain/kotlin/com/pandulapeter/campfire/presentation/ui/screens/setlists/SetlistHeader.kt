@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
+import com.pandulapeter.campfire.presentation.ui.components.list.heldAtTopWhilePulled
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberSectionHeaderState
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.coroutines.CoroutineScope
@@ -68,7 +69,7 @@ internal fun LazyGridScope.setlistHeader(
     SectionHeader(
         modifier = Modifier.pinnedOverList().then(
             if (folding.isStaging && isBelowPinnedPlace) listItemAnimation(listState, hasLoadedLibrary) else pinnedItemAnimation(listState, hasLoadedLibrary),
-        ),
+        ).heldAtTopWhilePulled(headerIndex),
         state = { headerState.value },
         // The card fade and animated placement can settle on different frames near the top.
         // Keep the pinned row opaque throughout reordering.

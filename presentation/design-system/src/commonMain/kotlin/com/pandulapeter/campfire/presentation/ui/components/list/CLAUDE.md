@@ -58,6 +58,9 @@
 - **Cards measure their places inside the list's overscroll effect** (`listTopFadeViewport` after
   `bounceScrollableContent`), never in the window: a card placed again mid-pull would count the pull the fade already
   moves down by, and vanish at once. A pull counts as distance from a section start, as a scroll would.
+- **The pinned header stays put while iOS's bounce carries a list that fits** (`heldAtTopWhilePulled`, reading
+  `LocalListTopFade`), so the cards fade under a header that is there; headers below travel with their sections, and
+  Android's stretch, which distorts rather than moves, holds nothing.
 - **Every sticky item is `pinnedOverList()`** (z 0.5): Foundation gives a pinned item no drawing order, and its grids
   place it before rows that then draw over it, its background, and its fade below. Below a dragged setlist row (z 1).
 - **Every sticky item animates with `pinnedItemAnimation`**: fades only, never a placement animation, which Foundation

@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.anchoredTransit
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
+import com.pandulapeter.campfire.presentation.ui.components.list.heldAtTopWhilePulled
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberSectionHeaderState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -108,7 +109,8 @@ internal fun LazyGridScope.songGroupHeader(
             SectionHeader(
                 modifier = Modifier.pinnedOverList()
                     .then(pinnedItemAnimation(listState, hasLoadedLibrary))
-                    .anchoredTransition(filterAnchor, listState, header.itemKey),
+                    .anchoredTransition(filterAnchor, listState, header.itemKey)
+                    .heldAtTopWhilePulled(headerIndex),
                 state = { headerState.value },
                 endPadding = headerEndPadding,
                 text = header.displayText(selectionCount = selection.size),
