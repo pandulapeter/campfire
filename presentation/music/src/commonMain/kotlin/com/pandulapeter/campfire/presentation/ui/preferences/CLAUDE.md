@@ -102,5 +102,5 @@ another preference takes what it adds:
   headers, cards, and gaps between sections keep their room.
 - **Fold buttons** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
   and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
-- **Setlists** (gone with its heading with the Setlists feature): **Keep scrolling through the setlist** is disabled
-  while pages are picked.
+- **Setlists** (gone with its heading with the Setlists feature): **Keep scrolling through the setlist** shows only
+  while one column is picked, as the lead-in does.

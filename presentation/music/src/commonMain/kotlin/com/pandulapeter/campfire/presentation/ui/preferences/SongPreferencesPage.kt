@@ -194,14 +194,15 @@ private fun SetlistsSection(
         isChecked = userPreferences?.shouldConfirmNextSong != false,
         onCheckedChange = preferencesController::setNextSongConfirmationEnabled,
     )
-    // Only one column scrolls by itself, so with pages picked the switch waits for it, disabled.
-    SwitchListItem(
-        title = stringResource(Res.string.settings_auto_scroll_through_setlist),
-        description = stringResource(Res.string.settings_auto_scroll_through_setlist_description),
-        isChecked = userPreferences?.shouldAutoScrollThroughSetlist != false,
-        isEnabled = userPreferences?.songLayout == SongLayout.CONTINUOUS,
-        onCheckedChange = preferencesController::setAutoScrollThroughSetlistEnabled,
-    )
+    // Only one column scrolls by itself, so the switch is there only while it is picked, as Lead-in before scrolling is.
+    AnimatedSettingsRow(isVisible = userPreferences?.songLayout == SongLayout.CONTINUOUS) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_auto_scroll_through_setlist),
+            description = stringResource(Res.string.settings_auto_scroll_through_setlist_description),
+            isChecked = userPreferences?.shouldAutoScrollThroughSetlist != false,
+            onCheckedChange = preferencesController::setAutoScrollThroughSetlistEnabled,
+        )
+    }
 }
 
 /**
