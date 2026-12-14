@@ -28,16 +28,9 @@ Backing page `ui/backing`'s `BackingSection`).
   meanwhile (`SheetFooterFrame` places them itself, in the pass the page changes the lag in), and the page snaps to its
   size so the sheet's own height animation is the only one. Settings has no buttons: its own tab row picks the page, as
   nested navigation (tabs over buttons) read as two.
-- Pages: **General** (read only mode, `PerformanceSection`, only while the songs are on; Appearance, ending with the
-  Tooltips switch; Language), **Song** (layout and, under pages, turn by, under one column, the lead-in; line spacing;
-  the Chords switch, i.e. lyrics only, section numbers, fold buttons; then Setlists, with the setlists feature (Confirm the next song, Keep
-  scrolling through the setlist); then Dock (song details' dock): diagrams, scale suggestions, and the dock's own
-  Metronome and Tuner, every switch that adds to song details' dock in one section), **Chords** (Diagrams: the
-  instrument and tuning, degrees; Names: notation, accidentals, chord names with a capo, capo keeps the key),
-  **Metronome** (Click: sound, volume, subdivision, tempo change, visual beat, vibrate; it stays with the metronome off
-  while the backing tracks are on, since a backing's click and count-in play in it), **Backing** (Backing tracks: the
-  count-in, the reference pitch, and the mixer, `BackingSection`, with that feature on; the Backing screen's name and
-  icon). Same order everywhere.
+- Pages: General, Song, Chords, Metronome, Backing, in the same order everywhere. Every switch that adds to song
+  details' dock is in the Song page's Dock section. The Metronome page stays with the metronome off while the backing
+  tracks are on, since a backing's click and count-in play in it.
 - Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
   scrolls it to the top.
 - Nothing is typed into the Preferences, so the pinned buttons never meet the keyboard.
@@ -97,21 +90,14 @@ another preference takes what it adds:
   description says. Asked once, over the first song a capo matters on, never with the layout question.
 - **Capo keeps the key** (`capoKeepsKey`, after it): a capo put on changes only the shapes, the file's `{capo}` alone
   being pitch. Enabled on the keyboard too, which then shows no capo; the question's third answer.
-- **Layout** (`songLayout`), heading the Song page section as a segmented control: pages, or one column scrolling at the
-  song's pace, asked once over the first song (`screens/songDetails/autoScroll`). The one choice that rearranges rather
-  than hides. Under it while pages are picked, **Turn by** (`pageTurn`, asked under the layout question's cards while
-  pages are picked there): a page, or a column at a time, the song a strip sliding sideways, stepped by a row of
-  buttons along the bottom (`songView/grid`, `screens/songDetails/stepping`). Under it while one column is picked,
-  **Lead-in before scrolling** (`isAutoScrollLeadInEnabled`, on by default): a song started from its top holds still
-  for the lines above the reading line (`screens/songDetails/autoScroll`).
+- **Layout** (`songLayout`): pages, or one column scrolling at the song's pace, asked once over the first song. The one
+  choice that rearranges rather than hides. **Turn by** (`pageTurn`) shows only while pages are picked, **Lead-in before
+  scrolling** only while one column is.
 - **Line spacing** (`lineSpacing`, under the layout): a slider of `LineSpacing`'s steps, a tenth of the lines' height
   each, leaning tighter (to 80 %, about the height of a line's text itself) than looser (to 140 %). Song
   details only (the editor's Visual pane stays level with the text typed beside it, the PDF has a slider of its own on the export screen, `PrintSettings.lineSpacing`); the
   headers, cards, and gaps between sections keep their room.
 - **Fold buttons** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
   and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
-- **Setlists** (a section of its own, gone with its heading with the Setlists feature, `isSetlistsSectionShown`): how a
-  setlist moves on to its next song. **Confirm the next song** (`shouldConfirmNextSong`, on by default), under either
-  layout: a setlist's step past a song's end first names the next one (`screens/songDetails`, `NextSongConfirmation`).
-  **Keep scrolling through the setlist** (`shouldAutoScrollThroughSetlist`, on by default), disabled while pages are
-  picked: a song scrolling by itself plays on into the next one (`screens/songDetails/autoScroll`).
+- **Setlists** (gone with its heading with the Setlists feature): **Keep scrolling through the setlist** is disabled
+  while pages are picked.
