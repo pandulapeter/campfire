@@ -62,7 +62,7 @@ data class SongGridBacking(
     /** The meter the tune written as [text] plays in: its own. */
     fun timeSignatureOfTune(text: String): TimeSignature = timeSignatureOf(tuneWritten(text)?.let(tunes::get)?.time) ?: TimeSignature.COMMON_TIME
 
-    /** The style the tune written as [text] plays (the song's where it fits, as a grid naming none), or null where it plays nothing. */
+    /** The style the tune written as [text] plays (its own, else the song's, as a grid's), or null where it plays nothing. */
     fun styleOfTune(text: String): SongGridStyle? = tuneWritten(text)?.let(tuneStyles::get)?.takeIf { firstBarOfTune(text) != null }
 
     /** The meter the grid [environment] plays in, 4/4 where the song names none. */
@@ -213,17 +213,19 @@ fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, Backi
         ?: SongGridStyle(name = null, isOwn = false, style = null, origin = null)
     val meterOf = { environment: Int -> plays.timeSignatures[environment] ?: TimeSignature.COMMON_TIME }
     val gridStyles = plays.gridStyles.mapValues { (environment, name) -> resolved(name, meterOf(environment)) }
+    val tuneMeterOf = { environment: Int -> timeSignatureOf(plays.tunes[environment]?.time) ?: TimeSignature.COMMON_TIME }
+    val ownTuneStyles = plays.tunes.keys.associateWith { environment -> resolved(plays.tuneStyles[environment], tuneMeterOf(environment)) }
     return SongGridBacking(
         styles = gridStyles.mapValues { (environment, style) -> style ?: songsIn(meterOf(environment)) },
         heard = plays.heard,
         timeSignatures = plays.timeSignatures,
         // A section sung over a grid plays its directive's style as its own, else the grid's, else the song's; one sung
         // over a tab its directive's, else the tab's (both already in its play's name), else the song's, as the tab does; one
-        // sung over a tune its directive's, else the song's, as the tune does.
+        // sung over a tune its directive's, else the tune's, else the song's, as over a grid.
         sungStyles = plays.sungStyles.associate { sung ->
             if (sung.isTune) {
-                val meter = timeSignatureOf(plays.tunes[sung.environment]?.time) ?: TimeSignature.COMMON_TIME
-                return@associate sung.sung to (resolved(sung.styleName, meter) ?: songsIn(meter))
+                val meter = tuneMeterOf(sung.environment)
+                return@associate sung.sung to (resolved(sung.styleName, meter) ?: ownTuneStyles[sung.environment]?.copy(isOwn = false) ?: songsIn(meter))
             }
             if (sung.isTab) {
                 val meter = plays.tabs.firstOrNull { it.environment == sung.environment }?.time?.let(::timeSignatureOf) ?: TimeSignature.COMMON_TIME
@@ -241,6 +243,7 @@ fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, Backi
         areTabsHeard = plays.areTabsHeard,
         tunes = plays.tunes,
         tuneTexts = plays.tuneTexts,
-        tuneStyles = plays.tunes.mapValues { (_, tune) -> songsIn(timeSignatureOf(tune.time) ?: TimeSignature.COMMON_TIME) },
+        // A tune plays its own style where it fits its meter, else the song's, as a grid does.
+        tuneStyles = plays.tunes.mapValues { (environment, _) -> ownTuneStyles[environment] ?: songsIn(tuneMeterOf(environment)) },
     )
 }

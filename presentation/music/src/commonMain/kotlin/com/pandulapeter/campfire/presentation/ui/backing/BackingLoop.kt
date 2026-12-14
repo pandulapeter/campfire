@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.PlayedTune
@@ -190,7 +191,8 @@ data class BackingLoop(
  * its staff in the style its own style line names where that fits its meter, else the song's, as an ABC tune's band (a
  * style line naming `none` leaves the tab alone, where the band would double its riff). A source of one tab alone
  * ([BackingSource.onlyTab]) loops that tab. An ABC tune ([BackingSource.tunes]) plays as a grid does, in its own meter,
- * its melody one more track ([arrangeTunes], [BackingLoop.melodyTrack]).
+ * its melody one more track ([arrangeTunes], [BackingLoop.melodyTrack]), in its own style ([ChordProTunes.stylesOf]) as a
+ * grid is.
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
@@ -212,11 +214,13 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val resolver = StyleResolver(source.text, ::readBuiltInStyle)
     val songStyleName = ChordProBacking.styleNameOf(song)
     val sectionStyles = ChordProGridSections.stylesOf(source.text)
+    val tuneStyles = if (source.tunes.isEmpty()) emptyList() else ChordProTunes.stylesOf(source.text)
     val onlyStyle = source.onlyStyle
     val heardStyles = allPlays.mapIndexed { index, play ->
         val meter = allTimings[index].timeSignature
         val resolved = play.styleName?.let { resolver.resolve(it, meter) }
             ?: resolver.resolve(play.grid?.let { sectionStyles.getOrNull(it.environment) }, meter)
+            ?: resolver.resolve((play.source as? PlayedTune)?.let { tuneStyles.getOrNull(it.environment) }, meter)
             ?: resolver.resolve(songStyleName, meter)
         LoopStyle(resolved = resolved, meter = meter)
     }

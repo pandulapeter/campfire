@@ -37,6 +37,15 @@ class SongSungOverTuneTest {
         assertNull(grids.styleOfSung(0)?.name)
     }
 
+    @Test
+    fun `a tune’s own style is named on it and played under a verse sung over it`() {
+        val styled = SONG.replace("{start_of_abc}\n", "{x_campfire_start_of_style: label=\"Waltz\" time=\"3/4\"}\n{x_campfire_track: kick: x x x}\n{x_campfire_end_of_style}\n{start_of_abc}\n{x_campfire_style: Waltz}\n")
+        val grids = songGridBackingOf(songBackingPlaysOf(ChordProParser.parse(styled), styled, tabs = null, tunes = mapOf(0 to TUNE)) ?: error("Nothing played"), builtIns = null)
+        assertEquals(SongGridStyle(name = "Waltz", isOwn = true, style = grids.styleOfTune(TEXT)?.style, origin = null), grids.styleOfTune(TEXT))
+        assertEquals("Waltz", grids.styleOfSung(0)?.name)
+        assertEquals(false, grids.styleOfSung(0)?.isOwn)
+    }
+
     private companion object {
         const val TEXT = "X:1\nT:Theme\nK:G\nG3|D3|]"
         const val SONG = "{title: Sung}\n{start_of_abc}\n$TEXT\n{end_of_abc}\n\n{start_of_verse}\n{x_campfire_over: Theme}\n[G]Sing it [D]now\n{end_of_verse}"

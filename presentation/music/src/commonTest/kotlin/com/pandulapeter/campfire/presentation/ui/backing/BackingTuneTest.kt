@@ -83,6 +83,25 @@ class BackingTuneTest {
         assertNull(loopOf(TUNE_ALONE, tune = AMAZING_GRACE.copy(meter = null)))
     }
 
+    @Test
+    fun `a tune plays its own style where it fits its meter`() = runTest {
+        val styled = "${style("Waltz", "3/4")}${style("Four", "4/4")}{x_campfire_style: Four}\n" +
+            ABC_BLOCK.replace("{start_of_abc}\n", "{start_of_abc}\n{x_campfire_style: Waltz}\n")
+        val loop = loopOf(styled) ?: error("Nothing played")
+        assertEquals(listOf("Waltz"), loop.styles.map { it.name })
+    }
+
+    @Test
+    fun `a tune whose own style is of another meter plays the song’s`() = runTest {
+        val styled = "${style("Waltz", "3/4")}${style("Four", "4/4")}{x_campfire_style: Waltz}\n" +
+            ABC_BLOCK.replace("{start_of_abc}\n", "{start_of_abc}\n{x_campfire_style: Four}\n")
+        val loop = loopOf(styled) ?: error("Nothing played")
+        assertEquals(listOf("Waltz"), loop.styles.map { it.name })
+    }
+
+    private fun style(name: String, time: String) = "{x_campfire_start_of_style: label=\"$name\" time=\"$time\"}\n" +
+        "{x_campfire_track: kick: ${List(time.substringBefore('/').toInt()) { "x" }.joinToString(" ")}}\n{x_campfire_end_of_style}\n"
+
     private companion object {
         const val BEAT = AbcPerformedTune.UNITS_PER_WHOLE_NOTE / 4
         const val ABC_BLOCK = "{start_of_abc}\nX:1\nM:3/4\nK:G\nD|G3|d2|]\n{end_of_abc}"

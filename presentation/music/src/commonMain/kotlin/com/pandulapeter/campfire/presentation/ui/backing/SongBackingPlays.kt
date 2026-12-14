@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  *   with no tuning known (the song editor's, whose loop plays no tab): their bars and styles, never a note.
  * @param tunes The song's ABC tunes the backing hears (`BackingSource.tunes`), by their environment.
  * @param tuneTexts Each of [tunes] by its text as written (`WrittenTune.text`), by which a page's section finds it.
+ * @param tuneStyles The style each of [tunes] names in its own style line (null for none), by its environment.
  */
 @Immutable
 data class SongBackingPlays(
@@ -60,6 +61,7 @@ data class SongBackingPlays(
     val areTabsHeard: Boolean = false,
     val tunes: Map<Int, PlayableTune> = emptyMap(),
     val tuneTexts: Map<String, Int> = emptyMap(),
+    val tuneStyles: Map<Int, String?> = emptyMap(),
 ) {
 
     /**
@@ -105,6 +107,7 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
         areTabsHeard = tabs != null,
         tunes = tunes,
         tuneTexts = if (tunes.isEmpty()) emptyMap() else tuneTextsOf(read, tunes.keys),
+        tuneStyles = if (tunes.isEmpty()) emptyMap() else ChordProTunes.stylesOf(text).withIndex().filter { it.index in tunes }.associate { it.index to it.value },
     )
 }
 

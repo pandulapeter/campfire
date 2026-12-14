@@ -60,8 +60,10 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   on the mixer's Melody row at `MELODY_LEVEL`. Song details hears a page's tunes once (`rememberPlayableTunes`, at their
   key change; the loop moves notes and chords to the song's pitch) and hands the one map to its plays and its loop; the
   song editor's loop and lane play no tune. A tune's heading plays the song from it (`BackingPlace.Tune`, named by its
-  text, `SongGridBacking.tuneWritten`), in the song's style of the tune's meter; it has no style of its own. A lyric section sung over a tune (`grid/`'s
-  rule) plays its bars and melody again, its chords lit as over a grid (`SungStyle.isTune`, `SungPlayKey.isTune`).
+  text, `SongGridBacking.tuneWritten`). A tune plays its own style (its block's style line, `ChordProTunes.stylesOf`,
+  `SongBackingPlays.tuneStyles`) as a grid does: where it fits its meter, else the song's, else the automatic one. A
+  lyric section sung over a tune (`grid/`'s rule) plays its bars and melody again in the section's style, else the
+  tune's, its chords lit as over a grid (`SungStyle.isTune`, `SungPlayKey.isTune`).
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
   `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing
