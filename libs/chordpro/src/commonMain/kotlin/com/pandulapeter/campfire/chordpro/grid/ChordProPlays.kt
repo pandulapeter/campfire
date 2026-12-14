@@ -87,7 +87,8 @@ public object ChordProPlays {
      * the caller hears it, and leaves out a tune it cannot play or does not show. It plays at the `{tempo}` in force
      * there, its own only where none is. A section whose directive names neither a grid nor a tab plays a tune of that
      * name ([GridFinder.tunesNamed]), its melody and chords under the lyrics as many times through as its chords take
-     * ([tuneTimesOf]), in the section's style, else the song's. Every caller whose plays are matched to another's must pass the same [tunes].
+     * ([tuneTimesOf]), in the section's style, else the tune's own ([ChordProTunes.stylesOf], which the caller resolves as
+     * it resolves a grid's), else the song's. Every caller whose plays are matched to another's must pass the same [tunes].
      */
     public fun playsOf(song: ChordProSong, player: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()): List<SongPlay> {
         val finder = GridFinder(song)

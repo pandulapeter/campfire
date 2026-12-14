@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.backing.BackingEdit
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 
 /**
  * The style a grid section plays, written as a `{x_campfire_style: <name>}` line inside its block
@@ -30,15 +31,23 @@ internal object GridSectionStyles {
      * blank: its first style line naming something (else its first) rewritten where it stands and every other one taken
      * out, or a new one written as the first line after its start line; every style line taken out for none.
      */
-    fun withSectionStyle(text: String, span: GridEnvironmentSpan, styleName: String?): String {
+    fun withSectionStyle(text: String, span: GridEnvironmentSpan, styleName: String?): String =
+        withStyle(text, span.directives, insertAt = span.start + span.startLineCount, styleName = styleName)
+
+    /**
+     * [text] with the block whose directive lines are [directives] playing [styleName], as [withSectionStyle] writes a
+     * grid's: a new style line written at the line [insertAt], the first after the block's start line. A tune's
+     * (`{start_of_abc}`) is written so too ([ChordProTunes.withTuneStyle]).
+     */
+    fun withStyle(text: String, directives: List<ChordProLineScanner.ScannedLine>, insertAt: Int, styleName: String?): String {
         val wanted = styleName?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        val lines = span.directives.filter(StyleLines::isStyleLine)
+        val lines = directives.filter(StyleLines::isStyleLine)
         val kept = wanted?.let { lines.firstOrNull { StyleLines.nameOn(it) != null } ?: lines.firstOrNull() }
         val edit = BackingEdit()
         lines.filter { it != kept }.forEach { edit.replace(it, newLine = null) }
         when {
             wanted == null -> Unit
-            kept == null -> edit.insert(span.start + span.startLineCount, listOf(StyleLines.lineOf(wanted)))
+            kept == null -> edit.insert(insertAt, listOf(StyleLines.lineOf(wanted)))
             StyleLines.nameOn(kept) != wanted -> edit.replace(kept, kept.raw.takeWhile { it.isWhitespace() } + StyleLines.lineOf(wanted))
         }
         return edit.applyTo(text)

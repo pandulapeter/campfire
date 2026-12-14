@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
+import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -41,6 +43,30 @@ public object ChordProTunes {
             (section.label ?: title)?.trim()?.takeIf { it.isNotEmpty() }?.let { environment to it }
         }
         .toMap()
+
+    /**
+     * The style each tune of [text] plays, by its environment ([tunesOf]): the first `{x_campfire_style}` line inside its
+     * `{start_of_abc}` block naming one, as a writer writes a name, or null where none does, when it plays the song's.
+     * Read without a parse, as a grid's is (`ChordProGridSections.stylesOf`); the parser keeps the line out of the tune.
+     */
+    public fun stylesOf(text: String): List<String?> = TuneEnvironmentSpan.spansOf(text).map { span -> span.directives.firstNotNullOfOrNull(StyleLines::nameOn) }
+
+    /** The tune of [text] whose block holds the written line [line] (its start line too), by its environment, or null. */
+    public fun environmentAt(text: String, line: Int): Int? =
+        TuneEnvironmentSpan.spansOf(text).firstOrNull { line in it.start..it.lastLine }?.environment
+
+    /**
+     * [text] with the tune [environment] playing [styleName] (a style's name or a built-in's id, written as a style's name
+     * is written), a `{x_campfire_style}` line inside its block, the first after its `{start_of_abc}` line, as a grid's
+     * ([ChordProGridSections.withSectionStyle]); or naming none where that is null or blank, its style lines taken out,
+     * when it plays the song's style. Unchanged where the text holds no such tune.
+     */
+    public fun withTuneStyle(text: String, environment: Int, styleName: String?): String {
+        val span = TuneEnvironmentSpan.spansOf(text).getOrNull(environment) ?: return text
+        val wanted = styleName?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
+        if (span.directives.firstNotNullOfOrNull(StyleLines::nameOn) == wanted && span.directives.count(StyleLines::isStyleLine) <= 1) return text
+        return GridSectionStyles.withStyle(text, span.directives, insertAt = span.start + span.startLineCount, styleName = wanted)
+    }
 }
 
 /**

@@ -57,14 +57,18 @@ Names a style to play: a style of the file's own by its name, or a built-in by i
 - **A tab's**, inside its `{start_of_tab}` … `{end_of_tab}`, on any line of it: the band plays it under the tab, the
   chords named over its staff, and the song's style there without one; `none` leaves the tab alone, where the band
   would double its notes. A section sung over the tab plays it too, unless it names its own.
+- **An ABC tune's**, inside its `{start_of_abc}` … `{end_of_abc}`, on any line of it (a writer writes it as the first
+  line after the start line): the band plays it under the tune's chord symbols, the tune's melody over it, where it fits
+  the tune's meter, else the song's style, as for a grid. A section sung over the tune plays it too, unless it names its
+  own. abc2svg never sees the line: a directive written with a colon is a directive inside such a block.
 - **The song's** anywhere else: in the header, or between sections. A section with no style line plays the song's
   style.
 
 The first line naming something counts, for the song and for each section; a line naming nothing is passed over. A
 style line is never drawn and never cuts a section, and it is no bar of a grid. A lyric section's style line is no
 directive for binding by label: a section writing only a style line is still sung over the hidden grid its label
-names. A line inside an environment Campfire plays nothing of (`{start_of_abc}`, `{start_of_ly}`) is a later version's:
-it names that style as in use (see "Where custom data goes"). There is no `{meta: …}` form.
+names. A line inside an environment Campfire plays nothing of (`{start_of_ly}`) is a later version's: it names that
+style as in use (see "Where custom data goes"). There is no `{meta: …}` form.
 
 ### `{x_campfire_start_of_style: <attributes>}` … `{x_campfire_end_of_style}`
 
@@ -314,9 +318,9 @@ and nothing else does: renaming the style rewrites every such line, and removing
   resolves"); or it takes a new directive name,
   which an older reader ignores.
 - **Write a style line where its readers look for it**: the song's in the header, before any `{x_campfire_over}`
-  there; a grid's as the first line after its start line; a lyric section's directly after its `{x_campfire_over}`,
-  else as the first line inside its block;
-  `{x_campfire_hidden}` after the start line and the style line. Write one style line per section, and take it out
+  there; a grid's and an ABC tune's as the first line after its start line; a lyric section's directly after its
+  `{x_campfire_over}`, else as the first line inside its block; `{x_campfire_hidden}` after the start line and the style
+  line. Write one style line per section, and take it out
   rather than leave one naming nothing.
 - **Write `{x_campfire_hidden}` with no value**, and take the line out to show the grid: any value hides it, `false`
   too.
