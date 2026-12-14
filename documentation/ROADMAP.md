@@ -24,8 +24,6 @@ What's planned for Campfire, grouped by area.
   the opening's shown above the first line, in pages the click plays what most of the screen is in, and a metronome
   icon after each line sets it by hand. Plan: [time-change-pages.md](plans/time-change-pages.md)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
-- The iOS overscroll effect causes  items to disappear
-- The iOS overscroll effect looks weird with the sticky headers
 
 ## Short-term
 
