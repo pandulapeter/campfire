@@ -43,11 +43,13 @@ Found in the code and in the renders; the numbers are the steps that fix them.
   music" twice, "Chorus (repeated)" over "Chorus", "Text block" over "Other lines"); "Other lines" says nothing of
   what the lines are; a chord row's bar lines are drawn
   italic, so `|` reads as a slash and `|: Am G :|` as "/: Am G :/"; a tab's style chip says "No style" where a grid's
-  says "Automatic"; with the Backing tracks off a tab keeps its play button.
+  says "Automatic"; with the Backing tracks off a tab keeps its play button; a part's sheet names it three ways (the
+  kind chips, an Other chip, and Rename, the last two opening a second sheet over the first), and the chip showing a
+  name of the player's own both marks it and opens that sheet (6).
 
 ## The design
 
-Five rules. Each replaces several special cases of today's pane; none adds a mode.
+Six rules. Each replaces several special cases of today's pane; none adds a mode.
 
 ### 1. The page is the file, in order
 
@@ -148,6 +150,18 @@ Note · Picture · Tab · Sheet music · Bars (with the Backing tracks) · Tempo
   pick written as the song's `{define}` in the header as the Shortcuts' Chord shape writes it. Only if `ui/chords`
   holds a picker that can be reused whole; else this one stays Text's, and the pane's `CLAUDE.md` says so.
 
+### 6. A name is typed where it is shown
+
+A part's sheet, a grid's or a lyric part's, opens with its **name as its first control**: one field holding the name as
+the head reads it, typed into in place and written as typing rests (one undo step per run, as a typed line), a reserved
+`none` marked as the picker marks it. The kind chips stay under it as quick fills: a grid's writes the kind's name into
+the field (a grid has no kind, `SectionPickerSheet`'s `isKindTheName`); a lyric part's sets its environment and clears a
+label that only repeats the kind, the field's placeholder then the kind's name. The Other chip, Rename, and the second
+sheet go (`SectionNames`, `VisualSectionNames`). `SectionPickerSheet` stays only where a name is asked before anything
+is written: Add section's Other, Add bars, Add backing (`NewBarsNameSheet`, which offers the part's own name, the one
+binding the part to its bars), and Text's Named section. A grid renamed keeps every part playing it, as Rename does today
+(`withPlaysKept`).
+
 ## Stays Text's, on purpose
 
 - **Find, and Find and replace**: a search of the file's text, directives included; it goes on switching to Text, and
@@ -189,7 +203,9 @@ strings in every language, and its breadcrumbs (`Visual … added`, never words 
    or tail, over the demo library and the parser's fixtures; a part moved, duplicated, or removed takes its lead.
 2. **Heads that say a thing once.** A part that is one item (a tab, a tune, a picture, a text block, a recall) is its
    head alone, the item under it, no second row; a chord row's marks are drawn upright; a tab playing the song's style
-   says what a grid says; a tab's play follows the Backing tracks. A tab or a tune a part is played over links both
+   says what a grid says; a tab's play follows the Backing tracks; a part's name is the field atop its sheet (rule 6).
+   UI test: a grid's and a lyric part's name typed in its sheet land in the file, a part played over the grid still
+   playing it. A tab or a tune a part is played over links both
    ways as a grid does: the part's "Played over Riff" a link to it, its head "Heard under Verse 1" (`HeadNote`).
 3. **Typed as written.** `VisualSourceField` (rule 2) for tabs, tunes, text blocks, and lines with no drawing; Edit in
    Text removed; the toggle keeps the place. UI tests: a fret typed into a tab on Visual is in the file and on the
