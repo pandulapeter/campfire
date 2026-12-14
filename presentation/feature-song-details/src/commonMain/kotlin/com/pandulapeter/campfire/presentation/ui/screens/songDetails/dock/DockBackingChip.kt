@@ -19,13 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
-import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
-import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
@@ -34,8 +28,9 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
  * song with a backing, whether it plays or not, so that nothing pops in as it starts. Built as the tempo chip's play and
  * stop is, on the same [DockControlPill] at the same [height]: a [DockEndButton] where the chip is chip-high, a round
  * [DockRoundButton] where it is tall ([isTall], smaller on a narrow window, [isCompact]). Its mark is the section chips'
- * (play, the wait, the count-in, stop), primary while the backing sounds; it plays the backing of the song [fileName] from
- * the loop's first bar, as Space does, and stops whichever song's plays ([rememberDockBackingStop]).
+ * (play, the wait, the count-in, stop), primary while the backing sounds; it plays and stops the backing of the song
+ * [fileName] as [rememberBackingButtonState] says. Where it would be all the dock holds, it floats beside the step buttons
+ * instead (`SongBackingButton`, [DockRows.isBackingButtonFloating]).
  */
 @Composable
 internal fun DockBackingChip(
@@ -51,41 +46,32 @@ internal fun DockBackingChip(
     onClickLabel = "",
     onClick = null,
 ) {
-    val stop = rememberDockBackingStop(backing)
-    val label = stringResource(if (stop == null) Res.string.song_details_backing_play else Res.string.song_details_backing_stop)
-    // Space is auto scroll's while the song scrolls by itself and no backing plays.
-    val shortcut = KeyShortcut.PLAY.takeIf { stop != null || !backing.isAutoScrollTaking() }
-    val onClick: () -> Unit = stop?.stop ?: {
-        println("Dock: backing played")
-        backing.starts[fileName]?.invoke()
-    }
-    val state = stop?.state ?: BackingPlayState.Stopped
-    val stateSemantics = stop?.let { dockBackingStopSemantics(it) } ?: {}
+    val button = rememberBackingButtonState(backing, fileName, breadcrumb = "Dock: backing played")
     Box(contentAlignment = Alignment.Center) {
         if (isTall) {
             val compactness = dockCompactness(isCompact)
             val size = dockRoundButtonSize(compactness)
             DockRoundButton(
                 modifier = Modifier.padding(horizontal = dockTallButtonPadding(compactness)),
-                label = label,
-                shortcut = shortcut,
+                label = button.label,
+                shortcut = button.shortcut,
                 size = size,
-                isActive = stop != null,
-                onClick = onClick,
-                stateSemantics = stateSemantics,
+                isActive = button.isActive,
+                onClick = button.onClick,
+                stateSemantics = button.stateSemantics,
             ) {
-                BackingPlayMark(state = state, size = dockRoundMarkSize(size))
+                BackingPlayMark(state = button.state, size = dockRoundMarkSize(size))
             }
         } else {
             DockEndButton(
                 modifier = Modifier.padding(horizontal = BACKING_CHIP_PADDING),
-                label = label,
-                shortcut = shortcut,
-                isActive = stop != null,
-                onClick = onClick,
-                stateSemantics = stateSemantics,
+                label = button.label,
+                shortcut = button.shortcut,
+                isActive = button.isActive,
+                onClick = button.onClick,
+                stateSemantics = button.stateSemantics,
             ) {
-                BackingPlayMark(state = state, size = DOCK_END_MARK_SIZE)
+                BackingPlayMark(state = button.state, size = DOCK_END_MARK_SIZE)
             }
         }
     }

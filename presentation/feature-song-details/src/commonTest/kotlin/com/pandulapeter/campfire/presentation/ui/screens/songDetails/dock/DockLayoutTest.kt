@@ -99,12 +99,26 @@ internal class DockLayoutTest {
 
     @Test
     fun `with the metronome off a song with a backing keeps its play and stop in the tempo chip’s place`() {
+        val withScales = NO_ROW.copy(hasScaleRow = true, hasBackingButton = true).forSong(hasChords = true, hasScales = true, hasBacking = true)
+        assertTrue(withScales.hasEndControl)
+        assertFalse(withScales.isBackingButtonFloating)
+        assertFalse(withScales.isMetronomeOnly)
+        assertEquals(DockTier.CHORD_CHIPS, dockLayoutOf(withScales, 1000.dp, isOneRow = false)?.tier)
+        val withoutBacking = NO_ROW.copy(hasScaleRow = true, hasBackingButton = true).forSong(hasChords = true, hasScales = true, hasBacking = false)
+        assertFalse(withoutBacking.hasEndControl)
+        assertFalse(withoutBacking.isBackingButtonFloating)
+    }
+
+    @Test
+    fun `a backing button that would be all the dock holds floats instead of keeping a dock`() {
         val backingOnly = NO_ROW.copy(hasBackingButton = true)
-        assertTrue(backingOnly.hasEndControl)
-        assertFalse(backingOnly.isMetronomeOnly)
-        assertEquals(DockTier.CHORD_CHIPS, dockLayoutOf(backingOnly, 1000.dp, isOneRow = false)?.tier)
-        assertEquals(backingOnly, backingOnly.forSong(hasChords = false, hasScales = false, hasBacking = true))
-        assertNull(dockLayoutOf(backingOnly.forSong(hasChords = true, hasScales = true, hasBacking = false), 1000.dp, isOneRow = false))
+        val floating = backingOnly.forSong(hasChords = true, hasScales = true, hasBacking = true)
+        assertTrue(floating.isBackingButtonFloating)
+        assertFalse(floating.hasEndControl)
+        assertNull(dockLayoutOf(floating, 1000.dp, isOneRow = false))
+        val scalesOff = NO_ROW.copy(hasScaleRow = true, hasBackingButton = true).forSong(hasChords = true, hasScales = false, hasBacking = true)
+        assertTrue(scalesOff.isBackingButtonFloating)
+        assertFalse(backingOnly.forSong(hasChords = true, hasScales = true, hasBacking = false).isBackingButtonFloating)
     }
 
     @Test

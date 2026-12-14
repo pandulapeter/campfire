@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.PAGE_HORIZONTAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongDockFacts
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 
 /**
@@ -46,7 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
  * followed as it animates to a new one, which the pages' grid waits for ([isSettled]). Each
  * page composed puts what the dock draws for it in [pages]. The instrument card ends in the tuner where [tuner] is given (the Dock's Tuner switch and the Tuner feature on).
  * [songKey] is the file name of the song the pager is on or heading for, whose backing the dock plays where it has its
- * play and stop ([DockRows.hasBackingButton]).
+ * play and stop ([DockRows.hasBackingButton]), or its floating button plays ([backing], null where the screen plays none).
  */
 internal class SongDockState(
     val rows: DockRows,
@@ -59,6 +60,7 @@ internal class SongDockState(
     val pages: DockPages,
     val tuner: DockTuner?,
     val songKey: String?,
+    val backing: SongBackingControls?,
 ) {
     val contents get() = pages.contents
     val steppers get() = pages.steppers
@@ -91,7 +93,7 @@ internal class SongDockState(
  * the next time), and the window decide it: its rows (the chords with [chordDiagrams] drawn on an
  * instrument with shapes, on one without its instrument card alone, the scale suggestions, the tempo chip with the metronome on, each only where the song has
  * something for it, [DockRows.forSong]; in the tempo chip's place without it, the backing's play and stop where
- * [canPlayBacking]), and whether it is a side panel ([isDockSidePanel], which the reading mode weighs too) or rows under the song, which get as much room as the
+ * the screen plays backings, [backing]), and whether it is a side panel ([isDockSidePanel], which the reading mode weighs too) or rows under the song, which get as much room as the
  * reading mode and a setlist's pager bar ([hasPagerBar]) leave them ([dockBudgetOf]) in a window that is not short and
  * outside an import preview ([isImportPreview]), whose card takes the room of a second row. Rows without the pager bar cover the bottom inset of
  * [contentPadding] too, and the panel its end inset.
@@ -102,7 +104,7 @@ internal fun rememberSongDock(
     chordDiagrams: ChordDiagrams?,
     hasPagerBar: Boolean,
     isImportPreview: Boolean,
-    canPlayBacking: Boolean,
+    backing: SongBackingControls?,
     contentPadding: PaddingValues,
     targetPage: Int,
     songKeyOf: (Int) -> String?,
@@ -119,7 +121,7 @@ internal fun rememberSongDock(
         // An instrument without shapes keeps its card, the way back to one with diagrams, as do the diagrams switched off
         // while the card holds the tuner (rememberChordDiagrams).
         hasInstrumentChip = chordDiagrams != null && chordDiagrams.tuning == null,
-        hasBackingButton = canPlayBacking && !isMetronomeShown,
+        hasBackingButton = backing != null && !isMetronomeShown,
     )
     val pages = remember { DockPages() }
     val songKey = songKeyOf(targetPage)
@@ -195,6 +197,7 @@ internal fun rememberSongDock(
         pages = pages,
         tuner = tuner,
         songKey = songKey,
+        backing = backing,
     )
 }
 

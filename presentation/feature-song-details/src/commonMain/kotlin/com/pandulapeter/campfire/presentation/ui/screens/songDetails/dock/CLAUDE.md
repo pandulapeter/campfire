@@ -174,7 +174,9 @@ scales itself): the chords and scales, the instrument and tuning they are drawn 
 - **With the metronome off** the tempo chip's place holds the backing's own play / stop (`DockBackingChip`,
   `DockRows.hasBackingButton`, the same pill and buttons) for every song with a backing, playing or not, so nothing pops
   in as it starts; it plays from the loop's first bar, as Space does, and lays the dock out wherever the tempo chip
-  would stand (`DockEndControl`). The mark is drawn only there, never again before the number.
+  would stand (`DockEndControl`). The mark is drawn only there, never again before the number. **Where it would be all
+  the dock holds** there is no dock: it floats beside the step buttons instead (`DockRows.isBackingButtonFloating`,
+  `../CLAUDE.md`).
 - **The scale chips** are the song's scale groups (`scaleChipBlocksOf`), the home one untitled, the rest under their titles ("Over E7"). A
   song with none (a songbook, a song over `MAX_PLAYED_CHORDS` included) has no scale row. A group none of whose sections
   (`SongScaleGroup.sections`) has a line on the screen is faded back as the diagrams are, title and chips, still opening

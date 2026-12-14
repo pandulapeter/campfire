@@ -49,7 +49,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
  *
  * A song laid out in one column that scrolls by itself ([SongDetailsSteps.isContinuous]) has no step buttons and no dots: their column
  * holds the controls of the scroll instead ([AutoScrollControls]). Songs turned a column at a time have them in a row
- * along the bottom instead ([StepControls]).
+ * along the bottom instead ([StepControls]). Beside them floats the song's backing's play and stop where it would be
+ * all the dock holds ([SongBackingButton]).
  */
 @Composable
 internal fun SongDetailsPager(
@@ -129,6 +130,9 @@ internal fun SongDetailsPager(
     )
     val controlsPadding = stepControlsPadding(pagePadding, layoutDirection)
     val coroutineScope = rememberCoroutineScope()
+    val backing = dock.backing
+    val backingFileName = dock.songKey
+    val hasBackingButton = dock.rows.isBackingButtonFloating && backing != null && backingFileName != null
     StepControls(
         isNudging = steps.isContinuous,
         isRow = !steps.isContinuous && preferencesController.userPreferences.collectAsStateWithLifecycle().value?.pageTurn == PageTurn.COLUMN,
@@ -142,10 +146,17 @@ internal fun SongDetailsPager(
         onStepBack = { steps.stepBack(null) },
         onStepForward = { steps.stepForward(null) },
         onBackToTop = { coroutineScope.scrollBackToTop(steps.current.scrollState, "a long press on the step back button") },
+        hasBackingButton = hasBackingButton,
+        backingButton = {
+            if (backing != null && backingFileName != null) {
+                SongBackingButton(isVisible = hasBackingButton, backing = backing, fileName = backingFileName)
+            }
+        },
     )
     AutoScrollControls(
         isVisible = steps.isContinuous && steps.isSongScrollable,
         autoScrolling = steps.autoScrolling,
         contentPadding = controlsPadding,
+        hasBackingButton = hasBackingButton,
     )
 }

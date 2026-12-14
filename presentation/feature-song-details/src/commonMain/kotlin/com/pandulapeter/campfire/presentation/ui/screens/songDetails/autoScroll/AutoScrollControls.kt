@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.STEP_BUTTON
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.STEP_BUTTON_SIZE
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongFloatingButton
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeOut
@@ -79,13 +80,17 @@ import kotlin.time.Duration.Companion.seconds
  * slider by the edge would only be read as a scrollbar.
  *
  * @param contentPadding Where the step buttons are: their top, their end, and their bottom.
+ * @param hasBackingButton Whether the song's backing has its button just above the next button (`StepControls`), which
+ * these then stand above.
  */
 @Composable
 internal fun BoxScope.AutoScrollControls(
     isVisible: Boolean,
     autoScrolling: SongAutoScrolling,
     contentPadding: PaddingValues,
+    hasBackingButton: Boolean,
 ) {
+    val backingRoom by animateDpAsState(if (hasBackingButton) STEP_BUTTON_SIZE + STEP_BUTTON_GAP else 0.dp)
     val scroller = autoScrolling.scroller
     // Worked out from the scroll on every frame, but only a new whole second recomposes what shows it: a drag, a fling,
     // a nudge, a fold, and the speed being dragged all move it, as playing does.
@@ -103,7 +108,7 @@ internal fun BoxScope.AutoScrollControls(
             .padding(
                 top = contentPadding.calculateTopPadding() + STEP_BUTTON_SIZE + STEP_BUTTON_GAP,
                 end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
-                bottom = contentPadding.calculateBottomPadding() + STEP_BUTTON_SIZE + STEP_BUTTON_GAP,
+                bottom = contentPadding.calculateBottomPadding() + STEP_BUTTON_SIZE + STEP_BUTTON_GAP + backingRoom,
             )
             .width(STEP_BUTTON_SIZE)
             .fillMaxHeight(),

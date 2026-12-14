@@ -41,8 +41,10 @@ internal enum class DockControlsPlace { ROW, OWN_ROW, PAGER_BAR }
  * on an instrument without shapes, which has no diagrams, the one-line instrument card alone ([hasInstrumentChip]: the
  * diagrams on), the way back to an instrument with them, starting the one row. Without the tempo chip, the song's backing
  * has its play and stop in the chip's place ([hasBackingButton]: the backing on and the metronome off), so that the
- * screen keeps one pinned control stopping whatever plays. The screen's switches decide them first, then the song
- * ([forSong]). The key chip is the app bar's, so nothing else is the dock's.
+ * screen keeps one pinned control stopping whatever plays; where nothing else would be in the dock, that button floats
+ * beside the step buttons instead ([isBackingButtonFloating]), so that it alone never keeps a dock on the screen. The
+ * screen's switches decide them first, then the song ([forSong]). The key chip is the app bar's, so nothing else is the
+ * dock's.
  */
 @Immutable
 internal data class DockRows(
@@ -51,6 +53,7 @@ internal data class DockRows(
     val hasTempo: Boolean,
     val hasInstrumentChip: Boolean = false,
     val hasBackingButton: Boolean = false,
+    val isBackingButtonFloating: Boolean = false,
 ) {
     /** Whether the dock's bottom end corner holds a control: the tempo chip, or in its place the backing's play and stop. */
     val hasEndControl get() = hasTempo || hasBackingButton
@@ -72,16 +75,24 @@ internal data class DockRows(
      * backing to play ([hasBacking]): a row
      * the song has nothing for goes as its switch turned off would take it, rather than saying the song has none, so a
      * song without scales falls back to the diagrams alone or the scale strip to the metronome panel, and one with
-     * nothing for any row has no dock. Decided per song, never per screen of it, so stepping through a song never
-     * changes the dock. The instrument card stays with a song without chords, one line as on an instrument without
+     * nothing for any row has no dock, its backing's play and stop floating instead. Decided per song, never per screen
+     * of it, so stepping through a song never changes the dock. The instrument card stays with a song without chords, one line as on an instrument without
      * shapes: the instrument and its tuning are the player's, not the song's, and the card is where the tuner is.
      */
-    fun forSong(hasChords: Boolean, hasScales: Boolean, hasBacking: Boolean) = copy(
-        hasChordRow = hasChordRow && hasChords,
-        hasScaleRow = hasScaleRow && hasScales,
-        hasInstrumentChip = hasInstrumentChip || (hasChordRow && !hasChords),
-        hasBackingButton = hasBackingButton && hasBacking,
-    )
+    fun forSong(hasChords: Boolean, hasScales: Boolean, hasBacking: Boolean): DockRows {
+        val rows = copy(
+            hasChordRow = hasChordRow && hasChords,
+            hasScaleRow = hasScaleRow && hasScales,
+            hasInstrumentChip = hasInstrumentChip || (hasChordRow && !hasChords),
+            hasBackingButton = false,
+        )
+        val hasSongBackingButton = hasBackingButton && hasBacking
+        return if (rows.isEmpty) {
+            rows.copy(isBackingButtonFloating = hasSongBackingButton)
+        } else {
+            rows.copy(hasBackingButton = hasSongBackingButton)
+        }
+    }
 }
 
 /**

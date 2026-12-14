@@ -1,0 +1,56 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
+
+/**
+ * What a button playing and stopping a song's backing shows and does, the dock's ([DockBackingChip]) and the one floating
+ * beside the step buttons where there is no dock alike: its [label], the [shortcut] it names (Space, but not while the
+ * song scrolls by itself and no backing plays, when Space is auto scroll's), its mark's [state], whether the backing
+ * sounds ([isActive]), its press, and what a screen reader hears of it besides the label ([stateSemantics]).
+ */
+internal class BackingButtonState(
+    val label: String,
+    val shortcut: KeyShortcut?,
+    val state: BackingPlayState,
+    val isActive: Boolean,
+    val onClick: () -> Unit,
+    val stateSemantics: SemanticsPropertyReceiver.() -> Unit,
+)
+
+/**
+ * The [BackingButtonState] of a button playing the backing of the song [fileName] from the loop's first bar, as Space
+ * does, and stopping whichever song's plays ([rememberDockBackingStop]); a press that plays leaves the [breadcrumb].
+ */
+@Composable
+internal fun rememberBackingButtonState(backing: SongBackingControls, fileName: String, breadcrumb: String): BackingButtonState {
+    val stop = rememberDockBackingStop(backing)
+    val play: () -> Unit = {
+        println(breadcrumb)
+        backing.starts[fileName]?.invoke()
+    }
+    return BackingButtonState(
+        label = stringResource(if (stop == null) Res.string.song_details_backing_play else Res.string.song_details_backing_stop),
+        shortcut = KeyShortcut.PLAY.takeIf { stop != null || !backing.isAutoScrollTaking() },
+        state = stop?.state ?: BackingPlayState.Stopped,
+        isActive = stop != null,
+        onClick = stop?.stop ?: play,
+        stateSemantics = stop?.let { dockBackingStopSemantics(it) } ?: {},
+    )
+}
