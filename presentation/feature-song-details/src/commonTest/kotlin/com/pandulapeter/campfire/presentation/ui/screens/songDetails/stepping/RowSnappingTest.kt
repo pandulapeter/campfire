@@ -323,6 +323,30 @@ class RowSnappingTest {
     }
 
     @Test
+    fun `a row whose content runs past where the scroll ends steps to the end and no further`() {
+        val rows = rowsWithATallOne.copy(bottoms = listOf(1100, 3000, 5200))
+        assertEquals(4000, next(scroll = 3990, rows = rows, maxValue = 4000))
+        assertEquals(null, next(scroll = 4000, rows = rows, maxValue = 4000))
+    }
+
+    @Test
+    fun `rows laid out down the page under a scroll that cannot move have nothing to step to`() {
+        // A song turned by column scrolls sideways from its first frame, before the layout says it is no strip: for that
+        // frame its scroll is 360 wide and goes nowhere, while its rows are pages laid out down the screen.
+        val offsets = listOf(0) + List(25) { 470 + it * 472 }
+        val rows = SongRows(
+            restingOffsets = offsets,
+            bottoms = listOf(407, 823, 1285, 1706, 2193, 2636, 3203, 3656, 4147, 4553, 5091, 5468, 6016, 6507, 6977, 7421, 7857, 8395, 8913, 9339, 9716, 10264, 10755, 11161, 11699, 12001),
+            stepOffsets = offsets,
+            stepSections = offsets.indices.toList(),
+            isSteppedByRow = true,
+        )
+        val window = ReadingWindow(overlap = 86).across(sides = 16)
+        assertEquals(null, nextStepTarget(scroll = 0, rows = rows, viewportHeight = 360, window = window, maxValue = 0))
+        assertEquals(null, previousStepTarget(scroll = 0, rows = rows, viewportHeight = 360, window = window, maxValue = 0))
+    }
+
+    @Test
     fun `sections taller than the screen are paged through to the end of the song`() {
         val sections = SongRows(stepOffsets = listOf(-24, 400, 2000), stepSections = listOf(0, 1, 2))
         val window = ReadingWindow(end = 50, overlap = 100)

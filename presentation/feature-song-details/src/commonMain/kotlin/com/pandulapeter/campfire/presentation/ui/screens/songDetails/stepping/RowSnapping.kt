@@ -170,14 +170,15 @@ internal data class ReadingWindow(val top: Int = 0, val bottom: Int = 0, val end
  * pixels of each other, a fling that came to rest just above one - goes on from where it would have stopped, step by
  * step, for as long as that stays within what can be read at once past the reader, so that the walk passes over no
  * line the reader has not had on screen. A step that is small for a reason - the end of a row's content just below -
- * is taken as it is. Null is only returned once all of the song's content is on screen.
+ * is taken as it is. Null is only returned once all of the song's content is on screen, or once the scroll is at its end.
  */
 internal fun nextStepTarget(scroll: Int, rows: SongRows, viewportHeight: Int, window: ReadingWindow, maxValue: Int): Int? {
     var target = nextStepTargetOnce(scroll, rows, viewportHeight, window, maxValue) ?: return null
     while (target - scroll < window.lineHeight) {
         val further = nextStepTargetOnce(target, rows, viewportHeight, window, maxValue)
             ?: return if (maxValue - window.end <= scroll + POSITION_TOLERANCE) null else target
-        if (further > scroll + window.visibleHeight(viewportHeight)) break
+        // Asked in derived state on the main thread, so the walk has to end whatever rows it is handed.
+        if (further <= target || further > scroll + window.visibleHeight(viewportHeight)) break
         target = further
     }
     return target
@@ -186,6 +187,10 @@ internal fun nextStepTarget(scroll: Int, rows: SongRows, viewportHeight: Int, wi
 /** One step of [nextStepTarget], however small. */
 private fun nextStepTargetOnce(scroll: Int, rows: SongRows, viewportHeight: Int, window: ReadingWindow, maxValue: Int): Int? {
     if (rows.stepOffsets.isEmpty()) return null
+    // A scroll at its end has nowhere to go, whatever the end of a row's content says: rows can run on past it where
+    // they were laid out for another scroll, as a song turned by column is laid out down the screen for the frame its
+    // sideways scroll waits for the layout to say it is no strip, and a step to where the scroll already is moves nothing.
+    if (maxValue <= scroll + POSITION_TOLERANCE) return null
     val next = nextStepOffset(scroll, rows.stepOffsets, maxValue)
     var limit = minOf(maxValue, next ?: Int.MAX_VALUE)
     // Where the last of the stop's content is at the bottom of what can be read, from which on there is nothing left to
