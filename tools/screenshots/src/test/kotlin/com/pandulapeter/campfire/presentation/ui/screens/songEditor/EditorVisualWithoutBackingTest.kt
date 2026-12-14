@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_bars
+import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -118,7 +119,7 @@ internal class EditorVisualWithoutBackingTest {
 
         // Add at the song's end offers no bars, which only the backing plays.
         onAllNodes(hasText(string(Res.string.visual_add)) and hasClickAction() and !inSheet).onLast().performScrollTo().performClick()
-        waitForIdle()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_note))).fetchSemanticsNodes().isNotEmpty() }
         assertNoneShown(hasText(string(Res.string.visual_bars)), "Add offered bars.")
     }
 
