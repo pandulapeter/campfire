@@ -123,7 +123,7 @@ internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
         }.filter { backing.styleOf(BackingPlace.Grids(listOf(it))) != null }
         when {
             environments.isNotEmpty() -> BackingPlace.Grids(environments)
-            else -> sung?.let(BackingPlace::Sung)?.takeIf { backing.styleOf(it) != null }
+            else -> sung?.let { BackingPlace.Sung(it, sungOccurrence) }?.takeIf { backing.styleOf(it) != null }
         }
     }
 }

@@ -19,8 +19,10 @@ package com.pandulapeter.campfire.presentation.ui.backing
  *
  * A tab's bars are its own ([tab]), heard in the song or alone, and a tune's its own ([tune]). A grid section's bars are those of its grids at their own
  * places (a section of lone rows counts them all as one). A sung
- * section's are those of the play heard ([SongHeardBar.occurrence]), so a recalled chorus sung over a grid starts again
- * from its first bar rather than going on from the chorus before it.
+ * section's are those of its play [occurrence] ([SongHeardBar.occurrence]), so the chorus written and each of its recalls
+ * fill only while it is the one heard, the others waiting their turn; a null [occurrence] (a heading standing for every
+ * play of the section, as the editor's Visual pane draws a section once) follows the play heard, starting again from its
+ * first bar rather than going on from the play before it.
  */
 fun songSectionProgressOf(
     heard: List<SongHeardBar>,
@@ -30,6 +32,7 @@ fun songSectionProgressOf(
     barFraction: Float = 1f,
     tab: Int? = null,
     tune: Int? = null,
+    occurrence: Int? = null,
 ): Float? {
     if (loopBar == null || heard.isEmpty()) return null
     val at = loopBar.mod(heard.size)
@@ -38,7 +41,7 @@ fun songSectionProgressOf(
         tab != null -> bar.isTab && bar.sung == null && bar.environment == tab
         tune != null -> bar.isTune && bar.sung == null && bar.environment == tune
         sung == null -> bar.isGridAtPlace && bar.environment in environments
-        else -> bar.sung == sung && bar.occurrence == current.occurrence
+        else -> bar.sung == sung && bar.occurrence == (occurrence ?: current.occurrence)
     }
     if (!isOfPlay(current)) return null
     val bars = heard.count(::isOfPlay)

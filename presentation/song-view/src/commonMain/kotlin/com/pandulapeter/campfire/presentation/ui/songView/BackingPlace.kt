@@ -22,9 +22,13 @@ sealed interface BackingPlace {
     @Immutable
     data class Grids(val environments: List<Int>) : BackingPlace
 
-    /** The lyric section whose `{x_campfire_over}` has the ordinal [ordinal] (`SungOver.ordinal`). */
+    /**
+     * The lyric section whose `{x_campfire_over}` has the ordinal [ordinal] (`SungOver.ordinal`), drawn for its play
+     * [occurrence] (`SongHeardBar.occurrence`: the chorus written 0, each recall of it one more), so that only the drawing
+     * heard fills and stops; null stands for every play of it (the editor's Visual pane draws a section once).
+     */
     @Immutable
-    data class Sung(val ordinal: Int) : BackingPlace
+    data class Sung(val ordinal: Int, val occurrence: Int? = null) : BackingPlace
 
     /**
      * The tab [environment] (`PlayableTab.environment`, counted apart from the grids): its label's fold row, or the heading

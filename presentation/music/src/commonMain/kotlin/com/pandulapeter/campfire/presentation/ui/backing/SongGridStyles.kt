@@ -97,8 +97,12 @@ data class SongGridBacking(
      */
     fun firstBarOf(environments: List<Int>): Int? = heard.indexOfFirst { it.isGridAtPlace && it.environment in environments }.takeIf { it >= 0 }
 
-    /** The loop's bar the section whose directive is [sung] starts at, or null where it plays nothing. */
-    fun firstBarOfSung(sung: Int): Int? = heard.indexOfFirst { it.sung == sung }.takeIf { it >= 0 }
+    /**
+     * The loop's bar the section whose directive is [sung] starts at, its play [occurrence] (a recall's) where given, else
+     * its first; null where it plays nothing.
+     */
+    fun firstBarOfSung(sung: Int, occurrence: Int? = null): Int? =
+        heard.indexOfFirst { it.sung == sung && (occurrence == null || it.occurrence == occurrence) }.takeIf { it >= 0 }
 
     /** The style the section whose directive is [sung] plays, or null where it plays nothing. */
     fun styleOfSung(sung: Int): SongGridStyle? = sungStyles[sung]

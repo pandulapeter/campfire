@@ -186,7 +186,20 @@ internal fun ChordProSong.toRenderSections(
         groupStart += pieces.size
         diagramCount += pieces.count { it is ChordProBlock.ChordDiagram }
     }
-    return sections.withBlocks(sectionBlocks)
+    return sections.withBlocks(sectionBlocks).withSungOccurrences()
+}
+
+/**
+ * Each section sung over a grid told which play of it it is drawn for ([RenderSection.Lines.sungOccurrence]): the backing
+ * plays it once where written and once more for each recall, in the song's order, as the page draws them.
+ */
+private fun List<RenderSection>.withSungOccurrences(): List<RenderSection> {
+    val counts = mutableMapOf<Int, Int>()
+    return map { section ->
+        val sung = (section as? RenderSection.Lines)?.sung ?: return@map section
+        val occurrence = counts.getOrElse(sung) { 0 }.also { counts[sung] = it + 1 }
+        if (occurrence == 0) section else section.copy(sungOccurrence = occurrence)
+    }
 }
 
 /** Each section of lines told the first of the blocks it was made from ([sectionBlocks], one range per section), where given. */

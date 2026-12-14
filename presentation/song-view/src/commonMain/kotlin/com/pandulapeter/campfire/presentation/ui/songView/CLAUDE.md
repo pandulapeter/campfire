@@ -78,7 +78,9 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
 - Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). A section's pill, a chorus
   card's title row, or a grid's heading fills from its start edge with the bars of its play heard (`sectionProgress`,
   `GridBacking.progressOf`), so a folded one can be followed; empty while another plays, it glides as the lit bar's own
-  fill does, so a tempo change is never glided past.
+  fill does, so a tempo change is never glided past. A sung section drawn again for a recall fills and stops only on
+  the drawing of the play heard (`BackingPlace.Sung.occurrence`, `RenderSection.Lines.sungOccurrence`), its others
+  waiting their turn; its chip plays from its own play.
 - **What the backing has played is dimmed** while it plays (`SongPlayOrder`, `PlayedDimming`): a grid line once the loop
   is past its last bar, a line sung over a grid once its play is over or a later line is followed, a tab or a tune at
   its place once the loop is past its last bar there (never while it is heard), a chunk whose every played line is (its

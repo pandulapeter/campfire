@@ -33,7 +33,9 @@ data class SongBackingSection(
  * the song it is in plays ([isThisSong]) or not: stop on the section being heard ([heard], the loop's bar heard: a grid's at its own
  * place, a sung section's where it is sung), and on the section a press asked for ([pending]) the wait for its first
  * bar (the arranging, the count-in, or the bar line a move waits for); play on every other, which plays the song from
- * there. So one chip at a time stops the backing, and it is the one being played.
+ * there. So one chip at a time stops the backing, and it is the one being played: a sung section drawn more than once
+ * (a chorus and its recalls) stops only on the drawing of its play heard, [occurrence] ([SongHeardBar.occurrence]; null
+ * for a heading standing for every play of it).
  */
 fun songSectionPlayStateOf(
     environments: List<Int>,
@@ -45,6 +47,7 @@ fun songSectionPlayStateOf(
     sung: Int? = null,
     tab: Int? = null,
     tune: Int? = null,
+    occurrence: Int? = null,
 ): BackingPlayState = when {
     !isThisSong || !isPlaying -> BackingPlayState.Stopped
     pending != null && pending.environments == environments && pending.sung == sung && pending.tab == tab && pending.tune == tune -> when (val state = backingPlayStateOf(isPlaying = true, heardBeat = heardBeat)) {
@@ -53,7 +56,7 @@ fun songSectionPlayStateOf(
     }
     // A move waits for its bar line, and the section still heard until then goes on showing stop.
     heard == null -> BackingPlayState.Stopped
-    sung != null -> if (heard.sung == sung) BackingPlayState.Playing else BackingPlayState.Stopped
+    sung != null -> if (heard.sung == sung && (occurrence == null || heard.occurrence == occurrence)) BackingPlayState.Playing else BackingPlayState.Stopped
     tab != null -> if (heard.isTab && heard.sung == null && heard.environment == tab) BackingPlayState.Playing else BackingPlayState.Stopped
     tune != null -> if (heard.isTune && heard.sung == null && heard.environment == tune) BackingPlayState.Playing else BackingPlayState.Stopped
     heard.isGridAtPlace && heard.environment in environments -> BackingPlayState.Playing

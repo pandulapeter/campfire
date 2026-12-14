@@ -31,14 +31,17 @@ class SongSectionPlayStateTest {
         isPlaying: Boolean = true,
         sung: Int? = null,
         heardSung: Int? = null,
+        occurrence: Int? = null,
+        heardOccurrence: Int = 0,
     ) = songSectionPlayStateOf(
         environments = environments,
         isThisSong = isThisSong,
         isPlaying = isPlaying,
         heardBeat = heardBeat,
-        heard = heardEnvironment?.let { SongHeardBar(environment = it, line = 0, bar = 0, sung = heardSung) },
+        heard = heardEnvironment?.let { SongHeardBar(environment = it, line = 0, bar = 0, sung = heardSung, occurrence = heardOccurrence) },
         pending = pending,
         sung = sung,
+        occurrence = occurrence,
     )
 
     @Test
@@ -74,6 +77,12 @@ class SongSectionPlayStateTest {
         assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), heardBeat = beat(bar = 5), heardEnvironment = 0, sung = 2, heardSung = 1))
         assertEquals(BackingPlayState.Stopped, stateOf(verse, heardBeat = beat(bar = 5), heardEnvironment = 0, heardSung = 1))
         assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), heardBeat = beat(bar = 5), heardEnvironment = 0, sung = 1))
+    }
+
+    @Test
+    fun `a sung section drawn again for its recall stops the backing only on the drawing of the play heard`() {
+        assertEquals(BackingPlayState.Playing, stateOf(emptyList(), heardBeat = beat(bar = 5), heardEnvironment = 0, sung = 1, heardSung = 1, occurrence = 1, heardOccurrence = 1))
+        assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), heardBeat = beat(bar = 5), heardEnvironment = 0, sung = 1, heardSung = 1, occurrence = 0, heardOccurrence = 1))
     }
 
     @Test

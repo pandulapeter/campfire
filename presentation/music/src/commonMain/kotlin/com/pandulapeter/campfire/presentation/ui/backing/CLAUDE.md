@@ -97,7 +97,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`songStylesOf`, `songsStyleOf`), is named on it and written at once, nothing copied (`withSectionStyle`,
   `withSungStyle`, tested). A chip names a grid's `environments` or a sung section (`SongBackingSection.sung`,
   `songSectionPlayStateOf`), and its pill how far it has played (`songSectionProgressOf`: a grid section's bars at their
-  own places, a sung section's of the play heard, `SongHeardBar.occurrence`).
+  own places, a sung section's of its own play, `SongHeardBar.occurrence`, a chorus and each recall apart).
 - What is heard in a sung section (`SongSungLines.heardAt`: its line, its chord by the beat, which play of it, and the
   words sung to the chord, `SungWords`: from it to the next chord heard, a line's words before its first chord the
   chord's before) is matched once per song (`SongGridBacking.sungLines`, `ChordProSungBars`), with the rest the

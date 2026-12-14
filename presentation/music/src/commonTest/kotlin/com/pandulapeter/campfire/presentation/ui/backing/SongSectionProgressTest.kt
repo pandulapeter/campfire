@@ -59,6 +59,15 @@ class SongSectionProgressTest {
     }
 
     @Test
+    fun `a sung section drawn again for its recall fills only while its own play is heard`() {
+        val progressOf = { loopBar: Int, occurrence: Int -> songSectionProgressOf(heard = heard, loopBar = loopBar, environments = emptyList(), sung = 0, occurrence = occurrence) }
+        assertEquals(0.5f, progressOf(5, 0))
+        assertNull(progressOf(5, 1))
+        assertNull(progressOf(13, 0))
+        assertEquals(0.5f, progressOf(13, 1))
+    }
+
+    @Test
     fun `the last bar of the song fills its section and nothing heard leaves every pill empty`() {
         assertEquals(1f, progressOf(heard.lastIndex, sung = 0))
         assertNull(progressOf(null, environments = listOf(0)))

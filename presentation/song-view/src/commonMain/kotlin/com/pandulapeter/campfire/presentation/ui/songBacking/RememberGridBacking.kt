@@ -121,6 +121,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             loopBar = heardBeatOfThisSong()?.takeIf { isPlaying.value }?.accompanimentBar,
             environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
             sung = (place as? BackingPlace.Sung)?.ordinal,
+            occurrence = (place as? BackingPlace.Sung)?.occurrence,
             barFraction = barFraction,
             tab = (place as? BackingPlace.Tab)?.environment,
             tune = (place as? BackingPlace.Tune)?.text?.let(grids::tuneWritten),
@@ -143,6 +144,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 sung = (place as? BackingPlace.Sung)?.ordinal,
                 tab = (place as? BackingPlace.Tab)?.environment,
                 tune = (place as? BackingPlace.Tune)?.text?.let(grids::tuneWritten),
+                occurrence = (place as? BackingPlace.Sung)?.occurrence,
             )
         }
 
@@ -188,7 +190,7 @@ private fun SongBackingControls.press(place: BackingPlace, page: SongPageBacking
 /** Where a play chip of [place] plays the song's backing [grids] from, or null where it plays nothing. */
 private fun backingSectionOf(grids: SongGridBacking, place: BackingPlace): SongBackingSection? = when (place) {
     is BackingPlace.Grids -> grids.firstBarOf(place.environments)?.let { SongBackingSection(place.environments, it) }
-    is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)?.let { SongBackingSection(emptyList(), it, sung = place.ordinal) }
+    is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal, place.occurrence)?.let { SongBackingSection(emptyList(), it, sung = place.ordinal) }
     is BackingPlace.Tab -> grids.firstBarOfTab(place.environment)?.let { SongBackingSection(emptyList(), it, tab = place.environment) }
     is BackingPlace.Tune -> grids.firstBarOfTune(place.text)?.let { SongBackingSection(emptyList(), it, tune = grids.tuneWritten(place.text)) }
 }

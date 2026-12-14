@@ -630,5 +630,6 @@ class RenderSectionsTest {
         }
         val chorus = linesOf(text, showsTiming = true)
         assertEquals(listOf(null, 0, null, 0), chorus.map { it.sung })
+        assertEquals(listOf(0, 0, 0, 1), chorus.map { it.sungOccurrence })
     }
 }
