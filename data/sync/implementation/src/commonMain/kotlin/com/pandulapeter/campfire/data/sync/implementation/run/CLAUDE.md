@@ -31,14 +31,14 @@
   - a demo file this device planted that still hashes to `UserPreferences.demoLibraryContentHashes` and has no index
     entry. With an index entry it was changed back on purpose and keeps its copy.
 - **An untouched demo file joins a folder in use by leaving**: on a device no run of which has got to its end with this
-  folder (`lastSyncedAt` still 0, so a first run cut short after its downloads is still joining), one at its planted hash that the folder lacks while it holds any document is deleted here instead of uploaded
-  (`PlantedFiles.kt`), checked again under the lock against the planted bytes and not counted by the deletion guard.
-  Into an empty folder it uploads, and so do all of them where one planted file was edited here (the demo setlist names
-  the demo songs). One a local document that was not planted names goes up too (`DocumentReferences`: Campfire's
-  setlists, their songs), read only then; an unreadable or oversized document of a referencing collection keeps them
-  all. A setlist saved between the plan and the deletion is not seen (accepted: one pass of a first sync). Once the
-  device has synced with the folder, a demo file it does not know is one the user added back (Settings' Add the demo
-  library) and uploads.
+  folder (`lastSyncedAt` still 0, so a first run cut short after its downloads is still joining), one at its planted
+  hash that the folder lacks while it holds any document is deleted here instead of uploaded (`PlantedFiles.kt`),
+  checked again under the lock against the planted bytes and not counted by the deletion guard. Into an empty folder it
+  uploads, and so do all of them where one planted file was edited here (the demo setlist names the demo songs). One a
+  local document that was not planted names goes up too (`DocumentReferences`: Campfire's setlists, their songs), read
+  only then; an unreadable or oversized document of a referencing collection keeps them all. A setlist saved between the
+  plan and the deletion is not seen (accepted: one pass of a first sync). Once the device has synced with the folder, a
+  demo file it does not know is one the user added back (Settings' Add the demo library) and uploads.
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a

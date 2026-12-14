@@ -15,17 +15,18 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
 
 /**
- * This plan with the upload of every document the app planted and nobody has touched since turned into its deletion here,
- * on a device joining a folder that already holds a document: a library in use has its own say about the demo (its owner
- * may have deleted it long ago), and uploading it would undo that on every device. A device joining is one no run of which has got to
- * its end with this account's folder ([hasSynced]), so a first run cut short, stopped by a question, or failed is still
- * joining when it is taken up again; on one that has synced with the folder, a demo file the index does not know is one the
- * user asked back after deleting it, and goes up like any file they add. Into an empty folder it goes up like any other
- * file, and one edited here is the user's and goes up anywhere, taking the untouched ones with it. One a document of the
- * user's own here names ([namedByUnplanted]: Campfire's setlist naming a demo song) goes up as well, or that document
- * would name a file that exists nowhere; null from it, a document it could not read, keeps them all. The deletion is
- * decided again under the lock against the planted bytes ([SyncOperation.DeleteLocal.plantedHash]), so an edit made
- * meanwhile goes up instead, and the deletion guard does not count it, since nothing anybody wrote goes with it.
+ * This plan with the upload of every document the app planted and nobody has touched since turned into its deletion
+ * here, on a device joining a folder that already holds a document: a library in use has its own say about the demo
+ * (its owner may have deleted it long ago), and uploading it would undo that on every device. A device joining is one
+ * no run of which has got to its end with this account's folder ([hasSynced]), so a first run cut short, stopped by a
+ * question, or failed is still joining when it is taken up again; on one that has synced with the folder, a demo file
+ * the index does not know is one the user asked back after deleting it, and goes up like any file they add. Into an
+ * empty folder it goes up like any other file, and one edited here is the user's and goes up anywhere, taking the
+ * untouched ones with it. One a document of the user's own here names ([namedByUnplanted]: Campfire's setlist naming a
+ * demo song) goes up as well, or that document would name a file that exists nowhere; null from it, a document it could
+ * not read, keeps them all. The deletion is decided again under the lock against the planted bytes
+ * ([SyncOperation.DeleteLocal.plantedHash]), so an edit made meanwhile goes up instead, and the deletion guard does not
+ * count it, since nothing anybody wrote goes with it.
  */
 internal suspend fun List<SyncOperation>.withUntouchedPlantedFilesLeftBehind(
     local: List<LocalFileState>,
