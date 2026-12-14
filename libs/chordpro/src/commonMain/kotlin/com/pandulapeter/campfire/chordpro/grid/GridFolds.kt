@@ -34,7 +34,8 @@ internal object GridFolds {
     /**
      * [text] with the grid [environment] folded ([foldsOf]): the first run of its bars kept, a line cut after the run's last
      * bar where the run ends inside it, every later line of bars taken out, and the repeat written around what is left
-     * ([GridSectionPasses.withPasses]). Unchanged where the grid cannot be folded.
+     * ([GridSectionPasses.withPasses]), the lines from the one cut to the run's end broken again ([ChordProGridRowBreaks]).
+     * Unchanged where the grid cannot be folded.
      */
     fun withFolded(text: String, environment: Int): String {
         val edit = GridEdit(text, environment)
@@ -42,14 +43,16 @@ internal object GridFolds {
         if (folds < 2) return text
         val kept = edit.chordBarCount / folds
         var seen = 0
+        var lastKept = 0
         edit.written.forEachIndexed { line, writtenLine ->
             when {
                 seen >= kept -> edit.write(line, null)
                 seen + writtenLine.bars.size > kept -> edit.textOf(line)?.let { edit.write(line, cutAfter(it, bars = kept - seen)) }
             }
+            if (seen < kept) lastKept = line
             seen += writtenLine.bars.size
         }
-        return GridSectionPasses.withPasses(edit.applied(), environment, folds)
+        return ChordProGridRowBreaks.withRunReflowed(GridSectionPasses.withPasses(edit.applied(), environment, folds), environment, lastKept)
     }
 
     /** The line up to the bar line closing its first [bars] bars. */

@@ -13,7 +13,8 @@ package com.pandulapeter.campfire.chordpro.grid
  * Every chord of a grid made half or twice as long, its bars rewritten in the same time signature and tempo: twice as
  * long, `| C . D . |` is `| C . . . | D . . . |`, and half as long is the way back. Each line is rewritten on its own
  * (its margin, its count, and every bar line that is no plain `|` kept where they stand), so repeats, voltas, and counts
- * play the same bars as before, half or twice as long. A bar a sign repeats or an empty one keeps its sign where it still
+ * play the same bars as before, half or twice as long, and the grid's lines are then broken as every grid's are
+ * ([ChordProGridRowBreaks]). A bar a sign repeats or an empty one keeps its sign where it still
  * says the same (`%` twice as long is `%%`, `%%` half as long `%`), else is written out as heard. Either way and back
  * gives the text as written where nothing was written out.
  */
@@ -130,7 +131,7 @@ public object ChordProGridLengths {
                 is Rewrite.Bars -> edit.write(line, lineWith(lineText, result.contents, halves = result.contents.size > barsOfLine.size))
             }
         }
-        return Outcome(edit.applied(), null)
+        return Outcome(ChordProGridRowBreaks.withStandardRows(edit.applied(), environment), null)
     }
 
     private fun contentOf(bar: GridLaneBar) = when {

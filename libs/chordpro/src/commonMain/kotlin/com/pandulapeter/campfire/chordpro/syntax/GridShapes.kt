@@ -31,10 +31,17 @@ internal object GridShapes {
     data class Margins(val left: Int, val right: Int)
 
     /**
-     * What a `{start_of_grid}`'s value says: its [shape] as written (`1+4x2+4`) and the [margins] it gives, and its
-     * [label]. [shapeWithoutCells] is a shape as written that gives the grid no cells, which it then has no shape for.
+     * What a `{start_of_grid}`'s value says: its [shape] as written (`1+4x2+4`), the [margins] it gives, the [measures]
+     * of one that counts them (the `4` of `4x2`; a shape without beats counts cells), and its [label].
+     * [shapeWithoutCells] is a shape as written that gives the grid no cells, which it then has no shape for.
      */
-    data class StartLine(val shape: String?, val margins: Margins?, val label: String?, val shapeWithoutCells: String? = null)
+    data class StartLine(
+        val shape: String?,
+        val margins: Margins?,
+        val label: String?,
+        val shapeWithoutCells: String? = null,
+        val measures: Int? = null,
+    )
 
     private val none = StartLine(shape = null, margins = null, label = null)
 
@@ -79,6 +86,7 @@ internal object GridShapes {
                 shape = trimmed.substring(0, index),
                 margins = Margins(left = trimmed.cellCount(left), right = trimmed.cellCount(right)),
                 label = label,
+                measures = if (hasBeats) trimmed.cellCount(cells) else null,
             )
         }
         return StartLine(shape = null, margins = null, label = trimmed)
@@ -117,6 +125,9 @@ internal object GridShapes {
 
     /** The shape the value of a `{start_of_grid}` names, or null where it names none. */
     fun shapeOf(value: String?) = read(value).shape
+
+    /** The measures a row of the grid holds by the shape the value of a `{start_of_grid}` names (`8x4`), or null where it names none. */
+    fun measuresOf(value: String?) = read(value).measures?.takeIf { it > 0 }
 
     /** The label of a `{start_of_grid}` written with [value], or null where it gives none. */
     fun labelOf(value: String?) = read(value).label

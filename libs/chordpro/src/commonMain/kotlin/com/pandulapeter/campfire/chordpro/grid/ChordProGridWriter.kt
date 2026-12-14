@@ -15,7 +15,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 /**
  * A grid's chord lane, read from a ChordPro text and edited in it: the written bars of one `{start_of_grid}`, never the
  * bars as heard, each edit writing standard grid syntax into the lines that hold the bar and keeping every other line,
- * and every other character of the lines it touches, as written. A grid is named by its environment, as
+ * and every other character of the lines it touches, as written; a bar added or removed breaks the lines from its own to
+ * its run's end as every grid's are broken ([ChordProGridRowBreaks]), every line above kept. A grid is named by its environment, as
  * [PlayableGrid.environment] and [com.pandulapeter.campfire.chordpro.model.ChordProLine.Grid.environment] number it, and
  * a bar by its line and its index there, as [barsOf] gives them; an edit naming no such bar gives the text back.
  *
@@ -69,7 +70,8 @@ public object ChordProGridWriter {
      * [text] with a bar of [cells] added before the bar at [line] and [bar], taking its place and its opening bar line, or
      * at the end of the line where [bar] is the line's number of bars, inside its closing bar line (`| C :|` gains a bar
      * inside the repeat). A strum row playing the line gains a copy of the strum bar the new bar stands beside, the cells
-     * spread over it as [withBar] spreads them.
+     * spread over it as [withBar] spreads them. The lines from its own to its run's end are broken again
+     * ([ChordProGridRowBreaks]).
      */
     public fun withBarAdded(text: String, environment: Int, line: Int, bar: Int, cells: List<List<String>>): String {
         val edit = GridEdit(text, environment)
@@ -86,13 +88,14 @@ public object ChordProGridWriter {
             val strokes = strumBar.cells.map { strumRow.second.words[it].value }
             edit.write(strumRow.first, strumRow.second.withBarAdded(bar, strokes, closesOpenEnds = false))
         }
-        return edit.applied()
+        return ChordProGridRowBreaks.withRunReflowed(edit.applied(), environment, line)
     }
 
     /**
      * [text] without the bar at [line] and [bar] ([GridLineText.withBarRemoved] says which bar line stays), and without
      * its strum bar; a line left with no bar goes, with the strum row under it. The grid's last bar is never removed,
-     * since a grid with no line would be no grid and would renumber the ones after it.
+     * since a grid with no line would be no grid and would renumber the ones after it. The lines from its own to its run's
+     * end are broken again ([ChordProGridRowBreaks]).
      */
     public fun withBarRemoved(text: String, environment: Int, line: Int, bar: Int): String {
         val edit = GridEdit(text, environment)
@@ -108,7 +111,7 @@ public object ChordProGridWriter {
                 strumText.isBarredStrumRow && bar in strumText.bars.indices -> edit.write(strumLine, strumText.withBarRemoved(bar))
             }
         }
-        return edit.applied()
+        return ChordProGridRowBreaks.withRunReflowed(edit.applied(), environment, line)
     }
 
     /** Where the bar at [line] and [bar] is the one a `%%` covers, the sign made a `%`, so that the bar is its own. */

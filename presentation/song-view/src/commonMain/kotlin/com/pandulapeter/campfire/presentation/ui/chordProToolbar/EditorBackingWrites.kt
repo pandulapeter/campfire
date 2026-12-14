@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.sections.sungSectionLabelOf
 import com.pandulapeter.campfire.presentation.ui.workbench.chartBeatsPerBarOf
 
 /**
- * [text] with a grid of the chords of the section the caret at [offset] stands in, a row for each line, each chord as
+ * [text] with a grid of the chords of the section the caret at [offset] stands in, each line starting a bar, each chord as
  * long as the one default makes it (`ChordProChartFromChords.sectionOf`, in the song's meter), written after the section
  * and named as the song names it ([names], the kinds' names in the reader's language); null where the caret stands in no
  * section with a chord.

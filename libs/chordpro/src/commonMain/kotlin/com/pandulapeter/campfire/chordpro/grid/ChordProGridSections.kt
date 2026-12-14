@@ -28,9 +28,6 @@ public object ChordProGridSections {
     /** The most passes [withPasses] writes, as the playback caps a count far above it. */
     public const val MAX_PASSES: Int = 8
 
-    /** How many bars a row of a section holds before [withBarAppended] starts a new one, unless its first row holds more. */
-    public const val ROW_BARS: Int = 4
-
     private const val END_OF_GRID = "{end_of_grid}"
     private const val START_OF_GRID = "start_of_grid"
     private const val BAR_LINE = "|"
@@ -104,15 +101,16 @@ public object ChordProGridSections {
 
     /**
      * [text] with a bar of [cells] ([GridLaneBar.cells]) after the last bar of the grid [environment]: on its last row
-     * while that holds fewer than [ROW_BARS] bars (or its first row's number, where that is more), else on a new row of its
-     * own, so that a chart grows as a chart is written. A repeat around the whole section takes the new row in.
+     * while that holds fewer bars than a row holds ([ChordProGridRowBreaks]), else on a new row of its own, so that a
+     * chart grows as a chart is written. A repeat around the whole section takes the new row in.
      */
     public fun withBarAppended(text: String, environment: Int, cells: List<List<String>>): String {
-        val edit = GridEdit(text, environment)
+        val span = spanOf(text, environment) ?: return text
+        val edit = GridEdit(text, span.lines)
         val chordLines = edit.written.indices.filter(edit::isChordLine)
         if (chordLines.isEmpty()) return text
         val last = chordLines.last()
-        val rowBars = maxOf(ROW_BARS, edit.written[chordLines.first()].bars.size)
+        val rowBars = ChordProGridRowBreaks.barsPerRowOf(span.directiveValue)
         val onLastRow = edit.written[last].bars.size
         if (onLastRow < rowBars) return ChordProGridWriter.withBarAdded(text, environment, last, onLastRow, cells)
         val passes = GridSectionPasses.passesOf(edit.written)
@@ -125,9 +123,9 @@ public object ChordProGridSections {
     }
 
     /**
-     * [text] with a new section named [label] of [bars] (each a bar's cells, at least one), [ROW_BARS] to a row, after the
-     * grid [after], or after the last grid where that is null, or at the end of a text with none; a blank line before it.
-     * A grid standing inside a section of the song (`{start_of_chorus}`) is followed by the section's end, so the new one
+     * [text] with a new section named [label] of [bars] (each a bar's cells, at least one), [ChordProGridRowBreaks.ROW_BARS]
+     * to a row, after the grid [after], or after the last grid where that is null, or at the end of a text with none; a
+     * blank line before it. A grid standing inside a section of the song (`{start_of_chorus}`) is followed by the section's end, so the new one
      * goes after that, never inside the chorus; at the text's end, after an end written for a section never closed.
      */
     public fun withSectionAdded(text: String, after: Int?, label: String?, bars: List<List<List<String>>>): String {
@@ -168,19 +166,7 @@ public object ChordProGridSections {
     private fun blockOf(section: NewGridSection) = listOfNotNull(
         GridSectionLabels.directiveOf(START_OF_GRID, null, section.label),
         GridSectionHiding.LINE.takeIf { section.isHidden },
-    ) + rowsOf(section).map(::rowOf) + END_OF_GRID
-
-    private fun rowsOf(section: NewGridSection): List<List<List<List<String>>>> {
-        val bars = section.bars.ifEmpty { listOf(emptyList()) }
-        val rows = mutableListOf<List<List<List<String>>>>()
-        var start = 0
-        section.rows.orEmpty().forEach { count ->
-            val end = (start + count.coerceAtLeast(0)).coerceAtMost(bars.size)
-            if (end > start) rows.add(bars.subList(start, end))
-            start = end
-        }
-        return rows + bars.drop(start).chunked(ROW_BARS)
-    }
+    ) + section.bars.ifEmpty { listOf(emptyList()) }.chunked(ChordProGridRowBreaks.ROW_BARS).map(::rowOf) + END_OF_GRID
 
     /**
      * [text] with a copy of the grid [environment] right after it, a blank line between them, the `{tempo}` and `{time}`

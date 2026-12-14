@@ -26,7 +26,7 @@ class EditorBackingWritesTest {
         assertEquals(
             text(
                 "{title: Song}", "", "{start_of_chorus}", "[G]Sing it [C]loud", "[C]Sing it [D]again", "{end_of_chorus}", "",
-                "{start_of_grid: Chorus}", "| G | C |", "| C | D |", "{end_of_grid}", "",
+                "{start_of_grid: Chorus}", "| G | C | C | D |", "{end_of_grid}", "",
                 "[Em]Words",
             ),
             chartFromChordsOf(song, song.indexOf("again"), names),

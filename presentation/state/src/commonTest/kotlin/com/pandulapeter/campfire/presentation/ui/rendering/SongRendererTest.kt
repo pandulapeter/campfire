@@ -49,6 +49,12 @@ class SongRendererTest {
         assertEquals(listOf("e|--9--12--|"), tabLinesOf("{start_of_tab}\ne|--0--3--|\n{end_of_tab}", transposition = 0, capo = 3))
     }
 
+    @Test
+    fun `prettify breaks a grid’s lines four bars each as the app writes them`() {
+        val text = "{title: Song}\n\n{start_of_grid}\n| C | D |\n| E | F | G |\n{end_of_grid}\n"
+        assertEquals("{title: Song}\n\n{start_of_grid}\n| C | D | E | F |\n| G |\n{end_of_grid}\n", renderer.prettifyText(text))
+    }
+
     private fun tabLinesOf(text: String, transposition: Int, capo: Int) = renderer
         .transposedSong(text, transposition = transposition, spelling = UserPreferences.ChordSpelling.Default, capo = capo)
         .blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Tab>().map { it.text }

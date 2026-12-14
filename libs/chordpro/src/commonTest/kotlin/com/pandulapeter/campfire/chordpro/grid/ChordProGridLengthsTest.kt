@@ -41,7 +41,7 @@ class ChordProGridLengthsTest {
 
     @Test
     fun `either way and back gives the text as written`() {
-        val lines = arrayOf("|: C . . G | Am . F . :|", "| C . | % |")
+        val lines = arrayOf("|: C . . G | Am . F . | Dm . | G . |", "| C . | % | F . | G . :|")
         assertEquals(grid(*lines), ChordProGridLengths.withChordsShorter(longer(*lines), environment = 0))
         val pairs = arrayOf("| C . . . | D . . . | Em . . . | Em . . . |")
         assertEquals(grid(*pairs), ChordProGridLengths.withChordsLonger(shorter(*pairs), environment = 0))
@@ -61,7 +61,7 @@ class ChordProGridLengthsTest {
 
     @Test
     fun `a two bar repeat twice as long is written out`() {
-        assertEquals(grid("| C . | . . | D . | . . | C . | . . | D . | . . |"), longer("| C . | D . | %% | |"))
+        assertEquals(grid("| C . | . . | D . | . . |", "| C . | . . | D . | . . |"), longer("| C . | D . | %% | |"))
     }
 
     @Test

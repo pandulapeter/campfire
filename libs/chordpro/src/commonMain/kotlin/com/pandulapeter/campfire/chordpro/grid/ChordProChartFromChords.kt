@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
  * Chart from chords: a song's chords over its lyrics made into a chart of labelled grids, a section of the chart for each
- * section sung, a row for each line sung. The chords are taken as written, in order, a chord written again on the next
+ * section sung, its bars written as every grid's are ([ChordProGridRowBreaks]). The chords are taken as written, in order, a chord written again on the next
  * line kept as a bar of its own, never merged with the one before, since the line it starts is where a player looks for
  * it; annotations and a chord row's marks (`x2`, `|`) are no chords. Lyrics lines only: a grid or a tab already says its
  * bars.
@@ -68,8 +68,8 @@ public object ChordProChartFromChords {
     }
 
     /**
-     * The section of a chart named [label] whose rows are [lines], each a lyric line's chords as written, every chord
-     * lasting what [beatsOf] gives it in bars of [beatsPerBar] beats; a line of no chord takes no row.
+     * The section of a chart named [label] of [lines], each a lyric line's chords as written, every chord lasting what
+     * [beatsOf] gives it in bars of [beatsPerBar] beats, each line starting a bar; a line of no chord takes no bar.
      */
     public fun sectionOf(label: String?, lines: List<List<String>>, beatsPerBar: Int): NewGridSection {
         val perBar = beatsPerBar.coerceAtLeast(1)
@@ -96,13 +96,11 @@ public object ChordProChartFromChords {
     }
 
     /**
-     * The section of a chart named [label] whose rows are [lines], their chords packed into bars of [beatsPerBar] beats
-     * ([barsOf]); a line of no beat takes no row.
+     * The section of a chart named [label] of [lines], their chords packed into bars of [beatsPerBar] beats ([barsOf]),
+     * each line starting a bar; a line of no beat takes no bar.
      */
-    internal fun sectionOfChords(label: String?, lines: List<List<ChartChord>>, beatsPerBar: Int): NewGridSection {
-        val rows = lines.map { barsOf(it, beatsPerBar.coerceAtLeast(1)) }.filter { it.isNotEmpty() }
-        return NewGridSection(label = label, bars = rows.flatten(), rows = rows.map { it.size })
-    }
+    internal fun sectionOfChords(label: String?, lines: List<List<ChartChord>>, beatsPerBar: Int): NewGridSection =
+        NewGridSection(label = label, bars = lines.flatMap { barsOf(it, beatsPerBar.coerceAtLeast(1)) })
 
     /**
      * The bars of a line of [chords], each [beatsPerBar] beats long, its last chord lasting to the end of its bar. A chord

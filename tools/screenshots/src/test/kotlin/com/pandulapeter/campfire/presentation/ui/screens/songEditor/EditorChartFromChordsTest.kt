@@ -59,7 +59,7 @@ internal class EditorChartFromChordsTest {
         val chorus = string(Res.string.song_editor_section_chorus)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { "{start_of_grid: $chorus}" in fieldText() }
         val text = fieldText()
-        assertTrue("{end_of_chorus}\n\n{start_of_grid: $chorus}\n| G | C |\n| C | D |\n{end_of_grid}\n" in text, text)
+        assertTrue("{end_of_chorus}\n\n{start_of_grid: $chorus}\n| G | C | C | D |\n{end_of_grid}\n" in text, text)
         assertEquals(SONG, File(library, SONG_PATH).readText())
     }
 

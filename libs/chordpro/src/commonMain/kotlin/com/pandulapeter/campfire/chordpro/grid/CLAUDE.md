@@ -79,7 +79,8 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 
 - **The lane is the written bars, never the heard ones**, so the bar heard lights its lane bar. Repeats, voltas, counts,
   `%`, and `%%` stay as written, and an edit inside a repeat changes every pass.
-- **Every other line and character is kept**; writing what was read changes nothing.
+- **Every other line and character is kept**, but for the line breaks of the edited line's run (below); writing what
+  was read changes nothing.
 - **A strum row keeps its strokes under their bars**. A `|s` row is left.
 - The grid's last bar is never removed: a grid with no line would renumber the ones after it.
 
@@ -90,7 +91,7 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 - **Passes are the grid's own signs**. A grid writing a repeat inside it, a volta, a count on another line, or text after
   its last bar keeps its repeats as written: no number of passes says them, and a count followed by text is no count to
   the playback.
-- **A chart grows as a chart is written**: a row holds four bars (or the first row's number) before another starts.
+- **A chart grows as a chart is written**: Add bar fills the last line to the row's count before starting another.
 - **Chords half or twice as long** keep every bar line that is no plain `|`, so repeats, voltas, and counts play the
   same bars; either way and back is the text as written (a `%%` aside). A strum row is refused: its strokes have no
   other length.
@@ -100,6 +101,17 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
   section opening the body has none of its own (a line there is the header's). A value the section would play anyway
   takes its line away.
 - **A new section never lands inside a song's section** (`GridSectionPlaces`).
+
+## Writing: where lines break
+
+- **Four bars to a written line** (`ChordProGridRowBreaks`), or the measures a shape names (`8x4`), never by the time
+  signature; filled from the top of each run, its last line holding the rest; a grid so written is kept byte for byte.
+  Never joined or split: a line with a margin label, text or a count after its bars, a chord line with a strum row under
+  it and that row, and one missing an outer bar line. Two bar lines making no one (`||` and `|:`) stay a break.
+- **Every writer shares it**: a new section, Chart from chords, and Add backing (each sung line starting a bar, never a
+  line); a bar added or removed, Half and Twice as long, and a fold break the lines from the edited one to its run's end,
+  the lines above kept. The editor's Prettify breaks every grid, never `ChordProPrettifier`: an import, a paste, and a
+  draft keep their source's breaks.
 
 ## Writing: a song's blocks, sections, and lines
 

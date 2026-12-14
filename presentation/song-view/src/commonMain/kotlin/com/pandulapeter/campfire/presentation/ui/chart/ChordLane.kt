@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridRowBreaks
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridWriter
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
@@ -282,7 +283,7 @@ fun heardBarsOf(song: ChordProSong, tabs: TabPlayer?, tunes: Map<Int, PlayableTu
 }
 
 /** How many bars a section added on the lane starts with: a row of a chart. */
-private const val NEW_SECTION_BARS = ChordProGridSections.ROW_BARS
+private const val NEW_SECTION_BARS = ChordProGridRowBreaks.ROW_BARS
 
 /**
  * The chord lane of [text]'s grids, or null where it has none. A grid where no chord sounds is a section of the lane like

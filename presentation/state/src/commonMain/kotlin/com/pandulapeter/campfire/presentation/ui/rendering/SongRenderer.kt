@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProLanguages
 import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridRowBreaks
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
@@ -146,9 +147,10 @@ class SongRenderer(
      * Formats the current editor draft without saving it or changing its chord notation, its chords written on a line
      * above a lyric set into it (`ChordProChordLinesAbove`): the editor's Prettify is where they are moved once the
      * card offering it was closed. Only this asked-for formatting moves them, never the one after a paste, since such a
-     * line may be an instrumental bar.
+     * line may be an instrumental bar. Its grids' lines are broken as the app writes them (`ChordProGridRowBreaks`), here
+     * alone too: a paste, an import, and a draft keep their source's breaks.
      */
-    fun prettifyText(text: String) = ChordProPrettifier.prettify(ChordProChordLinesAbove.merged(text) ?: text)
+    fun prettifyText(text: String) = ChordProGridRowBreaks.withStandardRows(ChordProPrettifier.prettify(ChordProChordLinesAbove.merged(text) ?: text))
 
     /**
      * Transposes the chords of the editor's text in place, leaving everything else exactly as it was. Unlike the

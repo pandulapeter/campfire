@@ -49,7 +49,7 @@ class GridShapesTest {
     @Test
     fun `attributes are read as ChordPro reads them and not after a bare word`() {
         assertEquals(GridShapes.StartLine("4", GridShapes.Margins(0, 0), "Intro"), GridShapes.read("shape=4 label=Intro"))
-        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), "Chorus"), GridShapes.read("label=Chorus shape=1+4x2+4"))
+        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), "Chorus", measures = 4), GridShapes.read("label=Chorus shape=1+4x2+4"))
         assertEquals(GridShapes.StartLine("4", GridShapes.Margins(0, 0), null), GridShapes.read("shape=\"4\" Chorus"))
         assertEquals(GridShapes.StartLine(null, null, "Intro"), GridShapes.read("label=Intro"))
         assertEquals("1", GridShapes.shapeOf("label=Intro shape = '1+4x2+4'"))
@@ -63,20 +63,20 @@ class GridShapesTest {
     fun `a bare value starting with a shape is that shape and the rest its label as ChordPro reads it`() {
         assertEquals(GridShapes.StartLine("4", GridShapes.Margins(0, 0), null), GridShapes.read("4"))
         assertEquals(GridShapes.StartLine("2", GridShapes.Margins(0, 0), "Chorus"), GridShapes.read("2 Chorus"))
-        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), "Intro"), GridShapes.read("1+4x2+4 Intro"))
+        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), "Intro", measures = 4), GridShapes.read("1+4x2+4 Intro"))
         assertEquals(GridShapes.StartLine("3", GridShapes.Margins(0, 0), "Intro"), GridShapes.read("3+Intro"))
         assertEquals(GridShapes.StartLine("1", GridShapes.Margins(0, 0), "Intro"), GridShapes.read("1:Intro"))
-        assertEquals(GridShapes.StartLine("4x2", GridShapes.Margins(0, 0), null), GridShapes.read("4x2"))
-        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), null), GridShapes.read("1+4x2+4"))
+        assertEquals(GridShapes.StartLine("4x2", GridShapes.Margins(0, 0), null, measures = 4), GridShapes.read("4x2"))
+        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), null, measures = 4), GridShapes.read("1+4x2+4"))
         assertEquals(GridShapes.StartLine("12", GridShapes.Margins(0, 0), "Ének"), GridShapes.read("12 Ének"))
         assertEquals(GridShapes.StartLine("2", GridShapes.Margins(0, 0), "Припев"), GridShapes.read("2 Припев"))
     }
 
     @Test
     fun `the optional parts of a shape give way as ChordPro’s backtracking gives them`() {
-        assertEquals(GridShapes.StartLine("1+4x2", GridShapes.Margins(1, 0), "4Intro"), GridShapes.read("1+4x2+4Intro"))
+        assertEquals(GridShapes.StartLine("1+4x2", GridShapes.Margins(1, 0), "4Intro", measures = 4), GridShapes.read("1+4x2+4Intro"))
         assertEquals(GridShapes.StartLine("4+1", GridShapes.Margins(4, 0), null), GridShapes.read("4+1"))
-        assertEquals(GridShapes.StartLine("4x2+1", GridShapes.Margins(0, 1), null), GridShapes.read("4x2+1"))
+        assertEquals(GridShapes.StartLine("4x2+1", GridShapes.Margins(0, 1), null, measures = 4), GridShapes.read("4x2+1"))
     }
 
     @Test

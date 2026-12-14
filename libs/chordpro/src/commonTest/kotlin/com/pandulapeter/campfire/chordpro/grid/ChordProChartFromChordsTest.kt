@@ -62,8 +62,8 @@ class ChordProChartFromChordsTest {
         val section = ChordProChartFromChords.sectionOf("Verse 1", verse.lines, beatsPerBar = 4)
         val written = ChordProGridSections.withChartInserted(song, ChordProGridSections.chartLineOf(song), listOf(section))
         assertEquals(
-            text("{title: Song}", "", "{start_of_grid: Verse 1}", "| G | C |", "| C | D |", "{end_of_grid}", ""),
-            written.lines().take(7).joinToString("\n", postfix = "\n"),
+            text("{title: Song}", "", "{start_of_grid: Verse 1}", "| G | C | C | D |", "{end_of_grid}", ""),
+            written.lines().take(6).joinToString("\n", postfix = "\n"),
         )
         assertEquals(listOf("Verse 1" to "G C C D"), heard(written))
     }
@@ -92,7 +92,7 @@ class ChordProChartFromChordsTest {
     @Test
     fun `a line of four chords is a bar each and a line of more is half a bar each made up to whole bars`() {
         val verse = sungOf(badMoonRising)[0]
-        assertEquals(listOf(4, 4), ChordProChartFromChords.sectionOf("Verse", verse.lines, beatsPerBar = 4).rows)
+        assertEquals(8, ChordProChartFromChords.sectionOf("Verse", verse.lines, beatsPerBar = 4).bars.size)
         assertEquals(listOf(2, 2, 2, 2, 8), ChordProChartFromChords.beatsOf(chords = 5, beatsPerBar = 4))
         assertEquals(listOf(4, 4, 8), ChordProChartFromChords.beatsOf(chords = 3, beatsPerBar = 4))
         assertEquals(listOf(8), ChordProChartFromChords.beatsOf(chords = 1, beatsPerBar = 4))
@@ -102,13 +102,12 @@ class ChordProChartFromChordsTest {
     }
 
     @Test
-    fun `a chord changed by its stepper lasts its own bars and a line of none takes no row`() {
+    fun `a chord changed by its stepper lasts its own bars and a line of none takes no bar`() {
         val section = ChordProChartFromChords.sectionOfChords(
             "Chorus",
             listOf(listOf(ChartChord("Em", 12), ChartChord("D", 4)), listOf(ChartChord("G", 0)), listOf(ChartChord("C", 4))),
             beatsPerBar = 4,
         )
-        assertEquals(listOf(4, 1), section.rows)
         val written = ChordProGridSections.withChartInserted(text("{title: Song}"), 1, listOf(section))
         assertEquals(text("{title: Song}", "", "{start_of_grid: Chorus}", "| Em | Em | Em | D |", "| C |", "{end_of_grid}"), written)
     }
@@ -135,9 +134,9 @@ class ChordProChartFromChordsTest {
 
     @Test
     fun `a line ending inside a bar has its last chord fill the rest and a chord written again on the next line starts a bar of its own`() {
-        assertEquals(listOf("| G C | D |", "| D |"), written(4, listOf("G" to 2, "C" to 2, "D" to 2), listOf("D" to 4)))
+        assertEquals(listOf("| G C | D | D |"), written(4, listOf("G" to 2, "C" to 2, "D" to 2), listOf("D" to 4)))
         assertEquals(listOf("| G C D . |"), written(4, listOf("G" to 1, "C" to 1, "D" to 1)))
-        assertEquals(listOf("| G C |", "| C D |"), written(4, listOf("G" to 2, "C" to 2), listOf("C" to 2, "D" to 2)))
+        assertEquals(listOf("| G C | C D |"), written(4, listOf("G" to 2, "C" to 2), listOf("C" to 2, "D" to 2)))
     }
 
     @Test
@@ -177,7 +176,7 @@ class ChordProChartFromChordsTest {
         assertEquals(listOf(listOf("G", "C"), listOf("D")), paragraph?.section?.lines)
         assertEquals(8, paragraph?.line)
         val inserted = ChordProGridSections.withChartInserted(text, paragraph!!.line, listOf(ChordProChartFromChords.sectionOf(null, paragraph.section.lines, 4)))
-        assertEquals(text("{title: Song}", "", "{start_of_chorus}", "[Em]Sing [D]it", "{end_of_chorus}", "", "[G]A [C]paragraph", "[D]two lines", "", "{start_of_grid}", "| G | C |", "| D | D |", "{end_of_grid}", "", "No chords"), inserted)
+        assertEquals(text("{title: Song}", "", "{start_of_chorus}", "[Em]Sing [D]it", "{end_of_chorus}", "", "[G]A [C]paragraph", "[D]two lines", "", "{start_of_grid}", "| G | C | D | D |", "{end_of_grid}", "", "No chords"), inserted)
         assertNull(ChordProChartFromChords.sectionAt(text, text.indexOf("No chords")))
         assertNull(ChordProChartFromChords.sectionAt(text, text.indexOf("\n\n") + 1))
     }

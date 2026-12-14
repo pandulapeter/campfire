@@ -381,12 +381,17 @@ class ChordProGridSectionsTest {
     }
 
     @Test
-    fun `bars appended after a first row wider than four fill each row to its width`() {
+    fun `bars appended fill each row to four whatever the first row holds`() {
         var text = chart("Verse" to "| G | C | D | G | Em | C |\n| D |")
+        repeat(4) { text = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("A"))) }
+        assertEquals(listOf("| G | C | D | G | Em | C |", "| D | A | A | A |", "| A |", "{end_of_grid}"), text.lines().subList(2, 6))
+    }
+
+    @Test
+    fun `bars appended fill each row to the measures its shape names`() {
+        var text = "{start_of_grid: 6x4 Verse}\n| G | C |\n{end_of_grid}\n"
         repeat(5) { text = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("A"))) }
-        assertEquals(listOf("| G | C | D | G | Em | C |", "| D | A | A | A | A | A |", "{end_of_grid}"), text.lines().subList(2, 5))
-        text = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("B")))
-        assertEquals(listOf("| D | A | A | A | A | A |", "| B |", "{end_of_grid}"), text.lines().subList(3, 6))
+        assertEquals("{start_of_grid: 6x4 Verse}\n| G | C | A | A | A | A |\n| A |\n{end_of_grid}\n", text)
     }
 
     @Test
