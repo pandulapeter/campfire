@@ -106,7 +106,7 @@ key leaves numbers nothing to count from.
   Styles (a chip for each of the song's styles, then New style), and Chart, always shown whole, no Text view and no
   undo of its own. **A song's styles are picked and edited here alone**, song details only playing them
   (`ui/songBacking`, `EditorStyleSheets`): a Styles chip opens the style sheet on its style (its steps, swing,
-  Reset, rename, Remove, and the song's other styles), a part's style chip the song's styles, each read from and
+  Start from…, rename, Remove, and the song's other styles), a part's style chip the song's styles, each read from and
   written into the field (`EditorStyleWrites`: a pick at once, the style sheet as it closes, one undo step each;
   nothing while paused, the field being the draft). Each edit is written into the field as the stretch that changed,
   keeping the caret and, in a long song, the history (`EditorBackingField`, `replaceChanged`), so the bar's Undo, Save,
